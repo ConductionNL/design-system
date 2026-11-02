@@ -1145,6 +1145,9 @@ window.__compdiffExtract = function () {
 		// A count or tag inside a button ("1 actief" on Filter) is that button's badge, not an element of its own.
 		if (boxed && el.parentElement && el.parentElement.closest('button, [role=button]')) return null
 		if (boxed && r.height >= 12 && r.height <= 44 && r.width <= 320 && el.textContent.trim()) return radius(el, cs) >= r.height / 2 - 1 ? 'pill' : 'badge'
+		// A round filter chip with its own remove button ("Deadline: 21 oktober tot en met 10 november" x) is a pill however
+		// long its value runs.
+		if (boxed && r.height >= 12 && r.height <= 44 && r.width <= 640 && radius(el, cs) >= r.height / 2 - 1 && el.textContent.trim() && el.querySelector('button, [role=button]')) return 'pill'
 		return null
 	}
 	// A focused field whose ring is drawn on a wrapper around it (NcTextField's .input-field__main-wrapper: 2px around a

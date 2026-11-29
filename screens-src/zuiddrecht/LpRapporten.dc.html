@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>launchpad: rapporten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1200px">
+  <dc-import name="DqKop" app="Launchpad" placeholder="Zoek dashboards, widgets en apps" role="Medewerker" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="LpZijbalk" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" active="Rapporten" admin="true" hint-size="264px,1132px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Rapporten</h1>
+          <span style="font-size: 15px; color: #5e6168">Kies een rapport om het te openen.</span>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; align-items: stretch">
+          <sc-for list="{{ cards }}" as="c" hint-placeholder-count="2">
+            <a href="{{ c.href }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; color: #1b1c1d; text-decoration: none">
+              <div style="display: flex; align-items: flex-start; gap: 12px">
+                <span style="width: 40px; height: 40px; flex: none; border-radius: 10px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ c.icon }}"></path></svg></span>
+                <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3">{{ c.title }}</h2><span style="font-size: 13px; color: #5e6168">{{ c.kind }}</span></div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3d4047">{{ c.desc }}</p>
+              <span style="margin-top: auto; padding-top: 10px; border-top: 1px solid #eef0f3; font-size: 14px; font-weight: 600; color: #3669a5">{{ c.cta }}</span>
+            </a>
+          </sc-for>
+        </div>
+
+        <section aria-labelledby="lp-rap-lib" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h2 id="lp-rap-lib" style="margin: 0; font-size: 17px; font-weight: 700">Kant-en-klare rapporten</h2>
+              <p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 1.5">3 rapporten die met Launchpad meekomen. Ze lezen de registers van andere apps; een rapport waarvan een register of schema ontbreekt blijft staan, heet Niet beschikbaar en noemt wat ontbreekt.</p>
+            </div>
+          </div>
+          <div style="border: 1px solid #e4e6ea; border-radius: 8px; overflow: hidden">
+            <table style="border-collapse: collapse; width: 100%; font-size: 14px">
+              <thead><tr style="background: #f5f6f8; color: #5e6168; text-align: left; font-size: 13px">
+                <th scope="col" style="padding: 10px 12px; border-bottom: 1px solid #e4e6ea; font-weight: 600">Rapport</th>
+                <th scope="col" style="padding: 10px 12px; border-bottom: 1px solid #e4e6ea; font-weight: 600">Wat het laat zien</th>
+                <th scope="col" style="padding: 10px 12px; border-bottom: 1px solid #e4e6ea; font-weight: 600">Bron</th>
+                <th scope="col" style="padding: 10px 12px; border-bottom: 1px solid #e4e6ea; font-weight: 600">Status</th>
+                <th scope="col" style="padding: 10px 12px; border-bottom: 1px solid #e4e6ea; font-weight: 600"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Acties</span></th>
+              </tr></thead>
+              <tbody>
+                <sc-for list="{{ reports }}" as="r" hint-placeholder-count="3">
+                  <tr>
+                    <td style="padding: 12px; border-top: 1px solid #eef0f3; vertical-align: top"><a href="#" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ r.title }}</a><br><span style="font-size: 13px; color: #5e6168">{{ r.chart }}</span></td>
+                    <td style="padding: 12px; border-top: 1px solid #eef0f3; vertical-align: top; color: #3d4047; line-height: 1.45">{{ r.desc }}</td>
+                    <td style="padding: 12px; border-top: 1px solid #eef0f3; vertical-align: top; white-space: nowrap"><code style="padding: 1px 6px; border-radius: 4px; background: #f0f1f3; color: #3d4047; font-size: 13px">{{ r.source }}</code></td>
+                    <td style="padding: 12px; border-top: 1px solid #eef0f3; vertical-align: top"><span style="{{ r.pill }}">{{ r.status }}</span><sc-if value="{{ r.hasMissing }}" hint-placeholder-val="{{ false }}"><br><span style="font-size: 13px; color: #5e6168">Ontbreekt: {{ r.missing }}</span></sc-if></td>
+                    <td style="padding: 12px; border-top: 1px solid #eef0f3; vertical-align: top; text-align: right; white-space: nowrap">
+                      <a href="#" aria-label="{{ r.openLabel }}" style="display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; color: #1b1c1d; text-decoration: none; font: 600 14px 'Fira Sans', sans-serif">Openen</a>
+                      <sc-if value="{{ r.canSave }}" hint-placeholder-val="{{ true }}"><a href="#" aria-label="{{ r.saveLabel }}" style="display: inline-flex; align-items: center; height: 34px; margin-left: 6px; padding: 0 14px; border-radius: 17px; background: #eaf0f7; color: #234a78; text-decoration: none; font: 600 14px 'Fira Sans', sans-serif">Opslaan als dashboard</a></sc-if>
+                    </td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <span style="font-size: 13px; color: #5e6168">Opslaan als dashboard maakt een dashboard van jezelf met het resultaat erin. Een rapport dat niet beschikbaar is, kun je niet opslaan.</span>
+        </section>
+
+        <section aria-labelledby="lp-rap-dash" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px 16px">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <h2 id="lp-rap-dash" style="margin: 0; font-size: 17px; font-weight: 700">Dashboards, in het kort</h2>
+              <p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 1.5">Het rapport Dashboards in cijfers. Open het voor de grafiek per type en per eigenaar.</p>
+            </div>
+            <a href="#" style="display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; color: #1b1c1d; text-decoration: none; font: 600 14px 'Fira Sans', sans-serif">Rapport openen</a>
+          </div>
+          <div role="list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px">
+            <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+              <div role="listitem" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: #f5f6f8; border: 1px solid #e4e6ea; border-radius: 10px"><span style="font-size: 13px; color: #5e6168">{{ k.label }}</span><strong style="font-size: 22px">{{ k.value }}</strong><span style="font-size: 13px; color: #5e6168">{{ k.sub }}</span></div>
+            </sc-for>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // /apps/launchpad/reports (manifest page Reports, type reports): two cards, then the gallery of the shipped
+    // report definitions (manifest.d, REQ-DWMS-003) as a table, then the key figures of the Dashboards report.
+    const I = {
+      dashboard: 'M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z',
+      chart: 'M9 17H7V10H9V17M13 17H11V7H13V17M17 17H15V13H17V17M19 19H5V5H19V19.1M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3Z'
+    };
+    const cards = [
+      { title: 'Dashboards', kind: 'Rapport over het register van Launchpad', desc: 'Hoeveel dashboards er zijn, van welk type, en van wie ze zijn.', icon: I.dashboard, cta: 'Rapport openen', href: '#' },
+      { title: 'Kant-en-klare rapporten', kind: '3 rapporten, meegeleverd met de app', desc: 'Rapporten die met Launchpad meekomen: voer er een uit zonder zelf een dashboard samen te stellen, of sla het resultaat op als een dashboard van jezelf.', icon: I.chart, cta: 'Naar de lijst', href: '#lp-rap-lib' }
+    ];
+    const PILL = { ok: ['#e7f3ea', '#1e6b2a'], no: ['#f0f1f3', '#3d4047'] };
+    const pill = (t) => 'display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: ' + PILL[t][0] + '; color: ' + PILL[t][1];
+    const reports = [
+      ['Open zaken per behandelaar', 'Hoeveel zaken die nog geen eindstatus hebben elke behandelaar heeft.', 'dossiq / zaak', 'Staafdiagram', true, ''],
+      ['Zaken per wijk', 'Zaken gestart in een periode, per wijk, met het aandeel van elke wijk en de zaken zonder locatie apart geteld. Kies een periode van en tot.', 'dossiq / zaak', 'Staafdiagram, met periode', true, ''],
+      ['Dashboards per type', 'Hoeveel dashboards van elk type deze installatie heeft.', 'launchpad / dashboard', 'Ringdiagram', true, '']
+    ].map(([title, desc, source, chart, ok, missing]) => ({
+      title, desc, source, chart, status: ok ? 'Beschikbaar' : 'Niet beschikbaar', pill: pill(ok ? 'ok' : 'no'),
+      hasMissing: !!missing, missing, canSave: ok, openLabel: 'Openen: ' + title, saveLabel: 'Opslaan als dashboard: ' + title
+    }));
+    const kpis = [
+      ['Dashboards', '47', 'in dit register'],
+      ['Persoonlijk', '31', 'van 28 medewerkers'],
+      ['Gedeeld of groep', '12', 'Intranet, Afdeling, Team'],
+      ['Sjablonen en kiosk', '4', 'beheerd door Beheer']
+    ].map(([label, value, sub]) => ({ label, value, sub }));
+    return { cards, reports, kpis };
+  }
+}
+</script>
+</body>
+</html>

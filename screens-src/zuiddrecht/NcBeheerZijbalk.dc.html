@@ -43,7 +43,10 @@ class Component extends DCLogic {
     const base = 'display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 10px; border-radius: 8px; text-decoration: none; font-size: 15px; ';
     const mk = (title, items) => ({ title, items: items.map(([label, icon]) => ({ label, icon, current: label === app ? 'page' : 'false', style: base + (label === app ? 'background: #fcedec; color: #a30000; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;') })) });
     const others = Array.isArray(this.props.apps) && this.props.apps.length ? this.props.apps : ['Dossiq', 'Openregister', 'Pipelinq'];
-    const appList = [...new Set([...others, app])].sort((a, b) => a.localeCompare(b)).map((name) => [name, name === app ? (this.props.appIcon || P.app) : P.app]);
+    // Nextcloud's own sections; an app whose settings live in one of them (thematiq in Thema's en uiterlijk) passes
+    // that section as `app` and gets no entry of its own.
+    const coreNames = ['Overzicht', 'Basisinstellingen', 'Delen', 'Beveiliging', "Thema's en uiterlijk", 'Groupware', 'Beheerrechten', 'Logboek'];
+    const appList = [...new Set([...others, app])].filter((name) => !coreNames.includes(name)).sort((a, b) => a.localeCompare(b)).map((name) => [name, name === app ? (this.props.appIcon || P.app) : P.app]);
     const side = [
       mk('Persoonlijk', [['Persoonlijke info', P.person], ['Beveiliging', P.lock], ['Meldingen', P.bell]]),
       mk('Beheer', [['Overzicht', P.tune], ['Basisinstellingen', P.cog], ['Delen', P.share], ['Beveiliging', P.shield], ["Thema's en uiterlijk", P.palette], ['Groupware', P.cal], ['Beheerrechten', P.key], ['Logboek', P.history], ...appList])

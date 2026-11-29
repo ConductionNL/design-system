@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>launchpad: beheer, aankondiging bewerken</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; min-height: 1500px">
+  <dc-import name="LpBeheer" section="Aankondigingen" title="Launchpad-beheer: aankondigingen" scope="nieuws en onderhoudsmeldingen voor iedereen" role="Communicatie, gedelegeerd beheer" user="Femke de Wit" initials="FW" sections="{{ sections }}" hint-size="100%,1500px"></dc-import>
+  <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(27,28,29,0.45); display: flex; justify-content: center; align-items: flex-start; padding: 72px 16px 24px; box-sizing: border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="lpann-titel" style="flex: 0 1 960px; min-width: 0; max-width: 960px; background: #ffffff; border-radius: 12px; box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 4px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; color: #5e6168">Aankondigingen</span>
+          <h2 id="lpann-titel" style="margin: 0; font-size: 20px; font-weight: 700">Aankondiging bewerken</h2>
+        </div>
+        <button type="button" aria-label="Sluiten" style="flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 18px; background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 18px 24px 22px">
+        <form style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+          <p style="margin: 0; font-size: 14px; color: #5e6168">Gepubliceerd maandag 12 oktober 08:00 door Team informatie.</p>
+          <sc-for list="{{ fields }}" as="f" hint-placeholder-count="3">
+            <sc-if value="{{ f.isText }}"><div style="display: flex; flex-direction: column; gap: 6px"><label for="{{ f.id }}" style="font-size: 14px; font-weight: 600">{{ f.label }}</label><input id="{{ f.id }}" type="text" value="{{ f.value }}" style="box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d"><sc-if value="{{ f.hasHint }}"><span style="font-size: 13px; color: #5e6168">{{ f.hint }}</span></sc-if></div></sc-if>
+            <sc-if value="{{ f.isArea }}"><div style="display: flex; flex-direction: column; gap: 6px"><label for="{{ f.id }}" style="font-size: 14px; font-weight: 600">{{ f.label }}</label><textarea id="{{ f.id }}" rows="4" style="box-sizing: border-box; width: 100%; padding: 8px 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; line-height: 1.5; color: #1b1c1d; resize: vertical">{{ f.value }}</textarea></div></sc-if>
+            <sc-if value="{{ f.isSelect }}"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 600">{{ f.label }}</span><div role="combobox" aria-expanded="false" aria-label="{{ f.label }}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; box-sizing: border-box; padding: 4px 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font-size: 15px"><span style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ f.chips }}" as="c" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 13px; font-weight: 600">{{ c }}</span></sc-for></span><svg width="20" height="20" viewBox="0 0 24 24" fill="#5e6168" aria-hidden="true" style="flex: none"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></div><sc-if value="{{ f.hasHint }}"><span style="font-size: 13px; color: #5e6168">{{ f.hint }}</span></sc-if></div></sc-if>
+            <sc-if value="{{ f.isKind }}"><fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px"><legend style="padding: 0 0 8px; font-size: 14px; font-weight: 600">Soort</legend><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><sc-for list="{{ f.kinds }}" as="k" hint-placeholder-count="2"><label style="{{ k.style }}"><span aria-hidden="true" style="{{ k.dot }}"><sc-if value="{{ k.on }}"><span style="width: 10px; height: 10px; border-radius: 5px; background: #3669a5"></span></sc-if></span><input type="radio" name="lpann-soort" checked="{{ k.on }}" style="position: absolute; opacity: 0; width: 1px; height: 1px"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; font-weight: 600">{{ k.label }}</strong><span style="font-size: 13px; color: #5e6168; line-height: 1.4">{{ k.hint }}</span></span></label></sc-for></div></fieldset></sc-if>
+            <sc-if value="{{ f.isPair }}"><div style="display: flex; flex-wrap: wrap; gap: 12px"><sc-for list="{{ f.pair }}" as="p" hint-placeholder-count="2"><div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px"><label for="{{ p.id }}" style="font-size: 14px; font-weight: 600">{{ p.label }}</label><input id="{{ p.id }}" type="text" value="{{ p.value }}" style="box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d"><sc-if value="{{ p.hasHint }}"><span style="font-size: 13px; color: #5e6168">{{ p.hint }}</span></sc-if></div></sc-for></div></sc-if>
+            <sc-if value="{{ f.isSwitch }}"><label style="min-height: 36px; display: flex; gap: 12px; align-items: flex-start"><input type="checkbox" role="switch" checked="{{ f.on }}" style="position: absolute; opacity: 0; width: 1px; height: 1px"><span aria-hidden="true" style="{{ f.track }}"><span style="width: 18px; height: 18px; border-radius: 9px; background: #ffffff; margin: 0 2px"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">{{ f.label }}</span><sc-if value="{{ f.hasHint }}"><span style="font-size: 13px; color: #5e6168; line-height: 1.4">{{ f.hint }}</span></sc-if></span></label></sc-if>
+          </sc-for>
+        </form>
+        <aside aria-labelledby="lpann-voorbeeld" style="flex: 0 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+          <h3 id="lpann-voorbeeld" style="margin: 0; font-size: 16px; font-weight: 700">Zo ziet het eruit</h3>
+          <div style="border: 1px solid #e4e6ea; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; background: #ffffff">
+            <span style="font-size: 13px; color: #5e6168">Nieuws · Team informatie · maandag 12 oktober</span>
+            <strong style="font-size: 16px; font-weight: 700; line-height: 1.3">Nieuwe werkwijze Woo-verzoeken vanaf 1 november</strong>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #3d4047">Vanaf 1 november registreren we elk Woo-verzoek in dossiq. Lees de nieuwe werkinstructie en bevestig dat je die gelezen hebt.</p>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; color: #5e6168; padding-top: 4px">
+              <span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid #3669a5; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#3669a5"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span>Gelezen</span>
+              <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid #828a95; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="#5e6168"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></span>
+              <span>Vóór 30 oktober</span>
+              <a href="#" style="margin-left: auto; color: #3669a5; font-weight: 600; text-decoration: none">Openen</a>
+            </div>
+          </div>
+          <p style="margin: 0; font-size: 13px; color: #5e6168; line-height: 1.5">Het voorbeeld volgt elk veld meteen. Bereikt 164 mensen in Alle medewerkers en Team informatie.</p>
+          <div style="display: flex; flex-direction: column; gap: 6px"><label for="lpann-als" style="font-size: 14px; font-weight: 600">Bekijk als</label><div style="display: flex; gap: 8px"><input id="lpann-als" type="text" value="Sanne de Vries" style="flex: 1 1 auto; min-width: 0; box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d"><button type="button" style="display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Controleren</button></div><span style="font-size: 13px; color: #5e6168">Sanne zit in de doelgroep en ziet deze aankondiging.</span></div>
+        </aside>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 24px; border-top: 1px solid #eef0f3">
+        <button type="button" style="display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Nu beëindigen</button>
+        <button type="button" style="display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #cc0000; background: #ffffff; color: #a30000">Verwijderen</button>
+        <span style="flex: 1 1 auto"></span>
+        <button type="button" style="display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Annuleren</button>
+        <button type="button" style="display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: 8px; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 0; background: #3669a5; color: #ffffff">Opslaan</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The announcement form in the one dialog shell (review 29 Nov 2026, item 52; decision 29 Nov: kicker, title at
+    // the left, close in line, footer with Annuleren and the primary action; the destructive actions at the left of
+    // the footer). It opens from Nieuwe aankondiging and from Bewerken on LpAankondiging and closes back onto the
+    // list. The form on the left, "Zo ziet het eruit" on the right follows every field at once. A new announcement
+    // has the title "Nieuwe aankondiging", the primary action reads Publiceren (or Inplannen when Publiceren op is
+    // in the future) and the footer has no Nu beëindigen and no Verwijderen. Verwijderen asks first.
+    const sections = [
+      { name: 'Aankondigingen', help: true, desc: 'Nieuws en onderhoudsmeldingen, actief, ingepland of beëindigd.', rows: [
+        { radios: 'Toon', options: [['Actief', '', true], ['Ingepland', ''], ['Beëindigd', ''], ['Alles', '']] },
+        { table: ['Aankondiging', 'Soort', 'Status', 'Gezien', 'Bevestigd', ''], lines: [
+          [{ strong: 'Nieuwe werkwijze Woo-verzoeken vanaf 1 november' }, 'Nieuws', { pill: 'Actief · 12 okt tot 30 okt', tone: 'success' }, '151 van 164', '128', { buttons: [['Bewerken', ''], ['Gezien en bevestigd', '']] }],
+          [{ strong: 'Zaaksysteem in onderhoud zaterdag 10 oktober 08:00 tot 12:00' }, 'Onderhoudsmelding', { pill: 'Actief · tot za 12:00', tone: 'success' }, '164 van 164', '97', { buttons: [['Bewerken', ''], ['Gezien en bevestigd', '']] }]
+        ] },
+        { buttons: [['Nieuwe aankondiging', 'primary']] }
+      ] }
+    ];
+    const track = (on) => 'flex: none; display: inline-flex; align-items: center; width: 38px; height: 22px; border-radius: 11px; margin-top: 1px; ' + (on ? 'background: #3669a5; justify-content: flex-end' : 'background: #828a95; justify-content: flex-start');
+    const card = (on) => 'position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; cursor: pointer; ' + (on ? 'border: 2px solid #3669a5; background: #eaf0f7' : 'border: 1px solid #e4e6ea; background: #ffffff');
+    const dot = (on) => 'flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; margin-top: 2px; border: 2px solid ' + (on ? '#3669a5' : '#5e6168');
+    const blank = { isText: false, isArea: false, isSelect: false, isKind: false, isPair: false, isSwitch: false, hasHint: false, hint: '' };
+    const fields = [
+      { ...blank, isText: true, id: 'lpann-t', label: 'Titel', value: 'Nieuwe werkwijze Woo-verzoeken vanaf 1 november' },
+      { ...blank, isArea: true, id: 'lpann-x', label: 'Tekst', value: 'Vanaf 1 november registreren we elk Woo-verzoek in dossiq. Lees de nieuwe werkinstructie en bevestig dat je die gelezen hebt.' },
+      { ...blank, isSelect: true, label: 'Doelgroep', chips: ['Alle medewerkers', 'Team informatie'], hint: 'Groepen uit Nextcloud. Zonder keuze: iedereen.', hasHint: true },
+      { ...blank, isKind: true, kinds: [
+        { label: 'Nieuws', hint: 'Staat in de widget Aankondigingen.', on: true, style: card(true), dot: dot(true) },
+        { label: 'Onderhoudsmelding', hint: 'Staat bovenaan elk dashboard tot de eindtijd.', on: false, style: card(false), dot: dot(false) }
+      ] },
+      { ...blank, isText: true, id: 'lpann-c', label: 'Categorie', value: 'Werkwijze', hint: 'Lezers kunnen een categorie volgen.', hasHint: true },
+      { ...blank, isPair: true, pair: [
+        { id: 'lpann-p', label: 'Publiceren op (niet verplicht)', value: 'maandag 12 oktober 2026, 08:00', hint: 'Leeg: meteen.', hasHint: true },
+        { id: 'lpann-e', label: 'Tonen tot', value: 'vrijdag 30 oktober 2026, 17:00', hint: 'Daarna verdwijnt het bericht van elk dashboard. Nu beëindigen zet dit op nu.', hasHint: true }
+      ] },
+      { ...blank, isSwitch: true, label: 'Leesbevestiging vragen', on: true, track: track(true), hint: 'Iedereen in de doelgroep ziet een vinkje en een kruisje op de aankondiging en in de melding bovenaan; allebei tellen als gelezen.', hasHint: true },
+      { ...blank, isText: true, id: 'lpann-b', label: 'Bevestigen voor', value: 'vrijdag 30 oktober 2026' },
+      { ...blank, isSwitch: true, label: 'Leuk vinden, reageren en volgen toestaan', on: true, track: track(true), hint: 'In de aankondiging zelf, achter Openen. Nu 24 keer leuk gevonden, 6 reacties, 41 volgers.', hasHint: true }
+    ];
+    return { sections, fields };
+  }
+}
+</script>
+</body>
+</html>

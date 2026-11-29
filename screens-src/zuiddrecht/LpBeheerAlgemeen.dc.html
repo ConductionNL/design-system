@@ -13,13 +13,14 @@
 body{margin:0}
 </style>
 </helmet>
-<dc-import name="LpBeheer" section="Algemeen" title="Launchpad-beheer: algemeen" scope="geldt voor de hele organisatie" sections="{{ sections }}" hint-size="100%,1700px"></dc-import>
+<dc-import name="LpBeheer" section="Algemeen" title="Launchpad-beheer: algemeen" scope="geldt voor de hele organisatie" sections="{{ sections }}" hint-size="100%,1400px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
 class Component extends DCLogic {
   renderVals() {
     // /settings/admin/launchpad, tab Algemeen: the version card first (CnVersionInfoCard), then a section per
-    // feature. The admin tour and the setup wizard start from here.
+    // feature. The admin tour and the setup wizard start from here. Allowed websites moved to the Beveiliging tab
+    // (LpBeheerBeveiliging, review 29 Nov 2026, items 65 and 66).
     const sections = [
       { name: 'Versie-informatie', desc: 'Over deze Launchpad-installatie.', rows: [
         { facts: [['Versie', '2.4.0'], ['Ingestelde versie', '2.4.0, bijgewerkt'], ['Nextcloud', '32.0.3'], ['Ondersteuning', 'support@conduction.nl, voor een SLA sales@conduction.nl']] },
@@ -35,11 +36,6 @@ class Component extends DCLogic {
       ] },
       { name: 'Launchpad als standaardapp', rows: [
         { switch: 'Launchpad openen na het aanmelden', on: true, hint: 'In plaats van het Nextcloud-dashboard. De startpagina is Vandaag, tenzij iemand een ander startdashboard koos.' },
-        { buttons: [['Opslaan', 'primary']] }
-      ] },
-      { name: 'Toegestane websites', help: true, desc: 'Widgets mogen alleen pagina\'s insluiten en gegevens ophalen van deze sites.', rows: [
-        { items: [['www.zuiddrecht.nl', 'Insluiten en ophalen', 'Verwijderen'], ['app.powerbi.com', 'Insluiten', 'Verwijderen'], ['kcc-api.zuiddrecht.nl', 'Ophalen', 'Verwijderen'], ['www.youtube-nocookie.com', 'Insluiten', 'Verwijderen']] },
-        { text: 'Website toevoegen', value: '', placeholder: 'bijvoorbeeld intranet.zuiddrecht.nl', action: 'Toevoegen' },
         { buttons: [['Opslaan', 'primary']] }
       ] },
       { name: 'Eigen CSS', desc: 'Komt bovenop de huisstijl van thematiq. Controleer na het opslaan het contrast.', rows: [

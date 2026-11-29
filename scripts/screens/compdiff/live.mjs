@@ -39,7 +39,7 @@ export function onLoginPage(page) {
  * @return {Promise<void>} Once the browser has left /login; the app it lands on need not finish loading.
  */
 export async function logIn(page, base, account) {
-	await page.goto(base + '/login', { waitUntil: 'domcontentloaded', timeout: 180000 })
+	await page.goto(base + '/login?direct=1', { waitUntil: 'domcontentloaded', timeout: 180000 })
 	if (!onLoginPage(page)) return
 	await page.fill('#user', account.user, { timeout: 90000 })
 	await page.fill('#password', account.password, { timeout: 90000 })

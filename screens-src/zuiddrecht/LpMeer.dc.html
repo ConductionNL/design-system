@@ -71,7 +71,7 @@ body{margin:0}
     <span>Powered by</span>
     <img src="../../../brand/assets/partners/sendent.png" alt="sendent" style="height: 15px; width: auto">
     <span aria-hidden="true" style="width: 1px; height: 14px; background: #e4e6ea"></span>
-    <img src="../../../brand/assets/wordmark-conduction-gold.svg" alt="Conduction" style="height: 13px; width: auto">
+    <span style="display: inline-flex; align-items: center; gap: 5px"><img src="../../../brand/assets/avatar-conduction.svg" alt="" aria-hidden="true" style="height: 15px; width: auto"><img src="../../../brand/assets/wordmark-conduction-gold.svg" alt="Conduction" style="height: 13px; width: auto"></span>
   </div>
 </div>
 </x-dc>
@@ -90,8 +90,12 @@ class Component extends DCLogic {
     // toegang="bewerken" is the owner's menu. Any other value is a reason the user cannot edit the open
     // dashboard: "groep" (a group dashboard, only its group's managers edit), "gedeeld" (shared to view),
     // "vergrendeld" (an administrator template that is pinned) or "kiosk" (the screen view). The right
-    // column then opens with a short notice that names the reason, and only the actions that do not
-    // change the dashboard remain: copy link, duplicate, download. Review item 28, 29 Nov 2026.
+    // column then opens with a short notice that leads with what matters to the person (no permission
+    // to change this dashboard), then says why, and ends with the copy hint when Kopie maken is offered
+    // (not in the screen view). Only the actions that do not change the dashboard remain: copy link,
+    // duplicate, download. Review items 28 and 47, 29 Nov 2026.
+    // The footer draws Conduction's full logo: the hex avatar, cobalt on light and white on dark, as
+    // high as the sendent logo, beside the wordmark (review item 48).
     const I = {
       home: 'M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z',
       queue: 'M3,5H21V7H3V5M3,9H21V11H3V9M3,13H21V15H3V13M3,17H21V19H3V17Z',
@@ -135,15 +139,19 @@ class Component extends DCLogic {
     const isAll = String(this.props.lijst) === 'alle';
     const access = String(this.props.toegang || 'bewerken');
     const readOnly = access !== 'bewerken';
+    const lead = 'Je hebt geen rechten om dit dashboard aan te passen.';
+    const hint = ' Maak een kopie om je eigen versie te maken.';
     const notices = {
-      groep: 'Dit is een groepsdashboard. Alleen de beheerders van de groep kunnen het aanpassen. Maak een kopie om je eigen versie te maken.',
-      gedeeld: 'Dit dashboard is met je gedeeld om te bekijken.',
-      vergrendeld: 'Je beheerder heeft dit dashboard vastgezet.',
-      kiosk: 'Dit dashboard staat in schermweergave en is alleen te bekijken.'
+      groep: lead + ' Alleen de beheerders van de groep kunnen het aanpassen.' + hint,
+      gedeeld: lead + ' Het is met je gedeeld om te bekijken.' + hint,
+      vergrendeld: lead + ' Je beheerder stelt het voor iedereen beschikbaar.' + hint,
+      kiosk: lead + ' Het staat open in schermweergave.'
     };
     const mi = 'display: flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 10px; border-radius: 6px; font-size: 14px; text-decoration: none; ';
     const plain = mi + 'color: #1b1c1d;';
-    const starBtn = 'flex: none; width: 28px; height: 28px; margin-right: -6px; padding: 0; border: 0; border-radius: 6px; background: transparent; display: flex; align-items: center; justify-content: center; ';
+    // The star is a fixed 32 px end column; the title shrinks and ends in an ellipsis before the
+    // markers and the star, never the other way round (review item 49).
+    const starBtn = 'flex: none; width: 32px; min-width: 32px; height: 28px; margin-right: -8px; padding: 0; border: 0; border-radius: 6px; background: transparent; display: flex; align-items: center; justify-content: center; ';
     // meta is the plain marker gedeeld or groep; 'standaard' draws the pill Standaard instead of text.
     // children are the dashboards nested under this one; expanded says whether the expanded list shows
     // them. The favourites list stays flat: a favourite child stands on its own.
@@ -171,7 +179,8 @@ class Component extends DCLogic {
     // Every dashboard Pieter can open, favourites first in the order he starred them. Vandaag is the
     // organisation's start page, so it stays a favourite and carries the pill Standaard. Project
     // Havenpark is drawn expanded with its two children, Stadshaven fase 2 collapsed. One title is longer
-    // than the column: the row cuts it off with an ellipsis, the column never scrolls sideways (item 27).
+    // than the column: the row cuts it off with an ellipsis before the markers and the star column, the
+    // column never scrolls sideways (items 27 and 49).
     const all = [
       dash('Vandaag', I.home, 'standaard', true), dash('Mijn werkplek', I.queue, '', true),
       dash('Team Vergunningen', I.people, 'gedeeld', true), dash('Intranet Zuiddrecht', I.bullhorn, 'groep', true),

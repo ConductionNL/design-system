@@ -14,16 +14,16 @@ body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
 </style>
 </helmet>
-<dc-import name="NcBeheerInstellingen" app="Integriq" max-width="1240px" app-icon="M8.4,18.2c.4.5.6,1.1.6,1.8,0,1.7-1.3,3-3,3s-3-1.3-3-3,1.3-3,3-3,.8.1,1.2.3l1.4-1.8c-.9-1-1.3-2.4-1.1-3.7l-2-.7c-.5.8-1.4,1.4-2.5,1.4-1.7,0-3-1.3-3-3s1.3-3,3-3,3,1.3,3,3v.2l2,.7c.6-1.2,1.8-2.1,3.2-2.3v-2.2c-1.2-.3-2.2-1.5-2.2-2.9s1.3-3,3-3,3,1.3,3,3-1,2.6-2.2,2.9v2.2c1.4.2,2.6,1.1,3.2,2.3l2-.7v-.2c0-1.7,1.3-3,3-3s3,1.3,3,3-1.3,3-3,3-2-.6-2.5-1.4l-2,.7c.2,1.3-.2,2.7-1.1,3.7l1.4,1.8c.4-.2.8-.3,1.2-.3,1.7,0,3,1.3,3,3s-1.3,3-3,3-3-1.3-3-3,.2-1.3.6-1.8l-1.4-1.8c-1.4.8-3,.8-4.4,0l-1.4,1.8Z" apps="{{ apps }}" section="Algemeen" tabs="{{ tabs }}" scope="zichtbaar voor instantiebeheerders, elke sectie slaat apart op" role="Functioneel beheerder" sections="{{ sections }}" hint-size="100%,1200px"></dc-import>
+<dc-import name="NcBeheerInstellingen" app="Integriq" max-width="1240px" app-icon="M8.4,18.2c.4.5.6,1.1.6,1.8,0,1.7-1.3,3-3,3s-3-1.3-3-3,1.3-3,3-3,.8.1,1.2.3l1.4-1.8c-.9-1-1.3-2.4-1.1-3.7l-2-.7c-.5.8-1.4,1.4-2.5,1.4-1.7,0-3-1.3-3-3s1.3-3,3-3,3,1.3,3,3v.2l2,.7c.6-1.2,1.8-2.1,3.2-2.3v-2.2c-1.2-.3-2.2-1.5-2.2-2.9s1.3-3,3-3,3,1.3,3,3-1,2.6-2.2,2.9v2.2c1.4.2,2.6,1.1,3.2,2.3l2-.7v-.2c0-1.7,1.3-3,3-3s3,1.3,3,3-1.3,3-3,3-2-.6-2.5-1.4l-2,.7c.2,1.3-.2,2.7-1.1,3.7l1.4,1.8c.4-.2.8-.3,1.2-.3,1.7,0,3,1.3,3,3s-1.3,3-3,3-3-1.3-3-3,.2-1.3.6-1.8l-1.4-1.8c-1.4.8-3,.8-4.4,0l-1.4,1.8Z" apps="{{ apps }}" section="Algemeen" tabs="{{ tabs }}" scope="zichtbaar voor instantiebeheerders, elke sectie slaat apart op" role="Functioneel beheerder" sections="{{ sections }}" hint-size="100%,1423px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1423}}'>
 class Component extends DCLogic {
   renderVals() {
     // /settings/admin/integriq#general: lib/Settings/AdminSettings.php mounts src/views/admin/AdminSettings.vue
     // (CnAdminSettingsShell, look board, tabs underline, the tab in the fragment, lazy; the tab list is
     // src/views/admin/adminSettingsTabs.js). Fleet rule admin-settings-tabs (hydra, ADR-004 Settings, 29 Nov 2026,
     // row 10): one page, six tabs, in place of the two left-navigation pages this board drew before (Algemeen,
-    // Koppelingen met de overheid). Drawn: the tab Algemeen with the rights per action (plain checkboxes) and the
+    // Koppelingen met de overheid). Drawn: the tab Algemeen with the version card first, the rights per action (plain checkboxes) and the
     // sources an expression may read. The other tabs hold the cards this board drew on Algemeen before:
     // Koppelingen (#connections): webhookkoppelingen, meldingen bij storingen (meldgroep, drempels, te laat),
     // Open Formulieren. Overheidsdiensten (#government): the former page Koppelingen met de overheid (DSO STAM
@@ -34,6 +34,10 @@ class Component extends DCLogic {
     const apps = ['Dossiq', 'Openregister', 'Pipelinq'];
     const tabs = [['Algemeen', ''], ['Koppelingen', ''], ['Overheidsdiensten', ''], ['Ontwikkelaarsportaal', ''], ['Monitoring', ''], ['Bewaartermijnen', '']];
     const sections = [
+      { name: 'Versie-informatie', desc: 'Over deze integriq-installatie.', rows: [
+        { facts: [['Applicatie', 'Integriq'], ['Versie', '0.4.54'], ['Ondersteuning', 'support@conduction.nl; voor een SLA: sales@conduction.nl']] },
+        { buttons: [['Bijwerken', 'primary']] }
+      ] },
       { name: 'Rechten per actie', desc: 'Welke groep welke integratieactie mag uitvoeren. De server controleert dit bij elke aanroep.', rows: [
         { matrix: 'Actie', cols: ['admin', 'Functioneel beheer', 'Koppelbeheer', 'Behandelaars'], lines: [
           ['Bron aanmaken', [1, 1, 1, 0]],

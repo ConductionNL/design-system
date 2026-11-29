@@ -212,7 +212,7 @@ try {
 	const storage = account && args.storage ? `${args.storage}-${account.user.replace(/[^A-Za-z0-9_-]/g, '_')}.json` : null
 	let kept = null
 	try { kept = storage && fs.existsSync(storage) ? JSON.parse(fs.readFileSync(storage, 'utf8')) : null } catch { kept = null }
-	const lctx = await browser.newContext({ viewport: { width, height: boardHeight }, deviceScaleFactor: 1, locale: 'nl-NL', ...(kept ? { storageState: kept } : {}) })
+	const lctx = await browser.newContext({ viewport: { width, height: boardHeight }, deviceScaleFactor: 1, locale: process.env.COMPDIFF_LOCALE || 'nl-NL', ...(kept ? { storageState: kept } : {}) })
 	// A board drawn on a fixed date: the live page's clock reads that moment (timers keep running).
 	if (clock) await lctx.clock.setFixedTime(clock)
 	const lpage = await lctx.newPage()

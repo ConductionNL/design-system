@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>launchpad: beheer, profielvelden</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="LpBeheer" section="Profielvelden" title="Launchpad-beheer: profielvelden" scope="extra velden op het profiel van een medewerker" sections="{{ sections }}" hint-size="100%,1200px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // /settings/admin/launchpad, tab Profielvelden (review 29 Nov 2026, item 59): the fields as a table, then the
+    // form for a new field in the same card, the same shape as Detailvelden. Bewerken opens the same form in the
+    // dialog shell with the row's values filled in.
+    const sections = [
+      { name: 'Profielvelden', help: true, desc: 'Velden op het profiel van een medewerker, naast wat Nextcloud zelf bijhoudt. De widget Smoelenboek zoekt erop en toont ze op de kaart.', rows: [
+        { table: ['Label', 'Sleutel', 'Type', 'Ingevuld door', 'Zichtbaar voor', 'In widget', ''], lines: [
+          [{ strong: 'Expertise' }, 'expertise', 'Labels', 'De persoon zelf', 'Iedereen', 'Zoekbaar · Op de kaart', { buttons: [['Bewerken', ''], ['Verwijderen', '']] }],
+          [{ strong: 'Kostenplaats' }, 'kostenplaats', 'Tekst', 'LDAP-kenmerk departmentNumber', 'Dezelfde groep', 'Afdeling bij leesbevestigingen', { buttons: [['Bewerken', ''], ['Verwijderen', '']] }],
+          [{ strong: 'Werkdagen' }, 'werkdagen', 'Tekst', 'De persoon zelf', 'Iedereen', 'Op de kaart', { buttons: [['Bewerken', ''], ['Verwijderen', '']] }]
+        ] },
+        { heading: 'Nieuw profielveld' },
+        { pair: [{ label: 'Label', value: '' }, { label: 'Sleutel', value: '', hint: 'Kleine letters en underscores, wordt automatisch gevuld' }, { label: 'Type', value: 'Tekst', select: true, hint: 'Tekst, labels of datum' }] },
+        { pair: [{ label: 'Ingevuld door', value: 'De persoon zelf', select: true, hint: 'Of een LDAP-kenmerk, dan kan de persoon het niet wijzigen' }, { label: 'Zichtbaar voor', value: 'Iedereen', select: true, hint: 'Of alleen mensen in dezelfde groep' }] },
+        { check: 'Zoekbaar in de widget Smoelenboek', on: true },
+        { check: 'Op de kaart tonen', on: true },
+        { check: 'Gebruiken als afdeling bij leesbevestigingen', on: false, hint: 'Gezien en bevestigd telt dan per afdeling.' },
+        { buttons: [['Veld toevoegen', 'primary']] }
+      ] }
+    ];
+    return { sections };
+  }
+}
+</script>
+</body>
+</html>

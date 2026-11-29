@@ -18,12 +18,12 @@ body{margin:0}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
 class Component extends DCLogic {
   renderVals() {
-    // /settings/admin/launchpad, tab Aankondigingen (review 27 Nov 2026, items 15, 16 and 19): a section of the
-    // admin settings page, not a window. It does everything: create, edit, schedule, end and delete news and
-    // maintenance notices, and shows per announcement who saw it and who confirmed reading it. Femke de Wit
-    // manages announcements without being a Nextcloud admin, so she reaches this tab as a delegated admin
-    // setting and sees only the tabs her role allows. The widget only shows announcements with the check and the
-    // x; for her it links here. Likes, comments and follow live in the announcement's own view.
+    // /settings/admin/launchpad, tab Aankondigingen (review 27 Nov 2026, items 15, 16 and 19; 29 Nov, item 52): the
+    // list of news and maintenance notices, and per announcement who saw it and who confirmed reading it. Nieuwe
+    // aankondiging and Bewerken open the dialog LpAankondigingBewerken (the one dialog shell), so the list never
+    // changes into a form. Femke de Wit manages announcements without being a Nextcloud admin, so she reaches this
+    // tab as a delegated admin setting and sees only the tabs her role allows. The widget only shows announcements
+    // with the check and the x; for her it links here. Likes, comments and follow live in the announcement's own view.
     const sections = [
       { name: 'Aankondigingen', help: true, desc: 'Nieuws en onderhoudsmeldingen, actief, ingepland of beëindigd. Gezien telt zodra een aankondiging in beeld was; bevestigd telt bij het vinkje of het kruisje.', rows: [
         { radios: 'Toon', options: [['Actief', '', true], ['Ingepland', ''], ['Beëindigd', ''], ['Alles', '']] },
@@ -33,17 +33,14 @@ class Component extends DCLogic {
           [{ strong: 'Kantine gesloten op donderdag 16 oktober' }, 'Nieuws', { pill: 'Ingepland · 14 okt 08:00', tone: 'warning' }, '0', '0', { buttons: [['Bewerken', '']] }],
           [{ strong: 'Nieuwe parkeerregeling stadskantoor' }, 'Nieuws', { pill: 'Beëindigd · 30 sep' }, '160 van 164', '149', { buttons: [['Gezien en bevestigd', '']] }]
         ] },
-        { buttons: [['Nieuwe aankondiging', 'primary']] }
+        { buttons: [['Nieuwe aankondiging', 'primary']] },
+        { note: 'Nieuwe aankondiging en Bewerken openen het venster Aankondiging bewerken (LpAankondigingBewerken) boven deze lijst. Na Opslaan staat de lijst op het filter waar de aankondiging onder valt.', tone: 'plain' }
       ] },
-      { name: 'Bewerken: Nieuwe werkwijze Woo-verzoeken vanaf 1 november', desc: 'Gepubliceerd maandag 12 oktober 08:00 door Team informatie.', rows: [
-        { text: 'Titel', value: 'Nieuwe werkwijze Woo-verzoeken vanaf 1 november' },
-        { area: 'Tekst', rows: 4, value: 'Vanaf 1 november registreren we elk Woo-verzoek in dossiq. Lees de nieuwe werkinstructie en bevestig dat u die gelezen hebt.' },
-        { pair: [{ label: 'Doelgroep', value: 'Alle medewerkers, Team informatie', select: true }, { label: 'Soort', value: 'Nieuws', select: true, hint: 'Een onderhoudsmelding staat bovenaan elk dashboard tot de eindtijd' }] },
-        { pair: [{ label: 'Publiceren op', value: 'maandag 12 oktober 2026, 08:00' }, { label: 'Tonen tot (verplicht)', value: 'vrijdag 30 oktober 2026, 17:00', hint: 'Daarna verdwijnt het bericht vanzelf van elk dashboard. Nu beëindigen zet dit moment op nu.' }] },
-        { switch: 'Leesbevestiging vragen', on: true, hint: 'Iedereen in de doelgroep ziet een vinkje en een kruisje op de aankondiging en in de melding bovenaan; allebei tellen als gelezen.' },
-        { text: 'Bevestigen voor', value: 'vrijdag 30 oktober 2026' },
-        { switch: 'Leuk vinden, reageren en volgen toestaan', on: true, hint: 'Dat gebeurt in de aankondiging zelf, achter Openen in de widget, niet in de widget. Nu 24 keer leuk gevonden, 6 reacties, 41 volgers.' },
-        { buttons: [['Opslaan', 'primary'], ['Annuleren', ''], ['Nu beëindigen', ''], ['Verwijderen', 'danger']] }
+      { name: 'Widgets die om bevestiging vragen', desc: 'Widgets waarvan de eigenaar een leesbevestiging vraagt, op elk dashboard.', rows: [
+        { table: ['Widget', 'Dashboard', 'Bevestigd', 'Nog niet', 'Bevestigen voor', ''], lines: [
+          [{ strong: 'Werkinstructie Woo' }, 'Teamoverzicht Vergunningen', '19 van 23', '4', '30 oktober', { buttons: [['Bevestigingen bekijken', '']] }],
+          [{ strong: 'Huisregels stadskantoor' }, 'Intranet medewerkers', '140 van 164', '24', '15 november', { buttons: [['Bevestigingen bekijken', '']] }]
+        ] }
       ] },
       { name: 'Gezien en bevestigd', desc: 'Nieuwe werkwijze Woo-verzoeken vanaf 1 november, doelgroep 164 mensen.', rows: [
         { figures: [['Gezien', '151 van 164'], ['Bevestigd', '128'], ['Met het vinkje', '121'], ['Met het kruisje', '7'], ['Nog niet bevestigd', '36'], ['Nog niet gezien', '13']] },

@@ -94,8 +94,8 @@
   var anchorToBoard = {};  /* "portaliq-MijnZaken" -> board name */
   var SETS = [];           /* the sets this page shows */
 
-  /* one chosen set, or every set that has no gallery page of its own */
-  function pickSets() { return S.sets.filter(function (set) { return SET ? set.id === SET : !set.gallery; }); }
+  /* one chosen set, or every set: the overview shows all of them, a set's own page is a deep link into it */
+  function pickSets() { return S.sets.filter(function (set) { return !SET || set.id === SET; }); }
   function anchorOf(b) { return (b.id || (b.app + '/' + b.name)).replace(/\//g, '-'); }
   function rowKey(setId, rowId) { return setId + '/' + rowId; }
   function el(tag, attrs, kids) {
@@ -293,6 +293,7 @@
         head.appendChild(el('a', { href: withLang(BASE + 'design-systems.html#' + set.id), text: t('screens.set.about', 'About this design system') }));
       } else {
         head.appendChild(el('span', { class: 'sub', text: t('screens.set.themable', 'Follows the design system you pick') }));
+        if (DS && DS.systems[set.id]) head.appendChild(el('a', { href: withLang(BASE + 'design-systems.html#' + set.id), text: t('screens.set.about', 'About this design system') }));
       }
       /* a page of one set names it in its own hero, so the set heading would repeat it */
       var sec = el('section', { class: 'sc-set', id: 'set-' + set.id, 'data-set': set.id }, [SET ? null : head]);
@@ -425,35 +426,9 @@
   });
 
   /* ---------- anchors: #portaliq-MijnZaken, #portaliq (app), #row-<set>-<row> ---------- */
-  /* An anchor for a set that moved to a gallery of its own (an OpenProject board, its app,
-     or one of its rows under its old set) lands on that gallery, with the same anchor. */
-  function movedTo(h) {
-    if (SET) return null;
-    for (var i = 0; i < S.sets.length; i++) {
-      var set = S.sets[i];
-      if (!set.gallery) continue;
-      for (var j = 0; j < set.rows.length; j++) {
-        var row = set.rows[j];
-        if (row.app === h) return set.gallery + '#' + h;  /* the app anchor opens every row of the app there */
-        if (h.replace(/^row-[^-]+-/, '') === row.id) return set.gallery + '#row-' + set.id + '-' + row.id;
-        for (var k = 0; k < row.boards.length; k++) {
-          var b = S.boards[row.boards[k]];
-          if (b && anchorOf(b) === h) return set.gallery + '#' + h;
-        }
-      }
-      if (h === 'set-' + set.id || h === set.id) return set.gallery;
-    }
-    return null;
-  }
   function openHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     if (!h) return;
-    var moved = movedTo(h);
-    if (moved) {
-      var i = moved.indexOf('#');
-      location.replace(withLang(BASE + (i === -1 ? moved : moved.slice(0, i))) + (i === -1 ? '' : moved.slice(i)));
-      return;
-    }
     var name = anchorToBoard[h];
     if (name) {
       var b = S.boards[name];

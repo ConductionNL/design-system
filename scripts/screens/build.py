@@ -42,7 +42,7 @@ DESIGN_SYSTEMS = ['conduction', 'zuiddrecht', 'openproject', 'rijkshuisstijl', '
 # ([key, title, [names]]), `boards` and `notes`, drawn in its own token palette (flatten.PALETTES)
 # so the boards show that organisation with no theme loaded and still follow ?ds=. Every key is
 # prefixed with the set id, so a board name may repeat a Zuiddrecht one. `gallery` is its own page.
-ORG_SETS = {'kvk': {'title': 'KVK', 'gallery': '../kvk/'}}
+ORG_SETS = {'kvk': {'title': 'KVK'}}
 # app id -> a set of its own with its own gallery page; its boards are drawn and tokenized
 # like Zuiddrecht (same source dir, same theme) but listed apart from the Zuiddrecht set.
 # `gallery` is the page relative to preview/screens/; the /screens gallery hides these sets
@@ -171,7 +171,9 @@ def build_index():
                               'rows': [{'id': s, 'app': s, 'title': title, 'boards': keys}]})
     for s, org in ORG_SETS.items():
         canvas = load(SRC / s / 'canvas.json')
-        oset = {'id': s, 'title': org['title'], 'themable': True, 'gallery': org['gallery'], 'rows': []}
+        oset = {'id': s, 'title': org['title'], 'themable': True, 'rows': []}
+        if org.get('gallery'):
+            oset['gallery'] = org['gallery']
         for key, title, names, *rest in canvas['rows']:
             row = {'id': key, 'app': s, 'title': title, 'boards': [f'{s}-{n}' for n in names]}
             if rest and rest[0]:

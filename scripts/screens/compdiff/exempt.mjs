@@ -10,8 +10,11 @@
 //   side-states   a panel at the foot of a board that draws other states of the page side by side. Off by default.
 //   state-note    the caption strip and the explaining sentence of one state card in such a panel. Off by default;
 //                 on when --state-card measures that card (region.mjs).
+//   sample-list   a list the board draws at sample length where live lists every record it holds (TqTokenSet's
+//                 colour tokens and licence list, TqComponents' token editor), so what sits below it pairs by place
+//                 again. Off by default; live marks its list the same way, so both sides lose the same region.
 
-export const EXEMPT_KINDS = ['banner', 'side-states', 'state-note']
+export const EXEMPT_KINDS = ['banner', 'side-states', 'state-note', 'sample-list']
 export const DEFAULT_EXEMPT = ['banner']
 
 /**

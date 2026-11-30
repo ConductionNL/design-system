@@ -1838,3 +1838,12 @@ test('an icon-only close button named after its dialog ("Close tour") is the dia
 	const act = await measure(card('Close case', 'Close case'))
 	assert.equal(act.components.find((c) => c.title === 'Open the apps menu').header.actions, 1)
 })
+
+test('a tour spotlight (an empty ring box, or dim strips around a cut-out) is decoration, not a card', { skip }, async () => {
+	const card = '<div role="dialog" aria-labelledby="t" style="position:absolute;left:900px;top:104px;width:320px;background:#fff;border-radius:12px;padding:14px 16px"><h2 id="t" style="margin:0">Your apps in a row</h2><p>The apps you use most are at the top.</p><button>Next</button></div>'
+	const board = await measure(`<div aria-hidden="true" style="position:absolute;left:173px;top:110px;width:694px;height:160px;border-radius:12px;box-shadow:0 0 0 3px #fff,0 0 0 6px #3669a5,0 0 0 9999px rgba(27,28,29,.45)"></div>${card}`)
+	assert.deepEqual(board.components.filter((c) => c.role === 'card' || c.role === 'dialog-card').map((c) => c.rect.x), [])
+	const strip = (l, t, w, h) => `<div style="position:fixed;left:${l}px;top:${t}px;width:${w}px;height:${h}px;background:rgba(0,0,0,.5)"></div>`
+	const live = await measure(`<div role="dialog" aria-modal="false">${strip(0, 0, 1440, 110)}${strip(0, 270, 1440, 630)}${strip(0, 110, 173, 160)}${strip(867, 110, 573, 160)}<div aria-hidden="true" style="position:fixed;left:173px;top:110px;width:694px;height:160px;box-shadow:0 0 0 2px #3669a5"></div></div>${card}`)
+	assert.deepEqual(live.components.filter((c) => c.role === 'card' || c.role === 'dialog-card').map((c) => c.rect.x), [])
+})

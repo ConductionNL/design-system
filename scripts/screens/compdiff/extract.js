@@ -244,6 +244,9 @@ window.__compdiffExtract = function () {
 		const tinted = opaque(cs.backgroundColor) && el.parentElement && cs.backgroundColor !== bgBehind(el.parentElement)
 		if (r.height < 48 && !band && !((framed(el, cs) === 'background' || (framed(el, cs) === 'border' && tinted)) && el.textContent.trim() && !el.querySelector(INTERACTIVE))) continue
 		if ((cs.position === 'fixed' || cs.position === 'absolute') && r.width >= VW * 0.9) continue
+		// An empty box laid over the page is a spotlight's decoration (a tour's ring, the dim strips around its
+		// cut-out), drawn as one box with a wide shadow on a board and as several boxes on live: not a card.
+		if ((cs.position === 'fixed' || cs.position === 'absolute') && el.childElementCount === 0 && !el.textContent.trim()) continue
 		if (r.width >= VW * 0.75 && r.height >= window.innerHeight * 0.6) continue
 		// The column that holds the page's title is the page (narrowed by an open side panel), not a card on it.
 		if (pageTitle && el.contains(pageTitle) && r.height >= window.innerHeight * 0.6) continue

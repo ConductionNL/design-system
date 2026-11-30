@@ -24,7 +24,7 @@ a{color:#0070b9}a:hover{color:#00526e}
 .k-dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;font-size:15px}
 .k-dl div{display:flex;flex-direction:column;gap:3px;padding-bottom:10px;border-bottom:1px solid #efefef}
 .k-dl dt{font-size:13px;color:#757575}.k-dl dd{margin:0;font-weight:500}
-.k-tab{display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:4px 4px 0 0;font-size:15px;color:#343434;text-decoration:none;border-bottom:3px solid transparent}
+.k-tab{display:inline-flex;align-items:center;height:40px;padding:0 14px;font-size:15px;color:#343434;text-decoration:none;border-bottom:3px solid transparent}
 .k-tab[aria-selected="true"]{color:#00526e;font-weight:500;border-bottom-color:#aa418c;background:#ffffff}
 .k-th{font-size:13px;font-weight:500;color:#757575;text-align:left;padding:10px 14px;border-bottom:1px solid #d9d9d9;background:#ffffff;white-space:nowrap}
 .k-td{font-size:15px;padding:12px 14px;border-bottom:1px solid #efefef;vertical-align:top}
@@ -80,17 +80,18 @@ a{color:#0070b9}a:hover{color:#00526e}
 class Component extends DCLogic {
   renderVals() {
     const active = this.props.active ?? '';
-    const names = [['Intranet', 'LpStart.dc.html'], ['dossiq', 'DqWerkvoorraad.dc.html'], ['pipelinq', 'PqContact.dc.html'], ['Agenda', '#'], ['Mail', '#']];
+    const LABEL = { dossiq: 'Dossiq', pipelinq: 'Pipelinq', launchpad: 'Launchpad' };
+    const names = [['Intranet', 'LpStart.dc.html'], ['Dossiq', 'DqWerkvoorraad.dc.html'], ['Pipelinq', 'PqContact.dc.html'], ['Agenda', '#'], ['Mail', '#']];
     const pins = names.map(([name, href]) => {
-      const on = name === active;
+      const on = name.toLowerCase() === String(active).toLowerCase();
       return { name, href, current: on ? 'page' : 'false',
-        style: 'display: inline-flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 4px; font-size: 15px; text-decoration: none; white-space: nowrap; ' +
+        style: 'display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; ' +
           (on ? 'background: #e6f2f5; color: #00526e; font-weight: 500; box-shadow: inset 0 -3px 0 #aa418c;' : 'color: #343434; font-weight: 400;') };
     });
     const create = this.props.create ?? 'Nieuwe zaak';
     const menuOpen = String(this.props.menu ?? '') === 'open';
     return {
-      app: this.props.app ?? 'dossiq', placeholder: this.props.placeholder ?? 'Zoek op KVK-nummer, naam of zaaknummer',
+      app: LABEL[this.props.app ?? 'dossiq'] ?? (this.props.app ?? 'dossiq'), placeholder: this.props.placeholder ?? 'Zoek op KVK-nummer, naam of zaaknummer',
       role: this.props.role ?? 'Registratiemedewerker', user: this.props.user ?? 'Sanne Verhoeven', initials: this.props.initials ?? 'SV',
       notifications: this.props.notifications ?? '3',
       pins, createBar: create !== 'uit', create,

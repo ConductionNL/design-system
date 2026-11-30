@@ -72,7 +72,7 @@ class Component extends DCLogic {
     const pinnedRaw = app === 'pipelinq'
       ? [['Terugbelverzoeken', 'PqContact.dc.html'], ['Wacht op ondernemer', 'PqContact.dc.html']]
       : [['Inschrijvingen vandaag', 'DqWerkvoorraad.dc.html'], ['Termijn deze week', 'DqWerkvoorraad.dc.html']];
-    const base = 'display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: 4px; text-decoration: none; font-size: 15px; ';
+    const base = 'display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; text-decoration: none; font-size: 15px; ';
     const style = (on) => base + (on ? 'background: #e6f2f5; color: #00526e; font-weight: 500; box-shadow: inset 3px 0 0 #00526e;' : 'color: #343434; font-weight: 400;');
     const groups = raw.map((g) => ({
       title: g.title, hasTitle: !!g.title,
@@ -81,7 +81,7 @@ class Component extends DCLogic {
     const pinned = pinnedRaw.map(([label, href]) => ({ label, href, current: label === active ? 'page' : 'false', style: style(label === active) }));
     const settingsOn = active === 'Geavanceerd';
     return {
-      appName: app, groups, pinned,
+      appName: app === 'pipelinq' ? 'Pipelinq' : 'Dossiq', groups, pinned,
       primary: app === 'pipelinq' ? 'Nieuw contactmoment' : 'Nieuwe zaak',
       primaryHref: app === 'pipelinq' ? 'PqContact.dc.html' : 'DqZaakEenmanszaak.dc.html',
       settingsHref: app === 'pipelinq' ? '#' : 'DqZaaktypen.dc.html', settingsCurrent: settingsOn ? 'page' : 'false', settingsStyle: style(settingsOn)

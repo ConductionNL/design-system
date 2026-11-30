@@ -9,7 +9,7 @@ Since r25 every lane measures its own boards with compdiff into a directory of i
 reads one run directory per round with a verdicts.tsv, so this script makes that directory:
 
 - every <Board>.json under the lane directories that names a board in preview/screens/screens.json,
-  whose file name is exactly its board name (variants such as DqTaak-oldroute.json are left out);
+  whose file name is exactly its board name (variants such as DqTask-oldroute.json are left out);
 - when two lanes measured the same board, the one with the latest measuredAt (the lane's final run);
 - copied with its pngs and .md into --out, which is emptied of earlier board files first;
 - then scripts/screens/compdiff/verdict.mjs writes verdicts.tsv and verdicts.md there, in the header

@@ -65,7 +65,7 @@ test('a wrapping bar with display: contents rows is measured as one toolbar line
 })
 
 test('a wrapper around a form row is not the toolbar: the row and its gap are', { skip }, async () => {
-	// DqTermijnen's quarter form: a widget box (flex column, gap 8) holding the form (flex row, gap 16).
+	// DqDeadlines's quarter form: a widget box (flex column, gap 8) holding the form (flex row, gap 16).
 	const r = await measure(`<div style="position:absolute;left:300px;top:200px;width:1000px">
 		<div class="box" style="display:flex;flex-direction:column;gap:8px">
 			<form style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px"><input style="height:40px;width:130px">${btn('Rapport laden')}${btn('CSV exporteren')}</form>
@@ -350,7 +350,7 @@ test('the frame that hugs a drawn map is the map\'s edge, not a box left unmeasu
 	assert.deepEqual(r.unmeasured, [])
 })
 
-test('a pill set apart by a space-between row has no gap of its own: the room is the texts\' (DqAanMijToegewezen)', { skip }, async () => {
+test('a pill set apart by a space-between row has no gap of its own: the room is the texts\' (DqAssignedToMe)', { skip }, async () => {
 	const card = (due) => `<div style="width:222px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px">
 		<span style="display:inline-block;padding:3px 10px;border-radius:12px;background:#e8e6f6;font-size:13px;font-weight:600">In behandeling</span><span style="font-size:14px;font-weight:600">${due}</span></div>`
 	const r = await measure(`<div style="position:absolute;left:300px;top:200px">${card('Termijn 25 okt')}</div><div style="position:absolute;left:600px;top:200px;display:flex;gap:8px"><span style="display:inline-block;padding:3px 10px;border-radius:12px;background:#e8e6f6;font-size:13px">Open</span><span>3</span></div>`)
@@ -359,7 +359,7 @@ test('a pill set apart by a space-between row has no gap of its own: the room is
 	assert.equal(pills.find((p) => p.label === 'Open').props.gapNext, 8)
 })
 
-test('a drawn avatar\'s initials in an svg are its picture, not the row\'s text (DqFilterDelen "HD Hanneke de Boer")', { skip }, async () => {
+test('a drawn avatar\'s initials in an svg are its picture, not the row\'s text (DqShareFilter "HD Hanneke de Boer")', { skip }, async () => {
 	const r = await measure(`<ul role="listbox" style="position:absolute;left:431px;top:300px;width:578px;margin:0;padding:0;list-style:none">
 		<li role="option" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 14px"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="16" fill="#f7f8ef"></circle><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="400">HD</text></svg><span style="font-size:14px;font-weight:600">Hanneke de Boer</span></li>
 		<li role="option" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 14px"><span style="font-size:14px;font-weight:600">Hanna Bos</span></li></ul>`)

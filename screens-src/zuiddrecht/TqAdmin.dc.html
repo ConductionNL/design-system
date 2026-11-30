@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>thematiq: beheerpagina met tabbladen (gedeeld deel)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="NcAdminSettings" app="Thema's en uiterlijk" max-width="1240px" app-icon="{{ icon }}" apps="{{ apps }}" title="{{ title }}" section="{{ section }}" tabs="{{ tabs }}" tabs-label="Onderdelen van Thema's en uiterlijk" scope="{{ scope }}" role="{{ role }}" user="{{ user }}" initials="{{ initials }}" sections="{{ sections }}" hint-size="100%,1400px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"section":{"editor":"text","default":"Algemeen"},"title":{"editor":"text","default":""},"scope":{"editor":"text","default":"geldt voor de hele organisatie, elke kaart slaat apart op"},"role":{"editor":"text","default":"Communicatieadviseur"},"user":{"editor":"text","default":"Pieter Jansen"},"initials":{"editor":"text","default":"PJ"},"sections":{"editor":null,"default":[]},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The one admin page of thematiq: /settings/admin/theming, Nextcloud's section Thema's en uiterlijk, where
+    // lib/Settings/Admin.php registers thematiq's settings under Nextcloud's own theming form (ADR-004 Settings,
+    // ADR-079). The generic admin page (NcAdminSettings): Beheerinstellingen in the top bar, Nextcloud's
+    // settings menu on the left with Thema's en uiterlijk selected, the head with the breadcrumb and the underline
+    // tab strip, one card per feature with Opslaan at the right of the card it saves. The tab list is the one
+    // TqAdminHeader draws (keep both the same): Algemeen #general, Naam, kleur en logo #nextcloud, Eigen sets en
+    // galerij #sets, Indeling #layout, Letters en donker #typography, Componenten en tokens #tokens, Groepen en apps
+    // #groups, Wijzigingen #log. The version card is the first card of Algemeen. No buildiq square.
+    const tabs = [['Algemeen', ''], ['Naam, kleur en logo', ''], ['Eigen sets en galerij', ''], ['Indeling', ''], ['Letters en donker', ''], ['Componenten en tokens', ''], ['Groepen en apps', ''], ['Wijzigingen', '7']];
+    const section = this.props.section || 'Algemeen';
+    return {
+      tabs, section,
+      title: this.props.title || ("Thema's en uiterlijk: " + section.toLowerCase()),
+      scope: this.props.scope || 'geldt voor de hele organisatie, elke kaart slaat apart op',
+      role: this.props.role || 'Communicatieadviseur', user: this.props.user || 'Pieter Jansen', initials: this.props.initials || 'PJ',
+      apps: ['Decidiq', 'Dossiq', 'Launchpad', 'Openregister', 'Pipelinq', 'Portaliq'],
+      icon: 'M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z',
+      sections: Array.isArray(this.props.sections) ? this.props.sections : []
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -14,16 +14,17 @@ body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
 </style>
 </helmet>
-<dc-import name="NcBeheerInstellingen" app="Buildiq" max-width="1240px" app-icon="M12,16L19.36,10.27L21,9L12,2L3,9L4.63,10.27M12,18.54L4.62,12.81L3,14.07L12,21.07L21,14.07L19.37,12.8L12,18.54Z" apps="{{ apps }}" section="Algemeen" tabs="{{ tabs }}" scope="alleen voor beheerders, elke sectie slaat apart op" role="Functioneel beheerder" sections="{{ sections }}" hint-size="100%,1710px"></dc-import>
+<dc-import name="NcBeheerInstellingen" app="Buildiq" max-width="1240px" app-icon="M12,16L19.36,10.27L21,9L12,2L3,9L4.63,10.27M12,18.54L4.62,12.81L3,14.07L12,21.07L21,14.07L19.37,12.8L12,18.54Z" apps="{{ apps }}" section="Algemeen" tabs="{{ tabs }}" scope="alleen voor beheerders, elke sectie slaat apart op" role="Functioneel beheerder" sections="{{ sections }}" hint-size="100%,2080px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1710}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2080}}'>
 class Component extends DCLogic {
   renderVals() {
     // /settings/admin/buildiq#general: lib/Settings/AdminSettings.php mounts src/views/settings/AdminRoot.vue
     // (CnAdminSettingsShell, look board, tabs underline, the tab in the fragment, lazy). Fleet rule admin-settings-tabs
     // (hydra, ADR-004 Settings, 29 Nov 2026, row 15): one page, two tabs. Drawn: the tab Algemeen (versie-informatie,
-    // register, sjabloonregistry with the #section-store anchor the Integrations page links to, gezondheid and
-    // taalmodel). The tab Startersjablonen (#templates) holds one action card: Startersjablonen installeren, the
+    // register, sjabloonregistry with the #section-store anchor the Integrations page links to, functies with
+    // the three admin switches allow_offline_apps, allow_script_steps and allow_page_code (decision 29 Nov 2026,
+    // option a), gezondheid and taalmodel). The tab Startersjablonen (#templates) holds one action card: Startersjablonen installeren, the
     // seed-templates action that puts the four built-in templates on the Marketplace or repairs a partial install;
     // existing templates stay as they are.
     const apps = ['Dossiq', 'Pipelinq', 'Portaliq'];
@@ -42,6 +43,12 @@ class Component extends DCLogic {
         { text: 'Registersegment', value: 'templates' },
         { text: 'Leestoken (alleen schrijven)', value: '', placeholder: 'Een opgeslagen token wordt nooit getoond' },
         { note: 'Alleen https-adressen op de toegestane lijst; buildiq haalt de store via een eigen proxy op.' },
+        { buttons: [['Opslaan', 'primary']] }
+      ] },
+      { name: 'Functies', desc: 'Wat app-eigenaren in buildiq mogen. Elke schakelaar staat standaard uit.', rows: [
+        { switch: 'Apps offline laten werken', on: false, hint: 'Een app waarvan de maker records of formulieren heeft gekozen om mee te nemen, bewaart die op het apparaat en synchroniseert offline ingevulde formulieren.' },
+        { switch: 'Scriptstappen in automatiseringen toestaan', on: false, hint: 'App-eigenaren mogen een scriptstap aan een automatisering toevoegen. Het script draait alleen in de coderunner van OpenRegister. Uitzetten schakelt elke automatisering met een scriptstap uit.' },
+        { switch: 'Code op pagina\'s toestaan', on: false, hint: 'App-eigenaren schrijven dan eigen HTML, CSS en JavaScript op een pagina, en berekende kolommen en velden. De code draait in een sandbox zonder netwerk. Uit: code toont een plaatshouder en berekende waarden blijven leeg.' },
         { buttons: [['Opslaan', 'primary']] }
       ] },
       { name: 'Gezondheid', desc: 'Wat buildiq nodig heeft.', rows: [

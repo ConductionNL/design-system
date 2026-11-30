@@ -307,7 +307,7 @@ test('takes the keyboard focus rings off a focused field and its wrapper, and ke
 test('an injection is off unless a file is named, and a flag without a file is refused', () => {
 	const read = (f) => `contents of ${f}`
 	assert.equal(readInjection({}, read), null)
-	assert.equal(readInjection({ board: 'PtUitnodigen', url: '/apps/portaliq' }, read), null)
+	assert.equal(readInjection({ board: 'PtInvite', url: '/apps/portaliq' }, read), null)
 	assert.deepEqual(readInjection({ 'inject-css': 'fix.css' }, read), { css: 'contents of fix.css', js: null, files: { css: 'fix.css' } })
 	assert.deepEqual(readInjection({ 'inject-css': 'fix.css', 'inject-js': 'fix.js' }, read).files, { css: 'fix.css', js: 'fix.js' })
 	assert.throws(() => readInjection({ 'inject-css': 'true' }, read), /--inject-css needs a file/)

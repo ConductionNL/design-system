@@ -12,7 +12,7 @@
 //   { "dragFiles": "<selector>", "files": ["<name>", ...] }   drags files over a drop zone and holds them there,
 //                                                            without dropping (a board that draws the drop state)
 //   { "goto": "<path>" }                             opens another page of the same instance and waits for it, for
-//                                                    a board that draws what visiting pages leaves behind (DqMijnWerk
+//                                                    a board that draws what visiting pages leaves behind (DqMyWork
 //                                                    "Verder werken" lists the cases opened last); end on the route
 //                                                    the board is measured at
 //   { "offline": true }                              takes the page off the network (navigator.onLine false, the
@@ -74,7 +74,7 @@ export function normaliseStep(step, index = 0) {
 }
 
 /**
- * Read a --width argument: the viewport both pages are measured at, so a phone board (MobielZaak, 390px) is compared
+ * Read a --width argument: the viewport both pages are measured at, so a phone board (MobileCase, 390px) is compared
  * with the live page at a phone's width. Unset, 1440, the width every desktop board is drawn at.
  *
  * @param {string|undefined} arg The argument.

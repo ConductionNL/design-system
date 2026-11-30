@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>launchpad: beheer, aankondigingen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="LpAdmin" section="Aankondigingen" title="Launchpad-beheer: aankondigingen" scope="nieuws en onderhoudsmeldingen voor iedereen" role="Communicatie, gedelegeerd beheer" user="Femke de Wit" initials="FW" sections="{{ sections }}" hint-size="100%,1800px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // /settings/admin/launchpad, tab Aankondigingen (review 27 Nov 2026, items 15, 16 and 19; 29 Nov, item 52): the
+    // list of news and maintenance notices, and per announcement who saw it and who confirmed reading it. Nieuwe
+    // aankondiging and Bewerken open the dialog LpEditAnnouncement (the one dialog shell), so the list never
+    // changes into a form. Femke de Wit manages announcements without being a Nextcloud admin, so she reaches this
+    // tab as a delegated admin setting and sees only the tabs her role allows. The widget only shows announcements
+    // with the check and the x; for her it links here. Likes, comments and follow live in the announcement's own view.
+    const sections = [
+      { name: 'Aankondigingen', help: true, desc: 'Nieuws en onderhoudsmeldingen, actief, ingepland of beëindigd. Gezien telt zodra een aankondiging in beeld was; bevestigd telt bij het vinkje of het kruisje.', rows: [
+        { radios: 'Toon', options: [['Actief', '', true], ['Ingepland', ''], ['Beëindigd', ''], ['Alles', '']] },
+        { table: ['Aankondiging', 'Soort', 'Status', 'Gezien', 'Bevestigd', ''], lines: [
+          [{ strong: 'Nieuwe werkwijze Woo-verzoeken vanaf 1 november' }, 'Nieuws', { pill: 'Actief · 12 okt tot 30 okt', tone: 'success' }, '151 van 164', '128', { buttons: [['Bewerken', ''], ['Gezien en bevestigd', '']] }],
+          [{ strong: 'Zaaksysteem in onderhoud zaterdag 10 oktober 08:00 tot 12:00' }, 'Onderhoudsmelding', { pill: 'Actief · tot za 12:00', tone: 'success' }, '164 van 164', '97', { buttons: [['Bewerken', ''], ['Gezien en bevestigd', '']] }],
+          [{ strong: 'Kantine gesloten op donderdag 16 oktober' }, 'Nieuws', { pill: 'Ingepland · 14 okt 08:00', tone: 'warning' }, '0', '0', { buttons: [['Bewerken', '']] }],
+          [{ strong: 'Nieuwe parkeerregeling stadskantoor' }, 'Nieuws', { pill: 'Beëindigd · 30 sep' }, '160 van 164', '149', { buttons: [['Gezien en bevestigd', '']] }]
+        ] },
+        { buttons: [['Nieuwe aankondiging', 'primary']] },
+        { note: 'Nieuwe aankondiging en Bewerken openen het venster Aankondiging bewerken (LpEditAnnouncement) boven deze lijst. Na Opslaan staat de lijst op het filter waar de aankondiging onder valt.', tone: 'plain' }
+      ] },
+      { name: 'Widgets die om bevestiging vragen', desc: 'Widgets waarvan de eigenaar een leesbevestiging vraagt, op elk dashboard.', rows: [
+        { table: ['Widget', 'Dashboard', 'Bevestigd', 'Nog niet', 'Bevestigen voor', ''], lines: [
+          [{ strong: 'Werkinstructie Woo' }, 'Teamoverzicht Vergunningen', '19 van 23', '4', '30 oktober', { buttons: [['Bevestigingen bekijken', '']] }],
+          [{ strong: 'Huisregels stadskantoor' }, 'Intranet medewerkers', '140 van 164', '24', '15 november', { buttons: [['Bevestigingen bekijken', '']] }]
+        ] }
+      ] },
+      { name: 'Gezien en bevestigd', desc: 'Nieuwe werkwijze Woo-verzoeken vanaf 1 november, doelgroep 164 mensen.', rows: [
+        { figures: [['Gezien', '151 van 164'], ['Bevestigd', '128'], ['Met het vinkje', '121'], ['Met het kruisje', '7'], ['Nog niet bevestigd', '36'], ['Nog niet gezien', '13']] },
+        { para: 'Deadline vrijdag 30 oktober. Wie nog niet bevestigde krijgt de aankondiging op elk dashboard tot de deadline.' },
+        { link: 'Wie heeft gezien en bevestigd?' }
+      ] },
+      { name: 'Zo staat het in de widget', desc: 'De widget Aankondigingen toont alleen de aankondiging met het vinkje en het kruisje en de link Openen. Leuk vinden, reacties en volgen staan achter Openen. Wie aankondigingen mag beheren ziet in de widget de link Beheren, die hierheen leidt.', rows: [
+        { note: 'Aankondiging · Team informatie · maandag 12 oktober. Nieuwe werkwijze Woo-verzoeken vanaf 1 november. Vanaf 1 november registreren we elk Woo-verzoek in dossiq. Lees de nieuwe werkinstructie en bevestig dat u die gelezen hebt. [Gelezen] [x] Vóór 30 oktober · Openen · Beheren' }
+      ] }
+    ];
+    return { sections };
+  }
+}
+</script>
+</body>
+</html>

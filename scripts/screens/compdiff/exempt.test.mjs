@@ -54,8 +54,8 @@ test('an unknown kind or a bare --exempt is refused', () => {
 })
 
 test('--exempt is a flag compdiff reads, and a bad kind exits 2 before a browser starts', () => {
-	assert.deepEqual(unknownFlags(['--board', 'DqZaken', '--url', '/apps/dossiq/cases', '--exempt', 'banner|side-states']), [])
-	const r = spawnSync(process.execPath, [path.join(HERE, 'compdiff.mjs'), '--board', 'DqZaken', '--url', '/apps/dossiq/cases', '--exempt', 'toast'], { encoding: 'utf8', env: { ...process.env, COMPDIFF_USER: 'x', COMPDIFF_PASSWORD: 'x' } })
+	assert.deepEqual(unknownFlags(['--board', 'DqCases', '--url', '/apps/dossiq/cases', '--exempt', 'banner|side-states']), [])
+	const r = spawnSync(process.execPath, [path.join(HERE, 'compdiff.mjs'), '--board', 'DqCases', '--url', '/apps/dossiq/cases', '--exempt', 'toast'], { encoding: 'utf8', env: { ...process.env, COMPDIFF_USER: 'x', COMPDIFF_PASSWORD: 'x' } })
 	assert.equal(r.status, 2)
 	assert.match(r.stderr, /--exempt toast: unknown kind/)
 })

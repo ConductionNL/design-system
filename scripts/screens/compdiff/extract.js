@@ -539,6 +539,9 @@ window.__compdiffExtract = function () {
 			// boxed part (a pill or a framed row) and no term list.
 			if (e.matches('dl') || e.querySelector('dl, dt, li')) return false
 			const ecs = getComputedStyle(e)
+			// An uppercase label under the title heads a section of the content (LpDemoKcc "Veelgestelde vragen" over
+			// its link cards); a description is never set in capitals.
+			if (ecs.textTransform === 'uppercase') return false
 			const lh = px(ecs.lineHeight) || px(ecs.fontSize) * 1.25
 			if (e.getBoundingClientRect().height > lh * 2 + 2) return false
 			// The line itself counts: a pill set straight under the title, with no wrapper, is boxed too.

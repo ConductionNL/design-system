@@ -284,6 +284,16 @@ test('a control named by an aria-label that starts with its visible text pairs w
 	assert.deepEqual([c.pairs.length, c.missing.length, c.extra.length], [0, 1, 1])
 })
 
+test('a control of the same size whose name goes on after its visible text pairs with the board\'s control of that text', () => {
+	const el = (label, x, w) => ({ kind: 'button', label, inControl: null, container: 1, interactive: true, rect: { x, y: 540, w, h: 30 }, props: { h: 30, borderRadius: 8, background: 'rgb(54, 105, 165)', border: 0, fontSize: 13 } })
+	const r = pairElements([el('Deelnemen', 846, 87)], [el('Deelnemen aan Overleg Havenpark', 846, 87)], 900)
+	assert.deepEqual([r.pairs.length, r.missing.length, r.extra.length], [1, 0, 0])
+	// Control: a wider control whose name only starts with the same word ("Deelnemen aan alle overleggen", a toolbar
+	// button) is another control.
+	const c = pairElements([el('Deelnemen', 846, 87)], [el('Deelnemen aan alle overleggen', 300, 220)], 900)
+	assert.deepEqual([c.pairs.length, c.missing.length, c.extra.length], [0, 1, 1])
+})
+
 test('a tag in a list row does not stand for a chip outside the rows (an active-filter chip in the toolbar)', () => {
 	const tag = (label, x, y, h, inRow, background) => ({ kind: 'pill', label, inControl: null, interactive: false, inRow, container: inRow ? 6 : 5, rect: { x, y, w: 60, h }, props: { h, borderRadius: h / 2, border: 0, background, color: 'rgb(0, 0, 0)', fontSize: 13, fontWeight: 600, paddingLeft: 10, paddingRight: 10, icon: false, text: true, badge: false, gapNext: null } })
 	const chips = [tag('Soort: Verzoek', 713, 253, 30, false, 'rgb(234, 240, 247)'), tag('Status: Nieuw', 860, 253, 30, false, 'rgb(234, 240, 247)')]

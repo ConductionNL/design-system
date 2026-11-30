@@ -45,6 +45,9 @@ test('banners are exempt by default, side states only when named', () => {
 	assert.deepEqual(parseExempt('none'), [])
 	assert.deepEqual(parseExempt('side-states'), ['side-states'])
 	assert.deepEqual(parseExempt('banner|side-states|banner'), ['banner', 'side-states'])
+	// A sample-length list (TqTokenSet's colour tokens) leaves only when named, never by default.
+	assert.deepEqual(parseExempt('banner|sample-list'), ['banner', 'sample-list'])
+	assert.ok(!parseExempt(undefined).includes('sample-list'))
 })
 
 test('an unknown kind or a bare --exempt is refused', () => {

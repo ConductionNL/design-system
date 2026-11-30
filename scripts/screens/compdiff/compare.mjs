@@ -354,9 +354,13 @@ export function pairElements (B = [], L = [], H = 2000, cards = []) {
 	// A control whose accessible name starts with its visible text and a colon ("Beschikbaar: routering stelt je in de
 	// wachtrij") is the control the other side names by that text: one control, not one missing and one extra.
 	const named = (long, short) => { const a = (long || '').trim().toLowerCase(), b = (short || '').trim().toLowerCase(); return b.length >= 3 && a.startsWith(`${b}:`) }
+	// So is a button of the same size whose name goes on after its visible text and a space (label in name, WCAG
+	// 2.5.3: "Deelnemen aan Overleg Havenpark" on a button that shows Deelnemen).
+	const sameSize = (x, y) => Math.abs(x.rect.w - y.rect.w) <= 8 && Math.abs(x.rect.h - y.rect.h) <= 4
+	const extended = (long, short) => { const a = (long || '').trim().toLowerCase(), b = (short || '').trim().toLowerCase(); return b.length >= 3 && a.startsWith(`${b} `) }
 	for (const b of B) {
 		if (usedB.has(b) || !norm(b.label)) continue
-		const l = L.find((x) => !usedL.has(x) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label)))
+		const l = L.find((x) => !usedL.has(x) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label) || (x.kind === 'button' && b.kind === 'button' && sameSize(x, b) && (extended(x.label, b.label) || extended(b.label, x.label)))))
 		if (l) { usedB.add(b); usedL.add(l); pairs.push({ board: b, live: l, by: 'label' }) }
 	}
 	// A filter chip reads "<field>: <value>" ("Deadline: 1 tot en met 31 oktober", its remove button "Filter

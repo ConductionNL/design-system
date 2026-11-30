@@ -20,18 +20,18 @@ class ExtractTest(unittest.TestCase):
         self.assertEqual(COMMON_MIN, 3, 'the cases below draw three boards for a common string')
 
     def test_shared_string_used_by_fewer_boards_stays_common(self):
-        data = screens('KqKluisBewerken', 'PlRapporten', 'DqZaak')
-        per = {'KqKluisBewerken': ['Werk'], 'PlRapporten': ['Werk', 'Rapporten'], 'DqZaak': ['Zaak']}
+        data = screens('KqEditVault', 'PlReports', 'DqCase')
+        per = {'KqEditVault': ['Werk'], 'PlReports': ['Werk', 'Rapporten'], 'DqCase': ['Zaak']}
         common_old = {'_comment': '', 'Werk': 'Work'}
         common, common_new, written = plan(data, per, common_old, {}, None)
         self.assertIn('Werk', common)
         self.assertEqual(common_new['Werk'], 'Work')
-        self.assertNotIn('Werk', written['KqKluisBewerken'])
-        self.assertNotIn('Werk', written['PlRapporten'])
+        self.assertNotIn('Werk', written['KqEditVault'])
+        self.assertNotIn('Werk', written['PlReports'])
 
     def test_shared_string_no_board_uses_is_dropped(self):
-        data = screens('DqZaak')
-        _, common_new, _ = plan(data, {'DqZaak': ['Zaak']}, {'Werkpakketten': 'Work packages'}, {}, None)
+        data = screens('DqCase')
+        _, common_new, _ = plan(data, {'DqCase': ['Zaak']}, {'Werkpakketten': 'Work packages'}, {}, None)
         self.assertNotIn('Werkpakketten', common_new)
 
     def test_string_that_becomes_common_keeps_its_translation(self):

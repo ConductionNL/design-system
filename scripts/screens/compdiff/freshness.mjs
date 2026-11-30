@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 // Whether a flattened board (preview/screens/boards/<Key>.html) still matches its source: scripts/screens/board_fresh.py
-// flattens the board in memory from screens-src/ (with every board it imports, such as DqKop) and compares the result
+// flattens the board in memory from screens-src/ (with every board it imports, such as DqHeader) and compares the result
 // with the file. A stale preview draws an old board, and a measurement against it reports differences the source has
 // already fixed. File and commit times cannot tell: a checkout gives every file the same mtime, and a rebuild that
 // writes identical output commits nothing, so the preview's last commit stays older than its source's.

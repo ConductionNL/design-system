@@ -12,7 +12,7 @@ No npm packages.
 
 ## Edit a screen
 
-1. Edit the board in `screens-src/<set>/<Name>.dc.html`. A shared part (header, footer, side bar) lives in its own board, for example `Kop.dc.html`, and every board that imports it changes with it.
+1. Edit the board in `screens-src/<set>/<Name>.dc.html`. A shared part (header, footer, side bar) lives in its own board, for example `Header.dc.html`, and every board that imports it changes with it.
 2. Rebuild that board: `python3 scripts/screens/build.py --only Name`. For a school board use its key, for example `--only wilgenboom-Home`. Changed a shared part? Rebuild everything.
    `python3 scripts/screens/board_fresh.py Name` tells whether a flattened board still matches its source (compdiff refuses a stale one).
 3. Open `preview/screens/boards/Name.html` in a browser, or the gallery with `python3 -m http.server` in `preview/`.
@@ -28,7 +28,7 @@ No npm packages.
 
 For every board:
 
-1. **Index.** `preview/screens/screens.json` lists the sets, rows and boards. Every board has a stable id `<app>/<Name>`, for example `portaliq/MijnZaken` or `wilgenboom/Home`. A school board whose name is also used elsewhere gets its set as a prefix in its key and file name (`wilgenboom-Home`), never in its id. An app listed under `OWN_SETS` in `build.py` (OpenProject) is drawn and tokenized like Zuiddrecht but becomes a set of its own with a `gallery` page: `preview/openproject/` shows it through the same `gallery.js` (`data-set="openproject"`), `/screens` hides it and sends its old anchors there, and `board.html` links back to it.
+1. **Index.** `preview/screens/screens.json` lists the sets, rows and boards. Every board has a stable id `<app>/<Name>`, for example `portaliq/MyCases` or `wilgenboom/Home`. A school board whose name is also used elsewhere gets its set as a prefix in its key and file name (`wilgenboom-Home`), never in its id. An app listed under `OWN_SETS` in `build.py` (OpenProject) is drawn and tokenized like Zuiddrecht but becomes a set of its own with a `gallery` page: `preview/openproject/` shows it through the same `gallery.js` (`data-set="openproject"`), `/screens` hides it and sends its old anchors there, and `board.html` links back to it.
 2. **Flatten.** `flatten.py` runs `renderVals()` in node and expands holes, `sc-for`, `sc-if` and `dc-import` into a standalone document at `preview/screens/boards/<Key>.html`. Links to other boards point at their flattened file. Canvas images map to `preview/screens/assets/<set>/`.
 3. **Tokenize (Zuiddrecht only).** Every Zuiddrecht colour in CSS becomes `var(--sc-<role>, <literal>)`, the body font becomes `var(--sc-font, 'Fira Sans')`, and each logo gets `data-sc-logo="logo|logo-wit|emblem|emblem-grijs"`. Each board loads `../screens.css` and `../theme.js`, which set those variables and logos from `?ds=` or the stored choice. Visible text such as a hex code on a token board is left alone. The roles:
 
@@ -48,7 +48,7 @@ For every board:
 
    A system built on an NL Design System token set does not type its variables: `python3 scripts/screens/sc_from_thematiq.py <system>` reads thematiq's `css/tokens/<set>.css` (the system's `set`, from the development branch or a path you pass) and writes the roles above from the `--nldesign-*` tokens with the mapping thematiq's `overrides.css` uses for a Nextcloud page; the script records the source under `source` in `design-systems.json`. Such a system also sets `"look": "nldesign"`, which `theme.js` puts on `<html data-sc-look>` and `screens.css` turns into the element layer (squared controls, bold button labels, a visible field edge, underlined prose links, a black focus ring). The Rijkshuisstijl example is the first.
 
-   Two more hooks are written in the source, not by the build: `data-sc-org` on the element that shows the organisation name (the line above the app name in `DqKop.dc.html`), which `theme.js` fills with the design system's `orgName`, and `data-sc-header="app"` on the app header, which `screens.css` restyles for a system with a `headerStyle` (the Rijkshuisstijl example wears `lint`: a bar in the primary colour on the far left with the white emblem in it).
+   Two more hooks are written in the source, not by the build: `data-sc-org` on the element that shows the organisation name (the line above the app name in `DqHeader.dc.html`), which `theme.js` fills with the design system's `orgName`, and `data-sc-header="app"` on the app header, which `screens.css` restyles for a system with a `headerStyle` (the Rijkshuisstijl example wears `lint`: a bar in the primary colour on the far left with the white emblem in it).
 4. **Measure.** Chrome loads the board at its width and reports the content height. Heights are kept in `scripts/screens/heights.json` and written into `screens.json`. `--no-measure` keeps the stored heights.
 5. **Thumbnail.** A headless Chrome screenshot at the board's size, scaled to 480 px wide, saved as `preview/screens/thumbs/<Key>.webp` (quality 80, lower when needed to stay under about 60 KB).
 
@@ -99,7 +99,7 @@ python3 scripts/screens/component_status.py ~/memcap-work/screens/round6/COMP/co
 
 ## Capabilities, specs and repositories
 
-`capabilities.py` adds to the gallery what each screen delivers, which OpenSpec specs define it and which repository it lives in. `build.py` cannot compute these fields, so it keeps the stored ones for every board whose source did not move. Run `capabilities.py` after adding a board or changing a capability note. A spec also counts as on screen when its own `screens.md`, or the `screens.md` of an open change that carries a delta of it, names a gallery board (`?id=<app>/<Board>`, `<app>/<Board>` or a short name such as `DqZaak`). A line such as `No screen: <why>` there is the spec's no-screen reason; `Design backlog: <Board>` is not. `python3 -m unittest scripts/screens/test_capabilities.py` tests that parser.
+`capabilities.py` adds to the gallery what each screen delivers, which OpenSpec specs define it and which repository it lives in. `build.py` cannot compute these fields, so it keeps the stored ones for every board whose source did not move. Run `capabilities.py` after adding a board or changing a capability note. A spec also counts as on screen when its own `screens.md`, or the `screens.md` of an open change that carries a delta of it, names a gallery board (`?id=<app>/<Board>`, `<app>/<Board>` or a short name such as `DqCase`). A line such as `No screen: <why>` there is the spec's no-screen reason; `Design backlog: <Board>` is not. `python3 -m unittest scripts/screens/test_capabilities.py` tests that parser.
 
 ```
 python3 scripts/screens/capabilities.py             # git fetch each app checkout first

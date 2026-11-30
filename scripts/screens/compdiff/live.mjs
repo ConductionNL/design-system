@@ -148,7 +148,7 @@ export async function resetScroll(page) {
 
 /**
  * Moves the pointer off whatever a click step left it on, to a spot over no control, so the capture does not read a
- * hover ground (DqZaakMeer: "Meer" read 240 grey under the pointer that opened it, white once the pointer left).
+ * hover ground (DqCaseMore: "Meer" read 240 grey under the pointer that opened it, white once the pointer left).
  *
  * @param {object} page A playwright page.
  * @return {Promise<{x: number, y: number}|null>} Where the pointer went, or null when no free spot was found.

@@ -63,7 +63,7 @@ PALETTES = {
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
-AI_CHAT_BUTTON = 'AiChatKnop'  # the shared part document() adds to every board inside Nextcloud
+AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud
 
 
 class Palette:
@@ -275,7 +275,7 @@ class Flattener:
     def has_ai_chat_button(self, body):
         """Inside Nextcloud (the board draws the top bar) hermiq's AI chat button floats over every page,
         except while the chat panel is open."""
-        return (self.local.imports & {'DqKop', 'Kop'} and 'data-sc-ai-chat="open"' not in body
+        return (self.local.imports & {'DqHeader', 'Header'} and 'data-sc-ai-chat="open"' not in body
                 and (self.src / (AI_CHAT_BUTTON + '.dc.html')).exists())
 
     def document(self, board, title, width, extra_head=''):

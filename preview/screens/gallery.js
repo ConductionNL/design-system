@@ -86,12 +86,13 @@
 
   /* ---------- state ---------- */
   var S = null;            /* screens.json */
+  var ALIASES = null;      /* board-aliases.json: old board names to new ones */
   var DS = null;           /* design-systems.json */
   var BS = null;           /* build-status.json, optional */
   var BSX = window.screensBuildStatus;
   var dsId = null;
   var rowsByKey = {};      /* key -> { set, row, el, rendered } */
-  var anchorToBoard = {};  /* "portaliq-MijnZaken" -> board name */
+  var anchorToBoard = {};  /* "portaliq-MyCases" -> board name */
   var SETS = [];           /* the sets this page shows */
 
   /* one chosen set, or every set: the overview shows all of them, a set's own page is a deep link into it */
@@ -425,11 +426,20 @@
     saveRows(rowState);
   });
 
-  /* ---------- anchors: #portaliq-MijnZaken, #portaliq (app), #row-<set>-<row> ---------- */
+  /* ---------- anchors: #portaliq-MyCases, #portaliq (app), #row-<set>-<row> ---------- */
   function openHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     if (!h) return;
     var name = anchorToBoard[h];
+    if (!name && window.screensAliases) {
+      /* an old board name, as an anchor (#dossiq-DqCase) or an id (#dossiq/DqCase), moves to the board's anchor now */
+      var now = window.screensAliases.resolve(ALIASES, h.replace(/\//g, '-'), function (k) { return !!anchorToBoard[k]; });
+      if (now !== h && anchorToBoard[now]) {
+        history.replaceState(null, '', location.pathname + location.search + '#' + now);
+        openHash();
+        return;
+      }
+    }
     if (name) {
       var b = S.boards[name];
       var entry = rowsByKey[rowKey(b.set, b.row)];
@@ -464,9 +474,10 @@
     BSX ? BSX.load() : null,
     /* English gallery titles and board titles; screensI18n (theme.js) reads them next to itself */
     LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/_gallery.json') : null,
-    LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/index.json') : null
+    LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/index.json') : null,
+    window.screensAliases ? window.screensAliases.load(BASE) : null
   ]).then(function (res) {
-    S = res[0]; DS = res[1]; BS = res[3];
+    S = res[0]; DS = res[1]; BS = res[3]; ALIASES = res[6];
     if (window.screensI18n) window.screensI18n.applyGallery(S, res[4], res[5]);
     Object.keys(S.boards).forEach(function (n) { S.boards[n].name = n; });
     SETS = pickSets();

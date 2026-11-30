@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>dossiq: zaaktype, flow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<!-- Gedeelde flow-delen (decision 379): OrFlowHeader, OrFlowStep, OrFlowStepList. -->
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1500px; position: relative">
+  <dc-import name="DqHeader" app="Dossiq" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="DqSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" active="Geavanceerd" hint-size="264px,1212px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+<dc-import name="OrFlowHeader" title="Omgevingsvergunning regulier" state="concept" mode="lijst" crumbs='[["Zaaktypen", "DqCaseTypes.dc.html"], ["Omgevingsvergunning regulier", "DqCaseType.dc.html"]]' current="Flow" meta="versie 5 (concept) · de statussen van het zaaktype met de stappen per status · exporteren en importeren onder Meer" pill="" actions='["check", "more"]' primary="Opslaan" canvas-href="DqFlow.dc.html" list-href="DqCaseTypeFlow.dc.html"></dc-import><div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1 1 auto; min-width: 0"><dc-import name="OrFlowStepList" flow="{{ flow }}" selected="s2" steps-title="Statussen en stappen, op volgorde" add-label="Status of stap toevoegen" add-note="Een nieuwe status vraagt een naam en blijft concept tot u opslaat."></dc-import></div><div style="flex: 0 0 352px; width: 352px"><dc-import name="OrFlowStep" kind="Status (dossiq)" title="In behandeling" fields='[["Naam van de status", "In behandeling"], ["Stappen in deze status", "Toets aan het omgevingsplan\nWelstandsadvies vragen", "textarea", "Een per regel; de volgorde is de volgorde van uitvoeren."], ["Volgende status", "Besluit", "select"], ["Termijn in deze status", "8 weken", "", "Loopt de termijn af, dan krijgt de behandelaar een taak."]]' continue="none" recent='[]' run-href="#"></dc-import></div></div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = [];
+    const flow = {"nodes": [{"id": "t", "kind": "trigger", "title": "Zaak aangemaakt", "sub": "zaaktype Omgevingsvergunning regulier", "col": 0, "row": 0}, {"id": "s1", "kind": "status", "title": "Ontvangen", "sub": "eerste status", "col": 0, "row": 1}, {"id": "a1", "kind": "human", "title": "Volledigheid toetsen", "sub": "persoon vragen, 5 werkdagen", "col": 0, "row": 2}, {"id": "a2", "kind": "message", "title": "Ontvangstbevestiging", "sub": "aan de aanvrager", "col": 0, "row": 3}, {"id": "s2", "kind": "status", "title": "In behandeling", "sub": "", "col": 0, "row": 4}, {"id": "a3", "kind": "action", "title": "Toets aan het omgevingsplan", "sub": "", "col": 0, "row": 5}, {"id": "a4", "kind": "human", "title": "Welstandsadvies vragen", "sub": "alleen als welstand nodig is", "col": 0, "row": 6}, {"id": "s3", "kind": "status", "title": "Besluit", "sub": "", "col": 0, "row": 7}, {"id": "a5", "kind": "document", "title": "Besluit opstellen", "sub": "sjabloon Beschikking omgevingsvergunning", "col": 0, "row": 8, "app": "filinq"}, {"id": "a6", "kind": "message", "title": "Besluit verzenden", "sub": "aan de aanvrager, met bezwaarclausule", "col": 0, "row": 9}, {"id": "c", "kind": "condition", "title": "Uitkomst", "sub": "veld besluit", "col": 0, "row": 10}, {"id": "s4", "kind": "status", "title": "Verleend", "sub": "eindstatus", "col": 0, "row": 11}, {"id": "s5", "kind": "status", "title": "Geweigerd", "sub": "eindstatus", "col": 0, "row": 12}, {"id": "e", "kind": "end", "title": "Einde", "sub": "zaak afgehandeld", "col": 0, "row": 13}], "edges": [["t", "s1"], ["s1", "a1"], ["a1", "a2"], ["a2", "s2"], ["s2", "a3"], ["a3", "a4"], ["a4", "s3"], ["s3", "a5"], ["a5", "a6"], ["a6", "c"], ["c", "s4", "verleend"], ["c", "s5", "geweigerd"], ["s4", "e"], ["s5", "e"]]};
+
+    return { nav, flow };
+  }
+}
+</script>
+</body>
+</html>

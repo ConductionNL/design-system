@@ -22,6 +22,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from aliases import resolve as resolve_alias  # noqa: E402
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 APPS_EXTRA = REPO.parent
 SCREENS = REPO / 'preview' / 'screens'
@@ -59,7 +62,7 @@ APPS += [(a, None, DS_REPO) for a in LOCAL_APPS]
 APP_IDS = [a for a, _, _ in APPS]
 SCHOOLS = ['wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie']
 # school boards that belong to the learning app rather than the school website
-SCHOOL_APP_BOARDS = re.compile(r'^(Lq|Nc|Lp|AppZijbalk|WerkKop)')
+SCHOOL_APP_BOARDS = re.compile(r'^(Lq|Nc|Lp|AppSidebar|WorkHeader)')
 STATE_ORDER = ['built', 'building', 'specified', 'decided-no']
 NO_FEATURE = '_none'  # the group per app for capabilities no feature claims
 # A reason that only says nobody drew the screen yet is not a reason (decision 113): it still counts as missing.
@@ -81,10 +84,11 @@ BOARD_SHORT = re.compile(r'\b[A-Z][a-z0-9]+(?:[A-Z][A-Za-z0-9]*)+\b')
 def parse_screens_md(text, by_name, gallery_ids=()):
     """Read an openspec screens.md: (board ids, no-screen reason, notes).
 
-    by_name maps a short board name to its id ('DqZaak' -> 'dossiq/DqZaak'); gallery_ids holds
+    by_name maps a short board name to its id ('DqCase' -> 'dossiq/DqCase'); gallery_ids holds
     every board id, school boards included. A board is named as a '?id=<app>/<Board>' URL, as
     '<app>/<Board>', or by a short name of at least two capitalised parts; an id whose app part is
-    not a gallery app (an old app name) resolves through its short name. A line may open with
+    not a gallery app (an old app name) resolves through its short name, and an old board name
+    (screens-src/board-aliases.json) resolves to its current one. A line may open with
     'From change `<name>`:'. A line such as 'No screen: ...', 'None. ...', 'Draws nothing new: ...',
     '<app> has no board of its own for ...', '<app>: no board for row ...' or
     '<app>/<row>: no <app> page; ...' is a reason, and boards it mentions in passing do not count.
@@ -104,6 +108,7 @@ def parse_screens_md(text, by_name, gallery_ids=()):
             continue
         found, unknown = [], []
         for bid in BOARD_URL_ID.findall(line) + ['/'.join(m) for m in BOARD_APP_ID.findall(line)]:
+            bid = resolve_alias(bid, ids)  # an old (Dutch) board name still names its board
             app, short = bid.split('/', 1)
             if bid in ids:
                 found.append(bid)
@@ -112,7 +117,7 @@ def parse_screens_md(text, by_name, gallery_ids=()):
             else:
                 unknown.append(bid)
         rest = BOARD_APP_ID.sub(' ', re.sub(r'https?://\S+', ' ', line))
-        found += [by_name[s] for s in BOARD_SHORT.findall(rest) if s in by_name]
+        found += [by_name[s] for s in (resolve_alias(s, by_name) for s in BOARD_SHORT.findall(rest)) if s in by_name]
         if not found and SCREENS_MD_PLACEHOLDER.search(line):
             notes.append(f'screen not drawn yet: {line}')
             continue

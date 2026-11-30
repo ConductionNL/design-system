@@ -70,9 +70,9 @@ a{color:#0277bd}a:hover{color:#01579b}
 
           <section aria-label="Tussenkop: Samenwerken" class="lp-kop"><h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25">Samenwerken</h2><span style="font-size: 14px; color: #5e6168">Raadsvergaderingen, beleidsstukken en burgerzaken, en de apps die iedereen gebruikt</span></section>
           <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="8">
-                <a href="#" class="lp-tile r2" title="{{ t.title }}" aria-label="{{ t.title }}" style="{{ t.style }}">
+                <a href="#" class="lp-tile r2" title="{{ t.title }}" aria-label="{{ t.label }}" style="{{ t.style }}">
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ t.icon }}"></path></svg>
-                  <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 6px; right: 6px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: #ffffff; color: #1b1c1d; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.badge }}</span></sc-if>
+                  <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 6px; right: 6px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: #ffffff; color: #1b1c1d; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.badge }}</span></sc-if>
                 </a>
               </sc-for>
 
@@ -254,7 +254,7 @@ class Component extends DCLogic {
     const tiles = [
       ['Raadsvergaderingen', TI.cal, '#0277bd', '1'], ['Beleidsstukken', TI.doc, '#558b2f', ''], ['Burgerzaken', TI.people, '#ef6c00', ''],
       ['Talk', TI.chat, '#1b1c1d', '2'], ['Mail', TI.mail, '#01579b', '4'], ['Bestanden', TI.folder, '#5e6168', ''], ['Personeelsgids', TI.book, '#3d4047', ''], ['Verlof en rooster', TI.plane, '#828a95', '']
-    ].map(([name, icon, bg, badge]) => ({ icon, style: tile(bg), hasBadge: badge !== '', badge, title: name + ', bereikbaar' }));
+    ].map(([name, icon, bg, badge]) => ({ icon, style: tile(bg), hasBadge: badge !== '', badge, title: name + ', bereikbaar', label: name + ', bereikbaar' + (badge !== '' ? ', ' + badge + ' open' : '') }));
     const meetings = [
       ['09:00', 'Collegevergadering', 'Raadhuis, collegekamer', false],
       ['13:30', 'Commissie Ruimte: Kustvisie 2040', 'Raadzaal', false],

@@ -72,10 +72,10 @@ a{color:#3669a5}a:hover{color:#234a78}
 
           <section aria-label="Tussenkop: Samenwerken" class="lp-kop"><h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25">Samenwerken</h2><span style="font-size: 14px; color: #5e6168">Apptegels van Communicatie, één tegel per app, elk een eigen widget</span></section>
           <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="8">
-                <a href="#" class="lp-tile r2" title="{{ t.title }}" aria-label="{{ t.title }}" style="{{ t.style }}">
+                <a href="#" class="lp-tile r2" title="{{ t.title }}" aria-label="{{ t.label }}" style="{{ t.style }}">
                   <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ t.icon }}"></path></svg>
                   <sc-if value="{{ t.pinned }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="position: absolute; top: 6px; left: 6px; opacity: 0.85"><path d="M16,12V4H17V2H7V4H8V12L6,14V16H11.2V22H12.8V16H18V14L16,12Z"></path></svg></sc-if>
-                  <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 6px; right: 6px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: #ffffff; color: #1b1c1d; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.badge }}</span></sc-if>
+                  <sc-if value="{{ t.hasBadge }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 6px; right: 6px; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 10px; background: #ffffff; color: #1b1c1d; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ t.badge }}</span></sc-if>
                   <sc-if value="{{ t.down }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 6px; background: #cc0000; border: 2px solid #ffffff"></span></sc-if>
                 </a>
               </sc-for>
@@ -259,7 +259,7 @@ class Component extends DCLogic {
     };
     const T = { blue: '#3669a5', deep: '#234a78', red: '#cc0000', redDeep: '#a30000', ink: '#1b1c1d', text: '#3d4047', muted: '#5e6168', field: '#828a95' };
     const tile = (bg) => 'position: relative; border-radius: 8px; background: ' + bg + '; color: #ffffff; display: flex; align-items: center; justify-content: center; text-decoration: none';
-    const tiles = (rows) => rows.map(([name, icon, bg, o]) => ({ name, icon, style: tile(bg), pinned: !!(o && o.pinned), down: !!(o && o.down), hasBadge: !!(o && o.badge), badge: (o && o.badge) || '', title: name + ((o && o.down) ? ', storing sinds 09:12' : ', bereikbaar') }));
+    const tiles = (rows) => rows.map(([name, icon, bg, o]) => ({ name, icon, style: tile(bg), pinned: !!(o && o.pinned), down: !!(o && o.down), hasBadge: !!(o && o.badge), badge: (o && o.badge) || '', title: name + ((o && o.down) ? ', storing sinds 09:12' : ', bereikbaar'), label: name + ((o && o.down) ? ', storing sinds 09:12' : ', bereikbaar') + ((o && o.badge) ? ', ' + o.badge + ' open' : '') }));
     const tilesData = tiles([
       ['Talk', TI.chat, T.ink, { badge: '2' }], ['Agenda', TI.cal, T.blue, {}], ['Bestanden', TI.folder, T.muted, {}], ['Word', TI.office, T.deep, {}],
       ['Smoelenboek', TI.people, T.redDeep, {}], ['Personeelsgids', TI.book, T.text, {}], ['Verlof en rooster', TI.plane, T.red, {}], ['Declaraties', TI.receipt, T.field, {}]

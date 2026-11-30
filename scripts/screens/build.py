@@ -38,7 +38,12 @@ SCHOOLS = [
     ('esdoornveen', 'Esdoornveen, mbo college'),
     ('warmtepompacademie', 'Warmtepompacademie'),
 ]
-DESIGN_SYSTEMS = ['conduction', 'zuiddrecht', 'openproject', 'rijkshuisstijl'] + [s for s, _ in SCHOOLS]
+DESIGN_SYSTEMS = ['conduction', 'zuiddrecht', 'openproject', 'rijkshuisstijl', 'kvk'] + [s for s, _ in SCHOOLS]
+# An organisation set: its own source dir screens-src/<id>/ with a canvas.json that carries `rows`
+# ([key, title, [names]]), `boards` and `notes`, drawn in its own token palette (flatten.PALETTES)
+# so the boards show that organisation with no theme loaded and still follow ?ds=. Every key is
+# prefixed with the set id, so a board name may repeat a Zuiddrecht one. `gallery` is its own page.
+ORG_SETS = {'kvk': {'title': 'KVK'}}
 # app id -> a set of its own with its own gallery page; its boards are drawn and tokenized
 # like Zuiddrecht (same source dir, same theme) but listed apart from the Zuiddrecht set.
 # `gallery` is the page relative to preview/screens/; the /screens gallery hides these sets
@@ -165,6 +170,26 @@ def build_index():
             }
         index['sets'].append({'id': s, 'title': title, 'themable': False,
                               'rows': [{'id': s, 'app': s, 'title': title, 'boards': keys}]})
+    for s, org in ORG_SETS.items():
+        canvas = load(SRC / s / 'canvas.json')
+        oset = {'id': s, 'title': org['title'], 'themable': True, 'rows': []}
+        if org.get('gallery'):
+            oset['gallery'] = org['gallery']
+        for key, title, names, *rest in canvas['rows']:
+            row = {'id': key, 'app': s, 'title': title, 'boards': [f'{s}-{n}' for n in names]}
+            if rest and rest[0]:
+                row['blurb'] = rest[0]
+            oset['rows'].append(row)
+            for name in names:
+                meta = canvas['boards'].get(name + '.dc.html', {})
+                caps, note = note_parts(canvas.get('notes', {}).get('cap_' + name, {}).get('text', ''))
+                index['boards'][f'{s}-{name}'] = {
+                    'id': f'{s}/{name}', 'app': s, 'title': meta.get('title', name),
+                    'w': meta.get('w', 1440), 'h': meta.get('h', 1200), 'set': s, 'row': key,
+                    'file': f'boards/{s}-{name}.html', 'thumb': f'thumbs/{s}-{name}.webp', 'caps': caps, 'note': note,
+                    'src': f'{s}/{name}.dc.html',
+                }
+        index['sets'].append(oset)
     # One Dutch line per app or set, read from screens-src/app-blurbs.json (key = app id as used in board ids)
     blurbs = load(SRC / 'app-blurbs.json')
     for st in index['sets']:
@@ -216,7 +241,7 @@ def copy_assets():
 def flatteners(index):
     """One Flattener per set, with board-name -> output-key mapping for internal links."""
     out = {}
-    for s in ['zuiddrecht'] + list(OWN_SETS) + [s for s, _ in SCHOOLS]:
+    for s in ['zuiddrecht'] + list(OWN_SETS) + [s for s, _ in SCHOOLS] + list(ORG_SETS):
         d = source_set(s)
         if d in out:
             out[s] = out[d]  # a set drawn in another set's source dir shares its flattener
@@ -224,7 +249,7 @@ def flatteners(index):
         src = SRC / d
         blobs = load(src / 'blobs.json')
         keymap = {b['src'].split('/')[1][:-8]: k for k, b in index['boards'].items() if source_set(b['set']) == d}
-        out[s] = Flattener(src, blobs, f'../assets/{d}/', tokenize=(d == 'zuiddrecht'),
+        out[s] = Flattener(src, blobs, f'../assets/{d}/', tokenize=d if d in ORG_SETS else (d == 'zuiddrecht'),
                            link_name=lambda n, m=keymap: m.get(n, n))
     return out
 
@@ -235,7 +260,7 @@ THEME_HEAD = '<link rel="stylesheet" href="../screens.css">\n<script src="../the
 def render_one(fl, board):
     """The flattened document of one board, as flatten_one writes it."""
     name = board['src'].split('/')[1][:-8]
-    extra = THEME_HEAD if source_set(board['set']) == 'zuiddrecht' else ''
+    extra = THEME_HEAD if source_set(board['set']) == 'zuiddrecht' or board['set'] in ORG_SETS else ''
     return fl.document(name, board['title'], board['w'], extra_head=extra)
 
 

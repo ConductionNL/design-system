@@ -57,6 +57,31 @@ html[data-sc-look="nldesign"] h1,
 html[data-sc-look="nldesign"] h2,
 html[data-sc-look="nldesign"] h3 { font-weight: 700; letter-spacing: 0; }
 
+/* Board documents: the Baarn header (headerStyle "baarn"). baarn.nl
+   underlines the menu item you are on in gold and opens a page title with
+   a straight gold bar; on the boards the white app header carries a 4px
+   stripe on its bottom edge, gold under the logo (the site's 200px logo
+   slot) and blue for the rest, square ends. */
+html[data-sc-header="baarn"] header[data-sc-header="app"] { position: relative; z-index: 20; }
+html[data-sc-header="baarn"] header[data-sc-header="app"]::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 4px; pointer-events: none;
+  background: linear-gradient(90deg, var(--sc-accent, #e0ad10) 0 200px, var(--sc-primary, #1a7abf) 200px);
+}
+
+/* A design system with shape "square" (theme.js sets data-sc-shape):
+   boards write their corner radius inline, so the system's --sc-radius
+   cannot reach them. Every rounded element goes square, except circles
+   and pills (50%, 999px and up), which keep their shape. */
+html[data-sc-shape="square"] [style*="border-radius"]:not([style*="50%"]):not([style*="999"]):not([style*="100%"]),
+html[data-sc-shape="square"] [style*="border-radius"]:not([style*="50%"]):not([style*="999"]):not([style*="100%"])::before,
+html[data-sc-shape="square"] [style*="border-radius"]:not([style*="50%"]):not([style*="999"]):not([style*="100%"])::after { border-radius: 0 !important; }
+
+/* The Baarn look on top of the NL Design System layer: the site sets its
+   headings light (300) in the blue and its buttons at regular weight. */
+html[data-sc-ds="baarn"] h1,
+html[data-sc-ds="baarn"] h2 { font-weight: 300 !important; color: var(--sc-primary, #1a7abf); }
+html[data-sc-ds="baarn"] button { font-weight: 400 !important; }
+
 /* ---------- Gallery chrome ---------- */
 body.sc-chrome { padding: 0; background: var(--c-cobalt-50); }
 .sc-chrome [hidden] { display: none !important; }

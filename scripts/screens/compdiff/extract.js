@@ -506,7 +506,8 @@ window.__compdiffExtract = function () {
 			// A dialog's close button is the dialog's own chrome, drawn by both sides in their own place (in the title
 			// row, or in the corner by NcDialog): it is not a header action of the dialog's content.
 			if (role === 'dialog' || role === 'dialog-card') {
-				const closing = (a) => /^(sluiten|close|dialoog sluiten|close dialog|annuleren|cancel)$/i.test((a.getAttribute('aria-label') || a.getAttribute('title') || '').trim()) || /(^|[_-])close\b/i.test(String(a.className))
+				// "Rondleiding sluiten" and "Close walkthrough" name what they close: still the dialog's own close.
+				const closing = (a) => /^((\S+ )?sluiten|close( \S+)?|annuleren|cancel)$/i.test((a.getAttribute('aria-label') || a.getAttribute('title') || '').trim()) || /(^|[_-])close\b/i.test(String(a.className))
 				for (let i = actions.length - 1; i >= 0; i--) if (closing(actions[i])) actions.splice(i, 1)
 			}
 			comp.header = {

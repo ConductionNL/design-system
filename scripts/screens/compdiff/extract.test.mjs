@@ -1229,6 +1229,17 @@ test('a card\'s title-line buttons and a closing button pair are not toolbars', 
 	assert.equal(bar.components.filter((c) => c.role === 'toolbar').length, 1)
 })
 
+test('a dialog\'s close button that names what it closes is chrome, not a header action', { skip }, async () => {
+	const dialog = (label) => `<div role="dialog" aria-modal="false" style="position:absolute;left:300px;top:100px;width:340px;padding:14px 16px;background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3)"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:18px">Open the apps menu</h3><button type="button" aria-label="${label}" style="width:36px;height:36px">x</button></div><p>Click the button with the nine dots.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button>Back</button><button>Next</button></div></div>`
+	for (const label of ['Rondleiding sluiten', 'Close walkthrough', 'Sluiten']) {
+		const r = await measure(dialog(label))
+		assert.equal(r.components.find((c) => c.role === 'dialog').header.actions, 0, label)
+	}
+	// A button that does something else stays a header action.
+	const r = await measure(dialog('Afdrukken'))
+	assert.equal(r.components.find((c) => c.role === 'dialog').header.actions, 1)
+})
+
 test('two tables pair by their columns\' names, not by their order, when one is missing on a side', { skip }, async () => {
 	const t = (top, cols) => `<table style="position:absolute;left:315px;top:${top}px;width:1000px"><thead><tr>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody><tr>${cols.map(() => '<td>x</td>').join('')}</tr></tbody></table>`
 	const ing = ['Zaak', 'Ingebrekestelling', 'Verstuurd'], kw = ['Kwartaal', 'Afgehandeld', 'Binnen termijn']

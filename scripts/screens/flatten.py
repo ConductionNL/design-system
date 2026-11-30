@@ -40,16 +40,57 @@ ROLES = {
     '#828a95': 'work-field',
     '#c64e0b': 'buildiq',
 }
-HEX = re.compile(r'(?<![\w-])#(' + '|'.join(h[1:] for h in ROLES) + r')(?![0-9a-fA-F])', re.I)
-FONT = re.compile(r"""(?<!var\(--sc-font, )(['"])Fira Sans\1""")
+# KVK literal -> theme role, for the boards under screens-src/kvk/. The literals are the values of
+# the KVK design tokens (nl-design-system/themes, proprietary/kvk-design-tokens), so a board drawn
+# in them shows KVK with no theme loaded and still follows ?ds= like a Zuiddrecht board.
+KVK_ROLES = {
+    '#00526e': 'primary',        # kvk.color.accent-1.bg-default, heading colour
+    '#003f54': 'primary-deep',   # accent-1.bg-hover
+    '#e6f2f5': 'primary-light',  # accent-1.bg-subtle
+    '#aa418c': 'accent',         # action-1.bg-default
+    '#883370': 'accent-deep',    # action-1.bg-hover
+    '#343434': 'work-ink',       # default.color-default
+    '#757575': 'work-muted',     # default.color-subtle
+    '#d9d9d9': 'work-line',      # default.border-subtle
+    '#efefef': 'work-ground',    # default.bg-subtle
+    '#bebebe': 'work-field',     # disabled.border-default, the form-control edge
+    '#0070b9': 'link',           # action-2.bg-default
+    '#ff9300': 'highlight',      # highlight.bg-default
+    '#c64e0b': 'buildiq',
+}
+PALETTES = {
+    'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
+    'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
+}
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud
 
 
+class Palette:
+    """The literal -> role map of one set, with its regexes built once."""
+
+    def __init__(self, roles, font):
+        self.roles = roles
+        self.font = font
+        self.hex = re.compile(r'(?<![\w-])#(' + '|'.join(h[1:] for h in roles) + r')(?![0-9a-fA-F])', re.I)
+        self.font_re = re.compile(r"(?<!var\(--sc-font, )(['\"])" + re.escape(font) + r"\1")
+
+    def css(self, css):
+        """Wrap every role colour in var(--sc-<role>, <literal>) and the body font in var(--sc-font, ...)."""
+        css = self.hex.sub(lambda m: f'var(--sc-{self.roles["#" + m.group(1).lower()]}, {m.group(0)})', css)
+        return self.font_re.sub(lambda m: f"var(--sc-font, '{self.font}')", css)
+
+
+ZUIDDRECHT = Palette(**PALETTES['zuiddrecht'])
+HEX = ZUIDDRECHT.hex
+
+
+def palette(name):
+    return Palette(**PALETTES[name])
+
+
 def tokenize_css(css):
-    """Wrap every role colour in var(--sc-<role>, <literal>) and the body font in var(--sc-font, ...)."""
-    css = HEX.sub(lambda m: f'var(--sc-{ROLES["#" + m.group(1).lower()]}, {m.group(0)})', css)
-    return FONT.sub(lambda m: f"var(--sc-font, 'Fira Sans')", css)
+    return ZUIDDRECHT.css(css)
 
 
 def esc(value):
@@ -128,10 +169,12 @@ class Flattener:
     """One per set. blobs maps '/_blob/<id>' to a logo role (logo, logo-wit, emblem, ...)."""
 
     def __init__(self, src, blobs, asset_prefix, tokenize=False, link_name=None):
+        """tokenize: False, True (the Zuiddrecht palette) or a palette name from PALETTES."""
         self.src = pathlib.Path(src)
         self.blobs = blobs
         self.asset_prefix = asset_prefix  # e.g. '../assets/zuiddrecht/'
-        self.tokenize = tokenize
+        self.palette = None if not tokenize else (ZUIDDRECHT if tokenize is True else palette(tokenize))
+        self.tokenize = self.palette is not None
         self.link_name = link_name or (lambda board: board)  # board name -> output file stem
         self.cache = {}
         self.local = threading.local()  # build.py flattens boards in threads; each tracks its own imports
@@ -154,7 +197,7 @@ class Flattener:
 
     # -- rendering ----------------------------------------------------------
     def css(self, s):
-        return tokenize_css(s) if self.tokenize else s
+        return self.palette.css(s) if self.tokenize else s
 
     def render(self, node, ctx, head, parent=None):
         if node.tag is None:
@@ -200,8 +243,8 @@ class Flattener:
                 val = self.link_name(val[:-8]) + '.html'
             elif k == 'style':
                 val = self.css(val)
-            elif self.tokenize and k in SVG_PAINT and HEX.fullmatch(val.strip()):
-                extra_style.append(f'{k}:{tokenize_css(val.strip())}')
+            elif self.tokenize and k in SVG_PAINT and self.palette.hex.fullmatch(val.strip()):
+                extra_style.append(f'{k}:{self.palette.css(val.strip())}')
             parts.append([k, val])
         if extra_style:
             st = next((p for p in parts if p[0] == 'style'), None)
@@ -232,7 +275,7 @@ class Flattener:
     def has_ai_chat_button(self, body):
         """Inside Nextcloud (the board draws the top bar) hermiq's AI chat button floats over every page,
         except while the chat panel is open."""
-        return ('DqHeader' in self.local.imports and 'data-sc-ai-chat="open"' not in body
+        return (self.local.imports & {'DqHeader', 'Header'} and 'data-sc-ai-chat="open"' not in body
                 and (self.src / (AI_CHAT_BUTTON + '.dc.html')).exists())
 
     def document(self, board, title, width, extra_head=''):
@@ -265,5 +308,6 @@ if __name__ == '__main__':
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     src = pathlib.Path(args[0])
     blobs = json.loads((src / 'blobs.json').read_text()) if (src / 'blobs.json').exists() else {}
-    f = Flattener(src, blobs, f'../assets/{src.name}/', tokenize='--tokenize' in sys.argv)
+    f = Flattener(src, blobs, f'../assets/{src.name}/',
+                  tokenize=(src.name if src.name in PALETTES else True) if '--tokenize' in sys.argv else False)
     sys.stdout.write(f.document(args[1], args[1], 1440))

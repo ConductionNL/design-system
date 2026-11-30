@@ -21,7 +21,10 @@
       header variants, such as the lint bar, and its look
       ("default" when it names none) on <html data-sc-look>,
       which screens.css reads for an element layer such as
-      NL Design System's squared controls and underlined links.
+      NL Design System's squared controls and underlined links,
+      and its shape ("default" when it names none) on
+      <html data-sc-shape>; "square" squares every rounded
+      element except circles and pills.
 
    Boards only use the variables for the Zuiddrecht set, where
    build.py replaced the colour literals with var(--sc-role,
@@ -87,6 +90,47 @@
     return orgNodes;
   }
 
+  /* The site footer is drawn for the boards' organisation (its text names
+     data.boardOrg). A system that carries its own `footer` replaces that footer
+     with one of its own: a logo, an intro with a contact button, columns of
+     links and a closing note, in the system's colours. The drawn footer is kept
+     on the element, so switching back restores it. */
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function footerHtml(f, sys) {
+    var ink = f.ink || '#ffffff';
+    var logos = sys.logos || {};
+    var logo = f.logo && logos[f.logo] ? '<img src="' + esc(new URL(logos[f.logo], base).href) + '" alt="' + esc(sys.orgName || '') + '" style="height: 40px; width: auto; align-self: flex-start; margin-bottom: 6px">' : '';
+    var band = f.band ? '<div aria-hidden="true" style="height: 6px; background: ' + esc(f.band) + '"></div>' : '';
+    var cols = (f.columns || []).map(function (c) {
+      var items = (c.items || []).map(function (it) {
+        return '<li>' + (typeof it === 'string' ? esc(it) : '<a href="#" style="color: ' + esc(ink) + '">' + esc(it.label) + '</a>') + '</li>';
+      }).join('');
+      return '<div><h2 style="margin: 0 0 14px; font-size: 18px; font-weight: 700; color: ' + esc(ink) + '">' + esc(c.title) + '</h2>' +
+        '<ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 16px">' + items + '</ul></div>';
+    }).join('');
+    return band +
+      '<div style="max-width: 1280px; margin: 0 auto; padding: 56px 24px 44px; display: flex; flex-wrap: wrap; gap: 40px 72px; color: ' + esc(ink) + '">' +
+      '<div style="flex: 1 1 300px; max-width: 380px; display: flex; flex-direction: column; gap: 18px">' + logo +
+      '<p style="margin: 0; font-size: 17px; line-height: 1.6">' + esc(f.intro) + '</p>' +
+      (f.button ? '<a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border: 2px solid ' + esc(ink) + '; border-radius: 4px; font-size: 17px; font-weight: 500; text-decoration: none; color: ' + esc(ink) + '">' + esc(f.button) + '</a>' : '') +
+      '</div><div style="flex: 2 1 480px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px">' + cols + '</div></div>' +
+      (f.note ? '<div style="background: ' + esc(f.noteBackground || f.background || '') + '"><p style="max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 16px 24px; font-size: 14px; color: ' + esc(ink) + '">' + esc(f.note) + '</p></div>' : '');
+  }
+  function swapFooters(sys) {
+    if (!document.body) return;
+    document.querySelectorAll('footer').forEach(function (f) {
+      if (!f.hasAttribute('data-sc-footer-default')) {
+        if (!data.boardOrg || f.textContent.indexOf(data.boardOrg) < 0) return;
+        f.setAttribute('data-sc-footer-default', f.innerHTML);
+        f.setAttribute('data-sc-footer-background', f.style.background || '');
+      }
+      var own = sys.footer;
+      f.innerHTML = own ? footerHtml(own, sys) : f.getAttribute('data-sc-footer-default');
+      f.style.background = own ? (own.background || '') : f.getAttribute('data-sc-footer-background');
+      f.style.fontFamily = own && sys.font ? sys.font.family : '';
+    });
+  }
+
   function apply(id) {
     if (!data || !data.systems) return;
     var sys = data.systems[id] || data.systems[data.default];
@@ -113,8 +157,10 @@
     });
     var org = sys.orgName || data.boardOrg;
     boardOrgNodes().forEach(function (n) { n.node.nodeValue = n.text.replace(data.boardOrg, org); written.push(n.node); });
+    swapFooters(sys);
     root.setAttribute('data-sc-header', sys.headerStyle || 'default');
     root.setAttribute('data-sc-look', sys.look || 'default');
+    root.setAttribute('data-sc-shape', sys.shape || 'default');
     root.setAttribute('data-sc-ds', current);
     window.dispatchEvent(new CustomEvent('screens-theme', { detail: { id: current, system: sys, nodes: written } }));
   }

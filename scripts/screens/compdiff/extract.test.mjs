@@ -1828,3 +1828,13 @@ test('a filter chip longer than 320px with its remove button is a pill; a long r
 	assert.ok(labels.some((l) => l.startsWith('Deadline: 21 oktober')), JSON.stringify(labels))
 	assert.ok(!labels.some((l) => l.startsWith('Een lange')), JSON.stringify(labels))
 })
+
+test('an icon-only close button named after its dialog ("Close tour") is the dialog\'s chrome, not a header action', { skip }, async () => {
+	const x = '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg>'
+	const card = (label, text) => `<div role="dialog" aria-modal="false" aria-labelledby="t" style="position:absolute;left:236px;top:84px;width:340px;background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3)"><div style="display:flex;justify-content:space-between;padding:14px 16px 4px"><div><span>Step 1 of 7</span><h2 id="t" style="margin:0;font-size:18px">Open the apps menu</h2></div><button type="button" aria-label="${label}" style="width:36px;height:36px;border:0;background:transparent">${text}</button></div><p style="padding:0 16px">This walkthrough starts the first time you open the menu.</p><div style="display:flex;justify-content:flex-end;padding:10px 16px"><button style="height:36px">Next</button></div></div>`
+	const tour = await measure(card('Close tour', x))
+	assert.equal(tour.components.find((c) => c.title === 'Open the apps menu').header.actions, 0)
+	// A button with text that closes something is an action.
+	const act = await measure(card('Close case', 'Close case'))
+	assert.equal(act.components.find((c) => c.title === 'Open the apps menu').header.actions, 1)
+})

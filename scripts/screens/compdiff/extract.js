@@ -280,6 +280,13 @@ window.__compdiffExtract = function () {
 	}
 	cards = cards.filter((c) => ![...continuation.values()].includes(c.el))
 	const cardEls = new Set(cards.map((c) => c.el))
+	// A link that fills its card (launchpad's tile: a card box around one full-size link) is the card itself, as a board
+	// draws the tile as one link: a badge inside it is not in a control of its own.
+	const fillsCard = (ctl) => [...cardEls].some((c) => {
+		if (!c.contains(ctl)) return false
+		const a = c.getBoundingClientRect(), b = ctl.getBoundingClientRect()
+		return Math.abs(a.width - b.width) <= 2 && Math.abs(a.height - b.height) <= 2
+	})
 	const ownerCard = (el) => { for (let e = el.parentElement; e; e = e.parentElement) if (cardEls.has(e)) return e; return null }
 	const ownedBy = (node, card) => { const p = node.nodeType === 1 ? node : node.parentElement; if (!card.contains(p)) return false; for (let e = p; e && e !== card; e = e.parentElement) if (cardEls.has(e)) return false; return true }
 
@@ -1388,7 +1395,7 @@ window.__compdiffExtract = function () {
 			el,
 			inRow: !!el0.closest('li, [role=row], [role=listitem], [role=option], tr') && !el0.matches('li, [role=row], [role=listitem], [role=option]'),
 			// Page links pair with page links: a lone "2" elsewhere on the page is not the pager's.
-			kind, label, inControl: inRecord(el) ? 'record card' : pagerRows.some((p) => p.contains(el)) ? 'pager' : parentCtl && parentCtl !== el && !cardEls.has(parentCtl) ? ownLabel(parentCtl) : null,
+			kind, label, inControl: inRecord(el) ? 'record card' : pagerRows.some((p) => p.contains(el)) ? 'pager' : parentCtl && parentCtl !== el && !cardEls.has(parentCtl) && !fillsCard(parentCtl) ? ownLabel(parentCtl) : null,
 			interactive: el.matches('button, a[href], [role=button], [role=link], [role=tab], [role=menuitem]'),
 			container: containerOf(el), ...(kind === 'row' && cardTitleOf(el) ? { inCard: cardTitleOf(el) } : {}), rect: { x: round(box0.x + ha.left), y: round(box0.y + ha.top), w: round(box0.w - ha.left - ha.right), h: round(box0.h - ha.top - ha.bottom) }, ...(r.top >= window.innerHeight ? { belowFrame: true } : {}), ...(el.closest('th, [role=columnheader]') ? { inHead: true } : {}),
 			props: {

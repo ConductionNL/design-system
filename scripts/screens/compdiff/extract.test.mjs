@@ -250,6 +250,15 @@ test('a title widget in a GridStack cell is the cell, not the item with its gutt
 	assert.deepEqual([ph.rect.x, ph.rect.y, ph.rect.w, ph.rect.h], [298, 98, 1104, 120])
 })
 
+test('a badge in a link that fills its card is not in a control', { skip }, async () => {
+	const r = await measure(`<main style="position:absolute;left:300px;top:100px;width:600px">
+		<div style="width:141px;height:120px;border-radius:8px;background:#00838f;position:relative;border:1px solid #00838f">
+			<a href="/x" aria-label="Onderzoek, 3 open" style="display:block;width:100%;height:100%;color:#fff">
+				<span aria-hidden="true" style="position:absolute;top:6px;right:6px;min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:#fff;color:#1b1c1d;font-size:12px;display:flex;align-items:center;justify-content:center">3</span></a></div></main>`)
+	const pill = r.elements.find((e) => e.label === '3')
+	assert.equal(pill?.inControl, null)
+})
+
 test('a short page title at the left edge is the page header, not navigation', { skip }, async () => {
 	const r = await measure(`<main style="position:absolute;left:28px;top:88px;width:1384px"><div style="display:flex;height:120px;align-items:center">
 		<h1 style="margin:0;font-size:28px;width:257px">De Bron</h1></div></main>`)

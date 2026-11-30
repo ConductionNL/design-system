@@ -68,6 +68,14 @@ html[data-sc-header="baarn"] header[data-sc-header="app"]::after {
   background: linear-gradient(90deg, var(--sc-accent, #e0ad10) 0 200px, var(--sc-primary, #1a7abf) 200px);
 }
 
+/* A design system with shape "square" (theme.js sets data-sc-shape):
+   boards write their corner radius inline, so the system's --sc-radius
+   cannot reach them. Every rounded element goes square, except circles
+   and pills (50%, 999px and up), which keep their shape. */
+html[data-sc-shape="square"] [style*="border-radius"]:not([style*="50%"]):not([style*="999"]):not([style*="100%"]),
+html[data-sc-shape="square"] [style*="border-radius"]:not([style*="50%"]):not([style*="999"]):not([style*="100%"])::before,
+html[data-sc-shape="square"] [style*="border-radius"]:not([style*="50%"]):not([style*="999"]):not([style*="100%"])::after { border-radius: 0 !important; }
+
 /* The Baarn look on top of the NL Design System layer: the site sets its
    headings light (300) in the blue and its buttons at regular weight. */
 html[data-sc-ds="baarn"] h1,

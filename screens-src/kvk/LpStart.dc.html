@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>KVK launchpad: start van een registratiemedewerker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0070b9}a:hover{color:#00526e}
+.k-sect{font-family:'Ciutadella','Roboto',system-ui,sans-serif;color:#00526e;font-weight:700;font-size:20px;margin:0}
+.k-tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px 16px;background:#ffffff;border:1px solid #d9d9d9;border-radius:8px;color:#343434;text-decoration:none;text-align:center;font-size:14px;font-weight:500}
+.k-tile:hover{border-color:#aa418c;color:#343434}
+.k-tile svg{color:#ff9300}
+.k-art{display:flex;flex-direction:column;background:#ffffff;border:1px solid #d9d9d9;border-bottom:4px solid #ff9300;border-radius:8px;overflow:hidden;color:#343434;text-decoration:none}
+.k-art .k-img{height:150px;background:linear-gradient(135deg,#e6f2f5 0%,#cfe6ec 100%);display:flex;align-items:flex-end;padding:12px 16px}
+.k-art .k-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.k-link{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#ffffff;border:1px solid #d9d9d9;border-radius:8px;color:#343434;text-decoration:none}
+.k-link:hover{border-color:#aa418c;color:#343434}
+</style>
+</helmet>
+<div style="font-family: 'Roboto', system-ui, sans-serif; color: #343434; background: #efefef; min-height: 1560px; display: flex; flex-direction: column">
+  <dc-import name="Kop" app="Intranet" active="Intranet" create="uit" placeholder="Zoek op het intranet" hint-size="100%,74px"></dc-import>
+  <div style="background: #e6f2f5; border-bottom: 1px solid #d9d9d9">
+    <div style="width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 36px 32px 32px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; color: #00526e">maandag 30 november 2026 · kantoor Zuiddrecht</span>
+        <h1 class="k-h" style="font-size: 40px">Goedemorgen, Sanne</h1>
+        <span style="font-size: 17px; font-weight: 300">Je hebt vandaag 1 afspraak aan de balie, 7 zaken op je naam en 2 termijnen die deze week aflopen.</span>
+      </div>
+      <div style="display: flex; gap: 12px">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <a href="{{ s.href }}" style="display: flex; flex-direction: column; gap: 2px; min-width: 128px; padding: 12px 16px; background: #ffffff; border: 1px solid #d9d9d9; border-radius: 8px; text-decoration: none; color: #343434">
+            <strong class="k-h" style="font-size: 28px; color: {{ s.color }}">{{ s.value }}</strong>
+            <span style="font-size: 13px; color: #757575">{{ s.label }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <main style="width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="k-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid #ff9300">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="k-sect">Vandaag eerst</h2><span style="font-size: 13px; color: #757575">uit dossiq en je agenda</span></div>
+        <sc-for list="{{ today }}" as="t" hint-placeholder-count="4">
+          <a href="{{ t.href }}" class="k-row" style="color: #343434; text-decoration: none">
+            <span style="flex: none; width: 46px; font-size: 13px; font-weight: 500; color: {{ t.color }}">{{ t.when }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{ t.title }}</span><span style="font-size: 13px; color: #757575">{{ t.meta }}</span></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#aa418c" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+          </a>
+        </sc-for>
+      </section>
+      <section class="k-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid #ff9300">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="k-sect">Mijn werkvoorraad</h2><a href="DqWerkvoorraad.dc.html" style="font-size: 14px; font-weight: 500">dossiq</a></div>
+        <sc-for list="{{ work }}" as="w" hint-placeholder-count="4">
+          <a href="{{ w.href }}" class="k-row" style="color: #343434; text-decoration: none">
+            <span style="flex: none; width: 4px; align-self: stretch; min-height: 36px; border-radius: 2px; background: {{ w.color }}"></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ w.title }}</span><span style="font-size: 13px; color: #757575">{{ w.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="k-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid #ff9300">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="k-sect">Agenda</h2><a href="#" style="font-size: 14px; font-weight: 500">Open agenda</a></div>
+        <sc-for list="{{ agenda }}" as="a" hint-placeholder-count="4">
+          <a href="#" class="k-row" style="color: #343434; text-decoration: none">
+            <span style="flex: none; width: 46px; font-size: 13px; font-weight: 500; color: #00526e">{{ a.when }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{ a.title }}</span><span style="font-size: 13px; color: #757575">{{ a.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="k-sect">Snel naar</h2><a href="#" style="font-size: 14px; font-weight: 500">Snelkoppelingen aanpassen</a></div>
+      <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="8">
+          <a href="{{ t.href }}" class="k-tile"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg>{{ t.label }}</a>
+        </sc-for>
+      </div>
+    </section>
+    <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="k-sect">Nieuws van KVK</h2><a href="#" style="font-size: 14px; font-weight: 500">Alle berichten</a></div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{ news }}" as="n" hint-placeholder-count="3">
+            <a href="#" class="k-art">
+              <span class="k-img"><span class="k-chip" style="background: #ffffff">{{ n.tag }}</span></span>
+              <span class="k-body"><span style="font-size: 16px; font-weight: 500; line-height: 1.3">{{ n.title }}</span><span style="font-size: 14px; font-weight: 300; line-height: 1.45; color: #343434">{{ n.lede }}</span><span style="font-size: 13px; color: #757575; margin-top: 4px">{{ n.meta }}</span></span>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+      <section style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="k-sect">Werkinstructies</h2><a href="#" style="font-size: 14px; font-weight: 500">Alle instructies</a></div>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ docs }}" as="d" hint-placeholder-count="4">
+            <a href="#" class="k-link">
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{ d.title }}</span><span style="font-size: 13px; color: #757575">{{ d.meta }}</span></span>
+              <sc-if value="{{ d.isNew }}" hint-placeholder-val="{{ false }}"><span style="padding: 2px 8px; border-radius: 10px; background: #ff9300; color: #343434; font-size: 12px; font-weight: 700">nieuw</span></sc-if>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="#aa418c" aria-hidden="true" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+            </a>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+    <section class="k-card" style="padding: 18px 22px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+      <h2 class="k-sect" style="font-size: 16px">Team registratie Zuiddrecht</h2>
+      <span style="font-size: 14px; color: #757575">11 collega's, 9 aanwezig</span>
+      <div style="display: flex; align-items: center; margin-left: 8px">
+        <sc-for list="{{ team }}" as="m" hint-placeholder-count="9">
+          <span title="{{ m.name }}" style="width: 34px; height: 34px; border-radius: 17px; background: {{ m.bg }}; color: {{ m.fg }}; border: 2px solid #ffffff; margin-left: -6px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ m.ini }}</span>
+        </sc-for>
+      </div>
+      <span style="margin-left: auto; font-size: 14px">Ruud Hofstede is teamleider · <a href="#">weekstart om 09:30 in kamer 3.08</a></span>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stats = [['7', 'zaken op mijn naam', '#00526e', 'DqWerkvoorraad.dc.html'], ['1', 'afspraak balie', '#aa418c', 'DqZaakEenmanszaak.dc.html'], ['2', 'termijnen deze week', '#f56600', 'DqWerkvoorraad.dc.html'], ['3', 'vragen van het KCC', '#00526e', 'PqContact.dc.html']]
+      .map(([value, label, color, href]) => ({ value, label, color, href }));
+    const today = [
+      ['11:00', 'Afspraak balie 2: Fenna Roelofs, inschrijving eenmanszaak', 'Bakkerij De Gouden Korst · HR-2026-0412 · ID controleren en nummer uitreiken', '#aa418c', 'DqZaakEenmanszaak.dc.html'],
+      ['vandaag', 'Tim Bos terugbellen over de brief deregistratie', 'vraag van Esmée Vos (KCC) · zaak HR-2026-0388 van Petra Kwakman', '#f56600', 'PqContact.dc.html'],
+      ['3 dec', 'Bestuurswissel Stichting Buurtkracht Zuiddrecht beoordelen', 'HR-2026-0380 · termijn over 3 dagen', '#f56600', 'DqWerkvoorraad.dc.html'],
+      ['15:30', 'Werkinstructie UBO-opgave 2.3 lezen', 'geldt vanaf 1 december · online sessie van Iris Brouwer', '#00526e', '#']
+    ].map(([when, title, meta, color, href]) => ({ when, title, meta, color, href }));
+    const work = [
+      ['Inschrijving eenmanszaak, Bakkerij De Gouden Korst', 'HR-2026-0412 · stap 4 van 5', '#bc3f38', 'DqZaakEenmanszaak.dc.html'],
+      ['Wijziging functionaris, Stichting Buurtkracht Zuiddrecht', 'HR-2026-0380 · termijn 3 december', '#f56600', 'DqWerkvoorraad.dc.html'],
+      ['Uitschrijving vof, Groenwerk Van Dijk & Zn. VOF', 'HR-2026-0401 · stap 2 van 4', '#00526e', 'DqWerkvoorraad.dc.html'],
+      ['Inschrijving eenmanszaak, Sem de Bruijn', 'HR-2026-0414 · ontvangen, afspraak nog te plannen', '#00526e', 'DqWerkvoorraad.dc.html']
+    ].map(([title, meta, color, href]) => ({ title, meta, color, href }));
+    const agenda = [
+      ['09:30', 'Weekstart team registratie', 'kamer 3.08 · Ruud Hofstede'],
+      ['11:00', 'Afspraak Fenna Roelofs', 'balie 2 · inschrijving eenmanszaak'],
+      ['14:00', 'Terugbellen Sem de Bruijn', 'telefonisch · starter, wil zzp\'er worden'],
+      ['15:30', 'Werkinstructie UBO-opgave 2.3', 'online · Iris Brouwer']
+    ].map(([when, title, meta]) => ({ when, title, meta }));
+    const tiles = [
+      ['Werkvoorraad', 'DqWerkvoorraad.dc.html', 'M4 6h16M4 12h16M4 18h10'],
+      ['Nieuwe zaak', 'DqZaakEenmanszaak.dc.html', 'M12 5v14M5 12h14'],
+      ['Afspraken balie', '#', 'M4 5h16v15H4zM8 3v4M16 3v4M4 10h16'],
+      ['Werkinstructies', '#', 'M5 4h9l5 5v11H5zM14 4v5h5M8 13h8M8 17h5'],
+      ['Handelsregister zoeken', 'DqOnderneming.dc.html', 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM14.5 14.5 20 20'],
+      ['KCC en pipelinq', 'PqContact.dc.html', 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'],
+      ['Tarieven 2026', '#', 'M12 3v18M8 7h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7'],
+      ['Verlof en rooster', '#', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8v4l3 2']
+    ].map(([label, href, icon]) => ({ label, href, icon }));
+    const news = [
+      ['Handelsregister', 'Nieuwe werkinstructie UBO-opgave vanaf 1 december', 'Een opgave zonder aanvulling gaat na de termijn naar de Minister van Financiën. De stappen en de brieven zijn aangepast.', 'vandaag · Iris Brouwer'],
+      ['IT', 'Storing Mijn KVK verholpen', 'Opgaven van zondagmiddag zijn alsnog binnengekomen en staan in de werkvoorraad met de oorspronkelijke ontvangstdatum.', 'gisteren 17:20 · servicedesk'],
+      ['Facilitair', 'Balie Zuiddrecht op zaterdag 5 december open', 'Extra afspraken voor starters die per 1 januari beginnen. Wie wil meedraaien meldt zich bij Ruud.', 'vrijdag · kantoor Zuiddrecht']
+    ].map(([tag, title, lede, meta]) => ({ tag, title, lede, meta }));
+    const docs = [
+      ['Inschrijven eenmanszaak 4.1', 'controle identiteit, termijn Hrw 20, nummer uitreiken aan de balie', false],
+      ['UBO-opgave 2.3', 'geldt vanaf 1 december · overdracht aan de Minister van Financiën', true],
+      ['Afschermen bij dreiging', 'spoedverzoek binnen 1 werkdag · rol van afscherming en privacy', false],
+      ['Weigeringsgronden Hrb 5', 'wanneer KVK moet en mag weigeren, en eerst laat aanvullen', false]
+    ].map(([title, meta, isNew]) => ({ title, meta, isNew }));
+    const team = [['SV', 'Sanne Verhoeven', '#00526e', '#ffffff'], ['YD', 'Yusuf Demir'], ['IB', 'Iris Brouwer'], ['MH', 'Marco Hendriks'], ['PK', 'Petra Kwakman'], ['TA', 'Thomas Akkerman'], ['NE', 'Noor El Idrissi'], ['LG', 'Lotte de Graaf'], ['RH', 'Ruud Hofstede', '#ff9300', '#343434']]
+      .map(([ini, name, bg, fg]) => ({ ini, name, bg: bg ?? '#e6f2f5', fg: fg ?? '#00526e' }));
+    return { stats, today, work, agenda, tiles, news, docs, team };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>KVK dossiq: zaaktypen Handelsregister</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0070b9}a:hover{color:#00526e}
+.k-sect{font-family:'Ciutadella','Roboto',system-ui,sans-serif;color:#00526e;font-weight:700;font-size:18px;margin:0}
+.k-pkg{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid #d9d9d9;background:#ffffff}
+.k-pkg .k-ico{width:40px;height:40px;border-radius:4px;background:#e6f2f5;color:#ff9300;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.k-yes{color:#2d7c31}.k-no{color:#757575}
+</style>
+</helmet>
+<div style="font-family: 'Roboto', system-ui, sans-serif; color: #343434; background: #efefef; min-height: 1180px; display: flex; flex-direction: column">
+  <dc-import name="Kop" app="dossiq" active="dossiq" hint-size="100%,74px"></dc-import>
+  <div style="flex: 1 1 auto; display: flex; align-items: stretch">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="Zijbalk" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="dossiq" active="Zaaktypen" hint-size="264px,1106px"></dc-import></div>
+    <main style="flex: 1 1 auto; min-width: 0; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="flex: 1 1 520px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; color: #757575">dossiq · configuratie</span>
+          <h1 class="k-h" style="font-size: 32px">Zaaktypen Handelsregister</h1>
+          <span style="font-size: 16px; font-weight: 300">Elke procedure van KVK is een zaaktype met stappen, termijnen en documenten. De code is generiek; wat hier staat is configuratie, in drie pakketten.</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex: none">
+          <button type="button" class="k-btn-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h4.17v6h5V9h4.17L12 2z"></path></svg>Pakket importeren</button>
+          <button type="button" class="k-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuw zaaktype</button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div class="k-card" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid #ff9300">
+            <span style="font-size: 13px; color: #757575">{{ s.label }}</span>
+            <strong class="k-h" style="font-size: 28px">{{ s.value }}</strong>
+            <span style="font-size: 13px; color: #757575">{{ s.meta }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <sc-for list="{{ packages }}" as="p" hint-placeholder-count="3">
+        <section class="k-card" style="overflow: hidden" aria-labelledby="{{ p.id }}">
+          <div class="k-pkg">
+            <span class="k-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.icon }}"></path></svg></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><h2 id="{{ p.id }}" class="k-sect">{{ p.title }}</h2><span style="font-size: 13px; color: #757575">{{ p.meta }}</span></span>
+            <span class="k-chip" style="background: #e8f3e8; color: #2d7c31">gepubliceerd</span>
+            <button type="button" class="k-btn-3" style="height: 36px">Pakket bewerken</button>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; table-layout: fixed">
+            <colgroup><col style="width: 56px"><col style="width: 270px"><col style="width: 170px"><col style="width: 240px"><col style="width: 150px"><col style="width: 124px"><col></colgroup>
+            <thead><tr><th class="k-th">Nr</th><th class="k-th">Zaaktype</th><th class="k-th">Gestart door</th><th class="k-th">Stappen</th><th class="k-th">Termijn</th><th class="k-th">Kosten</th><th class="k-th">Besluit en bezwaar</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ p.types }}" as="t" hint-placeholder-count="5">
+                <tr>
+                  <td class="k-td" style="color: #757575; font-size: 13px">{{ t.nr }}</td>
+                  <td class="k-td"><a href="{{ t.href }}" style="color: #343434; text-decoration: none; font-weight: 500">{{ t.name }}</a></td>
+                  <td class="k-td" style="font-size: 14px">{{ t.by }}</td>
+                  <td class="k-td" style="font-size: 13px; color: #757575">{{ t.steps }}</td>
+                  <td class="k-td" style="font-size: 14px">{{ t.term }}</td>
+                  <td class="k-td" style="font-size: 14px">{{ t.fee }}</td>
+                  <td class="k-td" style="font-size: 13px"><span class="{{ t.cls }}">{{ t.awb }}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </section>
+      </sc-for>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stats = [
+      ['Zaaktypen', '21', 'in 3 pakketten, plus bezwaar uit het pakket bezwaar-beroep'],
+      ['Met besluit (Awb)', '13', 'weigering of vaststelling is een besluit, bezwaar binnen 6 weken'],
+      ['Met inschrijfvergoeding', '6', 'eerste inschrijving en voortzetting: € 85,15 (Hrw 49)'],
+      ['Gewijzigd deze maand', '3', 'UBO-opgave 2.3, afschermen bij dreiging, deponering jaarrekening']
+    ].map(([label, value, meta]) => ({ label, value, meta }));
+    const B = 'Besluit, bezwaar 6 weken (Hrb 5)';
+    const packages = [
+      { id: 'p-in', title: 'handelsregister-inschrijving', meta: 'eerste inschrijving van een onderneming of rechtspersoon · 5 zaaktypen · versie 1.2.0', icon: 'M4 5h16v14H4zM8 9h8M8 13h5',
+        types: [
+          ['P01', 'Inschrijven eenmanszaak', 'Ondernemer zelf', 'ontvangst, controle identiteit, beoordeling, inschrijving, bevestiging', '1 week voor tot 1 week na start', '€ 85,15', B, 'k-yes', 'DqZaakEenmanszaak.dc.html'],
+          ['P02', 'Inschrijven vof, maatschap of cv', 'Vennoten of maten', 'ontvangst, controle identiteit per vennoot, beoordeling, inschrijving, bevestiging', '1 week voor tot 1 week na start', '€ 85,15', B, 'k-yes', '#'],
+          ['P03', 'Inschrijven bv of nv via notaris', 'Notaris', 'ontvangst akte, controle bevoegdheid, beoordeling, inschrijving, bevestiging', '1 week na oprichting', '€ 85,15', B, 'k-yes', '#'],
+          ['P04', 'Inschrijven stichting, vereniging of vve', 'Notaris of bestuurder', 'ontvangst, controle, beoordeling, inschrijving, bevestiging', '1 week na oprichting', '€ 85,15', B, 'k-yes', '#'],
+          ['P05', 'Inschrijven buitenlandse rechtspersoon', 'Bestuurder, gevolmachtigde of notaris', 'ontvangst formulier 6, controle buitenlands uittreksel, beoordeling, inschrijving, bevestiging', '1 week na vestiging', '€ 85,15', B, 'k-yes', '#']
+        ] },
+      { id: 'p-mu', title: 'handelsregister-mutaties', meta: 'wijzigen, uitschrijven, deponeren en UBO · 9 zaaktypen · versie 1.1.0', icon: 'M4 7h16M4 12h10M4 17h7M18 15l3 3-3 3',
+        types: [
+          ['P06', 'Nevenvestiging inschrijven', 'Ondernemer of bestuurder', 'ontvangst, controle, inschrijving, bevestiging', '1 week na opening', 'geen', B, 'k-yes', '#'],
+          ['P07', 'Wijziging adres, handelsnaam of activiteiten', 'Ondernemer of bestuurder', 'ontvangst, controle BAG en BRP, wijziging, bevestiging', '1 week na de wijziging', 'geen', B, 'k-yes', '#'],
+          ['P08', 'Functionaris of gevolmachtigde', 'Rechtspersoon of ondernemer', 'ontvangst, controle bevoegdheid, legitimatie, wijziging, bevestiging', '1 week na de wijziging', 'geen', B, 'k-yes', '#'],
+          ['P09', 'Voortzetting, overname of rechtsvormwijziging', 'Ondernemer of notaris', 'ontvangst, controle, nieuw KVK-nummer, uitschrijving oud, bevestiging', '1 week', '€ 85,15', B, 'k-yes', '#'],
+          ['P10', 'Uitschrijven eenmanszaak of samenwerkingsverband', 'Ondernemer', 'ontvangst, controle bevoegdheid, uitschrijving, bevestiging', '1 week na stoppen', 'geen', B, 'k-yes', '#'],
+          ['P11', 'Ontbinden en uitschrijven rechtspersoon', 'Bestuurder, vereffenaar of notaris', 'ontvangst, deponering afwachten, controle, uitschrijving, bevestiging', 'stukken binnen 14 dagen', 'geen', B, 'k-yes', '#'],
+          ['P12', 'UBO-opgave', 'Bestuurder of notaris', 'ontvangst, controle, beoordeling, inschrijving; zonder aanvulling: overdracht aan de Minister van Financiën', '7 dagen na de wijziging', 'geen', 'Handhaving door de Minister van Financiën, niet door KVK', 'k-no', '#'],
+          ['P13', 'Deponeren jaarrekening', 'Bestuur van de rechtspersoon', 'termijn bewaken, deponering, controle, publicatie; te laat: signaal aan het OM', '12 maanden na einde boekjaar', 'geen', 'Geen besluit, geen bezwaar: te laat is een economisch delict (WED)', 'k-no', 'DqZaakJaarrekening.dc.html'],
+          ['P20', 'Uitschrijving terugdraaien', 'Ondernemer', 'ontvangst formulier 18 met bewijs, controle, herstel inschrijving, bevestiging', '6 weken na de bevestigingsbrief', 'geen', B, 'k-yes', '#']
+        ] },
+      { id: 'p-kw', title: 'handelsregister-kwaliteit', meta: 'afscherming, onderzoek, ambtshalve zaken en producten · 7 zaaktypen · versie 1.0.3', icon: 'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 12l2 2 4-4',
+        types: [
+          ['P14', 'Uittreksel aanvragen', 'Iedereen', 'bestelling, betaling, levering', 'geen', '€ 2,95 tot € 19,20', 'Product, geen besluit', 'k-no', '#'],
+          ['P15', 'Afschermen bezoekadres', 'Ondernemer of rechtspersoon', 'ontvangst, beoordeling dreiging, afscherming, bevestiging', 'spoed: 1 werkdag', 'geen', 'Besluit op het verzoek', 'k-yes', '#'],
+          ['P16', 'Terugmelding, gegeven in onderzoek, correctie', 'Bestuursorgaan, publiek of de onderneming', 'ontvangst, in onderzoek, hoor en wederhoor, correctie, bevestiging', 'onderzoek per ministeriële termijn', 'geen', 'Wijziging is een besluit (Hrw 35)', 'k-yes', '#'],
+          ['P18', 'Deregistratie (ambtshalve doorhaling)', 'KVK ambtshalve', 'selectie, voornemen, reactietermijn, doorhaling, bevestiging', 'reactie binnen 4 weken', 'geen', B, 'k-yes', '#'],
+          ['P19', 'Ambtshalve ontbinding rechtspersoon', 'KVK ambtshalve', 'selectie, voornemen (brief en Staatscourant), wachttermijn, beschikking, inschrijving', '8 weken na het voornemen', 'geen', 'Beschikking, beroep bij het CBb', 'k-yes', '#'],
+          ['P22', 'Bestuursverbod registreren', 'Griffier van de rechtbank', 'ontvangst uitspraak, controle, inschrijving, publicatie', 'met bekwame spoed (Hrw 29)', 'geen', 'Volgt uit een uitspraak', 'k-no', '#'],
+          ['P23', 'LEI aanvragen of verlengen', 'Rechtspersoon', 'aanvraag, controle, uitgifte, jaarlijkse verlenging', 'jaarlijks', '€ 80,00 / € 49,20', 'Product, geen besluit', 'k-no', '#']
+        ] }
+    ].map((p) => ({ ...p, types: p.types.map(([nr, name, by, steps, term, fee, awb, cls, href]) => ({ nr, name, by, steps, term, fee, awb, cls, href })) }));
+    return { stats, packages };
+  }
+}
+</script>
+</body>
+</html>

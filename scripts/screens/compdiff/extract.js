@@ -165,7 +165,9 @@ window.__compdiffExtract = function () {
 		if (r.width <= 72 && r.height <= 72 && r.right >= window.innerWidth - 120 && r.bottom >= window.innerHeight - 140 && !el.closest('[role=dialog], dialog:modal')) {
 			for (let e = el, i = 0; e && i < 4; e = e.parentElement, i++) if (/fixed|sticky/.test(getComputedStyle(e).position) || (getComputedStyle(e).position === 'absolute' && e.getBoundingClientRect().bottom >= window.innerHeight - 140)) return true
 		}
-		return (r.x < 250 && r.right < 300) || r.bottom <= 70
+		// A short page title at the left edge of a page without navigation (LpDemoDeBron at 1440: "De Bron", 28 to
+		// 285) is the page's, not the navigation's.
+		return (r.x < 250 && r.right < 300 && el.tagName !== 'H1') || r.bottom <= 70
 	}
 	const all = [...document.body.querySelectorAll('*')].filter((el) => !['SCRIPT', 'STYLE', 'LINK', 'META', 'svg', 'path', 'TR', 'TD', 'TH', 'THEAD', 'TBODY', 'BR', 'OPTION'].includes(el.tagName))
 	// Tab strips: a tablist, or a nav of page links whose current page carries aria-current (nc-vue's page tabs, which
@@ -784,6 +786,9 @@ window.__compdiffExtract = function () {
 		let container = h1, scope = null
 		for (let p = h1.parentElement; p && p !== document.body; p = p.parentElement) {
 			const pr = p.getBoundingClientRect()
+			// A title widget in a GridStack cell: the item's outer box adds the grid's gutter around the cell the
+			// board draws, so the header is the cell's content, not the item.
+			if (p.classList.contains('grid-stack-item')) break
 			if (pr.height > 150 || cardEls.has(p)) {
 				// A header block that also holds the chips and the status stepper under the title (CnDetailPage) is
 				// taller than one line, but the buttons on the title's line are still the header's.

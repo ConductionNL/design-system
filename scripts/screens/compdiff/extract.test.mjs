@@ -242,6 +242,21 @@ test('the buttons on the title line of a tall header block are header buttons', 
 	assert.deepEqual(ph.buttons.map((b) => b.label), ['Document', 'Bewerken', 'Meer'])
 })
 
+test('a title widget in a GridStack cell is the cell, not the item with its gutter', { skip }, async () => {
+	const r = await measure(`<main style="position:absolute;left:290px;top:90px;width:1120px">
+		<div class="grid-stack-item" style="height:136px"><div class="grid-stack-item-content" style="margin:8px;height:120px;display:flex">
+			<h1 style="margin:0;font-size:28px">De Linden</h1></div></div></main>`)
+	const ph = r.components.find((c) => c.role === 'pageHeader')
+	assert.deepEqual([ph.rect.x, ph.rect.y, ph.rect.w, ph.rect.h], [298, 98, 1104, 120])
+})
+
+test('a short page title at the left edge is the page header, not navigation', { skip }, async () => {
+	const r = await measure(`<main style="position:absolute;left:28px;top:88px;width:1384px"><div style="display:flex;height:120px;align-items:center">
+		<h1 style="margin:0;font-size:28px;width:257px">De Bron</h1></div></main>`)
+	const ph = r.components.find((c) => c.role === 'pageHeader')
+	assert.equal(ph?.title, 'De Bron')
+})
+
 test('an ARIA table with display: contents rows reads its row heights from the cells', { skip }, async () => {
 	const r = await measure(`<div role="table" style="position:absolute;left:300px;top:200px;width:600px;display:grid;grid-template-columns:1fr 1fr">
 		<div role="row" style="display:contents"><div role="columnheader" style="height:40px">Naam</div><div role="columnheader" style="height:40px">Fase</div></div>

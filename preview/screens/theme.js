@@ -21,7 +21,10 @@
       header variants, such as the lint bar, and its look
       ("default" when it names none) on <html data-sc-look>,
       which screens.css reads for an element layer such as
-      NL Design System's squared controls and underlined links.
+      NL Design System's squared controls and underlined links,
+      and its shape ("default" when it names none) on
+      <html data-sc-shape>; "square" squares every rounded
+      element except circles and pills.
 
    Boards only use the variables for the Zuiddrecht set, where
    build.py replaced the colour literals with var(--sc-role,
@@ -157,6 +160,7 @@
     swapFooters(sys);
     root.setAttribute('data-sc-header', sys.headerStyle || 'default');
     root.setAttribute('data-sc-look', sys.look || 'default');
+    root.setAttribute('data-sc-shape', sys.shape || 'default');
     root.setAttribute('data-sc-ds', current);
     window.dispatchEvent(new CustomEvent('screens-theme', { detail: { id: current, system: sys, nodes: written } }));
   }

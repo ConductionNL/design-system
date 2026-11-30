@@ -525,6 +525,21 @@ test('a plain line of smaller text right under a card title is its description o
 	assert.ok(Math.abs(gap(board) - gap(live)) <= 4, `board ${gap(board)} vs live ${gap(live)}`)
 })
 
+test('an uppercase section label right under a card title is content on both sides, not a description', { skip }, async () => {
+	// LpDemoKcc "Kennisbank": the board sets "Veelgestelde vragen" straight under the title row; launchpad wraps it with
+	// its link cards in a section. Both read the label as the first content row.
+	const links = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a href="#" style="padding:10px 12px;border:1px solid #eef0f3">Paspoort</a><a href="#" style="padding:10px 12px;border:1px solid #eef0f3">Verhuizen</a></div>'
+	const label = 'font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#5e6168;padding:8px 0 4px'
+	const board = await measure(`<section style="position:absolute;left:300px;top:200px;width:700px;border:1px solid #ddd;padding:16px 18px;display:flex;flex-direction:column;gap:2px">
+		<div style="margin-bottom:6px"><h2 style="margin:0;font-size:16px">Kennisbank</h2></div><span style="${label}">Veelgestelde vragen</span>${links}<span style="${label}">Werkinstructies</span>${links}</section>`)
+	const live = await measure(`<section style="position:absolute;left:300px;top:200px;width:700px;border:1px solid #ddd;padding:16px 18px">
+		<div style="margin-bottom:8px"><h2 style="margin:0;font-size:16px">Kennisbank</h2></div><div><section style="display:flex;flex-direction:column;gap:2px"><h3 style="margin:0;${label}">Veelgestelde vragen</h3>${links}</section>
+		<section style="display:flex;flex-direction:column;gap:2px"><h3 style="margin:0;${label}">Werkinstructies</h3>${links}</section></div></section>`)
+	const gap = (r) => r.components.find((c) => c.title === 'Kennisbank').content.gapBelowTitle
+	assert.ok(gap(board) < 20, `board gap ${gap(board)}`)
+	assert.ok(Math.abs(gap(board) - gap(live)) <= 2, `board ${gap(board)} vs live ${gap(live)}`)
+})
+
 test('a 1px border with a 1px ring of the same colour reads as the 2px border people see', { skip }, async () => {
 	const row = (style) => `<div style="position:absolute;left:400px;top:200px;width:592px;display:flex;flex-direction:column;gap:12px">
 		<label style="display:flex;gap:12px;padding:12px 14px;border-radius:10px;${style}"><input type="radio" name="s" checked><span><strong>Briefsjabloon</strong><br>Met huisstijl</span></label>

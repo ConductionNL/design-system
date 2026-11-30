@@ -18,6 +18,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import build  # noqa: E402
+from aliases import resolve  # noqa: E402
 
 
 def main():
@@ -31,7 +32,7 @@ def main():
         fls = build.flatteners(index)
     out = {}
     for key in a.keys:
-        board = index['boards'].get(key)
+        board = index['boards'].get(resolve(key, index['boards']))
         if not board:
             out[key] = 'unknown'
             continue

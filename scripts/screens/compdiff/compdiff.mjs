@@ -79,7 +79,17 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 }, []))
 const BOARDS = args.boards || path.join(HERE, '..', '..', '..', 'preview', 'screens', 'boards')
 const base = args.base || 'http://localhost:8080'
-const board = args.board
+// An old board name (before the boards were renamed to English) measures the board under its new name.
+const aliases = (() => {
+	try {
+		return JSON.parse(fs.readFileSync(path.join(BOARDS, '..', 'board-aliases.json'), 'utf8'))
+	} catch {
+		return null
+	}
+})()
+const board = require('../../../preview/screens/aliases.js')
+	.resolve(aliases, args.board, (b) => fs.existsSync(path.join(BOARDS, `${b}.html`)))
+if (board && board !== args.board) console.error(`board ${args.board} is now called ${board}`)
 const out = args.out || path.join(process.cwd(), 'compdiff-out')
 let width, clock, exemptKinds, region, readMethod
 try {

@@ -244,6 +244,7 @@
 </div>
 
 <script src="theme.js"></script>
+<script src="aliases.js"></script>
 <script src="build-status.js"></script>
 <script>
 (function () {
@@ -295,7 +296,7 @@
   var SCHOOLS = { wilgenboom: 1, vaartveld: 1, esdoornveen: 1, warmtepompacademie: 1 };
   var MAX_URL = 6000;
 
-  var S, DS, C, K, BS, A, CS, name, board, set, dsId;
+  var S, DS, C, K, BS, A, CS, ALIASES, name, board, set, dsId;
   var BSX = window.screensBuildStatus;
   var ORDER = [];           /* every board once, in gallery order */
   var frame = document.getElementById('frame');
@@ -326,8 +327,13 @@
   }
 
   function findBoard() {
-    var id = params.get('id');
-    var nm = params.get('name');
+    var found = boardFor(params.get('id'), params.get('name'));
+    if (found || !window.screensAliases) return found;
+    /* an old board name (before the boards were renamed to English) opens the board under its new name */
+    var R = window.screensAliases.resolve;
+    return boardFor(R(ALIASES, params.get('id')), R(ALIASES, params.get('name')));
+  }
+  function boardFor(id, nm) {
     if (nm && S.boards[nm]) return nm;
     if (id) {
       var keys = Object.keys(S.boards);
@@ -1095,9 +1101,10 @@
     fetch('app-components.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     fetch('component-status.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
     LANG === 'en' ? window.screensI18n.fetchJson('i18n/en/_gallery.json') : null,
-    LANG === 'en' ? window.screensI18n.fetchJson('i18n/en/index.json') : null
+    LANG === 'en' ? window.screensI18n.fetchJson('i18n/en/index.json') : null,
+    window.screensAliases ? window.screensAliases.load('') : null
   ]).then(function (res) {
-    S = res[0]; DS = res[1]; C = res[3]; K = res[4]; BS = res[5]; A = res[6]; CS = res[7];
+    S = res[0]; DS = res[1]; C = res[3]; K = res[4]; BS = res[5]; A = res[6]; CS = res[7]; ALIASES = res[10];
     window.screensI18n.applyGallery(S, res[8], res[9]);
     EN_BOARDS = res[9] && res[9].boards ? res[9].boards : null;
     buildOrder();

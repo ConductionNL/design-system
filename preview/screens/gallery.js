@@ -86,6 +86,7 @@
 
   /* ---------- state ---------- */
   var S = null;            /* screens.json */
+  var ALIASES = null;      /* board-aliases.json: old board names to new ones */
   var DS = null;           /* design-systems.json */
   var BS = null;           /* build-status.json, optional */
   var BSX = window.screensBuildStatus;
@@ -455,6 +456,15 @@
       return;
     }
     var name = anchorToBoard[h];
+    if (!name && window.screensAliases) {
+      /* an old board name, as an anchor (#dossiq-DqZaak) or an id (#dossiq/DqZaak), moves to the board's anchor now */
+      var now = window.screensAliases.resolve(ALIASES, h.replace(/\//g, '-'), function (k) { return !!anchorToBoard[k]; });
+      if (now !== h && (anchorToBoard[now] || movedTo(now))) {
+        history.replaceState(null, '', location.pathname + location.search + '#' + now);
+        openHash();
+        return;
+      }
+    }
     if (name) {
       var b = S.boards[name];
       var entry = rowsByKey[rowKey(b.set, b.row)];
@@ -489,9 +499,10 @@
     BSX ? BSX.load() : null,
     /* English gallery titles and board titles; screensI18n (theme.js) reads them next to itself */
     LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/_gallery.json') : null,
-    LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/index.json') : null
+    LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/index.json') : null,
+    window.screensAliases ? window.screensAliases.load(BASE) : null
   ]).then(function (res) {
-    S = res[0]; DS = res[1]; BS = res[3];
+    S = res[0]; DS = res[1]; BS = res[3]; ALIASES = res[6];
     if (window.screensI18n) window.screensI18n.applyGallery(S, res[4], res[5]);
     Object.keys(S.boards).forEach(function (n) { S.boards[n].name = n; });
     SETS = pickSets();

@@ -12,10 +12,10 @@ The boards are the UI canon. Where the seed and a board disagree, the board wins
 
 - No left menu. Launchpad has no app side bar, no "Menu" button, no "Startpagina aanpassen" and no Bewerken
   button in the page header. The header holds one action: Meer.
-- One Meer menu, identical on every dashboard (board LpMeer):
+- One Meer menu, identical on every dashboard (board LpMore):
   - Left column, Dashboards: the user's favourite dashboards, marked standaard, gedeeld or groep, each with
     a filled yellow star; at the bottom Meer, which turns the column in place into the scrolling list of
-    every dashboard the user can open (board LpMeerAlle), each row with a star: filled yellow is a
+    every dashboard the user can open (board LpMoreAll), each row with a star: filled yellow is a
     favourite, empty is not, a click toggles it, stored per user; Minder closes the list again. Als
     standaard instellen stays a separate action on the right.
   - Right column, Dit dashboard: Bewerken (enters edit mode), Widget toevoegen, Delen, Link naar dit dashboard
@@ -29,7 +29,7 @@ The boards are the UI canon. Where the seed and a board disagree, the board wins
     Dit dashboard, Instellingen last.
   - Not in the menu: Versies (a tab of the dashboard settings), Inplannen and Publicatie intrekken (tab
     Publicatie), and a separate Instellingen entry under Dit dashboard.
-- Edit mode shows the edit bar (LpBewerken): the draft pill (Concept · n wijzigingen), Kolommen, Widget
+- Edit mode shows the edit bar (LpEdit): the draft pill (Concept · n wijzigingen), Kolommen, Widget
   toevoegen (tiles too: there is no separate Tegels toevoegen button), Dashboardinstellingen (opens the
   settings modal with the tabs Details, Talen, Delen, Publicatie, Exports, Versies), Annuleren and
   Opslaan. Changes stay a draft until Opslaan; leaving edit mode with unsaved changes asks Wijzigingen
@@ -49,10 +49,10 @@ The boards are the UI canon. Where the seed and a board disagree, the board wins
 - A heading above tiles or widgets is a **Tussenkop** widget: its own full-width grid placement with a title and
   one line of explanation, no card. Tile groups ("Mijn apps", "Samenwerken") are a Tussenkop placement
   followed by one tile placement per app.
-- The picker (Widget toevoegen, board LpWidgetKiezen) is the one place where widgets are added, tiles
+- The picker (Widget toevoegen, board LpChooseWidget) is the one place where widgets are added, tiles
   included. It is 1120 px wide and every card carries a miniature of the widget: its real parts, scaled
-  down, with sample data, never a static image. One widget App- of linktegel (LpTegelToevoegen,
-  LpTegelBewerken) replaces the app tile and the link tile: its form opens with the choice app (pick the
+  down, with sample data, never a static image. One widget App- of linktegel (LpAddTile,
+  LpEditTile) replaces the app tile and the link tile: its form opens with the choice app (pick the
   app, with its icon and count of new items) or link (webadres, titel, pictogram); tile colour, text colour
   (theme colours plus white and black, white by default, with a WCAG AA contrast check), what is on the
   tile and pin apply to both. The multi-tile widget is gone: tiles are grouped with the widgets Container
@@ -60,11 +60,11 @@ The boards are the UI canon. Where the seed and a board disagree, the board wins
   without payoff.
 - The first dashboard of a new user is called "Mijn werkplek".
 - Launchpad's admin page is /settings/admin/launchpad, inside Nextcloud's settings framework (ADR-004,
-  ADR-079; boards LpBeheer*): Nextcloud's admin menu on the left, the version card first, then one settings
+  ADR-079; boards LpAdmin*): Nextcloud's admin menu on the left, the version card first, then one settings
   section per feature; every former admin tab is a tab of that page. It is not launchpad's app shell: no
   launchpad header, no menu Meer, nothing buildiq can customise. /apps/launchpad/admin is gone. Users who
   manage announcements without being admins reach it as a delegated admin setting.
-- Announcements are managed from settings, not from the widget (boards LpAankondiging, LpLeesbevestigingen):
+- Announcements are managed from settings, not from the widget (boards LpAnnouncements, LpReadReceipts):
   the tab Aankondigingen of that admin page, linked from Instellingen in the menu Meer (entry Aankondigingen)
   for users who may manage them and from the Aankondigingen widget (link Beheren) for those same users, does
   all create, edit, schedule, end and delete of news and maintenance notices, and shows per announcement who
@@ -84,7 +84,7 @@ The boards are the UI canon. Where the seed and a board disagree, the board wins
 | `hanneke` | Hanneke Visser | `directie`, `medewerkers` | gemeentesecretaris |
 | `communicatie` | Team Communicatie | `communicatie`, `medewerkers` | owns Intranet Zuiddrecht |
 | `beheer` | Functioneel beheerder | `admin`, `launchpad-beheer` | admin boards |
-| `nieuw` | Noor Nieuw | `medewerkers` | no dashboard yet (LpEersteKeer) |
+| `nieuw` | Noor Nieuw | `medewerkers` | no dashboard yet (LpFirstTime) |
 
 ## App tiles (shared catalogue)
 
@@ -145,7 +145,7 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
 
 ## Boards
 
-### LpEersteKeer: first visit
+### LpFirstTime: first visit
 
 - User `nieuw`, no dashboard, tour not yet seen.
 - Empty state offers "Maak mijn eerste dashboard (met startwidgets)" and "Leeg beginnen". The first creates
@@ -153,7 +153,7 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
   tile catalogue), Agenda, Mail, Bestanden, Weer Zuiddrecht, Nieuws van de organisatie.
 - Tour step 1 of 5 points at the Meer button.
 
-### LpVandaag: start page
+### LpToday: start page
 
 - Dashboard **Vandaag**, personal dashboard of `pieter`, marked as default (opens first), full-width start
   page without page scroll at 1440×900.
@@ -164,7 +164,7 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
   widget Mijn open werk.
 - Meer menu open with Instellingen collapsed.
 
-### LpWerkplek: personal workplace
+### LpWorkspace: personal workplace
 
 - Dashboard **Mijn werkplek** of `pieter`, 3 column layout, last changed Friday.
 - Tussenkop **Mijn apps** followed by six tile placements (Zaaksysteem, Outlook web, TOPdesk,
@@ -193,7 +193,7 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
   reaction bar.
 - Maintenance banner from the announcement data.
 
-### LpAfdeling: department page
+### LpDepartment: department page
 
 - Dashboard **Team Vergunningen**, shared by `marieke` with group `vergunningen`, members may add widgets.
 - Widgets: Tussenkop **Apps van het team** followed by seven tile placements (Zaaksysteem, Kadasterviewer,
@@ -216,7 +216,7 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
   toegang, Meldingen (map widget, PDOK), Koppelingen van dit dashboard.
 - Both chart widgets also accept manual values (label, value, colour) as an alternative source.
 
-### LpBewerken: edit mode
+### LpEdit: edit mode
 
 - Dashboard Mijn werkplek of `pieter` in edit mode, 12 columns, `marieke` editing at the same time (edit lock
   notice). The edit bar holds Kolommen, Widget toevoegen, Dashboardinstellingen and Klaar. Twelve app tile
@@ -225,13 +225,13 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
   then Mail, Weer Utrecht, Agenda, Assistent (selected, keyboard move panel), Bestanden (actions menu open),
   Notities, Snelkoppelingen, and the free spot for a new widget.
 
-### LpMobiel: on the phone
+### LpMobile: on the phone
 
 - Mijn werkplek of `pieter` at 390 px: PWA install banner, notice that two widgets are hidden on a phone,
   Tussenkop Mijn apps and tile placements four per row (Zaaksysteem, Outlook web, TOPdesk, Raadsinformatie, Talk,
   Agenda, Bestanden, Verlof en rooster), Agenda, Mail, Klok, Weer, Bestanden, Notities.
 
-### LpWidgetKiezen: widget picker
+### LpChooseWidget: widget picker
 
 - Opened from Mijn werkplek. Categories with counts: Alles 52, Inhoud 12, Tegels en links 17, Mensen 3,
   Gegevens en grafieken 8, Uit andere apps 10, Office 4.
@@ -242,25 +242,25 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
   werkpakketten**, **Mijn zaken**.
 - Assistant suggestion: Weer for Zuiddrecht, 3 columns, top right next to Agenda.
 
-### LpTegelBewerken: edit a tile
+### LpEditTile: edit a tile
 
 - Tile Zaaksysteem: kind, internal address, open target, icon, **colour** (radio group of the eight theme
   tokens, white icon preview), sort order, health check.
 
-### LpWidgetInstellen, LpZichtbaarheid, LpTegelToevoegen, LpDashboardInstellingen, LpDelen, LpVersies, LpAankondiging, LpLeesbevestigingen
+### LpConfigureWidget, LpVisibility, LpAddTile, LpDashboardSettings, LpShare, LpVersions, LpAnnouncements, LpReadReceipts
 
-- All open over Mijn werkplek of `pieter`. LpDashboardInstellingen shows the tabs Details, Talen, Delen,
-  Publicatie, Exports and Versies; LpVersies is the same modal on the tab Versies; there are no saved views. The data they need is the shared demo data above plus:
+- All open over Mijn werkplek of `pieter`. LpDashboardSettings shows the tabs Details, Talen, Delen,
+  Publicatie, Exports and Versies; LpVersions is the same modal on the tab Versies; there are no saved views. The data they need is the shared demo data above plus:
   three dashboard versions (Friday by Pieter, Thursday by Marieke, 28 September by Pieter), one public link
   with password and expiry, one scheduled PDF export per Monday 07:00 by mail, and the announcement with its
   read receipts (164 recipients, 128 confirmed).
 
-### LpPersoonlijk and LpInstellen
+### LpPersonal and LpSetup
 
-- LpPersoonlijk: the user settings dialog of launchpad, opened over Intranet Zuiddrecht, section
-  Samenvatting per e-mail active. LpInstellen: the setup wizard at step 3 of 5 (Voorbeelden) for `beheer`.
+- LpPersonal: the user settings dialog of launchpad, opened over Intranet Zuiddrecht, section
+  Samenvatting per e-mail active. LpSetup: the setup wizard at step 3 of 5 (Voorbeelden) for `beheer`.
 
-### LpBeheerAlgemeen, LpBeheerSjablonen, LpBeheerRollen, LpBeheerDelen, LpBeheerOnderhoud, LpBeheerAnalyse, LpBeheerNavigatie
+### LpAdminGeneral, LpAdminTemplates, LpAdminRoles, LpAdminSharing, LpAdminMaintenance, LpAdminAnalytics, LpBeheerNavigatie
 
 - The admin pages of launchpad for `beheer`, full width with tabs, no left navigation. Settings: default
   permission level Alleen toevoegen, personal dashboards on, maximum 10 dashboards per person and 40
@@ -270,9 +270,9 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
   tree (Organisatie, Werken bij, Hulp) and the footer (Over Zuiddrecht, Personeelsgids, Privacy,
   Toegankelijkheid, Ondernemingsraad, service desk line).
 
-### LpPubliek, LpKiosk, LpStore
+### LpPublic, LpKiosk, LpStore
 
-- LpPubliek: public start page of dashboard Openbare startpagina without login. LpKiosk: dashboard Vandaag in
+- LpPublic: public start page of dashboard Openbare startpagina without login. LpKiosk: dashboard Vandaag in
   Zuiddrecht in kiosk mode, rotation 2 of 4. LpStore: the marketplace with the connected VNG dashboard
   register and four template cards. These need the public dashboard, the kiosk dashboard set and the store
   registry stub.
@@ -280,7 +280,7 @@ demo stubs; `Raadsinformatie` is configured to fail so the outage dot shows.
 ## What the app must build to match the boards
 
 1. Remove the left navigation, the Menu button, Startpagina aanpassen and the Bewerken header button; one
-   Meer menu as drawn on LpMeer, with Instellingen as an expandable item.
+   Meer menu as drawn on LpMore, with Instellingen as an expandable item.
 2. Remove the buildiq header control from every launchpad page.
 3. App tiles as individual grid widgets (one cell, square, token colour, white icon, no label, accessible
    name and tooltip, badge, pin and outage overlays, own drag handle and menu in edit mode), the Tussenkop

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Component-level comparison of a live Nextcloud page against its drawn board.
 //
-// node compdiff.mjs --board DqMijnWerk --url '/apps/dossiq/?view=mine' --out <dir>
+// node compdiff.mjs --board DqMyWork --url '/apps/dossiq/?view=mine' --out <dir>
 //   [--base http://localhost:8080] [--boards <dir with Board.html>] [--skip-first-run dossiq]
 //   [--click "<css>"] [--clicks "a|b"] [--fills "<sel>=><value>||..."] [--settle 8000] [--wait-for "<css>"]
 //   [--steps '<JSON array>' | --steps @<file.json>]   ordered click/fill/type/press/wait steps (steps.mjs), played

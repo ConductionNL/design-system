@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Whether flattened boards still match their sources.
 
-    python3 scripts/screens/board_fresh.py DqTaak DqZaken            # compares with preview/screens/boards/<Key>.html
-    python3 scripts/screens/board_fresh.py DqTaak --preview /tmp/x.html
+    python3 scripts/screens/board_fresh.py DqTask DqCases            # compares with preview/screens/boards/<Key>.html
+    python3 scripts/screens/board_fresh.py DqTask --preview /tmp/x.html
 
 Flattens each board in memory, as build.py does, and compares the result with the flattened file. Prints one JSON
 object: {"<Key>": "fresh" | "stale" | "unknown"}. A board is stale when its source, or a board it imports, changed and

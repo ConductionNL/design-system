@@ -1,6 +1,6 @@
 // node --test scripts/screens/compdiff/crop.test.mjs
 // The crop comparison reads text set a fraction of a pixel apart as the same and a different shape as different
-// (r32: DqCatalogus table heads read 33% different from a 1.5px offset; DqZaakDoel's filled radio row stays flagged).
+// (r32: DqCatalogue table heads read 33% different from a 1.5px offset; DqCasePurpose's filled radio row stays flagged).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { covered, cropFlag, cropMismatch, pixelsFlag, wholePixels } from './crop.mjs'

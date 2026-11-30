@@ -43,7 +43,7 @@ ROLES = {
 HEX = re.compile(r'(?<![\w-])#(' + '|'.join(h[1:] for h in ROLES) + r')(?![0-9a-fA-F])', re.I)
 FONT = re.compile(r"""(?<!var\(--sc-font, )(['"])Fira Sans\1""")
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
-AI_CHAT_BUTTON = 'AiChatKnop'  # the shared part document() adds to every board inside Nextcloud
+AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud
 
 
 def tokenize_css(css):
@@ -232,7 +232,7 @@ class Flattener:
     def has_ai_chat_button(self, body):
         """Inside Nextcloud (the board draws the top bar) hermiq's AI chat button floats over every page,
         except while the chat panel is open."""
-        return ('DqKop' in self.local.imports and 'data-sc-ai-chat="open"' not in body
+        return ('DqHeader' in self.local.imports and 'data-sc-ai-chat="open"' not in body
                 and (self.src / (AI_CHAT_BUTTON + '.dc.html')).exists())
 
     def document(self, board, title, width, extra_head=''):

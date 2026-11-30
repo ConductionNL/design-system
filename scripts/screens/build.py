@@ -22,6 +22,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from aliases import FILE as ALIASES, resolve  # noqa: E402
 from flatten import Flattener  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -309,13 +310,18 @@ def main():
     index = build_index()
     apply_heights(index)
     write_index(index)
+    if ALIASES.exists():
+        (OUT / 'board-aliases.json').write_text(ALIASES.read_text())
     print(f'screens.json: {len(index["boards"])} boards in {sum(len(s["rows"]) for s in index["sets"])} rows')
     if a.index_only:
         return
     copy_assets()
     (OUT / 'boards').mkdir(exist_ok=True)
     (OUT / 'thumbs').mkdir(exist_ok=True)
-    keys = a.only or list(index['boards'])
+    keys = [resolve(k, index['boards']) for k in a.only] or list(index['boards'])
+    for k, r in zip(a.only, keys):
+        if k != r:
+            print(f'{k} is now called {r}')
     unknown = [k for k in keys if k not in index['boards']]
     if unknown:
         sys.exit(f'unknown board(s): {", ".join(unknown)}')

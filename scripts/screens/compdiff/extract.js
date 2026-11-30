@@ -21,6 +21,8 @@ window.__compdiffExtract = function () {
 	}
 	// Hidden from assistive tech (NcSelect's chevron button, aria-hidden with tabindex -1): decoration, not a control.
 	const ariaHidden = (el) => !!el.closest('[aria-hidden="true"]')
+	// An empty box laid over the page (no children, no text, absolute or fixed): a spotlight's ring or dim strip.
+	const emptyOverlay = (el, cs = getComputedStyle(el)) => (cs.position === 'fixed' || cs.position === 'absolute') && el.childElementCount === 0 && !el.textContent.trim()
 	const rect = (el) => { const r = el.getBoundingClientRect(); return { x: round(r.x), y: round(r.y), w: round(r.width), h: round(r.height) } }
 	const bgBehind = (el) => {
 		for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (opaque(c)) return c }
@@ -244,6 +246,9 @@ window.__compdiffExtract = function () {
 		const tinted = opaque(cs.backgroundColor) && el.parentElement && cs.backgroundColor !== bgBehind(el.parentElement)
 		if (r.height < 48 && !band && !((framed(el, cs) === 'background' || (framed(el, cs) === 'border' && tinted)) && el.textContent.trim() && !el.querySelector(INTERACTIVE))) continue
 		if ((cs.position === 'fixed' || cs.position === 'absolute') && r.width >= VW * 0.9) continue
+		// An empty box laid over the page is a spotlight's decoration (a tour's ring, the dim strips around its
+		// cut-out), drawn as one box with a wide shadow on a board and as several boxes on live: not a card.
+		if (emptyOverlay(el, cs)) continue
 		if (r.width >= VW * 0.75 && r.height >= window.innerHeight * 0.6) continue
 		// The column that holds the page's title is the page (narrowed by an open side panel), not a card on it.
 		if (pageTitle && el.contains(pageTitle) && r.height >= window.innerHeight * 0.6) continue
@@ -515,7 +520,9 @@ window.__compdiffExtract = function () {
 			// A dialog's close button is the dialog's own chrome, drawn by both sides in their own place (in the title
 			// row, or in the corner by NcDialog): it is not a header action of the dialog's content.
 			if (role === 'dialog' || role === 'dialog-card') {
-				const closing = (a) => /^(sluiten|close|dialoog sluiten|close dialog|annuleren|cancel)$/i.test((a.getAttribute('aria-label') || a.getAttribute('title') || '').trim()) || /(^|[_-])close\b/i.test(String(a.className))
+				// An icon-only button whose name says close ("Close tour", "Rondleiding sluiten") is that close button too.
+				const named = (a) => (a.getAttribute('aria-label') || a.getAttribute('title') || '').trim()
+				const closing = (a) => /^(sluiten|close|dialoog sluiten|close dialog|annuleren|cancel)$/i.test(named(a)) || /(^|[_-])close\b/i.test(String(a.className)) || (/\b(close|sluiten)\b/i.test(named(a)) && a.textContent.trim() === '')
 				for (let i = actions.length - 1; i >= 0; i--) if (closing(actions[i])) actions.splice(i, 1)
 			}
 			comp.header = {
@@ -769,7 +776,7 @@ window.__compdiffExtract = function () {
 		if (modals.length && !modals.some((m) => m.contains(d) || d.contains(m))) continue
 		let boxEl = d
 		if (d.getBoundingClientRect().width >= VW * 0.9) {
-			boxEl = [...d.querySelectorAll('*')].filter((e) => visible(e) && framed(e, getComputedStyle(e)) && e.getBoundingClientRect().width < VW * 0.9 && e.getBoundingClientRect().width > 240).sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]
+			boxEl = [...d.querySelectorAll('*')].filter((e) => visible(e) && !emptyOverlay(e) && framed(e, getComputedStyle(e)) && e.getBoundingClientRect().width < VW * 0.9 && e.getBoundingClientRect().width > 240).sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]
 		}
 		if (!boxEl) continue
 		const i = components.findIndex((c) => c.el === boxEl)

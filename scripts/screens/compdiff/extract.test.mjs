@@ -1843,3 +1843,25 @@ test('a filter chip longer than 320px with its remove button is a pill; a long r
 	assert.ok(labels.some((l) => l.startsWith('Deadline: 21 oktober')), JSON.stringify(labels))
 	assert.ok(!labels.some((l) => l.startsWith('Een lange')), JSON.stringify(labels))
 })
+
+test('an icon-only close button named after its dialog ("Close tour") is the dialog\'s chrome, not a header action', { skip }, async () => {
+	const x = '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg>'
+	const card = (label, text) => `<div role="dialog" aria-modal="false" aria-labelledby="t" style="position:absolute;left:236px;top:84px;width:340px;background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3)"><div style="display:flex;justify-content:space-between;padding:14px 16px 4px"><div><span>Step 1 of 7</span><h2 id="t" style="margin:0;font-size:18px">Open the apps menu</h2></div><button type="button" aria-label="${label}" style="width:36px;height:36px;border:0;background:transparent">${text}</button></div><p style="padding:0 16px">This walkthrough starts the first time you open the menu.</p><div style="display:flex;justify-content:flex-end;padding:10px 16px"><button style="height:36px">Next</button></div></div>`
+	const tour = await measure(card('Close tour', x))
+	assert.equal(tour.components.find((c) => c.title === 'Open the apps menu').header.actions, 0)
+	// A button with text that closes something is an action.
+	const act = await measure(card('Close case', 'Close case'))
+	assert.equal(act.components.find((c) => c.title === 'Open the apps menu').header.actions, 1)
+})
+
+test('a tour spotlight (an empty ring box, or dim strips around a cut-out) is decoration, not a card', { skip }, async () => {
+	const card = '<div role="dialog" aria-labelledby="t" style="position:absolute;left:900px;top:104px;width:320px;background:#fff;border-radius:12px;padding:14px 16px"><h2 id="t" style="margin:0">Your apps in a row</h2><p>The apps you use most are at the top.</p><button>Next</button></div>'
+	const board = await measure(`<div aria-hidden="true" style="position:absolute;left:173px;top:110px;width:694px;height:160px;border-radius:12px;box-shadow:0 0 0 3px #fff,0 0 0 6px #3669a5,0 0 0 9999px rgba(27,28,29,.45)"></div>${card}`)
+	assert.deepEqual(board.components.filter((c) => c.role === 'card' || c.role === 'dialog-card').map((c) => c.rect.x), [])
+	const strip = (l, t, w, h) => `<div style="position:fixed;left:${l}px;top:${t}px;width:${w}px;height:${h}px;background:rgba(0,0,0,.5)"></div>`
+	const live = await measure(`<div role="dialog" aria-modal="false">${strip(0, 0, 1440, 110)}${strip(0, 270, 1440, 630)}${strip(0, 110, 173, 160)}${strip(867, 110, 573, 160)}<div aria-hidden="true" style="position:fixed;left:173px;top:110px;width:694px;height:160px;box-shadow:0 0 0 2px #3669a5"></div></div>${card}`)
+	assert.deepEqual(live.components.filter((c) => c.role === 'card' || c.role === 'dialog-card').map((c) => c.rect.x), [])
+	// Inside a full-screen tour dialog, the dialog is the card, not a ring wider than it.
+	const wide = await measure(`<div role="dialog" aria-modal="false" style="position:fixed;inset:0">${strip(0, 0, 1440, 110)}<div aria-hidden="true" style="position:fixed;left:173px;top:110px;width:694px;height:160px;border-radius:12px;box-shadow:0 0 0 2px #3669a5"></div><div style="position:fixed;left:900px;top:104px;width:320px;background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3);padding:14px 16px"><h2 style="margin:0">Your apps in a row</h2><p>The apps you use most are at the top.</p><button>Next</button></div></div>`)
+	assert.deepEqual(wide.components.filter((c) => c.role === 'dialog').map((c) => c.rect.x), [900])
+})

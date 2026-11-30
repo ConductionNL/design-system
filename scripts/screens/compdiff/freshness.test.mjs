@@ -15,14 +15,14 @@ const board = (key) => path.join(ROOT, 'preview', 'screens', 'boards', `${key}.h
 const checker = (...args) => JSON.parse(execFileSync('python3', [path.join(ROOT, 'scripts', 'screens', 'board_fresh.py'), ...args], { encoding: 'utf8' }))
 
 test('a preview whose source was committed later but which flattens to the same document is fresh', () => {
-	// DqTaak.html last changed in e449a9fc; DqTaak.dc.html in a later merge; a rebuild writes the same bytes.
-	assert.equal(boardFreshness(board('DqTaak'), ROOT).state, 'fresh')
+	// DqTask.html last changed in e449a9fc; DqTask.dc.html in a later merge; a rebuild writes the same bytes.
+	assert.equal(boardFreshness(board('DqTask'), ROOT).state, 'fresh')
 })
 
 test('a preview that differs from what its source flattens to is stale', () => {
-	const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fresh-')), 'DqTaak.html')
-	fs.writeFileSync(tmp, fs.readFileSync(board('DqTaak'), 'utf8').replace('</body>', '<p>oud</p></body>'))
-	assert.deepEqual(checker('DqTaak', '--preview', tmp), { DqTaak: 'stale' })
+	const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fresh-')), 'DqTask.html')
+	fs.writeFileSync(tmp, fs.readFileSync(board('DqTask'), 'utf8').replace('</body>', '<p>oud</p></body>'))
+	assert.deepEqual(checker('DqTask', '--preview', tmp), { DqTask: 'stale' })
 })
 
 test('a board the index does not know is unknown, not stale', () => {
@@ -30,7 +30,7 @@ test('a board the index does not know is unknown, not stale', () => {
 })
 
 test('a check that cannot run is reported as unchecked, never as stale', () => {
-	assert.equal(boardFreshness(board('DqTaak'), ROOT, () => { throw new Error('python3: not found') }).state, 'unchecked')
-	assert.equal(boardFreshness('/elders/boards/DqTaak.html', '/elders').state, 'unchecked')
-	assert.equal(boardFreshness(board('DqTaak'), ROOT, () => 'stale').state, 'stale')
+	assert.equal(boardFreshness(board('DqTask'), ROOT, () => { throw new Error('python3: not found') }).state, 'unchecked')
+	assert.equal(boardFreshness('/elders/boards/DqTask.html', '/elders').state, 'unchecked')
+	assert.equal(boardFreshness(board('DqTask'), ROOT, () => 'stale').state, 'stale')
 })

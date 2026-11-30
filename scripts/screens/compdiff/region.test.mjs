@@ -43,8 +43,8 @@ test('a region run keeps its banners and side-state panel in and takes the state
 })
 
 test('a region run is written under the board and the state, so states of one board do not overwrite each other', () => {
-	assert.equal(regionId('DqTeamwachtrij', null), 'DqTeamwachtrij')
-	assert.equal(regionId('DqTeamwachtrij', { region: 'Standen in de wachtrij', state: 'Bron niet beschikbaar: taken uit pipelinq' }), 'DqTeamwachtrij~bron-niet-beschikbaar-taken-uit-pipelinq')
+	assert.equal(regionId('DqTeamQueue', null), 'DqTeamQueue')
+	assert.equal(regionId('DqTeamQueue', { region: 'Standen in de wachtrij', state: 'Bron niet beschikbaar: taken uit pipelinq' }), 'DqTeamQueue~bron-niet-beschikbaar-taken-uit-pipelinq')
 	assert.equal(regionId('DqDashboard', { region: 'Signaal voor de coördinator', state: null }), 'DqDashboard~signaal-voor-de-coordinator')
 })
 
@@ -59,8 +59,8 @@ test('only what lies inside the region is kept, placed from its top left', () =>
 })
 
 test('the region flags are flags compdiff reads, and a half-given region exits 2 before a browser starts', () => {
-	assert.deepEqual(unknownFlags(['--board', 'DqTeamwachtrij', '--url', '/apps/dossiq/queue', '--board-region', 'Standen in de wachtrij', '--state-card', 'Leeg', '--live-region', 'main']), [])
-	const r = spawnSync(process.execPath, [path.join(HERE, 'compdiff.mjs'), '--board', 'DqTeamwachtrij', '--url', '/apps/dossiq/queue', '--state-card', 'Leeg'], { encoding: 'utf8', env: { ...process.env, COMPDIFF_USER: 'x', COMPDIFF_PASSWORD: 'x' } })
+	assert.deepEqual(unknownFlags(['--board', 'DqTeamQueue', '--url', '/apps/dossiq/queue', '--board-region', 'Standen in de wachtrij', '--state-card', 'Leeg', '--live-region', 'main']), [])
+	const r = spawnSync(process.execPath, [path.join(HERE, 'compdiff.mjs'), '--board', 'DqTeamQueue', '--url', '/apps/dossiq/queue', '--state-card', 'Leeg'], { encoding: 'utf8', env: { ...process.env, COMPDIFF_USER: 'x', COMPDIFF_PASSWORD: 'x' } })
 	assert.equal(r.status, 2)
 	assert.match(r.stderr, /--state-card needs --board-region/)
 })

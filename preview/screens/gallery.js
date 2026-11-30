@@ -92,7 +92,7 @@
   var BSX = window.screensBuildStatus;
   var dsId = null;
   var rowsByKey = {};      /* key -> { set, row, el, rendered } */
-  var anchorToBoard = {};  /* "portaliq-MijnZaken" -> board name */
+  var anchorToBoard = {};  /* "portaliq-MyCases" -> board name */
   var SETS = [];           /* the sets this page shows */
 
   /* one chosen set, or every set that has no gallery page of its own */
@@ -425,7 +425,7 @@
     saveRows(rowState);
   });
 
-  /* ---------- anchors: #portaliq-MijnZaken, #portaliq (app), #row-<set>-<row> ---------- */
+  /* ---------- anchors: #portaliq-MyCases, #portaliq (app), #row-<set>-<row> ---------- */
   /* An anchor for a set that moved to a gallery of its own (an OpenProject board, its app,
      or one of its rows under its old set) lands on that gallery, with the same anchor. */
   function movedTo(h) {
@@ -457,7 +457,7 @@
     }
     var name = anchorToBoard[h];
     if (!name && window.screensAliases) {
-      /* an old board name, as an anchor (#dossiq-DqZaak) or an id (#dossiq/DqZaak), moves to the board's anchor now */
+      /* an old board name, as an anchor (#dossiq-DqCase) or an id (#dossiq/DqCase), moves to the board's anchor now */
       var now = window.screensAliases.resolve(ALIASES, h.replace(/\//g, '-'), function (k) { return !!anchorToBoard[k]; });
       if (now !== h && (anchorToBoard[now] || movedTo(now))) {
         history.replaceState(null, '', location.pathname + location.search + '#' + now);

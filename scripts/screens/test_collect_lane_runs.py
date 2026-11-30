@@ -25,15 +25,15 @@ class CollectLaneRunsTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = pathlib.Path(self.tmp.name)
-        self.boards = {'DqZaken', 'DqTaak', 'DqContracten'}
-        measure(self.root / 'L1/m/r31', 'DqZaken', 'DqZaken', '2026-10-26T10:00:00Z')
-        measure(self.root / 'L1/m/r31', 'DqTaak', 'DqTaak', '2026-10-26T10:05:00Z')
-        measure(self.root / 'L1/m/r31', 'DqTaak-oldroute', 'DqTaak', '2026-10-26T11:00:00Z')
-        measure(self.root / 'L2/m/r31', 'DqContracten', 'DqContracten', '2026-10-26T09:00:00Z')
-        measure(self.root / 'L3/m/r31', 'DqContracten', 'DqContracten', '2026-10-26T12:00:00Z')
+        self.boards = {'DqCases', 'DqTask', 'DqContracts'}
+        measure(self.root / 'L1/m/r31', 'DqCases', 'DqCases', '2026-10-26T10:00:00Z')
+        measure(self.root / 'L1/m/r31', 'DqTask', 'DqTask', '2026-10-26T10:05:00Z')
+        measure(self.root / 'L1/m/r31', 'DqTask-oldroute', 'DqTask', '2026-10-26T11:00:00Z')
+        measure(self.root / 'L2/m/r31', 'DqContracts', 'DqContracts', '2026-10-26T09:00:00Z')
+        measure(self.root / 'L3/m/r31', 'DqContracts', 'DqContracts', '2026-10-26T12:00:00Z')
         measure(self.root / 'L3/m/r31', 'NotABoard', 'NotABoard', '2026-10-26T12:00:00Z')
         (self.root / 'L3/m/r31/zd.json').write_text('[1, 2]', encoding='utf-8')
-        measure(self.root / 'L1/m/r30', 'DqZaken', 'DqZaken', '2026-10-25T10:00:00Z')
+        measure(self.root / 'L1/m/r30', 'DqCases', 'DqCases', '2026-10-25T10:00:00Z')
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -43,12 +43,12 @@ class CollectLaneRunsTest(unittest.TestCase):
 
     def test_takes_each_board_once_from_its_final_measurement(self):
         chosen = self.run_collect(self.root / 'out')
-        self.assertEqual(set(chosen), {'DqZaken', 'DqTaak', 'DqContracten'})
-        self.assertEqual(chosen['DqContracten'], self.root / 'L3/m/r31/DqContracten.json')
+        self.assertEqual(set(chosen), {'DqCases', 'DqTask', 'DqContracts'})
+        self.assertEqual(chosen['DqContracts'], self.root / 'L3/m/r31/DqContracts.json')
 
     def test_leaves_out_variants_unknown_boards_and_other_json(self):
         chosen = self.run_collect(self.root / 'out')
-        self.assertEqual(chosen['DqTaak'], self.root / 'L1/m/r31/DqTaak.json')
+        self.assertEqual(chosen['DqTask'], self.root / 'L1/m/r31/DqTask.json')
         self.assertNotIn('NotABoard', chosen)
 
     def test_copies_the_json_with_its_pngs_and_clears_earlier_files(self):
@@ -58,10 +58,10 @@ class CollectLaneRunsTest(unittest.TestCase):
         self.run_collect(out)
         names = sorted(p.name for p in out.iterdir())
         self.assertNotIn('Stale.json', names)
-        self.assertIn('DqContracten.json', names)
-        self.assertIn('DqContracten-live.png', names)
-        self.assertNotIn('DqTaak-oldroute.json', names)
-        self.assertEqual(json.loads((out / 'DqContracten.json').read_text())['measuredAt'], '2026-10-26T12:00:00Z')
+        self.assertIn('DqContracts.json', names)
+        self.assertIn('DqContracts-live.png', names)
+        self.assertNotIn('DqTask-oldroute.json', names)
+        self.assertEqual(json.loads((out / 'DqContracts.json').read_text())['measuredAt'], '2026-10-26T12:00:00Z')
 
     def test_only_the_named_round(self):
         chosen = self.run_collect(self.root / 'out')

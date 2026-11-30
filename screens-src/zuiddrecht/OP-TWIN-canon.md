@@ -1,27 +1,27 @@
 # OpenProject twin: shell and primitives canon
 
-The contract for every `Op*` board. Geometry is measured from our Nextcloud boards (`DqKop`, `AppZijbalk`, `DqZijbalk`, `DqPostvak`, `DqTaak`, `DqBerichtVersturen`). Colour, type and radius come from the active design system through `var(--sc-*)`: under `?ds=openproject` the Cunningham example theme sets them. Use the literals from `token-rules.md` and nothing near them. Where the measured OpenProject size differs (header 55 px, row 40 px, button 34 px, nav 245 px), our Nextcloud size wins, because both products must be identical.
+The contract for every `Op*` board. Geometry is measured from our Nextcloud boards (`DqHeader`, `AppSidebar`, `DqSidebar`, `DqInbox`, `DqTask`, `DqSendMessage`). Colour, type and radius come from the active design system through `var(--sc-*)`: under `?ds=openproject` the Cunningham example theme sets them. Use the literals from `token-rules.md` and nothing near them. Where the measured OpenProject size differs (header 55 px, row 40 px, button 34 px, nav 245 px), our Nextcloud size wins, because both products must be identical.
 
-Decided 15 October 2026, after the plugin was built: OpenProject follows Nextcloud. The top bar is the Zuiddrecht workplace bar (`DqKop`), the sign-in page is the Zuiddrecht login board (`NcLogin`), the account menu is Nextcloud's dropdown, and the sizes are Nextcloud's: primary button 48 px (was 40), table row 44 px (was 48), body text 15 px (was 14). The header row stays 44 px.
+Decided 15 October 2026, after the plugin was built: OpenProject follows Nextcloud. The top bar is the Zuiddrecht workplace bar (`DqHeader`), the sign-in page is the Zuiddrecht login board (`NcLogin`), the account menu is Nextcloud's dropdown, and the sizes are Nextcloud's: primary button 48 px (was 40), table row 44 px (was 48), body text 15 px (was 14). The header row stays 44 px.
 
-## Top bar (`OpHeader.dc.html`, the Zuiddrecht workplace bar `DqKop.dc.html` plus quick add)
+## Top bar (`OpHeader.dc.html`, the Zuiddrecht workplace bar `DqHeader.dc.html` plus quick add)
 
-Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-filled bar of its own. `OpHeader` copies `DqKop` part for part, with the icons `DqKop` uses, and adds one button the dossiq bar lacks: quick add, a round plus before the bell, which the plugin kept.
+Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-filled bar of its own. `OpHeader` copies `DqHeader` part for part, with the icons `DqHeader` uses, and adds one button the dossiq bar lacks: quick add, a round plus before the bell, which the plugin kept.
 
 | part | value |
 |---|---|
 | bar | min-height 68 px, full width, `background: #ffffff`, `border-bottom: 1px solid #e4e6ea`, padding 0 20px 0 14px, ink `#1b1c1d`, column gap 16 px |
-| brand block | 237 px wide link, emblem 34 px high (`emblem` blob, as `DqKop`), two lines: "Gemeente Zuiddrecht" 13 px `#5e6168` above the product or module name 18 px weight 700 (the `app` attribute); then a 1 px divider `#e4e6ea` 28 px high |
+| brand block | 237 px wide link, emblem 34 px high (`emblem` blob, as `DqHeader`), two lines: "Gemeente Zuiddrecht" 13 px `#5e6168` above the product or module name 18 px weight 700 (the `app` attribute); then a 1 px divider `#e4e6ea` 28 px high |
 | all apps | 40 x 40 button, `background: #f5f6f8`, radius 8 px, grid icon 20 px, `aria-label="All apps"`, `aria-haspopup="menu"`; pressed: `background: #eaf0f7`. Opens the complete list (see Global menu) |
 | search | `flex: 0 1 560px; min-width: 240px`, 44 px high, padding 0 14px 0 42px, `border: 1px solid #e4e6ea`, `border-radius: 22px`, `background: #f5f6f8`, 15 px text, glass 18 px `#5e6168` at left 14 px |
 | quick add | 44 x 44 round button (`border-radius: 22px`), transparent, plus icon 22 px stroke 1.75, `aria-label="Quick add"`, `aria-haspopup="menu"`; first in the right group, before the bell |
 | icon buttons | 44 x 44 round, transparent, icon 22 px `#1b1c1d`; notifications with a 9 px dot `#cc0000` with a 2 px white ring; then contacts; then a 1 px divider with 6 px margins |
 | account | 48 px high button, `border-radius: 24px`, padding 0 8px 0 4px, avatar 38 px round `#eaf0f7`/`#234a78` initials 14 px weight 700, name 15 px weight 700 over role 13 px `#5e6168`, chevron 16 px; `aria-haspopup="menu"`, `aria-expanded`; pressed: `background: #f5f6f8` |
-| narrow (`row="collapsed"`, below 1240 px) | the account button keeps the avatar and chevron and drops the name and role; the search shrinks to its 240 px minimum. The bar is `flex-wrap: nowrap` (the one place it differs from `DqKop`, which wraps its search under the brand block at this width; at 1440 both are identical) |
+| narrow (`row="collapsed"`, below 1240 px) | the account button keeps the avatar and chevron and drops the name and role; the search shrinks to its 240 px minimum. The bar is `flex-wrap: nowrap` (the one place it differs from `DqHeader`, which wraps its search under the brand block at this width; at 1440 both are identical) |
 | hover and focus | icon buttons and list entries `background: #f5f6f8`; focus `outline: 2px solid #3669a5; outline-offset: -2px` |
 | attributes | `app` (second line of the brand block), `placeholder`, `user`, `role`, `initials`, `unread`, `apps` ("open"), `account` ("open"), `current` (the current entry in the open list, falls back to `app`), `row` ("collapsed" only; a custom icon row no longer exists and is ignored), `admin` ("true" shows Manage apps), `nested` (internal) |
 
-## Navigation (`OpNav.dc.html`, measured from `AppZijbalk.dc.html` and `DqZijbalk.dc.html`)
+## Navigation (`OpNav.dc.html`, measured from `AppSidebar.dc.html` and `DqSidebar.dc.html`)
 
 | part | value |
 |---|---|
@@ -33,7 +33,7 @@ Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-
 | group title | 12 px weight 600, uppercase, letter-spacing 0.06em, `#5e6168`, padding 0 10px 6px |
 | count badge | 22 px high pill, min-width 22 px, 12 px weight 700, `#cc0000` on white only for counts that need attention; `#eaf0f7`/`#234a78` otherwise |
 
-## Table (measured from `DqPostvak.dc.html`)
+## Table (measured from `DqInbox.dc.html`)
 
 | part | value |
 |---|---|
@@ -45,7 +45,7 @@ Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-
 | footer | padding 12px 16px, `border-top: 1px solid #eef0f3`, 14 px `#5e6168`, pagination 34 px |
 | work package id | `color: var(--sc-link, #3669a5)`, weight 600 |
 
-## Button (measured from `DqPostvak.dc.html` and `DqZijbalk.dc.html`)
+## Button (measured from `DqInbox.dc.html` and `DqSidebar.dc.html`)
 
 | kind | value |
 |---|---|
@@ -55,7 +55,7 @@ Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-
 | icon only | 40 x 40, `aria-label`, icon 20 px |
 | filter chip | 38 px high pill (`border-radius: 19px`), pressed: `background: #1b1c1d; color: #ffffff`; with a count pill 12 px |
 
-## Input and select (measured from `DqPostvak.dc.html` and `DqBerichtVersturen.dc.html`)
+## Input and select (measured from `DqInbox.dc.html` and `DqSendMessage.dc.html`)
 
 | part | value |
 |---|---|
@@ -67,7 +67,7 @@ Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-
 | radio | 18 px circle, `border: 1px solid #828a95`, selected: 2 px ring `#3669a5` with a 8 px dot |
 | textarea | the input with padding 9px 12px and a 21 px line, minimum three lines |
 
-## Dialog (measured from `DqBerichtVersturen.dc.html`)
+## Dialog (measured from `DqSendMessage.dc.html`)
 
 | part | value |
 |---|---|
@@ -76,7 +76,7 @@ Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-
 | body | padding 0 24px 8px, fields 16 px apart |
 | footer | padding 16px 24px, `border-top: 1px solid #eef0f3`, buttons right, cancel secondary then primary |
 
-## Tabs (measured from `DqTaak.dc.html`)
+## Tabs (measured from `DqTask.dc.html`)
 
 | part | value |
 |---|---|
@@ -84,7 +84,7 @@ Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-
 | active tab | `background: #ffffff; border-bottom: 1px solid #ffffff; font-weight: 700`, `aria-selected="true"` |
 | strip | `border-bottom: 1px solid #828a95`, gap 4 px, panel below on white |
 
-## Badge, status and type (from `DqPostvak.dc.html` and `token-rules.md`)
+## Badge, status and type (from `DqInbox.dc.html` and `token-rules.md`)
 
 | part | value |
 |---|---|
@@ -93,7 +93,7 @@ Decided 15 October 2026: OpenProject's top bar is the dossiq bar, not a primary-
 | status button | 32 px high, padding 0 10px, filled with the status colour, `#1b1c1d` text 14 px weight 600, caret 16 px |
 | type | uppercase 12 px weight 700, letter-spacing 0.04em: EPIC `#005b77`, FEATURE `#538b28`, BUG `#ab0000`, TASK `#08a5df`, MILESTONE `#35c53f` |
 
-## Type scale (from `DqPostvak.dc.html`, `DqKop.dc.html`, `token-rules.md`)
+## Type scale (from `DqInbox.dc.html`, `DqHeader.dc.html`, `token-rules.md`)
 
 | role | value |
 |---|---|
@@ -114,7 +114,7 @@ Board root: `display: flex; flex-direction: column; background: #f5f6f8`. Header
 
 Since 16 October the mail, calendar and tasks boards share the top bar: `MlHeader` is an include of `OpHeader` (68 px, the dossiq bar plus quick add) that passes `app`, `placeholder`, `user`, `role`, `initials` and `alerts` (as `unread`) through. They keep their own navigations (`MlNav`, `ClNav`, `TbNav`, the admin navigations), 264 px wide as the Navigation section says, so the bar's divider sits on the navigation's edge; item sizes inside them are their own (padding 16px 12px, items 40 px). The 400 px work package panel (`WpPanel`) stays on the right. The controls inside those boards follow this canon. This section describes the folded state of those three navigations.
 
-Owner's rule for the top-left block (13 October, for `MlHeader`; taken up by `OpHeader` on 15 October through the dossiq bar): the block is exactly as wide as the navigation, its divider sits on the navigation's edge, and it carries two lines as dossiq's `DqKop` does: the environment name small above, the app name bold below. On an OpenProject page the second line is the project name, unless the project name already stands in the left menu; then it names the active module (for example Projects).
+Owner's rule for the top-left block (13 October, for `MlHeader`; taken up by `OpHeader` on 15 October through the dossiq bar): the block is exactly as wide as the navigation, its divider sits on the navigation's edge, and it carries two lines as dossiq's `DqHeader` does: the environment name small above, the app name bold below. On an OpenProject page the second line is the project name, unless the project name already stands in the left menu; then it names the active module (for example Projects).
 
 | part | value |
 |---|---|

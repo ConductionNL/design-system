@@ -52,7 +52,7 @@ def source_set(set_id):
     return SOURCE_SET.get(set_id, set_id)
 # design system -> apps that were drawn for it; their boards get a second thumbnail in that style
 THUMB_STYLES = {'openproject': {'mail', 'calendar', 'tasks', 'openproject'}}
-# row key -> app id (stable, used in screen ids like portaliq/MijnZaken)
+# row key -> app id (stable, used in screen ids like portaliq/MyCases)
 ROW_APP = {
     'rowHuisstijl': 'huisstijl', 'rowWerkplek': 'werkplek', 'rowSite': 'portaliq', 'rowMijn': 'portaliq',
     'rowBeheer': 'portaliq', 'rowDossiq': 'dossiq', 'rowAlgemeen': 'pipelinq',

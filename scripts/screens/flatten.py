@@ -58,9 +58,30 @@ KVK_ROLES = {
     '#ff9300': 'highlight',      # highlight.bg-default
     '#c64e0b': 'buildiq',
 }
+# La Frankendesk literal -> theme role, for the boards under screens-src/frankendesk/. The literals
+# are the lasuite values of thematiq's css/tokens/frankendesk.css (Cunningham, MIT): one violet for
+# every action and link, Cunningham greys for text, lines and grounds. work-text, site-muted,
+# work-chip and work-field are the screens' own steps between those greys, chosen for WCAG AA.
+FRANKENDESK_ROLES = {
+    '#4844ad': 'primary',        # color-primary, brand-650: buttons, links, active text
+    '#36347d': 'primary-deep',   # color-primary-hover
+    '#eef1fa': 'primary-light',  # color-primary-light: the active row, with no rail
+    '#1b1b23': 'work-ink',       # color-text
+    '#303040': 'work-text',      # body text, one step lighter than the ink
+    '#75758a': 'work-muted',     # color-text-muted (4.5:1 on white, so only on white)
+    '#6b6b80': 'site-muted',     # muted text on the grey ground (4.7:1 on #f4f4f8)
+    '#e2e2ea': 'work-line',      # color-background-dark: hairlines
+    '#c5c6d5': 'site-border',    # color-border
+    '#f0f0f3': 'work-soft',      # color-background-hover
+    '#f4f4f8': 'work-ground',    # the page ground behind white surfaces
+    '#e6e6ee': 'work-chip',      # chips and counters
+    '#8c8ca1': 'work-field',     # the form-control edge (3.3:1 on white)
+    '#c64e0b': 'buildiq',
+}
 PALETTES = {
     'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
+    'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Inter'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud

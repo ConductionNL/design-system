@@ -1,0 +1,360 @@
+/* global parseColour */
+/* exported __compdiffChromeParts */
+// The parts of the app chrome, for a board that draws the chrome itself (compdiff --chrome): the top bar, the app
+// navigation and the app menu. A chrome bar is not a card with a title: it is a row of small parts (a logo, an app
+// label, pinned app links, a search field, a create button, icon buttons with a count, an avatar with a name and a
+// role), and a navigation is a column of items with an active state, section captions and counts. Each part is found
+// by its role in the page (a landmark, a link, a button, a round picture, a heading), never by an app's class name or a
+// set's colours, so the same detection measures every --ds.
+//
+// Each part comes out as a component { role: 'chrome', part, title, label, rect, props }. `part` is where it sits and
+// what it is ("header: search", "nav: item", "appmenu: tile"); `label` is its text, when it has one, so that items of
+// one kind pair by label first (compare.mjs pairChrome).
+//
+// Runs in the page, before extract.js, which calls window.__compdiffChromeParts() when window.__compdiffChrome is set.
+function __compdiffChromeParts() {
+	const VW = window.innerWidth, VH = window.innerHeight
+	const CLEAR = 'rgba(0, 0, 0, 0)'
+	const round = (n) => Math.round(n * 10) / 10
+	const px = (v) => parseFloat(v) || 0
+	const visible = (el) => {
+		if (!el || !el.getBoundingClientRect) return false
+		const r = el.getBoundingClientRect()
+		if (r.width < 1 || r.height < 1) return false
+		const cs = getComputedStyle(el)
+		// Chrome is measured as drawn: a part that assistive tech skips (an aria-hidden user chip drawn over the accessible
+		// menu button) is still what people see. Only a fully transparent ancestor hides it.
+		for (let e = el; e && e !== document.body; e = e.parentElement) if (Number(getComputedStyle(e).opacity) <= 0.05) return false
+		return cs.visibility !== 'hidden' && cs.display !== 'none'
+	}
+	// Drawn, whether or not assistive tech reads it: a colour band or a rule is aria-hidden decoration, still seen.
+	const shown = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width >= 1 && r.height >= 1 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05 }
+	const opaque = (c) => { const p = parseColour(c); return !!p && p[3] > 0.05 }
+	const bgBehind = (el) => {
+		for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (opaque(c)) return c }
+		return 'rgb(255, 255, 255)'
+	}
+	const text = (el) => (el ? (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim() : '')
+	const box = (el) => el.getBoundingClientRect()
+	const rect = (el) => { const r = box(el); return { x: round(r.x), y: round(r.y), w: round(r.width), h: round(r.height) } }
+	// The first visible text run in an element, at its own element: what a reader sees as the label's type.
+	const textLeaves = (root) => {
+		const out = []
+		const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+		for (let n = w.nextNode(); n; n = w.nextNode()) {
+			if (!n.textContent.trim() || !n.parentElement || !visible(n.parentElement)) continue
+			const range = document.createRange(); range.selectNodeContents(n)
+			const q = [...range.getClientRects()].find((x) => x.width >= 1)
+			if (!q || q.right < 0 || q.left > VW) continue
+			out.push({ el: n.parentElement, x: q.left, y: q.top, r: q.right, b: q.bottom, text: n.textContent.trim() })
+		}
+		return out
+	}
+	const font = (el) => {
+		if (!el) return null
+		const cs = getComputedStyle(el)
+		return { fontSize: px(cs.fontSize), fontWeight: Number(cs.fontWeight), color: cs.color, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing === 'normal' ? 0 : px(cs.letterSpacing) }
+	}
+	// The colour of an icon: an svg's fill or stroke when it paints one, else the colour it inherits (currentColor).
+	const iconOf = (root) => {
+		// An svg, an img, an icon class, or a box painted from an image or through a mask (an app tile's round icon).
+		const painted = (e) => { const cs = getComputedStyle(e), ps = getComputedStyle(e, '::before'); return cs.backgroundImage.startsWith('url(') || (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none' || (ps.content !== 'none' && (ps.backgroundImage.startsWith('url(') || (ps.maskImage || ps.webkitMaskImage || 'none') !== 'none')) }
+		const cands = [...root.querySelectorAll('*')].filter((e) => (e.matches('svg, img, [class*=icon]') || painted(e)) && visible(e) && box(e).width >= 8 && box(e).width <= 64 && box(e).height >= 8 && !e.textContent.trim())
+		// The glyph itself, not a wrapper sized to the button around it (a 36px icon slot around a 20px svg).
+		const ic = cands.find((e) => !cands.some((o) => o !== e && e.contains(o) && !e.matches('svg'))) || null
+		if (!ic) return null
+		const r = box(ic)
+		let color = null
+		const ics = getComputedStyle(ic)
+		// A masked glyph is drawn in its ground colour; a box around an svg takes the svg's colour.
+		const svg = ic.tagName.toLowerCase() === 'svg' ? ic : ic.querySelector('svg')
+		if ((ics.maskImage || ics.webkitMaskImage || 'none') !== 'none' && opaque(ics.backgroundColor)) color = ics.backgroundColor
+		else if (svg && visible(svg)) {
+			const shape = svg.querySelector('path, circle, rect, polygon, use') || svg
+			const scs = getComputedStyle(shape)
+			color = scs.fill && scs.fill !== 'none' && opaque(scs.fill) ? scs.fill : scs.stroke && scs.stroke !== 'none' && opaque(scs.stroke) ? scs.stroke : getComputedStyle(svg).color
+		}
+		// A glyph painted into a larger box (a 44px slot drawing a 28px image or mask) is the size it is painted at.
+		const drawnAt = [ics.backgroundSize, ics.maskSize || ics.webkitMaskSize].map((v) => (v || '').match(/^([0-9.]+)px/)).find(Boolean)
+		const iw = drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.width) : r.width
+		return { el: ic, w: round(iw), h: round(drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.height) : r.height), color }
+	}
+	// A count or status drawn on a small rounded ground inside a control: the bell's "3", a nav item's "42".
+	const badgeOf = (root) => {
+		const b = [...root.querySelectorAll('*')].find((e) => {
+			if (!visible(e) || !/^\s*[0-9]+\+?\s*$/.test(e.textContent) || e.children.length > 1) return false
+			const cs = getComputedStyle(e), r = box(e)
+			return opaque(cs.backgroundColor) && cs.backgroundColor !== bgBehind(e.parentElement) && r.height <= 28 && r.width <= 48
+		})
+		if (!b) return null
+		const cs = getComputedStyle(b), r = box(b)
+		return { el: b, props: { h: round(r.height), minWidth: round(r.width), borderRadius: Math.min(px(cs.borderTopLeftRadius), r.height / 2), background: cs.backgroundColor, color: cs.color, fontSize: px(cs.fontSize), fontWeight: Number(cs.fontWeight) } }
+	}
+	// What a control shows on top of its icon: a count, a dot (something new, no number), or nothing.
+	const markOf = (root) => {
+		if (badgeOf(root)) return 'count'
+		const dot = [...root.querySelectorAll('*')].find((e) => { if (!shown(e) || e.textContent.trim()) return false; const q = box(e), cs = getComputedStyle(e); return q.width >= 4 && q.width <= 14 && Math.abs(q.width - q.height) <= 1 && opaque(cs.backgroundColor) && cs.backgroundColor !== bgBehind(e.parentElement) })
+		return dot ? 'dot' : 'absent'
+	}
+	// Whether an item is the current one: aria-current, aria-selected, or an active class on it or its list item.
+	const current = (el) => {
+		for (let e = el, i = 0; e && i < 3; e = e.parentElement, i++) {
+			const ac = e.getAttribute('aria-current')
+			if (ac && ac !== 'false') return true
+			if (e.getAttribute('aria-selected') === 'true') return true
+			if ([...e.classList].some((c) => /(^|[-_])(active|current|selected)$/.test(c))) return true
+		}
+		return false
+	}
+	// The accent that marks an item: a left border, or an inset box shadow on the left.
+	const accentOf = (el) => {
+		const cs = getComputedStyle(el)
+		if (px(cs.borderLeftWidth) > 0 && cs.borderLeftStyle !== 'none' && opaque(cs.borderLeftColor) && !(px(cs.borderTopWidth) > 0)) return { width: px(cs.borderLeftWidth), color: cs.borderLeftColor }
+		const m = cs.boxShadow && cs.boxShadow.match(/(rgba?\([^)]*\)|color\([^)]*\)|#[0-9a-f]+)\s+(-?[0-9.]+)px\s+(-?[0-9.]+)px\s+(-?[0-9.]+)px(?:\s+(-?[0-9.]+)px)?\s+inset|inset\s+(-?[0-9.]+)px\s+(-?[0-9.]+)px\s+(-?[0-9.]+)px(?:\s+(-?[0-9.]+)px)?\s+(rgba?\([^)]*\)|#[0-9a-f]+)/i)
+		if (m) {
+			const x = m[2] !== undefined ? +m[2] : +m[6], color = m[1] || m[10]
+			if (x > 0 && opaque(color)) return { width: x, color }
+		}
+		// A child bar pinned to the item's left edge (a 3px coloured strip) is an accent too.
+		const r = box(el)
+		const bar = [...el.querySelectorAll('*')].find((k) => { const q = box(k), kcs = getComputedStyle(k); return visible(k) && q.width <= 6 && q.height >= r.height * 0.5 && Math.abs(q.left - r.left) <= 2 && opaque(kcs.backgroundColor) })
+		if (bar) return { width: round(box(bar).width), color: getComputedStyle(bar).backgroundColor }
+		return { width: 0, color: null }
+	}
+	// The ground a control paints, looking into a child that fills it (a link inside a list item that draws the ground).
+	const paintedGround = (el) => {
+		for (let e = el, i = 0; e && i < 3; i++) {
+			const c = getComputedStyle(e).backgroundColor
+			if (opaque(c)) return c
+			const r = box(e)
+			e = [...e.children].find((k) => { const q = box(k); return Math.abs(q.width - r.width) <= 2 && Math.abs(q.height - r.height) <= 2 })
+		}
+		return CLEAR
+	}
+	// The disc or tile behind an icon (an app tile's round icon ground): its size and colour, or none.
+	const groundOf = (ic, stop) => {
+		if (!ic) return { size: 0, background: CLEAR }
+		for (let e = ic.el.matches('svg, img') ? ic.el.parentElement : ic.el; e && e !== stop; e = e.parentElement) {
+			const q = box(e), cs = getComputedStyle(e)
+			if (q.width > 72) break
+			if (opaque(cs.backgroundColor) && q.width >= ic.w && !((cs.maskImage || cs.webkitMaskImage || 'none') !== 'none')) return { size: round(q.width), background: cs.backgroundColor }
+		}
+		return { size: 0, background: CLEAR }
+	}
+	const radiusOf = (el) => { const cs = getComputedStyle(el), r = box(el); return round(Math.min(px(cs.borderTopLeftRadius), r.height / 2)) }
+	const borderOf = (el) => { const cs = getComputedStyle(el); const w = px(cs.borderTopWidth); return w > 0 && cs.borderTopStyle !== 'none' ? { width: w, color: cs.borderTopColor } : { width: 0, color: null } }
+	const leafText = (el) => textLeaves(el).filter((t) => !/^\s*[0-9]+\+?\s*$/.test(t.text) || textLeaves(el).length === 1)
+
+	const parts = []
+	const add = (part, el, props, label) => parts.push({ el, role: 'chrome', part, title: label ? `${part} ${label}` : part, label: label || null, rect: rect(el), props })
+
+	// ---- The top bar ----------------------------------------------------------------------------------------------
+	const bars = [...document.querySelectorAll('header[data-sc-header], #header, body > header, [role=banner], header')]
+		.filter((h) => visible(h) && box(h).top <= 8 && box(h).width >= VW * 0.6 && box(h).height <= 140)
+	const bar = bars.filter((h) => !bars.some((o) => o !== h && o.contains(h)))[0] || null
+	// ---- The app navigation: a tall, narrow column at the left edge ---------------------------------------------
+	const navs = [...document.querySelectorAll('#app-navigation-vue, #app-navigation, .app-navigation, nav, aside, [role=navigation]')]
+		.filter((n) => visible(n) && (!bar || !bar.contains(n)) && box(n).left <= 8 && box(n).width >= 160 && box(n).width <= 380 && box(n).height >= Math.min(VH, document.body.scrollHeight) * 0.45)
+	const nav = navs.filter((n) => !navs.some((o) => o !== n && o.contains(n)))[0] || null
+	// ---- The app menu: an open panel of app tiles (links or menu items with an icon and a name, two rows or more) --
+	const tileLike = (a) => visible(a) && text(a) && box(a).width >= 64 && box(a).width <= 320 && box(a).height >= 48 && box(a).height <= 220
+	const panels = [...document.querySelectorAll('[role=menu], [role=dialog], dialog, [aria-modal=true], [class*=menu], [class*=popover], [class*=launcher]')]
+		.filter((p) => visible(p) && (!nav || !nav.contains(p)) && box(p).width >= 280 && box(p).height >= 120)
+		.filter((p) => {
+			const tiles = [...p.querySelectorAll('a, [role=menuitem], button')].filter(tileLike)
+			const rows = new Set(tiles.map((t) => Math.round(box(t).top / 8)))
+			return tiles.length >= 4 && rows.size >= 2 && tiles.length > rows.size
+		})
+	// The panel people see: the innermost framed box (a shadow, a border or a ground of its own) that holds the tiles,
+	// not the overlay around it nor the grid inside it.
+	const framedBox = (p) => { const cs = getComputedStyle(p); return (cs.boxShadow !== 'none' && !/^rgba\(0, 0, 0, 0\)/.test(cs.boxShadow)) || borderOf(p).width > 0 || (opaque(cs.backgroundColor) && cs.backgroundColor !== bgBehind(p.parentElement)) }
+	const framedPanels = panels.filter(framedBox)
+	const pool = framedPanels.length ? framedPanels : panels
+	const menu = pool.filter((p) => !pool.some((o) => o !== p && p.contains(o)))[0] || null
+
+	if (bar) {
+		const br = box(bar)
+		const bcs = getComputedStyle(bar)
+		// The bar's own line: the tallest child row (a 6px colour band above it is a band of its own).
+		const band = [...bar.querySelectorAll('*')].find((e) => shown(e) && box(e).width >= br.width * 0.9 && box(e).height <= 10 && box(e).top <= br.top + 2 && (opaque(getComputedStyle(e).backgroundColor) || getComputedStyle(e).backgroundImage !== 'none'))
+		// A colour band drawn by the bar itself: a ::before strip, or a gradient ground behind a top padding.
+		let bandBox = band ? { h: box(band).height, gradient: getComputedStyle(band).backgroundImage !== 'none' ? 'gradient' : 'flat', background: opaque(getComputedStyle(band).backgroundColor) ? getComputedStyle(band).backgroundColor : null } : null
+		if (!bandBox) {
+			for (const w of ['::before', '::after']) {
+				const ps = getComputedStyle(bar, w)
+				if (ps.content === 'none' || px(ps.height) < 2 || px(ps.height) > 10 || !(ps.backgroundImage !== 'none' || opaque(ps.backgroundColor))) continue
+				bandBox = { h: px(ps.height), gradient: ps.backgroundImage !== 'none' ? 'gradient' : 'flat', background: opaque(ps.backgroundColor) ? ps.backgroundColor : null }
+				break
+			}
+		}
+		if (!bandBox && px(bcs.paddingTop) >= 2 && px(bcs.paddingTop) <= 10 && /gradient/.test(bcs.backgroundImage)) bandBox = { h: px(bcs.paddingTop), gradient: 'gradient', background: null }
+		add('header: bar', bar, { h: round(br.height), background: paintedGround(bar) === CLEAR ? bgBehind(bar) : paintedGround(bar), borderBottom: px(bcs.borderBottomWidth), borderBottomColor: px(bcs.borderBottomWidth) ? bcs.borderBottomColor : null, boxShadow: bcs.boxShadow })
+		if (bandBox) parts.push({ el: band || bar, role: 'chrome', part: 'header: band', title: 'header: band', label: null, rect: { x: round(br.left), y: round(br.top), w: round(br.width), h: round(bandBox.h) }, props: { h: round(bandBox.h), gradient: bandBox.gradient, background: bandBox.background } })
+		// Where a part sits on the bar's line, from the middle of the bar below its band (or its top padding).
+		const lineTop = br.top + px(bcs.borderTopWidth) + px(bcs.paddingTop) + (band ? box(band).height : 0)
+		const lineH = br.bottom - px(bcs.borderBottomWidth) - px(bcs.paddingBottom) - lineTop
+		const midOf = (top, h) => round(top + h / 2 - lineTop - lineH / 2)
+		const mid = (el) => { const q = box(el); return midOf(q.top, q.height) }
+		// A part of the bar sits on it: a menu that drops below it (the notifications panel kept in the bar's DOM) is not.
+		const onBar = (el) => { const q = box(el); return q.top >= br.top - 1 && q.bottom <= br.bottom + 4 }
+		// The logo: the first picture at the left of the bar (an img, an svg, or a box drawn from a background image).
+		const pics = [...bar.querySelectorAll('img, svg, div, span, a')].filter((e) => {
+			if (!visible(e)) return false
+			const q = box(e)
+			if (q.left > br.left + br.width * 0.3 || q.width < 20 || q.height < 12 || q.height > 80) return false
+			if (e.matches('img, svg')) return !e.closest('button') && q.width >= 24
+			return getComputedStyle(e).backgroundImage.startsWith('url(') && !e.textContent.trim()
+		})
+		let logo = pics.sort((a, b) => box(a).left - box(b).left)[0] || null
+		let logoBox = logo && box(logo)
+		// A logo drawn as a pseudo-element's background (the brand link's ::before): measured at its own size, placed at the
+		// start of its element's content.
+		if (!logo) {
+			for (const e of [...bar.querySelectorAll('a, span, div')].filter((x) => visible(x) && box(x).left <= br.left + br.width * 0.3)) {
+				const ps = getComputedStyle(e, '::before'), cs = getComputedStyle(e)
+				if (!ps.backgroundImage.startsWith('url(') || px(ps.width) < 20 || px(ps.height) < 12) continue
+				const q = box(e)
+				const w = px(ps.width), h = px(ps.height), x = q.left + px(cs.paddingLeft) + px(cs.borderLeftWidth) + px(ps.marginLeft)
+				logo = e; logoBox = { left: x, top: q.top + (q.height - h) / 2, width: w, height: h, right: x + w, bottom: q.top + (q.height + h) / 2 }
+				break
+			}
+		}
+		if (logo) add('header: logo', logo, { w: round(logoBox.width), h: round(logoBox.height), insetLeft: round(logoBox.left - br.left), middle: midOf(logoBox.top, logoBox.height) })
+		// The brand: the text in the link (or block) that holds the logo, the app name and the organisation over it.
+		let brand = logo && (logo.closest('a') || (textLeaves(logo).length ? logo : logo.parentElement))
+		while (brand && brand !== bar && !textLeaves(brand).length) brand = brand.parentElement
+		const brandTexts = brand && brand !== bar ? textLeaves(brand).filter((t) => !t.el.closest('button, nav')) : []
+		brandTexts.sort((a, b) => a.y - b.y)
+		brandTexts.forEach((t, i) => add(brandTexts.length > 1 && i === brandTexts.length - 1 ? 'header: app name' : brandTexts.length > 1 ? 'header: organisation' : 'header: app name', t.el, { ...font(t.el), insetLeft: round(t.x - br.left) }, null))
+		const inBrand = (el) => brand && brand !== bar && brand.contains(el)
+		// The user menu: a round picture (initials or a photo) of 24 to 56px in the right part of the bar.
+		const avatar = [...bar.querySelectorAll('*')].find((e) => {
+			if (!visible(e) || !onBar(e)) return false
+			const q = box(e), cs = getComputedStyle(e)
+			if (e.matches('button, a, [role=button], [role=link]') || (!e.querySelector('img') && !e.matches('img') && text(e).length > 3)) return false
+			return q.left >= br.left + br.width * 0.55 && q.width >= 24 && q.width <= 56 && Math.abs(q.width - q.height) <= 2 && px(cs.borderTopLeftRadius) >= q.width * 0.45 && (opaque(cs.backgroundColor) || e.querySelector('img') || e.matches('img') || cs.backgroundImage.startsWith('url('))
+		}) || null
+		let userCtl = avatar && (avatar.closest('button, a, [role=button]') || avatar.parentElement)
+		if (avatar) {
+			const acs = getComputedStyle(avatar)
+			add('header: avatar', avatar, { w: round(box(avatar).width), h: round(box(avatar).height), background: opaque(acs.backgroundColor) ? acs.backgroundColor : null, color: acs.color, fontSize: px(acs.fontSize), fontWeight: Number(acs.fontWeight), middle: mid(avatar) })
+			// The name and the role beside the avatar: text in the same control, or in the avatar's row to its right.
+			let row = userCtl
+			for (let i = 0; row && row !== bar && i < 3 && !textLeaves(row).filter((t) => !avatar.contains(t.el)).length; i++) row = row.parentElement
+			const lines = row && row !== bar ? textLeaves(row).filter((t) => !avatar.contains(t.el) && t.x >= box(avatar).left).sort((a, b) => a.y - b.y) : []
+			if (lines[0]) add('header: user name', lines[0].el, { ...font(lines[0].el), gapFromAvatar: round(lines[0].x - box(avatar).right) })
+			if (lines[1]) add('header: user role', lines[1].el, { ...font(lines[1].el) })
+			if (row && row !== bar) userCtl = row
+		}
+		// A control laid over the avatar (Nextcloud's menu button under a drawn user chip) is the user menu too.
+		const overAvatar = (el) => { if (!avatar) return false; const a = box(avatar), q = box(el), cx = a.left + a.width / 2, cy = a.top + a.height / 2; return q.left <= cx && q.right >= cx && q.top <= cy && q.bottom >= cy }
+		const inUser = (el) => (userCtl && userCtl.contains(el)) || overAvatar(el)
+		// The search: a search field, or a control that opens one (named Zoeken or Search).
+		const field = [...bar.querySelectorAll('input[type=search], [role=search] input, [role=searchbox], input[type=text]')].find((f) => visible(f) && onBar(f))
+		const searchBtn = field ? null : [...bar.querySelectorAll('button, a, [role=button]')].find((b) => visible(b) && onBar(b) && /^(zoek|search|doorzoek|unified search)/i.test((b.getAttribute('aria-label') || text(b) || b.title || '').trim()))
+		const search = field || searchBtn
+		if (search) {
+			const frame = field ? (() => { let f = field; for (let e = field.parentElement, i = 0; e && i < 3; e = e.parentElement, i++) { const q = box(e); if (borderOf(e).width && Math.abs(q.height - box(field).height) <= 12) f = e } return f })() : search
+			const cs = getComputedStyle(field || search)
+			// A field and a button drawn as a field (Nextcloud's unified search) look the same: the box, the placeholder or
+			// label's type and where its text starts are measured, not which element it is.
+			const lbl = field ? null : leafText(search)[0]
+			const ic = iconOf(field ? (field.closest('[role=search], form') || frame) : search)
+			add('header: search', frame, { w: round(box(frame).width), h: round(box(frame).height), borderRadius: radiusOf(frame), border: borderOf(frame).width, borderColor: borderOf(frame).color, borderBottom: px(getComputedStyle(frame).borderBottomWidth), background: paintedGround(frame), fontSize: field ? px(cs.fontSize) : lbl ? px(getComputedStyle(lbl.el).fontSize) : null, textInsetLeft: field ? round(px(cs.paddingLeft) + box(field).left - box(frame).left) : lbl ? round(lbl.x - box(frame).left) : null, iconSize: ic ? ic.w : 0, middle: mid(frame) })
+		}
+		const inSearch = (el) => search && (search.contains(el) || el.contains(search) || (search.closest('[role=search], form') || search).contains(el))
+		// Separators: a thin vertical rule between groups.
+		const rules = [...bar.querySelectorAll('*')].filter((e) => shown(e) && onBar(e) && box(e).width <= 2 && box(e).height >= 16 && box(e).height <= 48 && opaque(getComputedStyle(e).backgroundColor) && !e.children.length)
+		rules.sort((a, b) => box(a).left - box(b).left).forEach((e, i) => add('header: separator', e, { h: round(box(e).height), background: getComputedStyle(e).backgroundColor }, String(i + 1)))
+		// Controls: pinned app links (text links), text buttons (create), icon buttons (app menu, notifications, contacts).
+		const ctls = [...bar.querySelectorAll('a, button, [role=button], [role=menuitem], [role=link]')]
+			.filter((c) => visible(c) && onBar(c) && !inBrand(c) && !inUser(c) && !inSearch(c) && !c.parentElement.closest('a, button, [role=button]'))
+		for (const c of ctls) {
+			const q = box(c), cs = getComputedStyle(c)
+			if (q.width < 16 || q.height < 16) continue
+			const t = text(c).replace(/\s*[0-9]+\+?\s*$/, '').trim()
+			const badge = badgeOf(c)
+			const name = (c.getAttribute('aria-label') || c.title || '').replace(/,.*$/, '').trim()
+			if (t) {
+				const link = c.matches('a, [role=link], [role=menuitem]') && !borderOf(c).width
+				const lf = leafText(c)[0]
+				add(link ? 'header: app link' : 'header: button', c, { h: round(q.height), paddingLeft: round(px(cs.paddingLeft)), paddingRight: round(px(cs.paddingRight)), borderRadius: radiusOf(c), background: paintedGround(c), border: borderOf(c).width, ...(lf ? font(lf.el) : {}), current: current(c), icon: iconOf(c) ? 'icon' : 'none', middle: mid(c), ...(badge ? { badge: badge.props } : {}) }, t)
+			} else if (iconOf(c)) {
+				const ic = iconOf(c)
+				add('header: icon button', c, { w: round(q.width), h: round(q.height), borderRadius: radiusOf(c), background: paintedGround(c), iconSize: ic.w, iconColor: ic.color, badge: markOf(c), ...(badge ? { count: badge.props } : {}), middle: mid(c) }, name || null)
+			}
+		}
+	}
+
+	if (nav) {
+		const nr = box(nav), ncs = getComputedStyle(nav)
+		add('nav: panel', nav, { w: round(nr.width), background: paintedGround(nav) === CLEAR ? bgBehind(nav) : paintedGround(nav), borderRight: px(ncs.borderRightWidth), borderRightColor: px(ncs.borderRightWidth) ? ncs.borderRightColor : null })
+		const ctls = [...nav.querySelectorAll('a, button, [role=button], [role=menuitem], [role=treeitem], [role=link]')]
+			.filter((c) => visible(c) && text(c) && !c.parentElement.closest('a, button, [role=button], [role=menuitem]') && box(c).height >= 24 && box(c).height <= 72)
+		// The create button: a control with a ground of its own, above the first item, wide in the panel.
+		const create = ctls.find((c) => { const g = paintedGround(c); return g !== CLEAR && g !== bgBehind(nav) && !current(c) && box(c).width >= nr.width * 0.5 && box(c).top < nr.top + 120 })
+		if (create) {
+			const lf = leafText(create)[0], cs = getComputedStyle(create)
+			add('nav: create button', create, { w: round(box(create).width), h: round(box(create).height), insetLeft: round(box(create).left - nr.left), borderRadius: radiusOf(create), background: paintedGround(create), ...(lf ? font(lf.el) : {}), icon: iconOf(create) ? 'icon' : 'none', boxShadow: cs.boxShadow === 'none' ? 'none' : 'shadow' }, text(create))
+		}
+		const items = ctls.filter((c) => c !== create)
+		const rows = []
+		for (const c of items) {
+			const q = box(c)
+			// The row that draws the item: the link, or the list item around it when that one paints the ground.
+			// The row that draws the item: the link, or an ancestor of its height that holds only this item (Nextcloud's
+			// entry, which paints the active ground and accent and holds the count beside the link).
+			let row = c
+			for (let e = c.parentElement, i = 0; e && e !== nav && i < 3; e = e.parentElement, i++) {
+				if (Math.abs(box(e).height - q.height) > 4 || box(e).width < q.width || ctls.some((o) => o !== c && e.contains(o))) break
+				row = e
+			}
+			rows.push(row)
+			const badge = badgeOf(row)
+			const lf = leafText(c).filter((t) => !badge || !badge.el.contains(t.el))[0]
+			const ic = iconOf(c)
+			const label = lf ? lf.text : text(c)
+			const g = paintedGround(row)
+			add('nav: item', row, {
+				h: round(box(row).height), w: round(box(row).width), insetLeft: round(box(row).left - nr.left), textInsetLeft: lf ? round(lf.x - box(row).left) : null,
+				borderRadius: radiusOf(row), background: g === bgBehind(nav) ? CLEAR : g, ...(lf ? font(lf.el) : {}), current: current(c),
+				accent: [row, ...row.querySelectorAll('*')].filter((e) => Math.abs(box(e).height - box(row).height) <= 2).map(accentOf).find((a) => a.width) || { width: 0, color: null },
+				iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, badge: markOf(row), ...(badge ? { count: badge.props } : {}),
+			}, label)
+		}
+		// Section captions: text outside the items and the create button, set smaller or in capitals.
+		const owned = [create, ...rows].filter(Boolean)
+		for (const t of textLeaves(nav)) {
+			if (owned.some((o) => o.contains(t.el)) || t.el.closest('a, button') || /^\s*[0-9]+\+?\s*$/.test(t.text)) continue
+			const f = font(t.el)
+			if (!(f.fontSize <= 13.5 || f.textTransform === 'uppercase' || /^h[2-6]$/i.test(t.el.tagName) || t.el.closest('[class*=caption]'))) continue
+			add('nav: caption', t.el, { ...f, insetLeft: round(t.x - nr.left) }, t.text)
+		}
+	}
+
+	if (menu) {
+		const mr = box(menu), mcs = getComputedStyle(menu)
+		add('appmenu: panel', menu, { w: round(mr.width), borderRadius: radiusOf(menu), border: borderOf(menu).width, borderColor: borderOf(menu).color, background: paintedGround(menu), boxShadow: mcs.boxShadow === 'none' ? 'none' : 'shadow', paddingTop: round(px(mcs.paddingTop)), paddingLeft: round(px(mcs.paddingLeft)) })
+		const tiles = [...menu.querySelectorAll('a, [role=menuitem], button')].filter((t) => tileLike(t) && !t.parentElement.closest('a, [role=menuitem], button'))
+		for (const t of tiles) {
+			const q = box(t), cs = getComputedStyle(t)
+			const ic = iconOf(t)
+			const lines = leafText(t).sort((a, b) => a.y - b.y)
+			const g = paintedGround(t)
+			add('appmenu: tile', t, {
+				w: round(q.width), h: round(q.height), borderRadius: radiusOf(t), background: g, border: borderOf(t).width, borderColor: borderOf(t).color, boxShadow: cs.boxShadow === 'none' ? 'none' : 'shadow',
+				current: current(t), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconTop: ic ? round(box(ic.el).top - q.top) : null, iconGround: groundOf(ic, t),
+				name: lines[0] ? font(lines[0].el) : null, description: lines[1] ? { ...font(lines[1].el), present: 'present' } : { present: 'absent' },
+			}, lines[0] ? lines[0].text : text(t))
+		}
+		// Headings and section captions: text outside the tiles, as a title, a section name or a hint.
+		for (const t of textLeaves(menu)) {
+			if (tiles.some((x) => x.contains(t.el)) || t.el.closest('button, a, input, [role=menuitem]')) continue
+			const f = font(t.el)
+			const heading = /^h[1-6]$/i.test(t.el.tagName) || t.el.closest('h1, h2, h3, h4, h5, h6, [role=heading]')
+			const caption = !heading && (f.textTransform === 'uppercase' || f.fontWeight >= 600)
+			add(heading ? 'appmenu: title' : caption ? 'appmenu: section' : 'appmenu: text', t.el, { ...f }, t.text)
+		}
+	}
+	return { parts, roots: [bar, nav, menu].filter(Boolean) }
+}

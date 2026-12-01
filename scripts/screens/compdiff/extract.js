@@ -152,10 +152,16 @@ window.__compdiffExtract = function () {
 	const modals = [...document.querySelectorAll('[aria-modal=true], dialog:modal')].filter(visible)
 	// The app top bar and the left navigation are chrome around every page; they are not page components. A spec can
 	// mark more chrome to leave out (compdiff --ignore), such as an editor's own button on a public site.
+	// With --chrome the top bar, the app navigation and an open app menu are measured part by part (chrome.js): their
+	// logo, links, search, buttons, avatar, nav items, captions and tiles. What lies inside them is then not measured a
+	// second time as cards and elements.
+	const chrome = window.__compdiffChrome && typeof __compdiffChromeParts === 'function' ? __compdiffChromeParts() : { parts: [], roots: [] }
 	const outOfScope = (el) => {
 		// A board of the chrome itself (the header, the app navigation, the app menu) is measured with compdiff --chrome,
 		// which keeps them in scope.
 		if (el.closest('[data-compdiff-ignore]')) return true
+		// A wrapper that draws the same box as a chrome root (a popover's frame around the app menu) is that root too.
+		if (chrome.roots.some((r) => r.contains(el) || (el.contains(r) && (() => { const p = el.getBoundingClientRect(), q = r.getBoundingClientRect(); return Math.abs(p.left - q.left) <= 4 && Math.abs(p.top - q.top) <= 4 && Math.abs(p.right - q.right) <= 4 && Math.abs(p.bottom - q.bottom) <= 4 })()))) return true
 		if (!window.__compdiffChrome && el.closest('header[data-sc-header], #header, #app-navigation, #app-navigation-vue, .app-navigation, #appmenu')) return true
 		// A map's attribution is the tile provider's credit, not part of the page.
 		if (el.closest('.leaflet-control-attribution, .maplibregl-ctrl-attrib, .mapboxgl-ctrl-attrib, .ol-attribution')) return true
@@ -884,6 +890,7 @@ window.__compdiffExtract = function () {
 	}
 
 	for (const m of maps) components.push({ el: m, role: 'map', title: 'map', rect: rect(m) })
+	for (const c of chrome.parts) if (!c.el.closest('[data-compdiff-ignore]')) components.push(c)
 
 	// 5. Tables (and ARIA grids).
 	// A month calendar (seven weekday column heads) is a date picker, not a list of records: a board draws it as a plain

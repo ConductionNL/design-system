@@ -201,3 +201,22 @@ test('opens other pages of the instance in order and returns, for a board drawn 
 		'goto http://localhost:8080/apps/dossiq/?view=mine',
 	])
 })
+
+test('clickIf is a step of its own that needs a selector', () => {
+	assert.deepEqual(normaliseStep({ clickIf: '.cn-walkthrough__close' }), { kind: 'clickIf', selector: '.cn-walkthrough__close' })
+	assert.throws(() => normaliseStep({ clickIf: '' }), /needs a selector/)
+})
+
+test('clickIf clicks a shown element and passes over a missing one', async () => {
+	const clicked = [], warned = []
+	const page = {
+		waitForSelector: async (sel) => { if (sel !== '.shown') throw new Error('timeout') },
+		click: async (sel) => { clicked.push(sel) },
+		waitForTimeout: async () => {},
+		mouse: { move: async () => {} },
+		evaluate: async () => {},
+	}
+	await playSteps(page, [{ kind: 'clickIf', selector: '.shown' }, { kind: 'clickIf', selector: '.gone' }], (m) => warned.push(m))
+	assert.deepEqual(clicked, ['.shown'])
+	assert.equal(warned.length, 1)
+})

@@ -126,8 +126,8 @@ test('a chrome area the board does not draw is not extra on live', () => {
 
 test('the app menu is the framed panel around the tile grid, and is not a card as well', { skip }, async () => {
 	const tile = (t) => `<a href="#" role="menuitem" style="display:flex;flex-direction:column;align-items:center;height:112px;border:1px solid #ddd;border-radius:8px"><span style="width:44px;height:44px;border-radius:50%;background:#eef"><img style="width:28px;height:28px"></span><span>${t}</span></a>`
-	const r = await measure(`<div role="menu" aria-label="Apps" style="position:absolute;left:200px;top:80px;width:760px;padding:20px;background:#fff;box-shadow:0 7px 14px rgba(0,0,0,.3);border-radius:8px">
-		<h2>Apps</h2><div class="app-menu__grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${['Zaken', 'Klanten', 'Bestanden', 'Agenda', 'Mail'].map(tile).join('')}</div></div>`)
+	const r = await measure(`<div class="popper" style="position:absolute;left:200px;top:80px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);border-radius:8px"><div role="menu" aria-label="Apps" style="width:760px;padding:20px;background:#fff;box-shadow:0 7px 14px rgba(0,0,0,.3);border-radius:8px">
+		<h2>Apps</h2><div class="app-menu__grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${['Zaken', 'Klanten', 'Bestanden', 'Agenda', 'Mail'].map(tile).join('')}</div></div></div>`)
 	const parts = r.components.filter((c) => c.role === 'chrome')
 	const panel = parts.find((c) => c.part === 'appmenu: panel')
 	assert.equal(panel.props.boxShadow, 'shadow')

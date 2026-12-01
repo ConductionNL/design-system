@@ -74,7 +74,10 @@ function __compdiffChromeParts() {
 			const scs = getComputedStyle(shape)
 			color = scs.fill && scs.fill !== 'none' && opaque(scs.fill) ? scs.fill : scs.stroke && scs.stroke !== 'none' && opaque(scs.stroke) ? scs.stroke : getComputedStyle(svg).color
 		}
-		return { el: ic, w: round(r.width), h: round(r.height), color }
+		// A glyph painted into a larger box (a 44px slot drawing a 28px image or mask) is the size it is painted at.
+		const drawnAt = [ics.backgroundSize, ics.maskSize || ics.webkitMaskSize].map((v) => (v || '').match(/^([0-9.]+)px/)).find(Boolean)
+		const iw = drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.width) : r.width
+		return { el: ic, w: round(iw), h: round(drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.height) : r.height), color }
 	}
 	// A count or status drawn on a small rounded ground inside a control: the bell's "3", a nav item's "42".
 	const badgeOf = (root) => {

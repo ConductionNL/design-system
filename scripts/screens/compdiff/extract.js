@@ -160,7 +160,8 @@ window.__compdiffExtract = function () {
 		// A board of the chrome itself (the header, the app navigation, the app menu) is measured with compdiff --chrome,
 		// which keeps them in scope.
 		if (el.closest('[data-compdiff-ignore]')) return true
-		if (chrome.roots.some((r) => r.contains(el))) return true
+		// A wrapper that draws the same box as a chrome root (a popover's frame around the app menu) is that root too.
+		if (chrome.roots.some((r) => r.contains(el) || (el.contains(r) && (() => { const p = el.getBoundingClientRect(), q = r.getBoundingClientRect(); return Math.abs(p.left - q.left) <= 4 && Math.abs(p.top - q.top) <= 4 && Math.abs(p.right - q.right) <= 4 && Math.abs(p.bottom - q.bottom) <= 4 })()))) return true
 		if (!window.__compdiffChrome && el.closest('header[data-sc-header], #header, #app-navigation, #app-navigation-vue, .app-navigation, #appmenu')) return true
 		// A map's attribution is the tile provider's credit, not part of the page.
 		if (el.closest('.leaflet-control-attribution, .maplibregl-ctrl-attrib, .mapboxgl-ctrl-attrib, .ol-attribution')) return true

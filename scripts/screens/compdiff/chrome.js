@@ -178,6 +178,8 @@ function __compdiffChromeParts() {
 		const lineH = br.bottom - px(bcs.borderBottomWidth) - px(bcs.paddingBottom) - lineTop
 		const midOf = (top, h) => round(top + h / 2 - lineTop - lineH / 2)
 		const mid = (el) => { const q = box(el); return midOf(q.top, q.height) }
+		// A part of the bar sits on it: a menu that drops below it (the notifications panel kept in the bar's DOM) is not.
+		const onBar = (el) => { const q = box(el); return q.top >= br.top - 1 && q.bottom <= br.bottom + 4 }
 		// The logo: the first picture at the left of the bar (an img, an svg, or a box drawn from a background image).
 		const pics = [...bar.querySelectorAll('img, svg, div, span, a')].filter((e) => {
 			if (!visible(e)) return false
@@ -210,7 +212,7 @@ function __compdiffChromeParts() {
 		const inBrand = (el) => brand && brand !== bar && brand.contains(el)
 		// The user menu: a round picture (initials or a photo) of 24 to 56px in the right part of the bar.
 		const avatar = [...bar.querySelectorAll('*')].find((e) => {
-			if (!visible(e)) return false
+			if (!visible(e) || !onBar(e)) return false
 			const q = box(e), cs = getComputedStyle(e)
 			if (e.matches('button, a, [role=button], [role=link]') || (!e.querySelector('img') && !e.matches('img') && text(e).length > 3)) return false
 			return q.left >= br.left + br.width * 0.55 && q.width >= 24 && q.width <= 56 && Math.abs(q.width - q.height) <= 2 && px(cs.borderTopLeftRadius) >= q.width * 0.45 && (opaque(cs.backgroundColor) || e.querySelector('img') || e.matches('img') || cs.backgroundImage.startsWith('url('))
@@ -231,8 +233,8 @@ function __compdiffChromeParts() {
 		const overAvatar = (el) => { if (!avatar) return false; const a = box(avatar), q = box(el), cx = a.left + a.width / 2, cy = a.top + a.height / 2; return q.left <= cx && q.right >= cx && q.top <= cy && q.bottom >= cy }
 		const inUser = (el) => (userCtl && userCtl.contains(el)) || overAvatar(el)
 		// The search: a search field, or a control that opens one (named Zoeken or Search).
-		const field = [...bar.querySelectorAll('input[type=search], [role=search] input, [role=searchbox], input[type=text]')].find(visible)
-		const searchBtn = field ? null : [...bar.querySelectorAll('button, a, [role=button]')].find((b) => visible(b) && /^(zoek|search|doorzoek|unified search)/i.test((b.getAttribute('aria-label') || text(b) || b.title || '').trim()))
+		const field = [...bar.querySelectorAll('input[type=search], [role=search] input, [role=searchbox], input[type=text]')].find((f) => visible(f) && onBar(f))
+		const searchBtn = field ? null : [...bar.querySelectorAll('button, a, [role=button]')].find((b) => visible(b) && onBar(b) && /^(zoek|search|doorzoek|unified search)/i.test((b.getAttribute('aria-label') || text(b) || b.title || '').trim()))
 		const search = field || searchBtn
 		if (search) {
 			const frame = field ? (() => { let f = field; for (let e = field.parentElement, i = 0; e && i < 3; e = e.parentElement, i++) { const q = box(e); if (borderOf(e).width && Math.abs(q.height - box(field).height) <= 12) f = e } return f })() : search
@@ -245,11 +247,11 @@ function __compdiffChromeParts() {
 		}
 		const inSearch = (el) => search && (search.contains(el) || el.contains(search) || (search.closest('[role=search], form') || search).contains(el))
 		// Separators: a thin vertical rule between groups.
-		const rules = [...bar.querySelectorAll('*')].filter((e) => shown(e) && box(e).width <= 2 && box(e).height >= 16 && box(e).height <= 48 && opaque(getComputedStyle(e).backgroundColor) && !e.children.length)
+		const rules = [...bar.querySelectorAll('*')].filter((e) => shown(e) && onBar(e) && box(e).width <= 2 && box(e).height >= 16 && box(e).height <= 48 && opaque(getComputedStyle(e).backgroundColor) && !e.children.length)
 		rules.sort((a, b) => box(a).left - box(b).left).forEach((e, i) => add('header: separator', e, { h: round(box(e).height), background: getComputedStyle(e).backgroundColor }, String(i + 1)))
 		// Controls: pinned app links (text links), text buttons (create), icon buttons (app menu, notifications, contacts).
 		const ctls = [...bar.querySelectorAll('a, button, [role=button], [role=menuitem], [role=link]')]
-			.filter((c) => visible(c) && !inBrand(c) && !inUser(c) && !inSearch(c) && !c.parentElement.closest('a, button, [role=button]'))
+			.filter((c) => visible(c) && onBar(c) && !inBrand(c) && !inUser(c) && !inSearch(c) && !c.parentElement.closest('a, button, [role=button]'))
 		for (const c of ctls) {
 			const q = box(c), cs = getComputedStyle(c)
 			if (q.width < 16 || q.height < 16) continue

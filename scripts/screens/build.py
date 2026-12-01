@@ -231,11 +231,14 @@ def write_index(index):
 
 
 def copy_assets():
-    for d in sorted(p for p in SRC.iterdir() if (p / 'logos').is_dir()):
-        dest = OUT / 'assets' / d.name
-        dest.mkdir(parents=True, exist_ok=True)
-        for f in (d / 'logos').glob('*.svg'):
-            (dest / f.name).write_bytes(f.read_bytes())
+    """logos/*.svg of a set land in assets/<set>/; illustrations/*.svg in assets/<set>/illustrations/."""
+    for d in sorted(p for p in SRC.iterdir() if (p / 'logos').is_dir() or (p / 'illustrations').is_dir()):
+        for sub, dest in (('logos', OUT / 'assets' / d.name), ('illustrations', OUT / 'assets' / d.name / 'illustrations')):
+            if not (d / sub).is_dir():
+                continue
+            dest.mkdir(parents=True, exist_ok=True)
+            for f in (d / sub).glob('*.svg'):
+                (dest / f.name).write_bytes(f.read_bytes())
 
 
 def flatteners(index):

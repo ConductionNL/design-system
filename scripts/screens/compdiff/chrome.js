@@ -128,6 +128,16 @@ function __compdiffChromeParts() {
 		}
 		return CLEAR
 	}
+	// The disc or tile behind an icon (an app tile's round icon ground): its size and colour, or none.
+	const groundOf = (ic, stop) => {
+		if (!ic) return { size: 0, background: CLEAR }
+		for (let e = ic.el.matches('svg, img') ? ic.el.parentElement : ic.el; e && e !== stop; e = e.parentElement) {
+			const q = box(e), cs = getComputedStyle(e)
+			if (q.width > 72) break
+			if (opaque(cs.backgroundColor) && q.width >= ic.w && !((cs.maskImage || cs.webkitMaskImage || 'none') !== 'none')) return { size: round(q.width), background: cs.backgroundColor }
+		}
+		return { size: 0, background: CLEAR }
+	}
 	const radiusOf = (el) => { const cs = getComputedStyle(el), r = box(el); return round(Math.min(px(cs.borderTopLeftRadius), r.height / 2)) }
 	const borderOf = (el) => { const cs = getComputedStyle(el); const w = px(cs.borderTopWidth); return w > 0 && cs.borderTopStyle !== 'none' ? { width: w, color: cs.borderTopColor } : { width: 0, color: null } }
 	const leafText = (el) => textLeaves(el).filter((t) => !/^\s*[0-9]+\+?\s*$/.test(t.text) || textLeaves(el).length === 1)
@@ -326,7 +336,7 @@ function __compdiffChromeParts() {
 			const g = paintedGround(t)
 			add('appmenu: tile', t, {
 				w: round(q.width), h: round(q.height), borderRadius: radiusOf(t), background: g, border: borderOf(t).width, borderColor: borderOf(t).color, boxShadow: cs.boxShadow === 'none' ? 'none' : 'shadow',
-				current: current(t), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconTop: ic ? round(box(ic.el).top - q.top) : null,
+				current: current(t), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconTop: ic ? round(box(ic.el).top - q.top) : null, iconGround: groundOf(ic, t),
 				name: lines[0] ? font(lines[0].el) : null, description: lines[1] ? { ...font(lines[1].el), present: 'present' } : { present: 'absent' },
 			}, lines[0] ? lines[0].text : text(t))
 		}

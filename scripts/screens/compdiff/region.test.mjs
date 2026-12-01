@@ -30,7 +30,8 @@ test('no region flag measures the whole board; the region flags come together', 
 	assert.deepEqual(parseRegion({ 'board-region': 'Standen in de wachtrij', 'live-region': 'main .notice' }), { region: 'Standen in de wachtrij', state: null, live: 'main .notice' })
 	assert.deepEqual(parseRegion({ 'board-region': 'Standen in de wachtrij', 'state-card': 'Bron niet beschikbaar', 'live-region': 'main .notice' }).state, 'Bron niet beschikbaar')
 	assert.throws(() => parseRegion({ 'state-card': 'Bron niet beschikbaar' }), /--state-card needs --board-region/)
-	assert.throws(() => parseRegion({ 'live-region': 'main' }), /--live-region needs --board-region/)
+	assert.deepEqual(parseRegion({ 'live-region': '#app-navigation-vue' }), { region: null, state: null, live: '#app-navigation-vue' })
+	assert.throws(() => parseRegion({ 'live-region': 'true' }), /--live-region needs a value/)
 	assert.throws(() => parseRegion({ 'board-region': 'Standen in de wachtrij' }), /needs --live-region/)
 	assert.throws(() => parseRegion({ 'board-region': 'true', 'live-region': 'main' }), /--board-region needs a value/)
 })
@@ -39,11 +40,13 @@ test('a region run keeps its banners and side-state panel in and takes the state
 	assert.deepEqual(regionExemptKinds(['banner', 'side-states'], null), ['banner', 'side-states'])
 	assert.deepEqual(regionExemptKinds(['banner', 'side-states'], { state: null }), [])
 	assert.deepEqual(regionExemptKinds(['banner'], { state: 'Leeg' }), ['state-note'])
+	assert.deepEqual(regionExemptKinds(['banner'], { region: null, state: null, live: '#app-navigation-vue' }), ['banner'])
 	assert.deepEqual(parseExempt('state-note'), ['state-note'])
 })
 
 test('a region run is written under the board and the state, so states of one board do not overwrite each other', () => {
 	assert.equal(regionId('DqTeamQueue', null), 'DqTeamQueue')
+	assert.equal(regionId('DqSidebar', { region: null, state: null, live: '#app-navigation-vue' }), 'DqSidebar')
 	assert.equal(regionId('DqTeamQueue', { region: 'Standen in de wachtrij', state: 'Bron niet beschikbaar: taken uit pipelinq' }), 'DqTeamQueue~bron-niet-beschikbaar-taken-uit-pipelinq')
 	assert.equal(regionId('DqDashboard', { region: 'Signaal voor de coördinator', state: null }), 'DqDashboard~signaal-voor-de-coordinator')
 })

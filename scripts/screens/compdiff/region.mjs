@@ -7,7 +7,8 @@
 //   --board-region "<name>"   the region, by its data-compdiff-region or its aria-label
 //   --state-card "<title>"    one state card inside it, by its data-compdiff-state
 //   --live-region "<selector>"   the live component to compare it with (a Playwright selector, first match), found
-//                                after the steps put live into the state
+//                                after the steps put live into the state. Given alone, it is compared with the whole
+//                                board: for a board that draws only that component (the app navigation)
 //
 // Both sides are measured whole, as usual; then only what lies inside the region on the board and inside the live
 // component is kept, each placed from its own region's top left, and the crops are cut from region screenshots.
@@ -20,14 +21,15 @@
  */
 export function parseRegion(args) {
 	const given = (k) => args[k] !== undefined
-	if (!given('board-region')) {
-		if (given('state-card')) throw new Error('--state-card needs --board-region: the panel the state card sits in')
-		if (given('live-region')) throw new Error('--live-region needs --board-region: the board region to compare it with')
-		return null
-	}
 	const value = (k) => {
 		if (args[k] === 'true' || String(args[k]).trim() === '') throw new Error(`--${k} needs a value`)
 		return args[k]
+	}
+	if (!given('board-region')) {
+		if (given('state-card')) throw new Error('--state-card needs --board-region: the panel the state card sits in')
+		// The whole board against one live component: a board that draws only that component (the app navigation).
+		if (given('live-region')) return { region: null, state: null, live: value('live-region') }
+		return null
 	}
 	const region = value('board-region')
 	const state = given('state-card') ? value('state-card') : null
@@ -44,7 +46,7 @@ export function parseRegion(args) {
  * @return {Array<string>} The kinds to apply.
  */
 export function regionExemptKinds(kinds, region) {
-	if (!region) return kinds
+	if (!region || region.region === null) return kinds
 	return region.state ? ['state-note'] : []
 }
 
@@ -57,7 +59,7 @@ export function regionExemptKinds(kinds, region) {
  * @return {string} The name.
  */
 export function regionId(board, region) {
-	if (!region) return board
+	if (!region || region.region === null) return board
 	const slug = (region.state || region.region).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)
 	return `${board}~${slug || 'region'}`
 }

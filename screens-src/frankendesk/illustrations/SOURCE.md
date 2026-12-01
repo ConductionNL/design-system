@@ -1,17 +1,44 @@
-# Europe open source: the baguette, the cheese and the pretzel
+# Europe <3 open source: the baguette, the cheese and the pretzel
 
-Illustration: MijnBureau (Ministerie van BZK), EUPL-1.2.
+Illustration: La Suite numerique (suitenumerique/docs), MIT.
 
 | | |
 |---|---|
-| Original | `europe_opensource.png`, 600 x 600 px, the file as published |
-| Source | https://github.com/MinBZK/mijn-bureau-infra, `docs/static/img/logos/europe_opensource.png` |
-| Published at | https://minbzk.github.io/mijn-bureau-infra/img/logos/europe_opensource.png |
-| Added there | commit cf83b3b, 11 June 2026 |
-| Licence | EUPL-1.2 (the repository licence) |
-| Copyright | Ministerie van Binnenlandse Zaken en Koninkrijksrelaties (MijnBureau) |
+| Original | `europe_opensource.png`, 600 x 600 px, the file as published (md5 `27e1dfe9646af2a62f74ebbaeea7f5bd`) |
+| Source | https://github.com/suitenumerique/docs, `documentation/assets/europe_opensource.png` |
+| Raw | https://raw.githubusercontent.com/suitenumerique/docs/main/documentation/assets/europe_opensource.png |
+| History | in the Docs repository since before January 2025, first as `europe<3opensource.png`; the same PNG sits in suitenumerique/.github, hub, projects, accounts, conversations and calc |
+| Licence | MIT (the repository licence, notice below) |
+| Copyright | 2023 Direction Interministerielle du Numerique, Gouvernement Francais (La Suite numerique) |
+| Also seen at | MinBZK's MijnBureau (`MinBZK/mijn-bureau-infra`, `docs/static/img/logos/europe_opensource.png`, commit cf83b3b) carries a byte-identical copy; that re-use is where we first found the picture, and it is not the origin |
 
-No SVG or larger original exists in that repository, so the vectors here were made by Conduction from the 600 px PNG. Vectorised by Conduction from the 600px PNG. The characters are the picture's own: nothing was redrawn.
+No SVG or larger original exists publicly, so the vectors here were made by Conduction from the 600 px PNG. The characters are the picture's own: nothing was redrawn.
+
+## MIT notice
+
+```
+MIT License
+
+Copyright (c) 2023 Direction Interministérielle du Numérique - Gouvernement Français
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## How the SVGs were made
 

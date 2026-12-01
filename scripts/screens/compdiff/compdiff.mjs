@@ -187,7 +187,10 @@ const measure = async (page) => {
 const t0 = Date.now(), timings = {}
 let tLast = t0
 const lap = (name) => { const t = Date.now(); timings[name] = (timings[name] || 0) + (t - tLast); tLast = t }
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox', '--hide-scrollbars', '--lang=nl-NL', ...(args.lang ? ['--allow-file-access-from-files'] : [])], env: browserEnv(process.env) })
+// The live page in the board's language: --lang en measures the English board, so Nextcloud must serve English to a
+// user who has not picked a language (it then follows the browser's Accept-Language). Without --lang, Dutch.
+const LOCALE = args.lang === 'en' ? 'en-GB' : 'nl-NL'
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox', '--hide-scrollbars', `--lang=${LOCALE}`, ...(args.lang ? ['--allow-file-access-from-files'] : [])], env: browserEnv(process.env) })
 try {
 	lap('launch')
 	const bctx = await browser.newContext({ viewport: { width, height: 1200 }, deviceScaleFactor: 1 })
@@ -226,7 +229,7 @@ try {
 	const storage = account && args.storage ? `${args.storage}-${account.user.replace(/[^A-Za-z0-9_-]/g, '_')}.json` : null
 	let kept = null
 	try { kept = storage && fs.existsSync(storage) ? JSON.parse(fs.readFileSync(storage, 'utf8')) : null } catch { kept = null }
-	const lctx = await browser.newContext({ viewport: { width, height: boardHeight }, deviceScaleFactor: 1, locale: 'nl-NL', ...(kept ? { storageState: kept } : {}) })
+	const lctx = await browser.newContext({ viewport: { width, height: boardHeight }, deviceScaleFactor: 1, locale: LOCALE, ...(kept ? { storageState: kept } : {}) })
 	// A board drawn on a fixed date: the live page's clock reads that moment (timers keep running).
 	if (clock) await lctx.clock.setFixedTime(clock)
 	const lpage = await lctx.newPage()

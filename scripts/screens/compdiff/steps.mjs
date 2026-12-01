@@ -4,6 +4,9 @@
 //
 // A step is one of:
 //   { "click": "<selector>" }
+//   { "clickIf": "<selector>" }                      clicks it when it shows within 8 seconds, else goes on: a
+//                                                    first-run card that a fresh instance shows and a used one does
+//                                                    not (the app menu's walkthrough, closed by its close button)
 //   { "fill": "<selector>", "value": "<text>" }      replaces the field's value at once
 //   { "type": "<selector>", "value": "<text>" }      types key by key, for a field that searches as you type
 //   { "press": "<selector>", "key": "<key>" }        one key, such as Enter or ArrowDown
@@ -22,7 +25,7 @@
 // form only meets that refusal.
 import fs from 'node:fs'
 
-const KINDS = ['click', 'fill', 'type', 'press', 'wait', 'waitFor', 'dragFiles', 'offline', 'goto']
+const KINDS = ['click', 'clickIf', 'fill', 'type', 'press', 'wait', 'waitFor', 'dragFiles', 'offline', 'goto']
 
 /**
  * Check one step and return it in its plain form.
@@ -141,6 +144,13 @@ export async function playSteps(page, steps, warn = (m) => console.error(m)) {
 	let focusBy = null
 	for (const step of steps) {
 		if (['fill', 'type', 'click', 'press'].includes(step.kind)) focusBy = step.kind
+		if (step.kind === 'clickIf') {
+			const shown = await page.waitForSelector(step.selector, { state: 'visible', timeout: 8000 }).then(() => true, () => false)
+			if (shown) {
+				await page.click(step.selector, { timeout: 15000 })
+				await page.waitForTimeout(1000)
+			} else warn(`clickIf: ${step.selector} not shown, nothing to click`)
+		}
 		if (step.kind === 'click') {
 			await page.click(step.selector, { timeout: 60000 })
 			await page.waitForTimeout(1500)
@@ -181,6 +191,6 @@ export async function playSteps(page, steps, warn = (m) => console.error(m)) {
 		}
 	}
 	// The pointer stays where the last click left it: a row's menu toggle under it is measured in its hover colour.
-	if (steps.some((s) => s.kind === 'click')) await page.mouse.move(0, 0)
+	if (steps.some((s) => s.kind === 'click' || s.kind === 'clickIf')) await page.mouse.move(0, 0)
 	if (focusBy === 'fill') await page.evaluate(() => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur() })
 }

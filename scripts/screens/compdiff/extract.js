@@ -153,7 +153,10 @@ window.__compdiffExtract = function () {
 	// The app top bar and the left navigation are chrome around every page; they are not page components. A spec can
 	// mark more chrome to leave out (compdiff --ignore), such as an editor's own button on a public site.
 	const outOfScope = (el) => {
-		if (el.closest('header[data-sc-header], #header, #app-navigation, #app-navigation-vue, .app-navigation, #appmenu, [data-compdiff-ignore]')) return true
+		// A board of the chrome itself (the header, the app navigation, the app menu) is measured with compdiff --chrome,
+		// which keeps them in scope.
+		if (el.closest('[data-compdiff-ignore]')) return true
+		if (!window.__compdiffChrome && el.closest('header[data-sc-header], #header, #app-navigation, #app-navigation-vue, .app-navigation, #appmenu')) return true
 		// A map's attribution is the tile provider's credit, not part of the page.
 		if (el.closest('.leaflet-control-attribution, .maplibregl-ctrl-attrib, .mapboxgl-ctrl-attrib, .ol-attribution')) return true
 		// A select's listbox appended to the body (NcSelect) belongs to the dialog that opened it.

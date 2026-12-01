@@ -37,6 +37,8 @@ export function pairComponents (board, live, H) {
 		const depth = b.popup && l.popup ? 0 : Math.abs((b.depth || 0) - (l.depth || 0))
 		return Math.abs(cx(b.rect) - cx(l.rect)) / 1440 + 0.5 * Math.abs(b.rect.y - l.rect.y) / H + Math.abs(b.rect.w - l.rect.w) / 1440 + 0.2 * depth
 	}
+	// 0. Chrome parts (compdiff --chrome, chrome.js) pair only within their part ("nav: item" with "nav: item").
+	pairChrome(board, live, take)
 	// 1. The page header pairs with the page header.
 	const bh = board.find((c) => c.role === 'pageHeader'), lh = live.find((c) => c.role === 'pageHeader')
 	if (bh && lh) take(bh, lh, 'role')
@@ -73,7 +75,7 @@ export function pairComponents (board, live, H) {
 	// near neighbour, so two different widgets are not compared as one.
 	const cand = []
 	for (const b of board) {
-		if (usedB.has(b)) continue
+		if (usedB.has(b) || b.role === 'chrome') continue
 		for (const l of live) {
 			if (usedL.has(l) || group(b) !== group(l)) continue
 			// A toolbar starts where the row starts; how far it reaches follows what the row holds, so its width and centre
@@ -141,6 +143,36 @@ export function pairComponents (board, live, H) {
 	}
 }
 
+// Chrome parts whose set follows what the reader sees (which apps are pinned, which nav items and tiles there are): they
+// pair by label only, so an item one side lacks is missing or extra, never compared with another item. The other parts
+// pair by label first and then in reading order (the icon buttons of a bar, whose names may differ per language).
+const BY_LABEL = /^(nav: (item|caption)|header: app link|appmenu: (tile|section|text|title))$/
+function pairChrome (board, live, take) {
+	const order = (a, b) => (Math.abs(a.rect.y - b.rect.y) > 8 ? a.rect.y - b.rect.y : a.rect.x - b.rect.x)
+	const B = board.filter((c) => c.role === 'chrome'), L = live.filter((c) => c.role === 'chrome')
+	for (const part of [...new Set(B.map((c) => c.part))]) {
+		const bs = B.filter((c) => c.part === part).sort(order), ls = L.filter((c) => c.part === part).sort(order)
+		const usedL = new Set(), restB = []
+		for (const b of bs) {
+			const l = b.label ? ls.find((x) => !usedL.has(x) && x.label && norm(x.label) === norm(b.label)) : null
+			if (l) { usedL.add(l); take(b, l, 'part') } else restB.push(b)
+		}
+		const restL = () => ls.filter((x) => !usedL.has(x))
+		if (BY_LABEL.test(part)) {
+			// A label that reads the same but for a word or an ending ("Ondernemingen" against "Onderneming") is the same item.
+			for (const b of restB) {
+				const l = restL().map((x) => ({ x, s: titleSimilarity(b.label, x.label) })).filter((c) => c.s >= 0.5).sort((p, q) => q.s - p.s)[0]
+				if (l) { usedL.add(l.x); take(b, l.x, 'part~') }
+			}
+			continue
+		}
+		for (const b of restB) {
+			const l = restL()[0]
+			if (l) { usedL.add(l); take(b, l, 'part order') }
+		}
+	}
+}
+
 function flatten (obj, prefix = '', out = {}) {
 	if (obj === null || obj === undefined) { if (prefix) out[prefix] = null; return out }
 	if (Array.isArray(obj)) return out
@@ -158,6 +190,9 @@ const STRUCTURAL = /^props\.(padding\.|gap$|margin\.)|^header\.rowBorderBottom$/
 function kind (p) {
 	if (/^quickActions\.separate$/.test(p)) return 'placement'
 	if (p === 'structure') return 'structure'
+	// A chrome part's state: which item is current, whether it shows a count, a field or a button, a gradient.
+	if (/^props\.(.*\.)?(current|badge|shape|icon|gradient|present)$/.test(p)) return 'state'
+	if (/^props\.(.*\.)?(w|minWidth)$/.test(p)) return 'size'
 	if (/(^|\.)(actions|tabCount|controls|buttons)$/.test(p)) return 'chrome'
 	if (/[cC]olor$|background/.test(p)) return 'color'
 	if (/boxShadow/.test(p)) return 'shadow'
@@ -186,6 +221,8 @@ export function compareProps (b, l) {
 		if (SKIP.test(p)) continue
 		// The page header's container box and its action count repeat what its buttons already show.
 		if (role === 'pageHeader' && /^rect\.|^header\.actions$/.test(p)) continue
+		// A chrome part carries its own sizes and insets in props; its box only places it.
+		if (role === 'chrome' && /^rect\./.test(p)) continue
 		const vb = fb[p], vl = fl[p]
 		if (vb === undefined && vl === undefined) continue
 		const k = kind(p)
@@ -211,6 +248,8 @@ export function compareProps (b, l) {
 			if ((vb === 'none') !== (vl === 'none')) flag = 'shadow' + (vb === 'none' ? ' extra on live' : ' absent on live')
 		} else if (k === 'structure') {
 			if (foldStructure(vb) !== foldStructure(vl)) flag = 'structure differs'
+		} else if (k === 'state') {
+			if (String(vb) !== String(vl)) flag = 'state'
 		} else if (k === 'placement') {
 			if (vb !== vl) flag = 'chrome placement'
 		} else if (k === 'category') {

@@ -175,7 +175,7 @@ if (fresh.state === 'stale') {
 fs.mkdirSync(out, { recursive: true })
 // The extractor runs in the page, so it gets the colour parser as source ahead of it (a function declaration, so a
 // second injection into the same page does not throw).
-const EXTRACT = `${parseColour.toString()}\n` + fs.readFileSync(path.join(HERE, 'extract.js'), 'utf8')
+const EXTRACT = `${parseColour.toString()}\n` + fs.readFileSync(path.join(HERE, 'chrome.js'), 'utf8') + '\n' + fs.readFileSync(path.join(HERE, 'extract.js'), 'utf8')
 const measure = async (page) => {
 	await page.evaluate(() => document.fonts.ready)
 	await page.evaluate((chrome) => { window.__compdiffChrome = chrome }, args.chrome === 'true')

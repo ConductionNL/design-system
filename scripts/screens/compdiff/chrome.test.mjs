@@ -58,7 +58,7 @@ test('the top bar is measured part by part, by role', { skip }, async () => {
 	for (const t of ['header: bar', 'header: logo', 'header: organisation', 'header: app name', 'header: search', 'header: avatar', 'header: user name', 'header: user role', 'header: app link Intranet', 'header: app link Zaken', 'header: button Nieuwe zaak', 'header: icon button Alle apps', 'header: icon button Meldingen']) assert.ok(parts[t], `${t} in ${Object.keys(parts).join(', ')}`)
 	assert.equal(parts['header: app link Zaken'].props.current, true)
 	assert.equal(parts['header: icon button Meldingen'].props.badge, 'count')
-	assert.equal(parts['header: search'].props.shape, 'field')
+	assert.ok(parts['header: search'].props.textInsetLeft > 30)
 	// The parts are not measured a second time as elements.
 	assert.equal(r.elements.length, 0)
 })
@@ -99,4 +99,20 @@ test('chrome parts pair within their part: items by label, icon buttons in order
 	assert.deepEqual(pairs.map((p) => `${p.board.label}=${p.live.label}`).sort(), ['Contacten=Contacts', 'Meldingen=Notifications', 'Mijn werk=Mijn werk'])
 	assert.deepEqual(missing.map((c) => c.label), ['Taken'])
 	assert.deepEqual(extra.map((c) => c.label), ['Werkbord'])
+})
+
+test('a live bar: a logo drawn as a background, an aria-hidden user chip under its menu button, a search button', { skip }, async () => {
+	const r = await measure(`<style>.brand::before{content:"";display:block;width:88px;height:24px;background:url("data:image/gif;base64,R0lGODlhAQABAAAAACw=")}</style>
+	<header id="header" style="height:75px;display:flex;align-items:center;gap:12px;padding:0 20px;background:#fff">
+		<a class="brand" href="#" style="display:flex;align-items:center;gap:10px"><span><span style="display:block;font-size:13px">KVK</span><strong>Dossiq</strong></span></a>
+		<button aria-label="Apps-menu openen" style="width:40px;height:40px;border:0;background:none"><span class="material-design-icon" style="display:block;width:20px;height:20px;background:#036;-webkit-mask:url('data:image/gif;base64,R0lGODlhAQABAAAAACw=')"></span></button>
+		<button style="width:560px;height:44px;border:0;border-radius:22px;background:#eee;margin-left:auto"><span style="padding-left:30px">Zoek zaken</span></button>
+		<nav style="position:relative;width:200px;height:48px"><span aria-hidden="true" style="display:flex;align-items:center;gap:10px"><span style="width:36px;height:36px;border-radius:18px;background:#036;color:#fff">SV</span><strong>Sanne Verhoeven</strong></span>
+			<button aria-label="Instellingenmenu" style="position:absolute;inset:0;opacity:0"><img alt="" style="width:32px;height:32px;border-radius:50%"></button></nav>
+	</header>`)
+	const parts = Object.fromEntries(r.components.filter((c) => c.role === 'chrome').map((c) => [c.title, c]))
+	for (const t of ['header: logo', 'header: organisation', 'header: app name', 'header: avatar', 'header: user name', 'header: search', 'header: icon button Apps-menu openen']) assert.ok(parts[t], `${t} in ${Object.keys(parts).join(', ')}`)
+	assert.equal(parts['header: logo'].props.w, 88)
+	assert.equal(parts['header: icon button Apps-menu openen'].props.iconColor, 'rgb(0, 51, 102)')
+	assert.equal(parts['header: icon button Instellingenmenu'], undefined)
 })

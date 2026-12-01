@@ -22,7 +22,10 @@ function __compdiffChromeParts() {
 		const r = el.getBoundingClientRect()
 		if (r.width < 1 || r.height < 1) return false
 		const cs = getComputedStyle(el)
-		return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05 && !el.closest('[aria-hidden=true]:not(svg)')
+		// Chrome is measured as drawn: a part that assistive tech skips (an aria-hidden user chip drawn over the accessible
+		// menu button) is still what people see. Only a fully transparent ancestor hides it.
+		for (let e = el; e && e !== document.body; e = e.parentElement) if (Number(getComputedStyle(e).opacity) <= 0.05) return false
+		return cs.visibility !== 'hidden' && cs.display !== 'none'
 	}
 	// Drawn, whether or not assistive tech reads it: a colour band or a rule is aria-hidden decoration, still seen.
 	const shown = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width >= 1 && r.height >= 1 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05 }
@@ -54,14 +57,20 @@ function __compdiffChromeParts() {
 	}
 	// The colour of an icon: an svg's fill or stroke when it paints one, else the colour it inherits (currentColor).
 	const iconOf = (root) => {
-		const ic = [...root.querySelectorAll('svg, img, [class*=icon]')].find((e) => visible(e) && box(e).width >= 8 && box(e).width <= 64 && !e.textContent.trim())
+		// An svg, an img, an icon class, or a box painted from an image or through a mask (an app tile's round icon).
+		const painted = (e) => { const cs = getComputedStyle(e); return cs.backgroundImage.startsWith('url(') || (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none' }
+		const ic = [...root.querySelectorAll('*')].find((e) => (e.matches('svg, img, [class*=icon]') || painted(e)) && visible(e) && box(e).width >= 8 && box(e).width <= 64 && box(e).height >= 8 && !e.textContent.trim())
 		if (!ic) return null
 		const r = box(ic)
 		let color = null
-		if (ic.tagName.toLowerCase() === 'svg') {
-			const shape = ic.querySelector('path, circle, rect, polygon, use') || ic
+		const ics = getComputedStyle(ic)
+		// A masked glyph is drawn in its ground colour; a box around an svg takes the svg's colour.
+		const svg = ic.tagName.toLowerCase() === 'svg' ? ic : ic.querySelector('svg')
+		if ((ics.maskImage || ics.webkitMaskImage || 'none') !== 'none' && opaque(ics.backgroundColor)) color = ics.backgroundColor
+		else if (svg && visible(svg)) {
+			const shape = svg.querySelector('path, circle, rect, polygon, use') || svg
 			const scs = getComputedStyle(shape)
-			color = scs.fill && scs.fill !== 'none' && opaque(scs.fill) ? scs.fill : scs.stroke && scs.stroke !== 'none' && opaque(scs.stroke) ? scs.stroke : getComputedStyle(ic).color
+			color = scs.fill && scs.fill !== 'none' && opaque(scs.fill) ? scs.fill : scs.stroke && scs.stroke !== 'none' && opaque(scs.stroke) ? scs.stroke : getComputedStyle(svg).color
 		}
 		return { el: ic, w: round(r.width), h: round(r.height), color }
 	}
@@ -160,10 +169,23 @@ function __compdiffChromeParts() {
 			if (e.matches('img, svg')) return !e.closest('button') && q.width >= 24
 			return getComputedStyle(e).backgroundImage.startsWith('url(') && !e.textContent.trim()
 		})
-		const logo = pics.sort((a, b) => box(a).left - box(b).left)[0] || null
-		if (logo) add('header: logo', logo, { w: round(box(logo).width), h: round(box(logo).height), insetLeft: round(box(logo).left - br.left), middle: mid(logo) })
+		let logo = pics.sort((a, b) => box(a).left - box(b).left)[0] || null
+		let logoBox = logo && box(logo)
+		// A logo drawn as a pseudo-element's background (the brand link's ::before): measured at its own size, placed at the
+		// start of its element's content.
+		if (!logo) {
+			for (const e of [...bar.querySelectorAll('a, span, div')].filter((x) => visible(x) && box(x).left <= br.left + br.width * 0.3)) {
+				const ps = getComputedStyle(e, '::before'), cs = getComputedStyle(e)
+				if (!ps.backgroundImage.startsWith('url(') || px(ps.width) < 20 || px(ps.height) < 12) continue
+				const q = box(e)
+				const w = px(ps.width), h = px(ps.height), x = q.left + px(cs.paddingLeft) + px(cs.borderLeftWidth) + px(ps.marginLeft)
+				logo = e; logoBox = { left: x, top: q.top + (q.height - h) / 2, width: w, height: h, right: x + w, bottom: q.top + (q.height + h) / 2 }
+				break
+			}
+		}
+		if (logo) add('header: logo', logo, { w: round(logoBox.width), h: round(logoBox.height), insetLeft: round(logoBox.left - br.left), middle: round(logoBox.top + logoBox.height / 2 - (br.top + (band ? box(band).height : 0)) - (br.height - (band ? box(band).height : 0)) / 2) })
 		// The brand: the text in the link (or block) that holds the logo, the app name and the organisation over it.
-		let brand = logo && (logo.closest('a') || logo.parentElement)
+		let brand = logo && (logo.closest('a') || (textLeaves(logo).length ? logo : logo.parentElement))
 		while (brand && brand !== bar && !textLeaves(brand).length) brand = brand.parentElement
 		const brandTexts = brand && brand !== bar ? textLeaves(brand).filter((t) => !t.el.closest('button, nav')) : []
 		brandTexts.sort((a, b) => a.y - b.y)
@@ -188,7 +210,9 @@ function __compdiffChromeParts() {
 			if (lines[1]) add('header: user role', lines[1].el, { ...font(lines[1].el) })
 			if (row && row !== bar) userCtl = row
 		}
-		const inUser = (el) => userCtl && userCtl.contains(el)
+		// A control laid over the avatar (Nextcloud's menu button under a drawn user chip) is the user menu too.
+		const overAvatar = (el) => { if (!avatar) return false; const a = box(avatar), q = box(el), cx = a.left + a.width / 2, cy = a.top + a.height / 2; return q.left <= cx && q.right >= cx && q.top <= cy && q.bottom >= cy }
+		const inUser = (el) => (userCtl && userCtl.contains(el)) || overAvatar(el)
 		// The search: a search field, or a control that opens one (named Zoeken or Search).
 		const field = [...bar.querySelectorAll('input[type=search], [role=search] input, [role=searchbox], input[type=text]')].find(visible)
 		const searchBtn = field ? null : [...bar.querySelectorAll('button, a, [role=button]')].find((b) => visible(b) && /^(zoek|search|doorzoek|unified search)/i.test((b.getAttribute('aria-label') || text(b) || b.title || '').trim()))
@@ -196,7 +220,11 @@ function __compdiffChromeParts() {
 		if (search) {
 			const frame = field ? (() => { let f = field; for (let e = field.parentElement, i = 0; e && i < 3; e = e.parentElement, i++) { const q = box(e); if (borderOf(e).width && Math.abs(q.height - box(field).height) <= 12) f = e } return f })() : search
 			const cs = getComputedStyle(field || search)
-			add('header: search', frame, { shape: field ? 'field' : 'button', w: round(box(frame).width), h: round(box(frame).height), borderRadius: radiusOf(frame), border: borderOf(frame).width, borderColor: borderOf(frame).color, background: paintedGround(frame), fontSize: field ? px(cs.fontSize) : null, textInsetLeft: field ? round(px(cs.paddingLeft) + box(field).left - box(frame).left) : null, middle: mid(frame) })
+			// A field and a button drawn as a field (Nextcloud's unified search) look the same: the box, the placeholder or
+			// label's type and where its text starts are measured, not which element it is.
+			const lbl = field ? null : leafText(search)[0]
+			const ic = iconOf(field ? (field.closest('[role=search], form') || frame) : search)
+			add('header: search', frame, { w: round(box(frame).width), h: round(box(frame).height), borderRadius: radiusOf(frame), border: borderOf(frame).width, borderColor: borderOf(frame).color, borderBottom: px(getComputedStyle(frame).borderBottomWidth), background: paintedGround(frame), fontSize: field ? px(cs.fontSize) : lbl ? px(getComputedStyle(lbl.el).fontSize) : null, textInsetLeft: field ? round(px(cs.paddingLeft) + box(field).left - box(frame).left) : lbl ? round(lbl.x - box(frame).left) : null, iconSize: ic ? ic.w : 0, middle: mid(frame) })
 		}
 		const inSearch = (el) => search && (search.contains(el) || el.contains(search) || (search.closest('[role=search], form') || search).contains(el))
 		// Separators: a thin vertical rule between groups.
@@ -237,16 +265,23 @@ function __compdiffChromeParts() {
 		for (const c of items) {
 			const q = box(c)
 			// The row that draws the item: the link, or the list item around it when that one paints the ground.
-			const li = c.closest('li')
-			const row = li && nav.contains(li) && Math.abs(box(li).height - q.height) <= 4 && paintedGround(li) !== CLEAR && paintedGround(c) === CLEAR ? li : c
-			const lf = leafText(c).filter((t) => !badgeOf(c) || !badgeOf(c).el.contains(t.el))[0]
-			const ic = iconOf(c), badge = badgeOf(c)
+			// The row that draws the item: the link, or an ancestor of its height that holds only this item (Nextcloud's
+			// entry, which paints the active ground and accent and holds the count beside the link).
+			let row = c
+			for (let e = c.parentElement, i = 0; e && e !== nav && i < 3; e = e.parentElement, i++) {
+				if (Math.abs(box(e).height - q.height) > 4 || box(e).width < q.width || ctls.some((o) => o !== c && e.contains(o))) break
+				row = e
+			}
+			const badge = badgeOf(row)
+			const lf = leafText(c).filter((t) => !badge || !badge.el.contains(t.el))[0]
+			const ic = iconOf(c)
 			const label = lf ? lf.text : text(c)
 			const g = paintedGround(row)
 			add('nav: item', row, {
 				h: round(box(row).height), w: round(box(row).width), insetLeft: round(box(row).left - nr.left), textInsetLeft: lf ? round(lf.x - box(row).left) : null,
 				borderRadius: radiusOf(row), background: g === bgBehind(nav) ? CLEAR : g, ...(lf ? font(lf.el) : {}), current: current(c),
-				accent: accentOf(row), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, badge: markOf(c), ...(badge ? { count: badge.props } : {}),
+				accent: [row, ...row.querySelectorAll('*')].filter((e) => Math.abs(box(e).height - box(row).height) <= 2).map(accentOf).find((a) => a.width) || { width: 0, color: null },
+				iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, badge: markOf(row), ...(badge ? { count: badge.props } : {}),
 			}, label)
 		}
 		// Section captions: text outside the items and the create button, set smaller or in capitals.

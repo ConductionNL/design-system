@@ -11,7 +11,8 @@ export async function pageBackground (page, pngPath, fs) {
 		const c = document.createElement('canvas'); c.width = img.width; c.height = img.height
 		const x = c.getContext('2d'); x.drawImage(img, 0, 0)
 		const h = img.height - strip.y0 - 10
-		if (h < 10) return null
+		// A shot narrower than the strip (a 264px navigation crop) has no content area to sample.
+		if (h < 10 || img.width < strip.x1) return null
 		const d = x.getImageData(strip.x0, strip.y0, strip.x1 - strip.x0, h).data
 		const count = new Map()
 		for (let p = 0; p < d.length; p += 4) { const k = `rgb(${d[p]}, ${d[p + 1]}, ${d[p + 2]})`; count.set(k, (count.get(k) || 0) + 1) }

@@ -24,7 +24,7 @@
 //   into that state (region.mjs); the report is written as <board>~<state>
 //   [--live-region "<selector>"] alone   measure the whole board against that one live component (a board that draws
 //   only the app navigation, against #app-navigation-vue)
-//   [--chrome]   keep the app's chrome (top bar, app navigation, app menu) in scope, for a board that draws it
+//   [--chrome [header,nav,appmenu]]   keep the app's chrome (top bar, app navigation, app menu) in scope, for a board that draws it; with a list, only those areas
 //   [--allow-stale-board]   measure a flattened board that no longer matches its source (refused by default)
 //   [--load-wait 30000]   the longest wait for loading indicators to clear after the settle (ms)
 //   [--inject-css <file>] [--inject-js <file>]   lay a proposed fix over the live page after the steps, to prove it
@@ -175,10 +175,20 @@ if (fresh.state === 'stale') {
 fs.mkdirSync(out, { recursive: true })
 // The extractor runs in the page, so it gets the colour parser as source ahead of it (a function declaration, so a
 // second injection into the same page does not throw).
+// --chrome measures the top bar, the app navigation and the app menu part by part; --chrome appmenu (a comma list of
+// header, nav, appmenu) only those areas, the others stay out of scope.
+const CHROME_AREAS = (() => {
+	if (!args.chrome || args.chrome === 'false') return false
+	if (args.chrome === 'true') return true
+	const list = args.chrome.split(',').map((a) => a.trim()).filter(Boolean)
+	const wrong = list.filter((a) => !['header', 'nav', 'appmenu'].includes(a))
+	if (wrong.length || !list.length) { console.error(`--chrome takes header, nav, appmenu; not ${wrong.join(', ') || '(nothing)'}`); process.exit(2) }
+	return list
+})()
 const EXTRACT = `${parseColour.toString()}\n` + fs.readFileSync(path.join(HERE, 'chrome.js'), 'utf8') + '\n' + fs.readFileSync(path.join(HERE, 'extract.js'), 'utf8')
 const measure = async (page) => {
 	await page.evaluate(() => document.fonts.ready)
-	await page.evaluate((chrome) => { window.__compdiffChrome = chrome }, args.chrome === 'true')
+	await page.evaluate((chrome) => { window.__compdiffChrome = chrome }, CHROME_AREAS)
 	await page.addScriptTag({ content: EXTRACT })
 	return page.evaluate(() => window.__compdiffExtract())
 }
@@ -409,7 +419,7 @@ try {
 		return { name: p.name, role: p.board.role, matchedBy: p.by, board: p.board, live: p.live, cropMismatchPct: crops[i], rows, flagged: rows.filter((r) => r.flag).length, score: scoreComponent(rows) }
 	})
 	const report = {
-		board: id, url: liveRoute, ...(args.chrome === 'true' ? { chrome: true } : {}),
+		board: id, url: liveRoute, ...(CHROME_AREAS ? { chrome: CHROME_AREAS } : {}),
 		...(region ? { region: { board, region: region.region, state: region.state, live: region.live, boardRect: bRegion, liveRect: lRegion } } : {}), ...(liveRoute !== args.url ? { urlSpec: args.url } : {}), height: boardHeight, measuredAt: new Date().toISOString(),
 		...(fresh.state === 'stale' ? { staleBoard: true } : {}),
 		...(injection ? { injected: injection.files } : {}),
@@ -445,7 +455,7 @@ try {
 }
 
 function renderTable (r) {
-	const lines = [`# ${r.board}  (${r.url})`, '', ...(r.region ? [r.region.region ? `region: ${r.region.state ? `state card "${r.region.state}" in ` : ''}"${r.region.region}" of ${r.region.board}, against live ${r.region.live}` : `region: the whole board against live ${r.region.live}`, ''] : []), ...(r.chrome ? ['chrome: the top bar, the app navigation and the app menu are in scope', ''] : []), ...(r.injected ? [`injected: ${Object.values(r.injected).join(', ')} (a proposed fix, not the live page)`, ''] : []), ...exemptLines(r.exempted), `components: board ${r.counts.boardComponents}, live ${r.counts.liveComponents}, paired ${r.counts.paired}, flagged ${r.counts.flaggedComponents}`, '']
+	const lines = [`# ${r.board}  (${r.url})`, '', ...(r.region ? [r.region.region ? `region: ${r.region.state ? `state card "${r.region.state}" in ` : ''}"${r.region.region}" of ${r.region.board}, against live ${r.region.live}` : `region: the whole board against live ${r.region.live}`, ''] : []), ...(r.chrome ? [Array.isArray(r.chrome) ? `chrome: ${r.chrome.join(', ')} in scope` : 'chrome: the top bar, the app navigation and the app menu are in scope', ''] : []), ...(r.injected ? [`injected: ${Object.values(r.injected).join(', ')} (a proposed fix, not the live page)`, ''] : []), ...exemptLines(r.exempted), `components: board ${r.counts.boardComponents}, live ${r.counts.liveComponents}, paired ${r.counts.paired}, flagged ${r.counts.flaggedComponents}`, '']
 	const sorted = [...r.components].sort((a, b) => b.score - a.score)
 	for (const c of sorted) {
 		lines.push(`## ${c.role}: ${c.name}  [${c.matchedBy}]  flags ${c.flagged}, crop mismatch ${c.cropMismatchPct ?? 'n/a'}%`, '')

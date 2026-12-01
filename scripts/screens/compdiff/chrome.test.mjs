@@ -135,3 +135,21 @@ test('the app menu is the framed panel around the tile grid, and is not a card a
 	assert.equal(parts.find((c) => c.title === 'appmenu: tile Zaken').props.iconGround.size, 44)
 	assert.equal(r.components.filter((c) => c.role === 'card').length, 0)
 })
+
+test('a tile name with screen-reader-only text: the hidden span is neither the name nor the description', { skip }, async () => {
+	const sr = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'
+	const tile = (t, ext) => `<a href="#" role="menuitem" style="display:flex;flex-direction:column;align-items:center;height:112px;border:1px solid #ddd"><span style="width:44px;height:44px;border-radius:50%;background:#eef"><img style="width:28px;height:28px"></span><span style="font-size:15px;font-weight:500">${t}${ext ? `<span style="${sr}"> (opent in een nieuw tabblad)</span>` : ''}</span><span style="font-size:12px;color:#757575">Omschrijving</span></a>`
+	const r = await measure(`<div role="menu" aria-label="Apps" style="position:absolute;left:200px;top:80px;width:760px;padding:20px;background:#fff;box-shadow:0 7px 14px rgba(0,0,0,.3)"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${['Zaken', 'Klanten', 'Register', 'Agenda', 'Mail'].map((t, i) => tile(t, i === 2)).join('')}</div></div>`)
+	const t = r.components.find((c) => c.title === 'appmenu: tile Register')
+	assert.ok(t, r.components.map((c) => c.title).join(', '))
+	assert.equal(t.props.description.fontSize, 12)
+})
+
+test('--chrome appmenu measures the menu, not the top bar it opens under', { skip }, async () => {
+	const tile = (t) => `<a href="#" role="menuitem" style="display:flex;flex-direction:column;align-items:center;height:112px;border:1px solid #ddd"><span style="width:44px;height:44px;border-radius:50%;background:#eef"><img style="width:28px;height:28px"></span><span>${t}</span></a>`
+	const r = await measure(`${HEADER}<div role="menu" aria-label="Apps" style="position:absolute;left:200px;top:80px;width:760px;padding:20px;background:#fff;box-shadow:0 7px 14px rgba(0,0,0,.3)"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${['Zaken', 'Klanten', 'Bestanden', 'Agenda', 'Mail'].map(tile).join('')}</div></div>`, ['appmenu'])
+	const parts = r.components.filter((c) => c.role === 'chrome')
+	assert.ok(parts.length > 0)
+	assert.deepEqual([...new Set(parts.map((c) => c.part.split(':')[0]))], ['appmenu'])
+	assert.equal(r.components.filter((c) => c.rect && c.rect.y < 68).length, 0, 'the top bar is out of scope')
+})

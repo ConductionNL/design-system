@@ -58,8 +58,10 @@ function __compdiffChromeParts() {
 	// The colour of an icon: an svg's fill or stroke when it paints one, else the colour it inherits (currentColor).
 	const iconOf = (root) => {
 		// An svg, an img, an icon class, or a box painted from an image or through a mask (an app tile's round icon).
-		const painted = (e) => { const cs = getComputedStyle(e); return cs.backgroundImage.startsWith('url(') || (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none' }
-		const ic = [...root.querySelectorAll('*')].find((e) => (e.matches('svg, img, [class*=icon]') || painted(e)) && visible(e) && box(e).width >= 8 && box(e).width <= 64 && box(e).height >= 8 && !e.textContent.trim())
+		const painted = (e) => { const cs = getComputedStyle(e), ps = getComputedStyle(e, '::before'); return cs.backgroundImage.startsWith('url(') || (cs.maskImage || cs.webkitMaskImage || 'none') !== 'none' || (ps.content !== 'none' && (ps.backgroundImage.startsWith('url(') || (ps.maskImage || ps.webkitMaskImage || 'none') !== 'none')) }
+		const cands = [...root.querySelectorAll('*')].filter((e) => (e.matches('svg, img, [class*=icon]') || painted(e)) && visible(e) && box(e).width >= 8 && box(e).width <= 64 && box(e).height >= 8 && !e.textContent.trim())
+		// The glyph itself, not a wrapper sized to the button around it (a 36px icon slot around a 20px svg).
+		const ic = cands.find((e) => !cands.some((o) => o !== e && e.contains(o) && !e.matches('svg'))) || null
 		if (!ic) return null
 		const r = box(ic)
 		let color = null
@@ -142,7 +144,7 @@ function __compdiffChromeParts() {
 		.filter((n) => visible(n) && (!bar || !bar.contains(n)) && box(n).left <= 8 && box(n).width >= 160 && box(n).width <= 380 && box(n).height >= Math.min(VH, document.body.scrollHeight) * 0.45)
 	const nav = navs.filter((n) => !navs.some((o) => o !== n && o.contains(n)))[0] || null
 	// ---- The app menu: an open panel of app tiles (links or menu items with an icon and a name, two rows or more) --
-	const tileLike = (a) => visible(a) && text(a) && iconOf(a) && box(a).width >= 64 && box(a).width <= 320 && box(a).height >= 48 && box(a).height <= 220
+	const tileLike = (a) => visible(a) && text(a) && box(a).width >= 64 && box(a).width <= 320 && box(a).height >= 48 && box(a).height <= 220
 	const panels = [...document.querySelectorAll('[role=menu], [role=dialog], dialog, [aria-modal=true], [class*=menu], [class*=popover], [class*=launcher]')]
 		.filter((p) => visible(p) && (!nav || !nav.contains(p)) && box(p).width >= 280 && box(p).height >= 120)
 		.filter((p) => {
@@ -158,9 +160,24 @@ function __compdiffChromeParts() {
 		const bcs = getComputedStyle(bar)
 		// The bar's own line: the tallest child row (a 6px colour band above it is a band of its own).
 		const band = [...bar.querySelectorAll('*')].find((e) => shown(e) && box(e).width >= br.width * 0.9 && box(e).height <= 10 && box(e).top <= br.top + 2 && (opaque(getComputedStyle(e).backgroundColor) || getComputedStyle(e).backgroundImage !== 'none'))
+		// A colour band drawn by the bar itself: a ::before strip, or a gradient ground behind a top padding.
+		let bandBox = band ? { h: box(band).height, gradient: getComputedStyle(band).backgroundImage !== 'none' ? 'gradient' : 'flat', background: opaque(getComputedStyle(band).backgroundColor) ? getComputedStyle(band).backgroundColor : null } : null
+		if (!bandBox) {
+			for (const w of ['::before', '::after']) {
+				const ps = getComputedStyle(bar, w)
+				if (ps.content === 'none' || px(ps.height) < 2 || px(ps.height) > 10 || !(ps.backgroundImage !== 'none' || opaque(ps.backgroundColor))) continue
+				bandBox = { h: px(ps.height), gradient: ps.backgroundImage !== 'none' ? 'gradient' : 'flat', background: opaque(ps.backgroundColor) ? ps.backgroundColor : null }
+				break
+			}
+		}
+		if (!bandBox && px(bcs.paddingTop) >= 2 && px(bcs.paddingTop) <= 10 && /gradient/.test(bcs.backgroundImage)) bandBox = { h: px(bcs.paddingTop), gradient: 'gradient', background: null }
 		add('header: bar', bar, { h: round(br.height), background: paintedGround(bar) === CLEAR ? bgBehind(bar) : paintedGround(bar), borderBottom: px(bcs.borderBottomWidth), borderBottomColor: px(bcs.borderBottomWidth) ? bcs.borderBottomColor : null, boxShadow: bcs.boxShadow })
-		if (band) add('header: band', band, { h: round(box(band).height), gradient: getComputedStyle(band).backgroundImage !== 'none' ? 'gradient' : 'flat', background: opaque(getComputedStyle(band).backgroundColor) ? getComputedStyle(band).backgroundColor : null })
-		const mid = (el) => { const q = box(el); return round(q.top + q.height / 2 - (br.top + (band ? box(band).height : 0)) - (br.height - (band ? box(band).height : 0)) / 2) }
+		if (bandBox) parts.push({ el: band || bar, role: 'chrome', part: 'header: band', title: 'header: band', label: null, rect: { x: round(br.left), y: round(br.top), w: round(br.width), h: round(bandBox.h) }, props: { h: round(bandBox.h), gradient: bandBox.gradient, background: bandBox.background } })
+		// Where a part sits on the bar's line, from the middle of the bar below its band (or its top padding).
+		const lineTop = br.top + px(bcs.borderTopWidth) + px(bcs.paddingTop) + (band ? box(band).height : 0)
+		const lineH = br.bottom - px(bcs.borderBottomWidth) - px(bcs.paddingBottom) - lineTop
+		const midOf = (top, h) => round(top + h / 2 - lineTop - lineH / 2)
+		const mid = (el) => { const q = box(el); return midOf(q.top, q.height) }
 		// The logo: the first picture at the left of the bar (an img, an svg, or a box drawn from a background image).
 		const pics = [...bar.querySelectorAll('img, svg, div, span, a')].filter((e) => {
 			if (!visible(e)) return false
@@ -183,7 +200,7 @@ function __compdiffChromeParts() {
 				break
 			}
 		}
-		if (logo) add('header: logo', logo, { w: round(logoBox.width), h: round(logoBox.height), insetLeft: round(logoBox.left - br.left), middle: round(logoBox.top + logoBox.height / 2 - (br.top + (band ? box(band).height : 0)) - (br.height - (band ? box(band).height : 0)) / 2) })
+		if (logo) add('header: logo', logo, { w: round(logoBox.width), h: round(logoBox.height), insetLeft: round(logoBox.left - br.left), middle: midOf(logoBox.top, logoBox.height) })
 		// The brand: the text in the link (or block) that holds the logo, the app name and the organisation over it.
 		let brand = logo && (logo.closest('a') || (textLeaves(logo).length ? logo : logo.parentElement))
 		while (brand && brand !== bar && !textLeaves(brand).length) brand = brand.parentElement
@@ -262,6 +279,7 @@ function __compdiffChromeParts() {
 			add('nav: create button', create, { w: round(box(create).width), h: round(box(create).height), insetLeft: round(box(create).left - nr.left), borderRadius: radiusOf(create), background: paintedGround(create), ...(lf ? font(lf.el) : {}), icon: iconOf(create) ? 'icon' : 'none', boxShadow: cs.boxShadow === 'none' ? 'none' : 'shadow' }, text(create))
 		}
 		const items = ctls.filter((c) => c !== create)
+		const rows = []
 		for (const c of items) {
 			const q = box(c)
 			// The row that draws the item: the link, or the list item around it when that one paints the ground.
@@ -272,6 +290,7 @@ function __compdiffChromeParts() {
 				if (Math.abs(box(e).height - q.height) > 4 || box(e).width < q.width || ctls.some((o) => o !== c && e.contains(o))) break
 				row = e
 			}
+			rows.push(row)
 			const badge = badgeOf(row)
 			const lf = leafText(c).filter((t) => !badge || !badge.el.contains(t.el))[0]
 			const ic = iconOf(c)
@@ -285,9 +304,9 @@ function __compdiffChromeParts() {
 			}, label)
 		}
 		// Section captions: text outside the items and the create button, set smaller or in capitals.
-		const owned = [create, ...items].filter(Boolean)
+		const owned = [create, ...rows].filter(Boolean)
 		for (const t of textLeaves(nav)) {
-			if (owned.some((o) => o.contains(t.el)) || t.el.closest('a, button')) continue
+			if (owned.some((o) => o.contains(t.el)) || t.el.closest('a, button') || /^\s*[0-9]+\+?\s*$/.test(t.text)) continue
 			const f = font(t.el)
 			if (!(f.fontSize <= 13.5 || f.textTransform === 'uppercase' || /^h[2-6]$/i.test(t.el.tagName) || t.el.closest('[class*=caption]'))) continue
 			add('nav: caption', t.el, { ...f, insetLeft: round(t.x - nr.left) }, t.text)

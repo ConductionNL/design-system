@@ -139,7 +139,7 @@ export function pairComponents (board, live, H) {
 	return {
 		pairs,
 		missing: board.filter((c) => !usedB.has(c) && counted(c) && !frameOnly(c, 'board') && !tablePager(c, 'board') && !cardTable(c, 'board')),
-		extra: live.filter((c) => !usedL.has(c) && counted(c) && !frameOnly(c, 'live') && !tablePager(c, 'live') && !cardTable(c, 'live')),
+		extra: live.filter((c) => !usedL.has(c) && counted(c) && !c.offBoard && !frameOnly(c, 'live') && !tablePager(c, 'live') && !cardTable(c, 'live')),
 	}
 }
 
@@ -149,7 +149,13 @@ export function pairComponents (board, live, H) {
 const BY_LABEL = /^(nav: (item|caption)|header: app link|appmenu: (tile|section|text|title))$/
 function pairChrome (board, live, take) {
 	const order = (a, b) => (Math.abs(a.rect.y - b.rect.y) > 8 ? a.rect.y - b.rect.y : a.rect.x - b.rect.x)
-	const B = board.filter((c) => c.role === 'chrome'), L = live.filter((c) => c.role === 'chrome')
+	const B = board.filter((c) => c.role === 'chrome')
+	// An area the board does not draw at all (the app navigation beside a board of the top bar and its menu) is not
+	// the board's: its live parts are neither paired nor extra. An area the board draws and live lacks stays missing.
+	const area = (c) => c.part.split(':')[0]
+	const drawn = new Set(B.map(area))
+	const L = live.filter((c) => c.role === 'chrome')
+	for (const c of L) if (!drawn.has(area(c))) c.offBoard = true
 	for (const part of [...new Set(B.map((c) => c.part))]) {
 		const bs = B.filter((c) => c.part === part).sort(order), ls = L.filter((c) => c.part === part).sort(order)
 		const usedL = new Set(), restB = []

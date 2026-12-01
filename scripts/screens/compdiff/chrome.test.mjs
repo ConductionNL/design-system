@@ -116,3 +116,10 @@ test('a live bar: a logo drawn as a background, an aria-hidden user chip under i
 	assert.equal(parts['header: icon button Apps-menu openen'].props.iconColor, 'rgb(0, 51, 102)')
 	assert.equal(parts['header: icon button Instellingenmenu'], undefined)
 })
+
+test('a chrome area the board does not draw is not extra on live', () => {
+	const part = (p, label) => ({ role: 'chrome', part: p, label, title: `${p} ${label}`, rect: { x: 0, y: 0, w: 40, h: 40 }, props: {} })
+	const { missing, extra } = pairComponents([part('header: icon button', 'Apps'), part('appmenu: tile', 'Zaken')], [part('header: icon button', 'Apps'), part('nav: item', 'Taken')], 900)
+	assert.deepEqual(missing.map((c) => c.title), ['appmenu: tile Zaken'])
+	assert.deepEqual(extra, [])
+})

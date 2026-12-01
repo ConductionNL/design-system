@@ -58,12 +58,29 @@ class Component extends DCLogic {
       person: 'M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z',
       book: 'M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z'
     };
-    const raw = [
-      { title: '', items: [['Dashboard', '#', I.dashboard], ['Mijn zaken', 'DqCases.dc.html', I.inbox, 5], ['Werkvoorraad team', 'DqCases.dc.html', I.queue, 23]] },
-      { title: 'Gedeelde werkplekken', items: [['Alle zaken', 'DqCases.dc.html', I.cases], ['Werkbord', '#', I.board], ['Taken', '#', I.tasks], ['Zaaktypen', '#', I.book]] },
-      { title: 'Relaties', items: [['Organisaties', '#', I.org], ['Personen', '#', I.person]] }
-    ];
-    const pinnedRaw = [['Onboardings deze maand', 'DqCases.dc.html'], ['Wacht op de organisatie', 'DqCases.dc.html']];
+    const APPS = {
+      dossiq: {
+        name: 'Dossiq', primary: 'Nieuwe zaak', primaryHref: 'DqCase.dc.html',
+        groups: [
+          { title: '', items: [['Dashboard', '#', I.dashboard], ['Mijn zaken', 'DqCases.dc.html', I.inbox, 5], ['Werkvoorraad team', 'DqCases.dc.html', I.queue, 23]] },
+          { title: 'Gedeelde werkplekken', items: [['Alle zaken', 'DqCases.dc.html', I.cases], ['Werkbord', '#', I.board], ['Taken', '#', I.tasks], ['Zaaktypen', '#', I.book]] },
+          { title: 'Relaties', items: [['Organisaties', 'PqOrganisation.dc.html', I.org], ['Personen', '#', I.person]] }
+        ],
+        pinned: [['Onboardings deze maand', 'DqCases.dc.html'], ['Wacht op de organisatie', 'DqCases.dc.html']]
+      },
+      pipelinq: {
+        name: 'Pipelinq', primary: 'Nieuw contactmoment', primaryHref: 'PqOrganisation.dc.html',
+        groups: [
+          { title: '', items: [['Dashboard', '#', I.dashboard], ['Mijn opvolging', '#', I.inbox, 3], ['Opvolging team', '#', I.queue, 11]] },
+          { title: 'Relaties', items: [['Organisaties', 'PqOrganisation.dc.html', I.org], ['Personen', '#', I.person], ['Contactmomenten', '#', I.cases]] },
+          { title: 'Trajecten', items: [['Onboardings', '#', I.board], ['Verlengingen', '#', I.tasks]] }
+        ],
+        pinned: [['Organisaties in onboarding', 'PqOrganisation.dc.html'], ['Zonder contact in 30 dagen', '#']]
+      }
+    };
+    const cfg = APPS[app] ?? APPS.dossiq;
+    const raw = cfg.groups;
+    const pinnedRaw = cfg.pinned;
     const base = 'display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 10px; border-radius: 4px; text-decoration: none; font-size: 15px; ';
     const style = (on) => base + (on ? 'background: #eef1fa; color: #4844ad; font-weight: 600;' : 'color: #303040; font-weight: 400;');
     const groups = raw.map((g) => ({
@@ -73,8 +90,8 @@ class Component extends DCLogic {
     const pinned = pinnedRaw.map(([label, href]) => ({ label, href, current: label === active ? 'page' : 'false', style: style(label === active) }));
     const settingsOn = active === 'Instellingen';
     return {
-      appName: 'Dossiq', groups, pinned,
-      primary: 'Nieuwe zaak', primaryHref: 'DqCases.dc.html',
+      appName: cfg.name, groups, pinned,
+      primary: cfg.primary, primaryHref: cfg.primaryHref,
       settingsCurrent: settingsOn ? 'page' : 'false', settingsStyle: style(settingsOn)
     };
   }

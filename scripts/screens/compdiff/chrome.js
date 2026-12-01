@@ -162,8 +162,12 @@ function __compdiffChromeParts() {
 			const rows = new Set(tiles.map((t) => Math.round(box(t).top / 8)))
 			return tiles.length >= 4 && rows.size >= 2 && tiles.length > rows.size
 		})
-	// The innermost frame that still holds every tile: the panel people see, not the overlay around it.
-	const menu = panels.filter((p) => !panels.some((o) => o !== p && p.contains(o)))[0] || null
+	// The panel people see: the innermost framed box (a shadow, a border or a ground of its own) that holds the tiles,
+	// not the overlay around it nor the grid inside it.
+	const framedBox = (p) => { const cs = getComputedStyle(p); return (cs.boxShadow !== 'none' && !/^rgba\(0, 0, 0, 0\)/.test(cs.boxShadow)) || borderOf(p).width > 0 || (opaque(cs.backgroundColor) && cs.backgroundColor !== bgBehind(p.parentElement)) }
+	const framedPanels = panels.filter(framedBox)
+	const pool = framedPanels.length ? framedPanels : panels
+	const menu = pool.filter((p) => !pool.some((o) => o !== p && p.contains(o)))[0] || null
 
 	if (bar) {
 		const br = box(bar)

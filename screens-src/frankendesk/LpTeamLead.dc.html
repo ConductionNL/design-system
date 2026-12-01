@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>La Frankendesk Launchpad: start van een teamleider</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#4844ad}a:hover{color:#36347d}
+.f-sect{font-family:'Inter',system-ui,sans-serif;color:#1b1b23;font-weight:600;font-size:17px;margin:0;letter-spacing:-0.01em}
+.f-widget{background:#ffffff;border:1px solid #e2e2ea;border-radius:4px;box-sizing:border-box;padding:18px 20px 6px;display:flex;flex-direction:column;gap:2px}
+.f-widget-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.f-widget-head a{font-size:14px;font-weight:500;text-decoration:none}
+.f-item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #f0f0f3;color:#303040;text-decoration:none}
+.f-avatar{flex:none;width:34px;height:34px;border-radius:17px;background:#eef1fa;color:#4844ad;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.f-bar{display:grid;grid-template-columns:180px 1fr 56px;align-items:center;gap:12px;padding:8px 0;font-size:14px;border-top:1px solid #f0f0f3}
+.f-bar .f-track{height:10px;background:#f0f0f3;position:relative;overflow:hidden}
+.f-bar .f-fill{position:absolute;left:0;top:0;height:10px;background:#4844ad}
+.f-bar .f-n{text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.f-pill{display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:11px;font-size:12px;font-weight:500;white-space:nowrap}
+</style>
+</helmet>
+<div style="font-family: 'Inter', system-ui, sans-serif; color: #1b1b23; background: #f4f4f8; min-height: 1560px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="launchpad" active="Vandaag" create="uit" placeholder="Zoeken" user="Anneli Koskinen" initials="AK" role="Teamleider gedeelde werkplekken" hint-size="100%,64px"></dc-import>
+  <div style="background: #ffffff; border-bottom: 1px solid #e2e2ea">
+    <div style="width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 32px 32px 28px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #69697d">maandag 30 november 2026 · team gedeelde werkplekken · week 49</span>
+        <h1 class="f-h" style="font-size: 32px">Goedemorgen, Anneli</h1>
+        <span style="font-size: 16px; color: #303040">Het team heeft 37 open zaken. Vier termijnen lopen deze week af, één is al over tijd.</span>
+      </div>
+      <div style="display: flex; gap: 10px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+          <a href="{{ k.href }}" style="display: flex; flex-direction: column; gap: 2px; min-width: 124px; padding: 12px 16px; background: #f4f4f8; border: 1px solid #e2e2ea; border-radius: 4px; text-decoration: none; color: #1b1b23">
+            <strong class="f-h" style="font-size: 26px; color: {{ k.color }}">{{ k.value }}</strong>
+            <span style="font-size: 13px; color: #69697d">{{ k.label }}</span>
+            <span style="font-size: 12px; color: {{ k.trendColor }}">{{ k.trend }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <div style="position: relative; flex: 1 1 auto; overflow: hidden; display: flex; flex-direction: column">
+  <img src="/_blob/fd-trio-toon" alt="" aria-hidden="true" style="position: absolute; right: -32px; bottom: -20px; width: 480px; height: 320px; opacity: 0.55; pointer-events: none">
+  <main style="position: relative; width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start">
+      <section class="f-widget" style="padding-bottom: 14px">
+        <div class="f-widget-head"><h2 class="f-sect">Werkvoorraad per adviseur</h2><a href="DqCases.dc.html">Herverdelen in Dossiq</a></div>
+        <sc-for list="{{ load }}" as="l" hint-placeholder-count="7">
+          <div class="f-bar">
+            <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="f-avatar" style="width: 28px; height: 28px; border-radius: 14px; font-size: 11px">{{ l.ini }}</span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ l.name }}</span></span>
+            <span class="f-track" aria-hidden="true"><span class="f-fill" style="width: {{ l.pct }}%; background: {{ l.color }}"></span></span>
+            <span class="f-n"><span style="color: #69697d; font-weight: 400">{{ l.late }}</span> {{ l.n }}</span>
+          </div>
+        </sc-for>
+        <span style="font-size: 12px; color: #69697d; margin-top: 8px">Balk: open zaken. Het eerste getal is het aantal over tijd. Jonas draagt het identiteitsbeheer en telt niet mee.</span>
+      </section>
+      <section class="f-widget" style="padding-bottom: 14px">
+        <div class="f-widget-head"><h2 class="f-sect">Doorlooptijd per zaaktype</h2><span style="font-size: 13px; color: #69697d">werkdagen, afgerond in november</span></div>
+        <sc-for list="{{ lead }}" as="l" hint-placeholder-count="6">
+          <div class="f-bar" style="grid-template-columns: 220px 1fr 56px">
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ l.name }}</span>
+            <span class="f-track" aria-hidden="true"><span class="f-fill" style="width: {{ l.pct }}%; background: {{ l.color }}"></span></span>
+            <span class="f-n">{{ l.days }}</span>
+          </div>
+        </sc-for>
+        <span style="font-size: 12px; color: #69697d; margin-top: 8px">Gemeten van intake tot oplevering; de klok staat stil als de organisatie aan zet is. Norm: 10 werkdagen voor een onboarding.</span>
+      </section>
+    </div>
+    <section class="f-card" style="overflow: hidden">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 12px">
+        <h2 class="f-sect">Termijnen in gevaar <span style="color: #69697d; font-weight: 400; font-size: 15px">4</span></h2>
+        <a href="DqCases.dc.html" style="font-size: 14px; font-weight: 500; text-decoration: none">Open in Dossiq</a>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; table-layout: fixed">
+        <colgroup><col style="width: 240px"><col><col style="width: 230px"><col style="width: 180px"><col style="width: 160px"></colgroup>
+        <thead><tr><th class="f-th">Zaak</th><th class="f-th">Organisatie</th><th class="f-th">Termijn</th><th class="f-th">Behandelaar</th><th class="f-th">Actie</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ risks }}" as="r" hint-placeholder-count="4">
+            <tr>
+              <td class="f-td"><span style="display: flex; flex-direction: column; gap: 2px"><a href="{{ r.href }}" style="color: #1b1b23; text-decoration: none; font-weight: 500">{{ r.type }}</a><span style="font-size: 13px; color: #69697d">{{ r.nr }}</span></span></td>
+              <td class="f-td">{{ r.org }}</td>
+              <td class="f-td"><span class="f-status" style="color: {{ r.color }}">{{ r.due }}</span></td>
+              <td class="f-td"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="f-avatar" style="width: 26px; height: 26px; border-radius: 13px; font-size: 11px">{{ r.ini }}</span>{{ r.who }}</span></td>
+              <td class="f-td"><button type="button" class="f-btn-2" style="height: 32px; padding: 0 10px; font-size: 13px">{{ r.action }}</button></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </section>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start">
+      <section class="f-widget">
+        <div class="f-widget-head"><h2 class="f-sect">Team vandaag</h2><span style="font-size: 13px; color: #69697d">6 van 8 aanwezig</span></div>
+        <sc-for list="{{ team }}" as="m" hint-placeholder-count="6">
+          <div class="f-item" style="padding: 9px 0">
+            <span class="f-avatar" style="width: 32px; height: 32px; border-radius: 16px">{{ m.ini }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-size: 14px; font-weight: 500">{{ m.name }}</span><span style="font-size: 12px; color: #69697d">{{ m.role }}</span></span>
+            <span class="f-status" style="color: {{ m.color }}">{{ m.state }}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section class="f-widget">
+        <div class="f-widget-head"><h2 class="f-sect">Agenda</h2><a href="#">Open agenda</a></div>
+        <sc-for list="{{ agenda }}" as="a" hint-placeholder-count="5">
+          <a href="#" class="f-item">
+            <span style="flex: none; width: 48px; font-size: 13px; font-weight: 600; color: #4844ad">{{ a.when }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 500">{{ a.title }}</span><span style="font-size: 13px; color: #69697d">{{ a.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="f-widget" style="padding-bottom: 18px">
+        <div class="f-widget-head"><h2 class="f-sect">Nieuws van het bureau</h2><a href="#">Alle berichten</a></div>
+        <sc-for list="{{ news }}" as="n" hint-placeholder-count="2">
+          <a href="#" class="f-item" style="align-items: flex-start">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span class="f-pill" style="align-self: flex-start; background: #e6e6ee; color: #303040">{{ n.tag }}</span><span style="font-size: 15px; font-weight: 500">{{ n.title }}</span><span style="font-size: 14px; color: #303040; line-height: 1.5">{{ n.text }}</span><span style="font-size: 13px; color: #69697d">{{ n.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const V = '#4844ad', G = '#427816', A = '#836703', R = '#d80000', M = '#69697d';
+    const kpis = [
+      ['37', 'open zaken', V, '+2 sinds vrijdag', M, 'DqCases.dc.html'],
+      ['8,4', 'werkdagen doorlooptijd', V, 'norm 10, vorige maand 9,1', G, '#'],
+      ['4', 'termijnen deze week', A, '1 al over tijd', R, 'DqCases.dc.html'],
+      ['6', 'wacht op de organisatie', M, 'klok staat stil', M, 'DqCases.dc.html'],
+      ['3', 'intakes deze week', V, 'Freiburg, Trento, Gent', M, '#']
+    ].map(([value, label, color, trend, trendColor, href]) => ({ value, label, color, trend, trendColor, href }));
+    const load = [
+      ['IC', 'Inês Carvalho', 9, 1], ['PR', 'Piotr Rutkowski', 8, 0], ['NA', 'Nadia Amrani', 6, 0], ['LV', 'Lotte Vermeer', 5, 0],
+      ['MK', 'Marek Kowalczyk', 4, 0], ['SB', 'Sanne de Boer', 3, 0], ['TG', 'Tomás García', 2, 0]
+    ].map(([ini, name, n, late]) => ({ ini, name, n, late: late || '', pct: Math.round(n / 9 * 100), color: late ? R : V }));
+    const lead = [
+      ['Onboarding organisatie', 8.4], ['Uitbreiding licenties', 2.1], ['SLA-wijziging', 4.6], ['Toegangsaudit', 11.5],
+      ['Gedeelde werkplek', 6.2], ['Beëindiging werkplek', 3.0]
+    ].map(([name, days]) => ({ name, days: days.toFixed(1).replace('.', ','), pct: Math.round(days / 12 * 100), color: days > 10 ? A : V }));
+    const risks = [
+      ['SLA-wijziging', '2026-0398', 'Région Occitanie', 'vandaag', R, 'IC', 'Inês Carvalho', 'Voorrang geven', 'DqCase.dc.html'],
+      ['Toegangsaudit', '2026-0377', 'Joint Office', '2 dagen te laat', R, 'IC', 'Inês Carvalho', 'Herverdelen', 'DqCase.dc.html'],
+      ['Onboarding organisatie', '2026-0412', 'Stadt Freiburg', 'intake vandaag 11:00', A, 'IC', 'Inês Carvalho', 'Volgen', 'DqCase.dc.html'],
+      ['Gedeelde werkplek', '2026-0405', 'Ministério da Mobilidade', 'wacht 12 dagen', M, 'IC', 'Inês Carvalho', 'Rappel sturen', 'DqCase.dc.html']
+    ].map(([type, nr, org, due, color, ini, who, action, href]) => ({ type, nr, org, due, color, ini, who, action, href }));
+    const team = [
+      ['IC', 'Inês Carvalho', 'adviseur · intake Freiburg', 'Aanwezig', G], ['PR', 'Piotr Rutkowski', 'adviseur · Trento', 'In gesprek', A],
+      ['NA', 'Nadia Amrani', 'adviseur', 'Afwezig tot 2 dec', M], ['LV', 'Lotte Vermeer', 'adviseur · audits', 'Aanwezig', G],
+      ['MK', 'Marek Kowalczyk', 'adviseur · licenties', 'Thuis', V], ['JW', 'Jonas Weber', 'beheerder identiteit', 'Aanwezig', G]
+    ].map(([ini, name, role, state, color]) => ({ ini, name, role, state, color }));
+    const agenda = [
+      ['09:30', 'Dagstart team werkplekken', 'Element · verdeling december'],
+      ['10:30', 'Bila Inês Carvalho', 'de audit en de SLA van Occitanie'],
+      ['13:00', 'Overleg Keycloak-realms', 'met Jonas Weber · Freiburg en Trento'],
+      ['15:00', 'Stuurgroep gedeelde werkplekken', 'Zaal 3.08 · kwartaalcijfers'],
+      ['16:30', 'Capaciteit werkplekken 2027', 'Euro-Office · met Sofia Oliveira']
+    ].map(([when, title, meta]) => ({ when, title, meta }));
+    const news = [
+      ['Beheer', 'Element vervangt de oude chat op 15 december', 'Vanaf dan gaan alle gesprekken via Element, met je bestaande account.', 'Beheer werkplekken · 27 november'],
+      ['Bureau', 'Kwartaalcijfers gedeelde werkplekken', 'Veertien organisaties live, drie in onboarding. De cijfers staan in Docs voor de stuurgroep.', 'Directie · 28 november']
+    ].map(([tag, title, text, meta]) => ({ tag, title, text, meta }));
+    return { kpis, load, lead, risks, team, agenda, news };
+  }
+}
+</script>
+</body>
+</html>

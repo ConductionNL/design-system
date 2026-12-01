@@ -68,8 +68,9 @@ FRANKENDESK_ROLES = {
     '#eef1fa': 'primary-light',  # color-primary-light: the active row, with no rail
     '#1b1b23': 'work-ink',       # color-text
     '#303040': 'work-text',      # body text, one step lighter than the ink
-    '#75758a': 'work-muted',     # color-text-muted (4.5:1 on white, so only on white)
-    '#6b6b80': 'site-muted',     # muted text on the grey ground (4.7:1 on #f4f4f8)
+    '#69697d': 'work-muted',     # color-text-muted: La Suite gray-550 (5.4:1 on white, 5.0:1 on the ground)
+    '#dde2f5': 'primary-soft',   # brand-100: the selected tab counter and the brand badge
+    '#3e3b98': 'primary-ink',    # brand-700: text on primary-soft
     '#e2e2ea': 'work-line',      # color-background-dark: hairlines
     '#c5c6d5': 'site-border',    # color-border
     '#f0f0f3': 'work-soft',      # color-background-hover

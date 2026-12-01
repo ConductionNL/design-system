@@ -38,11 +38,21 @@ function __compdiffChromeParts() {
 	const box = (el) => el.getBoundingClientRect()
 	const rect = (el) => { const r = box(el); return { x: round(r.x), y: round(r.y), w: round(r.width), h: round(r.height) } }
 	// The first visible text run in an element, at its own element: what a reader sees as the label's type.
+	// Text for screen readers only, clipped to a 1px box (" (opent in een nieuw tabblad)" inside a link's name): no
+	// one sees it, so it is never a part's label or description.
+	const visuallyHidden = (el) => {
+		for (let e = el, i = 0; e && i < 3; e = e.parentElement, i++) {
+			const cs = getComputedStyle(e), r = box(e)
+			if (/^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(cs.clip) || /inset\(50%\)/.test(cs.clipPath)) return true
+			if (r.width <= 1 && r.height <= 1 && cs.overflow === 'hidden') return true
+		}
+		return false
+	}
 	const textLeaves = (root) => {
 		const out = []
 		const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
 		for (let n = w.nextNode(); n; n = w.nextNode()) {
-			if (!n.textContent.trim() || !n.parentElement || !visible(n.parentElement)) continue
+			if (!n.textContent.trim() || !n.parentElement || !visible(n.parentElement) || visuallyHidden(n.parentElement)) continue
 			const range = document.createRange(); range.selectNodeContents(n)
 			const q = [...range.getClientRects()].find((x) => x.width >= 1)
 			if (!q || q.right < 0 || q.left > VW) continue
@@ -356,5 +366,8 @@ function __compdiffChromeParts() {
 			add(heading ? 'appmenu: title' : caption ? 'appmenu: section' : 'appmenu: text', t.el, { ...f }, t.text)
 		}
 	}
-	return { parts, roots: [bar, nav, menu].filter(Boolean) }
+	// compdiff --chrome <areas>: only those areas' parts are measured (an app menu board measures the menu, not the top
+	// bar it opens under). The other areas stay out of scope as chrome, as without --chrome.
+	const areas = Array.isArray(window.__compdiffChrome) ? window.__compdiffChrome : null
+	return { parts: areas ? parts.filter((p) => areas.includes(p.part.split(':')[0])) : parts, roots: [bar, nav, menu].filter(Boolean) }
 }

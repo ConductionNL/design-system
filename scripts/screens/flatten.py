@@ -87,16 +87,15 @@ FRANKENDESK_ROLES = {
 RIJKSHUISSTIJL_ROLES = {
     '#154273': 'primary',        # lintblauw-500: the lint, buttons, headings, the active row
     '#162f50': 'primary-deep',   # lintblauw-600: hover
-    '#e8f0f8': 'primary-light',  # the active row and tile ground
-    '#dce3ea': 'primary-soft',   # lintblauw-50: chips on a blue tint
+    '#dce3ea': 'primary-light',  # lintblauw-50: the active row, the tile ground, chips on a blue tint
     '#007bc7': 'accent',         # hemelblauw-500: the current step, highlights
     '#01496c': 'accent-deep',    # donkerblauw hover
     '#0f172a': 'work-ink',       # cool-grey-900: text
-    '#334155': 'work-muted',     # cool-grey-700: muted text (AA on white and on the ground)
+    '#475569': 'work-muted',     # cool-grey-600: secondary text (7.6:1 on white, 6.9:1 on the ground)
     '#cbd5e1': 'work-line',      # cool-grey-300: hairlines and card edges
     '#f1f5f9': 'work-soft',      # cool-grey-100: row dividers, soft grounds
     '#f8fafc': 'work-ground',    # cool-grey-50: the page ground
-    '#e8e9ea': 'work-chip',      # chips and counters
+    '#e2e8f0': 'work-chip',      # cool-grey-200: chips and counters
     '#64748b': 'work-field',     # cool-grey-500: the form-control edge
     '#01689b': 'link',           # donkerblauw-500: links
     '#c64e0b': 'buildiq',

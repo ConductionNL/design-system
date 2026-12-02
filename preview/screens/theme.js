@@ -18,7 +18,7 @@
       organisation the boards are drawn for), and
       puts its headerStyle ("default" when it names none) on
       <html data-sc-header>, which screens.css reads for the
-      header variants, such as the lint bar, and its look
+      header variants, such as the caption header, and its look
       ("default" when it names none) on <html data-sc-look>,
       which screens.css reads for an element layer such as
       NL Design System's squared controls and underlined links,

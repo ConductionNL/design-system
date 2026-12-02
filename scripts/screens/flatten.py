@@ -101,11 +101,11 @@ RIJKSHUISSTIJL_ROLES = {
     '#01689b': 'link',           # donkerblauw-500: links
     '#c64e0b': 'buildiq',
 }
-# Warmtewerk Zuiddrecht literal -> theme role, for the boards under screens-src/warmtewerk/. The literals
-# are Conduction's own design for the fictitious installation company of the workspace-demo business setup
-# (the `warmtewerk` thematiq set): navy for every action, sun orange as the one accent (never a button),
+# Zuidwaard Installatietechniek literal -> theme role, for the boards under screens-src/zuidwaard/. The
+# literals are Conduction's own design for the fictitious installation company of the workspace-demo business
+# setup (the `zuidwaard` thematiq set): navy for every action, sun orange as the one accent (never a button),
 # the Zuiddrecht workplace neutrals for text, lines and grounds.
-WARMTEWERK_ROLES = {
+ZUIDWAARD_ROLES = {
     '#243b6b': 'primary',        # navy: buttons, links, headings, the selected row, the band's long part
     '#182a4f': 'primary-deep',   # hover, text on the light tint
     '#e8edf6': 'primary-light',  # the selected row, the pinned app, soft grounds
@@ -127,7 +127,7 @@ PALETTES = {
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
     'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
     'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},
-    'warmtewerk': {'roles': WARMTEWERK_ROLES, 'font': 'Source Sans 3'},
+    'zuidwaard': {'roles': ZUIDWAARD_ROLES, 'font': 'Source Sans 3'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud

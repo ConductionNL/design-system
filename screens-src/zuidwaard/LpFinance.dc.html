@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Zuidwaard Launchpad: start van administratie en financiën</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#243b6b}a:hover{color:#182a4f}
+.w-h{font-family:'Source Sans 3',system-ui,sans-serif;color:#243b6b;font-weight:700;margin:0;line-height:1.2}
+.w-sect{font-family:'Source Sans 3',system-ui,sans-serif;color:#243b6b;font-weight:700;font-size:20px;margin:0;line-height:1.2}
+.w-card{background:#ffffff;border:1px solid #e4e6ea;border-radius:8px;box-sizing:border-box}
+.w-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eef0f3;color:#1b1c1d;text-decoration:none}
+.w-kpi{display:flex;flex-direction:column;gap:2px;min-width:150px;padding:12px 16px;background:#ffffff;border:1px solid #e4e6ea;border-radius:8px;text-decoration:none;color:#1b1c1d}
+.w-kpi strong{font-variant-numeric:tabular-nums}
+.w-btn,.w-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;font:600 14px 'Source Sans 3',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.w-btn{border:1px solid #243b6b;background:#243b6b;color:#ffffff}
+.w-btn-2{border:1px solid #243b6b;background:#ffffff;color:#243b6b}
+.w-th{font-size:13px;font-weight:600;color:#5e6168;text-align:left;padding:10px 14px;border-bottom:1px solid #e4e6ea;background:#ffffff;white-space:nowrap}
+.w-td{font-size:15px;padding:12px 14px;border-bottom:1px solid #eef0f3;vertical-align:top}
+.w-num{text-align:right;font-variant-numeric:tabular-nums}
+.w-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:12px}
+.w-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.w-st-run{background:#e8edf6;color:#182a4f}
+.w-st-you{background:#fff4de;color:#7a4f00}
+.w-st-done{background:#e7f3ea;color:#1e6b2a}
+.w-st-late{background:#fcedec;color:#a30000}
+.w-st-sun{background:#fdeedc;color:#8a4500}
+.w-bar{display:grid;grid-template-columns:170px 1fr 90px;align-items:center;gap:12px;padding:7px 0;font-size:14px}
+.w-bar .w-track{height:12px;background:#eef0f3;position:relative;overflow:hidden;border-radius:6px}
+.w-bar .w-fill{position:absolute;left:0;top:0;height:12px;background:#243b6b;border-radius:6px}
+.w-bar .w-n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.w-cf{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.w-cf .w-m{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.w-cf .w-m i{display:block;width:100%;border-radius:4px 4px 0 0;background:#243b6b}
+.w-cf .w-m b{font-size:12px;color:#5e6168;font-weight:400}
+.w-cf .w-m em{font-size:12px;font-style:normal;font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; font-family: 'Source Sans 3', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; min-height: 1640px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="Start" active="Start" create="Nieuwe factuur" placeholder="Zoek een factuur, klant of leverancier" user="Ingrid Kuipers" initials="IK" role="Administratie en financiën" home="LpFinance.dc.html" notifications="4" hint-size="100%,74px"></dc-import>
+  <div style="background: #e8edf6; border-bottom: 1px solid #e4e6ea">
+    <div style="width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 36px 32px 32px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; color: #182a4f">dinsdag 2 december 2026 · administratie · week 49</span>
+        <h1 class="w-h" style="font-size: 40px">Goedemorgen, Ingrid</h1>
+        <span style="font-size: 17px; color: #3d4047">Zeven afgeronde klussen wachten op een factuur. Elf inkoopfacturen staan klaar om goed te keuren, en twee klanten zijn meer dan 60 dagen te laat.</span>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+          <a href="{{ k.href }}" class="w-kpi">
+            <strong class="w-h" style="font-size: 26px; color: {{ k.color }}">{{ k.value }}</strong>
+            <span style="font-size: 13px; color: #5e6168">{{ k.label }}</span>
+            <span style="font-size: 12px; color: {{ k.trendColor }}">{{ k.trend }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <main style="position: relative; z-index: 1; width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="w-card" style="overflow: hidden; border-top: 4px solid #f28c28; border-radius: 0 0 8px 8px">
+        <div style="padding: 18px 22px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 class="w-sect">Te factureren <span style="color: #5e6168; font-weight: 400; font-size: 15px">7 klussen · € 64.800</span></h2><div style="display: flex; gap: 8px"><a href="#" class="w-btn-2">Alles bekijken</a><a href="#" class="w-btn">7 facturen maken</a></div></div>
+        <table style="width: 100%; border-collapse: collapse">
+          <thead><tr><th class="w-th">Klus en klant</th><th class="w-th w-num">Bedrag</th><th class="w-th">Grondslag</th><th class="w-th"></th></tr></thead>
+          <tbody>
+            <sc-for list="{{ billable }}" as="b" hint-placeholder-count="5">
+              <tr><td class="w-td"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ b.job }}</span><span style="font-size: 13px; color: #5e6168">{{ b.client }} · afgerond {{ b.done }}</span></span></td><td class="w-td w-num" style="white-space: nowrap">{{ b.amount }}</td><td class="w-td"><span class="w-status {{ b.cls }}">{{ b.basis }}</span></td><td class="w-td"><a href="#" style="font-size: 14px; font-weight: 600; white-space: nowrap">Factuur maken</a></td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </section>
+      <section class="w-card" style="padding: 20px 22px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px"><h2 class="w-sect">Openstaand bij klanten</h2><a href="#" style="font-size: 14px; font-weight: 600">Debiteuren</a></div>
+        <sc-for list="{{ aging }}" as="a" hint-placeholder-count="4">
+          <div class="w-bar"><span>{{ a.label }}</span><span class="w-track"><span class="w-fill" style="width: {{ a.pct }}%; background: {{ a.color }}"></span></span><span class="w-n">{{ a.amount }}</span></div>
+        </sc-for>
+        <div style="margin-top: 8px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 8px">
+          <a href="#" class="w-row" style="border: 0; padding: 6px 0"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Bouwbedrijf Kamphuis · 2026-0871 · € 18.400</span><span style="font-size: 13px; color: #5e6168">71 dagen · tweede herinnering 18 nov · aanmaning wacht op Bram</span></span><span class="w-status w-st-late">Aanmaning</span></a>
+          <a href="#" class="w-row" style="padding: 6px 0"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">VvE De Vaartkade · 2026-0902 · € 20.500</span><span style="font-size: 13px; color: #5e6168">64 dagen · onderhoud Q3 · penningmeester belt terug</span></span><span class="w-status w-st-you">Toegezegd</span></a>
+        </div>
+      </section>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Inkoopfacturen goedkeuren</h2><span style="font-size: 13px; color: #5e6168">11 · € 83.600</span></div>
+        <sc-for list="{{ purchase }}" as="p" hint-placeholder-count="5">
+          <a href="#" class="w-row">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ p.title }}</span><span style="font-size: 13px; color: #5e6168">{{ p.meta }}</span></span>
+            <span style="font-size: 15px; font-variant-numeric: tabular-nums; font-weight: 600">{{ p.amount }}</span>
+            <span class="w-status {{ p.cls }}">{{ p.status }}</span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="w-card" style="padding: 20px 22px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px"><h2 class="w-sect">Kasstroom, 6 weken</h2><span style="font-size: 13px; color: #5e6168">verwacht saldo, k€</span></div>
+        <div class="w-cf">
+          <sc-for list="{{ cash }}" as="c" hint-placeholder-count="6">
+            <span class="w-m"><em>{{ c.value }}</em><i style="height: {{ c.pct }}%; background: {{ c.color }}"></i><b>{{ c.week }}</b></span>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; font-size: 14px">
+          <div style="display: flex; justify-content: space-between"><span>Banksaldo vanmorgen</span><strong style="font-variant-numeric: tabular-nums">€ 218.450</strong></div>
+          <div style="display: flex; justify-content: space-between"><span>Loonrun december, 24 dec</span><strong style="font-variant-numeric: tabular-nums">€ 71.300</strong></div>
+          <div style="display: flex; justify-content: space-between; color: #7a4f00"><span>Week 2: voorraadbestelling binnenunits</span><strong style="font-variant-numeric: tabular-nums">€ 58.000</strong></div>
+        </div>
+      </section>
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid #f28c28; border-radius: 0 0 8px 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Vandaag eerst</h2><span style="font-size: 13px; color: #5e6168">uit Shillinq, Humaniq en je mail</span></div>
+        <sc-for list="{{ today }}" as="t" hint-placeholder-count="5">
+          <a href="{{ t.href }}" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: {{ t.color }}">{{ t.when }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ t.title }}</span><span style="font-size: 13px; color: #5e6168">{{ t.meta }}</span></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#243b6b" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="w-card" style="overflow: hidden">
+        <div style="padding: 18px 22px 12px; display: flex; align-items: center; justify-content: space-between"><h2 class="w-sect">Betalingen van vandaag</h2><a href="#" style="font-size: 14px; font-weight: 600">Bankkoppeling</a></div>
+        <table style="width: 100%; border-collapse: collapse">
+          <thead><tr><th class="w-th">Van of aan</th><th class="w-th">Omschrijving</th><th class="w-th w-num">Bedrag</th><th class="w-th">Afgeletterd</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ bank }}" as="b" hint-placeholder-count="5">
+              <tr><td class="w-td" style="font-weight: 600">{{ b.who }}</td><td class="w-td" style="color: #3d4047">{{ b.what }}</td><td class="w-td w-num" style="color: {{ b.color }}">{{ b.amount }}</td><td class="w-td"><span class="w-status {{ b.cls }}">{{ b.status }}</span></td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </section>
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Termijnen en personeel</h2><a href="#" style="font-size: 14px; font-weight: 600">Humaniq</a></div>
+        <sc-for list="{{ dates }}" as="d" hint-placeholder-count="5">
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 70px; font-size: 13px; font-weight: 600; color: {{ d.color }}">{{ d.when }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ d.title }}</span><span style="font-size: 13px; color: #5e6168">{{ d.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kpis = [
+      ['€ 64.800', 'te factureren', '7 afgeronde klussen', '#243b6b', '#5e6168', '#'],
+      ['€ 142.300', 'openstaand bij klanten', '€ 38.900 ouder dan 60 dagen', '#243b6b', '#a30000', '#'],
+      ['11', 'inkoopfacturen goedkeuren', '€ 83.600 · 3 zonder bestelling', '#243b6b', '#7a4f00', '#'],
+      ['€ 218.450', 'banksaldo', 'vanmorgen 07:00', '#243b6b', '#5e6168', '#'],
+      ['31 jan', 'btw-aangifte Q4', 'naar schatting € 61.000 te betalen', '#9a4d00', '#5e6168', '#']
+    ].map(([value, label, trend, color, trendColor, href]) => ({ value, label, trend, color, trendColor, href }));
+    const billable = [
+      ['Zonnedak 84 panelen, oplevering', 'ZVV Zuiddrecht', 'gisteren', '€ 38.900', 'Offerte, slottermijn 60%', 'w-st-run'],
+      ['Onderhoudsronde Q4, 24 woningen', 'VvE De Vaartkade', 'gisteren', '€ 4.320', 'Contract Zeker, kwartaal', 'w-st-done'],
+      ['Storing E22, ventilator vervangen', 'Fam. Nguyen, Vaartkade 112', '28 nov', '€ 386', 'Buiten contract, uren en materiaal', 'w-st-you'],
+      ['Hybride warmtepomp', 'Fam. Van Leeuwen', '27 nov', '€ 7.950', 'Offerte, ineens', 'w-st-run'],
+      ['Jaarlijkse beurt warmtepomp', 'Fam. De Wit, Molenstraat 3', '27 nov', '€ 165', 'Contract Basis, jaar', 'w-st-done']
+    ].map(([job, client, done, amount, basis, cls]) => ({ job, client, done, amount, basis, cls }));
+    const aging = [['Binnen termijn', '€ 103.400', 73, '#243b6b'], ['30 tot 60 dagen', '€ 24.600', 17, '#f28c28'], ['60 tot 90 dagen', '€ 20.500', 14, '#b30000'], ['Ouder dan 90 dagen', '€ 18.400', 13, '#a30000']]
+      .map(([label, amount, pct, color]) => ({ label, amount, pct, color }));
+    const purchase = [
+      ['Thermoflux B.V. · binnenunits 5 stuks', 'factuur TF-26-4411 · bestelling 2026-P-0190 · Khalid akkoord', '€ 24.750', 'Goedkeuren', 'w-st-run'],
+      ['Zonnegroothandel Delta · 124 panelen', 'factuur 88213 · bestelling 2026-P-0184', '€ 31.620', 'Goedkeuren', 'w-st-run'],
+      ['Autobedrijf Smeets · onderhoud bus 3', 'geen bestelling · Bram vragen', '€ 1.180', 'Zonder bestelling', 'w-st-you'],
+      ['Warmtepompacademie · F-gassen Joris en Daan', 'factuur 2026-1184 · 8 januari', '€ 1.090', 'Goedkeuren', 'w-st-run'],
+      ['Koeltechniek Van Erp · koudemiddel R32', 'prijs wijkt af van de bestelling (+8%)', '€ 640', 'Afwijking', 'w-st-late']
+    ].map(([title, meta, amount, status, cls]) => ({ title, meta, amount, status, cls }));
+    const cash = [['wk 49', 218, 100, '#243b6b'], ['wk 50', 196, 90, '#243b6b'], ['wk 51', 231, 106, '#243b6b'], ['wk 52', 164, 75, '#243b6b'], ['wk 1', 171, 78, '#243b6b'], ['wk 2', 118, 54, '#f28c28']]
+      .map(([week, value, pct, color]) => ({ week, value, pct: Math.min(pct, 100), color }));
+    const today = [
+      ['nu', 'Aanmaning Bouwbedrijf Kamphuis klaarzetten', '€ 18.400 · 71 dagen · Bram keurt vandaag goed', '#a30000', 'LpOwner.dc.html'],
+      ['10:30', 'Slotfactuur ZVV Zuiddrecht versturen', 'oplevering getekend door de penningmeester · 60% · € 38.900', '#243b6b', '#'],
+      ['vandaag', 'Loonrun december voorbereiden', 'verlofuren en overuren week 48 staan in Humaniq · 28 medewerkers', '#243b6b', '#'],
+      ['16:00', 'Bank: financiering tweede bus en voorraad', 'met Bram · prognose kasstroom meenemen', '#243b6b', '#'],
+      ['vr 4 dec', 'Subsidie ISDE aanvragen voor fam. De Groot', 'na inbedrijfstelling vandaag · machtiging staat in het dossier', '#9a4d00', '#']
+    ].map(([when, title, meta, color, href]) => ({ when, title, meta, color, href }));
+    const bank = [
+      ['Fam. De Groot', 'aanbetaling 40% · factuur 2026-0917', '+ € 6.560', '#1e6b2a', 'Afgeletterd', 'w-st-done'],
+      ['Huisartsenpraktijk Molenstraat', 'onderhoud Q4 · 2026-0905', '+ € 540', '#1e6b2a', 'Afgeletterd', 'w-st-done'],
+      ['Garage Verhoef', 'omschrijving onduidelijk: "factuur november"', '+ € 2.400', '#1e6b2a', 'Kies factuur', 'w-st-you'],
+      ['Zonnegroothandel Delta', 'inkoop 87990 · automatisch', '- € 18.240', '#1b1c1d', 'Afgeletterd', 'w-st-done'],
+      ['Belastingdienst', 'loonheffing november', '- € 29.870', '#1b1c1d', 'Afgeletterd', 'w-st-done']
+    ].map(([who, what, amount, color, status, cls]) => ({ who, what, amount, color, status, cls }));
+    const dates = [
+      ['12 dec', 'Verlofaanvragen kerstweek', '2 wachten op Bram · 6 goedgekeurd · rooster naar Khalid', '#7a4f00'],
+      ['24 dec', 'Loonrun december', 'inclusief eindejaarsuitkering · 28 medewerkers', '#243b6b'],
+      ['31 dec', 'ISDE-aanvragen klanten 2026', '4 klanten die de bedragen van dit jaar willen', '#9a4d00'],
+      ['31 jan', 'Btw-aangifte Q4 2026', 'naar schatting € 61.000', '#243b6b'],
+      ['1 feb', 'Contract Noor Verhagen', 'servicemonteur · concept staat klaar in Humaniq', '#1e6b2a']
+    ].map(([when, title, meta, color]) => ({ when, title, meta, color }));
+    return { kpis, billable, aging, purchase, cash, today, bank, dates };
+  }
+}
+</script>
+</body>
+</html>

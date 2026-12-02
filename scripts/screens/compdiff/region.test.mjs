@@ -12,7 +12,7 @@ import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { collapseExempt, parseExempt } from './exempt.mjs'
 import { unknownFlags } from './flags.mjs'
-import { cutToRegion, findBoardRegion, parseRegion, regionExemptKinds, regionId, within } from './region.mjs'
+import { cutToRegion, findBoardRegion, liveViewportGrowth, parseRegion, regionExemptKinds, regionId, within } from './region.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
@@ -170,4 +170,12 @@ test('compdiff measures one state card against the live component the steps open
 		server.close()
 		fs.rmSync(dir, { recursive: true, force: true })
 	}
+})
+
+test('liveViewportGrowth: a component drawn alone gets the board height below the live header', () => {
+	assert.equal(liveViewportGrowth(null, { y: 75, h: 735 }, 810), 75)
+	assert.equal(liveViewportGrowth(null, { y: 0, h: 810 }, 810), 0, 'starts at the top: nothing above it')
+	assert.equal(liveViewportGrowth(null, { y: 75, h: 400 }, 810), 0, 'ends above the foot: no growth')
+	assert.equal(liveViewportGrowth(null, { y: 75, h: 900 }, 810), 75, 'reaches below the foot')
+	assert.equal(liveViewportGrowth({ x: 0, y: 0, w: 10, h: 10 }, { y: 75, h: 735 }, 810), 0, 'a board region keeps the board height')
 })

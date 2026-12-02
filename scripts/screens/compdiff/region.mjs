@@ -116,3 +116,19 @@ export function cutToRegion(m, region) {
 	const rects = (list = []) => within(list.map((r) => ({ rect: r })), region).map((i) => i.rect)
 	return { ...m, components: within(m.components, region), elements: within(m.elements, region), unmeasured: within(m.unmeasured, region), icons: within(m.icons, region), floaters: rects(m.floaters) }
 }
+
+/**
+ * How much taller the live viewport must be so a live component gets the board's height. A board that draws one
+ * component alone (the side navigation, without the header above it) is as tall as that component; live, the component
+ * starts below the header, so a viewport of the board's height cuts off its foot. Only for a whole board compared with
+ * one live component (no board region) that starts below the top and reaches the foot of the viewport.
+ *
+ * @param {object|null} boardRegion The board region, or null for the whole board.
+ * @param {{y: number, h: number}} live The live component's rect.
+ * @param {number} height The measured height (the board's).
+ * @return {number} Pixels to add to the live viewport, 0 for none.
+ */
+export function liveViewportGrowth(boardRegion, live, height) {
+	if (boardRegion || !live || live.y <= 0 || live.y + live.h < height - 1) return 0
+	return Math.round(live.y)
+}

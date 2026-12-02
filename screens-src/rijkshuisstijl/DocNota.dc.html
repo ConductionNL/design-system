@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Rijkshuisstijl Office: de nota in de tekstverwerker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#01689b}a:hover{color:#01496c}
+.o-menu{display:inline-flex;align-items:center;height:32px;padding:0 10px;font-size:14px;color:#0f172a;border-radius:2px}
+.o-tool{width:32px;height:32px;border:0;border-radius:2px;background:transparent;color:#334155;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.o-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;height:32px;padding:0 10px;border:1px solid #cbd5e1;border-radius:2px;background:#ffffff;font-size:13px;color:#0f172a;box-sizing:border-box}
+.o-sep{width:1px;height:22px;background:#cbd5e1;margin:0 6px;flex:none}
+.o-page{background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.18);width:760px;box-sizing:border-box;padding:64px 72px 56px;font-family:'Fira Sans',system-ui,sans-serif;font-size:15px;line-height:1.55;color:#0f172a}
+.o-page h2{font-size:17px;font-weight:700;color:#154273;margin:22px 0 6px}
+.o-page p{margin:0 0 10px}
+.o-meta{display:grid;grid-template-columns:110px 1fr;gap:4px 14px;font-size:14px;margin:18px 0 6px;padding:12px 0;border-top:1px solid #cbd5e1;border-bottom:1px solid #cbd5e1}
+.o-meta dt{color:#334155}.o-meta dd{margin:0}
+.o-mark{background:#fff1bf;box-shadow:inset 0 -2px 0 #ffb612;position:relative}
+.o-mark .o-n{position:absolute;right:-26px;top:-8px;width:18px;height:18px;border-radius:9px;background:#ffb612;color:#0f172a;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.o-mark[data-done]{background:#f1f5f9;box-shadow:inset 0 -2px 0 #cbd5e1}
+.o-mark[data-done] .o-n{background:#cbd5e1;color:#334155}
+.o-cmt{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid #cbd5e1;border-left:3px solid #ffb612;background:#ffffff;font-size:14px;line-height:1.45}
+.o-cmt.o-done{border-left-color:#cbd5e1}
+.o-cmt .o-head{display:flex;align-items:center;gap:10px}
+.o-cmt .o-av{width:30px;height:30px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex:none}
+.o-reply{display:flex;flex-direction:column;gap:4px;padding:8px 0 0 12px;border-left:2px solid #f1f5f9}
+.o-step{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid #f1f5f9}
+.o-step .o-dot{width:10px;height:10px;border-radius:5px;flex:none}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #0f172a; background: #f8fafc; min-height: 1240px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="Office" active="" user="Jasper Nijhuis" role="Afdelingshoofd" initials="JN" create="uit" placeholder="Zoek in Bestanden" notifications="2" hint-size="100%,94px"></dc-import>
+  <div style="background: #ffffff; border-bottom: 1px solid #cbd5e1; padding: 0 24px 0 62px; display: flex; align-items: center; gap: 16px; min-height: 56px">
+    <span style="width: 36px; height: 36px; border-radius: 2px; background: #e8f0f8; color: #154273; display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"></path></svg></span>
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto">
+      <span style="font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Nota hoofdlijnen Wdto v3.docx</span>
+      <nav aria-label="Map" style="font-size: 13px; color: #334155; display: flex; gap: 6px; align-items: center"><a href="#" style="color: #01689b; text-decoration: none">Dossiers</a><span aria-hidden="true">/</span><a href="DqDossier.dc.html" style="color: #01689b; text-decoration: none">Wdto</a><span aria-hidden="true">/</span><span>Nota's</span><span aria-hidden="true">·</span><span>opgeslagen gisteren 11:40 · versie 3</span></nav>
+    </div>
+    <span class="r-chip" style="background: #e8f0f8; color: #154273"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"></path></svg>Alleen lezen: in de parafeerroute</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #334155"><span style="width: 26px; height: 26px; border-radius: 13px; background: #154273; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 10px">LB</span>Lieke van den Berg leest ook</span>
+    <span class="o-sep"></span>
+    <button type="button" class="r-btn-3" style="height: 36px; font-size: 14px" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg>Opmerkingen <span style="color: #334155; font-weight: 400">3</span></button>
+    <button type="button" class="r-btn-3" style="height: 36px; font-size: 14px">Versies</button>
+    <button type="button" class="r-btn-2" style="height: 36px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg>Delen</button>
+    <a href="DqNota.dc.html" class="r-btn-3" style="height: 36px; font-size: 14px" aria-label="Sluiten, terug naar de nota in Dossiq"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg>Sluiten</a>
+  </div>
+  <div style="background: #ffffff; border-bottom: 1px solid #cbd5e1; padding: 0 24px 0 62px; display: flex; flex-direction: column">
+    <div role="menubar" aria-label="Office" style="display: flex; align-items: center; gap: 2px; height: 36px">
+      <sc-for list="{{ menus }}" as="m" hint-placeholder-count="8"><span role="menuitem" class="o-menu">{{ m.label }}</span></sc-for>
+      <span style="flex: 1 1 auto"></span>
+      <span style="font-size: 13px; color: #334155">pagina 1 van 6 · 100%</span>
+    </div>
+    <div role="toolbar" aria-label="Opmaak" style="display: flex; align-items: center; gap: 2px; height: 44px; border-top: 1px solid #f1f5f9">
+      <button type="button" class="o-tool" aria-label="Ongedaan maken" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z"></path></svg></button>
+      <button type="button" class="o-tool" aria-label="Opnieuw" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z"></path></svg></button>
+      <span class="o-sep"></span>
+      <span class="o-sel" style="width: 150px">Standaardtekst<svg width="14" height="14" viewBox="0 0 24 24" fill="#334155"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span>
+      <span class="o-sel" style="width: 150px">Fira Sans<svg width="14" height="14" viewBox="0 0 24 24" fill="#334155"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span>
+      <span class="o-sel" style="width: 64px">11<svg width="14" height="14" viewBox="0 0 24 24" fill="#334155"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span>
+      <span class="o-sep"></span>
+      <sc-for list="{{ tools }}" as="t" hint-placeholder-count="9"><button type="button" class="o-tool" aria-label="{{ t.label }}" disabled><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="{{ t.icon }}"></path></svg></button></sc-for>
+      <span class="o-sep"></span>
+      <button type="button" class="r-btn-2" style="height: 32px; font-size: 13px; padding: 0 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9M10,16V19.08L13.08,16H20V4H4V16H10M13,10H11V6H13V10M13,14H11V12H13V14Z"></path></svg>Opmerking plaatsen</button>
+      <span style="font-size: 13px; color: #334155; margin-left: 8px">Bewerken is uit zolang de nota in de route is; Terug naar opsteller geeft de tekst vrij.</span>
+    </div>
+  </div>
+  <div style="flex: 1 1 auto; display: flex; align-items: stretch; gap: 0">
+    <div style="flex: 1 1 auto; min-width: 0; padding: 28px 32px 48px 62px; display: flex; justify-content: center; box-sizing: border-box">
+      <article class="o-page" aria-label="Pagina 1">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 24px">
+          <div style="display: flex; align-items: flex-start; gap: 14px">
+            <span aria-hidden="true" style="width: 28px; height: 56px; background: #154273; display: inline-flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box"><img src="/_blob/rh-emblem-wit" alt="" style="width: 18px; height: 18px"></span>
+            <span style="display: flex; flex-direction: column; line-height: 1.25; font-size: 13px"><strong>Ministerie van Voorbeeldzaken</strong><span style="color: #334155">Directoraat-generaal Digitale Overheid</span><span style="color: #334155">Directie Digitale Dienstverlening</span></span>
+          </div>
+          <span style="font-size: 12px; color: #334155; text-align: right; line-height: 1.4">Departementaal vertrouwelijk<br>Nota 2026-0471 · versie 3</span>
+        </div>
+        <h1 class="r-h" style="font-size: 24px; margin-top: 36px">Nota hoofdlijnen wetsvoorstel digitale toegang overheidsdiensten (Wdto)</h1>
+        <dl class="o-meta">
+          <sc-for list="{{ meta }}" as="m" hint-placeholder-count="6"><dt>{{ m.k }}</dt><dd>{{ m.v }}</dd></sc-for>
+        </dl>
+        <h2>Aanleiding</h2>
+        <p>De internetconsultatie van het wetsvoorstel is op 1 december gesloten met 23 reacties. De uitkomsten vragen om twee keuzes vóór de Kamerbrief: de invoeringstermijn en de formulering van de digitale plicht in artikel 4.</p>
+        <h2>Gevraagd besluit</h2>
+        <p>Instemmen met de hoofdlijnen van het wetsvoorstel Wdto en met de brief aan de Tweede Kamer over de uitkomst van de internetconsultatie.</p>
+        <h2>Kern</h2>
+        <p>1. Elke overheidsdienst wordt binnen twee jaar na inwerkingtreding ook digitaal toegankelijk, met een loket als vangnet voor wie dat niet kan of wil. In artikel 4, tweede lid, <span class="o-mark" data-done="true">wordt de dienst digitaal aangeboden ("moet", na het advies van de toezichthouder)<span class="o-n" aria-label="Opmerking 1">1</span></span>.</p>
+        <p>2. Gemeenten en uitvoerders krijgen <span class="o-mark">een invoeringstermijn van 24 maanden in plaats van 18<span class="o-n" aria-label="Opmerking 2">2</span></span>; dat is de belangrijkste uitkomst van de internetconsultatie en sluit aan op de uitvoeringstoets.</p>
+        <p>3. De Kamer krijgt de hoofdlijnen en het consultatieverslag in één brief, <span class="o-mark">uiterlijk 19 december<span class="o-n" aria-label="Opmerking 3">3</span></span>, zodat het wetsvoorstel in het eerste kwartaal van 2027 naar de Raad van State kan.</p>
+        <h2>Toelichting</h2>
+        <p>De Koepel Digitale Gemeenten, het Platform Uitvoeringsorganisaties en veertien gemeenten vragen een langere invoeringstermijn. De uitvoeringstoets (bijlage 3) laat zien dat 24 maanden haalbaar is voor alle uitvoerders als de landelijke identificatievoorziening in 2027 gereed is. Een termijn van 18 maanden brengt de kleinere gemeenten in de problemen.</p>
+        <p>De toezichthouder adviseert om de digitale plicht dwingend te formuleren. De wetgevingstoets (Tariq El Amrani, 1 december) bevestigt dat dit juridisch houdbaar is en dat het loket als vangnet de evenredigheid borgt.</p>
+        <h2>Bijlagen</h2>
+        <p>1. Brief aan de Tweede Kamer, concept · 2. Advies toezichthouder over de Wdto · 3. Uitvoeringstoets Platform Uitvoeringsorganisaties, concept</p>
+      </article>
+    </div>
+    <aside aria-label="Zijbalk" style="flex: 0 0 400px; width: 400px; background: #ffffff; border-left: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 0; box-sizing: border-box">
+      <section style="padding: 20px 20px 18px; border-bottom: 1px solid #cbd5e1; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="r-sect" style="font-size: 16px; display: inline-flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 2px; background: #154273; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">Dq</span>Route in Dossiq</h2>
+          <a href="DqNota.dc.html" style="font-size: 13px; font-weight: 600">Nota 2026-0471</a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+          <span class="r-status" style="color: #007bc7">Stap 2 van 5 · nu bij jou</span>
+          <span style="font-size: 13px; color: #334155">sinds gisteren 09:12 · termijn woensdag 17:00</span>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          <sc-for list="{{ route }}" as="s" hint-placeholder-count="5">
+            <div class="o-step" aria-current="{{ s.current }}"><span class="o-dot" style="background: {{ s.color }}"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: {{ s.weight }}; color: {{ s.tc }}">{{ s.title }}</span><span style="font-size: 12px; color: #334155">{{ s.meta }}</span></span></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 4px">
+          <button type="button" class="r-btn" style="height: 36px; font-size: 14px; flex: 1 1 auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z"></path></svg>Paraaf zetten</button>
+          <button type="button" class="r-btn-2" style="height: 36px; font-size: 14px; flex: 1 1 auto">Paraaf met opmerking</button>
+        </div>
+      </section>
+      <section style="padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="r-sect" style="font-size: 16px">Opmerkingen <span style="color: #334155; font-weight: 400; font-size: 14px">3</span></h2>
+          <span class="o-sel" style="height: 28px; font-size: 12px">Alle<svg width="14" height="14" viewBox="0 0 24 24" fill="#334155"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span>
+        </div>
+        <sc-for list="{{ comments }}" as="c" hint-placeholder-count="3">
+          <div class="{{ c.cls }}">
+            <div class="o-head">
+              <span class="o-av" style="background: {{ c.bg }}; color: {{ c.fg }}">{{ c.ini }}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-weight: 600">{{ c.name }}</span><span style="font-size: 12px; color: #334155">{{ c.meta }}</span></span>
+              <span class="r-chip" style="background: {{ c.chipBg }}; color: {{ c.chipFg }}">{{ c.n }} · {{ c.state }}</span>
+            </div>
+            <span>{{ c.text }}</span>
+            <sc-if value="{{ c.hasReply }}" hint-placeholder-val="{{ true }}">
+              <div class="o-reply"><span style="font-size: 12px; color: #334155">{{ c.replyMeta }}</span><span>{{ c.reply }}</span></div>
+            </sc-if>
+            <div style="display: flex; gap: 12px; font-size: 13px; font-weight: 600"><a href="#" style="text-decoration: none">Beantwoorden</a><a href="#" style="text-decoration: none; color: #334155">{{ c.action }}</a></div>
+          </div>
+        </sc-for>
+        <div style="display: flex; align-items: flex-start; gap: 10px; padding-top: 6px">
+          <span class="o-av" style="width: 30px; height: 30px; border-radius: 15px; background: #154273; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; flex: none">JN</span>
+          <label style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nieuwe opmerking</span><textarea rows="2" placeholder="Opmerking voor de opsteller..." style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #64748b; border-radius: 2px; font: 400 14px 'Fira Sans', system-ui, sans-serif; color: #0f172a; resize: none"></textarea></label>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const menus = ['Bestand', 'Bewerken', 'Beeld', 'Invoegen', 'Opmaak', 'Tabel', 'Extra', 'Help'].map(label => ({ label }));
+    const tools = [
+      ['Vet', 'M13.5,15.5H10V12.5H13.5A1.5,1.5 0 0,1 15,14A1.5,1.5 0 0,1 13.5,15.5M10,6.5H13A1.5,1.5 0 0,1 14.5,8A1.5,1.5 0 0,1 13,9.5H10M15.6,10.79C16.57,10.11 17.25,9 17.25,8C17.25,5.74 15.5,4 13.25,4H7V18H14.04C16.13,18 17.75,16.3 17.75,14.21C17.75,12.69 16.89,11.39 15.6,10.79Z'],
+      ['Cursief', 'M10,4V7H12.21L8.79,15H6V18H14V15H11.79L15.21,7H18V4H10Z'],
+      ['Onderstrepen', 'M5,21H19V19H5V21M12,17A6,6 0 0,0 18,11V3H15.5V11A3.5,3.5 0 0,1 12,14.5A3.5,3.5 0 0,1 8.5,11V3H6V11A6,6 0 0,0 12,17Z'],
+      ['Links uitlijnen', 'M3,3H21V5H3V3M3,7H15V9H3V7M3,11H21V13H3V11M3,15H15V17H3V15M3,19H21V21H3V19Z'],
+      ['Centreren', 'M3,3H21V5H3V3M7,7H17V9H7V7M3,11H21V13H3V11M7,15H17V17H7V15M3,19H21V21H3V19Z'],
+      ['Uitvullen', 'M3,3H21V5H3V3M3,7H21V9H3V7M3,11H21V13H3V11M3,15H21V17H3V15M3,19H21V21H3V19Z'],
+      ['Opsomming', 'M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z'],
+      ['Nummering', 'M7,13V11H21V13H7M7,19V17H21V19H7M7,7V5H21V7H7M3,8V5H2V4H4V8H3M2,17V16H5V20H2V19H4V18.5H3V17.5H4V17H2M4.25,10A0.75,0.75 0 0,1 5,10.75C5,10.95 4.92,11.14 4.79,11.27L3.12,13H5V14H2V13.08L4,11H2V10H4.25Z'],
+      ['Koppeling', 'M3.9,12C3.9,10.29 5.29,8.9 7,8.9H11V7H7A5,5 0 0,0 2,12A5,5 0 0,0 7,17H11V15.1H7C5.29,15.1 3.9,13.71 3.9,12M8,13H16V11H8V13M17,7H13V8.9H17C18.71,8.9 20.1,10.29 20.1,12C20.1,13.71 18.71,15.1 17,15.1H13V17H17A5,5 0 0,0 22,12A5,5 0 0,0 17,7Z']
+    ].map(([label, icon]) => ({ label, icon }));
+    const meta = [
+      ['Aan', 'de minister, via de directeur-generaal Digitale Overheid'], ['Van', 'directie Digitale Dienstverlening, afdeling Beleid en Wetgeving'],
+      ['Opsteller', 'Lieke van den Berg · medeparaaf Tariq El Amrani (wetgevingsjurist)'], ['Datum', '30 november 2026'],
+      ['Dossier', 'Wetsvoorstel digitale toegang overheidsdiensten (DOS-2026-014)'], ['Bespreken in', 'ministerstaf van donderdag 4 december, 10:00']
+    ].map(([k, v]) => ({ k, v }));
+    const route = [
+      ['Opsteller', 'done', 'Lieke van den Berg · ingediend 30 november'],
+      ['Afdelingshoofd', 'current', 'Jasper Nijhuis · nu bij jou'],
+      ['Directeur', 'todo', 'Fatima Haddad'],
+      ['Directeur-generaal', 'todo', 'Marieke Hoogland'],
+      ['Minister', 'todo', 'ministerstaf donderdag 10:00']
+    ].map(([title, st, meta]) => ({ title, meta, current: st === 'current' ? 'step' : 'false',
+      color: st === 'done' ? '#39870c' : st === 'current' ? '#007bc7' : '#cbd5e1', weight: st === 'current' ? '700' : '500', tc: st === 'todo' ? '#334155' : '#0f172a' }));
+    const comments = [
+      ['1', 'TE', 'Tariq El Amrani', 'wetgevingsjurist · gisteren 09:12', 'Na het advies van de toezichthouder wordt "kan" hier "moet". Juridisch houdbaar: het loket als vangnet borgt de evenredigheid.', 'Opgelost', true, 'Lieke van den Berg · gisteren 11:38', 'Verwerkt in versie 3, zie ook de toelichting.', 'Heropenen', '#e8f0f8', '#154273', '#e8e9ea', '#334155'],
+      ['2', 'FW', 'Femke de Wit', 'senior beleidsmedewerker · 27 november 14:40', '24 maanden is ook wat de uitvoeringstoets uitwijst. Graag in de toelichting naar de toets verwijzen, dan hoeft de DG niet te zoeken.', 'Open', false, 'Lieke van den Berg · 27 november 16:05', 'Toegevoegd onder Toelichting met bijlage 3. Laat je weten of dit zo volstaat?', 'Oplossen', '#e8f0f8', '#154273', '#dce3ea', '#154273'],
+      ['3', 'JV', 'Joris Vos', 'parlementaire zaken · 28 november 16:12', 'Woordvoering wil de Kamerbrief op dezelfde dag als het consultatieverslag. Klopt 19 december nog als de ministerstaf op 4 december akkoord gaat?', 'Open', false, '', '', 'Oplossen', '#e8f0f8', '#154273', '#dce3ea', '#154273']
+    ].map(([n, ini, name, meta, text, state, done, replyMeta, reply, action, bg, fg, chipBg, chipFg]) => ({ n, ini, name, meta, text, state, cls: done ? 'o-cmt o-done' : 'o-cmt', replyMeta, reply, hasReply: !!reply, action, bg, fg, chipBg, chipFg }));
+    return { menus, tools, meta, route, comments };
+  }
+}
+</script>
+</body>
+</html>

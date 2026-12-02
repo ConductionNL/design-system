@@ -153,3 +153,61 @@ test('--chrome appmenu measures the menu, not the top bar it opens under', { ski
 	assert.deepEqual([...new Set(parts.map((c) => c.part.split(':')[0]))], ['appmenu'])
 	assert.equal(r.components.filter((c) => c.rect && c.rect.y < 68).length, 0, 'the top bar is out of scope')
 })
+
+test('a part another layer is painted over is not measured: the board part is missing on live', { skip }, async () => {
+	// A navigation footer laid over the last items (saved views under "Hulp"): the items are laid out, not seen.
+	const footer = '<div style="position:absolute;left:0;bottom:0;width:264px;height:300px;background:#fff;z-index:2"><a href="#" style="display:block;height:42px">Hulp en uitleg</a></div>'
+	const b = await measure(NAV('Werkvoorraad'))
+	const l = await measure(NAV('Werkvoorraad').replace('</nav>', `${footer}</nav>`).replace('height:800px', 'height:420px'))
+	const live = l.components.filter((c) => c.role === 'chrome').map((c) => c.title)
+	assert.ok(live.includes('nav: item Mijn werk'), live.join(', '))
+	assert.ok(!live.includes('nav: item Alle zaken'), live.join(', '))
+	const { missing } = pairComponents(b.components, l.components, 900)
+	assert.ok(missing.some((c) => c.title === 'nav: item Alle zaken'), missing.map((c) => c.title).join(', '))
+})
+
+test('a see-through layer over a part does not hide it', { skip }, async () => {
+	const scrim = '<div style="position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:5"></div>'
+	const r = await measure(NAV('Werkvoorraad') + scrim)
+	assert.ok(r.components.some((c) => c.title === 'nav: item Alle zaken'))
+})
+
+// The bell's count and the divider before the user menu, drawn by CSS as thematiq does (header-workplace.css, kvk.css).
+const PSEUDO_BAR = `<style>
+	.bell { position: relative; width: 44px; height: 44px; border: 0; background: none }
+	.bell[data-count]::after { content: attr(data-count); position: absolute; top: 6px; right: 6px; min-width: 18px; padding: 0 5px; box-sizing: border-box; height: 18px; line-height: 18px; border-radius: 9px; background: #f90; color: #343434; font-size: 11px; font-weight: 700 }
+	.bell.unread:not([data-count])::after { content: ''; position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 5px; background: #a48 }
+	.end { display: flex; align-items: center }
+	.end > .last { display: flex; align-items: center }
+	.end > .last::after { content: ''; flex: none; width: 1px; height: 28px; margin-inline: 12px 6px; background-color: #d9d9d9 }
+</style>
+<header style="height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:#fff">
+	<a href="#" style="display:flex;align-items:center;gap:12px"><img alt="Logo" style="width:88px;height:24px;background:#036" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><strong>Dossiq</strong></a>
+	<div class="end"><div class="last"><button class="bell BELL" aria-label="Meldingen">${icon}</button></div>
+	<button aria-label="Instellingenmenu" style="border:0;background:none;padding:0"><span style="display:block;width:36px;height:36px;border-radius:18px;background:#036;color:#fff">SV</span></button></div>
+</header>`
+
+test('a count drawn by CSS on the bell (::after with attr()) is a count badge', { skip }, async () => {
+	const r = await measure(PSEUDO_BAR.replace('bell BELL"', 'bell" data-count="3"'))
+	const bell = r.components.find((c) => c.title === 'header: icon button Meldingen')
+	assert.ok(bell, r.components.map((c) => c.title).join(', '))
+	assert.equal(bell.props.badge, 'count')
+	assert.equal(bell.props.count.h, 18)
+	assert.equal(bell.props.count.background, 'rgb(255, 153, 0)')
+	assert.equal(bell.props.count.fontWeight, 700)
+	const dot = await measure(PSEUDO_BAR.replace('bell BELL"', 'bell unread"'))
+	assert.equal(dot.components.find((c) => c.title === 'header: icon button Meldingen').props.badge, 'dot')
+	const none = await measure(PSEUDO_BAR.replace('bell BELL"', 'bell"'))
+	assert.equal(none.components.find((c) => c.title === 'header: icon button Meldingen').props.badge, 'absent')
+})
+
+test('a divider drawn by ::after is a separator, at the place it is drawn', { skip }, async () => {
+	const r = await measure(PSEUDO_BAR.replace('bell BELL"', 'bell"'))
+	const sep = r.components.find((c) => c.part === 'header: separator')
+	assert.ok(sep, r.components.map((c) => c.title).join(', '))
+	const bell = r.components.find((c) => c.title === 'header: icon button Meldingen')
+	assert.equal(sep.props.h, 28)
+	assert.equal(sep.rect.w, 1)
+	assert.equal(sep.rect.x, bell.rect.x + bell.rect.w + 12)
+	assert.equal(sep.rect.y, 20)
+})

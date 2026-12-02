@@ -1865,3 +1865,23 @@ test('a tour spotlight (an empty ring box, or dim strips around a cut-out) is de
 	const wide = await measure(`<div role="dialog" aria-modal="false" style="position:fixed;inset:0">${strip(0, 0, 1440, 110)}<div aria-hidden="true" style="position:fixed;left:173px;top:110px;width:694px;height:160px;border-radius:12px;box-shadow:0 0 0 2px #3669a5"></div><div style="position:fixed;left:900px;top:104px;width:320px;background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3);padding:14px 16px"><h2 style="margin:0">Your apps in a row</h2><p>The apps you use most are at the top.</p><button>Next</button></div></div>`)
 	assert.deepEqual(wide.components.filter((c) => c.role === 'dialog').map((c) => c.rect.x), [900])
 })
+
+test('the tinted band behind the page title is measured with the page header', { skip }, async () => {
+	const r = await measure(`<div style="background:#e6f2f5;height:280px;padding:36px 112px;box-sizing:border-box">
+		<h1 style="margin:0;font-size:40px">Goedemorgen, Sanne</h1><p>Je hebt vandaag twee afspraken.</p></div>`)
+	const ph = r.components.find((c) => c.role === 'pageHeader')
+	assert.deepEqual(ph.band, { h: 280, background: 'rgb(230, 242, 245)' })
+})
+
+test('a full-bleed ::before band behind the page title is measured with the page header', { skip }, async () => {
+	const r = await measure(`<style>.greet{position:relative;width:800px;margin:0 auto;height:260px}
+		.greet::before{content:"";position:absolute;top:0;left:-320px;width:1440px;height:260px;background:#e6f2f5;z-index:-1}</style>
+		<main style="position:absolute;left:0;top:75px;width:1440px"><div class="greet"><h1 style="margin:0;font-size:40px">Goedemorgen, Ruud</h1></div></main>`)
+	const ph = r.components.find((c) => c.role === 'pageHeader')
+	assert.deepEqual(ph.band, { h: 260, background: 'rgb(230, 242, 245)' })
+})
+
+test('a page title on the plain page has no band', { skip }, async () => {
+	const r = await measure(`<main style="position:absolute;left:290px;top:90px;width:1120px"><h1 style="margin:0;font-size:28px">Zaken</h1></main>`)
+	assert.equal(r.components.find((c) => c.role === 'pageHeader').band, undefined)
+})

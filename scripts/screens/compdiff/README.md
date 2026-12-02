@@ -127,6 +127,10 @@ An untitled card that only frames a paired table (with its pager or toolbar, or 
 
 A link drawn as a card on one side and as a button-like link, tag or list row on the other (the footer's "Contact en openingstijden", a "Nieuw verzoek" tile) is one thing: when the card's title is the element's label, their tops and heights are within 24px and the boxes share at least half of the narrower one's width, the two pair (`crossKind` in the report, "Paired across kinds" in the table). The verdict places and sizes such a pair as any other (4px, width 8px); only the kind does not count. A field or toggle never pairs with a card, and the same label in another place stays missing and extra.
 
+A figure tile is a card whose title is only its number ("7", "3,4"). That number follows the data, so it is not a title to pair by: figure tiles pair with figure tiles by position (`figure` in the report), and the two numbers are reported as `value`, never flagged.
+
+The band a page title sits on (a greeting band across the page) is part of the page header: the nearest box around the title that is tinted against what lies behind it and spans the page, or that paints a page-wide tinted `::before`/`::after`. Its height and ground are compared on the page header as `band.h` and `band.background`. A page-wide card around the page header (untitled or with the header's title) is that band, so it is neither missing nor extra, and what it holds is not counted one level deeper for it.
+
 An untitled card keeps the plain line at its top as its lead (a KPI tile's muted label over its value, also when the whole tile is one link). It pairs with a card in the same column that the other side titles with those words (matched by `lead`); the heading one side draws and the other does not is still flagged as `header (title row)`.
 
 A framed item whose framed siblings of the same kind are too short to be cards (under 48px) is a row of that list, not a card: whether one tile reaches 48px depends on how its text wraps.

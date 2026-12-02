@@ -442,3 +442,51 @@ test('the number a badge shows is compared: 5 on live against 3 on the board is 
 	assert.equal(compareProps(bell('3'), bell('5')).find((r) => r.prop === 'props.count.text').flag, 'state')
 	assert.equal(compareProps(bell('3'), bell('3')).find((r) => r.prop === 'props.count.text').flag, null)
 })
+
+test('figure tiles pair by position and report their numbers as data', () => {
+	// A KPI tile titled by its number: "1" on the board, "0" live is the same tile, one level shallower live because
+	// the board draws the greeting band around it as a card.
+	const ph = { role: 'pageHeader', title: 'Goedemorgen, Sanne', rect: { x: 112, y: 111, w: 732, h: 98 }, depth: 0 }
+	const band = { role: 'card', title: 'Goedemorgen, Sanne', rect: { x: 0, y: 75, w: 1440, h: 263.6 }, depth: 0, band: true }
+	const fig = (title, y, depth) => ({ role: 'card', title, rect: { x: 286, y, w: 162, h: 76 }, depth, header: { fontSize: 28 } })
+	const board = [ph, band, fig('1', 229, 1)]
+	const live = [{ ...ph }, fig('0', 246.5, 0)]
+	const { pairs, missing, extra } = pairComponents(board, live, 1560)
+	const p = pairs.find((x) => x.board.title === '1')
+	assert.equal(p?.live.title, '0')
+	assert.equal(p.by, 'figure')
+	assert.equal(p.name, 'card@286,229')
+	assert.deepEqual(missing, [])
+	assert.deepEqual(extra, [])
+	const value = compareProps(p.board, p.live).find((r) => r.prop === 'value')
+	assert.deepEqual([value.board, value.live, value.flag], ['1', '0', null])
+})
+
+test('a figure tile with two numbers pairs with its counterpart', () => {
+	const fig = (title, x, y) => ({ role: 'card', title, rect: { x, y, w: 170.3, h: 92 }, depth: 0 })
+	const { pairs, missing, extra } = pairComponents([fig('3,4', 282, 229)], [fig('3,0', 280, 238)], 1895)
+	assert.equal(pairs.length, 1)
+	assert.deepEqual(missing, [])
+	assert.deepEqual(extra, [])
+})
+
+test('the greeting band drawn as a card on one side is the page header, and its height is compared there', () => {
+	const ph = (band) => ({ role: 'pageHeader', title: 'Goedemorgen, Ruud', rect: { x: 112, y: 111, w: 700, h: 98 }, header: { fontSize: 40 }, band })
+	const board = [ph({ h: 263.6, background: 'rgb(230, 242, 245)' }), { role: 'card', title: 'Goedemorgen, Ruud', rect: { x: 0, y: 75, w: 1440, h: 263.6 }, depth: 0 }]
+	const live = [ph({ h: 283.6, background: 'rgb(230, 242, 245)' })]
+	const { pairs, missing, extra } = pairComponents(board, live, 1895)
+	assert.deepEqual(missing, [])
+	assert.deepEqual(extra, [])
+	const rows = compareProps(pairs[0].board, pairs[0].live)
+	const h = rows.find((r) => r.prop === 'band.h')
+	assert.equal(h.delta, 20)
+	assert.equal(h.flag, 'spacing')
+	assert.equal(rows.find((r) => r.prop === 'band.background').flag, null)
+})
+
+test('a page-wide card around the page header with another title is still a card', () => {
+	const ph = { role: 'pageHeader', title: 'Zaken', rect: { x: 112, y: 111, w: 700, h: 60 } }
+	const other = { role: 'card', title: 'Meldingen', rect: { x: 0, y: 75, w: 1440, h: 200 }, depth: 0 }
+	const { missing } = pairComponents([ph, other], [{ ...ph }], 1400)
+	assert.deepEqual(missing.map((c) => c.title), ['Meldingen'])
+})

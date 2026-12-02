@@ -43,16 +43,17 @@ the header, the sizes and three colours:
   `--sc-site-muted` cool-grey-700 `#334155`, `--sc-work-field` lintblauw `#154273`; `flatten.py`'s
   role table follows (`#334155` is the muted role, `#475569` leaves the boards).
 - **The gallery text** (`design-systems.html`, `i18n.nl.json`) describes the logo, the bar, the
-  source version and the 4 px corners; the secondary-text swatch moves to cool-grey-700.
+  source version and the square corners; the secondary-text swatch moves to cool-grey-700.
 - The twelve boards are rebuilt with thumbnails and their English catalogues refreshed. kvk,
   zuiddrecht, frankendesk and every other set are untouched.
 
 ## Decisions to confirm
 
-- **Corners.** The source gives buttons, fields, cards and alerts 4 px and badges 2 px; everything
-  else is square. Live rijksoverheid.nl draws its own site square (`--rounded-1..9: 0px`). The lane
-  names the community repo as the source and says copy values, so 4 px it is; square is one change
-  in thematiq's override layer and in the helmet classes.
+- **Corners.** Square everywhere, decided 2 December 2026: the Rijkshuisstijl does not use rounded
+  corners, as live rijksoverheid.nl draws it (`--rounded-1..9: 0px`). The community tokens' 4 px on
+  buttons, fields, cards and alerts and 2 px on badges are not used; the system carries
+  `"shape": "square"` and `--sc-radius` 0px from thematiq's override layer, and the boards' own
+  rectangles are written at 0. Circles (avatars, dots, number badges) keep their shape.
 - **Sizes.** The source's body and control text is 20 px and its smallest text token 16 px; the
   boards use those (20 px for nav links, buttons, fields and body copy, 16 px for list and table text,
   14 px, the fluid minimum of the small step and the logo caption's size, for captions). A denser

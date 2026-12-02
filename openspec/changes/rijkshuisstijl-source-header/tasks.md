@@ -11,6 +11,7 @@
 - [x] 3.1 Sidebar, SignIn, SignInDark, AppMenu on the source's side-nav, logo, fields, buttons and dark ramps.
 - [x] 3.2 The eight boards that import the header: sizes, colours, plain cards, the taller header.
 - [x] 3.3 `canvas.json` heights.
+- [x] 3.4 Every rectangle square: the boards' 4 px and 2 px corners at 0, `"shape": "square"` on the system, the roles re-derived at 0px (brand decision of 2 December 2026).
 
 ## 4. The palette and the gallery
 - [x] 4.1 `design-systems.json` re-derived from thematiq#2655; `flatten.py` roles.

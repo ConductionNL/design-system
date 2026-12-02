@@ -149,7 +149,8 @@ function __compdiffChromeParts() {
 		const iw = drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.width) : r.width
 		return { el: ic, w: round(iw), h: round(drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.height) : r.height), color }
 	}
-	// A count or status drawn on a small rounded ground inside a control: the bell's "3", a nav item's "42".
+	// A count or status drawn on a small rounded ground inside a control: the bell's "3", a nav item's "42". Its text is
+	// measured too: a bell that shows 5 where the board shows 3 is a different badge, not the same one.
 	const badgeOf = (root) => {
 		const b = [...root.querySelectorAll('*')].find((e) => {
 			if (!visible(e) || !/^\s*[0-9]+\+?\s*$/.test(e.textContent) || e.children.length > 1) return false
@@ -161,10 +162,10 @@ function __compdiffChromeParts() {
 			const p = [root, ...root.querySelectorAll('*')].filter((e) => visible(e)).flatMap(pseudos)
 				.find((s) => /^[0-9]+\+?$/.test(s.text) && opaque(s.ps.backgroundColor) && s.rect.height <= 28 && s.rect.width <= 48)
 			if (!p) return null
-			return { el: null, props: { h: round(p.rect.height), minWidth: round(p.rect.width), borderRadius: Math.min(px(p.ps.borderTopLeftRadius), p.rect.height / 2), background: p.ps.backgroundColor, color: p.ps.color, fontSize: px(p.ps.fontSize), fontWeight: Number(p.ps.fontWeight) } }
+			return { el: null, props: { text: p.text, h: round(p.rect.height), minWidth: round(p.rect.width), borderRadius: Math.min(px(p.ps.borderTopLeftRadius), p.rect.height / 2), background: p.ps.backgroundColor, color: p.ps.color, fontSize: px(p.ps.fontSize), fontWeight: Number(p.ps.fontWeight) } }
 		}
 		const cs = getComputedStyle(b), r = box(b)
-		return { el: b, props: { h: round(r.height), minWidth: round(r.width), borderRadius: Math.min(px(cs.borderTopLeftRadius), r.height / 2), background: cs.backgroundColor, color: cs.color, fontSize: px(cs.fontSize), fontWeight: Number(cs.fontWeight) } }
+		return { el: b, props: { text: b.textContent.trim(), h: round(r.height), minWidth: round(r.width), borderRadius: Math.min(px(cs.borderTopLeftRadius), r.height / 2), background: cs.backgroundColor, color: cs.color, fontSize: px(cs.fontSize), fontWeight: Number(cs.fontWeight) } }
 	}
 	// What a control shows on top of its icon: a count, a dot (something new, no number), or nothing.
 	const markOf = (root) => {

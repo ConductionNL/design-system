@@ -59,30 +59,31 @@ KVK_ROLES = {
     '#c64e0b': 'buildiq',
 }
 # La Frankendesk literal -> theme role, for the boards under screens-src/frankendesk/. The literals
-# are the lasuite values of thematiq's css/tokens/frankendesk.css (Cunningham, MIT): one violet for
-# every action and link, Cunningham greys for text, lines and grounds. work-text, site-muted,
-# work-chip and work-field are the screens' own steps between those greys, chosen for WCAG AA.
+# are the v2 "tricolore" set (screens-src/frankendesk/tokens/frankendesk-v2.css, 2 Dec 2026): the
+# French flag on La Suite's current structure. Bleu France is every action and link, rouge Marianne
+# the one accent, DSFR greys for text, lines and grounds (values from the open DSFR source, Etalab
+# 2.0; no DSFR code). The v1 violet literals are recorded in tokens/frankendesk-v1.css.
 FRANKENDESK_ROLES = {
-    '#4844ad': 'primary',        # color-primary, brand-650: buttons, links, active text
-    '#36347d': 'primary-deep',   # color-primary-hover
-    '#eef1fa': 'primary-light',  # color-primary-light: the active row, with no rail
-    '#1b1b23': 'work-ink',       # color-text
-    '#303040': 'work-text',      # body text, one step lighter than the ink
-    '#69697d': 'work-muted',     # color-text-muted: La Suite gray-550 (5.4:1 on white, 5.0:1 on the ground)
-    '#dde2f5': 'primary-soft',   # brand-100: the selected tab counter and the brand badge
-    '#3e3b98': 'primary-ink',    # brand-700: text on primary-soft
-    '#e2e2ea': 'work-line',      # color-background-dark: hairlines
-    '#c5c6d5': 'site-border',    # color-border
-    '#f0f0f3': 'work-soft',      # color-background-hover
-    '#f4f4f8': 'work-ground',    # the page ground behind white surfaces
-    '#e6e6ee': 'work-chip',      # chips and counters
-    '#8c8ca1': 'work-field',     # the form-control edge (3.3:1 on white)
+    '#000091': 'primary',        # bleu France: buttons, links, the active row's text and rail
+    '#1212ff': 'primary-deep',   # hover of a button or link (DSFR hover tone)
+    '#f5f5fe': 'primary-light',  # blue-france-975: the active row and selected tab
+    '#e3e3fd': 'primary-soft',   # blue-france-925: tag and counter fill, with bleu France text
+    '#e1000f': 'accent',         # rouge Marianne: the band, the notification count, today
+    '#c9191e': 'accent-deep',    # rouge as text (5.8:1 on white)
+    '#161616': 'work-ink',       # titles and labels
+    '#3a3a3a': 'work-text',      # body text, the field underline
+    '#666666': 'work-muted',     # secondary text (5.7:1 on white, 5.3:1 on the ground)
+    '#dddddd': 'work-line',      # hairlines and card edges
+    '#eeeeee': 'work-soft',      # field fill, hover of a row
+    '#f6f6f6': 'work-ground',    # the page ground behind white surfaces
+    '#e5e5e5': 'work-chip',      # neutral tags and counters
+    '#929292': 'work-field',     # disabled text and icons
     '#c64e0b': 'buildiq',
 }
 PALETTES = {
     'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
-    'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Inter'},
+    'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud

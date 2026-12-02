@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Rijkshuisstijl Dossiq: werkvoorraad Kamervragen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#01689b}a:hover{color:#01496c}
+.r-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.r-filter{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.r-filter select{height:38px;box-sizing:border-box;padding:0 10px;border:1px solid #64748b;border-radius:2px;background:#ffffff;font:400 14px 'Fira Sans',system-ui,sans-serif;color:#0f172a}
+.r-day{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.r-day .r-track{width:44px;height:6px;background:#f1f5f9;position:relative}
+.r-day .r-fill{position:absolute;left:0;top:0;height:6px;background:currentColor}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #0f172a; background: #f8fafc; min-height: 1240px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="dossiq" active="dossiq" hint-size="100%,94px"></dc-import>
+  <div style="flex: 1 1 auto; display: flex; align-items: stretch">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="Sidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="dossiq" active="Kamervragen" hint-size="264px,1146px"></dc-import></div>
+    <main style="flex: 1 1 auto; min-width: 0; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h1 class="r-h" style="font-size: 30px">Kamervragen</h1>
+          <span style="font-size: 15px">Schriftelijke vragen aan de minister. De termijn is drie weken na ontvangst; met een uitstelbericht meld je de Kamer dat het antwoord later komt.</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <button type="button" class="r-btn-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M4 17v3h16v-3"></path></svg>Exporteren</button>
+          <button type="button" class="r-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Kamervragen registreren</button>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <div class="r-card" style="padding: 14px 18px; display: flex; flex-direction: column; gap: 2px; border-top: 4px solid {{ k.color }}">
+            <strong class="r-h" style="font-size: 26px; color: {{ k.color }}">{{ k.value }}</strong>
+            <span style="font-size: 13px; color: #334155">{{ k.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <section class="r-card" style="overflow: hidden">
+        <div role="tablist" aria-label="Weergaven" style="display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid #cbd5e1">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+            <a href="#" role="tab" class="r-tab" aria-selected="{{ t.on }}">{{ t.label }}<span style="margin-left: 6px; color: #334155; font-weight: 400">{{ t.count }}</span></a>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; padding: 16px 24px; border-bottom: 1px solid #f1f5f9; background: #f8fafc">
+          <label class="r-filter"><span>Behandelaar</span><select><option>Alle behandelaars</option></select></label>
+          <label class="r-filter"><span>Dossier</span><select><option>Alle dossiers</option></select></label>
+          <label class="r-filter"><span>Commissie</span><select><option>Alle commissies</option></select></label>
+          <label class="r-filter"><span>Termijn</span><select><option>Alle termijnen</option></select></label>
+          <label class="r-filter"><span>Stap</span><select><option>Alle stappen</option></select></label>
+        </div>
+        <table class="r-tbl">
+          <colgroup><col style="width: 112px"><col><col style="width: 96px"><col style="width: 124px"><col style="width: 168px"><col style="width: 136px"><col style="width: 150px"></colgroup>
+          <thead><tr><th class="r-th">Nummer</th><th class="r-th">Onderwerp, vragensteller en dossier</th><th class="r-th">Ontvangen</th><th class="r-th">Termijn</th><th class="r-th">Stap</th><th class="r-th">Behandelaar</th><th class="r-th">Status</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+              <tr style="background: {{ r.bg }}">
+                <td class="r-td" style="font-variant-numeric: tabular-nums"><a href="#" style="color: #01689b; text-decoration: none; font-weight: 600">{{ r.nr }}</a></td>
+                <td class="r-td"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.title }}</span><span style="font-size: 13px; color: #334155">{{ r.who }} · dossier <a href="DqDossier.dc.html" style="text-decoration: none">{{ r.file }}</a></span></span></td>
+                <td class="r-td">{{ r.received }}</td>
+                <td class="r-td" style="font-weight: 600; color: {{ r.dueColor }}">{{ r.due }}</td>
+                <td class="r-td"><span class="r-chip" style="white-space: normal; line-height: 1.3">{{ r.step }}</span></td>
+                <td class="r-td">{{ r.owner }}</td>
+                <td class="r-td"><span class="r-day" style="color: {{ r.color }}"><span class="r-track"><span class="r-fill" style="width: {{ r.w }}"></span></span>{{ r.state }}</span></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; font-size: 13px; color: #334155; border-top: 1px solid #f1f5f9">
+          <span>8 van 46 Kamervragen · gesorteerd op termijn</span>
+          <span>Rood: minder dan 5 dagen · oranje: minder dan 10 dagen · de balk is de verstreken termijn</span>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kpis = [['5', 'open in de afdeling', '#154273'], ['2', 'termijn binnen 5 dagen', '#d52b1e'], ['1', 'uitstelbericht verstuurd', '#a65600'], ['96%', 'op tijd beantwoord in 2026', '#39870c']]
+      .map(([value, label, color]) => ({ value, label, color }));
+    const tabs = [['Open', '5', true], ['Termijn deze week', '2'], ['Uitstel gevraagd', '1'], ['Beantwoord', '38']]
+      .map(([label, count, on]) => ({ label, count, on: on ? 'true' : 'false' }));
+    const day = (d, total) => ({ w: Math.min(100, Math.round(d / total * 100)) + '%' });
+    const rows = [
+      ['2026Z04512', 'Toegankelijke overheidswebsites', 'lid Pronk · commissie Digitale Zaken', 'Wdto', '14 nov', 'vr 5 dec', '#d52b1e', 'Antwoorden in concept', 'Lieke van den Berg', 'dag 18 van 21', '#d52b1e', 18, 21, '#fff7f6'],
+      ['2026Z04498', 'Kosten van de Wdto voor gemeenten', 'lid Achterberg · commissie Digitale Zaken', 'Wdto', '17 nov', 'ma 8 dec', '#a65600', 'Afstemming met financiën', 'Noor Bakker', 'dag 15 van 21', '#a65600', 15, 21, '#ffffff'],
+      ['2026Z04530', 'Uitval van het inlogsysteem op 20 november', 'lid Van Dalen · commissie Digitale Zaken', 'Inlogmiddelen', '24 nov', 'ma 15 dec', '#0f172a', 'Informatie bij de uitvoerder', 'Daan Mulder', 'dag 8 van 21', '#154273', 8, 21, '#ffffff'],
+      ['2026Z04541', 'Algoritmes bij de toekenning van subsidies', 'lid Yilmaz · commissie Digitale Zaken', 'Subsidies 2027', '26 nov', 'wo 17 dec', '#0f172a', 'Toegewezen', 'Femke de Wit', 'dag 6 van 21', '#154273', 6, 21, '#ffffff'],
+      ['2026Z04555', 'Digitale inclusie van ouderen', 'lid De Boer · commissie Digitale Zaken', 'Digitale inclusie', '1 dec', 'ma 22 dec', '#0f172a', 'Ontvangen, nog toewijzen', 'nog niemand', 'dag 1 van 21', '#154273', 1, 21, '#ffffff'],
+      ['2026Z04470', 'Inbreng van belangenorganisaties bij de consultatie', 'lid Pronk · commissie Digitale Zaken', 'Wdto', '7 nov', 'vr 12 dec', '#a65600', 'Uitstelbericht verstuurd', 'Lieke van den Berg', 'uitstel, dag 25', '#a65600', 25, 35, '#ffffff'],
+      ['2026Z04431', 'Privacy bij de toegang tot overheidsdiensten', 'lid Achterberg · commissie Digitale Zaken', 'Wdto', '30 okt', '20 nov', '#334155', 'Beantwoord 19 november', 'Tariq El Amrani', 'op tijd, dag 20', '#39870c', 20, 21, '#ffffff'],
+      ['2026Z04402', 'Kosten van inlogmiddelen voor burgers', 'lid Van Dalen · commissie Digitale Zaken', 'Inlogmiddelen', '23 okt', '13 nov', '#334155', 'Beantwoord 12 november', 'Noor Bakker', 'op tijd, dag 20', '#39870c', 20, 21, '#ffffff']
+    ].map(([nr, title, who, file, received, due, dueColor, step, owner, state, color, d, total, bg]) => ({ nr, title, who, file, received, due, dueColor, step, owner, state, color, bg, ...day(d, total) }));
+    return { kpis, tabs, rows };
+  }
+}
+</script>
+</body>
+</html>

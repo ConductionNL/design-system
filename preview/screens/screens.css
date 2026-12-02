@@ -16,13 +16,15 @@ img[data-sc-logo] { object-fit: contain; object-position: left center; }
    "lint", set on <html data-sc-header> by theme.js). The app header
    gets a vertical bar in the primary colour on the far left, the full
    header height and a little below it, with the white emblem near its
-   top; the header's own logo image gives way to it. */
-html[data-sc-header="lint"] header[data-sc-header="app"] { position: relative; z-index: 20; padding-left: 62px !important; }
-html[data-sc-header="lint"] header[data-sc-header="app"]::before {
+   top; the header's own logo image gives way to it. The Rijkshuisstijl
+   boards draw the lint themselves (data-sc-lint); a board from another
+   set gets it from this rule. */
+html[data-sc-header="lint"] header[data-sc-header="app"]:not([data-sc-lint]) { position: relative; z-index: 20; padding-left: 62px !important; }
+html[data-sc-header="lint"] header[data-sc-header="app"]:not([data-sc-lint])::before {
   content: ""; position: absolute; left: 0; top: 0; width: 46px; height: calc(100% + 26px);
   background: var(--sc-primary, #154273) url(assets/rijkshuisstijl/emblem-wit.svg) no-repeat center calc(100% - 5px) / 36px auto;
 }
-html[data-sc-header="lint"] header[data-sc-header="app"] img[data-sc-logo] { display: none; }
+html[data-sc-header="lint"] header[data-sc-header="app"]:not([data-sc-lint]) img[data-sc-logo] { display: none; }
 
 /* Board documents: the KVK header (headerStyle "kvk"). kvk.nl opens every
    page with a thin colour band, magenta into orange, above a white header.

@@ -82,21 +82,22 @@ FRANKENDESK_ROLES = {
 }
 # Rijkshuisstijl literal -> theme role, for the boards under screens-src/rijkshuisstijl/. The literals are
 # the values design-systems.json carries for the rijkshuisstijl system (derived by sc_from_thematiq.py from
-# thematiq's css/tokens/rijkshuisstijl.css, the NL Design System community tokens): lintblauw for every
-# action, donkerblauw for links, hemelblauw as the second blue, the cool greys for text, lines and grounds.
+# thematiq's css/tokens/rijkshuisstijl.css and its override layer, the NL Design System community tokens):
+# lintblauw for every action and for a field's edge, donkerblauw for links, hemelblauw as the second blue,
+# the cool greys for text, lines and grounds, as the source (rijkshuisstijl-community) gives each role.
 RIJKSHUISSTIJL_ROLES = {
-    '#154273': 'primary',        # lintblauw-500: the lint, buttons, headings, the active row
+    '#154273': 'primary',        # lintblauw-500: the lint, buttons, headings, the nav bar, a field's edge
     '#162f50': 'primary-deep',   # lintblauw-600: hover
-    '#dce3ea': 'primary-light',  # lintblauw-50: the active row, the tile ground, chips on a blue tint
+    '#dce3ea': 'primary-light',  # lintblauw-50: the hover wash, the open app's tile, chips on a blue tint
     '#007bc7': 'accent',         # hemelblauw-500: the current step, highlights
     '#01496c': 'accent-deep',    # donkerblauw hover
     '#0f172a': 'work-ink',       # cool-grey-900: text
-    '#475569': 'work-muted',     # cool-grey-600: secondary text (7.6:1 on white, 6.9:1 on the ground)
-    '#cbd5e1': 'work-line',      # cool-grey-300: hairlines and card edges
-    '#f1f5f9': 'work-soft',      # cool-grey-100: row dividers, soft grounds
+    '#334155': 'work-muted',     # cool-grey-700: the source's subtle text (10.4:1 on white)
+    '#cbd5e1': 'work-line',      # cool-grey-300: hairlines, card edges, table rules
+    '#f1f5f9': 'work-soft',      # cool-grey-100: a chip's ground, soft grounds
     '#f8fafc': 'work-ground',    # cool-grey-50: the page ground
-    '#e2e8f0': 'work-chip',      # cool-grey-200: chips and counters
-    '#64748b': 'work-field',     # cool-grey-500: the form-control edge
+    '#e2e8f0': 'work-chip',      # cool-grey-200: the hover ground, counters
+    '#64748b': 'work-field',     # cool-grey-500: a placeholder, the search icon
     '#01689b': 'link',           # donkerblauw-500: links
     '#c64e0b': 'buildiq',
 }

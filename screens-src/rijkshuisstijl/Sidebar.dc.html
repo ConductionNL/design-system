@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Rijkshuisstijl werkplek: app-zijbalk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#01689b}a:hover{color:#01496c}
+</style>
+</helmet>
+<nav aria-label="{{ appName }}" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #0f172a; width: 100%; min-height: 100%; box-sizing: border-box; background: #ffffff; border-right: 1px solid #cbd5e1; padding: 40px 14px 20px; display: flex; flex-direction: column; gap: 22px">
+  <a href="{{ primaryHref }}" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 2px; background: #154273; color: #ffffff; font: 700 15px 'Fira Sans', system-ui, sans-serif; text-decoration: none">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>{{ primary }}
+  </a>
+  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <sc-if value="{{ g.hasTitle }}" hint-placeholder-val="{{ true }}"><span style="padding: 0 10px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #334155">{{ g.title }}</span></sc-if>
+      <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="4">
+        <a href="{{ it.href }}" aria-current="{{ it.current }}" style="{{ it.style }}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="flex: none"><path d="{{ it.icon }}"></path></svg>
+          <span style="flex: 1">{{ it.label }}</span>
+          <sc-if value="{{ it.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 2px; background: {{ it.badgeBg }}; color: {{ it.badgeFg }}; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ it.badge }}</span></sc-if>
+        </a>
+      </sc-for>
+    </div>
+  </sc-for>
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 2px">
+    <span style="padding: 0 10px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #334155">Mijn weergaven</span>
+    <sc-for list="{{ pinned }}" as="it" hint-placeholder-count="2">
+      <a href="{{ it.href }}" aria-current="{{ it.current }}" style="{{ it.style }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="flex: none"><path d="M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z"></path></svg><span style="flex: 1">{{ it.label }}</span></a>
+    </sc-for>
+    <div style="height: 10px"></div>
+    <a href="#" style="display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 10px; border-radius: 2px; color: #0f172a; text-decoration: none; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="flex: none"><path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"></path></svg>Hulp en werkwijzen</a>
+    <a href="{{ settingsHref }}" aria-current="{{ settingsCurrent }}" style="{{ settingsStyle }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="flex: none"><path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10Z"></path></svg>Geavanceerd</a>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"dossiq"},"active":{"editor":"text","default":"Mijn werk"},"$preview":{"width":264,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const app = this.props.app ?? 'dossiq';
+    const active = this.props.active ?? 'Mijn werk';
+    const I = {
+      dashboard: 'M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z',
+      inbox: 'M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z',
+      queue: 'M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z',
+      folder: 'M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z',
+      pen: 'M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z',
+      question: 'M15.07,11.25L14.17,12.17C13.45,12.89 13,13.5 13,15H11V14.5C11,13.39 11.45,12.39 12.17,11.67L13.41,10.41C13.78,10.05 14,9.55 14,9C14,7.89 13.1,7 12,7A2,2 0 0,0 10,9H8A4,4 0 0,1 12,5A4,4 0 0,1 16,9C16,9.88 15.64,10.67 15.07,11.25M13,19H11V17H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z',
+      tasks: 'M19,19H5V5H15V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V11H19M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z',
+      org: 'M18,15H16V17H18M18,11H16V13H18M20,19H12V17H14V15H12V13H14V11H12V9H20M10,7H8V5H10M10,11H8V9H10M10,15H8V13H10M10,19H8V17H10M6,7H4V5H6M6,11H4V9H6M6,15H4V13H6M6,19H4V17H6M12,7V3H2V21H22V7H12Z',
+      person: 'M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z',
+      phone: 'M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z',
+      mail: 'M22 6C22 4.9 21.1 4 20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6M20 6L12 11L4 6H20M20 18H4V8L12 13L20 8V18Z',
+      book: 'M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z',
+      calendar: 'M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z'
+    };
+    const raw = app === 'pipelinq' ? [
+      { title: '', items: [['Dashboard', 'LpToday.dc.html', I.dashboard], ['Mijn opvolging', 'PqOrganisation.dc.html', I.inbox, 3], ['Afspraken', '#', I.calendar]] },
+      { title: 'Stakeholders', items: [['Organisaties', 'PqOrganisation.dc.html', I.org], ['Contactpersonen', 'PqOrganisation.dc.html', I.person], ['Contactmomenten', 'PqOrganisation.dc.html', I.phone], ['Consultaties', '#', I.mail]] },
+      { title: 'Lijsten', items: [['Belanghebbenden per dossier', '#', I.queue], ['Woordvoerders', '#', I.book]] }
+    ] : [
+      { title: '', items: [['Dashboard', 'LpToday.dc.html', I.dashboard], ['Mijn werk', 'DqDossier.dc.html', I.inbox, 6], ['Te paraferen', 'DqNota.dc.html', I.pen, 2]] },
+      { title: 'Beleid en wetgeving', items: [['Dossiers', 'DqDossier.dc.html', I.folder], ["Nota's", 'DqNota.dc.html', I.pen], ['Kamervragen', 'DqKamervragen.dc.html', I.question, 5], ['Taken', '#', I.tasks]] },
+      { title: 'Relaties', items: [['Organisaties', 'PqOrganisation.dc.html', I.org], ['Personen', '#', I.person]] }
+    ];
+    const pinnedRaw = app === 'pipelinq'
+      ? [['Consultatie Wdto', 'PqOrganisation.dc.html'], ['Koepels en uitvoerders', 'PqOrganisation.dc.html']]
+      : [['Termijn deze week', 'DqKamervragen.dc.html'], ['Dossier Wdto', 'DqDossier.dc.html']];
+    const base = 'display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; text-decoration: none; font-size: 15px; ';
+    const style = (on) => base + (on ? 'background: #e8f0f8; color: #154273; font-weight: 700; box-shadow: inset 3px 0 0 #154273;' : 'color: #0f172a; font-weight: 400;');
+    const groups = raw.map((g) => ({
+      title: g.title, hasTitle: !!g.title,
+      items: g.items.map(([label, href, icon, badge]) => ({ label, href, icon, badge: badge ?? '', hasBadge: !!badge,
+        badgeBg: label === 'Kamervragen' ? '#ffb612' : '#e8f0f8', badgeFg: label === 'Kamervragen' ? '#0f172a' : '#154273',
+        current: label === active ? 'page' : 'false', style: style(label === active) }))
+    }));
+    const pinned = pinnedRaw.map(([label, href]) => ({ label, href, current: label === active ? 'page' : 'false', style: style(label === active) }));
+    const settingsOn = active === 'Geavanceerd';
+    return {
+      appName: app === 'pipelinq' ? 'Pipelinq' : 'Dossiq', groups, pinned,
+      primary: app === 'pipelinq' ? 'Nieuw contactmoment' : 'Nieuwe nota',
+      primaryHref: app === 'pipelinq' ? 'PqOrganisation.dc.html' : 'DqNota.dc.html',
+      settingsHref: '#', settingsCurrent: settingsOn ? 'page' : 'false', settingsStyle: style(settingsOn)
+    };
+  }
+}
+</script>
+</body>
+</html>

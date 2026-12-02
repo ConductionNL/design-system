@@ -36,6 +36,66 @@ function __compdiffChromeParts() {
 	}
 	const text = (el) => (el ? (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim() : '')
 	const box = (el) => el.getBoundingClientRect()
+	// Laid out but covered: another layer is painted over it (a navigation footer drawn over the last items). Probed at
+	// three points across its middle; covered when, at most of them, a layer above the part (neither inside it nor around
+	// it) paints a solid ground. A see-through layer (a click catcher, a tour's dimming scrim) hides nothing. A point
+	// outside the window says nothing either way.
+	const solid = (c) => { const p = parseColour(c); return !!p && p[3] >= 0.9 }
+	const covered = (el) => {
+		const r = box(el)
+		const pts = [0.5, 0.2, 0.8].map((f) => [r.left + r.width * f, r.top + r.height / 2]).filter(([x, y]) => x >= 0 && y >= 0 && x < VW && y < VH)
+		if (!pts.length) return false
+		// A layer paints over the part when it draws a solid ground of its own and is not faded out (a transparent menu
+		// button laid over a drawn user chip paints nothing).
+		const paintsOver = (e) => {
+			const cs = getComputedStyle(e)
+			if (!(solid(cs.backgroundColor) || cs.backgroundImage.startsWith('url('))) return false
+			for (let a = e; a; a = a.parentElement) if (Number(getComputedStyle(a).opacity) <= 0.05) return false
+			return true
+		}
+		const hidden = pts.filter(([x, y]) => {
+			for (const e of document.elementsFromPoint(x, y)) {
+				if (el.contains(e) || e.contains(el)) return false
+				if (paintsOver(e)) return true
+			}
+			return false
+		})
+		return hidden.length * 2 > pts.length
+	}
+	// What an element draws in its ::before and ::after (a divider, a count on the bell): each drawn pseudo-element with
+	// its box in the page and its text. getComputedStyle gives a pseudo-element's size and offsets but no box, so the box
+	// is placed as CSS lays it out: absolutely from its offsets (plus a translate), or in the flow at the start (::before)
+	// or end (::after) of its element's content, centred across the line.
+	const pseudos = (el) => {
+		const out = []
+		const q = box(el), cs = getComputedStyle(el)
+		for (const which of ['::before', '::after']) {
+			const ps = getComputedStyle(el, which)
+			if (!ps.content || ps.content === 'none' || ps.content === 'normal' || ps.display === 'none' || ps.visibility === 'hidden' || Number(ps.opacity) <= 0.05) continue
+			let w = px(ps.width), h = px(ps.height)
+			if (!w) w = Math.max(px(ps.minWidth), px(ps.paddingLeft) + px(ps.paddingRight))
+			if (!h) h = Math.max(px(ps.minHeight), px(ps.lineHeight))
+			if (w < 1 || h < 1) continue
+			let x, y
+			const bl = px(cs.borderLeftWidth), bt = px(cs.borderTopWidth)
+			if (ps.position === 'absolute' || ps.position === 'fixed') {
+				const base = ps.position === 'fixed' ? { left: 0, top: 0, right: VW, bottom: VH } : { left: q.left + bl, top: q.top + bt, right: q.right - px(cs.borderRightWidth), bottom: q.bottom - px(cs.borderBottomWidth) }
+				x = ps.left !== 'auto' ? base.left + px(ps.left) : ps.right !== 'auto' ? base.right - px(ps.right) - w : base.left
+				y = ps.top !== 'auto' ? base.top + px(ps.top) : ps.bottom !== 'auto' ? base.bottom - px(ps.bottom) - h : base.top
+				const t = (ps.transform || '').match(/^matrix\(([^)]*)\)$/)
+				if (t) { const m = t[1].split(',').map(Number); x += m[4] || 0; y += m[5] || 0 }
+			} else {
+				x = which === '::before' ? q.left + bl + px(cs.paddingLeft) + px(ps.marginLeft) : q.right - px(cs.borderRightWidth) - px(cs.paddingRight) - px(ps.marginRight) - w
+				y = q.top + (q.height - h) / 2
+			}
+			// The text it draws: a string, or the attribute an attr() reads.
+			const c = ps.content
+			const a = c.match(/^attr\(([\w-]+)\)$/)
+			const label = a ? el.getAttribute(a[1]) || '' : (c.match(/^"(.*)"$/) || [null, ''])[1]
+			out.push({ el, which, ps, text: label.trim(), rect: { left: x, top: y, width: w, height: h, right: x + w, bottom: y + h } })
+		}
+		return out
+	}
 	const rect = (el) => { const r = box(el); return { x: round(r.x), y: round(r.y), w: round(r.width), h: round(r.height) } }
 	// The first visible text run in an element, at its own element: what a reader sees as the label's type.
 	// Text for screen readers only, clipped to a 1px box (" (opent in een nieuw tabblad)" inside a link's name): no
@@ -96,7 +156,13 @@ function __compdiffChromeParts() {
 			const cs = getComputedStyle(e), r = box(e)
 			return opaque(cs.backgroundColor) && cs.backgroundColor !== bgBehind(e.parentElement) && r.height <= 28 && r.width <= 48
 		})
-		if (!b) return null
+		if (!b) {
+			// A count drawn by CSS on the control or inside it (content: attr(data-count) on the bell's ::after).
+			const p = [root, ...root.querySelectorAll('*')].filter((e) => visible(e)).flatMap(pseudos)
+				.find((s) => /^[0-9]+\+?$/.test(s.text) && opaque(s.ps.backgroundColor) && s.rect.height <= 28 && s.rect.width <= 48)
+			if (!p) return null
+			return { el: null, props: { h: round(p.rect.height), minWidth: round(p.rect.width), borderRadius: Math.min(px(p.ps.borderTopLeftRadius), p.rect.height / 2), background: p.ps.backgroundColor, color: p.ps.color, fontSize: px(p.ps.fontSize), fontWeight: Number(p.ps.fontWeight) } }
+		}
 		const cs = getComputedStyle(b), r = box(b)
 		return { el: b, props: { h: round(r.height), minWidth: round(r.width), borderRadius: Math.min(px(cs.borderTopLeftRadius), r.height / 2), background: cs.backgroundColor, color: cs.color, fontSize: px(cs.fontSize), fontWeight: Number(cs.fontWeight) } }
 	}
@@ -104,7 +170,10 @@ function __compdiffChromeParts() {
 	const markOf = (root) => {
 		if (badgeOf(root)) return 'count'
 		const dot = [...root.querySelectorAll('*')].find((e) => { if (!shown(e) || e.textContent.trim()) return false; const q = box(e), cs = getComputedStyle(e); return q.width >= 4 && q.width <= 14 && Math.abs(q.width - q.height) <= 1 && opaque(cs.backgroundColor) && cs.backgroundColor !== bgBehind(e.parentElement) })
-		return dot ? 'dot' : 'absent'
+		if (dot) return 'dot'
+		// A dot drawn by CSS (the bell's ::after while something is unread).
+		const pdot = [root, ...root.querySelectorAll('*')].filter((e) => shown(e)).flatMap(pseudos).find((s) => !s.text && s.rect.width >= 4 && s.rect.width <= 14 && Math.abs(s.rect.width - s.rect.height) <= 1 && opaque(s.ps.backgroundColor))
+		return pdot ? 'dot' : 'absent'
 	}
 	// Whether an item is the current one: aria-current, aria-selected, or an active class on it or its list item.
 	const current = (el) => {
@@ -156,7 +225,9 @@ function __compdiffChromeParts() {
 	const leafText = (el) => textLeaves(el).filter((t) => !/^\s*[0-9]+\+?\s*$/.test(t.text) || textLeaves(el).length === 1)
 
 	const parts = []
-	const add = (part, el, props, label) => parts.push({ el, role: 'chrome', part, title: label ? `${part} ${label}` : part, label: label || null, rect: rect(el), props })
+	// A part that something else is painted over is not seen, so it is not measured: the board's part it stands for is
+	// then missing on live, which is what people see.
+	const add = (part, el, props, label) => { if (!covered(el)) parts.push({ el, role: 'chrome', part, title: label ? `${part} ${label}` : part, label: label || null, rect: rect(el), props }) }
 
 	// ---- The top bar ----------------------------------------------------------------------------------------------
 	const bars = [...document.querySelectorAll('header[data-sc-header], #header, body > header, [role=banner], header')]
@@ -274,8 +345,28 @@ function __compdiffChromeParts() {
 		}
 		const inSearch = (el) => search && (search.contains(el) || el.contains(search) || (search.closest('[role=search], form') || search).contains(el))
 		// Separators: a thin vertical rule between groups.
-		const rules = [...bar.querySelectorAll('*')].filter((e) => shown(e) && onBar(e) && box(e).width <= 2 && box(e).height >= 16 && box(e).height <= 48 && opaque(getComputedStyle(e).backgroundColor) && !e.children.length)
-		rules.sort((a, b) => box(a).left - box(b).left).forEach((e, i) => add('header: separator', e, { h: round(box(e).height), background: getComputedStyle(e).backgroundColor }, String(i + 1)))
+		// The rule is drawn by an element of its own, by one side's border of an element of the rule's height, or by an
+		// element's ::before or ::after (a 1px divider before the user menu). Each is one separator, wherever it comes from.
+		const ruleSize = (w, h) => w <= 2 && h >= 16 && h <= 48
+		const shownOnBar = [...bar.querySelectorAll('*')].filter((e) => shown(e) && onBar(e))
+		const rules = []
+		for (const e of shownOnBar) {
+			const q = box(e), cs = getComputedStyle(e)
+			if (ruleSize(q.width, q.height) && opaque(cs.backgroundColor) && !e.children.length) { rules.push({ el: e, x: q.left, rect: rect(e), h: q.height, background: cs.backgroundColor }); continue }
+			if (q.height >= 16 && q.height <= 48 && !(px(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none') && !(px(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== 'none')) {
+				for (const side of ['Left', 'Right']) {
+					const w = px(cs[`border${side}Width`])
+					if (!(w > 0 && w <= 2 && cs[`border${side}Style`] !== 'none' && opaque(cs[`border${side}Color`]))) continue
+					const x = side === 'Left' ? q.left : q.right - w
+					rules.push({ el: e, x, rect: { x: round(x), y: round(q.top), w: round(w), h: round(q.height) }, h: q.height, background: cs[`border${side}Color`] })
+				}
+			}
+			for (const s of pseudos(e)) {
+				if (s.text || !ruleSize(s.rect.width, s.rect.height) || !opaque(s.ps.backgroundColor)) continue
+				rules.push({ el: e, x: s.rect.left, rect: { x: round(s.rect.left), y: round(s.rect.top), w: round(s.rect.width), h: round(s.rect.height) }, h: s.rect.height, background: s.ps.backgroundColor })
+			}
+		}
+		rules.sort((a, b) => a.x - b.x).forEach((r, i) => parts.push({ el: r.el, role: 'chrome', part: 'header: separator', title: `header: separator ${i + 1}`, label: String(i + 1), rect: r.rect, props: { h: round(r.h), background: r.background } }))
 		// Controls: pinned app links (text links), text buttons (create), icon buttons (app menu, notifications, contacts).
 		const ctls = [...bar.querySelectorAll('a, button, [role=button], [role=menuitem], [role=link]')]
 			.filter((c) => visible(c) && onBar(c) && !inBrand(c) && !inUser(c) && !inSearch(c) && !c.parentElement.closest('a, button, [role=button]'))
@@ -321,7 +412,7 @@ function __compdiffChromeParts() {
 			}
 			rows.push(row)
 			const badge = badgeOf(row)
-			const lf = leafText(c).filter((t) => !badge || !badge.el.contains(t.el))[0]
+			const lf = leafText(c).filter((t) => !badge || !badge.el || !badge.el.contains(t.el))[0]
 			const ic = iconOf(c)
 			const label = lf ? lf.text : text(c)
 			const g = paintedGround(row)

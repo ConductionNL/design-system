@@ -839,12 +839,33 @@ window.__compdiffExtract = function () {
 			return b.tagName === 'BUTTON' || opaque(bcs.backgroundColor) || nBorders(b) >= 3
 		})
 		const sub = [...container.querySelectorAll('p, span, div')].find((e) => visible(e) && !e.children.length && e.textContent.trim() && e.getBoundingClientRect().top > tb.y + tb.h - 2 && !e.closest('button, a'))
+		// The band the title sits on (a greeting band across the page): the nearest box around the title, short of the
+		// page, whose own ground is tinted against what lies behind it, or that paints a page-wide tinted pseudo-element
+		// (a full-bleed ::before). Its height belongs to the header, so a taller band is a flag on the header, not a
+		// missing card.
+		const headerBand = () => {
+			for (let p = h1.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+				const pr = p.getBoundingClientRect()
+				if (pr.height >= window.innerHeight * 0.6) break
+				const pcs = getComputedStyle(p)
+				const tint = opaque(pcs.backgroundColor) && pcs.backgroundColor !== (p.parentElement ? bgBehind(p.parentElement) : 'rgb(255, 255, 255)')
+				if (tint && pr.width >= VW * 0.9) return { h: round(pr.height), background: pcs.backgroundColor }
+				for (const which of ['::before', '::after']) {
+					const ps = getComputedStyle(p, which)
+					if (ps.content === 'none' || ps.content === 'normal' || !opaque(ps.backgroundColor) || px(ps.width) < VW * 0.9) continue
+					return { h: round(px(ps.height) || pr.height), background: ps.backgroundColor }
+				}
+			}
+			return null
+		}
+		const band = headerBand()
 		components.push({
 			role: 'pageHeader', title: h1.textContent.trim().replace(/\s+/g, ' ').slice(0, 80), rect: rect(container),
 			header: { ...font(textEl(h1)), titleX: tb.x, titleY: tb.y, actions: btns.length },
 			subtitle: sub ? { ...font(sub), gapBelowTitle: round(sub.getBoundingClientRect().top - (tb.y + tb.h)) } : null,
 			buttons: btns.map(headerButton),
 			quickActions: { separate: false },
+			...(band ? { band } : {}),
 		})
 	}
 

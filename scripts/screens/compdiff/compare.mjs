@@ -23,18 +23,34 @@ function titleSimilarity (a, b) {
 	return inter / (ta.size + tb.size - inter || 1)
 }
 const TITLED = (c) => CARDLIKE.has(c.role) && c.title
+// A figure tile: a card whose "title" is its number ("7", "3,4"). The number follows the data, so it is no title to pair
+// by; such tiles pair by position and their values are reported as data.
+export const isFigure = (c) => CARDLIKE.has(c.role) && !!c.title && /\d/.test(c.title) && !norm(c.title)
+const inside = (o, i) => i.x >= o.x - 4 && i.x + i.w <= o.x + o.w + 4 && i.y >= o.y - 4 && i.y + i.h <= o.y + o.h + 4
+// The band the page title sits on (a greeting band across the page), drawn as a card on one side and as the header's
+// ground on the other: a page-wide untitled-or-same-titled card around the page header. It is part of the page header
+// (compareProps reports its height as band.h), not a card of its own.
+export function headerBandCard (list) {
+	const ph = list.find((c) => c.role === 'pageHeader')
+	if (!ph) return null
+	return list.find((c) => c.role === 'card' && c.rect.w >= 1440 * 0.9 && inside(c.rect, ph.rect)
+		&& (!c.title || norm(c.title) === norm(ph.title))) || null
+}
 
 export function pairComponents (board, live, H) {
 	// Every card pairs, including each card of a deck (a column of same-width widgets is a deck too). Only the cards
 	// past a deck's first that find no counterpart are left out: how many cards a deck holds follows the data.
 	const pairs = []
 	const usedB = new Set(), usedL = new Set()
-	const take = (b, l, by) => { usedB.add(b); usedL.add(l); pairs.push({ board: b, live: l, by, name: b.title && b.role !== 'tabs' && b.role !== 'table' && b.role !== 'toolbar' && b.role !== 'pager' && b.role !== 'map' ? b.title : `${b.role}@${Math.round(b.rect.x)},${Math.round(b.rect.y)}` }) }
+	const take = (b, l, by) => { usedB.add(b); usedL.add(l); pairs.push({ board: b, live: l, by, name: b.title && !isFigure(b) && b.role !== 'tabs' && b.role !== 'table' && b.role !== 'toolbar' && b.role !== 'pager' && b.role !== 'map' ? b.title : `${b.role}@${Math.round(b.rect.x)},${Math.round(b.rect.y)}` }) }
+	// A header band drawn as a card nests what it holds one level deeper on that side only: count depth without it.
+	const bandB = headerBandCard(board), bandL = headerBandCard(live)
+	const depthOf = (c, band) => (c.depth || 0) - (band && c !== band && (c.depth || 0) > 0 && inside(band.rect, c.rect) ? 1 : 0)
 	const pos = (b, l) => {
 		const cx = (r) => r.x + r.w / 2
 		// A popup's nesting follows where the library mounts it (NcActions teleports its menu out of the panel), not the
 		// page, so two popups are not kept apart by their depth.
-		const depth = b.popup && l.popup ? 0 : Math.abs((b.depth || 0) - (l.depth || 0))
+		const depth = b.popup && l.popup ? 0 : Math.abs(depthOf(b, bandB) - depthOf(l, bandL))
 		return Math.abs(cx(b.rect) - cx(l.rect)) / 1440 + 0.5 * Math.abs(b.rect.y - l.rect.y) / H + Math.abs(b.rect.w - l.rect.w) / 1440 + 0.2 * depth
 	}
 	// 0. Chrome parts (compdiff --chrome, chrome.js) pair only within their part ("nav: item" with "nav: item").
@@ -64,13 +80,27 @@ export function pairComponents (board, live, H) {
 	}
 	// 2b. An untitled card whose lead line (a KPI tile's label over its value) is a title on the other side, in the same
 	// column: one card, drawn with a heading on one side and a plain label on the other. compareProps reports the header.
-	const lead = (t, u) => t.title && !u.title && u.lead && CARDLIKE.has(t.role) && group(t) === group(u) && norm(u.lead) === norm(t.title)
+	const lead = (t, u) => t.title && !isFigure(t) && !u.title && u.lead && CARDLIKE.has(t.role) && group(t) === group(u) && norm(u.lead) === norm(t.title)
 		&& Math.min(t.rect.x + t.rect.w, u.rect.x + u.rect.w) - Math.max(t.rect.x, u.rect.x) > 0.5 * Math.min(t.rect.w, u.rect.w)
 	for (const b of board) {
 		if (usedB.has(b)) continue
 		const l = live.filter((x) => !usedL.has(x) && (lead(b, x) || lead(x, b))).sort((x, y) => pos(b, x) - pos(b, y))[0]
 		if (l) take(b, l, 'lead')
 	}
+	// 2c. Figure tiles pair with figure tiles by position: a row of KPI tiles whose numbers differ ("1" against "0")
+	// is the same row. compareProps reports the numbers as data.
+	const figs = []
+	for (const b of board) {
+		if (usedB.has(b) || !isFigure(b)) continue
+		for (const l of live) {
+			if (usedL.has(l) || !isFigure(l) || group(b) !== group(l) || !!b.popup !== !!l.popup) continue
+			if (Math.abs(b.rect.y - l.rect.y) > Math.max(48, b.rect.h, l.rect.h)) continue
+			const cost = pos(b, l)
+			if (cost <= 0.2) figs.push({ b, l, cost })
+		}
+	}
+	figs.sort((x, y) => x.cost - y.cost)
+	for (const { b, l } of figs) if (!usedB.has(b) && !usedL.has(l)) take(b, l, 'figure')
 	// 3. Role and position for the rest. A titled component only pairs by position with an untitled one or a
 	// near neighbour, so two different widgets are not compared as one.
 	const cand = []
@@ -111,7 +141,7 @@ export function pairComponents (board, live, H) {
 	cand.sort((x, y) => x.cost - y.cost)
 	for (const { b, l } of cand) if (!usedB.has(b) && !usedL.has(l)) take(b, l, 'position')
 	// A component that starts below the captured frame is measured only as a counterpart: unpaired, it is not counted.
-	const counted = (c) => (!c.record || c.record.index === 0) && !c.belowFrame
+	const counted = (c) => (!c.record || c.record.index === 0) && !c.belowFrame && c !== bandB && c !== bandL
 	// An untitled card that only frames a paired table (and its pager) is that table's frame: one side may draw the
 	// frame as a card, the other as the table's own border. It is neither missing nor extra.
 	const hugs = (o, i) => i.x >= o.x - 4 && i.x + i.w <= o.x + o.w + 4 && i.y >= o.y - 4 && i.y + i.h <= o.y + o.h + 4
@@ -222,6 +252,8 @@ export function compareProps (b, l) {
 	if (b.legacyQuickActions || l.legacyQuickActions) { delete fb.buttons; delete fl.buttons }
 	// A toolbar that wrapped holds whatever the data put on its lines (a search row, more chips): its control count follows.
 	if (b.wrapped || l.wrapped) { delete fb.controls; delete fl.controls }
+	// A figure tile's number follows the data: reported, never flagged.
+	if (isFigure(b) && isFigure(l)) rows.push({ prop: 'value', board: b.title, live: l.title, delta: null, flag: null })
 	// Chrome presence: a title row on one side only.
 	if (CARDLIKE.has(role) && !!b.header !== !!l.header) rows.push({ prop: 'header (title row)', board: b.header ? 'present' : 'absent', live: l.header ? 'present' : 'absent', delta: null, flag: 'chrome' })
 	const keys = [...new Set([...Object.keys(fb), ...Object.keys(fl)])]

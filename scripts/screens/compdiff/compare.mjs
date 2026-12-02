@@ -198,6 +198,8 @@ function kind (p) {
 	if (p === 'structure') return 'structure'
 	// A chrome part's state: which item is current, whether it shows a count, a field or a button, a gradient.
 	if (/^props\.(.*\.)?(current|badge|shape|icon|gradient|present)$/.test(p)) return 'state'
+	// The number a badge shows (the bell's 3, a nav item's 42): another number is another state, flagged like one.
+	if (/^props\.count\.text$/.test(p)) return 'state'
 	if (/^props\.(.*\.)?(w|minWidth)$/.test(p)) return 'size'
 	if (/(^|\.)(actions|tabCount|controls|buttons)$/.test(p)) return 'chrome'
 	if (/[cC]olor$|background/.test(p)) return 'color'

@@ -77,6 +77,7 @@ test('the navigation is measured as a create button, items with their state and 
 	assert.equal(active.current, true)
 	assert.equal(active.accent.width, 3)
 	assert.equal(active.badge, 'count')
+	assert.match(active.count.text, /^[0-9]+$/)
 	assert.equal(parts['nav: item Mijn werk'].props.current, false)
 })
 
@@ -195,6 +196,7 @@ test('a count drawn by CSS on the bell (::after with attr()) is a count badge', 
 	assert.equal(bell.props.count.h, 18)
 	assert.equal(bell.props.count.background, 'rgb(255, 153, 0)')
 	assert.equal(bell.props.count.fontWeight, 700)
+	assert.equal(bell.props.count.text, '3')
 	const dot = await measure(PSEUDO_BAR.replace('bell BELL"', 'bell unread"'))
 	assert.equal(dot.components.find((c) => c.title === 'header: icon button Meldingen').props.badge, 'dot')
 	const none = await measure(PSEUDO_BAR.replace('bell BELL"', 'bell"'))

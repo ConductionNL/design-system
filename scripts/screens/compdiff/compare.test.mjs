@@ -436,3 +436,9 @@ test('an avatar of a list row that live does not draw does not take the same ini
 	assert.equal(r.pairs.length, 1)
 	assert.equal(r.pairs[0].board.props.h, 40)
 })
+
+test('the number a badge shows is compared: 5 on live against 3 on the board is a state flag', () => {
+	const bell = (text) => ({ role: 'chrome', title: 'header: icon button Meldingen', rect: { x: 0, y: 0, w: 36, h: 36 }, props: { badge: 'count', count: { text, h: 18, minWidth: 18 } } })
+	assert.equal(compareProps(bell('3'), bell('5')).find((r) => r.prop === 'props.count.text').flag, 'state')
+	assert.equal(compareProps(bell('3'), bell('3')).find((r) => r.prop === 'props.count.text').flag, null)
+})

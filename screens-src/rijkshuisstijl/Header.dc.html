@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Rijkshuisstijl werkplek: bovenbalk met lint</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#01689b}a:hover{color:#01496c}
+.r-h{font-family:'Fira Sans',system-ui,sans-serif;color:#154273;font-weight:700;margin:0;line-height:1.2}
+.r-sect{font-family:'Fira Sans',system-ui,sans-serif;color:#154273;font-weight:700;font-size:18px;margin:0;line-height:1.2}
+.r-card{background:#ffffff;border:1px solid #cbd5e1;border-radius:4px;box-sizing:border-box}
+.r-btn,.r-btn-2,.r-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:2px;font:700 15px 'Fira Sans',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.r-btn{border:1px solid #154273;background:#154273;color:#ffffff}
+.r-btn-2{border:1px solid #154273;background:#ffffff;color:#154273}
+.r-btn-3{border:1px solid #64748b;background:#ffffff;color:#0f172a;font-weight:600}
+.r-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:2px;background:#e8e9ea;color:#0f172a;font-size:13px;font-weight:500;white-space:nowrap}
+.r-chip-blue{background:#dce3ea;color:#154273}
+.r-muted{color:#334155}
+.r-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #f1f5f9}
+.r-dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;font-size:15px}
+.r-dl div{display:flex;flex-direction:column;gap:3px;padding-bottom:10px;border-bottom:1px solid #f1f5f9}
+.r-dl dt{font-size:13px;color:#334155}.r-dl dd{margin:0;font-weight:500}
+.r-tab{display:inline-flex;align-items:center;height:40px;padding:0 14px;font-size:15px;color:#0f172a;text-decoration:none;border-bottom:3px solid transparent}
+.r-tab[aria-selected="true"]{color:#154273;font-weight:700;border-bottom-color:#154273;background:#ffffff}
+.r-th{font-size:13px;font-weight:700;color:#334155;text-align:left;padding:10px 14px;border-bottom:1px solid #cbd5e1;background:#ffffff;white-space:nowrap}
+.r-td{font-size:15px;padding:12px 14px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+.r-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.r-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.r-lint{position:absolute;left:0;top:0;width:46px;height:calc(100% + 22px);background:#154273;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;box-sizing:border-box;z-index:20}
+</style>
+</helmet>
+<header data-sc-header="app" data-sc-lint style="position: relative; font-family: 'Fira Sans', system-ui, sans-serif; color: #0f172a; width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid #154273">
+  <a href="LpToday.dc.html" class="r-lint" aria-label="Ministerie van Voorbeeldzaken, naar de startpagina"><img src="/_blob/rh-emblem-wit" alt="" style="width: 30px; height: 30px"></a>
+  <div style="min-height: 72px; padding: 0 20px 0 62px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px">
+      <a href="LpToday.dc.html" aria-label="Ministerie van Voorbeeldzaken, {{ app }}" style="display: flex; align-items: center; min-height: 48px; color: #0f172a; text-decoration: none">
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org style="font-size: 12px; color: #334155; white-space: nowrap">Ministerie van Voorbeeldzaken</span><strong class="r-h" style="font-size: 18px; white-space: nowrap; color: #0f172a">{{ app }}</strong></span>
+      </a>
+      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: #cbd5e1"></span>
+      <button type="button" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 2px; background: {{ menuBg }}; color: #154273; display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z"></path></svg>
+      </button>
+      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 6px">
+        <sc-for list="{{ pins }}" as="p" hint-placeholder-count="3">
+          <a href="{{ p.href }}" aria-current="{{ p.current }}" style="{{ p.style }}">{{ p.name }}</a>
+        </sc-for>
+      </nav>
+    </div>
+    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 420px; position: relative">
+      <label for="rh-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#334155" style="position: absolute; left: 14px; top: 11px"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="rh-zoek" type="search" placeholder="{{ placeholder }}" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 14px 0 42px; border: 1px solid #64748b; border-radius: 2px; background: #ffffff; font: 400 15px 'Fira Sans', system-ui, sans-serif; color: #0f172a">
+    </form>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      <sc-if value="{{ createBar }}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="r-btn" aria-haspopup="menu" style="height: 40px; padding: 0 14px 0 12px; margin-right: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>{{ create }}</button>
+      </sc-if>
+      <button type="button" aria-label="Meldingen, {{ notifications }} nieuw" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 2px; background: transparent; color: #154273; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span style="position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #ffb612; color: #0f172a; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ notifications }}</span>
+      </button>
+      <button type="button" aria-label="Contacten" style="width: 44px; height: 44px; border: 0; border-radius: 2px; background: transparent; color: #154273; display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16Z"></path></svg>
+      </button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: #cbd5e1; margin: 0 6px"></span>
+      <button type="button" aria-label="Menu van {{ user }}" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 4px; border: 0; border-radius: 2px; background: transparent; font: 400 15px 'Fira Sans', system-ui, sans-serif; color: #0f172a">
+        <span style="width: 36px; height: 36px; border-radius: 18px; background: #154273; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">{{ initials }}</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 600">{{ user }}</strong><span style="font-size: 13px; color: #334155">{{ role }}</span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#154273"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"dossiq"},"placeholder":{"editor":"text","default":"Zoek op dossier, nota of Kamervraag"},"role":{"editor":"text","default":"Beleidsmedewerker"},"user":{"editor":"text","default":"Lieke van den Berg"},"initials":{"editor":"text","default":"LB"},"create":{"editor":"text","default":"Nieuwe nota"},"active":{"editor":"text","default":"dossiq"},"menu":{"editor":"text","default":""},"notifications":{"editor":"text","default":"4"},"$preview":{"width":1440,"height":94}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? '';
+    const LABEL = { dossiq: 'Dossiq', pipelinq: 'Pipelinq', launchpad: 'Launchpad' };
+    const names = [['Intranet', 'LpToday.dc.html'], ['Dossiq', 'DqKamervragen.dc.html'], ['Pipelinq', 'PqOrganisation.dc.html'], ['Agenda', '#'], ['Mail', '#']];
+    const pins = names.map(([name, href]) => {
+      const on = name.toLowerCase() === String(active).toLowerCase();
+      return { name, href, current: on ? 'page' : 'false',
+        style: 'display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; ' +
+          (on ? 'background: #e8f0f8; color: #154273; font-weight: 700; box-shadow: inset 0 -3px 0 #154273;' : 'color: #0f172a; font-weight: 400;') };
+    });
+    const create = this.props.create ?? 'Nieuwe nota';
+    const menuOpen = String(this.props.menu ?? '') === 'open';
+    return {
+      app: LABEL[this.props.app ?? 'dossiq'] ?? (this.props.app ?? 'dossiq'), placeholder: this.props.placeholder ?? 'Zoek op dossier, nota of Kamervraag',
+      role: this.props.role ?? 'Beleidsmedewerker', user: this.props.user ?? 'Lieke van den Berg', initials: this.props.initials ?? 'LB',
+      notifications: this.props.notifications ?? '4',
+      pins, createBar: create !== 'uit', create,
+      menuOpen: menuOpen ? 'true' : 'false', menuBg: menuOpen ? '#e8f0f8' : 'transparent'
+    };
+  }
+}
+</script>
+</body>
+</html>

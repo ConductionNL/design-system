@@ -80,10 +80,32 @@ FRANKENDESK_ROLES = {
     '#929292': 'work-field',     # disabled text and icons
     '#c64e0b': 'buildiq',
 }
+# Rijkshuisstijl literal -> theme role, for the boards under screens-src/rijkshuisstijl/. The literals are
+# the values design-systems.json carries for the rijkshuisstijl system (derived by sc_from_thematiq.py from
+# thematiq's css/tokens/rijkshuisstijl.css, the NL Design System community tokens): lintblauw for every
+# action, donkerblauw for links, hemelblauw as the second blue, the cool greys for text, lines and grounds.
+RIJKSHUISSTIJL_ROLES = {
+    '#154273': 'primary',        # lintblauw-500: the lint, buttons, headings, the active row
+    '#162f50': 'primary-deep',   # lintblauw-600: hover
+    '#e8f0f8': 'primary-light',  # the active row and tile ground
+    '#dce3ea': 'primary-soft',   # lintblauw-50: chips on a blue tint
+    '#007bc7': 'accent',         # hemelblauw-500: the current step, highlights
+    '#01496c': 'accent-deep',    # donkerblauw hover
+    '#0f172a': 'work-ink',       # cool-grey-900: text
+    '#334155': 'work-muted',     # cool-grey-700: muted text (AA on white and on the ground)
+    '#cbd5e1': 'work-line',      # cool-grey-300: hairlines and card edges
+    '#f1f5f9': 'work-soft',      # cool-grey-100: row dividers, soft grounds
+    '#f8fafc': 'work-ground',    # cool-grey-50: the page ground
+    '#e8e9ea': 'work-chip',      # chips and counters
+    '#64748b': 'work-field',     # cool-grey-500: the form-control edge
+    '#01689b': 'link',           # donkerblauw-500: links
+    '#c64e0b': 'buildiq',
+}
 PALETTES = {
     'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
     'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
+    'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud

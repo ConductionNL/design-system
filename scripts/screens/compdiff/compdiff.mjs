@@ -56,7 +56,7 @@ import { boardUrl } from './boardurl.mjs'
 import { boardFreshness } from './freshness.mjs'
 import { cropToFrame } from './frame.mjs'
 import { collapseExempt, parseExempt } from './exempt.mjs'
-import { cutToRegion, findBoardRegion, parseRegion, regionExemptKinds, regionId } from './region.mjs'
+import { cutToRegion, findBoardRegion, liveViewportGrowth, parseRegion, regionExemptKinds, regionId } from './region.mjs'
 import { presenceWrite, presentAs } from './presence.mjs'
 import { accountFor, applyInjection, browserEnv, chunks, focusRingsOff, leaveClosedSelect, loadingIndicators, logIn, markIgnored, onLoginPage, parkPointer, readInjection, readMethods, readPosts, resetScroll, retryOnce, routeId, sessionEntries, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
 
@@ -345,16 +345,28 @@ try {
 	// the field without them.
 	await lpage.evaluate(focusRingsOff).catch(() => 0)
 	let lRegion = null
+	let liveHeight = boardHeight
 	if (region) {
 		const target = lpage.locator(region.live).first()
 		if (!(await target.count())) throw new SetupError(`--live-region ${region.live} matches nothing on the live page`)
-		const r = await target.evaluate((el) => { const q = el.getBoundingClientRect(); return { x: Math.round(q.x + window.scrollX), y: Math.round(q.y + window.scrollY), w: Math.round(q.width), h: Math.round(q.height) } })
+		const rectOf = () => target.evaluate((el) => { const q = el.getBoundingClientRect(); return { x: Math.round(q.x + window.scrollX), y: Math.round(q.y + window.scrollY), w: Math.round(q.width), h: Math.round(q.height) } })
+		let r = await rectOf()
 		if (r.w < 1 || r.h < 1) throw new SetupError(`--live-region ${region.live} is not shown on the live page`)
-		if (r.y + r.h > boardHeight) console.error(`--live-region ${region.live} reaches below the measured height (${r.y + r.h} > ${boardHeight}); its lower part is cut off`)
-		lRegion = { ...r, h: Math.max(1, Math.min(r.h, boardHeight - r.y)) }
+		// A board drawing the component alone is as tall as the component; live it sits below the header: grow the
+		// viewport by the component's top so it gets the board's height (region.mjs liveViewportGrowth).
+		const grow = liveViewportGrowth(bRegion, r, boardHeight)
+		if (grow > 0) {
+			liveHeight = boardHeight + grow
+			await lpage.setViewportSize({ width, height: liveHeight })
+			await lpage.waitForTimeout(500)
+			await waitForTransitions(lpage).catch(() => {})
+			r = await rectOf()
+		}
+		if (r.y + r.h > liveHeight) console.error(`--live-region ${region.live} reaches below the measured height (${r.y + r.h} > ${liveHeight}); its lower part is cut off`)
+		lRegion = { ...r, h: Math.max(1, Math.min(r.h, liveHeight - r.y)) }
 	}
 	const livePng = path.join(out, `${id}-live.png`)
-	await lpage.screenshot({ path: livePng, clip: lRegion ? { x: lRegion.x, y: lRegion.y, width: lRegion.w, height: lRegion.h } : { x: 0, y: 0, width, height: boardHeight } })
+	await lpage.screenshot({ path: livePng, clip: lRegion ? { x: lRegion.x, y: lRegion.y, width: lRegion.w, height: lRegion.h } : { x: 0, y: 0, width, height: liveHeight } })
 	lap('screenshot')
 	const L = lRegion ? cutToRegion(await measure(lpage), lRegion) : await measure(lpage)
 	lap('extract')

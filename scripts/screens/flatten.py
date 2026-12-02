@@ -101,11 +101,33 @@ RIJKSHUISSTIJL_ROLES = {
     '#01689b': 'link',           # donkerblauw-500: links
     '#c64e0b': 'buildiq',
 }
+# Warmtewerk Zuiddrecht literal -> theme role, for the boards under screens-src/warmtewerk/. The literals
+# are Conduction's own design for the fictitious installation company of the workspace-demo business setup
+# (the `warmtewerk` thematiq set): navy for every action, sun orange as the one accent (never a button),
+# the Zuiddrecht workplace neutrals for text, lines and grounds.
+WARMTEWERK_ROLES = {
+    '#243b6b': 'primary',        # navy: buttons, links, headings, the selected row, the band's long part
+    '#182a4f': 'primary-deep',   # hover, text on the light tint
+    '#e8edf6': 'primary-light',  # the selected row, the pinned app, soft grounds
+    '#f28c28': 'accent',         # sun orange: the band's sun, counters (with ink on them), today
+    '#9a4d00': 'accent-deep',    # orange as text on white (6.1:1)
+    '#fdeedc': 'accent-light',   # the "wacht op klant" label ground, a soft marking
+    '#1b1c1d': 'work-ink',       # titles and labels
+    '#3d4047': 'work-text',      # body text
+    '#5e6168': 'work-muted',     # secondary text (6.2:1 on white, 5.7:1 on the ground)
+    '#e4e6ea': 'work-line',      # hairlines and card edges
+    '#eef0f3': 'work-soft',      # row hover, a disabled button
+    '#f5f6f8': 'work-ground',    # the page ground behind white cards
+    '#f0f1f3': 'work-chip',      # neutral tags
+    '#828a95': 'work-field',     # a field's edge (3.5:1 on white)
+    '#c64e0b': 'buildiq',
+}
 PALETTES = {
     'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
     'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
     'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},
+    'warmtewerk': {'roles': WARMTEWERK_ROLES, 'font': 'Source Sans 3'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud

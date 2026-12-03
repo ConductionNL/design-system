@@ -27,3 +27,18 @@ export function pageComponent (page, height) {
 	const side = (p) => ({ role: 'page', title: 'page background', rect: { x: 0, y: 0, w: 1440, h: height }, background: p.background })
 	return { name: 'page background', role: 'page', matchedBy: 'role', board: side(page.board), live: side(page.live), cropMismatchPct: null }
 }
+
+// Runs in the page: whether the sampled strip lies inside an element the spec ignores (--ignore, marked
+// data-compdiff-ignore). A spec that ignores the content area measures only the chrome, so the page background behind
+// that content is not its to judge: the board leaves the area empty while live shows the app's page there.
+export function stripIgnored (strip) {
+	const x = Math.round((strip.x0 + strip.x1) / 2)
+	const ys = [strip.y0 + 40, strip.y0 + 160, strip.y0 + 280].filter((y) => y < window.innerHeight)
+	return ys.some((y) => document.elementsFromPoint(x, y).some((e) => e.closest('[data-compdiff-ignore]')))
+}
+
+// The page background pair, or null on both sides when either side's strip is ignored content.
+export function pageBackgroundPair (board, live, ignored) {
+	if (ignored.board || ignored.live) return { board: null, live: null, skipped: 'content area ignored' }
+	return { board, live }
+}

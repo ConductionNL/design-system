@@ -113,6 +113,8 @@ after a change to the extractor or the browser, before you change a threshold.
 - every pair sits within 4 px in x and y of its board position, measured from the content area, and within 8 px in width. Height is data, so it does not count. A dialog counts by its x only: Nextcloud fixes a dialog's top, and the boards put it anywhere from 88 to 120 px. What sits inside a dialog is placed from the dialog's own top
 - no pair has a flagged styling property, and the page background behind the cards is the same colour (channel delta 4 or less)
 
+A spec that ignores the content area (`--ignore "#app-content|#app-content-vue"`, as the app menu and create menu specs do) measures only the chrome: its page background is not compared, because the board leaves that area empty while live shows the app's page there.
+
 It writes `verdicts.tsv` and `verdicts.md`. With `--inventory` it appends one row per board to a screens inventory, with notes that start with `layout match: component-measured` or `no layout match: component-measured`. The status and the page mismatch % come from the board's last row there.
 
 ## Track findings across builds

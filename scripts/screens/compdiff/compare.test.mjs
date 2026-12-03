@@ -3,7 +3,7 @@
 // compared where both sides draw that border.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { compareElement, compareProps, pairAcrossKinds, pairComponents, pairElements, positionReasons } from './compare.mjs'
+import { compareElement, compareProps, initialsOf, pairAcrossKinds, pairComponents, pairElements, positionReasons } from './compare.mjs'
 
 const card = (title, y, record) => ({ role: 'card', title, rect: { x: 292, y, w: 800, h: 100 }, depth: 0, header: { fontSize: 18 }, ...(record ? { record } : {}) })
 
@@ -489,4 +489,26 @@ test('a page-wide card around the page header with another title is still a card
 	const other = { role: 'card', title: 'Meldingen', rect: { x: 0, y: 75, w: 1440, h: 200 }, depth: 0 }
 	const { missing } = pairComponents([ph, other], [{ ...ph }], 1400)
 	assert.deepEqual(missing.map((c) => c.title), ['Meldingen'])
+})
+
+test('an avatar pairs by initials with the name the other side gives it', () => {
+	assert.equal(initialsOf('SV', 'Sanne Verhoeven'), true)
+	assert.equal(initialsOf('BvdB', 'Bas van den Berg'), true)
+	assert.equal(initialsOf('BB', 'Bas van den Berg'), true)
+	assert.equal(initialsOf('SV', 'Ruud Hofstede'), false)
+	assert.equal(initialsOf('Sanne', 'Sanne Verhoeven'), false)
+	const av = (kind, label, x, size, background) => ({ kind, label, inControl: null, container: 'team', rect: { x, y: 1440, w: size, h: size }, props: { h: size, borderRadius: 17, border: 2, borderColor: 'rgb(255, 255, 255)', background, color: 'rgb(255, 255, 255)', fontSize: 12, fontWeight: 700, paddingLeft: 0, paddingRight: 0, icon: false, text: true, badge: false, gapNext: null } })
+	const board = [av('badge', 'SV', 493, 38, 'rgb(0, 82, 110)'), av('badge', 'RH', 749, 38, 'rgb(255, 147, 0)')]
+	const live = [av('pill', 'Ruud Hofstede', 767, 34, 'rgb(255, 147, 0)'), av('pill', 'Sanne Verhoeven', 795, 34, 'rgb(0, 82, 110)')]
+	const r = pairElements(board, live, 1560)
+	assert.deepEqual(r.pairs.map((p) => `${p.board.label}=${p.live.label} ${p.by}`), ['SV=Sanne Verhoeven initials', 'RH=Ruud Hofstede initials'])
+	assert.deepEqual(r.missing, [])
+	assert.deepEqual(r.extra, [])
+	// Badge against pill is not a shape difference for an avatar; the 4px smaller disc is a size difference.
+	const rows = compareElement(r.pairs[0].board, r.pairs[0].live, 'initials')
+	assert.equal(rows.find((x) => x.prop === 'kind').flag, null)
+	assert.equal(rows.find((x) => x.prop === 'h').flag, 'spacing')
+	assert.equal(rows.find((x) => x.prop === 'background').flag, null)
+	// Another person's colour on the same initials is a colour difference: the pair is one person.
+	assert.equal(compareElement(r.pairs[0].board, { ...r.pairs[0].live, props: { ...r.pairs[0].live.props, background: 'rgb(255, 147, 0)' } }, 'initials').find((x) => x.prop === 'background').flag, 'color')
 })

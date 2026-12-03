@@ -247,3 +247,26 @@ test('a dropped menu pairs with its counterpart and flags a different frame', { 
 	assert.ok(compareProps(menu.board, menu.live).find((x) => x.prop === 'props.borderRadius').flag)
 	assert.equal(pairs.filter((p) => p.board.part === 'header: menu item').length, 3)
 })
+
+// An outline glyph (a stroked line icon, 1.6 wide) against a filled one (a solid folder, Material style).
+const OUTLINE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>'
+const FILLED = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"/></svg>'
+const STYLED = (glyph) => `<header style="height:68px;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid #d9d9d9;background:#fff">
+	<span style="flex:1">Werkplek</span>
+	<div style="position:relative"><button aria-label="Nieuw maken" aria-haspopup="menu" aria-expanded="true" aria-controls="drop" style="width:40px;height:40px;border:0">${icon}</button>
+	<div id="drop" role="menu" style="position:absolute;right:0;top:52px;min-width:260px;padding:8px;background:#fff;border:1px solid #d9d9d9">
+		<button role="menuitem" style="display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 10px;border:0;background:none;font-size:15px">${glyph}Nieuwe map</button>
+	</div></div>
+</header>`
+
+test('an icon drawn in outline against one drawn filled is another icon style', { skip }, async () => {
+	const b = await measure(STYLED(OUTLINE), ['header'])
+	const l = await measure(STYLED(FILLED), ['header'])
+	const item = (r) => r.components.find((c) => c.title === 'header: menu item Nieuwe map')
+	assert.equal(item(b).props.iconStyle, 'outline')
+	assert.equal(item(l).props.iconStyle, 'filled')
+	const row = compareProps(item(b), item(l)).find((x) => x.prop === 'props.iconStyle')
+	assert.equal(row.flag, 'style')
+	const same = await measure(STYLED(OUTLINE), ['header'])
+	assert.equal(compareProps(item(b), item(same)).find((x) => x.prop === 'props.iconStyle').flag, null)
+})

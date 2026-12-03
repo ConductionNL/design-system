@@ -125,6 +125,33 @@ function __compdiffChromeParts() {
 		const cs = getComputedStyle(el)
 		return { fontSize: px(cs.fontSize), fontWeight: Number(cs.fontWeight), color: cs.color, textTransform: cs.textTransform, letterSpacing: cs.letterSpacing === 'normal' ? 0 : px(cs.letterSpacing) }
 	}
+	// Whether an svg glyph is drawn in outline (thin lines: a stroked icon set, Material's -outline glyphs) or filled
+	// (solid shapes). Its painted area is sampled on a 48 x 48 grid over the viewBox; the widest run of ink, as a share
+	// of the viewBox, is the line thickness. Outline glyphs stay at or below a sixth of the box (folder-outline 0.17,
+	// a 1.6px stroked set 0.08 to 0.13); filled ones reach a fifth or more (calendar 0.21, folder 0.58).
+	const glyphStyle = (svg) => {
+		const shapes = [...svg.querySelectorAll('path, circle, rect, polygon, ellipse, line, polyline')].filter((e) => typeof e.isPointInFill === 'function')
+		if (!shapes.length || typeof svg.createSVGPoint !== 'function') return null
+		const vb = svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width ? svg.viewBox.baseVal : { x: 0, y: 0, width: box(svg).width, height: box(svg).height }
+		if (!vb.width || !vb.height) return null
+		const paint = shapes.map((e) => { const cs = getComputedStyle(e); return { e, fill: cs.fill !== 'none', stroke: cs.stroke !== 'none' && px(cs.strokeWidth) > 0 } })
+		const N = 48, pt = svg.createSVGPoint(), g = []
+		for (let j = 0; j < N; j++) {
+			const row = []
+			for (let i = 0; i < N; i++) {
+				pt.x = vb.x + (i + 0.5) * vb.width / N; pt.y = vb.y + (j + 0.5) * vb.height / N
+				row.push(paint.some((s) => (s.fill && s.e.isPointInFill(pt)) || (s.stroke && s.e.isPointInStroke(pt))) ? 1e9 : 0)
+			}
+			g.push(row)
+		}
+		// Distance to the nearest unpainted cell (two passes); twice the largest is the thickest line.
+		const at = (j, i) => (j < 0 || i < 0 || j >= N || i >= N ? 0 : g[j][i])
+		for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) if (g[j][i]) g[j][i] = Math.min(g[j][i], at(j - 1, i) + 1, at(j, i - 1) + 1, at(j - 1, i - 1) + 1, at(j - 1, i + 1) + 1)
+		let d = 0
+		for (let j = N - 1; j >= 0; j--) for (let i = N - 1; i >= 0; i--) if (g[j][i]) { g[j][i] = Math.min(g[j][i], at(j + 1, i) + 1, at(j, i + 1) + 1, at(j + 1, i + 1) + 1, at(j + 1, i - 1) + 1); d = Math.max(d, g[j][i]) }
+		if (!d) return null
+		return 2 * d / N > 0.19 ? 'filled' : 'outline'
+	}
 	// The colour of an icon: an svg's fill or stroke when it paints one, else the colour it inherits (currentColor).
 	const iconOf = (root) => {
 		// An svg, an img, an icon class, or a box painted from an image or through a mask (an app tile's round icon).
@@ -145,9 +172,10 @@ function __compdiffChromeParts() {
 			color = scs.fill && scs.fill !== 'none' && opaque(scs.fill) ? scs.fill : scs.stroke && scs.stroke !== 'none' && opaque(scs.stroke) ? scs.stroke : getComputedStyle(svg).color
 		}
 		// A glyph painted into a larger box (a 44px slot drawing a 28px image or mask) is the size it is painted at.
+		const style = svg && visible(svg) ? glyphStyle(svg) : null
 		const drawnAt = [ics.backgroundSize, ics.maskSize || ics.webkitMaskSize].map((v) => (v || '').match(/^([0-9.]+)px/)).find(Boolean)
 		const iw = drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.width) : r.width
-		return { el: ic, w: round(iw), h: round(drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.height) : r.height), color }
+		return { el: ic, w: round(iw), h: round(drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.height) : r.height), color, style }
 	}
 	// A count or status drawn on a small rounded ground inside a control: the bell's "3", a nav item's "42". Its text is
 	// measured too: a bell that shows 5 where the board shows 3 is a different badge, not the same one.
@@ -383,7 +411,7 @@ function __compdiffChromeParts() {
 				add(link ? 'header: app link' : 'header: button', c, { h: round(q.height), paddingLeft: round(px(cs.paddingLeft)), paddingRight: round(px(cs.paddingRight)), borderRadius: radiusOf(c), background: paintedGround(c), border: borderOf(c).width, ...(lf ? font(lf.el) : {}), current: current(c), icon: iconOf(c) ? 'icon' : 'none', middle: mid(c), ...(badge ? { badge: badge.props } : {}) }, t)
 			} else if (iconOf(c)) {
 				const ic = iconOf(c)
-				add('header: icon button', c, { w: round(q.width), h: round(q.height), borderRadius: radiusOf(c), background: paintedGround(c), iconSize: ic.w, iconColor: ic.color, badge: markOf(c), ...(badge ? { count: badge.props } : {}), middle: mid(c) }, name || null)
+				add('header: icon button', c, { w: round(q.width), h: round(q.height), borderRadius: radiusOf(c), background: paintedGround(c), iconSize: ic.w, iconColor: ic.color, iconStyle: ic.style, badge: markOf(c), ...(badge ? { count: badge.props } : {}), middle: mid(c) }, name || null)
 			}
 		}
 		// A menu dropped from a control in the bar (a create menu, opened by a button with aria-haspopup): a [role=menu]
@@ -409,7 +437,7 @@ function __compdiffChromeParts() {
 				const q = box(t), lf = leafText(t)[0], ic = iconOf(t)
 				add('header: menu item', t, {
 					h: round(q.height), w: round(q.width), insetLeft: round(q.left - pr.left), textInsetLeft: lf ? round(lf.x - q.left) : null, borderRadius: radiusOf(t),
-					background: paintedGround(t), ...(lf ? font(lf.el) : {}), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconGround: groundOf(ic, t),
+					background: paintedGround(t), ...(lf ? font(lf.el) : {}), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconStyle: ic ? ic.style : null, iconGround: groundOf(ic, t),
 				}, lf ? lf.text : text(t))
 			}
 			// A title or a hint in the menu, outside its items.
@@ -450,7 +478,7 @@ function __compdiffChromeParts() {
 				h: round(box(row).height), w: round(box(row).width), insetLeft: round(box(row).left - nr.left), textInsetLeft: lf ? round(lf.x - box(row).left) : null,
 				borderRadius: radiusOf(row), background: g === bgBehind(nav) ? CLEAR : g, ...(lf ? font(lf.el) : {}), current: current(c),
 				accent: [row, ...row.querySelectorAll('*')].filter((e) => Math.abs(box(e).height - box(row).height) <= 2).map(accentOf).find((a) => a.width) || { width: 0, color: null },
-				iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, badge: markOf(row), ...(badge ? { count: badge.props } : {}),
+				iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconStyle: ic ? ic.style : null, badge: markOf(row), ...(badge ? { count: badge.props } : {}),
 			}, label)
 		}
 		// Section captions: text outside the items and the create button, set smaller or in capitals.
@@ -474,7 +502,7 @@ function __compdiffChromeParts() {
 			const g = paintedGround(t)
 			add('appmenu: tile', t, {
 				w: round(q.width), h: round(q.height), borderRadius: radiusOf(t), background: g, border: borderOf(t).width, borderColor: borderOf(t).color, boxShadow: cs.boxShadow === 'none' ? 'none' : 'shadow',
-				current: current(t), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconTop: ic ? round(box(ic.el).top - q.top) : null, iconGround: groundOf(ic, t),
+				current: current(t), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconStyle: ic ? ic.style : null, iconTop: ic ? round(box(ic.el).top - q.top) : null, iconGround: groundOf(ic, t),
 				name: lines[0] ? font(lines[0].el) : null, description: lines[1] ? { ...font(lines[1].el), present: 'present' } : { present: 'absent' },
 			}, lines[0] ? lines[0].text : text(t))
 		}

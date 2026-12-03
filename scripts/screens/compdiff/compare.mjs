@@ -237,7 +237,8 @@ function kind (p) {
 	if (/(^|\.)border\.|borderBottom$|rowBorderBottom$|separator$|indicator$|controlBorder$|^props\.border/.test(p) && !/[Rr]adius/.test(p)) return 'border'
 	if (/fontSize|letterSpacing/.test(p)) return 'font'
 	if (/fontWeight/.test(p)) return 'weight'
-	if (/textTransform|fontFamily/.test(p)) return 'category'
+	// An icon drawn in outline against one drawn filled (chrome.js glyphStyle) is another icon style.
+	if (/textTransform|fontFamily|iconStyle$/.test(p)) return 'category'
 	if (/^rect\.(w|h)$/.test(p)) return 'size'
 	return 'spacing'
 }
@@ -412,6 +413,15 @@ const holds = (r, e) => { const cx = e.rect.x + e.rect.w / 2, cy = e.rect.y + e.
 // The innermost paired card whose box on that side holds the element's centre.
 const cardOf = (e, cards, side) => cards.filter((c) => holds(c[side].rect, e)).sort((a, b) => a[side].rect.w * a[side].rect.h - b[side].rect.w * b[side].rect.h)[0]
 
+// Whether `short` is the initials of the name `long`: "SV" of "Sanne Verhoeven", "BvdB" or "BB" of "Bas van den
+// Berg" (every word, or the first and last word). Two to four letters, the name two words or more.
+export function initialsOf (short, long) {
+	const s = (short || '').trim(), words = (long || '').trim().split(/\s+/).filter((w) => /^\p{L}/u.test(w))
+	if (!/^\p{L}{2,4}$/u.test(s) || words.length < 2) return false
+	const all = words.map((w) => w[0]).join(''), ends = words[0][0] + words[words.length - 1][0]
+	return s.toLowerCase() === all.toLowerCase() || s.toLowerCase() === ends.toLowerCase()
+}
+
 // cards: the paired cards ({ board, live } components). An element pairs by label inside its own paired card first. It
 // never takes a label from another paired card that draws that label itself: the third "Kritiek" of a table whose live
 // copy has two is missing there, not paired with the "Kritiek" of the card below.
@@ -441,6 +451,16 @@ export function pairElements (B = [], L = [], H = 2000, cards = []) {
 		if (usedB.has(b) || !norm(b.label)) continue
 		const l = L.find((x) => !usedL.has(x) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label) || (x.kind === 'button' && b.kind === 'button' && sameSize(x, b) && (extended(x.label, b.label) || extended(b.label, x.label)))))
 		if (l) { usedB.add(b); usedL.add(l); pairs.push({ board: b, live: l, by: 'label' }) }
+	}
+	// An avatar shows a person's initials ("SV") and one side may name it by the person ("Sanne Verhoeven", its
+	// accessible name): one round badge or pill, whichever kind and label each side reports. Of several candidates, the
+	// nearest.
+	const avatar = (e) => (e.kind === 'badge' || e.kind === 'pill') && e.rect && Math.abs(e.rect.w - e.rect.h) <= 2 && e.rect.h >= 16 && e.rect.h <= 64
+	for (const b of B) {
+		if (usedB.has(b) || !avatar(b)) continue
+		const near = (x) => Math.abs(x.rect.x - b.rect.x) + Math.abs(x.rect.y - b.rect.y)
+		const l = L.filter((x) => !usedL.has(x) && avatar(x) && (initialsOf(b.label, x.label) || initialsOf(x.label, b.label))).sort((x, y) => near(x) - near(y))[0]
+		if (l) { usedB.add(b); usedL.add(l); pairs.push({ board: b, live: l, by: 'initials' }) }
 	}
 	// A filter chip reads "<field>: <value>" ("Deadline: 1 tot en met 31 oktober", its remove button "Filter
 	// verwijderen: Deadline: ..."). The value follows the data or the day, so two chips on the same field are one chip.
@@ -515,13 +535,14 @@ export function pairElements (B = [], L = [], H = 2000, cards = []) {
 export function compareElement (b, l, by = 'label') {
 	// A status tag paired by group, not by label or field, takes its colour from its value (Aanwezig green, Afwezig amber):
 	// compare its shape, size and type, not its colours.
-	const semantic = by !== 'label' && by !== 'field' && (b.kind === 'pill' || b.kind === 'badge') && (l.kind === 'pill' || l.kind === 'badge')
+	const semantic = by !== 'label' && by !== 'field' && by !== 'initials' && (b.kind === 'pill' || b.kind === 'badge') && (l.kind === 'pill' || l.kind === 'badge')
 	const rows = []
 	const add = (prop, vb, vl, flag) => rows.push({ prop, board: vb, live: vl, delta: typeof vb === 'number' && typeof vl === 'number' ? Math.round((vl - vb) * 10) / 10 : null, flag })
 	const pb = b.props, pl = l.props
 	// Pill and button differ only by radius and height, which the rows below compare: the kind does not count twice. A
 	// button and a list row with the same label (a nav entry as a button or as a link in an li) are one entry too.
-	const shapeOnly = (b.kind === 'pill' && l.kind === 'button') || (b.kind === 'button' && l.kind === 'pill') || (b.kind === 'row' && l.kind === 'button') || (b.kind === 'button' && l.kind === 'row')
+	// An avatar paired by its initials is round on both sides: badge or pill is how each side classed it, not a shape.
+	const shapeOnly = by === 'initials' || (b.kind === 'pill' && l.kind === 'button') || (b.kind === 'button' && l.kind === 'pill') || (b.kind === 'row' && l.kind === 'button') || (b.kind === 'button' && l.kind === 'row')
 	if (b.kind !== l.kind) add('kind', b.kind, l.kind, shapeOnly ? null : (b.kind === 'pill') !== (l.kind === 'pill') ? 'shape' : 'style')
 	// An icon-only button shows no text: its font, text colour and inline padding (often browser defaults) do not show.
 	const iconOnly = (e) => e.props.text === false || (e.props.text === undefined && Math.abs(e.props.fontSize - 13.3333) < 0.01 && e.props.paddingLeft === 6)

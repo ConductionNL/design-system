@@ -14,8 +14,14 @@
       emblem|emblem-grijs"> to that system's logo file.
    5. Writes the system's orgName into every [data-sc-org]
       element (the organisation line beside the app name) and
-      into every text node that reads exactly boardOrg (the
-      organisation the boards are drawn for), and
+      in place of boardOrg (the organisation the boards are
+      drawn for) wherever a board's text nodes and title,
+      aria-label and alt attributes name it, also inside a
+      sentence. A system with a `place` also replaces
+      boardPlace (the board's place name, "Zuiddrecht") as a
+      whole word, except inside another system's orgName
+      ("Zuiddrecht College"); a system without one keeps the
+      drawn place. URLs and src paths are left alone. Then
       puts its headerStyle ("default" when it names none) on
       <html data-sc-header>, which screens.css reads for the
       header variants, such as the caption header, and its look
@@ -32,9 +38,14 @@
    has no effect on them.
 
    API: window.screensTheme.set(id), .get(), .ready (Promise
-   resolving to the parsed design-systems.json), and a
-   "screens-theme" event on window after every change. Its
-   detail carries the text nodes step 5 wrote (nodes), so the
+   resolving to the parsed design-systems.json), .drawn(node)
+   and .drawn(el, attr) (the drawn text of a node or attribute
+   step 5 writes, else null), .localise(text, dict) (that
+   step's replacement on any string; dict is the board's
+   catalogue, whose translation of boardOrg is a spelling of the
+   organisation too), and a "screens-theme" event on window
+   after every change. Its detail carries the text nodes (nodes)
+   and attributes (attrs, as {el, attr}) step 5 wrote, so the
    language runtime can translate them again.
    ============================================================ */
 (function () {
@@ -46,6 +57,7 @@
   var dataUrl = new URL('design-systems.json', base);
   var data = null;
   var current = null;
+  var currentSys = null;
 
   function readStore() {
     try { return window.localStorage.getItem(STORE_KEY); } catch (e) { return null; }
@@ -72,22 +84,92 @@
     link.setAttribute('href', href);
   }
 
-  /* Text nodes that read exactly data.boardOrg (the organisation the boards are
-     drawn for), with their drawn text. Collected once, so a later switch starts
-     from the drawn text. Only whole-node matches: a sentence that names the
-     organisation keeps its Dutch catalogue key. */
-  var orgNodes = null;
-  function boardOrgNodes() {
-    if (orgNodes) return orgNodes;
-    orgNodes = [];
-    if (!data.boardOrg || !document.body) return orgNodes;
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      var n = walker.currentNode;
-      var inOrgLine = n.parentNode && n.parentNode.closest && n.parentNode.closest('[data-sc-org]');
-      if (!inOrgLine && n.nodeValue.trim() === data.boardOrg) orgNodes.push({ node: n, text: n.nodeValue });
+  var ATTRS = ['title', 'aria-label', 'alt'];
+  /* Text nodes and attributes inside a board (.sc-board) that name
+     data.boardOrg or data.boardPlace, with their drawn text (tracked: text
+     node -> text, element -> { attr: text }), so a later switch starts from
+     the drawn text. Collected on every apply, after swapFooters rebuilt the
+     footer's nodes; nodes no longer in the document are dropped. */
+  var tracked = new WeakMap();
+  var textNodes = [];
+  var attrNodes = [];
+  var placeRe = null;
+  /* Other systems' names around the board place ("Zuiddrecht College"), split
+     around it, which the place replacement leaves alone. */
+  var keptNames = [];
+  function reEsc(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function prepareNames() {
+    if (!data.boardPlace) return;
+    placeRe = new RegExp('(^|[^\\p{L}\\p{N}])(' + reEsc(data.boardPlace) + ')(?![\\p{L}\\p{N}])', 'gu');
+    Object.keys(data.systems).forEach(function (id) {
+      var name = data.systems[id].orgName || '';
+      var at = name.indexOf(data.boardPlace);
+      if (at < 0 || name === data.boardOrg) return;
+      keptNames.push({ before: name.slice(0, at), after: name.slice(at + data.boardPlace.length) });
+    });
+  }
+  function mentions(s) {
+    if (!s) return false;
+    if (data.boardOrg && s.indexOf(data.boardOrg) >= 0) return true;
+    if (!placeRe) return false;
+    placeRe.lastIndex = 0;
+    return placeRe.test(s);
+  }
+  function collect() {
+    if (!document.body) return;
+    textNodes = textNodes.filter(function (n) { return document.body.contains(n); });
+    attrNodes = attrNodes.filter(function (a) { return document.body.contains(a.el); });
+    document.querySelectorAll('.sc-board').forEach(function (board) {
+      var walker = document.createTreeWalker(board, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        var n = walker.currentNode;
+        var p = n.parentNode;
+        if (tracked.has(n) || !p || p.nodeName === 'SCRIPT' || p.nodeName === 'STYLE') continue;
+        if (p.closest && p.closest('[data-sc-org]')) continue;
+        if (!mentions(n.nodeValue)) continue;
+        tracked.set(n, n.nodeValue);
+        textNodes.push(n);
+      }
+      ATTRS.forEach(function (a) {
+        board.querySelectorAll('[' + a + ']').forEach(function (el) {
+          var seen = tracked.get(el) || {};
+          if (a in seen || !mentions(el.getAttribute(a))) return;
+          seen[a] = el.getAttribute(a);
+          tracked.set(el, seen);
+          attrNodes.push({ el: el, attr: a });
+        });
+      });
+    });
+  }
+  function drawn(target, attr) {
+    var d = tracked.get(target);
+    if (attr) return d && typeof d === 'object' ? (d[attr] || null) : null;
+    return typeof d === 'string' ? d : null;
+  }
+
+  /* Writes a system's names into a drawn string: data.boardOrg becomes its
+     orgName and, for a system with a place, data.boardPlace becomes that place.
+     dict, when given, is the board's catalogue; its translation of boardOrg
+     ("Municipality of Zuiddrecht") becomes orgName too, unless the place
+     replacement rewrites it ("Municipality of Baarn"). */
+  function localise(s, sys, dict) {
+    if (!data.boardOrg || typeof s !== 'string') return s;
+    var hasPlace = !!(sys.place && placeRe);
+    if (sys.orgName) {
+      s = s.split(data.boardOrg).join(sys.orgName);
+      var other = dict && dict[data.boardOrg];
+      if (!hasPlace && typeof other === 'string' && other) s = s.split(other).join(sys.orgName);
     }
-    return orgNodes;
+    if (!hasPlace) return s;
+    var from = s;
+    return from.replace(placeRe, function (m, pre, place, at) {
+      var start = at + pre.length;
+      var kept = keptNames.some(function (k) {
+        return from.substr(start - k.before.length, k.before.length) === k.before &&
+          from.substr(start + place.length, k.after.length) === k.after;
+      });
+      return kept ? m : pre + sys.place;
+    });
   }
 
   /* The site footer is drawn for the boards' organisation (its text names
@@ -155,14 +237,16 @@
       el.textContent = sys.orgName || el.getAttribute('data-sc-org-default');
       if (el.firstChild) written.push(el.firstChild);
     });
-    var org = sys.orgName || data.boardOrg;
-    boardOrgNodes().forEach(function (n) { n.node.nodeValue = n.text.replace(data.boardOrg, org); written.push(n.node); });
     swapFooters(sys);
+    collect();
+    textNodes.forEach(function (n) { n.nodeValue = localise(tracked.get(n), sys); written.push(n); });
+    attrNodes.forEach(function (a) { a.el.setAttribute(a.attr, localise(tracked.get(a.el)[a.attr], sys)); });
+    currentSys = sys;
     root.setAttribute('data-sc-header', sys.headerStyle || 'default');
     root.setAttribute('data-sc-look', sys.look || 'default');
     root.setAttribute('data-sc-shape', sys.shape || 'default');
     root.setAttribute('data-sc-ds', current);
-    window.dispatchEvent(new CustomEvent('screens-theme', { detail: { id: current, system: sys, nodes: written } }));
+    window.dispatchEvent(new CustomEvent('screens-theme', { detail: { id: current, system: sys, nodes: written, attrs: attrNodes.slice() } }));
   }
 
   var ready = fetch(dataUrl.href, { credentials: 'omit' })
@@ -171,6 +255,7 @@
     .then(function (json) {
       data = json;
       if (!data) return null;
+      prepareNames();
       var wanted = fromQuery() || readStore() || data.default;
       if (!data.systems[wanted]) wanted = data.default;
       apply(wanted);
@@ -184,6 +269,8 @@
       writeStore(id);
       return ready.then(function () { apply(id); return current; });
     },
+    drawn: drawn,
+    localise: function (s, dict) { return data && currentSys ? localise(s, currentSys, dict) : s; },
     logoUrl: function (id, role) {
       if (!data || !data.systems[id]) return null;
       var p = (data.systems[id].logos || {})[role];
@@ -201,7 +288,10 @@
    catalogue in i18n/en/<Key>.json plus i18n/en/_common.json:
    every text node and placeholder, title, aria-label and alt
    whose Dutch text is a key in the catalogue gets its English
-   value. Names, addresses and dates have no entry and stay as
+   value. Text the theme rewrote for a design system is looked
+   up by its drawn text and the English value gets the same
+   organisation and place (screensTheme.drawn and .localise).
+   Names, addresses and dates have no entry and stay as
    drawn. A board without a catalogue stays Dutch; the gallery
    marks it.
 
@@ -215,8 +305,9 @@
    null when the board has none), and in a board document .done
    (resolves the same way once the board's own translation ran).
    The board is translated after the theme's first apply, and every
-   later "screens-theme" event has the text nodes the theme wrote
-   (the organisation name) translated again, so a design-system
+   later "screens-theme" event has the text nodes and attributes
+   the theme wrote (the organisation and place names) translated
+   again, so a design-system
    switch keeps the board in English. Only those nodes: translating
    the whole board twice would turn an English value that is also a
    Dutch key ("Past", "Map") into something else.
@@ -273,11 +364,25 @@
   /* The dictionary of the board this document shows, once translated. */
   var boardDict = null;
 
+  function theme() { return window.screensTheme && window.screensTheme.drawn ? window.screensTheme : null; }
+  function drawnText(target, attr) { var t = theme(); return (t && t.drawn(target, attr)) || null; }
+  function localised(v, dict) { var t = theme(); return t ? t.localise(v, dict) : v; }
+
   function translateNode(n, dict) {
-    var v = dict[norm(n.nodeValue)];
+    var v = dict[norm(drawnText(n) || n.nodeValue)];
     if (typeof v !== 'string' || !v) return false;
+    v = localised(v, dict);
     /* keep the surrounding whitespace so inline layout does not shift */
     n.nodeValue = n.nodeValue.replace(/^(\s*)[\s\S]*?(\s*)$/, '$1' + v.replace(/\$/g, '$$$$') + '$2');
+    return true;
+  }
+  /* null when the attribute has no translatable text, else whether it was translated */
+  function translateAttr(el, a, dict) {
+    var key = norm(drawnText(el, a) || el.getAttribute(a) || '');
+    if (!/[A-Za-z]{2}/.test(key)) return null;
+    var v = dict[key];
+    if (typeof v !== 'string' || !v) return false;
+    el.setAttribute(a, localised(v, dict));
     return true;
   }
 
@@ -298,11 +403,10 @@
     });
     ATTRS.forEach(function (a) {
       document.querySelectorAll('[' + a + ']').forEach(function (el) {
-        var key = norm(el.getAttribute(a) || '');
-        if (!/[A-Za-z]{2}/.test(key)) return;
+        var r = translateAttr(el, a, dict);
+        if (r === null) return;
         total++;
-        var v = dict[key];
-        if (typeof v === 'string' && v) { el.setAttribute(a, v); hits++; }
+        if (r) hits++;
       });
     });
     return { hits: hits, total: total };
@@ -325,8 +429,9 @@
   }
 
   window.addEventListener('screens-theme', function (e) {
-    if (!boardDict || !e.detail || !e.detail.nodes) return;
-    e.detail.nodes.forEach(function (n) { if (n && n.nodeType === 3) translateNode(n, boardDict); });
+    if (!boardDict || !e.detail) return;
+    (e.detail.nodes || []).forEach(function (n) { if (n && n.nodeType === 3) translateNode(n, boardDict); });
+    (e.detail.attrs || []).forEach(function (a) { if (a && a.el) translateAttr(a.el, a.attr, boardDict); });
   });
 
   window.screensI18n = { lang: lang, applyGallery: applyGallery, translateBoard: translateBoard, fetchJson: fetchJson };

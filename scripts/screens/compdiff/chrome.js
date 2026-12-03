@@ -386,6 +386,35 @@ function __compdiffChromeParts() {
 				add('header: icon button', c, { w: round(q.width), h: round(q.height), borderRadius: radiusOf(c), background: paintedGround(c), iconSize: ic.w, iconColor: ic.color, badge: markOf(c), ...(badge ? { count: badge.props } : {}), middle: mid(c) }, name || null)
 			}
 		}
+		// A menu dropped from a control in the bar (a create menu, opened by a button with aria-haspopup): a [role=menu]
+		// or listbox below the bar, or the panel an expanded control names in aria-controls. Not the app menu (tiles).
+		// Its panel and each item are parts of the bar, so a board of the bar with that menu open measures both.
+		const opened = [...bar.querySelectorAll('[aria-expanded=true][aria-controls]')].map((c) => document.getElementById(c.getAttribute('aria-controls'))).filter(Boolean)
+		const drops = [...new Set([...bar.querySelectorAll('[role=menu], [role=listbox]'), ...opened])]
+			.filter((d) => visible(d) && !onBar(d) && box(d).top >= br.top && (!menu || !(menu.contains(d) || d.contains(menu))) && d.querySelectorAll('[role=menuitem], [role=option], a, button').length >= 1)
+			.filter((d, i, all) => !all.some((o) => o !== d && o.contains(d)))
+		for (const d of drops) {
+			// The framed box people see: the menu itself, or the innermost wrapper around it that draws the frame.
+			let panel = d
+			if (!framedBox(d)) for (let e = d.parentElement, i = 0; e && e !== bar && i < 3; e = e.parentElement, i++) if (framedBox(e)) { panel = e; break }
+			const pr = box(panel), pcs = getComputedStyle(panel)
+			const opener = [...bar.querySelectorAll('[aria-expanded=true]')].find((c) => onBar(c)) || null
+			add('header: menu', panel, {
+				w: round(pr.width), borderRadius: radiusOf(panel), border: borderOf(panel).width, borderColor: borderOf(panel).color, background: paintedGround(panel),
+				boxShadow: pcs.boxShadow === 'none' ? 'none' : 'shadow', paddingTop: round(px(pcs.paddingTop)), paddingLeft: round(px(pcs.paddingLeft)),
+				gapBelowBar: round(pr.top - br.bottom), ...(opener ? { alignRight: round(box(opener).right - pr.right) } : {}),
+			})
+			const items = [...d.querySelectorAll('[role=menuitem], [role=option], a, button')].filter((t) => visible(t) && text(t) && !t.parentElement.closest('[role=menuitem], [role=option], a, button'))
+			for (const t of items) {
+				const q = box(t), lf = leafText(t)[0], ic = iconOf(t)
+				add('header: menu item', t, {
+					h: round(q.height), w: round(q.width), insetLeft: round(q.left - pr.left), textInsetLeft: lf ? round(lf.x - q.left) : null, borderRadius: radiusOf(t),
+					background: paintedGround(t), ...(lf ? font(lf.el) : {}), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconGround: groundOf(ic, t),
+				}, lf ? lf.text : text(t))
+			}
+			// A title or a hint in the menu, outside its items.
+			for (const t of textLeaves(d)) if (!items.some((x) => x.contains(t.el))) add('header: menu text', t.el, { ...font(t.el) }, t.text)
+		}
 	}
 
 	if (nav) {

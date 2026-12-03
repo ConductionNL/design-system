@@ -176,7 +176,7 @@ export function pairComponents (board, live, H) {
 // Chrome parts whose set follows what the reader sees (which apps are pinned, which nav items and tiles there are): they
 // pair by label only, so an item one side lacks is missing or extra, never compared with another item. The other parts
 // pair by label first and then in reading order (the icon buttons of a bar, whose names may differ per language).
-const BY_LABEL = /^(nav: (item|caption)|header: app link|appmenu: (tile|section|text|title))$/
+const BY_LABEL = /^(nav: (item|caption)|header: (app link|menu item|menu text)|appmenu: (tile|section|text|title))$/
 function pairChrome (board, live, take) {
 	const order = (a, b) => (Math.abs(a.rect.y - b.rect.y) > 8 ? a.rect.y - b.rect.y : a.rect.x - b.rect.x)
 	const B = board.filter((c) => c.role === 'chrome')

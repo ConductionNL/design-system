@@ -46,7 +46,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { pairComponents, compareProps, scoreComponent, pairElements, compareElement, pairAcrossKinds } from './compare.mjs'
-import { pageBackground } from './pagebg.mjs'
+import { pageBackground, pageBackgroundPair, STRIP, stripIgnored } from './pagebg.mjs'
 import { parseColour } from './colour.mjs'
 import { cropMismatch, pixelsFlag, wholePixels } from './crop.mjs'
 import { parseClock, parseSteps, parseWidth, playSteps } from './steps.mjs'
@@ -224,6 +224,7 @@ try {
 	await bpage.setViewportSize({ width, height: boardHeight })
 	await bpage.waitForTimeout(300)
 	await markIgnored(bpage, args.ignore)
+	const stripIgnoredOn = { board: await bpage.evaluate(stripIgnored, STRIP).catch(() => false), live: false }
 	let bRegion = null
 	if (region && region.region) {
 		const found = await bpage.evaluate(findBoardRegion, { region: region.region, state: region.state })
@@ -341,6 +342,7 @@ try {
 	exempted.live = await lpage.evaluate(collapseExempt, exemptKinds)
 	if (exempted.live.length) await lpage.waitForTimeout(300)
 	await markIgnored(lpage, args.ignore)
+	stripIgnoredOn.live = await lpage.evaluate(stripIgnored, STRIP).catch(() => false)
 	// The keyboard focus rings round a field typed into are the theme's, kept in the apps (Ruben, 30 Oct); a board draws
 	// the field without them.
 	await lpage.evaluate(focusRingsOff).catch(() => 0)
@@ -414,7 +416,7 @@ try {
 		crops.push(...(got || list.map(() => null)))
 	}
 
-	const pageBg = { board: await pageBackground(dpage, boardPng, fs), live: await pageBackground(dpage, livePng, fs) }
+	const pageBg = pageBackgroundPair(await pageBackground(dpage, boardPng, fs), await pageBackground(dpage, livePng, fs), stripIgnoredOn)
 	// Element pairs: properties first; a crop that differs while no property fired is flagged as unidentified
 	// (pixelsFlag: not on a column head's sort button).
 	lap('compare')

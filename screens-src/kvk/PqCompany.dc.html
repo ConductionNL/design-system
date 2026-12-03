@@ -51,10 +51,20 @@ a{color:#0070b9}a:hover{color:#00526e}
             <button type="button" class="k-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>{{ primary }}</button>
           </div>
         </div>
-        <div role="tablist" aria-label="Onderdelen" style="display: flex; gap: 4px; margin: 0 -24px; padding: 0 24px; border-top: 1px solid #efefef">
-          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
-            <a href="#" role="tab" class="k-tab" aria-selected="{{ t.on }}">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ true }}"><span style="margin-left: 6px; color: #757575; font-weight: 400">{{ t.count }}</span></sc-if></a>
-          </sc-for>
+        <div style="position: relative; margin: 0 -24px; padding: 0 24px; border-top: 1px solid #efefef">
+          <div role="tablist" aria-label="Onderdelen" style="display: flex; flex-wrap: nowrap; gap: 4px">
+            <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6">
+              <a href="#" role="tab" class="k-tab" aria-selected="{{ t.on }}">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ true }}"><span style="margin-left: 6px; color: #757575; font-weight: 400">{{ t.count }}</span></sc-if></a>
+            </sc-for>
+            <span style="position: relative; display: inline-flex">
+              <a href="#" role="tab" class="k-tab" aria-selected="false" aria-haspopup="menu" aria-expanded="true" style="gap: 6px; padding-right: 10px; background: #efefef">Meer<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></a>
+              <div role="menu" aria-label="Meer onderdelen" style="position: absolute; left: 0; top: 100%; z-index: 10; width: 260px; box-sizing: border-box; padding: 8px; background: #ffffff; border: 1px solid #d9d9d9; border-radius: 0; box-shadow: 0 8px 24px rgba(27, 28, 29, 0.12); display: flex; flex-direction: column">
+                <sc-for list="{{ more }}" as="m" hint-placeholder-count="3">
+                  <a href="#" role="menuitem" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; padding: 0 12px; font-size: 15px; color: #343434; text-decoration: none; background: {{ m.bg }}"><span>{{ m.label }}</span><sc-if value="{{ m.hasCount }}" hint-placeholder-val="{{ true }}"><span style="color: #757575">{{ m.count }}</span></sc-if></a>
+                </sc-for>
+              </div>
+            </span>
+          </div>
         </div>
       </header>
       <div style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start">
@@ -190,8 +200,11 @@ class Component extends DCLogic {
   renderVals() {
     const app = this.props.app ?? 'pipelinq';
     const isPq = app === 'pipelinq';
-    const tabs = [['Overzicht', '', true], ['Vestigingen', '1', false], ['Functionarissen', '2', false], ['UBO\'s', '2', false], ['Zaken', '4', false], ['Documenten', '6', false], ['Contactmomenten', '3', false]]
+    // Nine sections; at 1440 px six fit on one row, the rest sit under the last tab Meer (board Tabs, werkplek).
+    const tabs = [['Overzicht', '', true], ['Vestigingen', '1', false], ['Functionarissen', '2', false], ['UBO\'s', '2', false], ['Zaken', '4', false], ['Contactmomenten', '3', false]]
       .map(([label, count, on]) => ({ label, count, hasCount: !!count, on: on ? 'true' : 'false' }));
+    const more = [['Contactpersonen', '2', true], ['Bestanden', '6', false], ['Historie', '', false]]
+      .map(([label, count, first]) => ({ label, count, hasCount: !!count, bg: first ? '#efefef' : 'transparent' }));
     const facts = [
       ['KVK-nummer', '90733105'], ['Rechtsvorm', 'Besloten vennootschap'], ['Statutaire naam', 'Groenwerk Van Dijk B.V.'],
       ['Handelsnaam', 'Groenwerk Van Dijk'], ['Statutaire zetel', 'Amersfoort'], ['Datum oprichting', '9 november 2026'],
@@ -232,7 +245,7 @@ class Component extends DCLogic {
       ['16 mei 2011', 'Voorganger Groenwerk Van Dijk & Zn. VOF ingeschreven']
     ].map(([when, what]) => ({ when, what }));
     return {
-      app, isPq, tabs, facts, branches, officers, ubos, cases, contacts, people, events,
+      app, isPq, tabs, more, facts, branches, officers, ubos, cases, contacts, people, events,
       user: isPq ? 'Esmée Vos' : 'Sanne Verhoeven', initials: isPq ? 'EV' : 'SV', role: isPq ? 'Klantadviseur KCC' : 'Registratiemedewerker',
       create: isPq ? 'Nieuw contactmoment' : 'Nieuwe zaak', primary: isPq ? 'Nieuw contactmoment' : 'Nieuwe zaak'
     };

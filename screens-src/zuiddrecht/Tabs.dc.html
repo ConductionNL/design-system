@@ -19,7 +19,7 @@ a{color:#3669a5}a:hover{color:#234a78}
     <div style="display: flex; flex-direction: column; gap: 10px; max-width: 860px">
       <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Workplace layer, component</span>
       <h1 style="margin: 0; font-size: 36px; font-weight: 700">Tabs: the folder strip</h1>
-      <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3d4047">One tab strip for every detail page. It is the CnTabs component from nextcloud-vue, drawn in the Zuiddrecht tokens: the open tab shares the white of the card below it, bold, with no line under it; the closed tabs sit on a darker surface, and the Actions menu stands at the right end of the strip, outside the row of tabs.</p>
+      <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #3d4047">One tab strip for every detail page. It is the CnTabs component from nextcloud-vue, drawn in the Zuiddrecht tokens: the open tab shares the white of the card below it, bold, with no line under it; the closed tabs sit on a darker surface, and the Actions menu stands at the right end of the strip, outside the row of tabs. The strip is always one row: tabs that do not fit go into a More tab at its end.</p>
     </div>
 
     <section aria-labelledby="tb-anatomy" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; align-items: start">
@@ -63,19 +63,49 @@ a{color:#3669a5}a:hover{color:#234a78}
         </div>
 
         <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 16px">
-          <h2 style="margin: 0; font-size: 20px; font-weight: 700">Many tabs wrap, they never scroll</h2>
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700">Tabs that do not fit go under More</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5e6168">The strip never wraps and never scrolls. The component measures the row and keeps the tabs that fit; the rest become a menu on the last tab, which reads More. Here the nine sections of an organisation in pipelinq (in Dutch on the live page: Overzicht, Vestigingen, Functionarissen, UBO's, Zaken, Contactmomenten, Contactpersonen, Bestanden, Historie). In this card three fit; on the page at 1440 px six do, see the KVK board Pipelinq: onderneming.</p>
           <div style="padding: 20px; border-radius: 8px; background: #f5f6f8; display: flex; flex-direction: column">
+            <span style="font-size: 13px; color: #5e6168; margin-bottom: 10px">1. The strip in a narrow card, the More menu open</span>
             <div style="position: relative; display: flex; align-items: flex-end; gap: 8px">
-              <div role="tablist" aria-label="Case" style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto; min-width: 0; max-width: 560px">
-                <sc-for list="{{ many }}" as="t" hint-placeholder-count="9">
+              <div role="tablist" aria-label="Organisation" style="display: flex; flex-wrap: nowrap; gap: 4px; flex: 1 1 auto; min-width: 0">
+                <sc-for list="{{ fits1 }}" as="t" hint-placeholder-count="3">
                   <button type="button" role="tab" aria-selected="{{ t.sel }}" style="{{ t.style }}">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{ t.count }}</span></sc-if></button>
                 </sc-for>
+                <span style="position: relative; display: inline-flex; align-items: flex-end">
+                  <button type="button" role="tab" aria-selected="false" aria-haspopup="menu" aria-expanded="true" style="{{ moreClosed }}">More<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+                  <div role="menu" aria-label="More sections" style="position: absolute; left: 0; top: 100%; margin-top: 4px; z-index: 2; width: 240px; box-sizing: border-box; background: #ffffff; border: 1px solid #e4e6ea; border-radius: 10px; box-shadow: 0 12px 32px rgba(27,28,29,0.18); padding: 6px; display: flex; flex-direction: column; gap: 2px">
+                    <sc-for list="{{ hidden1 }}" as="m" hint-placeholder-count="6">
+                      <button type="button" role="menuitem" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 6px; background: {{ m.bg }}; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: left"><span>{{ m.label }}</span><sc-if value="{{ m.hasCount }}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{ m.count }}</span></sc-if></button>
+                    </sc-for>
+                  </div>
+                </span>
               </div>
               <button type="button" aria-haspopup="menu" style="flex: none; align-self: flex-start; margin: 0 8px 8px 0; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg>Actions</button>
             </div>
-            <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 0 12px 12px 12px; height: 56px"></div>
+            <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 0 12px 12px 12px; height: 258px; padding: 18px 20px; box-sizing: border-box"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Overview</h3></div>
           </div>
-          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5e6168">A second row keeps every tab reachable without a gesture. Actions stays on the first row, top-aligned, so it reads as the strip's control and not as the last tab's.</p>
+          <div style="padding: 20px; border-radius: 8px; background: #f5f6f8; display: flex; flex-direction: column">
+            <span style="font-size: 13px; color: #5e6168; margin-bottom: 10px">2. After choosing Files: the last tab carries that name and is open</span>
+            <div style="position: relative; display: flex; align-items: flex-end; gap: 8px">
+              <div role="tablist" aria-label="Organisation" style="display: flex; flex-wrap: nowrap; gap: 4px; flex: 1 1 auto; min-width: 0">
+                <sc-for list="{{ fits2 }}" as="t" hint-placeholder-count="3">
+                  <button type="button" role="tab" aria-selected="{{ t.sel }}" style="{{ t.style }}">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{ t.count }}</span></sc-if></button>
+                </sc-for>
+                <button type="button" role="tab" aria-selected="true" aria-haspopup="menu" aria-expanded="false" style="{{ moreOpen }}">Files<span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">6</span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+              </div>
+              <button type="button" aria-haspopup="menu" style="flex: none; align-self: flex-start; margin: 0 8px 8px 0; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg>Actions</button>
+            </div>
+            <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 0 12px 12px 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 0; font-size: 15px; font-weight: 700">Files</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5e6168">The strip did not move: the three tabs that fit stay where they were. The last tab now reads Files, with its count and its chevron, and its menu lists the five sections still out of view.</p>
+            </div>
+          </div>
+          <ol style="margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; font-size: 14px; line-height: 1.45">
+            <sc-for list="{{ moreRules }}" as="p" hint-placeholder-count="6">
+              <li style="display: flex; gap: 12px"><span style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ p.n }}</span><span><strong>{{ p.name }}.</strong> {{ p.text }}</span></li>
+            </sc-for>
+          </ol>
         </div>
       </div>
     </section>
@@ -103,7 +133,8 @@ a{color:#3669a5}a:hover{color:#234a78}
           <li style="display: flex; gap: 10px"><span style="flex: none; width: 20px; height: 20px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">3</span>A count sits in a small grey circle after the label, so it never reads as part of the title, and it follows the data.</li>
           <li style="display: flex; gap: 10px"><span style="flex: none; width: 20px; height: 20px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">4</span>An icon is optional and sits before the label at 16 px. Icon-only tabs are not allowed.</li>
           <li style="display: flex; gap: 10px"><span style="flex: none; width: 20px; height: 20px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">5</span>The segmented control drawn on the earlier case page is retired for page sections. It stays for a true either-or, such as list and board on an overview.</li>
-          <li style="display: flex; gap: 10px"><span style="flex: none; width: 20px; height: 20px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">6</span>Keyboard: Left and Right move between tabs, Home and End jump to the ends, only the open tab is in the Tab order. The component already does this; the design never asks for anything else.</li>
+          <li style="display: flex; gap: 10px"><span style="flex: none; width: 20px; height: 20px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">6</span>Keyboard: Left and Right move between tabs, the More tab included, Home and End jump to the ends, only the open tab is in the Tab order. Enter or Space on More opens its menu; Escape closes it and leaves focus on the tab.</li>
+          <li style="display: flex; gap: 10px"><span style="flex: none; width: 20px; height: 20px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">7</span>Corners follow the theme. A tab reads --cn-tab-radius for its top corners: 8 px in Zuiddrecht, 0 in a square style such as KVK. A design never draws its own radius on a tab.</li>
         </ul>
       </div>
     </section>
@@ -138,8 +169,20 @@ class Component extends DCLogic {
       { name: 'Focus', label: 'Related', sel: 'false', style: base + ' outline: 2px solid #3669a5; outline-offset: 1px;' },
       { name: 'Disabled', label: 'Related', sel: 'false', style: base + ' opacity: 0.5; cursor: default;' }
     ];
-    const many = [['Overview', true], ['Documents 5', false], ['Contact 2', false], ['Tasks 1', false], ['Parties', false], ['Decisions', false], ['Publication', false], ['History', false], ['Notes 3', false]]
-      .map(([label, sel]) => ({ label, sel: sel ? 'true' : 'false', style: sel ? on : base }));
+    const fits = [['Overview', true], ['Branches 1', false], ['Officers 2', false]];
+    const fits1 = withCounts(fits.map(([label, sel]) => ({ label, sel: sel ? 'true' : 'false', style: sel ? on : base })));
+    const fits2 = withCounts(fits.map(([label]) => ({ label, sel: 'false', style: base })));
+    const moreClosed = base + ' padding-right: 8px;';
+    const moreOpen = on + ' padding-right: 8px;';
+    const hidden1 = withCounts([['UBOs 2', true], ['Cases 4', false], ['Contact moments 3', false], ['Contact persons 2', false], ['Files 6', false], ['History', false]].map(([label, first]) => ({ label, bg: first ? '#f5f6f8' : 'transparent' })));
+    const moreRules = [
+      { n: 1, name: 'One row', text: 'The component measures the strip on mount and on resize. Tabs that fit stay in their order; the rest move to the menu, last tab first. Nothing wraps, nothing scrolls, nothing is clipped.' },
+      { n: 2, name: 'More is a tab', text: 'It sits inside the tablist as the last tab, with a chevron after its label and aria-haspopup set to menu, so the arrow keys reach it like any other tab. It has no count of its own.' },
+      { n: 3, name: 'The menu', text: 'An NcActions menu under the More tab, left-aligned with it. One item per hidden section, label first, its count in the same grey circle at the right.' },
+      { n: 4, name: 'Choosing an item', text: 'The item becomes the open tab: the last tab takes its label and count, turns white and bold, and keeps its chevron. The menu now lists the other hidden sections. The visible tabs do not move.' },
+      { n: 5, name: 'Back to a visible tab', text: 'The last tab keeps the name it was given, closed, so the section stays one click away. It reads More again only on a fresh page.' },
+      { n: 6, name: 'Enough room', text: 'When every tab fits there is no More tab at all. Actions stays at the right end, outside the tablist, in both cases.' }
+    ];
     const chip = (bg) => 'display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1px solid #e4e6ea; background: ' + bg;
     const tokens = [
       { part: 'Closed tab fill', value: '#ECEEF1', token: '--color-background-dark', hasChip: true, chip: chip('#eceef1') },
@@ -149,9 +192,10 @@ class Component extends DCLogic {
       { part: 'Hover', value: '#F5F6F8', token: '--color-background-hover', hasChip: true, chip: chip('#f5f6f8') },
       { part: 'Label', value: '#1B1C1D, 14 px, bold when open', token: '--color-main-text', hasChip: true, chip: chip('#1b1c1d') },
       { part: 'Height and padding', value: '34 px, 8 px 12 px', token: '--default-clickable-area', hasChip: false, chip: '' },
-      { part: 'Corners', value: '8 px top', token: '--border-radius-large', hasChip: false, chip: '' }
+      { part: 'Corners', value: '8 px top, 0 in a square style', token: '--cn-tab-radius (falls back to --border-radius-large)', hasChip: false, chip: '' },
+      { part: 'More menu', value: 'white, 10 px, shadow, 240 px wide', token: 'NcActions, below the More tab', hasChip: false, chip: '' }
     ];
-    return { anatomy: withCounts(anatomy), parts, states, many: withCounts(many), tokens };
+    return { anatomy: withCounts(anatomy), parts, states, fits1, fits2, moreClosed, moreOpen, hidden1, moreRules, tokens };
   }
 }
 </script>

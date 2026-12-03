@@ -213,3 +213,37 @@ test('a divider drawn by ::after is a separator, at the place it is drawn', { sk
 	assert.equal(sep.rect.x, bell.rect.x + bell.rect.w + 12)
 	assert.equal(sep.rect.y, 20)
 })
+
+// A menu dropped from a bar control (a create menu) is measured with the bar: its panel and each item, by label.
+const DROP = (open, radius = 8) => `<header style="height:68px;display:flex;align-items:center;gap:16px;padding:0 20px;border-bottom:1px solid #d9d9d9;background:#fff">
+	<span style="flex:1">Werkplek</span>
+	<div style="position:relative"><button aria-label="Nieuw maken" aria-haspopup="menu" aria-expanded="${open}" aria-controls="drop" style="width:40px;height:40px;background:#a48;color:#fff;border:0">${icon}</button>
+	<div id="drop" role="menu" ${open ? '' : 'hidden'} style="position:absolute;right:0;top:52px;min-width:260px;padding:8px;background:#fff;border:1px solid #d9d9d9;border-radius:${radius}px;box-shadow:0 8px 24px rgba(0,0,0,.12)">
+		${['Nieuwe zaak', 'Nieuwe e-mail', 'Nieuw document'].map((t) => `<button role="menuitem" style="display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 10px;border:0;background:none;font-size:15px"><span style="width:32px;height:32px;background:#e6f2f5;display:flex;align-items:center;justify-content:center">${icon}</span>${t}</button>`).join('')}
+	</div></div>
+</header>`
+
+test('a menu dropped from the bar is measured part by part', { skip }, async () => {
+	const r = await measure(DROP(true), ['header'])
+	const parts = Object.fromEntries(r.components.filter((c) => c.role === 'chrome').map((c) => [c.title, c]))
+	for (const t of ['header: menu', 'header: menu item Nieuwe zaak', 'header: menu item Nieuwe e-mail', 'header: menu item Nieuw document', 'header: icon button Nieuw maken']) assert.ok(parts[t], `${t} in ${Object.keys(parts).join(', ')}`)
+	assert.equal(parts['header: menu'].props.borderRadius, 8)
+	assert.equal(parts['header: menu'].props.alignRight, 0)
+	assert.equal(parts['header: menu item Nieuwe zaak'].props.h, 44)
+	assert.equal(parts['header: menu item Nieuwe zaak'].props.iconGround.size, 32)
+	// Its items are not measured again as cards or elements.
+	assert.equal(r.components.filter((c) => c.role !== 'chrome' && /Nieuwe zaak/.test(c.title || '')).length, 0)
+	// Closed, there is no menu.
+	const closed = await measure(DROP(false), ['header'])
+	assert.equal(closed.components.filter((c) => /^header: menu/.test(c.part || '')).length, 0)
+})
+
+test('a dropped menu pairs with its counterpart and flags a different frame', { skip }, async () => {
+	const b = await measure(DROP(true, 8), ['header'])
+	const l = await measure(DROP(true, 12), ['header'])
+	const { pairs } = pairComponents(b.components, l.components, 900)
+	const menu = pairs.find((p) => p.board.part === 'header: menu')
+	assert.ok(menu, 'menu paired')
+	assert.ok(compareProps(menu.board, menu.live).find((x) => x.prop === 'props.borderRadius').flag)
+	assert.equal(pairs.filter((p) => p.board.part === 'header: menu item').length, 3)
+})

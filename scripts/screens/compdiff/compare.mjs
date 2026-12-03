@@ -414,12 +414,13 @@ const holds = (r, e) => { const cx = e.rect.x + e.rect.w / 2, cy = e.rect.y + e.
 const cardOf = (e, cards, side) => cards.filter((c) => holds(c[side].rect, e)).sort((a, b) => a[side].rect.w * a[side].rect.h - b[side].rect.w * b[side].rect.h)[0]
 
 // Whether `short` is the initials of the name `long`: "SV" of "Sanne Verhoeven", "BvdB" or "BB" of "Bas van den
-// Berg" (every word, or the first and last word). Two to four letters, the name two words or more.
+// Berg" (every word, or the first and last word), "NE" of "Noor El Idrissi" (the first two words). Two to four
+// letters, the name two words or more.
 export function initialsOf (short, long) {
-	const s = (short || '').trim(), words = (long || '').trim().split(/\s+/).filter((w) => /^\p{L}/u.test(w))
+	const s = (short || '').trim().toLowerCase(), words = (long || '').trim().split(/\s+/).filter((w) => /^\p{L}/u.test(w))
 	if (!/^\p{L}{2,4}$/u.test(s) || words.length < 2) return false
-	const all = words.map((w) => w[0]).join(''), ends = words[0][0] + words[words.length - 1][0]
-	return s.toLowerCase() === all.toLowerCase() || s.toLowerCase() === ends.toLowerCase()
+	const all = words.map((w) => w[0]).join(''), ends = words[0][0] + words[words.length - 1][0], firstTwo = words[0][0] + words[1][0]
+	return [all, ends, firstTwo].some((c) => c.toLowerCase() === s)
 }
 
 // cards: the paired cards ({ board, live } components). An element pairs by label inside its own paired card first. It

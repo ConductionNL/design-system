@@ -704,6 +704,17 @@ test('the buttons on the page title\'s line are header buttons, not a toolbar, w
 	assert.deepEqual(r.components.find((c) => c.role === 'pageHeader').buttons.map((b) => b.label), ['Bericht', 'Document', 'Contact vastleggen', 'Bewerken', 'Meer'])
 })
 
+test('a header block that is itself a card keeps the buttons on the title\'s line as header buttons', { skip }, async () => {
+	// CnDetailPage's header card in the board look (kvk/DqCaseSoleProprietorship): the actions sit in the card,
+	// beside the title column, not inside it.
+	const r = await measure(`<main style="position:absolute;left:292px;top:92px;width:1100px;background:#f4f4f4;padding:24px">
+		<div class="detail__header" style="display:grid;grid-template-columns:1fr auto;background:#fff;border:1px solid #ddd;border-top:4px solid #f39200;padding:22px 24px;height:250px;box-sizing:border-box">
+			<div class="detail__header-left"><div style="font-size:13px">HR-2026-0412 · stap 4 van 5</div><div class="detail__title-row"><h1 style="margin:8px 0 0;font-size:30px">Bakkerij De Gouden Korst</h1></div></div>
+			<div class="detail__header-actions" style="display:flex;gap:8px">${btn('Aanvulling vragen')}${btn('Weigeren')}${btn('Bevestigen')}</div>
+		</div></main>`)
+	assert.deepEqual(r.components.find((c) => c.role === 'pageHeader').buttons.map((b) => b.label), ['Aanvulling vragen', 'Weigeren', 'Bevestigen'])
+})
+
 test('a small heading over a larger bold line is a kicker: the larger line is the card title, as heading or as paragraph', { skip }, async () => {
 	const board = await measure(`<section style="position:absolute;left:292px;top:200px;width:1120px;border:1px solid #ddd;padding:20px 24px"><div style="display:flex;flex-direction:column;gap:6px">
 		<h2 style="margin:0;font-size:13px;font-weight:700;color:#a30000">Vandaag eerst</h2><strong style="font-size:20px;font-weight:700">Parkeervergunningen binnenstad</strong><span style="font-size:15px">2026-0061 · Woo-verzoek</span></div></section>`)

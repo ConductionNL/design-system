@@ -818,8 +818,11 @@ window.__compdiffExtract = function () {
 			if (pr.height > 150 || cardEls.has(p)) {
 				// A header block that also holds the chips and the status stepper under the title (CnDetailPage) is
 				// taller than one line, but the buttons on the title's line are still the header's.
-				for (let q = p; q && q !== document.body && q.getBoundingClientRect().height <= 300 && !cardEls.has(q); q = q.parentElement) {
+				// A header block that is itself a card (CnDetailPage's header card in the board look) is still the
+				// header: its title-row actions sit beside the title column, inside that card.
+				for (let q = p; q && q !== document.body && q.getBoundingClientRect().height <= 300; q = q.parentElement) {
 					if (q.matches('header, [class*=header]')) scope = q
+					if (cardEls.has(q)) break
 				}
 				break
 			}

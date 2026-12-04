@@ -342,6 +342,8 @@ function __compdiffChromeParts() {
 			if (!visible(e) || !onBar(e)) return false
 			const q = box(e), cs = getComputedStyle(e)
 			if (e.matches('button, a, [role=button], [role=link]') || (!e.querySelector('img') && !e.matches('img') && text(e).length > 3)) return false
+			// A round count on a button (a bell's red "4" pill of 24px) is a badge, not a picture of the user: initials are letters.
+			if (/^[0-9]+\+?$/.test(text(e).trim())) return false
 			return q.left >= br.left + br.width * 0.55 && q.width >= 24 && q.width <= 56 && Math.abs(q.width - q.height) <= 2 && px(cs.borderTopLeftRadius) >= q.width * 0.45 && (opaque(cs.backgroundColor) || e.querySelector('img') || e.matches('img') || cs.backgroundImage.startsWith('url('))
 		}) || null
 		let userCtl = avatar && (avatar.closest('button, a, [role=button]') || avatar.parentElement)

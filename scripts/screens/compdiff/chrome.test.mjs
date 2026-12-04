@@ -63,6 +63,16 @@ test('the top bar is measured part by part, by role', { skip }, async () => {
 	assert.equal(r.elements.length, 0)
 })
 
+test('a round count badge of avatar size on the bell is not the avatar', { skip }, async () => {
+	const bar = HEADER.replace('height:18px;min-width:18px;border-radius:9px;background:#f90;font-size:11px">3', 'width:24px;height:24px;border-radius:12px;background:#d52b1e;color:#fff;font-weight:700">4')
+	const r = await measure(bar)
+	const parts = Object.fromEntries(r.components.filter((c) => c.role === 'chrome').map((c) => [c.title, c]))
+	assert.equal(parts['header: avatar'].props.w, 36)
+	assert.equal(parts['header: avatar'].props.background, 'rgb(0, 51, 102)')
+	assert.equal(parts['header: user role'].props.fontSize, 13)
+	assert.equal(parts['header: icon button Meldingen'].props.badge, 'count')
+})
+
 test('without --chrome the top bar stays out of scope', { skip }, async () => {
 	const r = await measure(HEADER, false)
 	assert.equal(r.components.filter((c) => c.role === 'chrome').length, 0)

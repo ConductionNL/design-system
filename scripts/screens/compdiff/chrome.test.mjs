@@ -147,6 +147,19 @@ test('the app menu is the framed panel around the tile grid, and is not a card a
 	assert.equal(r.components.filter((c) => c.role === 'card').length, 0)
 })
 
+test('a tile ground that paints its glyph through ::before measures the glyph, not the ground', { skip }, async () => {
+	const css = `<style>.circle{display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:#e3e3fd;color:#000091}.circle::before{content:'';width:26px;height:26px;background-color:currentcolor;-webkit-mask:url('data:image/gif;base64,R0lGODlhAQABAAAAACw=') center/contain no-repeat;mask:url('data:image/gif;base64,R0lGODlhAQABAAAAACw=') center/contain no-repeat}</style>`
+	const tile = (t) => `<a href="#" role="menuitem" style="display:flex;flex-direction:column;align-items:center;padding-top:15px;height:132px;border:1px solid #ddd"><span class="app-item__circle circle"></span><span class="app-item__icon" style="display:none"></span><span>${t}</span></a>`
+	const r = await measure(`${css}<div role="menu" aria-label="Apps" style="position:absolute;left:200px;top:80px;width:760px;padding:20px;background:#fff;box-shadow:0 7px 14px rgba(0,0,0,.3)">
+		<h2>Apps</h2><div class="app-menu__grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${['Zaken', 'Klanten', 'Bestanden', 'Agenda', 'Mail'].map(tile).join('')}</div></div>`)
+	const zaken = r.components.find((c) => c.title === 'appmenu: tile Zaken')?.props
+	assert.ok(zaken, r.components.map((c) => c.title).join(', '))
+	assert.equal(zaken.iconSize, 26)
+	assert.equal(zaken.iconTop, 25)
+	assert.equal(zaken.iconColor, 'rgb(0, 0, 145)')
+	assert.equal(zaken.iconGround.size, 44)
+})
+
 test('a tile name with screen-reader-only text: the hidden span is neither the name nor the description', { skip }, async () => {
 	const sr = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'
 	const tile = (t, ext) => `<a href="#" role="menuitem" style="display:flex;flex-direction:column;align-items:center;height:112px;border:1px solid #ddd"><span style="width:44px;height:44px;border-radius:50%;background:#eef"><img style="width:28px;height:28px"></span><span style="font-size:15px;font-weight:500">${t}${ext ? `<span style="${sr}"> (opent in een nieuw tabblad)</span>` : ''}</span><span style="font-size:12px;color:#757575">Omschrijving</span></a>`

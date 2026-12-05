@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Zuidwaard Planninq: werkbon van een storing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#243b6b}a:hover{color:#182a4f}
+.w-h{font-family:'Source Sans 3',system-ui,sans-serif;color:#243b6b;font-weight:700;margin:0;line-height:1.2}
+.w-sect{font-family:'Source Sans 3',system-ui,sans-serif;color:#243b6b;font-weight:700;font-size:20px;margin:0;line-height:1.2}
+.w-card{background:#ffffff;border:1px solid #e4e6ea;border-radius:8px;box-sizing:border-box}
+.w-muted{color:#5e6168}
+.w-btn,.w-btn-2,.w-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;font:600 15px 'Source Sans 3',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.w-btn{border:1px solid #243b6b;background:#243b6b;color:#ffffff}
+.w-btn-2{border:1px solid #243b6b;background:#ffffff;color:#243b6b}
+.w-btn-3{border:1px solid #828a95;background:#ffffff;color:#1b1c1d}
+.w-chip{display:inline-flex;align-items:center;padding:3px 10px;border-radius:12px;background:#e8edf6;color:#182a4f;font-size:13px;font-weight:600;white-space:nowrap}
+.w-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:12px}
+.w-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.w-st-run{background:#e8edf6;color:#182a4f}
+.w-st-you{background:#fff4de;color:#7a4f00}
+.w-st-done{background:#e7f3ea;color:#1e6b2a}
+.w-st-late{background:#fcedec;color:#a30000}
+.w-step{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.w-step .w-dot{width:28px;height:28px;border-radius:14px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+.w-step .w-line{flex:1;height:2px;background:#e4e6ea}
+.w-step .w-line.w-done{background:#243b6b}
+.w-check{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #eef0f3;font-size:15px}
+.w-check .w-box{width:22px;height:22px;border-radius:5px;border:2px solid #828a95;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.w-check .w-box.w-on{background:#243b6b;border-color:#243b6b}
+.w-check .w-box.w-now{border-color:#243b6b;box-shadow:0 0 0 3px #e8edf6}
+.w-radio{display:flex;align-items:center;gap:10px;font-size:15px;padding:6px 0}
+.w-radio i{width:20px;height:20px;border-radius:10px;border:2px solid #828a95;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.w-radio i.w-on{border-color:#243b6b}
+.w-radio i.w-on::after{content:"";width:10px;height:10px;border-radius:5px;background:#243b6b}
+.w-field{box-sizing:border-box;width:100%;min-height:40px;padding:8px 12px;border:1px solid #828a95;border-radius:6px;background:#ffffff;font:400 15px 'Source Sans 3',system-ui,sans-serif;color:#1b1c1d;line-height:1.45}
+.w-label{font-size:13px;font-weight:600;color:#3d4047}
+.w-dl{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;font-size:15px}
+.w-dl div{display:flex;flex-direction:column;gap:3px;padding-bottom:10px;border-bottom:1px solid #eef0f3}
+.w-dl dt{font-size:13px;color:#5e6168}.w-dl dd{margin:0;font-weight:600}
+.w-dl.w-one{grid-template-columns:minmax(0,1fr)}
+.w-th{font-size:13px;font-weight:600;color:#5e6168;text-align:left;padding:10px 14px;border-bottom:1px solid #e4e6ea;background:#ffffff;white-space:nowrap}
+.w-td{font-size:15px;padding:12px 14px;border-bottom:1px solid #eef0f3;vertical-align:top}
+.w-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.w-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #eef0f3;color:#1b1c1d;text-decoration:none}
+.w-ev{display:grid;grid-template-columns:48px 1fr;gap:4px 12px;padding:10px 0;border-top:1px solid #eef0f3;font-size:14px}
+.w-ev .w-when{color:#5e6168;white-space:nowrap;font-variant-numeric:tabular-nums}
+.w-doc{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #eef0f3;text-decoration:none;color:#1b1c1d}
+.w-doc svg{flex:none;color:#243b6b}
+.w-doc strong{font-size:14px;font-weight:600;display:block}
+.w-doc span{font-size:13px;color:#5e6168}
+.w-photo{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#1b1c1d}
+.w-photo .w-img{height:120px;border-radius:6px;border:1px solid #e4e6ea;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.w-photo strong{font-size:14px;font-weight:600}
+.w-photo span{font-size:13px;color:#5e6168}
+.w-ini{width:30px;height:30px;border-radius:15px;background:#e8edf6;color:#182a4f;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none}
+.w-sig{display:inline-block;width:8px;height:8px;border-radius:4px;flex:none;margin-top:6px}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; font-family: 'Source Sans 3', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; min-height: 1560px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="Planninq" active="Planninq" create="uit" placeholder="Zoek een klus, adres of artikel" user="Youssef Haddaoui" initials="YH" role="Servicemonteur onderhoud" home="LpTechnician.dc.html" notifications="2" hint-size="100%,74px"></dc-import>
+  <div style="position: relative; z-index: 1; flex: 1 1 auto; display: flex; align-items: stretch">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="Sidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="planninq" active="Mijn klussen" hint-size="264px,2100px"></dc-import></div>
+    <main style="flex: 1 1 auto; min-width: 0; padding: 24px 32px 48px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+      <nav aria-label="Kruimelpad" style="font-size: 13px; color: #5e6168; display: flex; gap: 8px; align-items: center">
+        <a href="LpTechnician.dc.html" style="text-decoration: none">Vandaag</a><span aria-hidden="true">/</span><a href="#" style="text-decoration: none">Mijn klussen</a><span aria-hidden="true">/</span><a href="#" style="text-decoration: none">Storingen en service</a><span aria-hidden="true">/</span><span>SRV-7</span>
+      </nav>
+      <header class="w-card" style="padding: 20px 24px; display: flex; flex-direction: column; gap: 18px; border-top: 4px solid #f28c28; border-radius: 0 0 8px 8px">
+        <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px 24px">
+          <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 520px; min-width: 0">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center">
+              <span class="w-status w-st-late">Bezig sinds 08:15</span>
+              <span class="w-chip" style="background: #fcedec; color: #a30000">Storing · spoed</span>
+              <span class="w-chip">Onderhoudscontract Zeker</span>
+              <span class="w-chip" style="background: #f0f1f3; color: #3d4047">SRV-7</span>
+            </div>
+            <h1 class="w-h" style="font-size: 28px">Schoolstraat 9: geen warm water, foutcode E14</h1>
+            <span class="w-muted" style="font-size: 15px">mevr. H. van Laar · Schoolstraat 9, 3621 AB Zuiddrecht · warmtepomp Thermoflux Aqua 6 kW, geplaatst maart 2024 · gemeld 07:40 via Mijn Zuidwaard</span>
+          </div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+            <a href="#" class="w-btn-2"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"></path></svg>Bellen</a>
+            <a href="#" class="w-btn-3">Onderdeel bestellen</a>
+            <a href="#" class="w-btn-3">Hulp van kantoor</a>
+            <a href="#" class="w-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg>Klus afronden</a>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0; padding-top: 4px">
+          <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+            <span class="w-step"><span class="w-dot" style="background: {{ s.bg }}; color: {{ s.fg }}; border: 2px solid {{ s.border }}">{{ s.n }}</span><span style="display: flex; flex-direction: column; gap: 1px; min-width: 0"><strong style="font-size: 14px; color: {{ s.color }}">{{ s.label }}</strong><span class="w-muted" style="font-size: 12px; white-space: nowrap">{{ s.meta }}</span></span><sc-if value="{{ s.hasLine }}" hint-placeholder-val="{{ true }}"><span class="w-line {{ s.lineCls }}"></span></sc-if></span>
+          </sc-for>
+        </div>
+      </header>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start">
+        <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section class="w-card" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)">
+            <div style="padding: 20px 22px; border-right: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 8px">
+              <h2 class="w-sect" style="font-size: 18px">Melding van de klant</h2>
+              <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #3d4047">"Sinds vanochtend geen warm water. Op het display staat E14. Verwarming doet het wel."</p>
+              <dl class="w-dl w-one" style="margin-top: 6px">
+                <div><dt>Toegang</dt><dd>Achterom, de sleutel ligt bij de buren op nummer 7</dd></div>
+                <div><dt>Gemeld</dt><dd>woensdag 2 december 07:40 via Mijn Zuidwaard, bevestigd per sms om 07:47</dd></div>
+                <div><dt>Afgesproken</dt><dd>Youssef komt tussen 08:00 en 09:00, klant is thuis tot 12:00</dd></div>
+              </dl>
+            </div>
+            <div style="padding: 20px 22px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 class="w-sect" style="font-size: 18px">Installatie</h2><a href="#" style="font-size: 14px; font-weight: 600">Installatiekaart</a></div>
+              <dl class="w-dl" style="margin-top: 6px">
+                <div><dt>Toestel</dt><dd>Thermoflux Aqua 6 kW, lucht-water</dd></div>
+                <div><dt>Serienummer</dt><dd>TF6-24-03187</dd></div>
+                <div><dt>Geplaatst</dt><dd>18 maart 2024 door Kees en Niek</dd></div>
+                <div><dt>Garantie fabrikant</dt><dd>tot 18 maart 2029</dd></div>
+                <div><dt>Contract Zeker</dt><dd>sinds april 2024: storing binnen 24 uur, geen voorrijkosten, onderdelen inbegrepen</dd></div>
+                <div><dt>Laatste beurt</dt><dd>14 oktober 2026 (Youssef): druk 1,6 bar, filter schoon, geen eerdere storingen</dd></div>
+              </dl>
+            </div>
+          </section>
+          <section class="w-card" style="padding: 18px 22px; display: flex; gap: 16px; align-items: flex-start; background: #e8edf6; border-color: #d5dcea">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#243b6b" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z"></path></svg>
+            <div style="display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 0">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap"><h2 class="w-sect" style="font-size: 17px">E14 volgens de werkinstructie</h2><a href="#" style="font-size: 14px; font-weight: 600">Foutcodes Thermoflux 2026, pagina 2</a></div>
+              <span style="font-size: 15px; color: #182a4f">Sensor tapwater of driewegklep. Meestal de klep: artikel TF-3W-06, ligt in bus 3 (vak C3).</span>
+              <ol style="margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: #3d4047; line-height: 1.6">
+                <li>Vraag tapwater en kijk of de klep schakelt. Zoemt de motor zonder te draaien, dan hangt de klep.</li>
+                <li>Meet de weerstand van de sensor tapwater: rond 10 kΩ bij 25 °C is in orde.</li>
+                <li>Vervang de klep, ontlucht het tapwatercircuit en test tot 55 °C aan de kraan.</li>
+              </ol>
+            </div>
+          </section>
+          <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 2px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px"><h2 class="w-sect">Afronden in 6 stappen</h2><span class="w-muted" style="font-size: 13px">2 van 6 klaar · elke stap wordt vastgelegd met tijd</span></div>
+            <sc-for list="{{ checks }}" as="c" hint-placeholder-count="6">
+              <div class="w-check">
+                <span class="w-box {{ c.cls }}"><sc-if value="{{ c.on }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></sc-if></span>
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font-weight: {{ c.weight }}">{{ c.label }}</span><span class="w-muted" style="font-size: 13px; white-space: nowrap">{{ c.meta }}</span></span>
+                  <sc-if value="{{ c.open }}" hint-placeholder-val="{{ false }}">
+                    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px 24px; padding: 10px 0 6px">
+                      <div style="display: flex; flex-direction: column; gap: 2px">
+                        <span class="w-label" style="margin-bottom: 4px">Oorzaak</span>
+                        <sc-for list="{{ causes }}" as="o" hint-placeholder-count="3">
+                          <span class="w-radio"><i class="{{ o.cls }}"></i>{{ o.label }}</span>
+                        </sc-for>
+                      </div>
+                      <div style="display: flex; flex-direction: column; gap: 6px">
+                        <label for="toelichting" class="w-label">Toelichting voor de klant en het rapport</label>
+                        <span id="toelichting" class="w-field" style="min-height: 92px">Klep schakelt niet bij tapwatervraag, motor zoemt. Sensor meet 10,2 kΩ, in orde. Klep vervangen onder contract.</span>
+                        <span class="w-muted" style="font-size: 13px">Komt in het rapport dat de klant in Mijn Zuidwaard ziet en in de historie van de installatie.</span>
+                      </div>
+                    </div>
+                  </sc-if>
+                </span>
+              </div>
+            </sc-for>
+          </section>
+          <section class="w-card" style="overflow: hidden">
+            <div style="padding: 18px 22px 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap"><h2 class="w-sect">Materiaal en onderdelen</h2><a href="#" class="w-btn-3" style="height: 36px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Onderdeel toevoegen</a></div>
+            <table style="width: 100%; border-collapse: collapse">
+              <thead><tr><th class="w-th">Artikel</th><th class="w-th">Omschrijving</th><th class="w-th">Uit</th><th class="w-th w-num">Aantal</th><th class="w-th w-num">Kosten voor de klant</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ parts }}" as="p" hint-placeholder-count="2">
+                  <tr><td class="w-td" style="font-weight: 600; white-space: nowrap">{{ p.code }}</td><td class="w-td">{{ p.name }}<span class="w-muted" style="display: block; font-size: 13px">{{ p.note }}</span></td><td class="w-td" style="white-space: nowrap">{{ p.from }}</td><td class="w-td w-num">{{ p.qty }}</td><td class="w-td w-num">{{ p.cost }}</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="padding: 12px 22px 16px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 14px; color: #3d4047"><span>De voorraad van bus 3 wordt bijgewerkt. Vak C3 komt op 1 stuk, Ilse bestelt bij vanaf 2.</span><a href="#" style="margin-left: auto; font-weight: 600">Voorraad bus 3</a></div>
+          </section>
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+            <section class="w-card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 class="w-sect">Uren en reistijd</h2><a href="#" style="font-size: 14px; font-weight: 600">Week 49</a></div>
+              <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 6px; background: #e8edf6">
+                <span style="width: 10px; height: 10px; border-radius: 5px; background: #a30000; flex: none" aria-hidden="true"></span>
+                <span style="font-size: 14px; color: #182a4f">Loopt sinds 08:15</span>
+                <strong class="w-h" style="font-size: 22px; letter-spacing: 0.02em; margin-left: auto">0:27:40</strong>
+                <a href="#" class="w-btn-2" style="height: 34px; font-size: 14px; padding: 0 12px">Pauze</a>
+              </div>
+              <sc-for list="{{ hours }}" as="h" hint-placeholder-count="3">
+                <div class="w-row" style="align-items: center; padding: 10px 0">
+                  <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ h.label }}</span><span class="w-muted" style="font-size: 13px">{{ h.meta }}</span></span>
+                  <span class="w-num" style="font-size: 15px; font-weight: 600">{{ h.value }}</span>
+                </div>
+              </sc-for>
+              <span class="w-muted" style="font-size: 13px; padding-top: 4px; border-top: 1px solid #eef0f3">Soort werk: storing onder contract. De uren gaan naar je urenstaat in Humaniq en naar het contract in Shillinq, er komt geen factuur.</span>
+            </section>
+            <section class="w-card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 class="w-sect">Foto's en documenten</h2><a href="#" class="w-btn-3" style="height: 36px; font-size: 14px">Foto toevoegen</a></div>
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px">
+                <a href="#" class="w-photo">
+                  <span class="w-img" style="background: #2b2f36"><svg width="140" height="84" viewBox="0 0 140 84" role="img" aria-label="Foto van het display met foutcode E14"><rect x="10" y="8" width="120" height="68" rx="6" fill="#1b1c1d" stroke="#5e6168"/><rect x="22" y="20" width="96" height="44" rx="3" fill="#cfd7e6"/><text x="70" y="52" text-anchor="middle" font-family="Source Sans 3, system-ui, sans-serif" font-size="26" font-weight="700" fill="#1b1c1d">E14</text></svg></span>
+                  <strong>Display met foutcode E14</strong><span>08:19 · bij de klus</span>
+                </a>
+                <a href="#" class="w-photo">
+                  <span class="w-img" style="background: #eef0f3"><svg width="140" height="84" viewBox="0 0 140 84" role="img" aria-label="Foto van het typeplaatje"><rect x="14" y="12" width="112" height="60" rx="4" fill="#ffffff" stroke="#c6cad1"/><rect x="24" y="22" width="60" height="6" rx="2" fill="#828a95"/><rect x="24" y="34" width="92" height="5" rx="2" fill="#c6cad1"/><rect x="24" y="44" width="80" height="5" rx="2" fill="#c6cad1"/><rect x="24" y="54" width="70" height="5" rx="2" fill="#c6cad1"/></svg></span>
+                  <strong>Typeplaatje</strong><span>18 maart 2024 · bij de plaatsing</span>
+                </a>
+              </div>
+              <sc-for list="{{ docs }}" as="d" hint-placeholder-count="2">
+                <a href="#" class="w-doc"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"></path></svg><span style="flex: 1; min-width: 0"><strong>{{ d.title }}</strong><span>{{ d.meta }}</span></span></a>
+              </sc-for>
+            </section>
+          </div>
+          <section class="w-card" style="padding: 20px 22px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px 28px">
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <h2 class="w-sect">Oplevering</h2>
+              <span style="font-size: 15px; color: #3d4047">Na het testen tekent de klant op je telefoon of tablet. De werkbon gaat dan direct naar Mijn Zuidwaard en per e-mail.</span>
+              <span style="display: flex; align-items: center; justify-content: center; height: 110px; border: 1px dashed #828a95; border-radius: 6px; background: #fafbfc; font-size: 14px; color: #5e6168">Hier tekent mevrouw Van Laar</span>
+              <span style="font-size: 13px; color: #5e6168">Niet thuis bij het afronden? Kies dan 'Zonder handtekening afronden' en zeg waarom.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <span class="w-label">Na het afronden</span>
+              <sc-for list="{{ after }}" as="a" hint-placeholder-count="4">
+                <span class="w-check" style="padding: 8px 0; border-top: 0"><span class="w-box {{ a.cls }}"><sc-if value="{{ a.on }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></sc-if></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span>{{ a.label }}</span><span class="w-muted" style="font-size: 13px">{{ a.meta }}</span></span></span>
+              </sc-for>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; padding-top: 6px"><a href="#" class="w-btn-3">Zonder handtekening afronden</a><a href="#" class="w-btn">Klus afronden</a></div>
+            </div>
+          </section>
+        </div>
+        <aside style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section class="w-card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+            <h2 class="w-sect" style="font-size: 16px">Details</h2>
+            <dl class="w-dl w-one" style="gap: 10px">
+              <sc-for list="{{ details }}" as="d" hint-placeholder-count="8">
+                <div><dt>{{ d.k }}</dt><dd>{{ d.v }}</dd></div>
+              </sc-for>
+            </dl>
+          </section>
+          <section class="w-card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 class="w-sect" style="font-size: 16px">Klant</h2><a href="#" style="font-size: 14px; font-weight: 600">Klantenkaart</a></div>
+            <div style="display: flex; align-items: center; gap: 12px"><span class="w-ini" style="width: 40px; height: 40px; border-radius: 20px; font-size: 14px">HL</span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 16px">Mevr. H. van Laar</strong><span class="w-muted" style="font-size: 13px">klant sinds maart 2024 · heeft Mijn Zuidwaard</span></span></div>
+            <dl class="w-dl w-one" style="gap: 8px">
+              <div><dt>Adres</dt><dd>Schoolstraat 9, 3621 AB Zuiddrecht</dd></div>
+              <div><dt>Telefoon</dt><dd>06 12 34 56 78</dd></div>
+              <div><dt>E-mail</dt><dd>h.vanlaar@voorbeeld.nl</dd></div>
+              <div style="border-bottom: 0"><dt>Afspraak</dt><dd>Liever niet bellen voor 08:00 · thuis tot 12:00</dd></div>
+            </dl>
+          </section>
+          <section class="w-card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px"><h2 class="w-sect" style="font-size: 16px">Hierna</h2><a href="LpTechnician.dc.html" style="font-size: 14px; font-weight: 600">Mijn route</a></div>
+            <sc-for list="{{ next }}" as="n" hint-placeholder-count="2">
+              <a href="#" class="w-row">
+                <span style="flex: none; width: 48px; font-size: 14px; font-weight: 700; color: #243b6b; font-variant-numeric: tabular-nums">{{ n.when }}</span>
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ n.title }}</span><span class="w-muted" style="font-size: 13px">{{ n.meta }}</span></span>
+              </a>
+            </sc-for>
+          </section>
+          <section class="w-card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px"><h2 class="w-sect" style="font-size: 16px">Activiteit</h2><span class="w-muted" style="font-size: 13px">vandaag</span></div>
+            <sc-for list="{{ events }}" as="e" hint-placeholder-count="7">
+              <div class="w-ev"><span class="w-when">{{ e.when }}</span><span><strong style="font-weight: 600">{{ e.who }}</strong> {{ e.text }}</span></div>
+            </sc-for>
+            <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid #eef0f3">
+              <label for="bericht" class="w-label">Bericht aan Ilse (planning)</label>
+              <span id="bericht" class="w-field" style="min-height: 64px; color: #828a95">Bijvoorbeeld: klep vervangen, ik rij om 09:30 naar Kastanjelaan 21</span>
+              <div style="display: flex; justify-content: flex-end"><a href="#" class="w-btn-2" style="height: 34px; font-size: 14px">Versturen</a></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const N = '#243b6b', NW = '#ffffff', LIGHT = '#e8edf6', INK = '#182a4f', MUTED = '#5e6168', LINE = '#c6cad1';
+    const steps = [
+      ['1', 'Gemeld', '07:40 · Mijn Zuidwaard', 'done'], ['2', 'Toegewezen', '07:46 · Ilse, spoed', 'done'], ['3', 'Onderweg', '07:58 · 18 min', 'done'], ['4', 'Aangekomen', '08:15 · klant gesproken', 'now'], ['5', 'Afgerond', 'getekend en verstuurd', 'todo']
+    ].map(([n, label, meta, state], i, all) => ({
+      n: state === 'done' ? '✓' : n, label, meta,
+      bg: state === 'todo' ? '#ffffff' : N, fg: state === 'todo' ? MUTED : NW, border: state === 'todo' ? LINE : N,
+      color: state === 'todo' ? MUTED : INK, hasLine: i < all.length - 1, lineCls: state === 'done' ? 'w-done' : ''
+    }));
+    const checks = [
+      ['Aangekomen, klant gesproken', '08:15', 'done'], ['Foutcode uitgelezen en foto gemaakt', 'E14 · 08:19', 'done'], ['Oorzaak vastgesteld', 'nu', 'now'], ['Onderdeel vervangen en getest', 'TF-3W-06', 'todo'], ['Klant uitleg gegeven, tapwater 55 °C aan de kraan', '', 'todo'], ['Uren en materiaal vastgelegd', 'naar het contract', 'todo']
+    ].map(([label, meta, state]) => ({ label, meta, on: state === 'done', open: state === 'now', cls: state === 'done' ? 'w-on' : state === 'now' ? 'w-now' : '', weight: state === 'now' ? 600 : 400 }));
+    const causes = [['Driewegklep blijft hangen', true], ['Sensor tapwater defect', false], ['Anders, licht toe', false]].map(([label, on]) => ({ label, cls: on ? 'w-on' : '' }));
+    const parts = [
+      ['TF-3W-06', 'Driewegklep Thermoflux 6 kW', 'past op de Aqua 6 en 8 kW', 'bus 3, vak C3', '1', 'inbegrepen, contract Zeker'],
+      ['AFD-15', 'Afdichtset 3/4 inch', 'twee ringen per klep', 'bus 3, vak A1', '1', 'inbegrepen, contract Zeker']
+    ].map(([code, name, note, from, qty, cost]) => ({ code, name, note, from, qty, cost }));
+    const hours = [['Reistijd', 'Ambachtsweg 8 naar Schoolstraat 9 · uit de bus', '07:58 tot 08:15 · 18 min'], ['Werk aan de storing', 'loopt, stopt bij Klus afronden', 'vanaf 08:15'], ['Gepland', 'Ilse rekende op 1 uur · Kastanjelaan 21 schuift naar 10:30', '1 uur']]
+      .map(([label, meta, value]) => ({ label, meta, value }));
+    const docs = [['Werkinstructie foutcodes Thermoflux 2026', 'pdf · 2 pagina\'s · versie november 2026'], ['Onderhoudsrapport 14 oktober 2026', 'pdf · Youssef · druk, filter, foto\'s']].map(([title, meta]) => ({ title, meta }));
+    const after = [
+      ['Werkbon naar de klant', 'per e-mail naar h.vanlaar@voorbeeld.nl en in Mijn Zuidwaard', true],
+      ['Historie van de installatie bijwerken', 'oorzaak, onderdeel en foto\'s bij Schoolstraat 9', true],
+      ['Vervolgafspraak maken', 'niet nodig: de jaarlijkse beurt staat in oktober 2027', false],
+      ['Kastanjelaan 21 melden dat je onderweg bent', 'sms naar fam. Zijlstra vanuit de route', true]
+    ].map(([label, meta, on]) => ({ label, meta, on, cls: on ? 'w-on' : '' }));
+    const details = [
+      ['Klus', 'SRV-7 · storing'], ['Project', 'Storingen en service'], ['Prioriteit', 'Spoed: binnen 24 uur volgens contract Zeker'], ['Toegewezen aan', 'Youssef Haddaoui, bus 3'], ['Gepland', 'woensdag 2 december, 08:15 tot 09:15'], ['Planner', 'Ilse de Wit'], ['Kosten', 'Onder contract, geen voorrijkosten en geen factuur'], ['Gekoppeld', 'Installatie Schoolstraat 9 · klant Van Laar in Pipelinq · contract Zeker in Shillinq']
+    ].map(([k, v]) => ({ k, v }));
+    const next = [['10:30', 'Kastanjelaan 21: jaarlijkse beurt hybride warmtepomp', 'fam. Zijlstra · contract Basis · 45 min · klant is thuis'], ['14:00', 'Dijkweg 14: inbedrijfstelling warmtepomp 8 kW', 'mevr. W. Brands · met Kees en Niek · 2,5 uur · oplevering tekenen']]
+      .map(([when, title, meta]) => ({ when, title, meta }));
+    const events = [
+      ['07:40', 'Mevr. Van Laar', 'meldt de storing via Mijn Zuidwaard: geen warm water, E14 op het display.'],
+      ['07:46', 'Ilse de Wit', 'maakt klus SRV-7 en wijst hem toe aan Youssef, prioriteit spoed. Kastanjelaan 21 schuift naar 10:30.'],
+      ['07:47', 'Planninq', 'bevestigt aan de klant per sms en in Mijn Zuidwaard: Youssef komt tussen 08:00 en 09:00.'],
+      ['07:58', 'Youssef', 'is onderweg. Reistijd loopt.'],
+      ['08:15', 'Youssef', 'is aangekomen en heeft de klant gesproken.'],
+      ['08:19', 'Youssef', 'voegt een foto toe: display met foutcode E14.'],
+      ['08:31', 'Ilse de Wit', 'schrijft: fam. Zijlstra weet dat je rond 10:30 komt. Lukt het met de klep uit de bus?']
+    ].map(([when, who, text]) => ({ when, who, text }));
+    return { steps, checks, causes, parts, hours, docs, after, details, next, events };
+  }
+}
+</script>
+</body>
+</html>

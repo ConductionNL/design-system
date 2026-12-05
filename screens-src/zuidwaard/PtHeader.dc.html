@@ -58,7 +58,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
   </sc-if>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"signedIn":{"editor":"boolean","default":false},"active":{"editor":"text","default":""},"user":{"editor":"text","default":"Wilma Brands"},"address":{"editor":"text","default":"Dijkweg 14, Zuiddrecht"},"$preview":{"width":1440,"height":118}}'>
+<script type="text/x-dc" data-dc-script data-props='{"signedIn":{"editor":"boolean","default":false},"active":{"editor":"text","default":""},"user":{"editor":"text","default":"Wilma Brands"},"address":{"editor":"text","default":"Dijkweg 14, Zuiddrecht"},"invoicesBadge":{"editor":"text","default":"1"},"messagesBadge":{"editor":"text","default":"2"},"$preview":{"width":1440,"height":118}}'>
 class Component extends DCLogic {
   renderVals() {
     const signedIn = this.props.signedIn === true;
@@ -70,7 +70,9 @@ class Component extends DCLogic {
       return { label, href, current: on ? 'page' : 'false', style: base + (on ? 'font-weight: 600; box-shadow: inset 0 -4px 0 #f28c28;' : 'font-weight: 400;') };
     });
     const myBase = 'display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; font-size: 16px; text-decoration: none; color: #182a4f; box-sizing: border-box; ';
-    const myNav = [['Overzicht', 'PtOverview.dc.html'], ['Mijn project', 'PtProject.dc.html'], ['Afspraken', 'PtProject.dc.html'], ['Facturen', 'PtOverview.dc.html', 1], ['Documenten', 'PtProject.dc.html'], ['Berichten', 'PtOverview.dc.html', 2], ['Mijn gegevens', '#']];
+    // The counts on Facturen and Berichten are the signed-in customer's: Wilma Brands' by default; a board passes its own (empty = no count).
+    const invoicesBadge = this.props.invoicesBadge ?? '1', messagesBadge = this.props.messagesBadge ?? '2';
+    const myNav = [['Overzicht', 'PtOverview.dc.html'], ['Mijn project', 'PtProject.dc.html'], ['Afspraken', 'PtProject.dc.html'], ['Facturen', 'PtOverview.dc.html', invoicesBadge], ['Documenten', 'PtProject.dc.html'], ['Berichten', 'PtOverview.dc.html', messagesBadge], ['Mijn gegevens', '#']];
     const my = myNav.map(([label, href, badge]) => {
       const on = label === active;
       return { label, href, badge: badge ?? '', hasBadge: !!badge, badgeLabel: badge ? badge + ' nieuw' : '', current: on ? 'page' : 'false',

@@ -141,7 +141,9 @@ export function pairComponents (board, live, H) {
 	cand.sort((x, y) => x.cost - y.cost)
 	for (const { b, l } of cand) if (!usedB.has(b) && !usedL.has(l)) take(b, l, 'position')
 	// A component that starts below the captured frame is measured only as a counterpart: unpaired, it is not counted.
-	const counted = (c) => (!c.record || c.record.index === 0) && !c.belowFrame && c !== bandB && c !== bandL
+	// A component under 4px in either direction is a sliver (the page squeezed to the 1px under the bar of a header-only
+	// frame): nothing of it can be seen or cropped, so unpaired it is not counted either.
+	const counted = (c) => (!c.record || c.record.index === 0) && !c.belowFrame && c !== bandB && c !== bandL && c.rect.w >= 4 && c.rect.h >= 4
 	// An untitled card that only frames a paired table (and its pager) is that table's frame: one side may draw the
 	// frame as a card, the other as the table's own border. It is neither missing nor extra.
 	const hugs = (o, i) => i.x >= o.x - 4 && i.x + i.w <= o.x + o.w + 4 && i.y >= o.y - 4 && i.y + i.h <= o.y + o.h + 4

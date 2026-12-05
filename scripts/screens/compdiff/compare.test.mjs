@@ -516,3 +516,17 @@ test('an avatar pairs by initials with the name the other side gives it', () => 
 	// Another person's colour on the same initials is a colour difference: the pair is one person.
 	assert.equal(compareElement(r.pairs[0].board, { ...r.pairs[0].live, props: { ...r.pairs[0].live.props, background: 'rgb(255, 147, 0)' } }, 'initials').find((x) => x.prop === 'background').flag, 'color')
 })
+
+test('a component squeezed to a sliver under a chrome-only frame is neither missing nor extra', () => {
+	// A header board is 69px tall; live, the page area gets the 1px under the 68px bar, so the page header measures
+	// 1440x1 at y 68. Nothing of it can be seen or compared.
+	const bar = { role: 'card', title: 'Bar', rect: { x: 0, y: 0, w: 1440, h: 68 }, depth: 0 }
+	const sliver = { role: 'pageHeader', title: 'Alle zaken', rect: { x: 0, y: 68, w: 1440, h: 1 }, depth: 0 }
+	const { extra, missing } = pairComponents([bar], [bar, sliver], 69)
+	assert.deepEqual(extra, [])
+	const r = pairComponents([bar, sliver], [bar], 69)
+	assert.deepEqual(r.missing, [])
+	// A 4px band is still a component.
+	const band = { ...sliver, rect: { ...sliver.rect, h: 4 } }
+	assert.equal(pairComponents([bar], [bar, band], 72).extra.length, 1)
+})

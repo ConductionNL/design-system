@@ -175,6 +175,16 @@ function __compdiffChromeParts() {
 		const style = svg && visible(svg) ? glyphStyle(svg) : null
 		const drawnAt = [ics.backgroundSize, ics.maskSize || ics.webkitMaskSize].map((v) => (v || '').match(/^([0-9.]+)px/)).find(Boolean)
 		const iw = drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.width) : r.width
+		// A ground whose glyph is its ::before (a 44px tile ground drawing a 26px masked glyph through a pseudo-element):
+		// the glyph is the pseudo-element's size, at the pseudo-element's top, in the colour it is painted in.
+		const own = ics.backgroundImage.startsWith('url(') || (ics.maskImage || ics.webkitMaskImage || 'none') !== 'none'
+		if (!own && !ic.matches('svg, img') && !(svg && visible(svg))) {
+			const g = pseudos(ic).find((s) => s.which === '::before' && (s.ps.backgroundImage.startsWith('url(') || (s.ps.maskImage || s.ps.webkitMaskImage || 'none') !== 'none') && s.rect.width < r.width)
+			if (g) {
+				const gc = (g.ps.maskImage || g.ps.webkitMaskImage || 'none') !== 'none' && opaque(g.ps.backgroundColor) ? g.ps.backgroundColor : color
+				return { el: ic, w: round(g.rect.width), h: round(g.rect.height), top: g.rect.top, color: gc, style }
+			}
+		}
 		return { el: ic, w: round(iw), h: round(drawnAt && !ic.matches('svg, img') ? Math.min(px(drawnAt[1]), r.height) : r.height), color, style }
 	}
 	// A count or status drawn on a small rounded ground inside a control: the bell's "3", a nav item's "42". Its text is
@@ -504,7 +514,7 @@ function __compdiffChromeParts() {
 			const g = paintedGround(t)
 			add('appmenu: tile', t, {
 				w: round(q.width), h: round(q.height), borderRadius: radiusOf(t), background: g, border: borderOf(t).width, borderColor: borderOf(t).color, boxShadow: cs.boxShadow === 'none' ? 'none' : 'shadow',
-				current: current(t), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconStyle: ic ? ic.style : null, iconTop: ic ? round(box(ic.el).top - q.top) : null, iconGround: groundOf(ic, t),
+				current: current(t), iconSize: ic ? ic.w : 0, iconColor: ic ? ic.color : null, iconStyle: ic ? ic.style : null, iconTop: ic ? round((ic.top ?? box(ic.el).top) - q.top) : null, iconGround: groundOf(ic, t),
 				name: lines[0] ? font(lines[0].el) : null, description: lines[1] ? { ...font(lines[1].el), present: 'present' } : { present: 'absent' },
 			}, lines[0] ? lines[0].text : text(t))
 		}

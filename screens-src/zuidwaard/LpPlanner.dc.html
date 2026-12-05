@@ -64,7 +64,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
     <section class="w-card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
         <h2 class="w-sect">Weekplanning ploegen</h2>
-        <div style="display: flex; gap: 10px; align-items: center"><span style="font-size: 13px; color: #5e6168">bezetting 91% · 9 klussen · 3 storingen</span><a href="#" class="w-btn-2" style="height: 36px">Vorige week</a><a href="#" class="w-btn-2" style="height: 36px">Volgende week</a><a href="#" class="w-btn" style="height: 36px">Open in Planninq</a></div>
+        <div style="display: flex; gap: 10px; align-items: center"><span style="font-size: 13px; color: #5e6168">bezetting 91% · 9 klussen · 3 storingen</span><a href="#" class="w-btn-2" style="height: 36px">Vorige week</a><a href="#" class="w-btn-2" style="height: 36px">Volgende week</a><a href="PnBoard.dc.html" class="w-btn" style="height: 36px">Open in Planninq</a></div>
       </div>
       <div class="w-grid">
         <span></span><span class="w-day">ma 30 nov</span><span class="w-day">di 1 dec</span><span class="w-day" style="color: #182a4f">wo 2 dec · vandaag</span><span class="w-day">do 3 dec</span><span class="w-day">vr 4 dec</span>
@@ -92,7 +92,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
       <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Storingen vandaag</h2><a href="#" style="font-size: 14px; font-weight: 600">Storingsdienst</a></div>
         <sc-for list="{{ faults }}" as="f" hint-placeholder-count="4">
-          <a href="#" class="w-row">
+          <a href="{{ f.href }}" class="w-row">
             <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: {{ f.color }}">{{ f.when }}</span>
             <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ f.title }}</span><span style="font-size: 13px; color: #5e6168">{{ f.meta }}</span></span>
             <span class="w-status {{ f.cls }}">{{ f.status }}</span>
@@ -144,7 +144,7 @@ class Component extends DCLogic {
     const crews = [
       ['Ploeg 1', 'Kees, Niek', J('Brands, Dijkweg 14', 'warmtepomp 8 kW · dag 1'), J('Brands, Dijkweg 14', 'dag 2 · leidingwerk'), J('Brands, Dijkweg 14', 'inbedrijfstelling 14:00', '', 'LpTechnician.dc.html'), J('De Waard, Havenkade 4', 'hybride warmtepomp · woning 1'), J('De Waard, Havenkade 6', 'woning 2 · wacht op buffervat', 'w-warn')],
       ['Ploeg 2', 'Bram', J('VvE Parkzicht, Parklaan 40', 'zonnedak 60 panelen · dag 1'), J('VvE Parkzicht', 'dag 2'), J('VvE Parkzicht', 'omvormers · oplevering 16:00'), J('De Waard, Havenkade', 'zonnedak 40 panelen · dag 1'), J('De Waard, Havenkade', 'omvormer, oplevering')],
-      ['Service', 'Youssef (ma-do)', J('storingsdienst', '4 meldingen · 4 opgelost', 'w-sun'), J('storingsdienst', '2 meldingen', 'w-sun'), J('storingsdienst', '3 meldingen · 1 open', 'w-sun'), J('onderhoudsronde Zuiddrecht-Noord', '6 beurten · contract Basis', 'w-sun'), J('niet bezet', 'Youssef vrij · wie?', 'w-free')]
+      ['Service', 'Youssef (ma-do)', J('storingsdienst', '4 meldingen · 4 opgelost', 'w-sun'), J('storingsdienst', '2 meldingen', 'w-sun'), J('storingsdienst', '3 meldingen · 1 open', 'w-sun', 'PnJob.dc.html'), J('onderhoudsronde Zuiddrecht-Noord', '6 beurten · contract Basis', 'w-sun'), J('niet bezet', 'Youssef vrij · wie?', 'w-free')]
     ].map(([name, who, a, b, c, d, e]) => ({ name, who,
       d1: a[0], m1: a[1], k1: a[2], h1: a[3], d2: b[0], m2: b[1], k2: b[2], h2: b[3], d3: c[0], m3: c[1], k3: c[2], h3: c[3], d4: d[0], m4: d[1], k4: d[2], h4: d[3], d5: e[0], m5: e[1], k5: e[2], h5: e[3] }));
     const queue = [
@@ -155,11 +155,11 @@ class Component extends DCLogic {
       ['Sportschool FitPlus, dakinspectie', 'lead van Joost · 2 uur · wil binnen twee weken', '#243b6b', 'Inplannen', 'w-st-run']
     ].map(([title, meta, color, status, cls]) => ({ title, meta, color, status, cls }));
     const faults = [
-      ['07:40', 'Mevr. Van Laar, Schoolstraat 9: geen warm water', 'warmtepomp 2024 · foutcode E14 · Youssef onderweg', '#a30000', 'Onderweg', 'w-st-late'],
+      ['07:40', 'Mevr. Van Laar, Schoolstraat 9: geen warm water', 'warmtepomp 2024 · foutcode E14 · Youssef onderweg', '#a30000', 'Onderweg', 'w-st-late', 'PnJob.dc.html'],
       ['08:15', 'Woonstichting De Waard, Havenkade 12: omvormer offline', 'zonnepanelen 2023 · op afstand herstart · werkt weer', '#1e6b2a', 'Opgelost', 'w-st-done'],
       ['09:05', 'Garage Van Rijn: warmtepomp werkplaats maakt lawaai', 'onderhoudscontract · ventilator? · Youssef morgen 08:00', '#243b6b', 'Ingepland', 'w-st-run'],
       ['09:30', 'Fam. Willems: app toont geen opbrengst', 'zonnepanelen 2025 · wifi van de omvormer · bellen volstaat', '#243b6b', 'Terugbellen', 'w-st-sun']
-    ].map(([when, title, meta, color, status, cls]) => ({ when, title, meta, color, status, cls }));
+    ].map(([when, title, meta, color, status, cls, href]) => ({ when, title, meta, color, status, cls, href: href ?? '#' }));
     const parts = [
       ['Thermoflux binnenunits 8 kW, 3 stuks', 'Warmtebron · besteld 1 dec · levering week 3 · raakt 3 installaties in januari', 'Zes weken', 'w-st-you'],
       ['Buffervaten 150 l, 4 stuks, De Waard', 'Warmtebron · besteld 28 nov · levering 9 dec', 'Onderweg', 'w-st-run'],
@@ -174,7 +174,7 @@ class Component extends DCLogic {
       ['ND', 'Noor Dekker', 'Service, inwerken', 'F-gassen (aangevraagd), VCA', 'start 1 feb · meeloopdag vandaag', 'Nieuw', 'w-st-run']
     ].map(([ini, name, crew, cert, week, note, cls]) => ({ ini, name, crew, cert, week, note, cls, bg: '#e8edf6', fg: '#182a4f' }));
     const today = [
-      ['nu', 'Storing Van Laar: Youssef is onderweg, ploeg 1 start zonder hem', 'Kees en Niek maken het leidingwerk bij Brands af', '#a30000', '#'],
+      ['nu', 'Storing Van Laar: Youssef is onderweg, ploeg 1 start zonder hem', 'Kees en Niek maken het leidingwerk bij Brands af', '#a30000', 'PnJob.dc.html'],
       ['10:00', 'Vrijdag storingsdienst bezetten', 'Youssef is vrij · Kees of Bram vragen · anders Marloes', '#9a4d00', '#'],
       ['11:00', 'Drie januari-installaties herplannen om de binnenunits', 'nieuwe volgorde naar Marloes · klanten bericht via Mijn Zuidwaard', '#7a4f00', 'LpOwner.dc.html'],
       ['13:30', 'Sollicitatiegesprek Noor Dekker, met Marloes', 'ze loopt vanmorgen mee met Youssef', '#243b6b', '#'],

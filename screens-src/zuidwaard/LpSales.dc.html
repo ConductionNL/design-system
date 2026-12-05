@@ -84,7 +84,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
           <div class="w-col">
             <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px"><strong style="font-size: 14px; color: #182a4f">{{ c.title }}</strong><span style="min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; background: {{ c.badgeBg }}; color: {{ c.badgeFg }}; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ c.n }}</span></div>
             <sc-for list="{{ c.leads }}" as="l" hint-placeholder-count="3">
-              <a href="#" class="w-lead"><strong>{{ l.name }}</strong><span>{{ l.meta }}</span></a>
+              <a href="{{ l.href }}" class="w-lead"><strong>{{ l.name }}</strong><span>{{ l.meta }}</span></a>
             </sc-for>
           </div>
         </sc-for>
@@ -96,7 +96,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
         <thead><tr><th class="w-th">Klant</th><th class="w-th">Wat</th><th class="w-th" style="text-align: right">Bedrag</th><th class="w-th">Verstuurd</th><th class="w-th">Geldig tot</th><th class="w-th">Status</th><th class="w-th"></th></tr></thead>
         <tbody>
           <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="6">
-            <tr><td class="w-td" style="font-weight: 600">{{ q.client }}</td><td class="w-td">{{ q.what }}</td><td class="w-td" style="text-align: right; font-variant-numeric: tabular-nums">{{ q.amount }}</td><td class="w-td" style="color: #5e6168">{{ q.sent }}</td><td class="w-td" style="color: {{ q.dueColor }}; font-weight: {{ q.dueWeight }}">{{ q.due }}</td><td class="w-td"><span class="w-status {{ q.cls }}">{{ q.status }}</span></td><td class="w-td"><a href="#" style="font-size: 14px; font-weight: 600; white-space: nowrap">{{ q.action }}</a></td></tr>
+            <tr><td class="w-td" style="font-weight: 600">{{ q.client }}</td><td class="w-td">{{ q.what }}</td><td class="w-td" style="text-align: right; font-variant-numeric: tabular-nums">{{ q.amount }}</td><td class="w-td" style="color: #5e6168">{{ q.sent }}</td><td class="w-td" style="color: {{ q.dueColor }}; font-weight: {{ q.dueWeight }}">{{ q.due }}</td><td class="w-td"><span class="w-status {{ q.cls }}">{{ q.status }}</span></td><td class="w-td"><a href="{{ q.href }}" style="font-size: 14px; font-weight: 600; white-space: nowrap">{{ q.action }}</a></td></tr>
           </sc-for>
         </tbody>
       </table>
@@ -141,21 +141,22 @@ class Component extends DCLogic {
       ['15:00', 'Woonstichting De Waard, Havenkade 2', 'vervolggesprek op kantoor bij Saskia Kok'],
       ['16:30', 'Terugbellen: 3 nieuwe aanvragen van de website', 'Lotte heeft ze klaargezet in Pipelinq']
     ].map(([when, title, meta]) => ({ when, title, meta }));
-    const col = (title, n, leads, hot) => ({ title, n, badgeBg: hot ? '#f28c28' : '#e8edf6', badgeFg: hot ? '#1b1c1d' : '#182a4f', leads: leads.map(([name, meta]) => ({ name, meta })) });
+    // A lead that has its own board links to it (Fam. Benali: PqLead); the others have no board yet.
+    const col = (title, n, leads, hot) => ({ title, n, badgeBg: hot ? '#f28c28' : '#e8edf6', badgeFg: hot ? '#1b1c1d' : '#182a4f', leads: leads.map(([name, meta, href]) => ({ name, meta, href: href ?? '#' })) });
     const cols = [
       col('Nieuw', 5, [['Fam. Willems, Zuiddrecht', 'website · warmtepomp · gisteren'], ['R. Bos, Westerdrecht', 'telefoon · 12 panelen · gisteren'], ['Sportschool FitPlus', 'via VvE Parkzicht · zonnedak · vandaag']], true),
       col('Gesprek gepland', 3, [['G. Verhoef, Polderweg 5', 'vandaag 10:30 · hybride of volledig'], ['Woonstichting De Waard', 'vandaag 15:00 · 12 woningen Havenkade'], ['Fam. Özdemir, Kerkstraat 41', 'do 3 dec 19:00 · warmtepomp']], false),
-      col('Offerte verstuurd', 6, [['VvE Parkzicht', '€ 212.000 · besluit donderdag'], ['Fam. De Boer', '€ 14.850 · verloopt morgen'], ['Fam. Benali, Molenstraat 3', '€ 4.750 · 12 panelen · vraag gesteld']], false),
+      col('Offerte verstuurd', 6, [['VvE Parkzicht', '€ 212.000 · besluit donderdag'], ['Fam. De Boer', '€ 14.850 · verloopt morgen'], ['Fam. Benali, Molenstraat 3', '€ 4.750 · 12 panelen · vraag gesteld', 'PqLead.dc.html']], false),
       col('Gewonnen in november', 4, [['Fam. Brands, Dijkweg 14', '€ 16.400 · inbedrijfstelling vandaag'], ['VvE Parkzicht, zonnedak', '€ 29.800 · 60 panelen, deze week'], ['Woonstichting De Waard', '€ 48.600 · 6 hybride warmtepompen, start donderdag']], false)
     ];
     const quotes = [
       ['Fam. De Boer', 'lucht-water 6 kW, 10 panelen', '€ 14.850', '12 nov', 'morgen', '#a30000', '600', 'Verloopt', 'w-st-late', 'Nabellen'],
       ['VvE Parkzicht', 'collectieve warmtepomp, 24 appartementen', '€ 212.000', '20 nov', '18 dec', '#1b1c1d', '400', 'Besluit donderdag', 'w-st-sun', 'Openen'],
       ['Fam. Van Dam', 'hybride warmtepomp', '€ 7.950', '18 nov', 'vr 4 dec', '#7a4f00', '600', 'Verloopt deze week', 'w-st-you', 'Herinnering sturen'],
-      ['Fam. Benali, Molenstraat 3', 'zonnedak 12 panelen', '€ 4.750', '26 nov', '26 dec', '#1b1c1d', '400', 'Vraag gesteld', 'w-st-run', 'Beantwoorden'],
+      ['Fam. Benali, Molenstraat 3', 'zonnedak 12 panelen', '€ 4.750', '26 nov', '26 dec', '#1b1c1d', '400', 'Vraag gesteld', 'w-st-run', 'Beantwoorden', 'PqLead.dc.html'],
       ['Fam. Smit', 'warmtepomp en vloerverwarming', '€ 21.300', '26 nov', '26 dec', '#1b1c1d', '400', 'Verstuurd', 'w-st-run', 'Openen'],
       ['Bakkerij Het Korenveld', 'zonnedak 36 panelen, laadpaal', '€ 24.600', '28 nov', '28 dec', '#1b1c1d', '400', 'Verstuurd', 'w-st-run', 'Openen']
-    ].map(([client, what, amount, sent, due, dueColor, dueWeight, status, cls, action]) => ({ client, what, amount, sent, due, dueColor, dueWeight, status, cls, action }));
+    ].map(([client, what, amount, sent, due, dueColor, dueWeight, status, cls, action, href]) => ({ client, what, amount, sent, due, dueColor, dueWeight, status, cls, action, href: href ?? '#' }));
     const tiles = [
       ['Nieuwe lead', '#', 'M12 5v14M5 12h14'],
       ['Offerte maken', '#', 'M5 4h9l5 5v11H5zM14 4v5h5M8 13h8M8 17h5'],

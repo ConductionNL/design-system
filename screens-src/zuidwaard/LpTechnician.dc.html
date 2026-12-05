@@ -58,7 +58,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
       <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid #f28c28; border-radius: 0 0 8px 8px">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px"><h2 class="w-sect">Mijn route vandaag</h2><span style="font-size: 13px; color: #5e6168">3 adressen · 21 km</span></div>
         <sc-for list="{{ stops }}" as="s" hint-placeholder-count="3">
-          <a href="#" class="w-stop">
+          <a href="{{ s.href }}" class="w-stop">
             <span class="w-time">{{ s.when }}<span>{{ s.dur }}</span></span>
             <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0"><span style="font-size: 16px; font-weight: 600">{{ s.title }}</span><span style="font-size: 14px; color: #3d4047">{{ s.address }}</span><span style="font-size: 13px; color: #5e6168">{{ s.meta }}</span></span>
             <span class="w-status {{ s.cls }}">{{ s.status }}</span>
@@ -68,7 +68,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
       </section>
       <section class="w-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column">
         <div style="padding: 18px 22px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
-          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #9a4d00; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Nu · storing</span><h2 class="w-sect" style="font-size: 22px">Mevr. H. van Laar, Schoolstraat 9</h2><span style="font-size: 14px; color: #5e6168">Warmtepomp Thermoflux 6 kW, geplaatst maart 2024 · onderhoudscontract Zeker · gemeld 07.40 uur via Mijn Zuidwaard</span></div>
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #9a4d00; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em">Nu · storing</span><h2 class="w-sect" style="font-size: 22px"><a href="PnJob.dc.html" style="color: inherit; text-decoration: none">Mevr. H. van Laar, Schoolstraat 9</a></h2><span style="font-size: 14px; color: #5e6168">Warmtepomp Thermoflux 6 kW, geplaatst maart 2024 · onderhoudscontract Zeker · gemeld 07.40 uur via Mijn Zuidwaard</span></div>
           <div style="display: flex; gap: 10px"><a href="#" class="w-btn-2" style="height: 40px; font-size: 15px">Bellen</a><a href="#" class="w-btn" style="height: 40px; font-size: 15px">Ik ben er</a></div>
         </div>
         <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; border-top: 1px solid #eef0f3">
@@ -137,10 +137,10 @@ a{color:#243b6b}a:hover{color:#182a4f}
 class Component extends DCLogic {
   renderVals() {
     const stops = [
-      ['08:15', '1 uur', 'Storing: geen warm water, foutcode E14', 'Schoolstraat 9, Zuiddrecht · mevr. H. van Laar', 'onderhoudscontract Zeker · sleutel bij de buren op 7', 'Nu', 'w-st-late'],
+      ['08:15', '1 uur', 'Storing: geen warm water, foutcode E14', 'Schoolstraat 9, Zuiddrecht · mevr. H. van Laar', 'onderhoudscontract Zeker · sleutel bij de buren op 7', 'Nu', 'w-st-late', 'PnJob.dc.html'],
       ['10:00', '45 min', 'Onderhoudsbeurt hybride warmtepomp', 'Kastanjelaan 21, Zuiddrecht · fam. Zijlstra', 'contract Basis · jaarlijkse beurt · klant is thuis', 'Gepland', 'w-st-run'],
       ['14:00', '2,5 uur', 'Inbedrijfstelling warmtepomp 8 kW, met Kees en Niek', 'Dijkweg 14, Zuiddrecht · mevr. W. Brands', 'dag 3 van 3 · uitleg aan de klant · oplevering tekenen in de app', 'Gepland', 'w-st-run']
-    ].map(([when, dur, title, address, meta, status, cls]) => ({ when, dur, title, address, meta, status, cls }));
+    ].map(([when, dur, title, address, meta, status, cls, href]) => ({ when, dur, title, address, meta, status, cls, href: href ?? '#' }));
     const checks = [
       ['Aangekomen, klant gesproken', '07:58', true], ['Foutcode uitgelezen en foto gemaakt', 'E14', true], ['Oorzaak vastgesteld', 'driewegklep', false], ['Onderdeel vervangen en getest', 'TF-3W-06', false], ['Klant uitleg gegeven, tapwater 55 °C', '', false], ['Uren en materiaal vastgelegd', 'naar factuur of contract', false]
     ].map(([label, meta, on]) => ({ label, meta, on, cls: on ? 'w-on' : '' }));

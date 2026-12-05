@@ -35,11 +35,6 @@ a{color:#243b6b}a:hover{color:#182a4f}
 .w-td{font-size:15px;padding:12px 0;border-bottom:1px solid #eef0f3;vertical-align:top}
 .w-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .w-sum{display:flex;justify-content:space-between;gap:16px;font-size:15px;padding:6px 0}
-.w-bank{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid #c6cad1;border-radius:6px;font-size:15px;background:#ffffff}
-.w-bank i{width:20px;height:20px;border-radius:10px;border:2px solid #828a95;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center}
-.w-bank.w-on{border-color:#243b6b;background:#f5f8fd}
-.w-bank.w-on i{border-color:#243b6b}
-.w-bank.w-on i::after{content:"";width:10px;height:10px;border-radius:5px;background:#243b6b}
 .w-doc{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eef0f3;text-decoration:none;color:#1b1c1d}
 .w-doc svg{flex:none;color:#243b6b}
 .w-doc strong{font-size:15px;font-weight:600}
@@ -98,13 +93,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
         </section>
         <section class="w-card">
           <div class="w-card-head"><h2 class="w-h" style="font-size: 20px">Betalen</h2><span class="w-meta">veilig via iDEAL, je ziet de betaling meteen terug in dit portaal</span></div>
-          <span style="font-size: 15px; color: #3d4047">Kies je bank. Je gaat naar de app of de site van je bank en komt daarna terug op deze pagina.</span>
-          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
-            <sc-for list="{{ banks }}" as="b" hint-placeholder-count="6">
-              <span class="w-bank {{ b.cls }}"><i></i>{{ b.name }}</span>
-            </sc-for>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center; padding-top: 4px">
+          <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center">
             <a href="#" class="w-btn">Betaal € 185,00 met iDEAL</a>
             <span class="w-meta">Zuidwaard rekent geen kosten voor iDEAL.</span>
           </div>
@@ -162,8 +151,6 @@ class Component extends DCLogic {
       ['Thermoflux Touch zonethermostaat', 'draadloos, gekoppeld aan de app · extra zone slaapkamer', '1', '€ 129,00', '€ 129,00'],
       ['Montage en inregelen extra zone', 'door Kees op 1 december · 0,5 uur', '0,5 uur', '€ 47,78', '€ 23,89']
     ].map(([title, meta, qty, price, amount]) => ({ title, meta, qty, price, amount }));
-    const banks = [['Voorbeeldbank', true], ['Bank van de Buurt', false], ['Noorderbank', false], ['Coöperatieve Bank', false], ['Spaarbank Zuid', false], ['Andere bank', false]]
-      .map(([name, on]) => ({ name, cls: on ? 'w-on' : '' }));
     const invoices = [
       ['Thermostaat extra zone, slaapkamer', 'factuur 2026-0944 · 28 november · betalen voor 12 december', '€ 185,00', 'Open', 'w-st-you', 'background: #fff9ee; margin: 0 -24px; padding: 12px 24px; border-radius: 0'],
       ['Aanbetaling warmtepomp, 40%', 'factuur 2026-0917 · 7 november · betaald met iDEAL op 7 november', '€ 6.560,00', 'Betaald', 'w-st-done', ''],
@@ -177,7 +164,7 @@ class Component extends DCLogic {
       ['Subsidie ISDE 2026', 'Zuidwaard vraagt aan met je machtiging, komt op jouw rekening', '€ 2.850,00 verwacht']
     ].map(([title, meta, amount]) => ({ title, meta, amount }));
     const docs = [['Betaalbewijs aanbetaling 2026-0917', 'pdf · 7 november · iDEAL'], ['Factuur 2026-0917, aanbetaling', 'pdf · 7 november']].map(([title, meta]) => ({ title, meta }));
-    return { lines, banks, invoices, money, docs };
+    return { lines, invoices, money, docs };
   }
 }
 </script>

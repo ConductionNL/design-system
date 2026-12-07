@@ -339,7 +339,13 @@ export async function loadConnectAssets(defs) {
 
 /* ------------------------------------------------------------ the scene */
 
-export function buildConnect(g, { defs, concept = 'C1', handover = true, closing = false } = {}) {
+/** The closing's one line under the bridge, per language (`lang`; the closing page passes 'nl' for ?nl). */
+export const CLOSING_LINE = {
+	en: 'Mail, Deck and OpenProject in one thread',
+	nl: 'Mail, Deck en OpenProject in één draad',
+}
+
+export function buildConnect(g, { defs, concept = 'C1', handover = true, closing = false, lang = 'en' } = {}) {
 	const L = closing ? CLOSING_LAYOUT : LAYOUT[concept]
 	const { cells, boxes: B, leaks } = buildCells(concept, L)
 	const world = el('g', { 'data-layer': 'connect-world' }, g)
@@ -363,7 +369,7 @@ export function buildConnect(g, { defs, concept = 'C1', handover = true, closing
 	const words = closing ? el('g', { 'font-family': 'Figtree, system-ui, sans-serif', 'font-weight': 700, 'text-anchor': 'middle' }, g) : null
 	const line = closing ? el('text', { x: 960, y: 806, 'font-size': 52, fill: C.white, display: 'none' }, words) : null
 	const url = closing ? el('text', { x: 960, y: 884, 'font-size': 44, fill: C.orange, display: 'none' }, words) : null
-	if (closing) { line.textContent = 'Mail, Deck and OpenProject in one thread'; url.textContent = 'conduction.nl' }
+	if (closing) { line.textContent = CLOSING_LINE[lang] || CLOSING_LINE.en; url.textContent = 'conduction.nl' }
 	const logoOn = { nc: concept === 'C3' ? 0 : T.connect, op: concept === 'C3' ? G(2, 4) : T.connect }
 
 	/** A logo's opacity and scale: pale until the current reaches it, a step to white with a small spring, a step down at the exit. */
@@ -596,10 +602,10 @@ export function connectCues(concept = 'C1', { handover = true, closing = false }
 /* ------------------------------------------------------------ into a film */
 
 /** Adds a concept to a film at `at` and records its cues; returns where the film's own first scene starts. */
-export function addConnect(film, { at = 0, concept = 'C1', sound = true, handover = true, closing = false } = {}) {
+export function addConnect(film, { at = 0, concept = 'C1', sound = true, handover = true, closing = false, lang = 'en' } = {}) {
 	const dur = closing ? CLOSING_T.end : DURATION
 	film.scene(closing ? 'closing-connect' : 'opening-connect', at, at + dur, (ctx) => {
-		const update = buildConnect(ctx.g, { defs: ctx.defs, concept, handover: closing ? false : handover, closing })
+		const update = buildConnect(ctx.g, { defs: ctx.defs, concept, handover: closing ? false : handover, closing, lang })
 		return (t) => update(t - at)
 	}, closing ? { post: 0.001 } : {})
 	if (sound) for (const c of connectCues(concept, { handover: closing ? false : handover, closing })) film.cue(at + c.t, c.kind, (({ t, kind, ...o }) => o)(c))

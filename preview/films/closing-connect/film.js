@@ -29,7 +29,9 @@ const film = new Film({
 await loadFonts(FONTS)
 await loadBrandAssets(film.defs)
 await loadConnectAssets(film.defs)
-addConnect(film, { at: 0, concept: 'C1', closing: true })
+/** ?nl: the Dutch line (CLOSING_LINE in concepts.js); English by default. */
+const lang = new URLSearchParams(location.search).has('nl') ? 'nl' : 'en'
+addConnect(film, { at: 0, concept: 'C1', closing: true, lang })
 
 /** No bed: the closing's sound is the electricity of the intro, settling. */
 film.music = { bars: 4, parts: {} }

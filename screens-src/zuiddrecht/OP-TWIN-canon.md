@@ -185,5 +185,5 @@ What the plugin does now (15 October 2026): Type and Parent side by side, Subjec
 
 | part | value |
 |---|---|
-| folder line | label "Nextcloud folder" 14 px weight 600 `#5e6168`; a disabled input 40 px with a 18 px folder icon at left 12 px, padding-left 38 px, `border: 1px solid #e4e6ea; background: #f0f1f3; color: #5e6168`, value "Northwind rollout Lyon / Work packages"; note 13 px `#5e6168` "Folders are linked through the project's file storage. Change it under Project settings, File storages.", linked with `aria-describedby` |
+| folder line | label "Nextcloud folder" 14 px weight 600 `#5e6168`; a disabled input 40 px with a 18 px folder icon at left 12 px, padding-left 38 px, `border: 1px solid #e4e6ea; background: #f0f1f3; color: #5e6168`, value "Northwind rollout Voorbeeldzaken / Work packages"; note 13 px `#5e6168` "Folders are linked through the project's file storage. Change it under Project settings, File storages.", linked with `aria-describedby` |
 

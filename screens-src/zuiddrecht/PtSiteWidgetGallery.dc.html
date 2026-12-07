@@ -54,13 +54,13 @@ a{color:#3669a5}a:hover{color:#234a78}
           <nav aria-label="Soorten widgets"><ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
             <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="7"><li><a href="#" aria-current="{{ k.current }}" style="{{ k.style }}">{{ k.label }}<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: var(--sc-radius-chip, 11px); background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 700">{{ k.count }}</span></a></li></sc-for>
           </ul>
-          <p style="margin: 14px 0 0; padding: 0 10px; font-size: 13px; line-height: 1.5; color: #5e6168">Klik een kaart om de widget op de eerste vrije plek te zetten. Of sleep hem naar het grid: het venster maakt dan plaats.</p></nav>
+          <p style="margin: 14px 0 0; padding: 0 10px; font-size: 13px; line-height: 1.5; color: #5e6168">Klik een kaart om hem te kiezen. Widget toevoegen, of een dubbelklik, zet hem op de eerste vrije plek. Of sleep hem naar het grid: het venster maakt dan plaats.</p></nav>
           <div style="display: flex; flex-direction: column; gap: 16px">
             <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
               <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">{{ g.title }}</h3><span style="font-size: 13px; color: #5e6168">{{ g.hint }}</span></div>
               <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
                 <sc-for list="{{ g.widgets }}" as="w" hint-placeholder-count="12">
-                  <button type="button" draggable="true" disabled="{{ w.disabled }}" style="{{ w.style }}">
+                  <button type="button" draggable="true" disabled="{{ w.disabled }}" aria-pressed="{{ w.selected }}" style="{{ w.style }}">
                     <span aria-hidden="true" style="{{ w.thumbStyle }}">
                       <sc-if value="{{ w.isLines }}" hint-placeholder-val="{{ true }}"><span style="width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #e4e6ea; padding: 8px 9px; display: flex; flex-direction: column; gap: 5px"><span style="font-size: 9px; font-weight: 700; color: #1b1c1d">{{ w.sample }}</span><sc-for list="{{ w.lines }}" as="l" hint-placeholder-count="3"><span style="display: block; height: 4px; background: #e4e6ea; width: {{ l }}%"></span></sc-for></span></sc-if>
                       <sc-if value="{{ w.isHeading }}" hint-placeholder-val="{{ false }}"><span style="width: 100%; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 16px; font-weight: 700; color: #1a1a1a; line-height: 1.1">{{ w.sample }}</span><span style="font-size: 7px; color: #4a4a4a">Eén regel inleiding onder de kop</span></span></sc-if>
@@ -85,7 +85,7 @@ a{color:#3669a5}a:hover{color:#234a78}
           </div>
         </div>
       </div>
-      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 16px 24px; border-top: 1px solid #eef0f3"><span style="flex: 1; font-size: 13px; color: #5e6168">Hetzelfde venster als in launchpad. Welke widgets erin staan, bepaalt de pagina: een openbare pagina biedt alleen widgets die zonder inloggen werken.</span><button type="button" style="display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: var(--sc-radius, 4px); font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Annuleren</button></div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 16px 24px; border-top: 1px solid #eef0f3"><span style="flex: 1; font-size: 13px; color: #5e6168">Veelgestelde vragen gekozen. Hetzelfde venster als in launchpad: welke widgets erin staan, bepaalt de pagina.</span><button type="button" style="display: inline-flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 16px; border-radius: var(--sc-radius, 4px); font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Annuleren</button><button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 18px; border-radius: var(--sc-radius, 4px); font: 600 14px 'Fira Sans', sans-serif; border: 0; background: #3669a5; color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Widget toevoegen</button></div>
     </div>
   </div>
 </div>
@@ -95,7 +95,8 @@ class Component extends DCLogic {
   renderVals() {
     // launchpad's gallery, moved to nextcloud-vue as the shared picker. The host passes the registry entries
     // it offers; a public page passes the public: true entries and marks the rest as not available here.
-    // No assistant block: the site host has no assistant. Click adds on the first free spot; drag collapses
+    // No assistant block: the site host has no assistant. A click selects a card; Widget toevoegen or a
+    // double click places it on the first free spot (launchpad's behaviour); drag collapses
     // the dialog to the drawer of PtSiteDragWidget.
     const btn = (primary, dis, open) => 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--sc-radius, 4px); font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap; ' + (primary ? 'border: 0; background: #ffffff; color: #234a78;' : 'border: 1px solid ' + (dis ? 'rgba(255,255,255,0.4)' : '#ffffff') + '; background: ' + (open ? 'rgba(255,255,255,0.16)' : 'transparent') + '; color: ' + (dis ? 'rgba(255,255,255,0.55)' : '#ffffff') + ';');
     const bar = [
@@ -120,11 +121,11 @@ class Component extends DCLogic {
     const nav = (on, off) => 'display: flex; justify-content: space-between; align-items: center; min-height: 36px; padding: 0 10px; border-radius: var(--sc-radius, 4px); text-decoration: none; font-size: 14px; ' + (on ? 'background: #eaf0f7; color: #234a78; font-weight: 600' : off ? 'color: #8a8f98' : 'color: #1b1c1d');
     const kinds = [['Alles', 27, true], ['Tekst en opmaak', 7], ['Navigatie', 5], ['Formulieren', 4], ['Gegevens en kaarten', 4], ['Indeling', 3], ['Mijn omgeving', 4, false, true]]
       .map(([label, count, on, off]) => ({ label, count, current: on ? 'true' : 'false', style: nav(on, off) }));
-    const card = (disabled) => 'display: flex; flex-direction: column; align-items: stretch; padding: 0; border-radius: var(--sc-radius-lg, 0px); text-align: left; font-family: inherit; overflow: hidden; cursor: grab; ' + (disabled ? 'border: 1px solid #e4e6ea; background: #f5f6f8; color: #5e6168; opacity: 0.75;' : 'border: 1px solid #e4e6ea; background: #ffffff; color: #1b1c1d;');
+    const card = (disabled, selected) => 'display: flex; flex-direction: column; align-items: stretch; padding: 0; border-radius: var(--sc-radius-lg, 0px); text-align: left; font-family: inherit; overflow: hidden; cursor: grab; ' + (selected ? 'border: 2px solid #3669a5; box-shadow: 0 0 0 3px rgba(54,105,165,0.2); background: #ffffff; color: #1b1c1d;' : disabled ? 'border: 1px solid #e4e6ea; background: #f5f6f8; color: #5e6168; opacity: 0.75;' : 'border: 1px solid #e4e6ea; background: #ffffff; color: #1b1c1d;');
     const thumb = (disabled) => 'display: flex; align-items: center; justify-content: center; height: 96px; box-sizing: border-box; padding: 10px 12px; background: ' + (disabled ? '#eef0f3' : '#f5f6f8') + '; border-bottom: 1px solid #eef0f3; overflow: hidden;' + (disabled ? ' filter: grayscale(1);' : '');
     const w = (title, desc, kind, extra, opts) => {
       const o = opts || {};
-      const out = { title, desc, disabled: o.disabled ? 'true' : 'false', style: card(o.disabled), thumbStyle: thumb(o.disabled), hasBadge: !!o.badge, badge: o.badge || '', sample: title, lines: [], rows: [], tiles: [] };
+      const out = { title, desc, disabled: o.disabled ? 'true' : 'false', selected: o.selected ? 'true' : 'false', style: card(o.disabled, o.selected), thumbStyle: thumb(o.disabled), hasBadge: !!o.badge, badge: o.badge || '', sample: title, lines: [], rows: [], tiles: [] };
       out['is' + kind] = true;
       return Object.assign(out, extra || {});
     };
@@ -138,7 +139,7 @@ class Component extends DCLogic {
         w('Direct regelen', 'De diensten uit de apps als lijst met pictogrammen', 'List', { sample: 'Direct regelen', rows: ['Melding openbare ruimte', 'Afspraak maken', 'Verhuizing doorgeven'] }),
         w('Uitgelichte onderwerpen', 'Onderwerpen uit opencatalogi, in de volgorde van de gemeente', 'Tiles', { tiles: ['Parkeren', 'Afval', 'Wonen'] }),
         w('Starttegels', 'Grote tegels naar de belangrijkste pagina\'s', 'Tiles', { tiles: ['Paspoort', 'Verhuizen', 'Melden'] }),
-        w('Veelgestelde vragen', 'Vragen die openklappen met het antwoord', 'Faq', { rows: ['Hoe lang duurt het?', 'Kan ik er langs met de auto?', 'Waar meld ik overlast?'] }),
+        w('Veelgestelde vragen', 'Vragen die openklappen met het antwoord', 'Faq', { rows: ['Hoe lang duurt het?', 'Kan ik er langs met de auto?', 'Waar meld ik overlast?'] }, { selected: true }),
         w('Stappen', 'Wat er na elkaar gebeurt, genummerd', 'Steps', { rows: [{ n: 1, t: 'Voorbereiden' }, { n: 2, t: 'Riool vervangen' }, { n: 3, t: 'Straat herstellen' }] }),
         w('Cijfers', 'Een paar getallen met een label', 'Number', { tiles: ['14', '3', '2027'] }),
         w('Locaties op een kaart', 'Plekken uit een register op de kaart', 'Map', {})

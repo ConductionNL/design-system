@@ -27,6 +27,9 @@ a{color:#0070b9}a:hover{color:#00526e}
       <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
         <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 24px; height: 24px; border-radius: 12px; background: #00526e; color: #ffffff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ initials }}</span><strong style="font-weight: 500">{{ user }}</strong><span style="color: #757575">· {{ company }}</span></span>
         <a href="PtStart.dc.html" style="color: #343434; font-weight: 500">Uitloggen</a>
+        <sc-if value="{{ beheer }}" hint-placeholder-val="{{ false }}">
+          <a href="PtHomeEdit.dc.html" aria-label="Deze pagina bewerken met buildiq" title="Deze pagina bewerken met buildiq" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; background: #c64e0b; color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z"></path></svg></a>
+        </sc-if>
       </sc-if>
     </div>
   </div>
@@ -48,7 +51,7 @@ a{color:#0070b9}a:hover{color:#00526e}
   </nav>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"signedIn":{"editor":"boolean","default":false},"active":{"editor":"text","default":""},"user":{"editor":"text","default":"Gerrit van Dijk"},"company":{"editor":"text","default":"Groenwerk Van Dijk & Zn. VOF"},"$preview":{"width":1440,"height":168}}'>
+<script type="text/x-dc" data-dc-script data-props='{"signedIn":{"editor":"boolean","default":false},"beheer":{"editor":"boolean","default":false},"active":{"editor":"text","default":""},"user":{"editor":"text","default":"Gerrit van Dijk"},"company":{"editor":"text","default":"Groenwerk Van Dijk & Zn. VOF"},"$preview":{"width":1440,"height":168}}'>
 class Component extends DCLogic {
   renderVals() {
     const signedIn = this.props.signedIn === true;
@@ -64,7 +67,7 @@ class Component extends DCLogic {
     const user = this.props.user ?? 'Gerrit van Dijk';
     const words = user.split(' ').filter((w) => w);
     const initials = (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
-    return { signedIn, signedOut: !signedIn, tabs, navLabel: signedIn ? 'Mijn KVK' : 'Hoofdmenu', user, initials, company: this.props.company ?? 'Groenwerk Van Dijk & Zn. VOF' };
+    return { signedIn, signedOut: !signedIn, beheer: this.props.beheer === true, tabs, navLabel: signedIn ? 'Mijn KVK' : 'Hoofdmenu', user, initials, company: this.props.company ?? 'Groenwerk Van Dijk & Zn. VOF' };
   }
 }
 </script>

@@ -4,30 +4,39 @@
 <meta charset="utf-8">
 <title>What could be: storyboard</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Storyboard frames for the Nextcloud and OpenProject what-could-be film: the October boards filled with the film's seed, the Deck frames drawn in the same canon, each with its caption card. ?frame=n shows one frame at 1440 x 900.">
+<meta name="description" content="Storyboard frames for the Nextcloud and OpenProject what-could-be film at the Ministerie van Voorbeeldzaken: the October boards in the rijkshuisstijl look, filled with the film's seed, the Deck frames drawn in the same canon, each with its caption card. ?frame=n shows one frame at 1440 x 900; ?board=Name shows one board as the stage records it.">
 <!--
 	Every frame is 1440 x 900, the recorder's frame on the 1440 wide boards. A frame that comes from an
-	October board (screens-src/zuiddrecht/Ml*, Wp*, Op*) is that board's built page in an iframe, filled
-	with the film's seed by patching its text (the same cast, the same project, the thread the script
-	follows), cropped to 900 px, with the demo style's corners (cards and panels square, buttons and
-	fields 4 px). The Deck frames are drawn here in the same canon, because no Deck board exists yet. The
-	caption card is drawn as workspace-demo's movies/lib/card.js draws it: a cobalt hex with a mark, a
-	white card beside it, bottom left. Anything a frame adds to a board is marked "added" in its note,
-	so the board that must exist before recording is named (SCRIPT.md, Staging).
+	October board (screens-src/zuiddrecht/Ml*, Wp*, Op*) is that board's built page in an iframe, opened in
+	the rijkshuisstijl set with the rijk look (?ds=rijkshuisstijl&look=rijk: the set's colours, the map logo
+	with the ministry's name, cards and panels square, buttons and fields 4 px, dialogs and menus with their
+	radius) and filled with the film's seed by story.js (the ministry's people, the Wdto project, the
+	thread), cropped to 900 px. The Deck frames are drawn here in the same canon on the set's tokens,
+	because no Deck board exists yet. The caption card is drawn as workspace-demo's movies/lib/card.js
+	draws it: a cobalt hex with a mark, a white card beside it, bottom left. Anything a frame adds to a
+	board is marked "added" in its note, so the board that must exist before recording is named
+	(SCRIPT.md, Staging).
 
-	  node scripts/films/... is not needed: open ?frame=1 to ?frame=10 and screenshot at 1440 x 900.
+	  ?frame=1 to ?frame=10: one frame, to screenshot at 1440 x 900.
+	  ?board=TbShell, ?board=OpWorkPackageNextcloud&state=done: one board, filled, at its own height
+	  (what workspace-demo's stage shows for that beat).
 -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
 <style>
 	:root { --ground: #0A172F; --ink: #fff; --cobalt: #21468B; --orange: #F36C21 }
 	html, body { margin: 0; background: var(--ground); color: var(--ink); font: 500 14px/1.4 Figtree, system-ui, sans-serif }
 	body.sheet { padding: 24px }
-	.frame { position: relative; width: 1440px; height: 900px; overflow: hidden; background: #f5f6f8; color: #1b1c1d; font-family: 'Fira Sans', system-ui, sans-serif; font-size: 14px; line-height: 21px }
+	.frame { position: relative; width: 1440px; height: 900px; overflow: hidden; background: var(--sc-work-ground, #f5f6f8); color: var(--sc-work-ink, #1b1c1d); font-family: 'Fira Sans', system-ui, sans-serif; font-size: 14px; line-height: 21px }
 	body.sheet .frame { margin: 0 0 12px; box-shadow: 0 2px 16px rgba(0,0,0,.4) }
 	body.sheet .note { max-width: 1440px; margin: 0 0 40px; color: #B6C2DD }
 	body.sheet .note b { color: #fff }
 	body.one { overflow: hidden }
 	body.one .frame { position: fixed; left: 0; top: 0 }
 	body.one .note, body.one .kit-lang { display: none }
+	body.board { padding: 0 }
+	body.board .frame { height: auto; min-height: 900px }
+	body.board .frame iframe { position: static; display: block; height: var(--board-height, 1220px) }
+	body.board .note { display: none }
 	.frame iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 1220px; border: 0 }
 	.frame.image { background: #21468B }
 	.frame.image img { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; object-fit: contain }
@@ -39,70 +48,66 @@
 	.card .lead { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none }
 	/* The pointer the recorder draws. */
 	.pointer { position: absolute; z-index: 30; width: 22px; height: 28px; pointer-events: none }
-	/* Overlays drawn on a board. */
-	.menu { position: absolute; z-index: 10; width: 280px; background: #fff; border: 1px solid #e4e6ea; box-shadow: 0 8px 24px rgba(27,28,29,.12); padding: 6px; font-size: 15px }
-	.menu div { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 10px }
-	.menu div svg { width: 20px; height: 20px; color: #5e6168; flex: none }
-	.menu .hot { background: #eaf0f7; color: #234a78; font-weight: 600 }
-	.menu hr { border: 0; border-top: 1px solid #eef0f3; margin: 4px 0 }
-	/* The Deck frames, drawn: the canon's page frame, 264 px navigation, a board of stacks. */
+	/* The Deck frames, drawn: the canon's page frame, 264 px navigation, a board of stacks, on the set's tokens
+	   (the rijkshuisstijl values are written on the frame from design-systems.json; the literals are the Northwind look). */
 	.deck { position: absolute; left: 0; top: 68px; right: 0; bottom: 0; display: flex }
-	.deck nav { flex: 0 0 264px; background: #fff; border-right: 1px solid #e4e6ea; padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px }
+	.deck nav { flex: 0 0 264px; background: #fff; border-right: 1px solid var(--sc-work-line, #e4e6ea); padding: 20px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px }
 	.deck svg { width: 18px; height: 18px; flex: none }
 	.deck .chip svg { width: 14px; height: 14px }
-	.deck nav .new { min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; background: #3669a5; border: 1px solid #234a78; color: #fff; font-weight: 600; font-size: 15px; border-radius: 4px; margin-bottom: 18px }
+	.deck nav .new { min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--sc-primary, #3669a5); border: 1px solid var(--sc-primary-deep, #234a78); color: #fff; font-weight: 700; font-size: 15px; border-radius: 4px; margin-bottom: 18px }
 	.deck nav .item { min-height: 42px; display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 15px; font-weight: 500 }
 	.deck nav .item .dot { width: 14px; height: 14px; border-radius: 7px; flex: none }
-	.deck nav .item.active { background: #eaf0f7; color: #234a78; font-weight: 600 }
-	.deck nav .group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #5e6168; padding: 14px 10px 6px }
+	.deck nav .item.active { background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); font-weight: 600 }
+	.deck nav .group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--sc-work-muted, #5e6168); padding: 14px 10px 6px }
 	.deck main { flex: 1 1 0; min-width: 0; padding: 24px 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px }
 	.deck .head { display: flex; align-items: center; gap: 16px }
 	.deck .head h1 { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2; flex: 1 1 auto }
-	.deck .head .btn { height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid #828a95; background: #fff; font-size: 14px; font-weight: 600; border-radius: 4px }
+	.deck .head .btn { height: 40px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--sc-work-field, #828a95); background: #fff; font-size: 14px; font-weight: 700; border-radius: 4px }
 	.deck .stacks { display: flex; gap: 20px; align-items: flex-start }
-	.deck .stack { flex: 0 0 340px; background: #eef0f3; padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px }
+	.deck .stack { flex: 0 0 340px; background: var(--sc-work-soft, #eef0f3); padding: 12px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px }
 	.deck .stack h2 { margin: 0 0 4px; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px }
-	.deck .stack h2 span { font-size: 13px; font-weight: 600; color: #5e6168 }
-	.deck .dcard { background: #fff; border: 1px solid #e4e6ea; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box }
+	.deck .stack h2 span { font-size: 13px; font-weight: 600; color: var(--sc-work-muted, #5e6168) }
+	.deck .dcard { background: #fff; border: 1px solid var(--sc-work-line, #e4e6ea); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-sizing: border-box }
 	.deck .dcard .t { font-size: 15px; font-weight: 600; line-height: 20px }
-	.deck .dcard .m { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5e6168 }
-	.deck .dcard .m .av { width: 24px; height: 24px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-left: auto }
-	.deck .dcard .chip { font-size: 12px; font-weight: 600; padding: 2px 8px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; gap: 6px; border-radius: 0 }
-	.deck .dcard .chip.feature { color: #538b28 }
-	.deck .dcard.hot { outline: 2px solid #3669a5; outline-offset: -2px }
+	.deck .dcard .m { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sc-work-muted, #5e6168) }
+	.deck .dcard .m .av { width: 24px; height: 24px; border-radius: 12px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-left: auto }
+	.deck .dcard .chip { font-size: 12px; font-weight: 600; padding: 2px 8px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; gap: 6px; border-radius: 0 }
+	.deck .dcard .chip.feature { color: var(--sc-primary, #538b28) }
+	.deck .dcard.hot { outline: 2px solid var(--sc-primary, #3669a5); outline-offset: -2px }
 	.deck .dcard.lift { box-shadow: 0 12px 28px rgba(27,28,29,.22); transform: rotate(0); position: absolute }
 	.deck .tag { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase }
-	/* The Deck card modal. */
+	/* The Deck card modal: a dialog keeps its radius in every demo look. */
 	.backdrop { position: absolute; inset: 0; background: rgba(27,28,29,.45); z-index: 5 }
 	.modal { position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 900px; max-height: 760px; background: #fff; box-shadow: 0 16px 48px rgba(27,28,29,.28); display: flex; flex-direction: column; border-radius: 10px; overflow: hidden }
 	.modal .mh { display: flex; align-items: center; gap: 12px; padding: 20px 24px 12px }
-	.modal .mh .eyebrow { font-size: 13px; text-transform: uppercase; color: #234a78; font-weight: 600; letter-spacing: .06em }
+	.modal .mh .eyebrow { font-size: 13px; text-transform: uppercase; color: var(--sc-primary-deep, #234a78); font-weight: 600; letter-spacing: .06em }
 	.modal .mh h2 { margin: 0; font-size: 20px; font-weight: 700; flex: 1 1 auto }
 	.modal .mb { display: flex; gap: 24px; padding: 0 24px 20px }
 	.modal .desc { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 14px }
-	.modal .desc h3 { margin: 0; font-size: 14px; font-weight: 600; color: #5e6168 }
+	.modal .desc h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--sc-work-muted, #5e6168) }
 	.modal .desc p { margin: 0; font-size: 15px; line-height: 22px }
 	.modal .side { flex: 0 0 280px; display: flex; flex-direction: column; gap: 14px; font-size: 14px }
 	.modal .side .row { display: flex; flex-direction: column; gap: 4px }
-	.modal .side .row b { font-weight: 600; color: #5e6168; font-size: 13px }
+	.modal .side .row b { font-weight: 600; color: var(--sc-work-muted, #5e6168); font-size: 13px }
 	.modal .side .chip { border-radius: 0 !important }
-	.modal .ref { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #e4e6ea; padding: 12px 14px; background: #fff }
-	.modal .ref .ic { width: 36px; height: 36px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; flex: none }
+	.modal .ref { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--sc-work-line, #e4e6ea); padding: 12px 14px; background: #fff }
+	.modal .ref .ic { width: 36px; height: 36px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; justify-content: center; flex: none }
 	.modal .ref .ic svg { width: 20px; height: 20px }
 	.modal .ref .rt { font-size: 15px; font-weight: 600; line-height: 20px }
-	.modal .ref .rm { font-size: 13px; color: #5e6168 }
-	.modal .ref.hot { outline: 2px solid #3669a5; outline-offset: -2px }
-	.modal .tabs { display: flex; gap: 4px; border-bottom: 1px solid #828a95; margin-top: 4px }
-	.modal .tabs span { min-height: 34px; padding: 8px 12px; border: 1px solid #828a95; border-bottom: 0; background: #eef0f3; font-size: 14px; margin-bottom: -1px; box-sizing: border-box }
+	.modal .ref .rm { font-size: 13px; color: var(--sc-work-muted, #5e6168) }
+	.modal .ref.hot { outline: 2px solid var(--sc-primary, #3669a5); outline-offset: -2px }
+	.modal .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--sc-work-field, #828a95); margin-top: 4px }
+	.modal .tabs span { min-height: 34px; padding: 8px 12px; border: 1px solid var(--sc-work-field, #828a95); border-bottom: 0; background: var(--sc-work-soft, #eef0f3); font-size: 14px; margin-bottom: -1px; box-sizing: border-box }
 	.modal .tabs span.on { background: #fff; font-weight: 700; border-bottom: 1px solid #fff }
-	.modal .mf { padding: 14px 24px; border-top: 1px solid #eef0f3; display: flex; gap: 12px; justify-content: flex-end }
-	.modal .mf .btn { height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid #828a95; background: #fff; font-size: 14px; font-weight: 600; border-radius: 4px }
+	.modal .mf { padding: 14px 24px; border-top: 1px solid var(--sc-work-soft, #eef0f3); display: flex; gap: 12px; justify-content: flex-end }
+	.modal .mf .btn { height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border: 1px solid var(--sc-work-field, #828a95); background: #fff; font-size: 14px; font-weight: 700; border-radius: 4px }
 	/* The closing frame. */
 	.closing { position: absolute; inset: 0; background: var(--cobalt); color: #fff }
 	.closing img { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; object-fit: contain }
 	.closing .line { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font: 700 44px/1.2 Figtree, system-ui, sans-serif; color: #fff }
 	.closing .url { position: absolute; left: 0; right: 0; top: 730px; text-align: center; font: 700 34px/1.2 Figtree, system-ui, sans-serif; color: var(--orange) }
 </style>
+<script src="story.js"></script>
 </head>
 <body class="sheet">
 <script>
@@ -121,65 +126,25 @@ const ICONS = {
 }
 const q = new URLSearchParams(location.search)
 const only = q.get('frame') ? +q.get('frame') : null
+const board = q.get('board')
 if (only) document.body.className = 'one'
+if (board) document.body.className = 'board'
 
-/* The seed, as text: what the film's thread and project are, applied to the boards' sample copy. */
-const ORG = 'Northwind'
-const THREAD = [
-	['Gantt export cuts off the last week', 'Rollout plan phase 2, Voorbeeldzaken'],
-	['3 messages · Customers / Kassel · not linked', '6 messages · Customers / Voorbeeldzaken · not linked'],
-	['3 messages, later replies are linked too', '6 messages, later replies are linked too'],
-	['jana.koehler@stadtwerke-kassel.de', 'bas.hendriks@minvoorbeeldzaken.example'],
-	['Jana Köhler, today 04:00', 'Bas Hendriks, today 06:00'],
-	['Jana Köhler', 'Bas Hendriks'],
-	['Today 04:00', 'Today 06:00'],
-	['Hello Olivia,', 'Hi Olivia,'],
-	['Kind regards,', 'Best regards,'],
-	['When we export the Gantt chart to PDF, the plan stops at week 43. The last week is not on the page.', 'Please find the rollout plan for phase 2 attached. We propose to start with the planning department.'],
-	['Thanks Jana. Could you send two screenshots, one of the chart and one of the export settings?', 'Thanks Bas. Two remarks on the folder structure, see below.'],
-	['gantt-week-44-missing.png', 'Rollout-plan-phase-2.pdf'],
-	['412 KB, Jana, today', '1.8 MB, Bas, 8 Oct'],
-	['export-settings.png', 'oidc-client-settings.xlsx'],
-	['188 KB, Jana, today', '46 KB, Tom, 9 Oct'],
-	['2 attachments', '2 attachments in this conversation'],
-	['Gantt PDF export drops trailing columns', 'Link Nextcloud project folders on rollout'],
-	['#58231', '#58412'],
-	['Priya Ram…', 'Tom Achterberg'],
-	['Priya Raman', 'Tom Achterberg'],
-	['exact number', 'same people'],
-	['Jana', 'Bas'],
-	['JK', 'BH'],
-]
-const BODY = 'Good. Then we are go for 2 November. One more request from the department head: can the kick-off move to the afternoon?'
+const { STORY, patch, boardUrl } = window.OP_CONNECT_STORY
+const P = STORY.people
 
-function patchText(root, rules) {
-	const doc = root.ownerDocument || root
-	const walker = doc.createTreeWalker(root.body || root, NodeFilter.SHOW_TEXT)
-	const nodes = []
-	while (walker.nextNode()) nodes.push(walker.currentNode)
-	for (const n of nodes) {
-		let v = n.nodeValue
-		for (const [a, b] of rules) if (v.includes(a)) v = v.split(a).join(b)
-		if (v !== n.nodeValue) n.nodeValue = v
-	}
-}
-/** The demo look (screens.css, html[data-sc-look="demo"]): cards, panels, tabs, chips, badges and list rows square, buttons and fields 4 px. */
-function demoCorners(doc) {
-	doc.documentElement.setAttribute('data-sc-look', 'demo')
-	// theme.js sets the look again once it has read the design system; keep the demo look on top of it.
-	new doc.defaultView.MutationObserver(() => { if (doc.documentElement.getAttribute('data-sc-look') !== 'demo') doc.documentElement.setAttribute('data-sc-look', 'demo') }).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-sc-look'] })
+/* The set's tokens on the drawn frames (the Deck board and the card), from the same file theme.js reads. */
+fetch('../../screens/design-systems.json').then((r) => r.json()).then((data) => {
+	const sys = data.systems[STORY.look.ds]
+	if (!sys) return
+	for (const [k, v] of Object.entries(sys.vars || {})) document.documentElement.style.setProperty(k, v)
+}).catch(() => {})
+
+/** Hides the gallery's language switch inside a recorded board. */
+function quiet(doc) {
 	const st = doc.createElement('style')
 	st.textContent = '.kit-lang{display:none !important}'
 	doc.head.appendChild(st)
-}
-function org(doc) {
-	for (const e of doc.querySelectorAll('[data-sc-org]')) e.textContent = ORG
-}
-/** The two attachments' badges: the seed's files are a PDF and a sheet, in the canon's badge colours. */
-function badges(doc) {
-	const b = [...doc.querySelectorAll('span, b, strong')].filter((e) => e.childElementCount === 0 && e.textContent.trim() === 'PNG')
-	if (b[0]) { b[0].textContent = 'PDF'; b[0].style.background = '#ab0000' }
-	if (b[1]) { b[1].textContent = 'XLSX'; b[1].style.background = '#538b28' }
 }
 const findText = (doc, text, tag = '*') => [...doc.querySelectorAll(tag)].find((e) => e.childElementCount === 0 ? e.textContent.trim() === text : false)
 
@@ -187,167 +152,110 @@ const findText = (doc, text, tag = '*') => [...doc.querySelectorAll(tag)].find((
 const FRAMES = [
 	{ id: 'intro', image: 'frames/01-intro.png', card: null, note: '<b>Connect intro.</b> Concept C1 held frame (3.75 to 5.25 s): Nextcloud, the lit wire with the orange Conduction cell, OpenProject, the name under the cell. See ../opening-connect/.' },
 	{
-		id: 'mail.read', board: 'MlLinkWorkPackage', card: { icon: 'mail', text: 'Phase 2 is go. Bas asks to move the kick-off to the afternoon' },
+		id: 'mail.read', board: 'MlLinkWorkPackage', card: { icon: 'mail', text: 'Phase 2 of the plan has to reach the Kamer a week earlier, Lieke writes' },
 		fill(doc) {
-			org(doc); demoCorners(doc); patchText(doc, THREAD)
+			patch(doc, { board: 'MlLinkWorkPackage' })
 			const p = [...doc.querySelectorAll('p')].find((e) => e.textContent.includes('last week of the plan'))
-			if (p) p.textContent = BODY
-			badges(doc)
+			if (p) p.textContent = STORY.thread.last
 			// Before the link: the thread alone, the link panel closed.
 			const main = doc.querySelector('main')
 			const aside = main && main.parentElement.lastElementChild
 			if (aside && aside !== main) aside.style.display = 'none'
 		},
 		pointer: [900, 170],
-		note: '<b>REAL.</b> Nextcloud Mail, Bas\'s thread open; the board <code>MlLinkWorkPackage</code> filled with the seed and its panel closed. The one thing added to today\'s Mail is the <b>Link to work package</b> button in the toolbar (the October design).',
+		note: '<b>REAL.</b> Nextcloud Mail, Lieke\'s thread open; the board <code>MlLinkWorkPackage</code> in the rijkshuisstijl look, filled with the seed and its panel closed. The one thing added to today\'s Mail is the <b>Link to work package</b> button in the toolbar (the October design).',
 	},
 	{
 		id: 'link.pick', board: 'MlLinkWorkPackage', card: { icon: 'link', text: 'The picker finds the work package this mail belongs to: #58412' },
 		fill(doc) {
-			org(doc); demoCorners(doc); patchText(doc, THREAD)
+			patch(doc, { board: 'MlLinkWorkPackage' })
 			const p = [...doc.querySelectorAll('p')].find((e) => e.textContent.includes('last week of the plan'))
-			if (p) p.textContent = BODY
-			badges(doc)
-			for (const i of doc.querySelectorAll('input')) if (i.value === '58231') i.value = 'rollout'
-			for (const e of doc.querySelectorAll('span, strong, b')) if (e.childElementCount === 0 && e.textContent.trim() === 'BUG') { e.textContent = 'FEATURE'; e.style.color = '#538b28' }
+			if (p) p.textContent = STORY.thread.last
 		},
 		pointer: [1060, 310],
-		note: '<b>STAGED.</b> The link panel with the one work package picker (<code>WpPicker</code> inside <code>MlLinkWorkPackage</code>): Olivia has typed "rollout" and the picker shows #58412 in Northwind rollout Voorbeeldzaken, same people. Next click: <b>Link</b>.',
+		note: '<b>STAGED.</b> The link panel with the one work package picker (<code>WpPicker</code> inside <code>MlLinkWorkPackage</code>): Wouter has typed "Wdto" and the picker shows #58412 in Implementatie Wdto, same people. Next click: <b>Link</b>.',
 	},
 	{
 		id: 'link.done', board: 'MlThread', card: { icon: 'link', text: 'The mail belongs to #58412 now, and the work package sits next to it' },
-		fill(doc) { org(doc); demoCorners(doc) },
+		fill(doc) { patch(doc) },
 		pointer: [1180, 230],
 		note: '<b>STAGED.</b> <code>MlThread</code> as drawn in October: the thread with its work package chip, and the one right panel, <code>WpPanel</code>, showing #58412 with "Linked to the whole conversation". The list has folded to its rail so the panel fits: never more than three things side by side.',
 	},
 	{
-		id: 'deck.create', board: 'MlDeckCardFromMail', inset: true, card: { icon: 'deck', text: 'From the message menu, Olivia makes a Deck card for Bas\'s request' },
-		fill(doc) { org(doc); demoCorners(doc) },
+		id: 'deck.create', board: 'MlDeckCardFromMail', inset: true, card: { icon: 'deck', text: 'From the message menu, Wouter makes a Deck card for Lieke\'s request' },
+		fill(doc) { patch(doc) },
 		pointer: [780, 668],
-		note: '<b>STAGED, board drawn.</b> <code>MlDeckCardFromMail</code>: the message menu of Bas\'s last message open on <b>New Deck card from this mail</b>, and the panel with the card\'s title from the subject, board, list, due date and assignee, and the mail and the work package already linked to it. Next click: Create card.',
+		note: '<b>STAGED, board drawn.</b> <code>MlDeckCardFromMail</code>: the message menu of Lieke\'s last message open on <b>New Deck card from this mail</b>, and the panel with the card\'s title from the request, board, list, due date and assignee, and the mail and the work package already linked to it. Next click: Create card.',
 	},
 	{
 		id: 'deck.card', deck: true, modal: true, card: { icon: 'deck', text: 'The card keeps the mail and the work package' },
 		pointer: [1010, 468],
-		note: '<b>REAL with a seed, one part STAGED.</b> Nextcloud Deck, board Northwind rollout Voorbeeldzaken, the card open. The work package reference is the OpenProject integration\'s link preview (real today, through the Smart Picker). The mail reference is the part that does not exist yet: a Mail link preview in the same shape. The card itself is seeded by prep.sh.',
+		note: '<b>REAL with a seed, one part STAGED.</b> Nextcloud Deck, board Implementatie Wdto, the card open. The work package reference is the OpenProject integration\'s link preview (real today, through the Smart Picker). The mail reference is the part that does not exist yet: a Mail link preview in the same shape. The card itself is seeded by prep.sh.',
 	},
 	{
-		id: 'op.linked', board: 'OpWorkPackageNextcloud', card: { icon: 'op', text: 'In OpenProject, the work package shows the mail and the card' },
-		fill(doc) { org(doc); demoCorners(doc) },
+		id: 'op.linked', board: 'OpWorkPackageNextcloud', actor: 'jesse', card: { icon: 'op', text: 'In OpenProject, the work package shows the mail and the card' },
+		fill(doc) { patch(doc, { actor: 'jesse' }) },
 		pointer: [1220, 480],
 		note: '<b>STAGED, board drawn.</b> <code>OpWorkPackageNextcloud</code>: the October work package with one group added to its right column after People, <b>Nextcloud</b>, the mail thread (6 messages, who linked it, when) and the Deck card (its board and list).',
 	},
 	{
-		id: 'deck.move', deck: true, moved: true, card: { icon: 'move', text: 'Tom moves the card to Done' },
+		id: 'deck.move', deck: true, moved: true, actor: 'jesse', card: { icon: 'move', text: 'Jesse moves the card to Done' },
 		pointer: [1112, 300],
-		note: '<b>REAL.</b> Deck: Tom drags the card from To do to Done. The drag is the recorder\'s pointer; nothing is staged.',
+		note: '<b>REAL.</b> Deck: Jesse drags the card from To do to Done. The drag is the recorder\'s pointer; nothing is staged.',
 	},
 	{
-		id: 'op.reflect', board: 'OpWorkPackageNextcloud', card: { icon: 'op', text: 'The work package reflects it: the card is done' },
-		fill(doc) { org(doc); demoCorners(doc); ncDone(doc) },
+		id: 'op.reflect', board: 'OpWorkPackageNextcloud', actor: 'jesse', card: { icon: 'op', text: 'The work package reflects it: the card is done' },
+		fill(doc) { patch(doc, { state: 'done', actor: 'jesse' }) },
 		pointer: [1220, 512],
-		note: '<b>STAGED, same board with state=done.</b> The Nextcloud group\'s Deck row reads Done, by Tom Achterberg today, and the latest activity starts with the move (the board\'s <code>state</code> prop; patched in this frame).',
+		note: '<b>STAGED, same board with state=done.</b> The Nextcloud group\'s Deck row reads Done, by Jesse Kramer today, and the latest activity starts with the move (the board\'s <code>state</code> prop; patched in this frame).',
 	},
 	{ id: 'closing', image: 'frames/closing-still.png', note: '<b>Connect closing</b> (../closing-connect/, hold frame at 6.6 s): the intro\'s bridge held, the line Mail, Deck and OpenProject in one thread, conduction.nl in orange, on a dry click. No install board: nothing in this film is for sale or available.' },
 ]
 
-/** The board's state=done, applied to the built page: the Deck row and the activity line. */
-function ncDone(doc) {
-	patchText(doc, [['Northwind rollout Voorbeeldzaken, To do', 'Northwind rollout Voorbeeldzaken, Done, by Tom Achterberg today']])
-	const head = [...doc.querySelectorAll('*')].find((e) => e.childElementCount === 0 && e.textContent.trim() === 'Latest activity')
-	const list0 = head && head.parentElement.nextElementSibling
-	const row = list0 && list0.firstElementChild
-	if (!row) return
-	const r = row.cloneNode(true)
-	patchText(r, [['commented and mentioned you', 'moved the Deck card "Move kick-off to the afternoon" to Done'], ['10 Oct, 16:20', 'today, 09:12']])
-	const quote = [...r.querySelectorAll('*')].find((e) => e.textContent.includes('Folder rename now keeps the link'))
-	if (quote) quote.remove()
-	list0.prepend(r)
-}
-/** Kept for reference: the group as it was sketched before the board existed. */
-function ncGroup(doc, list, who, done = false) {
-	const people = [...doc.querySelectorAll('*')].find((e) => e.childElementCount === 0 && e.textContent.trim() === 'People')
-	if (!people) return
-	let group = people
-	while (group.parentElement && !(group.parentElement.childElementCount > 1 && [...group.parentElement.children].some((c) => c.textContent.includes('Details')))) group = group.parentElement
-	const g = group.cloneNode(false)
-	g.innerHTML = `<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168; margin-bottom: 10px">Nextcloud</div>
-	<div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px">
-		<div style="display: flex; gap: 12px"><span style="flex: 0 0 120px; color: #5e6168">Mail</span><span style="min-width: 0"><a href="#" style="color: #3669a5; font-weight: 600; text-decoration: none">Rollout plan phase 2, Voorbeeldzaken</a><br><span style="font-size: 13px; color: #5e6168">6 messages, linked by ${who}, today</span></span></div>
-		<div style="display: flex; gap: 12px"><span style="flex: 0 0 120px; color: #5e6168">Deck</span><span style="min-width: 0"><a href="#" style="color: #3669a5; font-weight: 600; text-decoration: none">Move kick-off to the afternoon</a><br><span style="font-size: 13px; color: ${done ? '#538b28' : '#5e6168'}">Northwind rollout Voorbeeldzaken, ${list}${done ? ', by Tom Achterberg today' : ''}</span></span></div>
-	</div>`
-	g.style.paddingTop = '16px'
-	g.style.marginTop = '16px'
-	g.style.borderTop = '1px solid #eef0f3'
-	group.after(g)
-	if (done) {
-		const head = [...doc.querySelectorAll('*')].find((e) => e.childElementCount === 0 && e.textContent.trim() === 'Latest activity')
-		const list0 = head && head.parentElement.nextElementSibling
-		const row = list0 && list0.firstElementChild
-		if (row) {
-			const r = row.cloneNode(true)
-			patchText(r, [['Tom Achterberg', 'Tom Achterberg'], ['commented and mentioned you', 'moved the Deck card "Move kick-off to the afternoon" to Done'], ['10 Oct, 16:20', 'today, 09:12']])
-			const quote = [...r.querySelectorAll('*')].find((e) => e.textContent.includes('Folder rename now keeps the link'))
-			if (quote) quote.remove()
-			list0.prepend(r)
-		}
-	}
-}
-
 function deckFrame(f) {
-	const cards = {
-		todo: [
-			['Move kick-off to the afternoon', 'OB', true],
-			['Confirm phase 2 start with the planning department', 'OB', false],
-		],
-		doing: [
-			['Keycloak realm export for Voorbeeldzaken', 'TA', false],
-			['Folder template for the Voorbeeldzaken realm', 'TA', false],
-		],
-		done: [
-			['Rollout plan phase 2 reviewed', 'OB', false],
-		],
-	}
+	const D = STORY.deck
+	const cards = { todo: D.cards.todo.map((c) => c.slice()), doing: D.cards.doing.map((c) => c.slice()), done: D.cards.done.map((c) => c.slice()) }
 	if (f.moved) { cards.done.unshift(cards.todo.shift()) }
-	const card = ([t, av, hot]) => `<div class="dcard${hot && !f.moved ? ' hot' : ''}${f.moved && t.startsWith('Move kick-off') ? ' hot' : ''}">
+	const isCard = (t) => t === D.card
+	const card = ([t, av]) => `<div class="dcard${isCard(t) ? ' hot' : ''}">
 		<div class="t">${t}</div>
-		${t.startsWith('Move kick-off') ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${ICONS.mail}Mail</span><span class="chip feature">${ICONS.op}#58412</span></div>` : ''}
-		<div class="m"><span>${t.startsWith('Move kick-off') ? 'Due 15 Oct' : t.includes('Keycloak') ? 'Due 9 Oct' : ''}</span><span class="av">${av}</span></div>
+		${isCard(t) ? `<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${ICONS.mail}Mail</span><span class="chip feature">${ICONS.op}${STORY.project.workPackage.id}</span></div>` : ''}
+		<div class="m"><span>${isCard(t) ? D.due : t.startsWith('Milestone') ? 'Due 9 Oct' : ''}</span><span class="av">${av}</span></div>
 	</div>`
 	const stack = (name, list) => `<div class="stack"><h2>${name} <span>${list.length}</span></h2>${list.map(card).join('')}</div>`
-	return `<iframe src="../../screens/boards/MlHeader.html" data-app="Deck"></iframe>
+	const item = ([name, colour], active) => `<div class="item${active ? ' active' : ''}"><span class="dot" style="background:${colour}"></span>${name}</div>`
+	const wp = STORY.project.workPackage
+	return `<iframe src="${boardUrl('MlHeader')}" data-app="Deck"></iframe>
 	<div class="deck">
 		<nav>
 			<div class="new">${ICONS.plus}New board</div>
 			<div class="group">Boards</div>
-			<div class="item active"><span class="dot" style="background:#3669a5"></span>Northwind rollout Voorbeeldzaken</div>
-			<div class="item"><span class="dot" style="background:#538b28"></span>Kassel training</div>
-			<div class="item"><span class="dot" style="background:#ff9d2e"></span>Release 16.5</div>
+			${D.boards.map((b, i) => item(b, i === 0)).join('')}
 			<div class="group">Shared with you</div>
-			<div class="item"><span class="dot" style="background:#7E66C9"></span>People team</div>
+			${D.shared.map((b) => item(b, false)).join('')}
 		</nav>
 		<main>
-			<div class="head"><h1>Northwind rollout Voorbeeldzaken</h1><span class="btn">${ICONS.plus}Add list</span><span class="btn">Filter</span></div>
-			<div class="stacks">${stack('To do', cards.todo)}${stack('Doing', cards.doing)}${stack('Done', cards.done)}</div>
+			<div class="head"><h1>${D.board}</h1><span class="btn">${ICONS.plus}Add list</span><span class="btn">Filter</span></div>
+			<div class="stacks">${stack(D.lists[0], cards.todo)}${stack(D.lists[1], cards.doing)}${stack(D.lists[2], cards.done)}</div>
 		</main>
 	</div>
 	${f.modal ? `<div class="backdrop"></div><div class="modal">
-		<div class="mh"><span class="eyebrow">Northwind rollout Voorbeeldzaken · To do</span></div>
-		<div class="mh" style="padding-top:0"><h2>Move kick-off to the afternoon</h2><span class="btn" style="height:34px;padding:0 10px;border:0;color:#5e6168">${ICONS.menu}</span></div>
+		<div class="mh"><span class="eyebrow">${D.board} · ${D.lists[0]}</span></div>
+		<div class="mh" style="padding-top:0"><h2>${D.card}</h2><span class="btn" style="height:34px;padding:0 10px;border:0;color:var(--sc-work-muted, #5e6168)">${ICONS.menu}</span></div>
 		<div class="mb">
 			<div class="desc">
 				<div class="tabs"><span class="on">Details</span><span>Attachments 1</span><span>Comments 2</span><span>Activity</span></div>
 				<h3>Description</h3>
-				<p>Bas asks whether the kick-off on 2 November can move to the afternoon. Check with Tom and the planning department, then confirm in the thread.</p>
+				<p>${D.description}</p>
 				<h3>Linked</h3>
-				<div class="ref hot"><span class="ic">${ICONS.mail}</span><span><div class="rt">Rollout plan phase 2, Voorbeeldzaken</div><div class="rm">Mail · Bas Hendriks, today 06:00 · 6 messages · Customers / Voorbeeldzaken</div></span></div>
-				<div class="ref hot"><span class="ic">${ICONS.op}</span><span><div class="rt"><span class="tag" style="color:#538b28">Feature</span> #58412 Link Nextcloud project folders on rollout</div><div class="rm">OpenProject · Northwind rollout Voorbeeldzaken · in development · Tom Achterberg · due 30 Oct</div></span></div>
+				<div class="ref hot"><span class="ic">${ICONS.mail}</span><span><div class="rt">${STORY.thread.subject}</div><div class="rm">Mail · ${P[STORY.thread.from].name}, today 06:00 · ${STORY.thread.messages} messages · ${STORY.thread.folder}</div></span></div>
+				<div class="ref hot"><span class="ic">${ICONS.op}</span><span><div class="rt"><span class="tag" style="color:var(--sc-primary, #538b28)">${wp.type.charAt(0) + wp.type.slice(1).toLowerCase()}</span> ${wp.id} ${wp.subject}</div><div class="rm">OpenProject · ${STORY.project.name} · ${wp.status} · ${P[wp.assignee].name} · due ${wp.due}</div></span></div>
 			</div>
 			<div class="side">
-				<div class="row"><b>Assigned to</b><span>Olivia Brandt</span></div>
+				<div class="row"><b>Assigned to</b><span>${P.wouter.name}</span></div>
 				<div class="row"><b>Due date</b><span>15 Oct 2026</span></div>
-				<div class="row"><b>Tags</b><span><span class="chip" style="font-size:12px;font-weight:600;padding:2px 8px;background:#eaf0f7;color:#234a78">Voorbeeldzaken</span></span></div>
-				<div class="row"><b>Created from</b><span>Mail, by Olivia Brandt, today 08:41</span></div>
+				<div class="row"><b>Tags</b><span><span class="chip" style="font-size:12px;font-weight:600;padding:2px 8px;background:var(--sc-primary-light, #eaf0f7);color:var(--sc-primary-deep, #234a78)">Kamer</span></span></div>
+				<div class="row"><b>Created from</b><span>Mail, by ${P.wouter.name}, today 08:41</span></div>
 			</div>
 		</div>
 		<div class="mf"><span class="btn">Close</span></div>
@@ -362,7 +270,8 @@ function pointer(p) {
 	return p ? `<div class="pointer" style="left:${p[0]}px;top:${p[1]}px">${ICONS.pointer}</div>` : ''
 }
 
-const list = only ? [FRAMES[only - 1]] : FRAMES
+/* One board as the stage records it: ?board=Name, with &state=done for the board's done state. */
+const list = board ? [{ id: 'board.' + board, board, fill(doc) { patch(doc, { board, state: q.get('state'), actor: q.get('actor') }) }, note: '' }] : only ? [FRAMES[only - 1]] : FRAMES
 list.forEach((f, i) => {
 	const n = only || i + 1
 	const frame = document.createElement('div')
@@ -371,8 +280,8 @@ list.forEach((f, i) => {
 	if (f.image) frame.innerHTML = `<img src="${f.image}" alt="">`
 	else if (f.closing) frame.innerHTML = `<div class="closing"><img src="frames/01-intro.png" alt=""><div class="line">Mail, Deck and OpenProject in one thread</div><div class="url">conduction.nl</div></div>`
 	else if (f.deck) frame.innerHTML = deckFrame(f)
-	else frame.innerHTML = `<iframe src="../../screens/boards/${f.board}.html"${f.inset ? ' style="left: -25px; top: -69px; width: 1490px"' : ''}></iframe>` + (f.overlay || '')
-	frame.insertAdjacentHTML('beforeend', captionCard(f.card) + pointer(f.pointer))
+	else frame.innerHTML = `<iframe src="${boardUrl(f.board)}"${f.inset && !board ? ' style="left: -25px; top: -69px; width: 1490px"' : ''}></iframe>` + (f.overlay || '')
+	if (!board) frame.insertAdjacentHTML('beforeend', captionCard(f.card) + pointer(f.pointer))
 	document.body.appendChild(frame)
 	const note = document.createElement('p')
 	note.className = 'note'
@@ -382,11 +291,17 @@ list.forEach((f, i) => {
 		ifr.addEventListener('load', () => {
 			const doc = ifr.contentDocument
 			if (!doc) return
+			quiet(doc)
 			if (ifr.dataset.app) {
-				org(doc); demoCorners(doc)
+				patch(doc, { actor: f.actor })
 				for (const e of doc.querySelectorAll('strong')) if (e.textContent.trim() === 'Mail') e.textContent = ifr.dataset.app
 				for (const e of doc.querySelectorAll('input')) if (/Search mail/.test(e.placeholder)) e.placeholder = 'Search cards, boards or #work package'
 			} else if (f.fill) f.fill(doc)
+			if (board) {
+				const b = doc.querySelector('.sc-board')
+				const h = b ? b.getBoundingClientRect().height : doc.documentElement.scrollHeight
+				frame.style.setProperty('--board-height', Math.ceil(h) + 'px')
+			}
 			ifr.dataset.filled = '1'
 		})
 	}

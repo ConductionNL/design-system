@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Flow: delen en sleutelkeuze</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<section data-or-flow="share" aria-label="Delen" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid #d6d9de; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px">
+
+  <div style="display: flex; flex-direction: column; gap: 4px">
+    <h2 style="margin: 0; font-size: 15px; font-weight: 700">Delen</h2>
+    <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #5e6168">{{ intro }}</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="orfl-share-who" style="font-size: 13px; font-weight: 600">Persoon of groep toevoegen</label>
+    <div style="display: flex; gap: 8px; align-items: center">
+      <input id="orfl-share-who" type="text" placeholder="{{ addPlaceholder }}" style="flex: 1 1 auto; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+      <select aria-label="Wat mag deze persoon of groep" style="flex: none; height: 36px; box-sizing: border-box; padding: 0 8px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Gebruiken</option><option>Aanpassen</option></select>
+      <button type="button" style="flex: none; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #3669a5; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif">Toevoegen</button>
+    </div>
+  </div>
+
+  <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
+    <li style="display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef0f3">
+      <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #eaf0f7; color: #234a78; font: 700 12px 'Fira Sans', sans-serif; display: flex; align-items: center; justify-content: center">{{ ownerInitials }}</span>
+      <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ owner }}</span><span style="font-size: 12px; color: #5e6168">Eigenaar, kan delen en verwijderen</span></span>
+    </li>
+    <sc-for list="{{ shares }}" as="s" hint-placeholder-count="3">
+      <li style="display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid #eef0f3">
+        <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #f0f1f3; color: #3d4047; font: 700 12px 'Fira Sans', sans-serif; display: flex; align-items: center; justify-content: center">{{ s.initials }}</span>
+        <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">{{ s.name }}</span><span style="font-size: 12px; color: #5e6168">{{ s.kind }}</span></span>
+        <select aria-label="Wat deze mag" style="flex: none; height: 32px; box-sizing: border-box; padding: 0 6px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 13px 'Fira Sans', sans-serif; color: #1b1c1d"><option>{{ s.permission }}</option></select>
+        <button type="button" aria-label="{{ s.removeLabel }}" style="flex: none; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"></path></svg></button>
+      </li>
+    </sc-for>
+  </ul>
+
+  <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border: 1px solid #e4e6ea; border-radius: 10px; background: #fafbfc">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h3 style="margin: 0; font-size: 14px; font-weight: 700">Met welke sleutel loopt deze flow?</h3>
+      <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #5e6168">Alleen de eigenaar kiest dit. Wie de flow mag gebruiken, ziet de keuze wel staan.</p>
+    </div>
+    <sc-if value="{{ isOwner }}" hint-placeholder-val="{{ true }}">
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+        <legend class="sr-only" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Met welke sleutel loopt deze flow</legend>
+        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5">
+          <input type="radio" name="orfl-identity" checked style="flex: none; margin: 3px 0 0; accent-color: #3669a5">
+          <span><strong style="font-weight: 600">De sleutel van wie hem start</strong><br><span style="color: #5e6168">Ieder gebruikt zijn eigen sleutel. Iemand zonder sleutel voor een stap loopt daar vast.</span></span>
+        </label>
+        <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5">
+          <input type="radio" name="orfl-identity" style="flex: none; margin: 3px 0 0; accent-color: #3669a5">
+          <span><strong style="font-weight: 600">Mijn sleutel, ook als iemand anders hem start</strong><br><span style="color: #5e6168">{{ ownerKeyNote }}</span></span>
+        </label>
+      </fieldset>
+    </sc-if>
+    <sc-if value="{{ isReader }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; line-height: 1.5"><svg width="18" height="18" viewBox="0 0 24 24" fill="#5e6168" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"></path></svg><span>{{ readerLine }}</span></p>
+    </sc-if>
+  </div>
+
+  <p style="margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #3d4047"><svg width="18" height="18" viewBox="0 0 24 24" fill="#234a78" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"></path></svg><span>{{ footer }}</span></p>
+
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"intro":{"editor":"text","default":"Wie deze flow mag gebruiken of aanpassen. Delen geeft niemand meer rechten dan hij zelf heeft."},"owner":{"editor":"text","default":"Lars de Koning"},"addPlaceholder":{"editor":"text","default":"Naam of groep"},"shares":{"editor":null,"default":[["Sanne Bakker","Persoon","Aanpassen"],["Team Openbare ruimte","Groep, 11 leden","Gebruiken"],["Vergunningen","Groep, 4 leden","Gebruiken"]]},"isOwner":{"editor":"bool","default":true},"ownerKeyNote":{"editor":"text","default":"Elke stap wordt opnieuw getoetst op wat jouw sleutel mag; de flow kan nooit meer dan jij."},"readerLine":{"editor":"text","default":"Deze flow loopt met de sleutel van Lars de Koning. Alleen hij kan dat wijzigen."},"footer":{"editor":"text","default":"Delen verandert niets aan wat een sleutel mag. Elke stap wordt bij het uitvoeren opnieuw getoetst."},"$preview":{"width":420,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const J = (v, d) => { if (v == null || v === '') return d; if (typeof v === 'string') { try { return JSON.parse(v); } catch (e) { return d; } } return v; };
+    const initials = (name) => String(name || '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('');
+    const shares = J(p.shares, []).map((s) => ({ name: s[0], kind: s[1], permission: s[2], initials: initials(s[0]), removeLabel: 'Delen met ' + s[0] + ' stoppen' }));
+    const isOwner = p.isOwner === true || p.isOwner === 'true';
+    return { intro: p.intro, owner: p.owner, ownerInitials: initials(p.owner), addPlaceholder: p.addPlaceholder, shares, isOwner, isReader: !isOwner, ownerKeyNote: p.ownerKeyNote, readerLine: p.readerLine, footer: p.footer };
+  }
+}
+</script>
+</body>
+</html>

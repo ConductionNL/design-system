@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Site: pagina bewerken op het grid</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1a1a1a; background: #ffffff; position: relative">
+  <dc-import name="Header" active="Wonen en leven" signed-in="{{ true }}" beheer="{{ true }}" user="Marieke Jansen" crumbs="{{ crumbs }}" hint-size="100%,232px"></dc-import>
+  <div role="toolbar" aria-label="Pagina bewerken" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 12px; padding: 12px 28px; background: #234a78; color: #ffffff">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg>
+    <strong style="font-size: 16px; font-weight: 600">Je bewerkt Werk in uitvoering</strong>
+    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--sc-radius-chip, 12px); background: rgba(255,255,255,0.16); font-size: 13px; font-weight: 600; color: #ffffff"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #f0b400"></span>Concept · 2 wijzigingen</span>
+    <span style="flex: 1"></span>
+    <sc-for list="{{ bar }}" as="b" hint-placeholder-count="6"><button type="button" aria-disabled="{{ b.dis }}" style="{{ b.style }}"><sc-if value="{{ b.hasIcon }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="{{ b.icon }}"></path></svg></sc-if>{{ b.label }}</button></sc-for>
+  </div>
+  <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 28px; background: #eaf0f7; color: #1a1a1a; font-size: 14px; border-bottom: 1px solid #d3d8df"><span>Bezoekers zien de gepubliceerde versie van 2 december tot je publiceert.</span><span style="color: #4a4a4a">Concept opgeslagen om 14:02.</span><span style="flex: 1"></span><span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 24px; height: 24px; flex: none; border-radius: 12px; background: #ffffff; color: #234a78; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">PJ</span>Pieter Jansen bekijkt deze pagina ook; alleen jij bewerkt hem.</span></div>
+  <main id="inhoud" style="max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 64px">
+    <div style="position: relative">
+      <div aria-hidden="true" style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px">
+        <sc-for list="{{ guides }}" as="g" hint-placeholder-count="12"><span style="background: rgba(54,105,165,0.07)"></span></sc-for>
+      </div>
+      <div style="position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 120px; gap: 24px">
+        <sc-for list="{{ widgets }}" as="w" hint-placeholder-count="7">
+          <section role="group" aria-label="{{ w.label }}" style="{{ w.box }}">
+            <div style="{{ w.strip }}">
+              <span title="Slepen om te verplaatsen" style="flex: none; width: 24px; height: 24px; border-radius: var(--sc-radius, 4px); background: #ffffff; color: #5e6168; display: flex; align-items: center; justify-content: center; cursor: grab; border: 1px solid #d3d8df"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span>
+              <span style="flex: 1; min-width: 0; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ w.title }}</span>
+              <span style="font-size: 12px; color: #4a4a4a; white-space: nowrap">{{ w.kind }}</span>
+              <button type="button" aria-label="{{ w.menuLabel }}" aria-expanded="{{ w.open }}" style="{{ w.menuBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button>
+            </div>
+            <div style="flex: 1; min-height: 0; padding: 12px 14px 16px; display: flex; flex-direction: column; overflow: hidden">
+    <sc-if value="{{ w.isHeading }}" hint-placeholder-val="{{ true }}"><h1 style="margin: 0; font-size: 44px; font-weight: 700; line-height: 1.1">Werk in uitvoering</h1><p style="margin: 0; font-size: 19px; line-height: 1.55; max-width: 640px">Hier leest u waar de gemeente werkt aan wegen, riolering en groen, hoe lang het duurt en wat het voor u betekent.</p></sc-if>
+                <sc-if value="{{ w.isAlert }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 12px; padding: 18px 20px; background: #fff4de; border: 1px solid #e8c77d; border-radius: var(--sc-radius-lg, 0px); height: 100%; box-sizing: border-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="#7a4f00" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg><span style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">Lindelaan dicht van 12 tot en met 16 januari</strong><span style="font-size: 16px; line-height: 1.5">Fietsers en voetgangers kunnen er langs. Auto's volgen de omleiding via de Havenkade.</span><a href="ContentPage.dc.html" style="font-weight: 600; font-size: 16px">Bekijk de omleiding</a></span></div></sc-if>
+                <sc-if value="{{ w.isMap }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 12px; font-size: 26px; font-weight: 700">Werkzaamheden op de kaart</h2><div style="flex: 1; min-height: 0; background: #e6ecf3; border-radius: var(--sc-radius-lg, 0px); position: relative; overflow: hidden"><span aria-hidden="true" style="position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 39px, rgba(35,74,120,0.08) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(35,74,120,0.08) 39px 40px)"></span><sc-for list="{{ pins }}" as="p" hint-placeholder-count="3"><span style="{{ p.style }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="#cc0000" aria-hidden="true"><path d="M12,2C8.13,2 5,5.13 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9C19,5.13 15.87,2 12,2M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5Z"></path></svg><span style="background: #ffffff; padding: 4px 8px; font-size: 13px; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.2)">{{ p.label }}</span></span></sc-for></div></sc-if>
+                <sc-if value="{{ w.isLinks }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 8px; font-size: 26px; font-weight: 700">Projecten in uw buurt</h2><ul style="margin: 0; padding: 0; list-style: none; border-top: 1px solid #d3d8df"><sc-for list="{{ projects }}" as="pr" hint-placeholder-count="4"><li style="border-bottom: 1px solid #d3d8df"><a href="ContentPage.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 0; text-decoration: none; color: #1a1a1a"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 600; color: #3669a5; text-decoration: underline">{{ pr.title }}</span><span style="font-size: 15px; color: #4a4a4a">{{ pr.when }}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="#3669a5" aria-hidden="true" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></li></sc-for></ul></sc-if>
+                <sc-if value="{{ w.isForm }}" hint-placeholder-val="{{ false }}"><div style="padding: 28px 32px; background: #f4f6f9; border-radius: var(--sc-radius-lg, 0px); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-size: 26px; font-weight: 700">Melding over werkzaamheden</h2><p style="margin: 0; font-size: 16px; line-height: 1.5">Overlast, een onveilige situatie of een vraag over de planning? Meld het, dan neemt de uitvoerder binnen twee werkdagen contact op.</p><label for="pt-locatie" style="font-size: 16px; font-weight: 600">Waar is het?</label><input id="pt-locatie" type="text" placeholder="Straat en huisnummer" style="box-sizing: border-box; width: 100%; max-width: 420px; height: 48px; padding: 0 14px; border: 2px solid #5c6470; border-radius: var(--sc-radius-field, 4px); background: #ffffff; font: 400 17px 'Fira Sans', sans-serif"><label for="pt-wat" style="font-size: 16px; font-weight: 600">Wat wilt u melden?</label><textarea id="pt-wat" rows="3" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border: 2px solid #5c6470; border-radius: var(--sc-radius-field, 4px); background: #ffffff; font: 400 17px/1.5 'Fira Sans', sans-serif; resize: vertical"></textarea><button type="button" style="align-self: flex-start; height: 48px; padding: 0 22px; border: 0; border-radius: var(--sc-radius, 4px); background: #3669a5; color: #ffffff; font: 600 17px 'Fira Sans', sans-serif">Melding versturen</button></div></sc-if>
+                <sc-if value="{{ w.isContact }}" hint-placeholder-val="{{ false }}"><div style="padding: 24px 28px; border: 1px solid #d3d8df; border-radius: var(--sc-radius-lg, 0px); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">Contact en openingstijden</h2><p style="margin: 0; font-size: 16px; line-height: 1.5">Stadskantoor, Lindelaan 1. Maandag tot en met vrijdag van 8:30 tot 17:00 uur, donderdag tot 20:00 uur.</p><p style="margin: 0; font-size: 16px; line-height: 1.5">Telefoon 14 0999. WhatsApp 06 1234 5678.</p></div></sc-if>
+                <sc-if value="{{ w.isTasks }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 700">Direct regelen</h2><ul style="margin: 0; padding: 0; list-style: none; border-top: 1px solid #e6e9ee"><sc-for list="{{ tasks }}" as="t" hint-placeholder-count="3"><li style="border-bottom: 1px solid #e6e9ee"><a href="ContentPage.dc.html" style="display: flex; align-items: center; gap: 14px; min-height: 52px; color: #1a1a1a; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#cc0000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ t.icon }}"></path></svg><span style="font-size: 17px; font-weight: 600; flex: 1">{{ t.label }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="#3669a5" aria-hidden="true" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></li></sc-for></ul></sc-if>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#5e6168" aria-label="Grootte aanpassen" style="position: absolute; right: 4px; bottom: 4px"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+            <sc-if value="{{ w.isForm }}" hint-placeholder-val="{{ false }}">
+              <div role="menu" aria-label="Acties voor Melding over werkzaamheden" style="position: absolute; top: 40px; right: 8px; z-index: 3; width: 230px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-dialog, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18); padding: 6px; display: flex; flex-direction: column; font-family: 'Fira Sans', system-ui, sans-serif">
+                <sc-for list="{{ wmenu }}" as="m" hint-placeholder-count="3"><a href="{{ m.href }}" role="menuitem" style="{{ m.style }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="{{ m.icon }}"></path></svg>{{ m.label }}</a></sc-for>
+              </div>
+            </sc-if>
+          </section>
+        </sc-for>
+        <div aria-hidden="true" style="grid-column: 1 / span 7; grid-row: 10; border: 2px dashed #3669a5; background: rgba(234,240,247,0.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #234a78; text-align: center; padding: 10px">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>
+          <strong style="font-size: 14px">Een nieuwe widget komt hier</strong>
+          <span style="font-size: 12px; color: #3d4047">De eerste vrije plek, nooit over een andere widget heen. Klik op een kaart in het venster, of sleep hem.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+  <dc-import name="Footer" hint-size="100%,400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The same page as PtSitePage, in edit mode on the shared grid (CnDashboardGrid). The bar follows
+    // launchpad's edit bar, without Kolommen and Dashboardinstellingen: the site grid is twelve columns
+    // and has no settings of its own. Each widget keeps its real content; edit mode only adds the strip
+    // with the handle, the name, the kind and the actions, plus the resize corner.
+    const btn = (primary, dis) => 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--sc-radius, 4px); font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap; ' + (primary ? 'border: 0; background: #ffffff; color: #234a78;' : 'border: 1px solid ' + (dis ? 'rgba(255,255,255,0.4)' : '#ffffff') + '; background: transparent; color: ' + (dis ? 'rgba(255,255,255,0.55)' : '#ffffff') + ';');
+    const bar = [
+      ['Ongedaan maken', 'M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z', false, false],
+      ['Opnieuw', 'M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z', false, true],
+      ['Widget toevoegen', 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z', false, false],
+      ['Concept opslaan', 'M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z', false, false],
+      ['Weggooien', '', false, false],
+      ['Publiceren', 'M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z', true, false]
+    ].map(([label, icon, primary, dis]) => ({ label, icon, hasIcon: !!icon, dis: dis ? 'true' : 'false', style: btn(primary, dis) }));
+    const guides = Array.from({ length: 12 }, (_, i) => i + 1);
+    const frame = (col, row, sel) => 'position: relative; grid-column: ' + col + '; grid-row: ' + row + '; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-radius: var(--sc-radius-lg, 0px); ' + (sel ? 'border: 2px solid #3669a5; box-shadow: 0 0 0 4px rgba(54,105,165,0.2);' : 'border: 1px solid #828a95;');
+    const strip = (sel) => 'display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 6px; border-bottom: 1px solid ' + (sel ? '#c7d6e8' : '#e4e6ea') + '; background: ' + (sel ? '#eaf0f7' : '#f4f6f9') + '; color: ' + (sel ? '#234a78' : '#1a1a1a');
+    const mbtn = (open) => 'flex: none; width: 28px; height: 28px; border-radius: var(--sc-radius, 4px); display: flex; align-items: center; justify-content: center; padding: 0; ' + (open ? 'border: 1px solid #3669a5; background: #eaf0f7; color: #234a78;' : 'border: 0; background: transparent; color: #3d4047;');
+    const mk = (title, kind, col, row, bodyKind, sel, open) => { const o = { title, kind, box: frame(col, row, sel), strip: strip(sel), menuBtn: mbtn(open), open: open ? 'true' : 'false', label: title + (sel ? ', geselecteerd' : ''), menuLabel: 'Acties voor ' + title + ': instellen, dupliceren, verwijderen' }; o['is' + bodyKind] = true; return o; };
+    const widgets = [
+      mk('Kop en inleiding', 'Kop (NL Design)', '1 / span 8', '1 / span 2', 'Heading'),
+      mk('Lindelaan dicht', 'Melding (NL Design)', '9 / span 4', '1 / span 2', 'Alert'),
+      mk('Werkzaamheden op de kaart', 'Locaties op een kaart', '1 / span 7', '3 / span 3', 'Map', true),
+      mk('Projecten in uw buurt', 'Lijst met links', '8 / span 5', '3 / span 3', 'Links'),
+      mk('Melding over werkzaamheden', 'Intakeformulier', '1 / span 7', '6 / span 4', 'Form', false, true),
+      mk('Contact en openingstijden', 'Gedeeld blok', '8 / span 5', '6 / span 2', 'Contact'),
+      mk('Direct regelen', 'Direct regelen (NL Design)', '8 / span 5', '8 / span 2', 'Tasks')
+    ];
+    const mi = 'display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border-radius: var(--sc-radius, 4px); font-size: 14px; text-decoration: none; ';
+    const wmenu = [
+      ['Instellen', 'PtSiteConfigureWidget.dc.html', 'M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z', false],
+      ['Dupliceren', '#', 'M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z', false],
+      ['Verwijderen', '#', 'M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z', true]
+    ].map(([label, href, icon, red]) => ({ label, href, icon, style: mi + (red ? 'color: #a30000; border-top: 1px solid #eef0f3; margin-top: 4px;' : 'color: #1b1c1d;') }));
+    const pin = (x, y, label) => ({ label, style: 'position: absolute; left: ' + x + '%; top: ' + y + '%; display: flex; align-items: center; gap: 4px' });
+    const pins = [pin(14, 22, 'Lindelaan: riolering'), pin(52, 48, 'Havenpark: herinrichting'), pin(70, 14, 'Molenweg: nieuw fietspad')];
+    const projects = [
+      { title: 'Riolering Lindelaan', when: 'Januari tot en met maart 2027' },
+      { title: 'Herinrichting Havenpark', when: 'Fase 2, tot de zomer van 2027' },
+      { title: 'Fietspad Molenweg', when: 'Start in maart, verlichting langs het hele pad' },
+      { title: 'Groot onderhoud Stationsweg', when: 'In voorbereiding, inloopavond 20 januari' }
+    ];
+    const tasks = [
+      { label: 'Melding openbare ruimte', icon: 'M12 3a6 6 0 0 1 6 6c0 5-6 12-6 12S6 14 6 9a6 6 0 0 1 6-6zM12 7v3M12 12.5v.5' },
+      { label: 'Omleidingen en afsluitingen', icon: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13' },
+      { label: 'Inloopavond aanmelden', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' }
+    ];
+    return { bar, guides, widgets, wmenu, pins, projects, tasks, crumbs: [{ label: 'Home' }, { label: 'Wonen en leven' }, { label: 'Werk in uitvoering' }] };
+  }
+}
+</script>
+</body>
+</html>

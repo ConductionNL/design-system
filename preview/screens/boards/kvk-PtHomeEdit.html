@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mijn KVK: start na inloggen, bewerken op het grid</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-link, #0070b9)}a:hover{color:var(--sc-primary, #00526e)}
+.k-h{font-family:'Ciutadella',var(--sc-font, 'Roboto'),system-ui,sans-serif;color:var(--sc-primary, #00526e);font-weight:700;margin:0;line-height:1.2}
+.k-card{background:#ffffff;border:1px solid var(--sc-work-line, #d9d9d9);box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:16px}
+.k-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.k-head a{font-size:16px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.k-btn,.k-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;font:500 16px var(--sc-font, 'Roboto'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.k-btn{border:2px solid var(--sc-accent, #aa418c);background:var(--sc-accent, #aa418c);color:#ffffff}
+.k-btn-2{border:2px solid var(--sc-accent, #aa418c);background:#ffffff;color:var(--sc-accent, #aa418c)}
+.k-meta{font-size:14px;color:var(--sc-work-muted, #757575);font-weight:300}
+.k-status{display:inline-flex;align-items:center;font-size:13px;font-weight:500;white-space:nowrap;padding:4px 10px;line-height:16px}
+.k-st-run{background:var(--sc-primary-light, #e6f2f5);color:var(--sc-primary, #00526e)}.k-st-you{background:#fff3e0;color:#8a4b00}.k-st-done{background:#e7f4ea;color:#1e6b34}
+.k-task{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:20px;align-items:center;padding:18px 0;border-top:1px solid var(--sc-work-ground, #efefef)}
+.k-task:first-of-type{border-top:0;padding-top:4px}
+.k-due{display:flex;flex-direction:column;align-items:center;justify-content:center;height:64px;border:1px solid var(--sc-work-line, #d9d9d9);box-sizing:border-box;text-align:center}
+.k-due strong{font-size:22px;line-height:1;color:var(--sc-primary, #00526e);font-family:'Ciutadella',var(--sc-font, 'Roboto'),system-ui,sans-serif}
+.k-due span{font-size:12px;color:var(--sc-work-muted, #757575);text-transform:uppercase;letter-spacing:0.04em;margin-top:4px}
+.k-case{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--sc-work-ink, #343434);background:#ffffff;border:1px solid var(--sc-work-line, #d9d9d9);padding:20px;box-sizing:border-box;min-height:196px}
+.k-case strong{font-size:18px;font-weight:500;line-height:1.3;color:var(--sc-work-ink, #343434)}
+.k-seg{display:flex;gap:4px}.k-seg span{flex:1;height:6px;background:var(--sc-work-line, #d9d9d9)}
+.k-tile{display:grid;grid-template-columns:48px minmax(0,1fr) 20px;gap:16px;align-items:start;padding:20px;background:#ffffff;border:1px solid var(--sc-work-line, #d9d9d9);text-decoration:none;color:var(--sc-work-ink, #343434);box-sizing:border-box;min-height:132px}
+.k-tile .k-ic{width:48px;height:48px;background:var(--sc-primary-light, #e6f2f5);color:var(--sc-primary, #00526e);display:inline-flex;align-items:center;justify-content:center}
+.k-tile strong{font-family:'Ciutadella',var(--sc-font, 'Roboto'),system-ui,sans-serif;color:var(--sc-primary, #00526e);font-size:20px;font-weight:700;display:block;margin-bottom:6px}
+.k-tile span.k-t{font-size:15px;line-height:1.5;font-weight:300;color:var(--sc-work-ink, #343434)}
+.k-chk{display:grid;grid-template-columns:200px minmax(0,1fr) auto;gap:16px;align-items:start;padding:12px 0;border-top:1px solid var(--sc-work-ground, #efefef);font-size:15px}
+.k-chk dt{color:var(--sc-work-muted, #757575);font-size:14px}.k-chk dd{margin:0;font-weight:500}
+.k-chk a{font-size:14px;font-weight:500;white-space:nowrap}
+.k-bar-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid #ffffff;background:transparent;color:#ffffff;font:500 14px var(--sc-font, 'Roboto'),system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.k-bar-btn[aria-disabled="true"]{border-color:rgba(255,255,255,0.4);color:rgba(255,255,255,0.55)}
+.k-bar-pri{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;background:#ffffff;color:var(--sc-primary, #00526e);font:500 14px var(--sc-font, 'Roboto'),system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.k-w{position:relative;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;background:#ffffff;border:1px solid #9c9c9c}
+.k-strip{display:flex;align-items:center;gap:8px;padding:4px 6px;border-bottom:1px solid #e3e3e3;background:#f5f5f5;font-size:13px;color:var(--sc-work-ink, #343434)}
+.k-hdl{flex:none;width:24px;height:24px;border:1px solid var(--sc-work-line, #d9d9d9);background:#ffffff;color:var(--sc-work-muted, #757575);display:flex;align-items:center;justify-content:center;cursor:grab}
+.k-was{font-size:12px;color:var(--sc-work-muted, #757575);white-space:nowrap}
+.k-was b{font-weight:500;color:var(--sc-primary, #00526e)}
+.k-dots{flex:none;width:28px;height:28px;border:0;background:transparent;color:var(--sc-work-ink, #343434);display:flex;align-items:center;justify-content:center;padding:0}
+.k-body{flex:1;min-height:0;padding:16px 20px 20px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.k-rsz{position:absolute;right:4px;bottom:4px}
+</style>
+<style>
+a{color:var(--sc-link, #0070b9)}a:hover{color:var(--sc-primary, #00526e)}
+.k-h{font-family:'Ciutadella',var(--sc-font, 'Roboto'),system-ui,sans-serif;color:var(--sc-primary, #00526e);font-weight:700;margin:0;line-height:1.2}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="PtHomeEdit">
+
+<div style="font-family: var(--sc-font, 'Roboto'), system-ui, sans-serif; color: var(--sc-work-ink, #343434); background: var(--sc-work-ground, #efefef); min-height: 2600px; display: flex; flex-direction: column; position: relative">
+  
+
+<header data-sc-header="site" style="font-family: var(--sc-font, 'Roboto'), system-ui, sans-serif; color: var(--sc-work-ink, #343434); width: 100%; box-sizing: border-box; background: #ffffff">
+  <a href="#inhoud" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Direct naar de inhoud</a>
+  <div aria-hidden="true" style="height: 6px; background: linear-gradient(90deg, var(--sc-accent, #aa418c) 0%, var(--sc-highlight, #ff9300) 100%)"></div>
+  <div style="background: var(--sc-work-ground, #efefef)">
+    <div style="max-width: 1212px; margin: 0 auto; padding: 0 24px; height: 36px; display: flex; align-items: center; justify-content: flex-end; gap: 24px; font-size: 14px">
+      <a href="#" hreflang="en" lang="en" style="display: inline-flex; align-items: center; gap: 6px; color: var(--sc-work-ink, #343434); text-decoration: none"><svg width="16" height="16" viewbox="0 0 24 24" fill="#00526e" aria-hidden="true" style="fill:var(--sc-primary, #00526e)"><path d="M17.9,17.39C17.64,16.59 16.89,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.77 20,8.64 20,12C20,14.08 19.2,15.97 17.9,17.39M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.78 4.21,10.21L9,15V16A2,2 0 0,0 11,18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg>English</a>
+      
+      
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 24px; height: 24px; border-radius: 12px; background: var(--sc-primary, #00526e); color: #ffffff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">FR</span><strong style="font-weight: 500">Fenna Roelofs</strong><span style="color: var(--sc-work-muted, #757575)">· Bakkerij De Gouden Korst</span></span>
+        <a href="kvk-PtStart.html" style="color: var(--sc-work-ink, #343434); font-weight: 500">Uitloggen</a>
+      
+    </div>
+  </div>
+  <div style="max-width: 1212px; margin: 0 auto; padding: 0 24px; height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 40px">
+    <a href="kvk-PtStart.html" aria-label="KVK, Mijn KVK, naar de startpagina" style="display: flex; align-items: center; gap: 20px; text-decoration: none; color: var(--sc-work-ink, #343434)">
+      <img src="../assets/kvk/logo.svg" alt="KVK" style="height: 26px; width: 96px; display: block" data-sc-logo="logo">
+      <span aria-hidden="true" style="display: block; width: 1px; height: 28px; background: var(--sc-work-field, #bebebe)"></span>
+      <span style="display: block; font-size: 18px; line-height: 24px; font-weight: 500; letter-spacing: 0; color: var(--sc-work-ink, #343434); white-space: nowrap">Mijn KVK</span>
+    </a>
+  </div>
+  <nav aria-label="Mijn KVK" style="border-top: 1px solid var(--sc-work-line, #d9d9d9); border-bottom: 1px solid var(--sc-work-line, #d9d9d9)">
+    <div style="max-width: 1212px; margin: 0 auto; padding: 0 24px">
+      <ul style="margin: 0; padding: 0; list-style: none; display: flex; gap: 4px">
+        
+          <li><a href="kvk-PtHome.html" aria-current="page" style="display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; font-size: 16px; text-decoration: none; box-sizing: border-box; padding-left: 0; font-weight: 700; color: var(--sc-primary, #00526e); box-shadow: inset 0 -4px 0 var(--sc-accent, #aa418c);">Overzicht</a></li>
+        
+          <li><a href="kvk-PtStatus.html" aria-current="false" style="display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; font-size: 16px; text-decoration: none; box-sizing: border-box; font-weight: 400; color: var(--sc-work-ink, #343434);">Mijn zaken</a></li>
+        
+          <li><a href="kvk-PtMessages.html" aria-current="false" style="display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; font-size: 16px; text-decoration: none; box-sizing: border-box; font-weight: 400; color: var(--sc-work-ink, #343434);">Berichten<span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--sc-accent, #aa418c); color: #ffffff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center" aria-label="2 nieuw">2</span></a></li>
+        
+          <li><a href="kvk-PtMessages.html" aria-current="false" style="display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; font-size: 16px; text-decoration: none; box-sizing: border-box; font-weight: 400; color: var(--sc-work-ink, #343434);">Uittreksels</a></li>
+        
+          <li><a href="kvk-PtCompany.html" aria-current="false" style="display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; font-size: 16px; text-decoration: none; box-sizing: border-box; font-weight: 400; color: var(--sc-work-ink, #343434);">Mijn gegevens</a></li>
+        
+          <li><a href="kvk-PtChange.html" aria-current="false" style="display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 14px; font-size: 16px; text-decoration: none; box-sizing: border-box; font-weight: 400; color: var(--sc-work-ink, #343434);">Wijziging doorgeven</a></li>
+        
+      </ul>
+    </div>
+  </nav>
+</header>
+
+  <div role="toolbar" aria-label="Pagina bewerken" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 24px; background: var(--sc-primary, #00526e); color: #ffffff">
+    <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg>
+    <strong style="font-size: 16px; font-weight: 500">Je bewerkt Start na inloggen</strong>
+    <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(255,255,255,0.16); font-size: 13px; font-weight: 500; color: #ffffff"><span aria-hidden="true" style="width: 8px; height: 8px; background: var(--sc-highlight, #ff9300)"></span>Concept · 1 wijziging</span>
+    <span style="flex: 1"></span>
+    <button type="button" class="k-bar-btn"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z"></path></svg>Ongedaan maken</button>
+    <button type="button" class="k-bar-btn" aria-disabled="true"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z"></path></svg>Opnieuw</button>
+    <button type="button" class="k-bar-btn"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Widget toevoegen</button>
+    <button type="button" class="k-bar-btn"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z"></path></svg>Concept opslaan</button>
+    <button type="button" class="k-bar-btn">Weggooien</button>
+    <button type="button" class="k-bar-pri"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg>Publiceren</button>
+  </div>
+  <div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 24px; background: var(--sc-primary-light, #e6f2f5); color: var(--sc-work-ink, #343434); font-size: 14px; border-bottom: 1px solid var(--sc-work-line, #d9d9d9)"><strong style="font-weight: 500">Deze pagina is omgezet van blokken naar het grid.</strong><span>Boven, hoofd en zijkant zijn plekken op het grid geworden, in de oude volgorde. Tot je publiceert, zien ondernemers de oude indeling.</span><span style="flex: 1"></span><span style="color: var(--sc-work-muted, #757575)">Bekeken als Fenna Roelofs, eigenaar · elke widget toont de gegevens van de ingelogde ondernemer</span></div>
+
+  <main id="inhoud" style="flex: 1 1 auto; max-width: 1212px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 64px">
+    <div style="position: relative">
+      <div aria-hidden="true" style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px">
+        <span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span><span style="background: rgba(0,82,110,0.06)"></span>
+      </div>
+      <div style="position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 130px; gap: 20px">
+
+        <section class="k-w" role="group" aria-label="Begroeting" style="grid-column: 1 / span 12; grid-row: 1 / span 2">
+          <div class="k-strip"><span class="k-hdl"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-weight: 500">Begroeting</span><span class="k-was">Begroeting (dossiq) · was: <b>boven</b></span><button type="button" class="k-dots" aria-label="Acties voor Begroeting"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+          <div class="k-body" style="flex-direction: row; align-items: center; justify-content: space-between; gap: 32px">
+            <div style="display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; min-width: 0; max-width: 800px">
+              <span class="k-meta" style="font-size: 15px">donderdag 3 december 2026</span>
+              <h1 class="k-h" style="font-size: 36px">Goedemorgen Fenna</h1>
+              <p style="margin: 0; font-size: 17px; font-weight: 300; line-height: 1.5">Je bent ingelogd voor <strong style="font-weight: 500">Bakkerij De Gouden Korst</strong>, KVK-nummer 90412736. Je inschrijving is vandaag afgerond en één zaak wacht op jou.</p>
+            </div>
+            <div style="display: flex; gap: 12px; flex: none"><a href="kvk-PtChange.html" class="k-btn">Wijziging doorgeven</a><a href="#" class="k-btn-2">Uittreksel bestellen</a></div>
+          </div>
+          <svg class="k-rsz" width="16" height="16" viewbox="0 0 24 24" fill="#757575" aria-label="Grootte aanpassen" style="fill:var(--sc-work-muted, #757575)"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+        </section>
+
+        <section class="k-w" role="group" aria-label="Wat moet je regelen" style="grid-column: 1 / span 12; grid-row: 3 / span 3">
+          <div class="k-strip"><span class="k-hdl"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-weight: 500">Wat moet je regelen</span><span class="k-was">Taken (dossiq) · was: <b>hoofd, 1</b></span><button type="button" class="k-dots" aria-label="Acties voor Wat moet je regelen"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+          <div class="k-body">
+            <div class="k-head"><h2 class="k-h" style="font-size: 24px">Wat moet je regelen</h2><a href="#">Alle taken (2)<svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></div>
+            <div class="k-card" style="gap: 0; padding: 16px 24px">
+              
+                <div class="k-task">
+                  <span class="k-due" style=""><strong>10</strong><span>dec</span></span>
+                  <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><strong style="font-size: 17px; font-weight: 500">Stuur het huurcontract van Marktplein 4 mee</strong><span class="k-status k-st-you">Wacht op jou</span></span><span style="font-size: 15px; font-weight: 300; line-height: 1.5">Voor je nevenvestiging hebben we een bewijs van het adres nodig. Een huurcontract of een koopakte is genoeg; een foto of scan mag.</span><span class="k-meta">Zaak HR-2026-0431 · Nevenvestiging · uiterlijk 10 december</span></span>
+                  <a href="kvk-PtStatus.html" class="k-btn" style="height: 44px">Document toevoegen</a>
+                </div>
+              
+                <div class="k-task">
+                  <span class="k-due" style="color: var(--sc-work-muted, #757575); border-style: dashed"><strong>–</strong><span>geen datum</span></span>
+                  <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><strong style="font-size: 17px; font-weight: 500">Kies hoe je post van KVK wilt ontvangen</strong><span class="k-status k-st-run">Geen haast</span></span><span style="font-size: 15px; font-weight: 300; line-height: 1.5">Nu krijg je brieven per post én als bericht in Mijn KVK. Kies je voor digitaal, dan krijg je alleen nog een e-mail als er een nieuw bericht is.</span><span class="k-meta">Instelling van je account</span></span>
+                  <a href="#" class="k-btn-2" style="height: 44px">Voorkeur kiezen</a>
+                </div>
+              
+            </div>
+          </div>
+          <svg class="k-rsz" width="16" height="16" viewbox="0 0 24 24" fill="#757575" aria-label="Grootte aanpassen" style="fill:var(--sc-work-muted, #757575)"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+        </section>
+
+        <section class="k-w" role="group" aria-label="Waar staan je zaken, geselecteerd" style="grid-column: 1 / span 12; grid-row: 6 / span 3; border: 2px solid var(--sc-primary, #00526e); box-shadow: 0 0 0 4px rgba(0,82,110,0.18)">
+          <div class="k-strip" style="background: var(--sc-primary-light, #e6f2f5); color: var(--sc-primary, #00526e); border-color: #c2dde5"><span class="k-hdl"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-weight: 500">Waar staan je zaken</span><span class="k-was">Mijn zaken (dossiq) · was: <b>hoofd, 2</b></span><button type="button" class="k-dots" aria-label="Acties voor Waar staan je zaken" aria-expanded="true" style="border: 1px solid var(--sc-primary, #00526e); background: #ffffff; color: var(--sc-primary, #00526e)"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+          <div class="k-body">
+            <div class="k-head"><h2 class="k-h" style="font-size: 24px">Waar staan je zaken</h2><a href="kvk-PtStatus.html">Alle zaken (3)<svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+              
+                <a href="kvk-PtStatus.html" class="k-case">
+                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><span class="k-status k-st-done">Afgerond</span><span class="k-meta">HR-2026-0412</span></span>
+                  <strong>Inschrijving Bakkerij De Gouden Korst</strong>
+                  <span class="k-meta">Inschrijving eenmanszaak · doorgegeven op 25 november</span>
+                  <span style="display: flex; flex-direction: column; gap: 6px; margin-top: auto"><span style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">Stap 5 van 5</span><span class="k-meta">Inschrijving gepubliceerd</span></span><span class="k-seg"><span style="background: #1e6b34"></span><span style="background: #1e6b34"></span><span style="background: #1e6b34"></span><span style="background: #1e6b34"></span><span style="background: #1e6b34"></span></span><span style="font-size: 14px; font-weight: 300">Vandaag afgerond. De bevestiging staat in je berichten.</span></span>
+                </a>
+              
+                <a href="kvk-PtStatus.html" class="k-case">
+                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><span class="k-status k-st-you">Wacht op jou</span><span class="k-meta">HR-2026-0431</span></span>
+                  <strong>Nevenvestiging Marktplein 4, Amersfoort</strong>
+                  <span class="k-meta">Wijziging · doorgegeven op 1 december</span>
+                  <span style="display: flex; flex-direction: column; gap: 6px; margin-top: auto"><span style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">Stap 2 van 4</span><span class="k-meta">Bewijs van het adres</span></span><span class="k-seg"><span style="background: #1e6b34"></span><span style="background: var(--sc-accent, #aa418c)"></span><span style="background: var(--sc-work-line, #d9d9d9)"></span><span style="background: var(--sc-work-line, #d9d9d9)"></span></span><span style="font-size: 14px; font-weight: 300">Klaar rond 17 december, zodra het huurcontract binnen is.</span></span>
+                </a>
+              
+                <a href="kvk-PtMessages.html" class="k-case">
+                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><span class="k-status k-st-done">Klaar om te downloaden</span><span class="k-meta">B-2026-88102</span></span>
+                  <strong>Uittreksel Handelsregister, digitaal gewaarmerkt</strong>
+                  <span class="k-meta">Bestelling · vandaag 09.40 uur</span>
+                  <span style="display: flex; flex-direction: column; gap: 6px; margin-top: auto"><span style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 500">Pdf, 2 pagina’s</span><span class="k-meta">tot morgen 09.40 uur</span></span><span class="k-seg"><span style="background: #1e6b34"></span><span style="background: #1e6b34"></span><span style="background: #1e6b34"></span></span><span style="font-size: 14px; font-weight: 300">Gratis bij je inschrijving. Daarna 24 uur te downloaden.</span></span>
+                </a>
+              
+            </div>
+          </div>
+          <svg class="k-rsz" width="16" height="16" viewbox="0 0 24 24" fill="#00526e" aria-label="Grootte aanpassen" style="fill:var(--sc-primary, #00526e)"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+          <div role="menu" aria-label="Acties voor Waar staan je zaken" style="position: absolute; top: 40px; right: 8px; z-index: 3; width: 260px; background: #ffffff; border: 1px solid var(--sc-work-line, #d9d9d9); border-radius: var(--sc-radius-dialog, 4px); box-shadow: 0 12px 32px rgba(0,0,0,0.18); padding: 6px; display: flex; flex-direction: column">
+            <a href="#" role="menuitem" style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; font-size: 14px; text-decoration: none; color: var(--sc-work-ink, #343434);"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"></path></svg>Instellen: vorm, alleen open zaken</a><a href="#" role="menuitem" style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; font-size: 14px; text-decoration: none; color: var(--sc-work-ink, #343434);"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M11.83,9L15,12.16C15,12.11 15,12.05 15,12A3,3 0 0,0 12,9C11.94,9 11.89,9 11.83,9M7.53,9.8L9.08,11.35C9.03,11.56 9,11.77 9,12A3,3 0 0,0 12,15C12.22,15 12.44,14.97 12.65,14.92L14.2,16.47C13.53,16.8 12.79,17 12,17A5,5 0 0,1 7,12C7,11.21 7.2,10.47 7.53,9.8M2,4.27L4.28,6.55L4.73,7C3.08,8.3 1.78,10 1,12C2.73,16.39 7,19.5 12,19.5C13.55,19.5 15.03,19.2 16.38,18.66L16.81,19.08L19.73,22L21,20.73L3.27,3M12,7A5,5 0 0,1 17,12C17,12.64 16.87,13.26 16.64,13.82L19.57,16.75C21.07,15.5 22.27,13.86 23,12C21.27,7.61 17,4.5 12,4.5C10.6,4.5 9.26,4.75 8,5.2L10.17,7.35C10.74,7.13 11.35,7 12,7Z"></path></svg>Verbergen voor ondernemers</a><a href="#" role="menuitem" style="display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; font-size: 14px; text-decoration: none; color: #a30000; border-top: 1px solid var(--sc-work-ground, #efefef); margin-top: 4px;"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M9,3V4H4V6H5V19A2,2 0 0,0 7,21H17A2,2 0 0,0 19,19V6H20V4H15V3H9M7,6H17V19H7V6M9,8V17H11V8H9M13,8V17H15V8H13Z"></path></svg>Verwijderen</a>
+          </div>
+        </section>
+
+        <section class="k-w" role="group" aria-label="Wat wil je regelen" style="grid-column: 1 / span 12; grid-row: 9 / span 3">
+          <div class="k-strip"><span class="k-hdl"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-weight: 500">Wat wil je regelen</span><span class="k-was">Starttegels (NL Design) · was: <b>hoofd, 3</b></span><button type="button" class="k-dots" aria-label="Acties voor Wat wil je regelen"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+          <div class="k-body">
+            <h2 class="k-h" style="font-size: 24px">Wat wil je regelen</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+              
+                <a href="kvk-PtChange.html" class="k-tile"><span class="k-ic"><svg width="26" height="26" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg></span><span style="min-width: 0"><strong>Wijziging doorgeven</strong><span class="k-t">Een nieuw adres, een extra vestiging, een andere handelsnaam, andere activiteiten of meer medewerkers.</span></span><svg width="20" height="20" viewbox="0 0 24 24" fill="#aa418c" aria-hidden="true" style="margin-top: 4px;fill:var(--sc-accent, #aa418c)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+              
+                <a href="#" class="k-tile"><span class="k-ic"><svg width="26" height="26" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"></path></svg></span><span style="min-width: 0"><strong>Uittreksel bestellen</strong><span class="k-t">Een digitaal gewaarmerkt uittreksel van je eigen onderneming. Als pdf binnen tien minuten.</span></span><svg width="20" height="20" viewbox="0 0 24 24" fill="#aa418c" aria-hidden="true" style="margin-top: 4px;fill:var(--sc-accent, #aa418c)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+              
+                <a href="#" class="k-tile"><span class="k-ic"><svg width="26" height="26" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M11,19H8V13H11V19M13,19V10H16V19H13Z"></path></svg></span><span style="min-width: 0"><strong>Jaarrekening deponeren</strong><span class="k-t">Verplicht voor een bv, nv, coöperatie of stichting met een onderneming.</span></span><svg width="20" height="20" viewbox="0 0 24 24" fill="#aa418c" aria-hidden="true" style="margin-top: 4px;fill:var(--sc-accent, #aa418c)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+              
+                <a href="#" class="k-tile"><span class="k-ic"><svg width="26" height="26" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg></span><span style="min-width: 0"><strong>UBO-opgave doen</strong><span class="k-t">Geef op wie de uiteindelijk belanghebbenden van je organisatie zijn.</span></span><svg width="20" height="20" viewbox="0 0 24 24" fill="#aa418c" aria-hidden="true" style="margin-top: 4px;fill:var(--sc-accent, #aa418c)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+              
+                <a href="#" class="k-tile"><span class="k-ic"><svg width="26" height="26" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"></path></svg></span><span style="min-width: 0"><strong>Machtigingen</strong><span class="k-t">Geef je boekhouder of een medewerker toegang tot Mijn KVK voor jouw organisatie.</span></span><svg width="20" height="20" viewbox="0 0 24 24" fill="#aa418c" aria-hidden="true" style="margin-top: 4px;fill:var(--sc-accent, #aa418c)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+              
+                <a href="kvk-PtMessages.html" class="k-tile"><span class="k-ic"><svg width="26" height="26" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20,8L12,13L4,8V6L12,11L20,6M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z"></path></svg></span><span style="min-width: 0"><strong>Berichten</strong><span class="k-t">Brieven en berichten van KVK op één plek, met de brief als pdf.</span></span><svg width="20" height="20" viewbox="0 0 24 24" fill="#aa418c" aria-hidden="true" style="margin-top: 4px;fill:var(--sc-accent, #aa418c)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+              
+            </div>
+          </div>
+          <svg class="k-rsz" width="16" height="16" viewbox="0 0 24 24" fill="#757575" aria-label="Grootte aanpassen" style="fill:var(--sc-work-muted, #757575)"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+        </section>
+
+        <section class="k-w" role="group" aria-label="Klopt je inschrijving nog" style="grid-column: 1 / span 8; grid-row: 12 / span 4">
+          <div class="k-strip"><span class="k-hdl"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-weight: 500">Klopt je inschrijving nog?</span><span class="k-was">Gegevens (openregister) · was: <b>hoofd, 4</b></span><button type="button" class="k-dots" aria-label="Acties voor Klopt je inschrijving nog"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+          <div class="k-body" style="gap: 8px">
+            <div class="k-head" style="margin-bottom: 8px"><h2 class="k-h" style="font-size: 22px">Klopt je inschrijving nog?</h2><a href="kvk-PtCompany.html">Al je gegevens<svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></div>
+            <p style="margin: 0 0 8px; font-size: 15px; font-weight: 300; line-height: 1.5">Wat in het Handelsregister staat, geldt. Klanten, leveranciers, je gemeente en de Belastingdienst gebruiken deze vijf gegevens het vaakst. Controleer ze af en toe.</p>
+            <dl style="margin: 0; display: flex; flex-direction: column"><div class="k-chk"><dt>Activiteiten</dt><dd>10.71 Vervaardiging van brood en vers banketbakkerswerk; 47.24 Winkels in brood en banket</dd><a href="kvk-PtChange.html">Wijzigen</a></div><div class="k-chk"><dt>Vestiging</dt><dd>Broodmarkt 12, 3811 KX Amersfoort (bezoek- en postadres)</dd><a href="kvk-PtChange.html">Wijzigen</a></div><div class="k-chk"><dt>Tekenbevoegd</dt><dd>Fenna Roelofs, eigenaar, zelfstandig bevoegd</dd><a href="kvk-PtChange.html">Wijzigen</a></div><div class="k-chk"><dt>Werkzame personen</dt><dd>3</dd><a href="kvk-PtChange.html">Wijzigen</a></div><div class="k-chk"><dt>Handelsnamen</dt><dd>Bakkerij De Gouden Korst; De Gouden Korst Banket</dd><a href="kvk-PtChange.html">Wijzigen</a></div></dl>
+          </div>
+          <svg class="k-rsz" width="16" height="16" viewbox="0 0 24 24" fill="#757575" aria-label="Grootte aanpassen" style="fill:var(--sc-work-muted, #757575)"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+        </section>
+
+        <section class="k-w" role="group" aria-label="Je organisatie" style="grid-column: 9 / span 4; grid-row: 12 / span 2">
+          <div class="k-strip"><span class="k-hdl"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-weight: 500">Je organisatie</span><span class="k-was">was: <b>zijkant, 1</b></span><button type="button" class="k-dots" aria-label="Acties voor Je organisatie"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+          <div class="k-body" style="gap: 10px">
+            <div class="k-head"><h2 class="k-h" style="font-size: 20px">Je organisatie</h2><a href="kvk-PtCompany.html">Bekijken</a></div>
+            <dl style="margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+              <div style="display: flex; flex-direction: column; gap: 2px"><dt class="k-meta">Naam</dt><dd style="margin: 0; font-weight: 500">Bakkerij De Gouden Korst</dd></div>
+              <div style="display: flex; flex-direction: column; gap: 2px"><dt class="k-meta">KVK-nummer</dt><dd style="margin: 0; font-weight: 500">90412736</dd></div>
+              <div style="display: flex; flex-direction: column; gap: 2px"><dt class="k-meta">Vestiging</dt><dd style="margin: 0; font-weight: 500">Broodmarkt 12, 3811 KX Amersfoort</dd></div>
+            </dl>
+          </div>
+          <svg class="k-rsz" width="16" height="16" viewbox="0 0 24 24" fill="#757575" aria-label="Grootte aanpassen" style="fill:var(--sc-work-muted, #757575)"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+        </section>
+
+        <section class="k-w" role="group" aria-label="Zo herken je KVK" style="grid-column: 9 / span 4; grid-row: 14 / span 1">
+          <div class="k-strip"><span class="k-hdl"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-weight: 500">Zo herken je KVK</span><span class="k-was">Tekst · was: <b>zijkant, 2</b></span><button type="button" class="k-dots" aria-label="Acties voor Zo herken je KVK"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+          <div class="k-body" style="gap: 6px; background: var(--sc-primary-light, #e6f2f5)">
+            <h2 class="k-h" style="font-size: 18px; display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewbox="0 0 24 24" fill="#00526e" aria-hidden="true" style="fill:var(--sc-primary, #00526e)"><path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z"></path></svg>Zo herken je KVK</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; font-weight: 300">KVK stuurt nooit een link in een e-mail. Je berichten staan alleen hier, in Mijn KVK.</p>
+          </div>
+          <svg class="k-rsz" width="16" height="16" viewbox="0 0 24 24" fill="#757575" aria-label="Grootte aanpassen" style="fill:var(--sc-work-muted, #757575)"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+        </section>
+
+        <section class="k-w" role="group" aria-label="Hulp nodig" style="grid-column: 9 / span 4; grid-row: 15 / span 1">
+          <div class="k-strip"><span class="k-hdl"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-weight: 500">Hulp nodig?</span><span class="k-was">Tekst · was: <b>zijkant, 3</b></span><button type="button" class="k-dots" aria-label="Acties voor Hulp nodig"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+          <div class="k-body" style="gap: 6px">
+            <h2 class="k-h" style="font-size: 18px">Hulp nodig?</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; font-weight: 300">Bel het KVK Adviesteam op 088 585 22 22, op werkdagen van 8.30 tot 17.00 uur.</p>
+          </div>
+          <svg class="k-rsz" width="16" height="16" viewbox="0 0 24 24" fill="#757575" aria-label="Grootte aanpassen" style="fill:var(--sc-work-muted, #757575)"><path d="M22,22H20V20H22V22M22,18H20V16H22V18M18,22H16V20H18V22M18,18H16V16H18V18M14,22H12V20H14V22M22,14H20V12H22V14Z"></path></svg>
+        </section>
+
+        <div aria-hidden="true" style="grid-column: 1 / span 8; grid-row: 16; border: 2px dashed var(--sc-primary, #00526e); background: rgba(230,242,245,0.7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--sc-primary, #00526e); text-align: center; padding: 10px">
+          <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>
+          <strong style="font-size: 14px; font-weight: 500">Een nieuwe widget komt hier</strong>
+          <span style="font-size: 12px; color: var(--sc-work-ink, #343434)">De eerste vrije plek. Het venster Widget toevoegen biedt hier ook de widgets van Mijn omgeving: Berichten, Uittreksels, Machtigingen.</span>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</div>
+</body>
+</html>

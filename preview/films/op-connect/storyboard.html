@@ -166,6 +166,8 @@ function patchText(root, rules) {
 /** The demo look (screens.css, html[data-sc-look="demo"]): cards, panels, tabs, chips, badges and list rows square, buttons and fields 4 px. */
 function demoCorners(doc) {
 	doc.documentElement.setAttribute('data-sc-look', 'demo')
+	// theme.js sets the look again once it has read the design system; keep the demo look on top of it.
+	new doc.defaultView.MutationObserver(() => { if (doc.documentElement.getAttribute('data-sc-look') !== 'demo') doc.documentElement.setAttribute('data-sc-look', 'demo') }).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-sc-look'] })
 	const st = doc.createElement('style')
 	st.textContent = '.kit-lang{display:none !important}'
 	doc.head.appendChild(st)
@@ -221,7 +223,7 @@ const FRAMES = [
 	{
 		id: 'deck.create', board: 'MlDeckCardFromMail', inset: true, card: { icon: 'deck', text: 'From the message menu, Olivia makes a Deck card for Bas\'s request' },
 		fill(doc) { org(doc); demoCorners(doc) },
-		pointer: [770, 700],
+		pointer: [780, 668],
 		note: '<b>STAGED, board drawn.</b> <code>MlDeckCardFromMail</code>: the message menu of Bas\'s last message open on <b>New Deck card from this mail</b>, and the panel with the card\'s title from the subject, board, list, due date and assignee, and the mail and the work package already linked to it. Next click: Create card.',
 	},
 	{

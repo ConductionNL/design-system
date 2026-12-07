@@ -1896,3 +1896,19 @@ test('a page title on the plain page has no band', { skip }, async () => {
 	const r = await measure(`<main style="position:absolute;left:290px;top:90px;width:1120px"><h1 style="margin:0;font-size:28px">Zaken</h1></main>`)
 	assert.equal(r.components.find((c) => c.role === 'pageHeader').band, undefined)
 })
+
+test('a two-line lead in the body ink under a card title is content, one text run or split by a strong', { skip }, async () => {
+	const head = (top, lead) => `<section style="position:absolute;left:138px;top:${top}px;width:1164px;box-sizing:border-box;border:1px solid #d9d9d9;padding:28px;display:flex;flex-direction:column;gap:20px;color:#343434">
+		<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap">
+			<div style="display:flex;flex-direction:column;gap:10px;max-width:720px"><span style="display:flex;gap:12px;font-size:14px"><span style="padding:3px 10px;background:#e6f2e6">Afgerond</span><span style="color:#757575">Zaaknummer HR-2026-0412</span></span>
+				<h1 style="margin:0;font-size:32px;line-height:1.2;color:#00526e">Inschrijving Bakkerij De Gouden Korst</h1>
+				<p style="margin:0;font-size:17px;font-weight:300;line-height:1.5">${lead}</p></div>
+			<div style="display:flex;gap:12px"><button style="height:44px;padding:0 24px">Vraag stellen</button></div></div></section>`
+	const words = 'Je inschrijving is klaar. Sinds vanochtend 09.14 uur staat Bakkerij De Gouden Korst in het Handelsregister, met KVK-nummer'
+	const r = await measure(head(100, `${words} <strong>90412736</strong>. Je hoeft niets meer te doen voor deze zaak.`) + head(500, `${words} 90412736. Je hoeft niets meer te doen voor deze zaak.`))
+	const cards = r.components.filter((c) => c.role === 'card' && /Gouden Korst/.test(c.title || '')).sort((a, b) => a.rect.y - b.rect.y)
+	assert.equal(cards.length, 2, JSON.stringify(r.components.map((c) => [c.role, c.title])))
+	assert.deepEqual(cards.map((c) => c.content.firstRowInsetLeft), [29, 29], JSON.stringify(cards.map((c) => c.content)))
+	assert.equal(cards[0].content.gapBelowTitle, cards[1].content.gapBelowTitle)
+	assert.ok(cards[1].content.gapBelowTitle < 20, JSON.stringify(cards[1].content))
+})

@@ -498,7 +498,20 @@ window.__compdiffExtract = function () {
 				// A subtitle set right under the title in the same heading block (CnTimelineManage's title + description)
 				// belongs to the title, so the row with the heading's actions is still the header row.
 				const titleSize = px(getComputedStyle(textEl(title)).fontSize)
-				const subtitle = (l) => !record && l.text && l.y <= titleBox.y + titleBox.h + 32 && px(getComputedStyle(l.node.nodeType === 1 ? l.node : l.node.parentElement).fontSize) < titleSize
+				// A run that wraps is a subtitle only when it reads as a description (14px or less, or muted): a paragraph
+				// in the body's ink and size under the title (a case head's two-line lead) is content, whether it is one
+				// text run or split by a <strong> into runs whose later ones start on the second line.
+				const titleInk = rgba(getComputedStyle(textEl(title)).color)
+				const describes = (e) => {
+					const ecs = getComputedStyle(e), v = rgba(ecs.color)
+					return px(ecs.fontSize) <= 14 || !v || !titleInk || (v[0] + v[1] + v[2]) / 3 - (titleInk[0] + titleInk[1] + titleInk[2]) / 3 > 50
+				}
+				const subtitle = (l) => {
+					if (record || !l.text || l.y > titleBox.y + titleBox.h + 32) return false
+					const e = l.node.nodeType === 1 ? l.node : l.node.parentElement
+					if (px(getComputedStyle(e).fontSize) >= titleSize) return false
+					return !(l.lb > l.b + 2) || describes(e)
+				}
 				// A row taller than a title line is past the header, unless all it holds under the title is a subtitle
 				// (one that wraps to a second line, CnWidgetWrapper on DqCaseTypeFields "Velden") and the actions beside it.
 				// Actions that wrapped under the subtitle (DqCaseType "Fasen en taken") end the header at the subtitle.

@@ -120,6 +120,13 @@ export const LAYOUT = {
 	},
 }
 
+/**
+ * The Connect closing (preview/films/closing-connect/): C1's bridge, held, with the bridge 70 world units
+ * higher so the line and the url fit under the name inside the safe box; the camera holds at 1.1 after the
+ * name (no push, nothing leaves: the film ends on this frame).
+ */
+const CLOSING_LAYOUT = { ...LAYOUT.C1, camera: (t) => ({ x: 0, y: 70, z: zoomOf(t, 0.95, 1.06, 1.1, 1.1) }) }
+export const CLOSING_T = { line: G(3, 3), url: G(4), end: G(5) } // 4.69: the line; 5.625: the url, on the bar, with the dry click; 7.5: the end
 /** Zoom over the three bars: a push that arrives with the current, a drift while the circuit is live, and the opening's own slow push into the handover. */
 function zoomOf(t, z0, z1, z2, z3) {
 	if (t < T.connect) return lerp(z0, z1, Math.pow(clamp(t / T.connect), 2.1))
@@ -332,8 +339,8 @@ export async function loadConnectAssets(defs) {
 
 /* ------------------------------------------------------------ the scene */
 
-export function buildConnect(g, { defs, concept = 'C1', handover = true } = {}) {
-	const L = LAYOUT[concept]
+export function buildConnect(g, { defs, concept = 'C1', handover = true, closing = false } = {}) {
+	const L = closing ? CLOSING_LAYOUT : LAYOUT[concept]
 	const { cells, boxes: B, leaks } = buildCells(concept, L)
 	const world = el('g', { 'data-layer': 'connect-world' }, g)
 	const fieldLayer = el('g', {}, world)
@@ -351,6 +358,12 @@ export function buildConnect(g, { defs, concept = 'C1', handover = true } = {}) 
 	const spark = el('path', { fill: 'none', stroke: C.white, 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', display: 'none' }, topLayer)
 	const arcPool = Array.from({ length: 160 }, () => el('path', { display: 'none' }, arcLayer))
 	const heart = cells.find((c) => c.heart)
+	// The closing's words, in screen space under the bridge: the line in white, the url in orange (the CTA and the
+	// cell may both be orange on the cobalt ground).
+	const words = closing ? el('g', { 'font-family': 'Figtree, system-ui, sans-serif', 'font-weight': 700, 'text-anchor': 'middle' }, g) : null
+	const line = closing ? el('text', { x: 960, y: 806, 'font-size': 52, fill: C.white, display: 'none' }, words) : null
+	const url = closing ? el('text', { x: 960, y: 884, 'font-size': 44, fill: C.orange, display: 'none' }, words) : null
+	if (closing) { line.textContent = 'Mail, Deck and OpenProject in one thread'; url.textContent = 'conduction.nl' }
 	const logoOn = { nc: concept === 'C3' ? 0 : T.connect, op: concept === 'C3' ? G(2, 4) : T.connect }
 
 	/** A logo's opacity and scale: pale until the current reaches it, a step to white with a small spring, a step down at the exit. */
@@ -477,6 +490,13 @@ export function buildConnect(g, { defs, concept = 'C1', handover = true } = {}) 
 		// The name: whole, white, on the bar 3 downbeat; it steps down with the logos at the exit.
 		const nameO = !powered ? 0 : leaving ? 1 - ease.inCubic(inv(T.exit, T.exit + F(4), t)) : 1
 		set(name, { display: nameO <= 0.001 ? 'none' : 'inline', opacity: nameO.toFixed(3), transform: powered ? scaleAbout(1 + 0.03 * (1 - spring(t - T.powerOn, { freq: 3.4, zeta: 0.5 })), 1 + 0.03 * (1 - spring(t - T.powerOn, { freq: 3.4, zeta: 0.5 })), B.name.x + B.name.w / 2, B.name.y + B.name.h / 2) : '' })
+		if (closing) {
+			// The line rises on beat 3.3, the url on the bar 4 downbeat: a step up from 12 px below over six frames.
+			for (const [node, t0] of [[line, CLOSING_T.line], [url, CLOSING_T.url]]) {
+				const p = ease.outCubic(inv(t0, t0 + F(6), t))
+				set(node, { display: p <= 0 ? 'none' : 'inline', opacity: p.toFixed(3), transform: `translate(0 ${(12 * (1 - p)).toFixed(2)})` })
+			}
+		}
 		// The circuit closes: for two frames a spark jumps the avatar's gap as the name powers on.
 		const sparkOn = f >= fi(T.powerOn) && f < fi(T.powerOn) + 2
 		if (sparkOn) set(spark, { display: 'inline', d: arcPath({ x: heart.x + 31, y: heart.y - 21 }, { x: heart.x + 31, y: heart.y + 21 }, 0, 1, f, 77, 5), 'stroke-width': (3 / cam.z).toFixed(2) })
@@ -492,8 +512,9 @@ export function buildConnect(g, { defs, concept = 'C1', handover = true } = {}) 
  * circuit closes, two dry heartbeats, a dry power-on with a crisp click on the name, soft clicks as the
  * ground clears and as the tiles turn back. No bell, nothing tonal rings.
  */
-export function connectCues(concept = 'C1', { handover = true } = {}) {
-	const L = LAYOUT[concept]
+export function connectCues(concept = 'C1', { handover = true, closing = false } = {}) {
+	const L = closing ? CLOSING_LAYOUT : LAYOUT[concept]
+	const END = closing ? CLOSING_T.end : DURATION
 	const { cells, leaks } = buildCells(concept, L)
 	const cues = []
 	const cue = (t, kind, o = {}) => cues.push({ t, kind, ...o })
@@ -502,8 +523,10 @@ export function connectCues(concept = 'C1', { handover = true } = {}) {
 	const panAt = (x, t) => { const c = L.camera(t); return clamp(((x - c.x) * c.z) / 960, -1, 1) * 0.85 }
 
 	cue(0, 'hum', {
-		dur: DURATION + 1.0, base: 49, gain: 0.16, seed: 41,
-		points: [[0, 0, 110], [0.5, 0.18, 140], [T.leave, 0.4, 260], [1.6, 0.62, 520], [T.connect, 1, 2200], [2.3, 0.82, 1300], [3.0, 0.74, 1100], [3.6, 0.82, 1500], [T.powerOn, 0.62, 520], [4.4, 0.42, 380], [DURATION, 0.2, 300], [DURATION + 1.0, 0, 240]],
+		dur: END + (closing ? 0 : 1.0), base: 49, gain: 0.16, seed: 41,
+		points: closing
+			? [[0, 0, 110], [0.5, 0.18, 140], [T.leave, 0.4, 260], [1.6, 0.62, 520], [T.connect, 1, 2200], [2.3, 0.82, 1300], [3.0, 0.74, 1100], [3.6, 0.82, 1500], [T.powerOn, 0.62, 520], [4.4, 0.42, 380], [CLOSING_T.url, 0.3, 320], [6.6, 0.12, 260], [END, 0, 240]]
+			: [[0, 0, 110], [0.5, 0.18, 140], [T.leave, 0.4, 260], [1.6, 0.62, 520], [T.connect, 1, 2200], [2.3, 0.82, 1300], [3.0, 0.74, 1100], [3.6, 0.82, 1500], [T.powerOn, 0.62, 520], [4.4, 0.42, 380], [DURATION, 0.2, 300], [DURATION + 1.0, 0, 240]],
 	})
 	cue(T.leave, 'charge', { dur: T.connect - T.leave, from: 260, to: 1900, gain: 0.05 })
 
@@ -556,6 +579,11 @@ export function connectCues(concept = 'C1', { handover = true } = {}) {
 	click(T.clear + F(2.5), 0.07, -0.05)
 	cue(T.powerOn, 'powerOn', { gain: 0.45, from: 64, to: 48, decay: 0.16, bright: 0, seed: 51, dry: true })
 	cue(T.powerOn, 'click', { gain: 0.5, freq: 2600, seed: 61, dry: true })
+	if (closing) {
+		// The line: a soft dry click as it rises. The url, on the bar: the dry click that ends the film; the hum fades to silence.
+		click(CLOSING_T.line + F(1), 0.12, 0)
+		cue(CLOSING_T.url, 'click', { gain: 0.5, freq: 2600, seed: 62, dry: true })
+	}
 	// The handover: the logos and the name step down, the Conduction cell turns back, the ground returns: soft dry clicks.
 	if (handover) {
 		click(T.exit + F(2.5), 0.08, 0)
@@ -568,13 +596,14 @@ export function connectCues(concept = 'C1', { handover = true } = {}) {
 /* ------------------------------------------------------------ into a film */
 
 /** Adds a concept to a film at `at` and records its cues; returns where the film's own first scene starts. */
-export function addConnect(film, { at = 0, concept = 'C1', sound = true, handover = true } = {}) {
-	film.scene('opening-connect', at, at + DURATION, (ctx) => {
-		const update = buildConnect(ctx.g, { defs: ctx.defs, concept, handover })
+export function addConnect(film, { at = 0, concept = 'C1', sound = true, handover = true, closing = false } = {}) {
+	const dur = closing ? CLOSING_T.end : DURATION
+	film.scene(closing ? 'closing-connect' : 'opening-connect', at, at + dur, (ctx) => {
+		const update = buildConnect(ctx.g, { defs: ctx.defs, concept, handover: closing ? false : handover, closing })
 		return (t) => update(t - at)
-	})
-	if (sound) for (const c of connectCues(concept, { handover })) film.cue(at + c.t, c.kind, (({ t, kind, ...o }) => o)(c))
-	return at + DURATION
+	}, closing ? { post: 0.001 } : {})
+	if (sound) for (const c of connectCues(concept, { handover: closing ? false : handover, closing })) film.cue(at + c.t, c.kind, (({ t, kind, ...o }) => o)(c))
+	return at + dur
 }
 
 export const CONNECT = { duration: DURATION, bars: BARS, bpm: BPM, fps: FPS, T, G, layout: LAYOUT, world: { R, GAP, ROUND, PITCH, ROW } }

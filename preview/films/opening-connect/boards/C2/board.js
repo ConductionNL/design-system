@@ -11,7 +11,7 @@
  */
 import { conceptMeta, at, T, G, s, span } from '../shared.js'
 
-export const meta = conceptMeta('C2', 'C2: the meeting',
+export const meta = conceptMeta('C2', 'C2: the meeting (study, not chosen)',
 	'Two partner logos on a diagonal, a current leaving each, and the cell where the two fronts meet turning over to the Conduction avatar as the circuit closes. The canonical lockup powers on at the meeting point: Conduction is where Nextcloud and OpenProject meet.',
 	'The two currents leave on 1.2 and the "and" of 1.2, meet on 2.1, two heartbeats, the lockup on 3.1, the exit from 5.25.')
 

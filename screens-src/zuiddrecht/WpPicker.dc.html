@@ -21,7 +21,7 @@ a{color:#3669a5}a:hover{color:#234a78}
     <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}"><button type="button" aria-expanded="{{ filtersAria }}" aria-controls="{{ fieldId }}-filters" title="{{ filtersTitle }}" style="{{ filtersStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path></svg>Filters<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ filtersChev }}"></path></svg></button></sc-if>
   </div>
   <sc-if value="{{ isPicked }}" hint-placeholder-val="{{ false }}">
-    <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; box-sizing: border-box; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #ffffff">
+    <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; box-sizing: border-box; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-chip, var(--sc-radius, 8px)); background: #ffffff">
       <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
         <span style="{{ picked.typeStyle }}">{{ picked.type }}</span>
         <span style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5)">{{ picked.number }}</span>
@@ -84,7 +84,7 @@ a{color:#3669a5}a:hover{color:#234a78}
       </div>
     </sc-if>
     <sc-if value="{{ isOffline }}" hint-placeholder-val="{{ false }}">
-      <div role="alert" style="display: flex; flex-direction: column; gap: 10px; margin: 2px 0 0; padding: 12px; border-radius: var(--sc-radius, 8px); background: #f5f6f8">
+      <div role="alert" style="display: flex; flex-direction: column; gap: 10px; margin: 2px 0 0; padding: 12px; border-radius: var(--sc-radius-chip, var(--sc-radius, 8px)); background: #f5f6f8">
         <div style="display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 20px; color: #3d4047">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168; margin-top: 2px"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"></path></svg>
           <span><strong style="font-weight: 600; color: #1b1c1d">OpenProject is not reachable.</strong> Nothing was searched and nothing is guessed. Your mail and calendar keep working.</span>
@@ -105,11 +105,11 @@ class Component extends DCLogic {
     const filtersOpen = (this.props.filters || '') === 'open';
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df', MILESTONE: '#35c53f' };
     const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'], 'closed': ['#dee2e6', '#adb5bd'] };
-    const LYON = 'Northwind rollout Lyon';
+    const LYON = 'Northwind rollout Voorbeeldzaken';
     const project = LYON;
     const dot = (status) => 'flex: none; display: inline-block; width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; background: ' + STATUS[status][0] + '; border: 1.5px solid ' + STATUS[status][1];
     const typeStyle = (type) => 'flex: none; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: ' + TYPE[type];
-    const rowBase = 'display: flex; flex-direction: column; gap: 0; width: 100%; min-height: 40px; padding: 6px 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); font: 400 14px \'Fira Sans\', sans-serif; color: #1b1c1d; text-align: left; ';
+    const rowBase = 'display: flex; flex-direction: column; gap: 0; width: 100%; min-height: 40px; padding: 6px 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius-chip, var(--sc-radius, 8px)); font: 400 14px \'Fira Sans\', sans-serif; color: #1b1c1d; text-align: left; ';
     const mark = (text, word) => word ? text.replace(new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark style="background: #eaf0f7; color: inherit; border-radius: 2px; padding: 0 1px">$1</mark>') : text;
     // a result: [type, number, subject, status, project, assignee, reason, selected, matchWhere, matchText]
     const row = (word) => ([type, number, subject, status, proj, assignee, reason, selected, matchWhere, matchText]) => ({
@@ -120,7 +120,7 @@ class Component extends DCLogic {
       hasMatch: !!matchText, matchWhere: matchWhere || '', matchHtml: matchText ? mark(matchText, word) : ''
     });
     const kick = ['TASK', '#58441', 'Move kick-off to the afternoon', 'new', LYON, 'Olivia Brandt'];
-    const agenda = ['TASK', '#58446', 'Kick-off agenda for Lyon phase 2', 'new', LYON, 'Tom Achterberg'];
+    const agenda = ['TASK', '#58446', 'Kick-off agenda for Voorbeeldzaken phase 2', 'new', LYON, 'Tom Achterberg'];
     const nord = ['TASK', '#57710', 'Kick-off meeting Netzausbau Nord', 'in development', 'Netzausbau Nord', 'Tom Achterberg'];
     const core = ['FEATURE', '#56120', 'Kick-off checklist for new projects', 'in review', 'OpenProject core', 'Priya Raman'];
     const gantt = ['BUG', '#58231', 'Gantt PDF export drops trailing columns', 'in development', LYON, 'Priya Raman'];
@@ -176,8 +176,8 @@ class Component extends DCLogic {
       const r = row(typed);
       groups = [
         { title: 'In ' + LYON, rows: [
-          r([...kick, '', true, 'Description:', 'From the mail of Marc Dubois: can the kick-off move to the afternoon?']),
-          r([...folders, '', false, 'Comment, 10 Oct:', 'the kick-off with the Lyon team is planned for 2 November']),
+          r([...kick, '', true, 'Description:', 'From the mail of Bas Hendriks: can the kick-off move to the afternoon?']),
+          r([...folders, '', false, 'Comment, 10 Oct:', 'the kick-off with the ministry team is planned for 2 November']),
           r([...agenda, '', false, 'Subject', ''])
         ] },
         { title: 'In other projects', rows: [
@@ -201,7 +201,7 @@ class Component extends DCLogic {
       (focused ? 'border: 1px solid #3669a5; outline: 2px solid #eaf0f7' : 'border: 1px solid #828a95; outline: 0');
     const switchStyle = 'flex: none; position: relative; width: 42px; height: 24px; box-sizing: border-box; border-radius: 12px; ' + (deepOn ? 'background: var(--sc-action, #3669a5); border: 1px solid var(--sc-action-deep, #234a78)' : 'background: #ffffff; border: 1px solid #828a95');
     const knobStyle = 'position: absolute; top: 2px; width: 18px; height: 18px; border-radius: 9px; ' + (deepOn ? 'left: 20px; background: #ffffff' : 'left: 2px; background: #5e6168');
-    const chipBase = 'display: inline-flex; align-items: center; gap: 6px; height: 38px; max-width: 100%; padding: 0 14px; box-sizing: border-box; border-radius: 19px; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap; ';
+    const chipBase = 'display: inline-flex; align-items: center; gap: 6px; height: 38px; max-width: 100%; padding: 0 14px; box-sizing: border-box; border-radius: var(--sc-radius-chip, 19px); font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap; ';
     const chipOn = chipBase + 'border: 1px solid #1b1c1d; background: #1b1c1d; color: #ffffff';
     const chipOff = chipBase + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d';
     const kbd = 'display: inline-block; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border: 1px solid #828a95; border-bottom-width: 2px; border-radius: 3px; background: #f5f6f8; font: 500 11px \'Fira Sans\', sans-serif; line-height: 14px; text-align: center; color: #3d4047';

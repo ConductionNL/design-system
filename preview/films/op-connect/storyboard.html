@@ -67,7 +67,7 @@
 	.deck .dcard .t { font-size: 15px; font-weight: 600; line-height: 20px }
 	.deck .dcard .m { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #5e6168 }
 	.deck .dcard .m .av { width: 24px; height: 24px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-left: auto }
-	.deck .dcard .chip { font-size: 12px; font-weight: 600; padding: 2px 8px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; gap: 6px; border-radius: 4px }
+	.deck .dcard .chip { font-size: 12px; font-weight: 600; padding: 2px 8px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; gap: 6px; border-radius: 0 }
 	.deck .dcard .chip.feature { color: #538b28 }
 	.deck .dcard.hot { outline: 2px solid #3669a5; outline-offset: -2px }
 	.deck .dcard.lift { box-shadow: 0 12px 28px rgba(27,28,29,.22); transform: rotate(0); position: absolute }
@@ -85,6 +85,7 @@
 	.modal .side { flex: 0 0 280px; display: flex; flex-direction: column; gap: 14px; font-size: 14px }
 	.modal .side .row { display: flex; flex-direction: column; gap: 4px }
 	.modal .side .row b { font-weight: 600; color: #5e6168; font-size: 13px }
+	.modal .side .chip { border-radius: 0 !important }
 	.modal .ref { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #e4e6ea; padding: 12px 14px; background: #fff }
 	.modal .ref .ic { width: 36px; height: 36px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; flex: none }
 	.modal .ref .ic svg { width: 20px; height: 20px }
@@ -125,19 +126,19 @@ if (only) document.body.className = 'one'
 /* The seed, as text: what the film's thread and project are, applied to the boards' sample copy. */
 const ORG = 'Northwind'
 const THREAD = [
-	['Gantt export cuts off the last week', 'Rollout plan phase 2, Lyon'],
-	['3 messages · Customers / Kassel · not linked', '6 messages · Customers / Lyon · not linked'],
+	['Gantt export cuts off the last week', 'Rollout plan phase 2, Voorbeeldzaken'],
+	['3 messages · Customers / Kassel · not linked', '6 messages · Customers / Voorbeeldzaken · not linked'],
 	['3 messages, later replies are linked too', '6 messages, later replies are linked too'],
-	['jana.koehler@stadtwerke-kassel.de', 'marc.dubois@mairie-lyon.fr'],
-	['Jana Köhler, today 04:00', 'Marc Dubois, today 06:00'],
-	['Jana Köhler', 'Marc Dubois'],
+	['jana.koehler@stadtwerke-kassel.de', 'bas.hendriks@minvoorbeeldzaken.example'],
+	['Jana Köhler, today 04:00', 'Bas Hendriks, today 06:00'],
+	['Jana Köhler', 'Bas Hendriks'],
 	['Today 04:00', 'Today 06:00'],
 	['Hello Olivia,', 'Hi Olivia,'],
 	['Kind regards,', 'Best regards,'],
 	['When we export the Gantt chart to PDF, the plan stops at week 43. The last week is not on the page.', 'Please find the rollout plan for phase 2 attached. We propose to start with the planning department.'],
-	['Thanks Jana. Could you send two screenshots, one of the chart and one of the export settings?', 'Thanks Marc. Two remarks on the folder structure, see below.'],
+	['Thanks Jana. Could you send two screenshots, one of the chart and one of the export settings?', 'Thanks Bas. Two remarks on the folder structure, see below.'],
 	['gantt-week-44-missing.png', 'Rollout-plan-phase-2.pdf'],
-	['412 KB, Jana, today', '1.8 MB, Marc, 8 Oct'],
+	['412 KB, Jana, today', '1.8 MB, Bas, 8 Oct'],
 	['export-settings.png', 'oidc-client-settings.xlsx'],
 	['188 KB, Jana, today', '46 KB, Tom, 9 Oct'],
 	['2 attachments', '2 attachments in this conversation'],
@@ -146,8 +147,8 @@ const THREAD = [
 	['Priya Ram…', 'Tom Achterberg'],
 	['Priya Raman', 'Tom Achterberg'],
 	['exact number', 'same people'],
-	['Jana', 'Marc'],
-	['JK', 'MD'],
+	['Jana', 'Bas'],
+	['JK', 'BH'],
 ]
 const BODY = 'Good. Then we are go for 2 November. One more request from the department head: can the kick-off move to the afternoon?'
 
@@ -162,10 +163,11 @@ function patchText(root, rules) {
 		if (v !== n.nodeValue) n.nodeValue = v
 	}
 }
-/** The demo style's corners: cards and panels square, buttons and fields 4 px. */
+/** The demo look (screens.css, html[data-sc-look="demo"]): cards, panels, tabs, chips, badges and list rows square, buttons and fields 4 px. */
 function demoCorners(doc) {
+	doc.documentElement.setAttribute('data-sc-look', 'demo')
 	const st = doc.createElement('style')
-	st.textContent = ':root{--sc-radius:4px;--sc-radius-lg:0px} .kit-lang{display:none !important}'
+	st.textContent = '.kit-lang{display:none !important}'
 	doc.head.appendChild(st)
 }
 function org(doc) {
@@ -183,7 +185,7 @@ const findText = (doc, text, tag = '*') => [...doc.querySelectorAll(tag)].find((
 const FRAMES = [
 	{ id: 'intro', image: 'frames/01-intro.png', card: null, note: '<b>Connect intro.</b> Concept C1 held frame (3.75 to 5.25 s): Nextcloud, the lit wire with the orange Conduction cell, OpenProject, the name under the cell. See ../opening-connect/.' },
 	{
-		id: 'mail.read', board: 'MlLinkWorkPackage', card: { icon: 'mail', text: 'Phase 2 is go. Marc asks to move the kick-off to the afternoon' },
+		id: 'mail.read', board: 'MlLinkWorkPackage', card: { icon: 'mail', text: 'Phase 2 is go. Bas asks to move the kick-off to the afternoon' },
 		fill(doc) {
 			org(doc); demoCorners(doc); patchText(doc, THREAD)
 			const p = [...doc.querySelectorAll('p')].find((e) => e.textContent.includes('last week of the plan'))
@@ -195,7 +197,7 @@ const FRAMES = [
 			if (aside && aside !== main) aside.style.display = 'none'
 		},
 		pointer: [900, 170],
-		note: '<b>REAL.</b> Nextcloud Mail, Marc\'s thread open; the board <code>MlLinkWorkPackage</code> filled with the seed and its panel closed. The one thing added to today\'s Mail is the <b>Link to work package</b> button in the toolbar (the October design).',
+		note: '<b>REAL.</b> Nextcloud Mail, Bas\'s thread open; the board <code>MlLinkWorkPackage</code> filled with the seed and its panel closed. The one thing added to today\'s Mail is the <b>Link to work package</b> button in the toolbar (the October design).',
 	},
 	{
 		id: 'link.pick', board: 'MlLinkWorkPackage', card: { icon: 'link', text: 'The picker finds the work package this mail belongs to: #58412' },
@@ -208,7 +210,7 @@ const FRAMES = [
 			for (const e of doc.querySelectorAll('span, strong, b')) if (e.childElementCount === 0 && e.textContent.trim() === 'BUG') { e.textContent = 'FEATURE'; e.style.color = '#538b28' }
 		},
 		pointer: [1060, 310],
-		note: '<b>STAGED.</b> The link panel with the one work package picker (<code>WpPicker</code> inside <code>MlLinkWorkPackage</code>): Olivia has typed "rollout" and the picker shows #58412 in Northwind rollout Lyon, same people. Next click: <b>Link</b>.',
+		note: '<b>STAGED.</b> The link panel with the one work package picker (<code>WpPicker</code> inside <code>MlLinkWorkPackage</code>): Olivia has typed "rollout" and the picker shows #58412 in Northwind rollout Voorbeeldzaken, same people. Next click: <b>Link</b>.',
 	},
 	{
 		id: 'link.done', board: 'MlThread', card: { icon: 'link', text: 'The mail belongs to #58412 now, and the work package sits next to it' },
@@ -217,28 +219,21 @@ const FRAMES = [
 		note: '<b>STAGED.</b> <code>MlThread</code> as drawn in October: the thread with its work package chip, and the one right panel, <code>WpPanel</code>, showing #58412 with "Linked to the whole conversation". The list has folded to its rail so the panel fits: never more than three things side by side.',
 	},
 	{
-		id: 'deck.create', board: 'MlThread', card: { icon: 'deck', text: 'From the message menu, Olivia makes a Deck card for Marc\'s request' },
+		id: 'deck.create', board: 'MlDeckCardFromMail', inset: true, card: { icon: 'deck', text: 'From the message menu, Olivia makes a Deck card for Bas\'s request' },
 		fill(doc) { org(doc); demoCorners(doc) },
-		overlay: `<div class="menu" style="left: 730px; top: 478px">
-			<div>${ICONS.reply}Reply</div><div>${ICONS.reply}Forward</div><hr>
-			<div>${ICONS.event}New event from this mail</div>
-			<div>${ICONS.op}New work package from this mail</div>
-			<div class="hot">${ICONS.deck}New Deck card from this mail</div><hr>
-			<div>${ICONS.link}Link this message only</div>
-		</div>`,
-		pointer: [905, 652],
-		note: '<b>STAGED, board to draw.</b> The message menu of Marc\'s last message (its button at the message head, the menu opening upward where there is no room below) with one item added: <b>New Deck card from this mail</b>, beside the October items New event and New work package from this mail. The menu is drawn here; the board <code>MlDeckCardFromMail</code> (menu plus the small dialog: card title prefilled from the subject, board and list, the mail and the work package already attached) does not exist yet.',
+		pointer: [770, 700],
+		note: '<b>STAGED, board drawn.</b> <code>MlDeckCardFromMail</code>: the message menu of Bas\'s last message open on <b>New Deck card from this mail</b>, and the panel with the card\'s title from the subject, board, list, due date and assignee, and the mail and the work package already linked to it. Next click: Create card.',
 	},
 	{
 		id: 'deck.card', deck: true, modal: true, card: { icon: 'deck', text: 'The card keeps the mail and the work package' },
 		pointer: [1010, 468],
-		note: '<b>REAL with a seed, one part STAGED.</b> Nextcloud Deck, board Northwind rollout Lyon, the card open. The work package reference is the OpenProject integration\'s link preview (real today, through the Smart Picker). The mail reference is the part that does not exist yet: a Mail link preview in the same shape. The card itself is seeded by prep.sh.',
+		note: '<b>REAL with a seed, one part STAGED.</b> Nextcloud Deck, board Northwind rollout Voorbeeldzaken, the card open. The work package reference is the OpenProject integration\'s link preview (real today, through the Smart Picker). The mail reference is the part that does not exist yet: a Mail link preview in the same shape. The card itself is seeded by prep.sh.',
 	},
 	{
-		id: 'op.linked', board: 'OpWorkPackageOpen', card: { icon: 'op', text: 'In OpenProject, the work package shows the mail and the card' },
-		fill(doc) { org(doc); demoCorners(doc); ncGroup(doc, 'To do', 'Olivia Brandt') },
+		id: 'op.linked', board: 'OpWorkPackageNextcloud', card: { icon: 'op', text: 'In OpenProject, the work package shows the mail and the card' },
+		fill(doc) { org(doc); demoCorners(doc) },
 		pointer: [1220, 480],
-		note: '<b>STAGED, board to draw.</b> <code>OpWorkPackageOpen</code> with one group added to its right column after People: <b>Nextcloud</b>, two rows, the mail thread (6 messages, who linked it, when) and the Deck card (its board and list). Everything else is the October board.',
+		note: '<b>STAGED, board drawn.</b> <code>OpWorkPackageNextcloud</code>: the October work package with one group added to its right column after People, <b>Nextcloud</b>, the mail thread (6 messages, who linked it, when) and the Deck card (its board and list).',
 	},
 	{
 		id: 'deck.move', deck: true, moved: true, card: { icon: 'move', text: 'Tom moves the card to Done' },
@@ -246,15 +241,28 @@ const FRAMES = [
 		note: '<b>REAL.</b> Deck: Tom drags the card from To do to Done. The drag is the recorder\'s pointer; nothing is staged.',
 	},
 	{
-		id: 'op.reflect', board: 'OpWorkPackageOpen', card: { icon: 'op', text: 'The work package reflects it: the card is done' },
-		fill(doc) { org(doc); demoCorners(doc); ncGroup(doc, 'Done', 'Olivia Brandt', true) },
+		id: 'op.reflect', board: 'OpWorkPackageNextcloud', card: { icon: 'op', text: 'The work package reflects it: the card is done' },
+		fill(doc) { org(doc); demoCorners(doc); ncDone(doc) },
 		pointer: [1220, 512],
-		note: '<b>STAGED, same board.</b> The Nextcloud group\'s Deck row now reads Done, and the latest activity has a new first line: Tom Achterberg moved the Deck card to Done.',
+		note: '<b>STAGED, same board with state=done.</b> The Nextcloud group\'s Deck row reads Done, by Tom Achterberg today, and the latest activity starts with the move (the board\'s <code>state</code> prop; patched in this frame).',
 	},
-	{ id: 'closing', closing: true, note: '<b>Closing proposal.</b> The Connect closing answers the intro: the same three marks, with one line under them and conduction.nl. No install board: nothing in this film is for sale or available.' },
+	{ id: 'closing', image: 'frames/closing-still.png', note: '<b>Connect closing</b> (../closing-connect/, hold frame at 6.6 s): the intro\'s bridge held, the line Mail, Deck and OpenProject in one thread, conduction.nl in orange, on a dry click. No install board: nothing in this film is for sale or available.' },
 ]
 
-/** The Nextcloud group in the work package's right column: the mail and the card, after People. */
+/** The board's state=done, applied to the built page: the Deck row and the activity line. */
+function ncDone(doc) {
+	patchText(doc, [['Northwind rollout Voorbeeldzaken, To do', 'Northwind rollout Voorbeeldzaken, Done, by Tom Achterberg today']])
+	const head = [...doc.querySelectorAll('*')].find((e) => e.childElementCount === 0 && e.textContent.trim() === 'Latest activity')
+	const list0 = head && head.parentElement.nextElementSibling
+	const row = list0 && list0.firstElementChild
+	if (!row) return
+	const r = row.cloneNode(true)
+	patchText(r, [['commented and mentioned you', 'moved the Deck card "Move kick-off to the afternoon" to Done'], ['10 Oct, 16:20', 'today, 09:12']])
+	const quote = [...r.querySelectorAll('*')].find((e) => e.textContent.includes('Folder rename now keeps the link'))
+	if (quote) quote.remove()
+	list0.prepend(r)
+}
+/** Kept for reference: the group as it was sketched before the board existed. */
 function ncGroup(doc, list, who, done = false) {
 	const people = [...doc.querySelectorAll('*')].find((e) => e.childElementCount === 0 && e.textContent.trim() === 'People')
 	if (!people) return
@@ -263,8 +271,8 @@ function ncGroup(doc, list, who, done = false) {
 	const g = group.cloneNode(false)
 	g.innerHTML = `<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168; margin-bottom: 10px">Nextcloud</div>
 	<div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px">
-		<div style="display: flex; gap: 12px"><span style="flex: 0 0 120px; color: #5e6168">Mail</span><span style="min-width: 0"><a href="#" style="color: #3669a5; font-weight: 600; text-decoration: none">Rollout plan phase 2, Lyon</a><br><span style="font-size: 13px; color: #5e6168">6 messages, linked by ${who}, today</span></span></div>
-		<div style="display: flex; gap: 12px"><span style="flex: 0 0 120px; color: #5e6168">Deck</span><span style="min-width: 0"><a href="#" style="color: #3669a5; font-weight: 600; text-decoration: none">Move kick-off to the afternoon</a><br><span style="font-size: 13px; color: ${done ? '#538b28' : '#5e6168'}">Northwind rollout Lyon, ${list}${done ? ', by Tom Achterberg today' : ''}</span></span></div>
+		<div style="display: flex; gap: 12px"><span style="flex: 0 0 120px; color: #5e6168">Mail</span><span style="min-width: 0"><a href="#" style="color: #3669a5; font-weight: 600; text-decoration: none">Rollout plan phase 2, Voorbeeldzaken</a><br><span style="font-size: 13px; color: #5e6168">6 messages, linked by ${who}, today</span></span></div>
+		<div style="display: flex; gap: 12px"><span style="flex: 0 0 120px; color: #5e6168">Deck</span><span style="min-width: 0"><a href="#" style="color: #3669a5; font-weight: 600; text-decoration: none">Move kick-off to the afternoon</a><br><span style="font-size: 13px; color: ${done ? '#538b28' : '#5e6168'}">Northwind rollout Voorbeeldzaken, ${list}${done ? ', by Tom Achterberg today' : ''}</span></span></div>
 	</div>`
 	g.style.paddingTop = '16px'
 	g.style.marginTop = '16px'
@@ -291,8 +299,8 @@ function deckFrame(f) {
 			['Confirm phase 2 start with the planning department', 'OB', false],
 		],
 		doing: [
-			['Keycloak realm export for Lyon', 'TA', false],
-			['Folder template for the Lyon realm', 'TA', false],
+			['Keycloak realm export for Voorbeeldzaken', 'TA', false],
+			['Folder template for the Voorbeeldzaken realm', 'TA', false],
 		],
 		done: [
 			['Rollout plan phase 2 reviewed', 'OB', false],
@@ -310,33 +318,33 @@ function deckFrame(f) {
 		<nav>
 			<div class="new">${ICONS.plus}New board</div>
 			<div class="group">Boards</div>
-			<div class="item active"><span class="dot" style="background:#3669a5"></span>Northwind rollout Lyon</div>
+			<div class="item active"><span class="dot" style="background:#3669a5"></span>Northwind rollout Voorbeeldzaken</div>
 			<div class="item"><span class="dot" style="background:#538b28"></span>Kassel training</div>
 			<div class="item"><span class="dot" style="background:#ff9d2e"></span>Release 16.5</div>
 			<div class="group">Shared with you</div>
 			<div class="item"><span class="dot" style="background:#7E66C9"></span>People team</div>
 		</nav>
 		<main>
-			<div class="head"><h1>Northwind rollout Lyon</h1><span class="btn">${ICONS.plus}Add list</span><span class="btn">Filter</span></div>
+			<div class="head"><h1>Northwind rollout Voorbeeldzaken</h1><span class="btn">${ICONS.plus}Add list</span><span class="btn">Filter</span></div>
 			<div class="stacks">${stack('To do', cards.todo)}${stack('Doing', cards.doing)}${stack('Done', cards.done)}</div>
 		</main>
 	</div>
 	${f.modal ? `<div class="backdrop"></div><div class="modal">
-		<div class="mh"><span class="eyebrow">Northwind rollout Lyon · To do</span></div>
+		<div class="mh"><span class="eyebrow">Northwind rollout Voorbeeldzaken · To do</span></div>
 		<div class="mh" style="padding-top:0"><h2>Move kick-off to the afternoon</h2><span class="btn" style="height:34px;padding:0 10px;border:0;color:#5e6168">${ICONS.menu}</span></div>
 		<div class="mb">
 			<div class="desc">
 				<div class="tabs"><span class="on">Details</span><span>Attachments 1</span><span>Comments 2</span><span>Activity</span></div>
 				<h3>Description</h3>
-				<p>Marc asks whether the kick-off on 2 November can move to the afternoon. Check with Tom and the planning department, then confirm in the thread.</p>
+				<p>Bas asks whether the kick-off on 2 November can move to the afternoon. Check with Tom and the planning department, then confirm in the thread.</p>
 				<h3>Linked</h3>
-				<div class="ref hot"><span class="ic">${ICONS.mail}</span><span><div class="rt">Rollout plan phase 2, Lyon</div><div class="rm">Mail · Marc Dubois, today 06:00 · 6 messages · Customers / Lyon</div></span></div>
-				<div class="ref hot"><span class="ic">${ICONS.op}</span><span><div class="rt"><span class="tag" style="color:#538b28">Feature</span> #58412 Link Nextcloud project folders on rollout</div><div class="rm">OpenProject · Northwind rollout Lyon · in development · Tom Achterberg · due 30 Oct</div></span></div>
+				<div class="ref hot"><span class="ic">${ICONS.mail}</span><span><div class="rt">Rollout plan phase 2, Voorbeeldzaken</div><div class="rm">Mail · Bas Hendriks, today 06:00 · 6 messages · Customers / Voorbeeldzaken</div></span></div>
+				<div class="ref hot"><span class="ic">${ICONS.op}</span><span><div class="rt"><span class="tag" style="color:#538b28">Feature</span> #58412 Link Nextcloud project folders on rollout</div><div class="rm">OpenProject · Northwind rollout Voorbeeldzaken · in development · Tom Achterberg · due 30 Oct</div></span></div>
 			</div>
 			<div class="side">
 				<div class="row"><b>Assigned to</b><span>Olivia Brandt</span></div>
 				<div class="row"><b>Due date</b><span>15 Oct 2026</span></div>
-				<div class="row"><b>Tags</b><span><span class="chip" style="font-size:12px;font-weight:600;padding:2px 8px;background:#eaf0f7;color:#234a78">Lyon</span></span></div>
+				<div class="row"><b>Tags</b><span><span class="chip" style="font-size:12px;font-weight:600;padding:2px 8px;background:#eaf0f7;color:#234a78">Voorbeeldzaken</span></span></div>
 				<div class="row"><b>Created from</b><span>Mail, by Olivia Brandt, today 08:41</span></div>
 			</div>
 		</div>
@@ -361,7 +369,7 @@ list.forEach((f, i) => {
 	if (f.image) frame.innerHTML = `<img src="${f.image}" alt="">`
 	else if (f.closing) frame.innerHTML = `<div class="closing"><img src="frames/01-intro.png" alt=""><div class="line">Mail, Deck and OpenProject in one thread</div><div class="url">conduction.nl</div></div>`
 	else if (f.deck) frame.innerHTML = deckFrame(f)
-	else frame.innerHTML = `<iframe src="../../screens/boards/${f.board}.html"></iframe>` + (f.overlay || '')
+	else frame.innerHTML = `<iframe src="../../screens/boards/${f.board}.html"${f.inset ? ' style="left: -25px; top: -69px; width: 1490px"' : ''}></iframe>` + (f.overlay || '')
 	frame.insertAdjacentHTML('beforeend', captionCard(f.card) + pointer(f.pointer))
 	document.body.appendChild(frame)
 	const note = document.createElement('p')

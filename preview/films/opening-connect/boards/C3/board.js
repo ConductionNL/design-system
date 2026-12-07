@@ -11,7 +11,7 @@
  */
 import { conceptMeta, at, T, G, s, span } from '../shared.js'
 
-export const meta = conceptMeta('C3', 'C3: the journey',
+export const meta = conceptMeta('C3', 'C3: the journey (study, not chosen)',
 	'A travelling camera: from the Nextcloud logo, along the current, through the Conduction cell, to the OpenProject logo, then a pull-out that holds all three and a return pulse that closes the circuit the other way. The name under the cell on bar 3.',
 	'The current leaves on 1.2, the Conduction cell on 2.1, OpenProject on 2.4, the name on 3.1, the return pulse on 3.3, the exit from 5.25. The last frame is the plain field at zoom 0.93, not the contract\'s 1.275 (see concepts.js, cameraC3).')
 

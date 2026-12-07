@@ -1,5 +1,6 @@
 /**
- * The Connect intro, concept C1: "the bridge".
+ * The Connect intro, concept C1: "the bridge". Chosen by Ruben on 7 December 2026 as the intro of every film
+ * about Nextcloud and OpenProject; C2 and C3 stay in the study.
  *
  * The Nextcloud logo stands left and the OpenProject logo right, pale, on the calm field. The cell between
  * them turns orange with the Conduction avatar and sends the current out both ways; it reaches both logos
@@ -11,7 +12,7 @@
  */
 import { conceptMeta, at, T, G, s, span } from '../shared.js'
 
-export const meta = conceptMeta('C1', 'C1: the bridge',
+export const meta = conceptMeta('C1', 'C1: the bridge (chosen, 7 December 2026)',
 	'Two partner logos on the honeycomb, and between them one cell that is Conduction: it turns orange, the current runs out from it to both logos at once, and they power on together as the circuit closes. The cells between stay lit as the wire. The name arrives under the cell on bar 3.',
 	'The Conduction cell on 1.3, the circuit closed on 2.1, two heartbeats, the name on 3.1, the exit from 5.25.')
 

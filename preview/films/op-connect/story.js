@@ -42,7 +42,7 @@
 			lists: ['To do', 'Doing', 'Done'],
 			card: 'Move the phase 2 deadline to 12 November',
 			description: 'Lieke asks whether the phase 2 deadline can move to 12 November, a week before the Wdto debate. Check with Jesse and Hans, then confirm in the thread.',
-			due: 'Due 15 Oct',
+			due: 'Due 12 Nov',
 			cards: {
 				todo: [['Move the phase 2 deadline to 12 November', 'WD'], ['Confirm the phase 2 dates with Hans Koster', 'WD']],
 				doing: [['Consultation summary, Koepel Digitale Gemeenten', 'DM'], ['Milestone planning phase 2', 'JK']],
@@ -55,6 +55,8 @@
 		/* Rules one board needs before the general ones: MlLinkWorkPackage is drawn on another thread (Jana's bug
 		   #58231), which becomes the film's thread and its work package. */
 		boards: {
+			// The card moves the deadline to 12 November, so that is its due date (drawn: Thu 15 Oct).
+			MlDeckCardFromMail: [['Thu 15 Oct', 'Thu 12 Nov', 'exact']],
 			MlLinkWorkPackage: [
 				['#58231', '#58412'],
 				['BUG', 'PHASE', 'exact'],
@@ -206,6 +208,79 @@
 		['Voorbeeldzaken realm', 'Wdto project'],
 	];
 
+
+	/* The Dutch film's story text (patch(doc, { lang: 'nl' })): the mails, the cards, the work package's
+	   description and milestones, the inbox's conversations and the Deck lists, written over the English
+	   story text above, after it. The boards' own controls and labels stay as drawn, as the demo's UI in
+	   both takes; the captions say the rest. Longer phrases first, as above. */
+	const NL = {
+		lists: ['Te doen', 'Bezig', 'Gereed'],
+		card: 'Deadline fase 2 naar 12 november',
+		description: 'Lieke vraagt of de deadline van fase 2 naar 12 november kan, een week voor het debat over de Wdto. Stem af met Jesse en Hans en bevestig het in de thread.',
+		due: 'Uiterlijk 12 nov',
+		last: 'De Kamercommissie heeft het debat over de Wdto op 19 november gezet. Het implementatieplan voor fase 2 moet een week eerder bij de Kamer liggen. Kan de deadline in het plan naar 12 november?',
+	};
+	const NL_RULES = [
+		// The thread
+		[STORY.thread.last, NL.last, 'whole'],
+		['Please find the implementation plan for phase 2 attached. The Kamercommissie wants it before the debate on the Wdto.', 'In de bijlage het implementatieplan voor fase 2. De Kamercommissie wil het vóór het debat over de Wdto.', 'whole'],
+		['Thanks Lieke. Two remarks on the milestones, see below.', 'Dank je, Lieke. Twee opmerkingen over de mijlpalen, zie hieronder.', 'whole'],
+		['Attached the milestone planning for phase 2, with an owner and a date for every milestone.', 'In de bijlage de mijlpalenplanning voor fase 2, met een eigenaar en een datum per mijlpaal.', 'whole'],
+		['Milestone planning is in, waiting for the Kamer agenda.', 'De mijlpalenplanning staat erin, ik wacht op de Kameragenda.'],
+		['can you confirm the milestone dates with Hans?', 'kun je de data van de mijlpalen met Hans afstemmen?'],
+		['two things before the plan goes to the Kamer', 'twee dingen voordat het plan naar de Kamer gaat'],
+		['Hi Wouter,', 'Hoi Wouter,'],
+		['Best regards,', 'Groet,'],
+		// The Deck card and the board's other cards
+		[STORY.deck.description, NL.description, 'whole'],
+		[STORY.moved.activity, 'heeft de Deck-kaart "' + NL.card + '" naar ' + NL.lists[2] + ' verplaatst'],
+		[STORY.deck.card, NL.card],
+		['Confirm the phase 2 dates with Hans Koster', 'Data fase 2 afstemmen met Hans Koster'],
+		['Consultation summary, Koepel Digitale Gemeenten', 'Samenvatting consultatie, Koepel Digitale Gemeenten'],
+		['Consultation responses, Koepel Digitale Gemeenten', 'Consultatiereacties, Koepel Digitale Gemeenten'],
+		['Milestone planning phase 2', 'Mijlpalenplanning fase 2'],
+		['Implementation plan phase 2 reviewed', 'Implementatieplan fase 2 beoordeeld'],
+		['Send the milestone planning to Hans Koster', 'Mijlpalenplanning naar Hans Koster sturen'],
+		['Prepare the Kamerbrief Wdto', 'Kamerbrief Wdto voorbereiden'],
+		['Lower regulations: scope of phase 3', 'Lagere regelgeving: scope van fase 3'],
+		['Wdto phase 3 scope', 'Scope Wdto fase 3'],
+		['Scope for phase 3', 'Scope voor fase 3'],
+		['Agreed, the lower regulations go to phase 3.', 'Akkoord, de lagere regelgeving gaat naar fase 3.', 'whole'],
+		['Could you take the consultation summary?', 'Pak jij de samenvatting van de consultatie op?'],
+		['The summary of the 41 responses to the consultation is attached, grouped by theme.', 'In de bijlage de samenvatting van de 41 reacties op de consultatie, per thema.', 'whole'],
+		['The summary of the 41 responses is attached, grouped by theme.', 'In de bijlage de samenvatting van de 41 reacties, per thema.', 'whole'],
+		['Thanks Yasmin. Could you add the responses of the G4 as a group of their own?', 'Dank je, Yasmin. Kun je de reacties van de G4 als aparte groep toevoegen?', 'whole'],
+		[STORY.deck.board + ', To do', STORY.deck.board + ', ' + NL.lists[0]],
+		[STORY.moved.note, 'Implementatie Wdto, Gereed, door Jesse Kramer vandaag'],
+		['To do', NL.lists[0], 'exact'],
+		['Doing', NL.lists[1], 'exact'],
+		['Done', NL.lists[2], 'exact'],
+		[STORY.deck.board + ' · To do', STORY.deck.board + ' · ' + NL.lists[0]],
+		['Due 12 Nov', NL.due, 'exact'],
+		// The inbox's other conversations
+		['Kamervragen Wdto: draft answers', 'Kamervragen Wdto: conceptantwoorden'],
+		['The draft answers to the Kamervragen on the Wdto are ready for your check before Friday.', 'De conceptantwoorden op de Kamervragen over de Wdto liggen klaar. Kijk je er vóór vrijdag naar?', 'whole'],
+		['Kamerbrief Wdto: draft for your check', 'Kamerbrief Wdto: concept om te checken'],
+		['Attached the draft Kamerbrief. Could you check the passage on phase 2 before Friday?', 'In de bijlage de concept-Kamerbrief. Kun je de passage over fase 2 vóór vrijdag checken?', 'whole'],
+		['Room booking for the Wdto review', 'Zaalreservering voor de Wdto-review'],
+		['Room B.2.14 is booked for Thursday 15 October, 14:00 to 15:00.', 'Zaal B.2.14 is gereserveerd op donderdag 15 oktober, 14.00 tot 15.00 uur.', 'whole'],
+		['Waiting for the Kamer', 'Wacht op de Kamer'],
+		['Can the consultation summary go to the Kamer as an annex', 'Kan de samenvatting van de consultatie als bijlage naar de Kamer'],
+		['Please check the two open milestones on the second sheet before Thursday, and send the sheet back if a date has to move.', 'Kijk vóór donderdag naar de twee open mijlpalen op het tweede blad. Stuur het blad terug als een datum moet schuiven.', 'whole'],
+		['Invitation: Wdto review, phase 2', 'Uitnodiging: Wdto-review, fase 2'],
+		['Review of the phase 2 plan with Lieke and Jesse.', 'Review van het plan voor fase 2 met Lieke en Jesse.'],
+		// OpenProject: the work package's description, milestones and activity
+		['Phase 2 of the implementation plan for the Wet digitale toegang overheid (Wdto)', 'Fase 2 van het implementatieplan voor de Wet digitale toegang overheid (Wdto): de mijlpalen, hun eigenaren en de data waar de Kamer om vroeg. Het plan gaat vóór het debat op 19 november naar de Kamercommissie.', 'whole'],
+		['Out of scope: the lower regulations under the Wdto.', 'Buiten de scope: de lagere regelgeving onder de Wdto. Die volgt in fase 3, na het debat.', 'whole'],
+		['Milestones for phase 2', 'Mijlpalen van fase 2'],
+		['Internet consultation closed and summarised', 'Internetconsultatie gesloten en samengevat'],
+		['Legal advice on the lower regulations received', 'Juridisch advies over de lagere regelgeving ontvangen'],
+		['Nota hoofdlijnen signed off by Hans Koster', 'Nota hoofdlijnen getekend door Hans Koster'],
+		['Implementation plan to the Kamercommissie', 'Implementatieplan naar de Kamercommissie'],
+		['Debate in the Kamer on 19 November', 'Debat in de Kamer op 19 november'],
+		['The milestone planning is in. Can you check the dates against the Kamer agenda before Thursday?', 'De mijlpalenplanning staat erin. Leg je de data vóór donderdag naast de Kameragenda?', 'whole'],
+	];
+
 	/* The bar of the OpenProject half: Jesse's window, not Wouter's. Applied to the header only. */
 	const ACTOR_RULES = {
 		jesse: [
@@ -292,15 +367,30 @@
 		list.prepend(r);
 	}
 
-	/** Everything a recorded board page gets: the organisation, the seed's text, the badges, and state=done when asked. */
+	/** The board a document shows, from its address (boards/<Name>.html), when the caller does not name it. */
+	function boardOf(doc) {
+		const m = /\/boards\/([^\/?#.]+)(?:\.html)?$/.exec((doc.location && doc.location.pathname) || '');
+		return m ? decodeURIComponent(m[1]) : null;
+	}
+
+	/** One string in the Dutch film's words: for drawn frames outside a board (the stage's Deck board). */
+	function nl(text) {
+		const v = apply(String(text), NL_RULES);
+		return v === null ? String(text) : v;
+	}
+
+	/** Everything a recorded board page gets: the organisation, the seed's text, the badges, state=done when asked,
+	    and lang=nl for the Dutch film's story text. */
 	function patch(doc, opts = {}) {
 		org(doc);
-		if (opts.board && STORY.boards[opts.board]) patchText(doc, STORY.boards[opts.board]);
+		const board = opts.board || boardOf(doc);
+		if (board && STORY.boards[board]) patchText(doc, STORY.boards[board]);
 		patchText(doc);
 		badges(doc);
 		typeColour(doc);
 		for (const i of doc.querySelectorAll('input')) if (i.value === '58231' || i.value === 'rollout') i.value = STORY.thread.typed;
 		if (opts.state === 'done') done(doc);
+		if (opts.lang === 'nl') patchText(doc, NL_RULES);
 		if (opts.actor && ACTOR_RULES[opts.actor]) {
 			for (const h of doc.querySelectorAll('header[data-sc-header="app"]')) patchText(h, ACTOR_RULES[opts.actor]);
 		}
@@ -311,5 +401,5 @@
 		return base + name + '.html?ds=' + STORY.look.ds + '&look=' + STORY.look.look;
 	}
 
-	window.OP_CONNECT_STORY = { STORY, RULES, patch, patchText, org, badges, done, boardUrl };
+	window.OP_CONNECT_STORY = { STORY, RULES, NL, NL_RULES, nl, patch, patchText, org, badges, done, boardUrl };
 })();

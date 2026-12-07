@@ -30,7 +30,11 @@
       NL Design System's squared controls and underlined links,
       and its shape ("default" when it names none) on
       <html data-sc-shape>; "square" squares every rounded
-      element except circles and pills.
+      element except circles and pills. ?look= in the URL puts
+      that look on <html data-sc-look> in place of the system's
+      ("rijk" for the rijkshuisstijl set in a demo movie) and
+      leaves the shape at "default": a look that is asked for owns
+      the corners through the radius tokens screens.css sets.
 
    Boards only use the variables for the Zuiddrecht set, where
    build.py replaced the colour literals with var(--sc-role,
@@ -65,8 +69,8 @@
   function writeStore(id) {
     try { window.localStorage.setItem(STORE_KEY, id); } catch (e) { /* private mode */ }
   }
-  function fromQuery() {
-    try { return new URLSearchParams(window.location.search).get('ds'); } catch (e) { return null; }
+  function fromQuery(key) {
+    try { return new URLSearchParams(window.location.search).get(key || 'ds'); } catch (e) { return null; }
   }
 
   function fontLink(google) {
@@ -243,8 +247,9 @@
     attrNodes.forEach(function (a) { a.el.setAttribute(a.attr, localise(tracked.get(a.el)[a.attr], sys)); });
     currentSys = sys;
     root.setAttribute('data-sc-header', sys.headerStyle || 'default');
-    root.setAttribute('data-sc-look', sys.look || 'default');
-    root.setAttribute('data-sc-shape', sys.shape || 'default');
+    var look = fromQuery('look');
+    root.setAttribute('data-sc-look', look || sys.look || 'default');
+    root.setAttribute('data-sc-shape', look ? 'default' : (sys.shape || 'default'));
     root.setAttribute('data-sc-ds', current);
     window.dispatchEvent(new CustomEvent('screens-theme', { detail: { id: current, system: sys, nodes: written, attrs: attrNodes.slice() } }));
   }

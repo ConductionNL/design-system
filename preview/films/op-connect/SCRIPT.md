@@ -90,6 +90,28 @@ For every beat: what the viewer sees, and how it is made without a real integrat
 
 Six of the thirteen body beats are STAGED and one is half (9): the three link beats (5 to 7), the Deck-from-mail beat (8) and the two OpenProject beats (11, 13). The other six are the real apps on seeded data. The two boards those beats needed, `MlDeckCardFromMail` and `OpWorkPackageNextcloud`, are drawn and registered with the October boards (`screens-src/zuiddrecht/`, `apps/mail.json`, `apps/openproject.json`); frames 5, 7 and 9 are those boards.
 
+### How the recording does it (workspace-demo `demos/northwind`, 7 December)
+
+Built after the design, with one change. The canon draws Mail, Deck and OpenProject in the twin canon (the left rail, the workplace bar), and stock Mail 5.13 and Deck 1.18 do not look like that. A cut from a real screen to a board in the middle of the Mail scenes would show. So the login is the one real screen on camera. Beats 2 to 13 play on the demo's stage: one page at `/stage/` that holds every state as a board in its own preloaded frame, filled with the seed. It shows the next state when the pointer clicks a real control of the board. The real thread and the real Deck board are seeded all the same (`snapshot/seed.sh`, `snapshot/deck.php`, `mail/`), so what the stage shows exists in the demo.
+
+| # | Beat | On the stage | The click that leads there |
+|---|---|---|---|
+| 1 | Login | The demo's own login page (thematiq, Northwind) | Olivia signs in; the stage loads off camera |
+| 2 | Dashboard | `TbShell`, frame a: the work package widget with #58412, the Unread mail widget with Bas's thread | |
+| 3 | Inbox | `MlInbox`: Bas's thread unread at the top, no work package chip yet | *Open the inbox* in the Unread mail widget |
+| 4 | The mail | `MlLinkWorkPackage` with its panel closed: the thread, Bas's last message | The thread's row |
+| 5 | Link to work package | `MlLinkWorkPackage`: the panel, the picker empty | *Link to work package* in the thread's toolbar |
+| 6 | The picker | The same board: typing "rollout" shows #58412 under In Northwind rollout Voorbeeldzaken | The #58412 row, then *Link* |
+| 7 | Linked | `MlThread` with `WpPanel` | |
+| 8 | Deck card from the mail | The message menu of Bas's last message, then `MlDeckCardFromMail` with its panel | The message's *More actions*, *New Deck card from this mail*, then *Create card* (a toast confirms) |
+| 9 | The card | The drawn Deck board (the storyboard's, in the canon's tokens) and the card with the mail and #58412 under Linked | The bar's apps menu, *Deck*, the card |
+| 10 | OpenProject | `OpWorkPackages` in Tom's bar | Tom's half starts here, loaded off camera |
+| 11 | The work package shows both | `OpWorkPackageNextcloud` | The #58412 row |
+| 12 | The move | The drawn Deck board; the card dragged from To do to Done | The bar's apps menu, *Deck*, a drag |
+| 13 | Reflected | `OpWorkPackageNextcloud` with the Deck row Done and the move as the latest activity | The bar's apps menu, *Work packages* |
+
+The canon's bar has no app pins. So "Mail in the top bar" (scene 3) is the Unread mail widget's link, and "Deck in the top bar" (scenes 9 and 12) is the bar's apps menu.
+
 What `prep.sh` seeds, in order: the Northwind users in Nextcloud, OpenProject and Keycloak; the project and its work packages (#57990, #58412, #58102, #58390, #58231, #58301, #58441, as the picker lists them); the six mails of the thread plus the inbox's other conversations (from `MlThreadList`), into Olivia's mailbox; the Deck board with its three lists and five cards, the kick-off card with #58412 in its description through the Smart Picker; the Northwind theme. It prints `WP_ID=58412`, `THREAD_SUBJECT`, `CARD_ID` and `BOARD_ID` for the scenes.
 
 ## Movie rules, applied

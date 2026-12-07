@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Site: een widget instellen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.pt-lbl{font-size:14px;font-weight:600}
+.pt-in{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid #828a95;border-radius:var(--sc-radius-field,4px);background:#ffffff;font:400 15px 'Fira Sans',sans-serif;color:#1b1c1d}
+.pt-help{font-size:13px;color:#5e6168;line-height:1.45}
+.pt-sec{display:flex;flex-direction:column;gap:12px}
+.pt-h3{margin:0;font-size:16px;font-weight:700}
+.pt-fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pt-radio{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--sc-radius-lg,0px);cursor:pointer}
+.pt-sw{flex:none;display:flex;align-items:center;width:38px;height:22px;border-radius:11px;margin-top:1px}
+.pt-sw span{width:18px;height:18px;border-radius:9px;background:#ffffff}
+.pt-dlg{background:#ffffff;border-radius:var(--sc-radius-dialog,12px);display:flex;flex-direction:column;color:#1b1c1d}
+.pt-foot{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;padding:16px 24px;border-top:1px solid #eef0f3}
+.pt-b2{display:inline-flex;align-items:center;height:40px;box-sizing:border-box;padding:0 16px;border-radius:var(--sc-radius,4px);font:600 14px 'Fira Sans',sans-serif;border:1px solid #828a95;background:#ffffff;color:#1b1c1d}
+.pt-b1{display:inline-flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 18px;border-radius:var(--sc-radius,4px);font:600 14px 'Fira Sans',sans-serif;border:0;background:#3669a5;color:#ffffff}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1a1a1a; background: #ffffff; position: relative">
+  <div style="position: relative; min-height: 1180px; overflow: hidden">
+    <dc-import name="Header" active="Wonen en leven" signed-in="{{ true }}" beheer="{{ true }}" user="Marieke Jansen" crumbs="{{ crumbs }}" hint-size="100%,232px"></dc-import>
+    <div role="toolbar" aria-label="Pagina bewerken" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 12px; padding: 12px 28px; background: #234a78; color: #ffffff">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg>
+      <strong style="font-size: 16px; font-weight: 600">Je bewerkt Werk in uitvoering</strong>
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--sc-radius-chip, 12px); background: rgba(255,255,255,0.16); font-size: 13px; font-weight: 600; color: #ffffff"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: #f0b400"></span>Concept · 2 wijzigingen</span>
+      <span style="flex: 1"></span>
+      <sc-for list="{{ bar }}" as="b" hint-placeholder-count="6"><button type="button" aria-disabled="{{ b.dis }}" style="{{ b.style }}"><sc-if value="{{ b.hasIcon }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="{{ b.icon }}"></path></svg></sc-if>{{ b.label }}</button></sc-for>
+    </div>
+    <main style="max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 64px">
+      <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 120px; gap: 24px">
+        <sc-for list="{{ widgets }}" as="w" hint-placeholder-count="5">
+          <section aria-label="{{ w.title }}" style="{{ w.box }}">
+            <div style="display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-bottom: 1px solid #e4e6ea; background: #f4f6f9"><span style="flex: none; width: 24px; height: 24px; border: 1px solid #d3d8df; background: #ffffff; color: #5e6168; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><span style="flex: 1; font-size: 13px; font-weight: 600">{{ w.title }}</span><span style="font-size: 12px; color: #4a4a4a">{{ w.kind }}</span></div>
+            <div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; overflow: hidden"><strong style="font-size: 22px">{{ w.title }}</strong><sc-for list="{{ w.lines }}" as="l" hint-placeholder-count="3"><span style="display: block; height: 12px; background: #eef0f3; width: {{ l }}%"></span></sc-for></div>
+          </section>
+        </sc-for>
+      </div>
+    </main>
+    <div style="position: absolute; inset: 0; z-index: 40; background: rgba(27,28,29,0.45); display: flex; justify-content: center; align-items: flex-start; padding: 72px 16px 24px; box-sizing: border-box">
+      <div role="dialog" aria-modal="true" aria-labelledby="pt-cfg-titel" class="pt-dlg" style="flex: 0 1 640px; min-width: 0; max-width: 640px; box-shadow: 0 16px 48px rgba(27,28,29,0.28)">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 4px">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #5e6168">Werk in uitvoering</span><h2 id="pt-cfg-titel" style="margin: 0; font-size: 20px; font-weight: 700">Widget instellen: Intakeformulier</h2></div>
+          <button type="button" aria-label="Sluiten" style="flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 18px; background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 18px; padding: 18px 24px 22px">
+          <section class="pt-sec">
+            <h3 class="pt-h3">Inhoud</h3>
+            <div class="pt-fld"><label for="pt-form" class="pt-lbl">Formulier</label><select id="pt-form" class="pt-in"><option>Melding over werkzaamheden (intake, dossiq)</option><option>Inloopavond aanmelden</option><option>Parkeervergunning aanvragen</option></select><span class="pt-help">Een intakeformulier start een zaak of melding in dossiq. Welke velden het heeft, staat bij het formulier zelf; hier kies je alleen welk formulier.</span></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px">
+              <div class="pt-fld"><label for="pt-kop" class="pt-lbl">Kop</label><input id="pt-kop" type="text" value="Melding over werkzaamheden" class="pt-in"></div>
+              <div class="pt-fld"><label for="pt-knop" class="pt-lbl">Knoptekst</label><input id="pt-knop" type="text" value="Melding versturen" class="pt-in"></div>
+            </div>
+            <div class="pt-fld"><label for="pt-intro" class="pt-lbl">Inleiding <span style="font-weight: 400; color: #5e6168">(niet verplicht)</span></label><textarea id="pt-intro" rows="2" class="pt-in" style="height: auto; padding: 10px 12px; line-height: 1.45; resize: vertical">Overlast, een onveilige situatie of een vraag over de planning? Meld het, dan neemt de uitvoerder binnen twee werkdagen contact op.</textarea></div>
+            <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px"><legend class="pt-lbl" style="padding: 0; margin-bottom: 8px">Na het versturen</legend>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <label class="pt-radio" style="border: 1px solid #3669a5; background: #eaf0f7"><input type="radio" name="pt-na" checked style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #3669a5; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600">Bedankt-tekst op deze plek</strong><span class="pt-help">Het formulier maakt plaats voor de tekst</span></span></label>
+                <label class="pt-radio" style="border: 1px solid #828a95; background: #ffffff"><input type="radio" name="pt-na" style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #3669a5; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600">Naar een andere pagina</strong><span class="pt-help">Bijvoorbeeld de pagina Bedankt</span></span></label>
+              </div>
+            </fieldset>
+            <div class="pt-fld"><label for="pt-dank" class="pt-lbl">Bedankt-tekst</label><input id="pt-dank" type="text" value="Bedankt. De uitvoerder neemt binnen twee werkdagen contact met u op." class="pt-in"></div>
+          </section>
+          <section class="pt-sec" style="padding-top: 18px; border-top: 1px solid #eef0f3">
+            <h3 class="pt-h3">Weergave</h3>
+            <label style="display: flex; gap: 12px; align-items: flex-start; cursor: pointer; position: relative"><input type="checkbox" role="switch" checked style="position: absolute; opacity: 0; width: 1px; height: 1px"><span aria-hidden="true" class="pt-sw" style="background: #3669a5"><span style="margin-left: 18px"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Kop tonen</span><span class="pt-help">Uit: het formulier begint met de inleiding</span></span></label>
+            <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px"><legend class="pt-lbl" style="padding: 0; margin-bottom: 8px">Achtergrond</legend>
+              <div style="display: flex; gap: 8px">
+                <label class="pt-radio" style="flex: 1; border: 1px solid #828a95; background: #ffffff; align-items: center"><input type="radio" name="pt-bg" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5; flex: none"><span style="width: 28px; height: 20px; border: 1px solid #d3d8df; background: #ffffff; flex: none"></span><span style="font-size: 14px; font-weight: 600">Geen</span></label>
+                <label class="pt-radio" style="flex: 1; border: 1px solid #3669a5; background: #eaf0f7; align-items: center"><input type="radio" name="pt-bg" checked style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5; flex: none"><span style="width: 28px; height: 20px; background: #f4f6f9; border: 1px solid #d3d8df; flex: none"></span><span style="font-size: 14px; font-weight: 600">Licht vlak</span></label>
+                <label class="pt-radio" style="flex: 1; border: 1px solid #828a95; background: #ffffff; align-items: center"><input type="radio" name="pt-bg" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5; flex: none"><span style="width: 28px; height: 20px; background: #eaf0f7; flex: none"></span><span style="font-size: 14px; font-weight: 600">Huisstijlkleur</span></label>
+              </div>
+              <span class="pt-help">De kleuren komen uit de huisstijl van het portaal (thematiq). Een eigen kleur kiezen kan hier niet.</span>
+            </fieldset>
+          </section>
+        </div>
+        <div class="pt-foot"><button type="button" class="pt-b2">Annuleren</button><button type="button" class="pt-b1"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg>Opslaan</button></div>
+      </div>
+    </div>
+  </div>
+
+  <section aria-label="Ook: een NL Design-widget instellen" style="position: relative; box-sizing: border-box; width: 100%; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid #e4e6ea; background: #f5f6f8; color: #1b1c1d">
+    <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">Ook: een NL Design-widget instellen, Uitgelichte onderwerpen</h2><span style="font-size: 14px; color: #5e6168; line-height: 1.5">Hetzelfde venster, CnAddWidgetModal uit nextcloud-vue, met het formulier dat de widget in het gedeelde register meebrengt. Het venster roept zelf niets op: de pagina geeft de lijsten (hier de onderwerpen uit opencatalogi) en de uploader mee. Het vervangt het zijpaneel van de oude portaliq-editor; de widget zelf blijft op het grid staan terwijl het venster open is.</span></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start">
+      <div role="dialog" aria-labelledby="pt-cfg2-titel" class="pt-dlg" style="flex: 1 1 420px; min-width: 0; max-width: 640px; border: 1px solid #e4e6ea; box-shadow: 0 8px 24px rgba(27,28,29,0.12)">
+        <div style="display: flex; flex-direction: column; gap: 4px; padding: 22px 24px 4px"><span style="font-size: 13px; font-weight: 600; color: #5e6168">Werk in uitvoering</span><h2 id="pt-cfg2-titel" style="margin: 0; font-size: 20px; font-weight: 700">Widget instellen: Uitgelichte onderwerpen</h2></div>
+        <div style="display: flex; flex-direction: column; gap: 18px; padding: 18px 24px 22px">
+          <section class="pt-sec">
+            <h3 class="pt-h3">Inhoud</h3>
+            <div class="pt-fld"><label for="pt-kop2" class="pt-lbl">Kop</label><input id="pt-kop2" type="text" value="Uitgelichte onderwerpen" class="pt-in"></div>
+            <div class="pt-fld"><span class="pt-lbl">Onderwerpen</span><span class="pt-help">Uit opencatalogi, in deze volgorde. Een onderwerp zonder vinkje staat niet op de pagina.</span>
+              <ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 0px)">
+                <sc-for list="{{ subjects }}" as="s" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid #eef0f3"><span style="color: #828a95; display: inline-flex; cursor: grab"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg></span><input type="checkbox" checked="{{ s.on }}" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 500">{{ s.title }}</span><span class="pt-help">{{ s.meta }}</span></span></li></sc-for>
+              </ul>
+              <button type="button" class="pt-b2" style="align-self: flex-start; height: 36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="margin-right: 6px"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Onderwerp toevoegen</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px">
+              <div class="pt-fld"><label for="pt-max" class="pt-lbl">Hoeveel tonen</label><select id="pt-max" class="pt-in"><option>3</option><option>4</option><option>6</option></select></div>
+              <div class="pt-fld"><label for="pt-link" class="pt-lbl">Link onder het blok</label><input id="pt-link" type="text" value="Alle onderwerpen van A tot Z" class="pt-in"></div>
+            </div>
+          </section>
+          <section class="pt-sec" style="padding-top: 18px; border-top: 1px solid #eef0f3">
+            <h3 class="pt-h3">Weergave</h3>
+            <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px"><legend class="pt-lbl" style="padding: 0; margin-bottom: 8px">Vorm</legend>
+              <div style="display: flex; gap: 8px">
+                <label class="pt-radio" style="flex: 1; border: 1px solid #3669a5; background: #eaf0f7; align-items: center"><input type="radio" name="pt-vorm" checked style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5; flex: none"><span style="font-size: 14px; font-weight: 600">Lijst met afbeelding</span></label>
+                <label class="pt-radio" style="flex: 1; border: 1px solid #828a95; background: #ffffff; align-items: center"><input type="radio" name="pt-vorm" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5; flex: none"><span style="font-size: 14px; font-weight: 600">Tegels</span></label>
+              </div>
+            </fieldset>
+          </section>
+        </div>
+        <div class="pt-foot"><button type="button" class="pt-b2">Annuleren</button><button type="button" class="pt-b1"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg>Opslaan</button></div>
+      </div>
+      <div style="flex: 1 1 320px; min-width: 0; max-width: 420px; display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 0px); background: #ffffff"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Wat het venster van de pagina krijgt</h3><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 1.5">De widget als type en inhoud, het formulier uit het register van de widget, en de lijsten die het formulier nodig heeft: formulieren, onderwerpen, gedeelde blokken, media. De pagina zet het antwoord om naar haar eigen opslag in OpenRegister.</p><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 1.5">Opmaak die de huisstijl bepaalt, staat er niet in: geen eigen kleuren, lettertypes of randen. Een NL Design-widget volgt de tokens van het portaal.</p><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 1.5">Heeft het portaal meer talen, dan staat boven Inhoud de taalkeuze van launchpad: de tekstvelden per taal, de rest voor elke taal gelijk.</p></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const btn = (primary, dis) => 'display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: var(--sc-radius, 4px); font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap; ' + (primary ? 'border: 0; background: #ffffff; color: #234a78;' : 'border: 1px solid ' + (dis ? 'rgba(255,255,255,0.4)' : '#ffffff') + '; background: transparent; color: ' + (dis ? 'rgba(255,255,255,0.55)' : '#ffffff') + ';');
+    const bar = [
+      ['Ongedaan maken', 'M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z', false, false],
+      ['Opnieuw', 'M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z', false, true],
+      ['Widget toevoegen', 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z', false, false],
+      ['Concept opslaan', 'M15,9H5V5H15M12,19A3,3 0 0,1 9,16A3,3 0 0,1 12,13A3,3 0 0,1 15,16A3,3 0 0,1 12,19M17,3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V7L17,3Z', false, false],
+      ['Weggooien', '', false, false],
+      ['Publiceren', 'M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z', true, false]
+    ].map(([label, icon, primary, dis]) => ({ label, icon, hasIcon: !!icon, dis: dis ? 'true' : 'false', style: btn(primary, dis) }));
+    const frame = (col, row) => 'position: relative; grid-column: ' + col + '; grid-row: ' + row + '; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 0px);';
+    const widgets = [
+      ['Kop en inleiding', 'Kop (NL Design)', '1 / span 8', '1 / span 2', [70, 55]],
+      ['Lindelaan dicht', 'Melding (NL Design)', '9 / span 4', '1 / span 2', [90, 70, 40]],
+      ['Werkzaamheden op de kaart', 'Locaties op een kaart', '1 / span 7', '3 / span 3', [100, 100, 100]],
+      ['Projecten in uw buurt', 'Lijst met links', '8 / span 5', '3 / span 3', [60, 70, 55, 65]],
+      ['Melding over werkzaamheden', 'Intakeformulier', '1 / span 7', '6 / span 4', [80, 40, 60, 30]]
+    ].map(([title, kind, col, row, lines]) => ({ title, kind, lines, box: frame(col, row) }));
+    const subjects = [['Parkeren', 'Vergunningen, zones en tarieven · 2 publicaties', true], ['Afval en recycling', 'Ophaaldagen, grof afval en de milieustraat · 5 publicaties', true], ['Wonen en bouwen', 'Vergunningen, bestemmingsplannen en subsidies · 8 publicaties', true], ['Verkeer en vervoer', 'Wegwerkzaamheden, omleidingen en fietsroutes · 3 publicaties', false]]
+      .map(([title, meta, on]) => ({ title, meta, on: on ? 'true' : 'false' }));
+    return { bar, widgets, subjects, crumbs: [{ label: 'Home' }, { label: 'Wonen en leven' }, { label: 'Werk in uitvoering' }] };
+  }
+}
+</script>
+</body>
+</html>

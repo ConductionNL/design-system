@@ -130,7 +130,9 @@ const board = q.get('board')
 if (only) document.body.className = 'one'
 if (board) document.body.className = 'board'
 
-const { STORY, patch, boardUrl } = window.OP_CONNECT_STORY
+const { STORY, boardUrl } = window.OP_CONNECT_STORY
+/* ?lang=nl: the Dutch film's story text on every board (story.js NL_RULES). */
+const patch = (doc, opts = {}) => window.OP_CONNECT_STORY.patch(doc, { lang: q.get('lang'), ...opts })
 const P = STORY.people
 
 /* The set's tokens on the drawn frames (the Deck board and the card), from the same file theme.js reads. */
@@ -155,8 +157,9 @@ const FRAMES = [
 		id: 'mail.read', board: 'MlLinkWorkPackage', card: { icon: 'mail', text: 'Phase 2 of the plan has to reach the Kamer a week earlier, Lieke writes' },
 		fill(doc) {
 			patch(doc, { board: 'MlLinkWorkPackage' })
-			const p = [...doc.querySelectorAll('p')].find((e) => e.textContent.includes('last week of the plan'))
-			if (p) p.textContent = STORY.thread.last
+			// Lieke's last message, whole: the board's body ends in a link and a question about the bug.
+			const p = [...doc.querySelectorAll('p')].find((e) => e.textContent.includes('workaround'))
+			if (p) p.textContent = q.get('lang') === 'nl' ? window.OP_CONNECT_STORY.NL.last : STORY.thread.last
 			// Before the link: the thread alone, the link panel closed.
 			const main = doc.querySelector('main')
 			const aside = main && main.parentElement.lastElementChild
@@ -169,8 +172,9 @@ const FRAMES = [
 		id: 'link.pick', board: 'MlLinkWorkPackage', card: { icon: 'link', text: 'The picker finds the work package this mail belongs to: #58412' },
 		fill(doc) {
 			patch(doc, { board: 'MlLinkWorkPackage' })
-			const p = [...doc.querySelectorAll('p')].find((e) => e.textContent.includes('last week of the plan'))
-			if (p) p.textContent = STORY.thread.last
+			// Lieke's last message, whole: the board's body ends in a link and a question about the bug.
+			const p = [...doc.querySelectorAll('p')].find((e) => e.textContent.includes('workaround'))
+			if (p) p.textContent = q.get('lang') === 'nl' ? window.OP_CONNECT_STORY.NL.last : STORY.thread.last
 		},
 		pointer: [1060, 310],
 		note: '<b>STAGED.</b> The link panel with the one work package picker (<code>WpPicker</code> inside <code>MlLinkWorkPackage</code>): Wouter has typed "Wdto" and the picker shows #58412 in Implementatie Wdto, same people. Next click: <b>Link</b>.',
@@ -253,7 +257,7 @@ function deckFrame(f) {
 			</div>
 			<div class="side">
 				<div class="row"><b>Assigned to</b><span>${P.wouter.name}</span></div>
-				<div class="row"><b>Due date</b><span>15 Oct 2026</span></div>
+				<div class="row"><b>Due date</b><span>12 Nov 2026</span></div>
 				<div class="row"><b>Tags</b><span><span class="chip" style="font-size:12px;font-weight:600;padding:2px 8px;background:var(--sc-primary-light, #eaf0f7);color:var(--sc-primary-deep, #234a78)">Kamer</span></span></div>
 				<div class="row"><b>Created from</b><span>Mail, by ${P.wouter.name}, today 08:41</span></div>
 			</div>
@@ -279,7 +283,7 @@ list.forEach((f, i) => {
 	frame.dataset.frame = n
 	if (f.image) frame.innerHTML = `<img src="${f.image}" alt="">`
 	else if (f.closing) frame.innerHTML = `<div class="closing"><img src="frames/01-intro.png" alt=""><div class="line">Mail, Deck and OpenProject in one thread</div><div class="url">conduction.nl</div></div>`
-	else if (f.deck) frame.innerHTML = deckFrame(f)
+	else if (f.deck) { frame.innerHTML = deckFrame(f); if (q.get('lang') === 'nl') window.OP_CONNECT_STORY.patchText(frame, window.OP_CONNECT_STORY.NL_RULES) }
 	else frame.innerHTML = `<iframe src="${boardUrl(f.board)}"${f.inset && !board ? ' style="left: -25px; top: -69px; width: 1490px"' : ''}></iframe>` + (f.overlay || '')
 	if (!board) frame.insertAdjacentHTML('beforeend', captionCard(f.card) + pointer(f.pointer))
 	document.body.appendChild(frame)

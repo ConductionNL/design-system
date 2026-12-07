@@ -61,7 +61,7 @@ Every caption is in `captions.en.json` and `captions.nl.json` under its key. Hol
 | 13 | `op.reflect` | The work package reflects it: the card is done | Het werkpakket laat het zien: de kaart is gereed | the Deck row | Back in OpenProject (the tab he had): the Deck row reads Done, by Jesse Kramer today; the latest activity's first line is the move | 3.0 s | 9 |
 | 14 | | Connect closing, 7.5 s | | | The closing proposed below, cut in by `cut.js` | | 10 |
 
-Fourteen cards, about 45 s of body with the recorder's pacing, plus 5.6 s of intro and 7.5 s of closing: a little under a minute. The Dutch film uses the same scene table; its UI stays English (the boards are drawn in English and the ministry demo's `--lang en` run), its captions are the NL set.
+Fourteen cards, about 45 s of body with the recorder's pacing, plus 5.6 s of intro and 7.5 s of closing: a little under a minute. The Dutch film uses the same scene table; its captions are the NL set and its story text is Dutch: the mails, the Deck cards and lists (Te doen, Bezig, Gereed), the work package's description, milestones and activity, through `story.js`'s Dutch set (`patch(doc, { lang: 'nl' })`, `storyboard.html?lang=nl`, the stage's `&lang=nl`). The controls and labels stay English, as the boards draw them and the ministry demo's `--lang en` run shows them. The deadline card is due on 12 November, the date it asks for.
 
 Mouse paths, in the recorder's terms (`movie.js`):
 

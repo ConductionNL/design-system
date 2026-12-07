@@ -506,8 +506,11 @@ window.__compdiffExtract = function () {
 					const ecs = getComputedStyle(e), v = rgba(ecs.color)
 					return px(ecs.fontSize) <= 14 || !v || !titleInk || (v[0] + v[1] + v[2]) / 3 - (titleInk[0] + titleInk[1] + titleInk[2]) / 3 > 50
 				}
+				// A tab strip under the title (CnDialog's head keeps the tabs fixed while the body scrolls) is the card's
+				// content, as a board draws it: neither a subtitle nor a line of header actions.
+				const inTabs = (l) => !!(l.node.nodeType === 1 ? l.node : l.node.parentElement).closest('[role=tablist]')
 				const subtitle = (l) => {
-					if (record || !l.text || l.y > titleBox.y + titleBox.h + 32) return false
+					if (record || !l.text || inTabs(l) || l.y > titleBox.y + titleBox.h + 32) return false
 					const e = l.node.nodeType === 1 ? l.node : l.node.parentElement
 					if (px(getComputedStyle(e).fontSize) >= titleSize) return false
 					return !(l.lb > l.b + 2) || describes(e)
@@ -524,7 +527,7 @@ window.__compdiffExtract = function () {
 				// title stack with "Alles bekijken" under the title), when that block holds nothing else.
 				const under = leaves.filter((l) => p.contains(l.node) && l.y > titleBox.y + titleBox.h + 4)
 				const rowOf = (l) => (l.node.nodeType === 1 ? l.node : l.node.parentElement).closest('li, tr, [role=row], [role=listitem]')
-				const stackedAction = under.length > 0 && under.every((l) => ownControl(l) && !rowOf(l) && l.y <= titleBox.y + titleBox.h + 16 && Math.abs(l.y - under[0].y) <= 4)
+				const stackedAction = under.length > 0 && under.every((l) => ownControl(l) && !rowOf(l) && !inTabs(l) && l.y <= titleBox.y + titleBox.h + 16 && Math.abs(l.y - under[0].y) <= 4)
 				if (!stackedAction && leaves.some((l) => p.contains(l.node) && l.y > titleBox.y + titleBox.h + (record && l.text && !ownControl(l) ? -1 : 4) && !(wraps && inAction(l)) && !subtitle(l))) break
 				headerRow = p
 			}

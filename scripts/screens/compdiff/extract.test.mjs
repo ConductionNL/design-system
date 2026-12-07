@@ -1912,3 +1912,19 @@ test('a two-line lead in the body ink under a card title is content, one text ru
 	assert.equal(cards[0].content.gapBelowTitle, cards[1].content.gapBelowTitle)
 	assert.ok(cards[1].content.gapBelowTitle < 20, JSON.stringify(cards[1].content))
 })
+
+test('a tab strip in a dialog head is the dialog content, not header actions', { skip }, async () => {
+	const tabs = ['Look', 'Widgets', 'Layout', 'Sharing', 'Versions', 'Publication'].map((t, i) => `<button role="tab" aria-selected="${i === 0}" style="height:40px;padding:0 14px;border:0;background:none;font-size:15px">${t}</button>`).join('')
+	const r = await measure(`<div role="dialog" aria-modal="true" style="position:absolute;left:360px;top:100px;width:720px;background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.28)">
+		<div class="dialog__head" style="padding:41px 24px 0">
+			<h2 style="margin:0;font-size:20px;line-height:24px;font-weight:700">Dashboard settings</h2>
+			<div role="tablist" style="display:flex;gap:4px;margin-top:8px;border-bottom:1px solid #ddd">${tabs}</div>
+		</div>
+		<div style="padding:16px 24px 24px"><p style="margin:0;font-size:15px">Choose how your dashboard looks.</p><p style="margin:8px 0 0;font-size:15px">Pick a theme.</p></div>
+	</div>`)
+	const d = r.components.find((c) => c.role === 'dialog')
+	assert.ok(d && d.header, JSON.stringify(r.components.map((c) => c.role)))
+	assert.equal(d.header.actions, 0)
+	assert.equal(d.header.separator, 0)
+	assert.ok(d.content.gapBelowTitle < 30, String(d.content.gapBelowTitle))
+})

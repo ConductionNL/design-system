@@ -50,8 +50,8 @@ a{color:#3669a5}a:hover{color:#234a78}
       <div style="display: flex; flex-direction: column; gap: 18px; padding: 18px 24px 22px">
         <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
           <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">Wat opent de tegel?</legend>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px">
-            <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2"><label style="{{ m.style }}"><input type="radio" name="lp-soort" checked="{{ m.on }}" style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #3669a5; flex: none"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; font-weight: 600">{{ m.label }}</strong><span style="font-size: 13px; color: #5e6168">{{ m.desc }}</span></span></label></sc-for>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px">
+            <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2"><label style="{{ m.style }}"><span aria-hidden="true" style="{{ m.dot }}"><sc-if value="{{ m.on }}"><span style="width: 10px; height: 10px; border-radius: 5px; background: #3669a5"></span></sc-if></span><input type="radio" name="lp-soort" checked="{{ m.on }}" style="position: absolute; opacity: 0; width: 1px; height: 1px"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; font-weight: 600">{{ m.label }}</strong><span style="font-size: 13px; color: #5e6168; line-height: 1.4">{{ m.desc }}</span></span></label></sc-for>
           </div>
         </fieldset>
 
@@ -67,8 +67,8 @@ a{color:#3669a5}a:hover{color:#234a78}
             </div>
             <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
               <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">Openen in</legend>
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px">
-                <sc-for list="{{ opens }}" as="o" hint-placeholder-count="3"><label style="{{ o.style }}"><input type="radio" name="lp-open" checked="{{ o.on }}" style="width: 18px; height: 18px; margin: 1px 0 0; accent-color: #3669a5; flex: none"><strong style="font-size: 14px; font-weight: 600">{{ o.label }}</strong></label></sc-for>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px">
+                <sc-for list="{{ opens }}" as="o" hint-placeholder-count="3"><label style="{{ o.style }}"><span aria-hidden="true" style="{{ o.dot }}"><sc-if value="{{ o.on }}"><span style="width: 10px; height: 10px; border-radius: 5px; background: #3669a5"></span></sc-if></span><input type="radio" name="lp-open" checked="{{ o.on }}" style="position: absolute; opacity: 0; width: 1px; height: 1px"><strong style="font-size: 15px; font-weight: 600">{{ o.label }}</strong></label></sc-for>
               </div>
             </fieldset>
             <div style="display: flex; flex-direction: column; gap: 6px">
@@ -103,7 +103,7 @@ a{color:#3669a5}a:hover{color:#234a78}
             </div>
             <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px">
               <legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 6px">Op de tegel</legend>
-              <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ looks }}" as="l" hint-placeholder-count="3"><label style="{{ l.style }}"><input type="radio" name="lp-look" checked="{{ l.on }}" style="width: 16px; height: 16px; margin: 0; accent-color: #3669a5">{{ l.label }}</label></sc-for></div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px"><sc-for list="{{ looks }}" as="l" hint-placeholder-count="3"><label style="{{ l.style }}"><span aria-hidden="true" style="{{ l.dot }}"><sc-if value="{{ l.on }}"><span style="width: 10px; height: 10px; border-radius: 5px; background: #3669a5"></span></sc-if></span><input type="radio" name="lp-look" checked="{{ l.on }}" style="position: absolute; opacity: 0; width: 1px; height: 1px"><strong style="font-size: 15px; font-weight: 600">{{ l.label }}</strong></label></sc-for></div>
             </fieldset>
             <label for="lp-pin" style="display: flex; align-items: center; gap: 12px; cursor: pointer"><input id="lp-pin" type="checkbox" role="switch" checked style="position: absolute; opacity: 0; width: 1px; height: 1px"><span aria-hidden="true" style="width: 40px; height: 24px; border-radius: 12px; background: #3669a5; position: relative; flex: none"><span style="position: absolute; top: 3px; left: 19px; width: 18px; height: 18px; border-radius: 9px; background: #ffffff"></span></span><span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 600">Vastzetten</span><span style="font-size: 13px; color: #5e6168">Blijft op zijn plek bij sorteren, met een speldje linksboven.</span></span></label>
             <p style="margin: 0; padding-top: 10px; border-top: 1px solid #e4e6ea; font-size: 13px; color: #5e6168; line-height: 1.45">De standaardtegels van de organisatie (Conduction, Nextcloud, sendent) tonen het witte logo op de huiskleur van het merk, zonder payoff.</p>
@@ -149,13 +149,16 @@ class Component extends DCLogic {
       ['Mail', I.mail, [85, 60, 75, 50]], ['Agenda vandaag', I.cal, [70, 90, 60]], ['Weer in Zuiddrecht', I.globe, [50, 40]], ['Bestanden', I.file, [80, 65, 70]],
       ['Notities', I.text, [90, 75]], ['Bladwijzers', I.link, [60, 70, 55]], ['Assistent', I.sparkle, [85, 60]], ['Snelkoppelingen', I.grid, [70, 50]]
     ].map(([title, icon, lines]) => ({ title, icon, lines }));
-    const choice = (on) => 'display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; cursor: pointer; ' + (on ? 'border: 1px solid #3669a5; background: #eaf0f7;' : 'border: 1px solid #828a95; background: #ffffff;');
+    // The choice card launchpad's ChoiceCards draws (as LpKioskPlaylist and LpEditAnnouncement): a 20 px radio circle,
+    // padding 12/14, radius 10, a 1 px line border; chosen: a 1 px primary border on primary-light.
+    const choice = (on) => 'position: relative; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; cursor: pointer; ' + (on ? 'border: 1px solid #3669a5; background: #eaf0f7' : 'border: 1px solid #e4e6ea; background: #ffffff');
+    const dot = (on) => 'flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; margin-top: 2px; border: 2px solid ' + (on ? '#3669a5' : '#5e6168');
     const modes = [
-      { label: 'Een app', desc: 'Kies een app; de tegel krijgt het pictogram van de app en de teller van nieuwe items', on: 'false', style: choice(false) },
-      { label: 'Een link', desc: 'Een webadres met eigen titel en pictogram, in een nieuw of hetzelfde tabblad', on: 'true', style: choice(true) }
+      { label: 'Een app', desc: 'Kies een app; de tegel krijgt het pictogram van de app en de teller van nieuwe items', on: false, style: choice(false), dot: dot(false) },
+      { label: 'Een link', desc: 'Een webadres met eigen titel en pictogram, in een nieuw of hetzelfde tabblad', on: true, style: choice(true), dot: dot(true) }
     ];
     const field = "box-sizing: border-box; width: 100%; height: 40px; padding: 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d;";
-    const opens = [['Zelfde tabblad', false], ['Nieuw tabblad', true], ['In Launchpad, naast de tegels', false]].map(([label, on]) => ({ label, on: on ? 'true' : 'false', style: choice(on) }));
+    const opens = [['Zelfde tabblad', false], ['Nieuw tabblad', true], ['In Launchpad, naast de tegels', false]].map(([label, on]) => ({ label, on, style: choice(on), dot: dot(on) }));
     const T = { blue: '#3669a5', deep: '#234a78', red: '#cc0000', redDeep: '#a30000', ink: '#1b1c1d', text: '#3d4047', muted: '#5e6168', field: '#828a95' };
     const swatch = (bg, on, border) => 'width: 32px; height: 32px; border-radius: 8px; box-sizing: border-box; background: ' + bg + '; ' + (border ? 'border: 1px solid #828a95; ' : '') + (on ? 'outline: 3px solid #1b1c1d; outline-offset: 2px;' : '');
     const theme = [['Primair', T.blue], ['Primair donker', T.deep], ['Accent', T.red], ['Accent donker', T.redDeep], ['Inkt', T.ink], ['Tekst', T.text], ['Gedempt', T.muted], ['Veld', T.field]];
@@ -164,7 +167,7 @@ class Component extends DCLogic {
     return {
       I, pageTiles, pageCards, modes, field, opens, tileColours, textColours,
       tileColour: T.text, textColour: '#1b1c1d',
-      looks: [['Alleen pictogram', false], ['Pictogram en naam', true], ['Alleen naam', false]].map(([label, on]) => ({ label, on: on ? 'true' : 'false', style: 'display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border-radius: 8px; font-size: 13px; cursor: pointer; ' + (on ? 'border: 1px solid #3669a5; background: #eaf0f7; color: #234a78; font-weight: 600;' : 'border: 1px solid #828a95; background: #ffffff;') })),
+      looks: [['Alleen pictogram', false], ['Pictogram en naam', true], ['Alleen naam', false]].map(([label, on]) => ({ label, on, style: choice(on), dot: dot(on) })),
       contrastText: 'Zwart op tekstkleur: contrast 1,7:1, onder WCAG AA (4,5:1). Kies wit of een lichtere tegelkleur.',
       contrastStyle: 'display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 8px; background: #fff4de; border: 1px solid #e0a030; color: #7a4f00; font-size: 13px; line-height: 1.4'
     };

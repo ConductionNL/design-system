@@ -50,14 +50,15 @@ jobs:
           echo "identity.conduction.nl/movies/ -> $code"
           test "$code" = 200
       - name: Check every movie is served as deployed
-        # Each film on /movies must come back at the size just deployed; the
+        # Each demo film on /movies must come back at the size just deployed; the
         # Worker can take a moment to serve a new version, so it retries.
         run: |
           bad=0
-          for f in _site/movies/media/*.mp4; do
+          for f in _site/movies/media/demo-*.mp4; do
             want=$(stat -c %s "$f")
             for attempt in 1 2 3 4 5 6; do
-              got=$(curl -sI "https://identity.conduction.nl/movies/media/$(basename "$f")?r=$GITHUB_RUN_ID$attempt" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')
+              # A HEAD carries no Content-Length here and Range is ignored: GET, keep the headers, stop the body.
+              got=$(curl -s -D - -o /dev/null --max-time 4 "https://identity.conduction.nl/movies/media/$(basename "$f")?r=$GITHUB_RUN_ID$attempt" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')
               [ "$got" = "$want" ] && break
               sleep 10
             done

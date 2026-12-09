@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>dossiq: beheerinstellingen, geavanceerd</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="NcAdminSettings" app="Dossiq" max-width="1240px" app-icon="M20,18H4V8H20M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6Z" apps="{{ apps }}" title="Dossiq-beheer: geavanceerd" section="Geavanceerd" tabs="{{ tabs }}" scope="geldt voor de hele organisatie; instellingen die u eenmalig of met een specialist zet" sections="{{ sections }}" hint-size="100%,8500px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":7600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // /settings/admin/dossiq?tab=advanced: the last tab of dossiq's admin page (coordinator decision 24 Oct 2026,
+    // after Ruben's "under Geavanceerd" call for the Catalogus). It holds what an administrator sets once or with a
+    // specialist, moved from Integraties (ZGW, KCC, DMN, dwangsom callback, StUF, Store) and Systeem (first run,
+    // prerequisites, shipped configuration, onboarding, terms, urgency, mandates, archiving, Woo reports), so those
+    // tabs end where DqSettings and DqAdminSettings end. The mandate matrix settings card is gone: nothing
+    // read its settings.
+    const apps = ['Decidiq', 'Openregister', 'Pipelinq', 'Portaliq'];
+    const tabs = [['Algemeen', ''], ['Systeem', ''], ['Integraties', '9'], ['Mail', ''], ['Kaartlagen', '4'], ['VTH', ''], ['Vervanging', ''], ['Geavanceerd', '']];
+    const edit = { buttons: [['Bewerken', ''], ['Opnieuw instellen', '']] };
+    const on = { pill: 'Ingeschakeld', tone: 'success' };
+    // Every ZGW resource dossiq maps (ZgwMappingSettings resourceKeys), in its order.
+    const zgw = ['Catalogus', 'Zaak', 'Zaaktype', 'Status', 'Statustype', 'Resultaat', 'Resultaattype', 'Rol', 'Roltype', 'Eigenschap', 'Besluit', 'Besluittype', 'Documenttype', 'Documenttype van het zaaktype', 'Zaakeigenschap', 'Zaakdocument', 'Zaakobject', 'Klantcontact', 'Besluitdocument', 'Verzending', 'Applicatie', 'Document', 'Objectdocument', 'Gebruiksrechten', 'Kanaal', 'Abonnement'];
+    const present = { pill: 'Aanwezig', tone: 'success' };
+    const sections = [
+      { name: 'ZGW-API-koppeling', desc: 'Configureer eigenschapstoewijzingen tussen Engelse OpenRegister-velden en Nederlandse ZGW-API-velden', rows: [
+        { table: ['ZGW-bron', 'Status', 'Acties'], lines: zgw.map((name) => [name, on, edit]) }
+      ] },
+      { name: 'KCC-werkplek-integratie', desc: 'Burgeridentificatie, voorblad-limieten, sentiment-triggerwoorden en belplan-overflowdrempels voor de KCC-contactcenterbrug.', rows: [
+        { note: 'Stel in hoe de KCC-werkplekbrug burgers identificeert, het zaak-voorblad opent, sentiment scoort en gesprekken routeert. DigiD-authenticatie en de telefonie-screen-pop worden geleverd door respectievelijk Integriq en pipelinq; hier wordt alleen het Dossiq-gedeelte geconfigureerd.' },
+        { pair: [{ label: 'Identificatiemethode', value: 'Beide', select: true, hint: 'Of burgers worden geïdentificeerd via DigiD (portaal/chat), identificatievragen (telefoon), of beide.' }, { label: 'Identificatiescoredrempel (0,6 - 1,0)', value: '0,8', hint: 'Minimale matchscore voor identificatievragen om een burger te koppelen en volledige zaaksinfo te tonen. Onder de drempel wordt alleen openbare zaaksinformatie getoond.' }] },
+        { pair: [{ label: 'Sentiment-pollinginterval (seconden)', value: '5' }, { label: 'Pollinginterval specialist-beschikbaarheid (seconden)', value: '30' }] },
+        { pair: [{ label: 'Max. open zaken in voorblad', value: '10' }, { label: 'Max. contactmomenten in historie', value: '5' }] },
+        { pair: [{ label: 'Belplan overflowdrempel: wachttijd (seconden)', value: '180' }, { label: 'Belplan overflowdrempel: wachtrijlengte', value: '5' }] },
+        { area: 'Sentiment-triggerwoorden (één per regel)', value: 'klacht\nadvocaat\nwethouder\nmedia', rows: 5, hint: 'Nederlandse woorden die negatief sentiment markeren en een escalatie-aanbeveling triggeren. Eén woord of zin per regel.' },
+        { buttons: [['KCC-instellingen opslaan', 'primary']] }
+      ] },
+      { name: 'Zoekindex', desc: 'De stand van de zoekindex van OpenRegister, gelezen bij het openen. Dossiq bewaart hier zelf niets van.', rows: [
+        { pair: [{ label: 'Rijen in de tabellen', value: '48.212' }, { label: 'Rijen in de index', value: '48.212' }] },
+        { pair: [{ label: 'Laatste run', value: 'vandaag, 03:10 · 4 min 12 s' }, { label: 'Opnieuw opbouwen met', value: 'occ openregister:tables:search-index rebuild', hint: 'Met snapshot, restore en report als andere werkwoorden van hetzelfde commando.' }] },
+        { note: 'Als OpenRegister niet antwoordt, staat hier wat er misging en geen tabel met nullen. Zo ziet dat eruit:', tone: 'plain' },
+        { note: 'OpenRegister antwoordt niet: GET /apps/openregister/api/settings/search-index gaf 503 Service Unavailable. Probeer het straks opnieuw; zoeken in de app werkt zolang de index zelf draait.', tone: 'warn', state: 'Als OpenRegister niet antwoordt' }
+      ] },
+      { name: 'Beslistabellen (DMN)', rows: [
+        { para: 'Beslistabellen staan in het register decision-tables van OpenRegister. Dossiq bewaart zijn eigen tabellen daar onder sleutels die met dossiq. beginnen en evalueert ze vanuit workflowstappen en het handhavingsadvies. Open OpenRegister om een tabel te lezen of te wijzigen.' }
+      ] },
+      { name: 'Financiële integratie: dwangsom-callback', desc: 'Configureer het gedeelde geheim waarmee ERP-betalingsbevestigingscallbacks voor dwangsomuitbetalingen worden gevalideerd.', rows: [
+        { note: 'Configureer het gedeelde geheim waarmee de X-Procest-Signature HMAC-SHA256-header op de openbare dwangsom-betalingsbevestigingscallback (/apps/dossiq/api/dwangsom/payment-callback) wordt gevalideerd. Zonder geconfigureerd geheim wordt elk callbackverzoek geweigerd (HTTP 401). Een niet-geconfigureerd geheim wordt nooit als een impliciete goedkeuring behandeld.', tone: 'plain' },
+        { note: 'Er is geen callbackgeheim ingesteld. Elke bevestiging van een uitbetaling wordt nu geweigerd met HTTP 401.', tone: 'warn' },
+        { text: 'Callbackgeheim voor uitbetalingen', value: '', hint: 'Gedeeld HMAC-SHA256-ondertekeningsgeheim. Geef deze waarde aan de ERP-/Integriq-integrator zodat deze X-Procest-Signature-headers kan ondertekenen.' },
+        { buttons: [['Willekeurig geheim genereren', ''], ['Opslaan', 'primary']] }
+      ] },
+      { name: 'StUF-ZKN-endpoints', desc: 'Uitgaande StUF-ZKN/BG-zaaksysteemendpoints per gemeente, met circuit-breakerstatus per endpoint. Endpoints, WSSE-inloggegevens en mTLS-certificaten worden beheerd door de platformbeheerder.', rows: [
+        { table: ['Naam', 'Gemeentecode', 'Aanvraag', 'SOAP-versie', 'Strategie', 'Gezondheid', 'Actief', 'Verbindingstest'], lines: [], empty: 'Nog geen StUF-endpoints geconfigureerd.' },
+        { note: 'Endpoints, inloggegevens (WSSE) en mTLS-certificaten worden beheerd door de platformbeheerder. Neem contact op met je beheerder om ze toe te voegen of te roteren.', tone: 'plain' }
+      ] },
+      { name: 'StUF-ZKN-auditlog', desc: 'Auditlog per aanroep voor uitgaande en inkomende StUF-SOAP-enveloppen (volledige XML, HTTP-status, duur, herhaalgeschiedenis).', rows: [
+        { pair: [{ label: 'Endpoint-ID', value: '' }, { label: 'Berichtsoort', value: '', select: true }, { label: 'Status', value: '', select: true }] },
+        { buttons: [['Opnieuw laden', ''], ['CSV exporteren', '']] },
+        { table: ['Verzonden op', 'Richting', 'Bericht', 'Functie', 'Status', 'HTTP', 'Duur (ms)'], lines: [], empty: 'Geen StUF-berichten voldoen aan de filters.' }
+      ] },
+      { name: 'Marktplaatsregister', desc: 'Verbind de OpenRegister-instantie die de Marktplaatspagina doorzoekt. Zonder verbinding blijft dossiq offline en toont het alleen de eigen sjablonen.', rows: [
+        { note: 'Een marktplaatsregister is een andere OpenRegister-instantie die zaakconfiguratie publiceert. Laat het adres leeg om dossiq offline te houden: er wordt niets van het netwerk opgehaald zolang er geen adres staat.' },
+        { text: 'Adres van het register', value: '', placeholder: 'https://registry.example.org' },
+        { text: 'Register op die instantie', value: '', placeholder: 'dossiq' },
+        { text: 'Token voor het register', value: '', hint: 'Het token wordt na opslaan nooit meer getoond. Laat het leeg om het opgeslagen token te behouden.' },
+        { buttons: [['Marktplaatsinstellingen opslaan', 'primary']] }
+      ] },
+      { name: 'Eerste keer', desc: 'Wat deze omgeving nog nodig heeft voordat er een zaak in kan. We melden het, we eisen het niet. Herstel het register met de knop Configuratie opnieuw importeren.', rows: [
+        { items: [['Een organisatie', 'Zaken, documenten en kalenders hangen aan een organisatie. OpenRegister bewaart die.', '', 'Klaar'], ['Een mailaccount', 'Kies de gedeelde mailbox waaruit de app verstuurt en zaakmail leest.', '', 'Nog open'], ['Een gepubliceerd zaaktype', 'Elke zaak volgt een zaaktype. Een concepttype neemt geen zaken aan.', '', 'Klaar'], ['Een rol met een houder', 'Een rol zonder iemand erin beslist niets. Geef minstens één rol een houder.', '', 'Klaar'], ['Een werkkalender', 'Termijnen tellen in werkdagen. Zonder kalender is elke termijn een gok.', '', 'Klaar'], ['DSO-intake', 'Staat uit: integriq is niet geïnstalleerd, dus het pakket dso-intake is geweigerd. Verzoeken uit het Omgevingsloket worden geen zaak.', '', 'Nog open', 'DSO-intake']] }
+      ] },
+      { name: 'Vereisten', desc: 'Wat dossiq nodig heeft om te draaien, en wat deze instantie heeft. Live gelezen, elke keer dat u deze pagina opent.', rows: [
+        { table: ['Platform', 'Wat het doet', 'Hier'], lines: [
+          [{ strong: 'PHP 8.3 of hoger' }, 'Deze instantie draait 8.4.22', present],
+          [{ strong: 'Nextcloud 32 tot 35' }, 'Deze instantie draait 34', present]
+        ] },
+        { table: ['PHP-extensie', 'Wat het doet', 'Hier'], lines: [
+          [{ strong: 'json' }, 'Leest en schrijft elke registerinhoud en elk manifest.', present],
+          [{ strong: 'mbstring' }, 'Telt en knipt tekst die geen platte ASCII is, in 19 diensten.', present],
+          [{ strong: 'zip' }, 'Pakt een zaaktype-export in en uit.', present]
+        ] },
+        { table: ['App', 'Wat het doet', 'Hier'], lines: [
+          [{ strong: 'OpenRegister' }, 'Bewaart elke zaak, elk zaaktype en elk object van dossiq.', present],
+          [{ strong: 'Integriq' }, 'Verstuurt en ontvangt over de gemeentelijke koppelingen.', present],
+          [{ strong: 'Filinq' }, 'Maakt en anonimiseert de documenten bij een zaak.', present],
+          [{ strong: 'Humaniq' }, 'Boekt de uren die een behandelaar op een zaak schrijft.', present],
+          [{ strong: 'Decidiq' }, 'Neemt een besluit dat een commissie nodig heeft.', present],
+          [{ strong: 'Portaliq' }, 'Toont de aanvrager zijn eigen zaak.', present],
+          [{ strong: 'Pipelinq' }, 'Draait de intake- en routeringspijplijnen.', present],
+          [{ strong: 'Hermiq' }, 'Beantwoordt de AI-ondersteunde stappen.', present],
+          [{ strong: 'Thematiq' }, 'Geeft de app de huisstijl van het overheidsontwerpsysteem.', present]
+        ] }
+      ] },
+      { name: 'Wat dossiq meelevert', desc: 'Elk zaaktype, elke status, elk resultaat en elke rol die dossiq plaatste, en of u die sindsdien veranderde. Een nieuwere meegeleverde versie wordt per object aangeboden en overschrijft nooit een wijziging van u.', rows: [
+        { select: 'Tonen', value: 'Zaaktypen' },
+        { table: ['Naam', 'Staat', 'Meegeleverde set', 'Versie', 'Nieuwere versie'], lines: [
+          [{ strong: 'Omgevingsvergunning Bouwactiviteit' }, { pill: 'Ongewijzigd', tone: 'success' }, 'vth', '1.3.0', 'Actueel'],
+          [{ strong: 'Sloopmelding' }, { pill: 'Ongewijzigd', tone: 'success' }, 'vth', '1.3.0', 'Actueel'],
+          [{ strong: 'Toezichtzaak Bouw' }, { pill: 'Ongewijzigd', tone: 'success' }, 'vth', '1.3.0', 'Actueel'],
+          [{ strong: 'Toezichtzaak Milieu' }, { pill: 'Ongewijzigd', tone: 'success' }, 'vth', '1.3.0', 'Actueel'],
+          [{ strong: 'Handhavingszaak' }, { pill: 'Ongewijzigd', tone: 'success' }, 'vth', '1.3.0', 'Actueel'],
+          [{ strong: 'Invorderingszaak' }, { pill: 'Ongewijzigd', tone: 'success' }, 'vth', '1.3.0', 'Actueel'],
+          [{ strong: 'Beroep' }, { pill: 'Ongewijzigd', tone: 'success' }, 'bezwaar-beroep', '1.6.0', 'Actueel'],
+          [{ strong: 'Melding Jeugdwet' }, { pill: 'Ongewijzigd', tone: 'success' }, 'jeugdwet', '1.14.0', 'Actueel'],
+          [{ strong: 'Aanbesteding' }, { pill: 'Ongewijzigd', tone: 'success' }, 'aanbesteding', '1.5.0', 'Actueel'],
+          [{ strong: 'Subsidie' }, { pill: 'Ongewijzigd', tone: 'success' }, 'subsidie', '1.4.0', 'Actueel'],
+          [{ strong: 'Bijstandsaanvraag' }, { pill: 'Ongewijzigd', tone: 'success' }, 'bijstandsaanvraag', '1.2.0', 'Actueel'],
+          [{ strong: 'Re-integratietraject' }, { pill: 'Ongewijzigd', tone: 'success' }, 're-integratietraject', '1.3.0', 'Actueel'],
+          [{ strong: 'Bezwaar' }, { pill: 'Ongewijzigd', tone: 'success' }, 'bezwaar-beroep', '1.6.0', 'Actueel'],
+          [{ strong: 'College-besluit' }, { pill: 'Ongewijzigd', tone: 'success' }, 'besluitvorming', '1.1.0', 'Actueel'],
+          [{ strong: 'Raadsbesluit' }, { pill: 'Ongewijzigd', tone: 'success' }, 'besluitvorming', '1.1.0', 'Actueel'],
+          [{ strong: 'Mandaatbesluit' }, { pill: 'Ongewijzigd', tone: 'success' }, 'besluitvorming', '1.1.0', 'Actueel'],
+          [{ strong: 'Wmo-melding' }, { pill: 'Door u gewijzigd', tone: 'warning' }, 'wmo-melding', '1.0.0', { buttons: [['Neem 1.1.0 en verlies uw wijziging', '']] }]
+        ] }
+      ] },
+      { name: 'Tenant-onboarding', desc: 'Volg een tenant door de zeven onboardingstappen, voer de go-live-gereedheidscontrole uit en activeer de tenant. Eenmalige inrichting, dus dit hoort hier en niet in de dagelijkse navigatie.', rows: [
+        { select: 'Tenant', value: 'Kies een tenant' },
+        { buttons: [['Vernieuwen', '', 'refresh']] },
+        { empty: 'Selecteer een tenant om de onboarding-voortgang te bekijken.' }
+      ] },
+      { name: 'Zaaktypebeheer', desc: 'Zaaktypen, met hun statussen, velden, berichten en werkstroom, beheert u op de pagina Zaaktypen.', rows: [
+        { buttons: [['Open de zaaktypen', '']] }
+      ] },
+      { name: 'AWB-termijndefinities', desc: 'Configureer wettelijke termijndefinities per zaaktype voor AWB-termijnbewaking (wettelijke grondslag, duur, geldigheid). Versiebeheer wordt afgedwongen bij opslaan.', rows: [
+        { note: 'Dagen en datums worden geteld in Europe/Amsterdam.', tone: 'plain' },
+        { buttons: [['Nieuwe termijndefinitie', '']] },
+        { table: ['Zaaktype', 'Grondslag', 'Duur', 'Versie', 'Telling', 'Gesloten dag', 'Geldig', 'Staat', 'Acties'], lines: [
+          [{ strong: 'omgevingsvergunning-kleinbouw' }, 'Ow 16.64 lid 1', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'omgevingsvergunning-bouwactiviteit' }, 'Ow 16.64 lid 1', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'sloopmelding' }, 'Bbl 7.10', '4 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'omgevingsvergunning-regulier' }, 'Wabo 3.9 lid 1', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'wmo-melding' }, 'Wmo 2015 art 2.3.5', '6 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'woo-verzoek' }, 'Woo art 4.4', '4 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'omgevingsvergunning' }, 'Ow 16.64 lid 1', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'klacht-behandeling' }, 'Awb 9:11 lid 1 en 2', '6 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'evenementenvergunning-2024' }, 'APV 1:2 lid 1 (model-APV), Awb 4:13 lid 2', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2024-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'evenementenvergunning' }, 'APV 1:2 lid 1 (model-APV), Awb 4:13 lid 2', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'zaaktype-cultuur-subsidie-2026' }, 'Awb 4:13 lid 2', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'melding-openbare-ruimte' }, 'Servicenorm, geen wettelijke beslistermijn', '2 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'building-permit' }, 'Servicenorm, geen wettelijke termijn (demo)', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'grant-application' }, 'Servicenorm, geen wettelijke termijn (demo)', '6 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'citizen-complaint' }, 'Servicenorm, geen wettelijke termijn (demo)', '6 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'foi-request' }, 'Servicenorm, geen wettelijke termijn (demo)', '30 dagen', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'parkeervergunning-bewoners' }, 'Awb 4:13 lid 2', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'kenteken-wijzigen-parkeervergunning' }, 'Servicenorm, geen wettelijke beslistermijn', '2 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'bezwaar' }, 'Awb 7:10 lid 1 en 3', '6 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'subsidieaanvraag' }, 'Awb 4:13 lid 2', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'zaaktype-innovatiefonds-2026' }, 'Awb 4:13 lid 2', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'bijstandsaanvraag' }, 'Awb 4:13 lid 2 (Participatiewet)', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }],
+          [{ strong: 'melding-jeugdwet' }, 'Awb 4:13 lid 2 (Jeugdwet)', '8 weken', 'v1', 'Kalenderdagen', 'Verschuift van een gesloten dag', '2026-01-01 → ∞', { pill: 'Actief', tone: 'success' }, { buttons: [['Nieuwe versie', '']] }]
+        ] }
+      ] },
+      { name: 'Urgentie in de werkvoorraad', desc: 'Wanneer een zaak kritiek of bijna is, en hoe zwaar prioriteit en stilliggen wegen in de volgorde.', rows: [
+        { note: 'Bepaalt de volgorde van de zaken die aan iemand zijn toegewezen. Een zaaktype kan de twee drempels zelf instellen.', tone: 'plain' },
+        { pair: [{ label: 'Kritiek vanaf, werkdagen voor de termijn', value: '3', hint: 'Van 0 tot 60. Standaard 3.' }, { label: 'Bijna vanaf, werkdagen voor de termijn', value: '7', hint: 'Van 0 tot 120. Standaard 7.' }] },
+        { pair: [{ label: 'Gewicht van de prioriteit', value: '10', hint: 'Punten per stap van laag naar spoed, 0 tot 50. Standaard 10.' }, { label: 'Gewicht van stilliggen', value: '0,5', hint: 'Punten per dag zonder activiteit, 0 tot 1,5. Standaard 0,5.' }] },
+        { buttons: [['Opslaan', 'primary']] }
+      ] },
+      { name: 'Mandaatmatrix: administratie', desc: 'Configureer mandaatbesluiten, organisatierollen, roltoewijzingen en importeer oude mandaatexports', rows: [
+        { select: 'Secties', value: 'Besluiten' },
+        { buttons: [['Nieuw mandaat', ''], ['Importeren uit Decidiq', '']] },
+        { table: ['#', 'Naam', 'Status', 'Inwerkingtreding', 'Vervaldatum', ''], lines: [
+          ['1', 'Mandaatbesluit Zuiddrecht 2026', { pill: 'Vastgesteld' }, '—', '—', { buttons: [['Bewerken', '']] }]
+        ] }
+      ] },
+      { name: 'Adviesinstanties', desc: 'Afdelingen en externe instanties die een adviesaanvraag kunnen ontvangen. Elke instantie is een object in OpenRegister; bij het vragen van advies zoekt een behandelaar hier op naam of specialisatie.', rows: [
+        { buttons: [['Adviesinstantie toevoegen', 'primary']] },
+        { text: 'Zoeken op naam of specialisatie', value: 'brand', hint: 'Op "brand" staan de 3 instanties met specialisatie brandveiligheid bovenaan; alle 15 blijven te kiezen.' },
+        { table: ['Naam', 'Soort', 'Contactgroep', 'E-mailadres', 'Specialisaties', ''], lines: [
+          ['Brandweer Zuiddrecht', 'Interne afdeling', 'dossiq-brandweer', 'brandweer@zuiddrecht.example', 'brandveiligheid, evenementen', { buttons: [['Bewerken', '']] }],
+          ['Veiligheidsregio Midden', 'Externe organisatie', '—', 'advies@vrmidden.example', 'brandveiligheid, crisisbeheersing', { buttons: [['Bewerken', '']] }],
+          ['GGD Regio Utrecht', 'Externe organisatie', '—', 'advies@ggdru.example', 'brandveiligheid, gezondheid', { buttons: [['Bewerken', '']] }],
+          ['Welstandscommissie', 'Externe organisatie', '—', 'secretaris@welstand.example', 'welstand, monumenten', { buttons: [['Bewerken', '']] }],
+          ['Mobiliteit en verkeer', 'Interne afdeling', 'dossiq-mobiliteit', 'verkeer@zuiddrecht.example', 'verkeer, parkeren', { buttons: [['Bewerken', '']] }]
+        ] },
+        { note: '5 van 15. Een externe instantie zonder Nextcloud-account krijgt de aanvraag per e-mail: nummer, onderwerp, vraag, termijn en een beveiligde antwoordlink waarmee zij het advies uploadt en de uitkomst kiest.', tone: 'plain' }
+      ] },
+      { name: 'Privacy: datalekken', desc: 'Het datalekregister staat in dossiq zelf. Wie de rolpermissie privacy heeft, legt daar datalekken vast, volgt ze en exporteert ze.', rows: [
+        { buttons: [['Datalekregister openen', '']] }
+      ] },
+      { name: 'Archivering', desc: 'Hoe vaak een beoordelaar wordt herinnerd aan de archiefbeslissingen die bij hem liggen. De instelling staat in OpenRegister, dat het archiveringsproces uitvoert; dossiq bewaart er geen kopie van.', rows: [
+        { text: 'Herinneringsfrequentie voor beoordelingen', value: 'P7D', hint: 'Een ISO 8601-duur, bijvoorbeeld P7D voor elke zeven dagen.' },
+        { buttons: [['Opslaan', 'primary']] }
+      ] },
+      { name: 'Woo-beoordelingsrapportages', desc: 'Kies welke Woo-beoordelingsrapportages je organisatie gebruikt, en wie de productie per beoordelaar mag lezen.', rows: [
+        { note: 'Beide rapportages staan uit tot je ze aanzet. De productierapportage telt wat elke beoordelaar per dag deed, dus alleen de groep die je noemt mag die lezen.', tone: 'plain' },
+        { text: 'Lezersgroep voor de productierapportage', value: '', hint: 'Het id van een bestaande Nextcloud-groep. Beheerders buiten die groep kunnen de rapportage ook niet lezen.' },
+        { switch: 'Productie per beoordelaar per dag rapporteren', on: false },
+        { switch: 'Verzamelde mail rapporteren per afzender, ontvanger en domein', on: false },
+        { buttons: [['Opslaan', 'primary']] },
+        { note: 'Opslaan geweigerd: de lezersgroep ontbreekt. Vul het id van een bestaande Nextcloud-groep in voordat je de productierapportage aanzet.', tone: 'warn', exempt: 'banner' }
+      ] },
+      { name: 'Verwerkingen (FG)', desc: 'Het verwerkingenoverzicht voor de functionaris gegevensbescherming staat in dossiq zelf: daar leest de FG-rol de catalogus, classificeert verwerkingen en exporteert een inzageverzoek.', rows: [
+        { buttons: [['Verwerkingenoverzicht openen', '']] }
+      ] },
+      { name: 'Rolset van de gemeente', desc: 'Een meegeleverde set roltypen: behandelaar, coördinator, teamleider, intake, archief en lezer. Slapend tot een beheerder hem in gebruik neemt; één handeling, vastgelegd met wie en wanneer.', rows: [
+        { table: ['Rol', 'Toekenningen', ''], lines: [
+          ['Behandelaar', '12', { pill: 'In gebruik' }],
+          ['Coördinator', '2', { pill: 'In gebruik' }],
+          ['Teamleider', '0', { pill: 'In gebruik' }],
+          ['Intake', '0', { pill: 'In gebruik' }],
+          ['Archief', '0', { pill: 'In gebruik' }],
+          ['Lezer', '0', { pill: 'In gebruik' }]
+        ] },
+        { note: 'In gebruik genomen door Anouk Bakker op 3 okt 2026. Voor die datum stond hier: Slapend, met de knop In gebruik nemen; na ongedaan maken staat de set weer slapend.', tone: 'plain' },
+        { buttons: [['Ongedaan maken', '']] },
+        { note: 'Ongedaan maken geweigerd: de rol Behandelaar is in gebruik (12 toekenningen). Haal die toekenningen eerst weg.', tone: 'error', exempt: 'banner' }
+      ] }
+    ];
+    return { apps, tabs, sections };
+  }
+}
+</script>
+</body>
+</html>

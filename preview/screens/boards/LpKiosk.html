@@ -3,12 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>launchpad: kioskscherm</title>
+<title>launchpad: schermweergave van het dashboard Vandaag</title>
 <style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1920px;position:relative}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0}
 a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)}
+.lp-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(52px,auto);gap:16px;align-items:stretch}
+.lp-card{background:#ffffff;border:1px solid var(--sc-work-line, #e4e6ea);border-radius:var(--sc-radius-lg, 12px);box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column}
+.lp-kop{grid-column:1 / -1;display:flex;flex-direction:column;justify-content:flex-end;height:52px;box-sizing:border-box;padding:0 0 4px;border-bottom:1px solid var(--sc-work-line, #e4e6ea)}
+.lp-kop h2{margin:0;font-size:20px;font-weight:700;line-height:22px}
+.lp-kop span{font-size:14px;line-height:17px;color:var(--sc-work-muted, #5e6168)}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:1 / -1}
+.r2{grid-row:span 2}.r3{grid-row:span 3}.r4{grid-row:span 4}.r6{grid-row:span 6}.r7{grid-row:span 7}
+.lp-first{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width: 1200px){
+  .c2,.c3{grid-column:span 4}
+  .c8{grid-column:1 / -1}
+  .lp-tile{grid-column:span 2}
+}
+@media (max-width: 760px){
+  .lp-grid > *{grid-column:1 / -1 !important;grid-row:auto !important}
+  .lp-tile{grid-column:span 3 !important}
+  .lp-first{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <link rel="stylesheet" href="../screens.css">
 <script src="../theme.js" defer></script>
@@ -16,71 +34,160 @@ a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)
 <body>
 <div class="sc-board" data-board="LpKiosk">
 
-<div style="position: relative; font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #1b1c1d); background: var(--sc-work-chip, #f0f1f3); width: 100%; height: 1080px; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column">
-  <header style="display: flex; align-items: center; gap: 24px; height: 128px; padding: 0 56px; background: var(--sc-primary-deep, #234a78); color: #ffffff; flex: none">
-    <img src="../assets/zuiddrecht/emblem.svg" alt="" style="height: 64px; width: auto; background: #ffffff; border-radius: 10px; padding: 6px" data-sc-logo="emblem">
-    <h1 style="flex: 1; margin: 0; font-size: 48px; font-weight: 700; line-height: 1.1">Vandaag in Zuiddrecht</h1>
-    <span style="display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1"><strong style="font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums">12.14</strong><span style="font-size: 22px; color: var(--sc-primary-light, #eaf0f7)">Maandag 5 oktober</span></span>
-  </header>
+<div style="font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #1b1c1d); background: #ffffff; box-sizing: border-box; display: flex; flex-direction: column">
+<div style="position: relative; width: 100%; height: 1080px; box-sizing: border-box; overflow: hidden; background: var(--sc-work-ground, #f5f6f8); display: flex; flex-direction: column">
+  <main class="lp-grid" style="position: relative; flex: 1 1 auto; width: 100%; box-sizing: border-box; padding: 20px 28px 28px">
 
-  <main style="flex: 1 1 auto; display: grid; grid-template-columns: 1.15fr 1fr 0.9fr; grid-template-rows: 1fr 1fr; gap: 28px; padding: 36px 56px 88px">
-    <section aria-labelledby="k-lunch" style="grid-row: span 2; background: #ffffff; border-radius: 18px; padding: 32px 36px; display: flex; flex-direction: column; gap: 18px">
-      <h2 id="k-lunch" style="margin: 0; font-size: 34px; font-weight: 700; display: flex; align-items: center; gap: 14px"><svg width="40" height="40" viewbox="0 0 24 24" fill="#3669a5" style="fill:var(--sc-primary, #3669a5)"><path d="M11,9H9V2H7V9H5V2H3V9C3,11.12 4.66,12.84 6.75,12.97V22H9.25V12.97C11.34,12.84 13,11.12 13,9V2H11V9M16,6V14H18.5V22H21V2C18.24,2 16,4.24 16,6Z"></path></svg>Lunch in de kantine</h2>
-      <span style="font-size: 22px; color: var(--sc-work-muted, #5e6168)">Open van 11.45 tot 13.45 · 2e verdieping</span>
-      
-        <div style="display: flex; align-items: baseline; gap: 16px; padding: 18px 0; border-top: 2px solid var(--sc-work-soft, #eef0f3)">
-          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 28px; font-weight: 600">Erwtensoep met roggebrood</strong><span style="font-size: 20px; color: var(--sc-work-muted, #5e6168)">Soep van de dag</span></span>
-          <strong style="font-size: 28px; font-variant-numeric: tabular-nums">€ 2,40</strong>
+    <div class="c6 r2" style="display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; min-width: 0">
+      <div style="display: flex; align-items: center; gap: 16px; min-width: 0">
+        <img src="../assets/zuiddrecht/emblem.svg" alt="" style="height: 52px; width: auto" data-sc-logo="emblem">
+        <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+          <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15">Vandaag</h1>
+          <span style="font-size: 15px; color: var(--sc-work-muted, #5e6168)">Goedemorgen · dinsdag 24 november 2026 · week 48</span>
         </div>
-      
-        <div style="display: flex; align-items: baseline; gap: 16px; padding: 18px 0; border-top: 2px solid var(--sc-work-soft, #eef0f3)">
-          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 28px; font-weight: 600">Groentecurry met rijst</strong><span style="font-size: 20px; color: var(--sc-work-muted, #5e6168)">Vegetarisch</span></span>
-          <strong style="font-size: 28px; font-variant-numeric: tabular-nums">€ 5,90</strong>
-        </div>
-      
-        <div style="display: flex; align-items: baseline; gap: 16px; padding: 18px 0; border-top: 2px solid var(--sc-work-soft, #eef0f3)">
-          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 28px; font-weight: 600">Broodje kroket</strong><span style="font-size: 20px; color: var(--sc-work-muted, #5e6168)">Van de Zuiddrechtse bakker</span></span>
-          <strong style="font-size: 28px; font-variant-numeric: tabular-nums">€ 3,20</strong>
-        </div>
-      
-        <div style="display: flex; align-items: baseline; gap: 16px; padding: 18px 0; border-top: 2px solid var(--sc-work-soft, #eef0f3)">
-          <span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 28px; font-weight: 600">Salade met geitenkaas</strong><span style="font-size: 20px; color: var(--sc-work-muted, #5e6168)">Vegetarisch</span></span>
-          <strong style="font-size: 28px; font-variant-numeric: tabular-nums">€ 4,80</strong>
-        </div>
-      
+      </div>
+    </div>
+
+    
+      <a href="DqDashboard.html" class="lp-card c2 r2" style="padding: 14px 18px; flex-direction: row; align-items: center; gap: 14px; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+        <span style="flex: none; width: 40px; height: 40px; border-radius: 8px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7h18v13H3zM8 7V4h8v3M3 12h18"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.2"><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><strong style="color: var(--sc-work-ink, #1b1c1d)">dossiq</strong> · Zaken</span><span style="display: flex; align-items: baseline; gap: 6px"><strong style="font-size: 28px; font-weight: 700; line-height: 1.1">10</strong><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">open zaken</span></span></span>
+      </a>
+    
+      <a href="DqDashboard.html" class="lp-card c2 r2" style="padding: 14px 18px; flex-direction: row; align-items: center; gap: 14px; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+        <span style="flex: none; width: 40px; height: 40px; border-radius: 8px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 7v5l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"></path></svg></span>
+        <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; line-height: 1.2"><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><strong style="color: var(--sc-work-ink, #1b1c1d)">dossiq</strong> · Termijnen</span><span style="display: flex; align-items: baseline; gap: 6px"><strong style="font-size: 28px; font-weight: 700; line-height: 1.1">0</strong><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">termijn deze week</span></span></span>
+      </a>
+    
+
+    <section aria-label="Weer Zuiddrecht" class="lp-card c2 r2" style="padding: 14px 18px; flex-direction: row; align-items: center; gap: 14px">
+      <svg width="44" height="44" viewbox="0 0 24 24" fill="#e0a030" aria-hidden="true" style="flex: none"><path d="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z"></path></svg>
+      <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.2"><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Zuiddrecht</span><span style="display: flex; align-items: baseline; gap: 8px"><strong style="font-size: 28px; font-weight: 700; line-height: 1.1">-1 °C</strong><span style="font-size: 14px; color: var(--sc-work-text, #3d4047)">Helder</span></span></span>
     </section>
 
-    <section aria-labelledby="k-news" style="grid-row: span 2; background: #ffffff; border-radius: 18px; padding: 32px 36px; display: flex; flex-direction: column; gap: 6px">
-      <h2 id="k-news" style="margin: 0 0 10px; font-size: 34px; font-weight: 700">Nieuws</h2>
-      
-        <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 0; border-top: 2px solid var(--sc-work-soft, #eef0f3)"><strong style="font-size: 27px; font-weight: 600; line-height: 1.25">Fietsbrug over de Stadshaven is open</strong><span style="font-size: 20px; color: var(--sc-work-muted, #5e6168)">Communicatie · vandaag</span></div>
-      
-        <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 0; border-top: 2px solid var(--sc-work-soft, #eef0f3)"><strong style="font-size: 27px; font-weight: 600; line-height: 1.25">Gemeentesecretaris praat u bij op donderdag 15 oktober, 12.30 in de kantine</strong><span style="font-size: 20px; color: var(--sc-work-muted, #5e6168)">Bestuurszaken · vandaag</span></div>
-      
-        <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 0; border-top: 2px solid var(--sc-work-soft, #eef0f3)"><strong style="font-size: 27px; font-weight: 600; line-height: 1.25">Nieuwe werkwijze Woo-verzoeken vanaf 1 november</strong><span style="font-size: 20px; color: var(--sc-work-muted, #5e6168)">Team informatie · vandaag</span></div>
-      
-        <div style="display: flex; flex-direction: column; gap: 6px; padding: 18px 0; border-top: 2px solid var(--sc-work-soft, #eef0f3)"><strong style="font-size: 27px; font-weight: 600; line-height: 1.25">Welkom Yasmina, Thomas en Lotte</strong><span style="font-size: 20px; color: var(--sc-work-muted, #5e6168)">P&O · vrijdag</span></div>
-      
+    <section aria-labelledby="lp-eerst" class="lp-card c8 r3" style="padding: 16px 20px 18px; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+        <h2 id="lp-eerst" style="margin: 0; font-size: 16px; font-weight: 700">Vandaag eerst</h2>
+        <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Wat uit uw apps vandaag aandacht vraagt</span>
+      </div>
+      <div class="lp-first">
+        
+          <a href="DqCase.html" style="display: flex; align-items: center; gap: 14px; min-width: 0; padding: 12px 14px 12px 16px; border: 1px solid var(--sc-work-soft, #eef0f3); border-left: 4px solid var(--sc-accent, #cc0000); border-radius: 8px; background: #fbfbfc; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Parkeervergunning Kerkstraat 12</strong><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Zaken over hun termijn</span><span style="margin-top: 2px; align-self: flex-start; padding: 1px 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); color: var(--sc-work-text, #3d4047); font-size: 12px; font-weight: 600">dossiq</span></span>
+            <span style="flex: none; display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 8px; background: var(--sc-primary, #3669a5); color: #ffffff; font-size: 13px; font-weight: 600">Zaak openen</span>
+          </a>
+        
+          <a href="DqCase.html" style="display: flex; align-items: center; gap: 14px; min-width: 0; padding: 12px 14px 12px 16px; border: 1px solid var(--sc-work-soft, #eef0f3); border-left: 4px solid var(--sc-accent, #cc0000); border-radius: 8px; background: #fbfbfc; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Woo-verzoek bomenkap Lindelaan</strong><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Zaken over hun termijn</span><span style="margin-top: 2px; align-self: flex-start; padding: 1px 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); color: var(--sc-work-text, #3d4047); font-size: 12px; font-weight: 600">dossiq</span></span>
+            <span style="flex: none; display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 8px; background: var(--sc-primary, #3669a5); color: #ffffff; font-size: 13px; font-weight: 600">Zaak openen</span>
+          </a>
+        
+      </div>
     </section>
 
-    <section aria-labelledby="k-weer" style="background: #ffffff; border-radius: 18px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px">
-      <h2 id="k-weer" style="margin: 0; font-size: 30px; font-weight: 700">Weer</h2>
-      <div style="display: flex; align-items: center; gap: 20px"><svg width="84" height="84" viewbox="0 0 24 24" fill="#3669a5" style="fill:var(--sc-primary, #3669a5)"><path d="M6.5,20Q4.22,20 2.61,18.43Q1,16.85 1,14.58Q1,12.63 2.17,11.1Q3.35,9.57 5.25,9.15Q5.88,6.85 7.75,5.43Q9.63,4 12,4Q14.93,4 16.96,6.04Q19,8.07 19,11Q20.73,11.2 21.86,12.5Q23,13.78 23,15.5Q23,17.38 21.69,18.69Q20.38,20 18.5,20Z"></path></svg><span style="display: flex; flex-direction: column"><strong style="font-size: 64px; line-height: 1">14°</strong><span style="font-size: 22px; color: var(--sc-work-muted, #5e6168)">Bewolkt, droog</span></span></div>
-      <span style="font-size: 20px; color: var(--sc-work-text, #3d4047)">Vanmiddag 16°, na 17.00 kans op een bui</span>
+    <article aria-labelledby="w-ann" class="lp-card c4 r3" style="box-shadow: inset 4px 0 0 var(--sc-primary, #3669a5); padding: 16px 20px 16px 24px; gap: 8px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <span style="padding: 2px 10px; border-radius: 12px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); font-size: 13px; font-weight: 600">Aankondiging</span>
+        <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Team informatie · vandaag 08:30</span>
+      </div>
+      <h2 id="w-ann" style="margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3">Nieuwe werkwijze Woo-verzoeken vanaf 1 november</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--sc-work-text, #3d4047)">Vanaf 1 november registreert u elk Woo-verzoek in dossiq, ook als het via de balie of de telefoon binnenkomt. Het team informatie toetst daarna binnen twee werkdagen. Lees de werkinstructie voordat u een nieuw verzoek aanneemt.</p>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+        <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--sc-primary, #3669a5); color: #ffffff; font: 600 14px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg>Gelezen</button>
+        <button type="button" aria-label="Gelezen, niet meer tonen" title="Gelezen, niet meer tonen" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--sc-work-field, #828a95); border-radius: 8px; background: #ffffff; color: var(--sc-work-text, #3d4047)"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+        <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Vóór vrijdag · 128 van 164 bevestigd</span>
+        <a href="#" style="margin-left: auto; font-size: 13px; font-weight: 600; text-decoration: none">Openen</a>
+      </div>
+    </article>
+
+    <section aria-label="Tussenkop: Vandaag aan het werk" class="lp-kop"><h2>Vandaag aan het werk</h2><span>Mail, agenda, zaken en werkpakketten</span></section>
+
+    <section aria-labelledby="w-mail" class="lp-card c3 r7" style="padding: 16px 18px 12px; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 id="w-mail" style="margin: 0; font-size: 16px; font-weight: 700">Ongelezen mail</h2><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Mail</span></div>
+      <div role="status" style="flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 12px; text-align: center">
+        <span style="width: 48px; height: 48px; border-radius: 24px; background: var(--sc-work-chip, #f0f1f3); color: var(--sc-work-muted, #5e6168); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg></span>
+        <strong style="font-size: 15px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Meld je aan om dit te zien</strong>
+        <span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #5e6168)">Deze widget toont de mail van wie is aangemeld. Op een scherm zonder aanmelding blijft hij leeg.</span>
+      </div>
     </section>
 
-    <section aria-labelledby="k-wait" style="background: #ffffff; border-radius: 18px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px">
-      <h2 id="k-wait" style="margin: 0; font-size: 30px; font-weight: 700">Wachttijd balie</h2>
-      <strong style="font-size: 64px; line-height: 1">6 min</strong>
-      <span style="font-size: 22px; color: var(--sc-work-text, #3d4047)">9 mensen wachten · 4 balies open</span>
-      <span style="font-size: 18px; color: var(--sc-work-muted, #5e6168)">Ververst elke minuut</span>
+    <section aria-labelledby="lp-agenda" class="lp-card c3 r7" style="padding: 16px 18px 12px; gap: 2px">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px"><h2 id="lp-agenda" style="margin: 0; font-size: 16px; font-weight: 700">Agenda vandaag</h2><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">5 afspraken</span></div>
+      
+        <div style="display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span style="flex: 0 0 48px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">09:30</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Teamstart Vergunningen</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stadskantoor, kamer 2.14</span></span>
+          
+        </div>
+      
+        <div style="display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span style="flex: 0 0 48px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">11:00</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Overleg vergunningverlening Havenpark</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Talk · online, 4 deelnemers</span></span>
+          <a href="#" style="flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: 8px; background: var(--sc-primary, #3669a5); color: #ffffff; font-size: 13px; font-weight: 600; text-decoration: none">Deelnemen</a>
+        </div>
+      
+        <div style="display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span style="flex: 0 0 48px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">13:30</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Afspraak met de heer Van Wijk</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stadskantoor, balie 3</span></span>
+          
+        </div>
+      
+        <div style="display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span style="flex: 0 0 48px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">14:00</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Bellen met M. de Graaf</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Telefonisch</span></span>
+          
+        </div>
+      
+        <div style="display: flex; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span style="flex: 0 0 48px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums">14:30</span>
+          <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Spreekuur bouwen en wonen</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stadskantoor, balie 3</span></span>
+          
+        </div>
+      
+      <a href="#" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--sc-work-soft, #eef0f3); font-size: 14px; font-weight: 600">Agenda openen</a>
     </section>
+
+    <section aria-labelledby="w-zaken" class="lp-card c3 r7" style="padding: 16px 18px 12px; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 id="w-zaken" style="margin: 0; font-size: 16px; font-weight: 700">Mijn zaken</h2><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">dossiq</span></div>
+      <div role="status" style="flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 12px; text-align: center">
+        <span style="width: 48px; height: 48px; border-radius: 24px; background: var(--sc-work-chip, #f0f1f3); color: var(--sc-work-muted, #5e6168); display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg></span>
+        <strong style="font-size: 15px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Meld je aan om dit te zien</strong>
+        <span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #5e6168)">Deze widget toont de zaken van wie is aangemeld. Op een scherm zonder aanmelding blijft hij leeg.</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="w-op" class="lp-card c3 r7" style="padding: 16px 18px 12px; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 id="w-op" style="margin: 0; font-size: 16px; font-weight: 700">Mijn werkpakketten</h2><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">OpenProject · 4 open</span></div>
+      
+        <a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3); color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+          <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Welstandsadvies verwerken</span><span style="flex: none; font-size: 12px; font-weight: 700; color: var(--sc-accent-deep, #a30000)">vandaag</span></span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--sc-work-muted, #5e6168)"><span style="display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78)">In uitvoering</span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Project Havenpark</span></span>
+        </a>
+      
+        <a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3); color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+          <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Planning inspraakavond 3 december</span><span style="flex: none; font-size: 12px; font-weight: 700; color: var(--sc-accent-deep, #a30000)">morgen</span></span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--sc-work-muted, #5e6168)"><span style="display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--sc-work-chip, #f0f1f3); color: var(--sc-work-text, #3d4047)">Nieuw</span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Project Havenpark</span></span>
+        </a>
+      
+        <a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3); color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+          <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Raming herinrichting Stadshaven</span><span style="flex: none; font-size: 12px; color: var(--sc-work-muted, #5e6168)">vr 27 nov</span></span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--sc-work-muted, #5e6168)"><span style="display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #fdf3e1; color: #7a4d00">Wacht op reactie</span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Stadshaven fase 2</span></span>
+        </a>
+      
+        <a href="#" style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0; border-top: 1px solid var(--sc-work-soft, #eef0f3); color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+          <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Evaluatie pilot deelauto's</span><span style="flex: none; font-size: 12px; color: var(--sc-work-muted, #5e6168)">4 dec</span></span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--sc-work-muted, #5e6168)"><span style="display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78)">In uitvoering</span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Mobiliteit 2026</span></span>
+        </a>
+      
+      <a href="#" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--sc-work-soft, #eef0f3); font-size: 14px; font-weight: 600">Alles in OpenProject</a>
+    </section>
+
   </main>
-
-  <div aria-label="Wisselt automatisch tussen 4 dashboards" style="position: absolute; right: 40px; bottom: 26px; display: flex; align-items: center; gap: 16px; padding: 10px 18px; border-radius: 24px; background: rgba(27,28,29,0.72); color: #ffffff; font-size: 18px">
-    <span style="display: flex; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.4)"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: #ffffff"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.4)"></span><span style="width: 12px; height: 12px; border-radius: 6px; background: rgba(255,255,255,0.4)"></span></span>
-    <span>2 van 4 · volgende over 18 s</span>
-  </div>
+    <div aria-label="Scherm 2 van 4, wisselt automatisch" style="position: absolute; right: 28px; bottom: 16px; display: flex; gap: 6px">
+      <span style="width: 8px; height: 8px; border-radius: 4px; background: rgba(27,28,29,0.2)"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: rgba(27,28,29,0.55)"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: rgba(27,28,29,0.2)"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: rgba(27,28,29,0.2)"></span>
+    </div>
+</div>
+  <p style="margin: 12px 28px 0; display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.5; color: var(--sc-work-muted, #5e6168)"><span style="flex: none; padding: 1px 8px; border: 1px dashed var(--sc-work-field, #828a95); border-radius: 10px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Ontwerpnotitie</span><span>Schermweergave: gelijk aan het dashboard, zonder bovenbalk en zonder eigen balk; een klok is een widget. Het kader is het 1920 bij 1080 scherm met het bovenste deel van bord LpToday: dezelfde kop van het dashboard (zonder naam en zonder het menu Meer, want niemand is aangemeld), hetzelfde grid, dezelfde kaarten, dezelfde afstanden en kleuren. Widgets die een aanmelding nodig hebben, zoals Ongelezen mail en Mijn zaken, tonen rustig Meld je aan om dit te zien, met hun eigen kop. Een afspeellijst wisselt zonder balk; alleen vier stipjes rechtsonder zeggen welk dashboard aan de beurt is.</span></p>
 </div>
 </div>
 </body>

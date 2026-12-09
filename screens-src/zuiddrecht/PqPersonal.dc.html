@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>pipelinq: persoonlijke instellingen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.nai-achter>div{flex:1 1 auto}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: grid; height: 900px; overflow: hidden">
+  <div class="nai-achter" aria-hidden="true" inert style="grid-area: 1 / 1; display: flex; flex-direction: column"><dc-import name="PqDashboard" hint-size="100%,1251px"></dc-import></div>
+  <div style="grid-area: 1 / 1; position: relative; z-index: 20; background: rgba(27,28,29,0.45); display: flex; justify-content: center; align-items: flex-start; padding: 88px 16px 24px; box-sizing: border-box">
+    <dc-import name="NcAppSettings" app="Pipelinq" version="0.5.7" active="Meldingen" height="760" sections="{{ sections }}" hint-size="900px,760px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Pipelinq's own settings dialog (NcAppSettingsDialog), opened from Persoonlijke instellingen in the navigation.
+    // Replaces the Pipelinq section drawn inside Nextcloud's personal settings (decision 11 Oct 2026). Same sections
+    // as PqSynchronisation, which shows this dialog scrolled to E-mail en agenda.
+    const sections = [
+      // CnNotificationPreferences in the board look: OpenRegister's pipelinq notifications by schema, one column per
+      // channel the platform declares (pipelinq declares only Nextcloud's own).
+      { name: 'Meldingen', desc: 'Kies welke meldingen je wilt krijgen. Wat je niet aanpast, volgt de standaard van de app.', rows: [
+        { matrix: 'Gebeurtenis', cols: ['In Nextcloud'], lines: [
+          ['Lead', null],
+          ['Er komt een nieuwe lead binnen', [true]],
+          ['Een lead is gewonnen', [true]],
+          ['Een lead is verloren', [true]],
+          ['Een lead die aan mij is toegewezen verandert', [true]],
+          ['Een lead van mij wordt stil: 12 dagen zonder activiteit, 2 dagen voor de grens', [true]],
+          ['Een lead van mij is over de sluitdatum en 7 dagen niet opgepakt: ook naar mijn leidinggevende', [true]],
+          ['Klant', null],
+          ['Een klant van mij verandert', [true]],
+          ['Taak', null],
+          ['Een taak die aan mij is toegewezen is afgerond', [true]],
+          ['Een taak die aan mij is toegewezen verloopt', [true]],
+          ['Een taak die aan mij is toegewezen verandert', [true]],
+          ['Ticket', null],
+          ['Een ticket dat aan mij is toegewezen verandert', [true]],
+          ['Er komt een nieuw ticket binnen', [true]],
+          ['Een verzoek van mij nadert de termijn: 5 dagen voor de afspraak', [true]],
+          ['Enquêteantwoord', null],
+          ['Een ontevreden klant moet worden opgevolgd', [true]],
+          ['Contract', null],
+          ['Een contract van mij nadert de verlenging', [true]],
+          ['Contactpersoon', null],
+          ['Er is een nieuw contact toegevoegd', [true]],
+          ['Aanvraag', null],
+          ['Er komt een nieuwe aanvraag binnen via de website', [false]]
+        ] }
+      ] },
+      { name: 'Contacten', desc: 'Je records in Pipelinq en je Nextcloud-adresboek.', rows: [
+        { facts: [['Status', 'Gesynchroniseerd'], ['Gekoppeld', '412 inwoners, bedrijven en contacten'], ['Laatste keer', '7 okt 2026, 09:12, 3 kaarten bijgewerkt'], ['Adresboek', 'Pipelinq CRM']] },
+        { note: 'Nieuwe kaarten komen hier. Andere adresboeken worden alleen gelezen.', tone: 'plain' },
+        { switch: 'Wijzigingen terugschrijven naar Nextcloud Contacten', hint: 'Sla je een inwoner, bedrijf of contact op, dan krijgt de kaart de wijziging ook.', on: true },
+        { note: 'Kon niet worden geschreven: Bakkerij De Graaf', tone: 'warn' },
+        { buttons: [['Nu synchroniseren', ''], ['Importeren uit Nextcloud Contacten', '']] }
+      ] },
+      { name: 'E-mail en agenda', desc: 'Mail en afspraken gekoppeld aan je klanten. De mail zelf blijft in Nextcloud Mail.', rows: [
+        { switch: 'E-mailsynchronisatie aanzetten', hint: 'Mail uit het gekozen account komt bij het contact met hetzelfde e-mailadres.', on: true },
+        { radios: 'Account', options: [['p.jansen@zuiddrecht.nl', 'Persoonlijke mailbox', true], ['klantcontact@zuiddrecht.nl', 'Gedeelde mailbox van klantcontact', false]] },
+        { text: 'Overslaan, kommagescheiden', value: 'noreply@zuiddrecht.nl, nieuwsbrief@zuiddrecht.nl', hint: 'Mail van of naar deze adressen wordt niet gekoppeld.' },
+        { facts: [['Laatste keer', 'vandaag om 09:40'], ['Gekoppeld', '14 van 52 mails bij de laatste keer'], ['Laatste fout', 'geen']] },
+        { note: 'Pipelinq bewaart onderwerp, afzender en datum. De inhoud lees je in Nextcloud Mail.', tone: 'plain' },
+        { buttons: [['Nu synchroniseren', '']] }
+      ] },
+      { name: 'Inloggegevens', desc: 'Je eigen accounts bij andere diensten. Ze staan versleuteld opgeslagen.', rows: [
+        { items: [['KvK API, persoonlijke sleutel', 'Prospectverkenning · toegevoegd 12 september', 'Verwijderen']] },
+        { buttons: [['Inloggegevens toevoegen', '']] }
+      ] },
+      { name: 'Rondleiding', desc: 'Aan de slag: 13 stappen, van een klant tot een gefactureerd contract. Je rondde hem af op 3 september.', rows: [
+        { buttons: [['Rondleiding opnieuw starten', '']] }
+      ] },
+      // CnAppRoot's saved-views section, last in the navigation; pieter has no view in his menu yet.
+      { name: 'Weergaven in mijn menu', desc: 'Deze opgeslagen weergaven staan onderaan je menu onder Mijn weergaven, in deze volgorde. Sleep een regel of gebruik de pijltjestoetsen. Een weergave zet je in het menu met Toevoegen aan menu in het zijpaneel van een lijst.', rows: [
+        { note: 'Je menu heeft nog geen weergaven.', tone: 'plain' },
+        { select: 'Weergave toevoegen', value: 'Kies een opgeslagen weergave', hint: 'Je ziet je eigen weergaven, de weergaven die met je zijn gedeeld en de standaardweergaven. Een nieuwe weergave komt onderaan.' }
+      ] }
+    ];
+    return { sections };
+  }
+}
+</script>
+</body>
+</html>

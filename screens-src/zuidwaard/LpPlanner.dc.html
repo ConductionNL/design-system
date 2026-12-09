@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Zuidwaard Launchpad: start van de planner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#243b6b}a:hover{color:#182a4f}
+.w-h{font-family:'Source Sans 3',system-ui,sans-serif;color:#243b6b;font-weight:700;margin:0;line-height:1.2}
+.w-sect{font-family:'Source Sans 3',system-ui,sans-serif;color:#243b6b;font-weight:700;font-size:20px;margin:0;line-height:1.2}
+.w-card{background:#ffffff;border:1px solid #e4e6ea;border-radius:8px;box-sizing:border-box}
+.w-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #eef0f3;color:#1b1c1d;text-decoration:none}
+.w-kpi{display:flex;flex-direction:column;gap:2px;min-width:140px;padding:12px 16px;background:#ffffff;border:1px solid #e4e6ea;border-radius:8px;text-decoration:none;color:#1b1c1d}
+.w-btn,.w-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;font:600 15px 'Source Sans 3',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.w-btn{border:1px solid #243b6b;background:#243b6b;color:#ffffff}
+.w-btn-2{border:1px solid #243b6b;background:#ffffff;color:#243b6b}
+.w-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:12px}
+.w-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.w-st-run{background:#e8edf6;color:#182a4f}
+.w-st-you{background:#fff4de;color:#7a4f00}
+.w-st-done{background:#e7f3ea;color:#1e6b2a}
+.w-st-late{background:#fcedec;color:#a30000}
+.w-st-sun{background:#fdeedc;color:#8a4500}
+.w-grid{display:grid;grid-template-columns:150px repeat(5,1fr);gap:6px;font-size:13px}
+.w-grid .w-day{font-weight:600;color:#5e6168;padding:0 10px 4px}
+.w-grid .w-crew{font-weight:600;padding:8px 0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.w-grid .w-crew span{font-size:12px;color:#5e6168;font-weight:400}
+.w-job{padding:8px 10px;border-radius:6px;background:#e8edf6;color:#182a4f;font-weight:600;min-height:56px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;line-height:1.2;text-decoration:none;border-left:3px solid #243b6b}
+.w-job span{font-weight:400;opacity:.9}
+.w-job.w-sun{background:#fdeedc;color:#8a4500;border-left-color:#f28c28}
+.w-job.w-free{background:#ffffff;color:#5e6168;font-weight:400;border:1px dashed #828a95;border-left:1px dashed #828a95}
+.w-job.w-warn{background:#fff4de;color:#7a4f00;border-left-color:#7a4f00}
+.w-job.w-off{background:#f0f1f3;color:#5e6168;font-weight:400;border-left-color:#e4e6ea}
+.w-th{font-size:13px;font-weight:600;color:#5e6168;text-align:left;padding:10px 14px;border-bottom:1px solid #e4e6ea;background:#ffffff;white-space:nowrap}
+.w-td{font-size:15px;padding:12px 14px;border-bottom:1px solid #eef0f3;vertical-align:top}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; font-family: 'Source Sans 3', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; min-height: 1640px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="Start" active="Start" create="Nieuwe klus" placeholder="Zoek een klus, adres, monteur of artikel" user="Ilse de Wit" initials="IW" role="Planner werkvoorbereiding" home="LpPlanner.dc.html" notifications="7" hint-size="100%,74px"></dc-import>
+  <div style="background: #e8edf6; border-bottom: 1px solid #e4e6ea">
+    <div style="width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 36px 32px 32px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; color: #182a4f">woensdag 2 december 2026 · planning · week 49</span>
+        <h1 class="w-h" style="font-size: 40px">Goedemorgen, Ilse</h1>
+        <span style="font-size: 17px; color: #3d4047">Twee ploegen rijden, één storing staat nog open. Vrijdag is de storingsdienst nog niet bezet en de binnenunits voor januari komen zes weken later.</span>
+      </div>
+      <div style="display: flex; gap: 12px">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <a href="{{ s.href }}" class="w-kpi">
+            <strong class="w-h" style="font-size: 28px; color: {{ s.color }}">{{ s.value }}</strong>
+            <span style="font-size: 13px; color: #5e6168">{{ s.label }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <main style="position: relative; z-index: 1; width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 28px">
+    <section class="w-card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap">
+        <h2 class="w-sect">Weekplanning ploegen</h2>
+        <div style="display: flex; gap: 10px; align-items: center"><span style="font-size: 13px; color: #5e6168">bezetting 91% · 9 klussen · 3 storingen</span><a href="#" class="w-btn-2" style="height: 36px">Vorige week</a><a href="#" class="w-btn-2" style="height: 36px">Volgende week</a><a href="PnBoard.dc.html" class="w-btn" style="height: 36px">Open in Planninq</a></div>
+      </div>
+      <div class="w-grid">
+        <span></span><span class="w-day">ma 30 nov</span><span class="w-day">di 1 dec</span><span class="w-day" style="color: #182a4f">wo 2 dec · vandaag</span><span class="w-day">do 3 dec</span><span class="w-day">vr 4 dec</span>
+        <sc-for list="{{ crews }}" as="c" hint-placeholder-count="3">
+          <span class="w-crew">{{ c.name }}<span>{{ c.who }}</span></span>
+          <a href="{{ c.h1 }}" class="w-job {{ c.k1 }}">{{ c.d1 }}<span>{{ c.m1 }}</span></a>
+          <a href="{{ c.h2 }}" class="w-job {{ c.k2 }}">{{ c.d2 }}<span>{{ c.m2 }}</span></a>
+          <a href="{{ c.h3 }}" class="w-job {{ c.k3 }}">{{ c.d3 }}<span>{{ c.m3 }}</span></a>
+          <a href="{{ c.h4 }}" class="w-job {{ c.k4 }}">{{ c.d4 }}<span>{{ c.m4 }}</span></a>
+          <a href="{{ c.h5 }}" class="w-job {{ c.k5 }}">{{ c.d5 }}<span>{{ c.m5 }}</span></a>
+        </sc-for>
+      </div>
+    </section>
+    <div style="display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid #f28c28; border-radius: 0 0 8px 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Nog in te plannen</h2><span style="font-size: 13px; color: #5e6168">6 klussen · getekend, zonder datum</span></div>
+        <sc-for list="{{ queue }}" as="q" hint-placeholder-count="5">
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 4px; align-self: stretch; min-height: 36px; background: {{ q.color }}; border-radius: 2px"></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ q.title }}</span><span style="font-size: 13px; color: #5e6168">{{ q.meta }}</span></span>
+            <span class="w-status {{ q.cls }}">{{ q.status }}</span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Storingen vandaag</h2><a href="#" style="font-size: 14px; font-weight: 600">Storingsdienst</a></div>
+        <sc-for list="{{ faults }}" as="f" hint-placeholder-count="4">
+          <a href="{{ f.href }}" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: {{ f.color }}">{{ f.when }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ f.title }}</span><span style="font-size: 13px; color: #5e6168">{{ f.meta }}</span></span>
+            <span class="w-status {{ f.cls }}">{{ f.status }}</span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Materiaal</h2><a href="#" style="font-size: 14px; font-weight: 600">Inkoop in Shillinq</a></div>
+        <sc-for list="{{ parts }}" as="p" hint-placeholder-count="4">
+          <a href="#" class="w-row">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ p.title }}</span><span style="font-size: 13px; color: #5e6168">{{ p.meta }}</span></span>
+            <span class="w-status {{ p.cls }}">{{ p.status }}</span>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="w-card" style="overflow: hidden">
+        <div style="padding: 18px 22px 12px; display: flex; align-items: center; justify-content: space-between"><h2 class="w-sect">Monteurs deze week</h2><a href="#" style="font-size: 14px; font-weight: 600">Verlof en rooster in Humaniq</a></div>
+        <table style="width: 100%; border-collapse: collapse">
+          <thead><tr><th class="w-th">Monteur</th><th class="w-th">Ploeg</th><th class="w-th">Certificaten</th><th class="w-th">Deze week</th><th class="w-th">Bijzonderheden</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ people }}" as="m" hint-placeholder-count="5">
+              <tr><td class="w-td" style="font-weight: 600"><span style="display: inline-flex; align-items: center; gap: 10px"><span style="width: 30px; height: 30px; border-radius: 15px; background: {{ m.bg }}; color: {{ m.fg }}; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ m.ini }}</span>{{ m.name }}</span></td><td class="w-td">{{ m.crew }}</td><td class="w-td" style="color: #5e6168">{{ m.cert }}</td><td class="w-td">{{ m.week }}</td><td class="w-td"><span class="w-status {{ m.cls }}">{{ m.note }}</span></td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </section>
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Vandaag eerst</h2><span style="font-size: 13px; color: #5e6168">uit Planninq, Pipelinq en je mail</span></div>
+        <sc-for list="{{ today }}" as="t" hint-placeholder-count="5">
+          <a href="{{ t.href }}" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: {{ t.color }}">{{ t.when }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{ t.title }}</span><span style="font-size: 13px; color: #5e6168">{{ t.meta }}</span></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#243b6b" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stats = [['9', 'klussen deze week', '#243b6b', '#'], ['1', 'storing nog open', '#a30000', '#'], ['6', 'getekend, nog zonder datum', '#9a4d00', '#'], ['6 wk', 'levertijd binnenunits', '#7a4f00', '#']]
+      .map(([value, label, color, href]) => ({ value, label, color, href }));
+    const J = (d, m, k = '', h = '#') => [d, m, k, h];
+    const crews = [
+      ['Ploeg 1', 'Kees, Niek', J('Brands, Dijkweg 14', 'warmtepomp 8 kW · dag 1'), J('Brands, Dijkweg 14', 'dag 2 · leidingwerk'), J('Brands, Dijkweg 14', 'inbedrijfstelling 14:00', '', 'LpTechnician.dc.html'), J('De Waard, Havenkade 4', 'hybride warmtepomp · woning 1'), J('De Waard, Havenkade 6', 'woning 2 · wacht op buffervat', 'w-warn')],
+      ['Ploeg 2', 'Bram', J('VvE Parkzicht, Parklaan 40', 'zonnedak 60 panelen · dag 1'), J('VvE Parkzicht', 'dag 2'), J('VvE Parkzicht', 'omvormers · oplevering 16:00'), J('De Waard, Havenkade', 'zonnedak 40 panelen · dag 1'), J('De Waard, Havenkade', 'omvormer, oplevering')],
+      ['Service', 'Youssef (ma-do)', J('storingsdienst', '4 meldingen · 4 opgelost', 'w-sun'), J('storingsdienst', '2 meldingen', 'w-sun'), J('storingsdienst', '3 meldingen · 1 open', 'w-sun', 'PnJob.dc.html'), J('onderhoudsronde Zuiddrecht-Noord', '6 beurten · contract Basis', 'w-sun'), J('niet bezet', 'Youssef vrij · wie?', 'w-free')]
+    ].map(([name, who, a, b, c, d, e]) => ({ name, who,
+      d1: a[0], m1: a[1], k1: a[2], h1: a[3], d2: b[0], m2: b[1], k2: b[2], h2: b[3], d3: c[0], m3: c[1], k3: c[2], h3: c[3], d4: d[0], m4: d[1], k4: d[2], h4: d[3], d5: e[0], m5: e[1], k5: e[2], h5: e[3] }));
+    const queue = [
+      ['Woonstichting De Waard, Havenkade 8 tot 14: hybride warmtepomp woning 3 tot 6', 'getekend 28 nov · € 48.600 in totaal · 4 dagen · buffervaten besteld, levering 9 dec', '#7a4f00', 'Wacht op materiaal', 'w-st-you'],
+      ['Fam. Smit, Zuiddrecht-Noord: warmtepomp en vloerverwarming', 'getekend gisteren · 3 dagen werk · klant kan vanaf 12 januari', '#243b6b', 'Klant kiest datum', 'w-st-sun'],
+      ['Bakkerij Het Korenveld, zonnedak 36 panelen', 'getekend 30 nov · 2 dagen · liever op maandag (bakkerij dicht)', '#243b6b', 'Inplannen', 'w-st-run'],
+      ['Fam. Özdemir, Kerkstraat 41: hybride warmtepomp', 'getekend 1 dec · 1 dag · binnenunit Thermoflux: 6 weken', '#7a4f00', 'Wacht op materiaal', 'w-st-you'],
+      ['Sportschool FitPlus, dakinspectie', 'lead van Joost · 2 uur · wil binnen twee weken', '#243b6b', 'Inplannen', 'w-st-run']
+    ].map(([title, meta, color, status, cls]) => ({ title, meta, color, status, cls }));
+    const faults = [
+      ['07:40', 'Mevr. Van Laar, Schoolstraat 9: geen warm water', 'warmtepomp 2024 · foutcode E14 · Youssef onderweg', '#a30000', 'Onderweg', 'w-st-late', 'PnJob.dc.html'],
+      ['08:15', 'Woonstichting De Waard, Havenkade 12: omvormer offline', 'zonnepanelen 2023 · op afstand herstart · werkt weer', '#1e6b2a', 'Opgelost', 'w-st-done'],
+      ['09:05', 'Garage Van Rijn: warmtepomp werkplaats maakt lawaai', 'onderhoudscontract · ventilator? · Youssef morgen 08:00', '#243b6b', 'Ingepland', 'w-st-run'],
+      ['09:30', 'Fam. Willems: app toont geen opbrengst', 'zonnepanelen 2025 · wifi van de omvormer · bellen volstaat', '#243b6b', 'Terugbellen', 'w-st-sun']
+    ].map(([when, title, meta, color, status, cls, href]) => ({ when, title, meta, color, status, cls, href: href ?? '#' }));
+    const parts = [
+      ['Thermoflux binnenunits 8 kW, 3 stuks', 'Warmtebron · besteld 1 dec · levering week 3 · raakt 3 installaties in januari', 'Zes weken', 'w-st-you'],
+      ['Buffervaten 150 l, 4 stuks, De Waard', 'Warmtebron · besteld 28 nov · levering 9 dec', 'Onderweg', 'w-st-run'],
+      ['Panelen 430 Wp, 40 stuks, Havenkade', 'Zonnehandel Delta · op voorraad · klaarzetten voor donderdag', 'Op voorraad', 'w-st-done'],
+      ['Koudemiddel R32, 2 flessen', 'voorraad onder minimum · bestellen', 'Bijbestellen', 'w-st-late']
+    ].map(([title, meta, status, cls]) => ({ title, meta, status, cls }));
+    const people = [
+      ['YH', 'Youssef Haddaoui', 'Service', 'F-gassen, VCA, NEN 3140', 'ma-do, storingsdienst en onderhoud', 'Vrijdag niet bezet', 'w-st-late'],
+      ['KR', 'Kees Rozendaal', 'Ploeg 1', 'F-gassen (tot 15 jan), VCA', 'ma-vr', 'Hercertificering 8 jan', 'w-st-you'],
+      ['NV', 'Niek van Doorn', 'Ploeg 1, leerling (bbl)', 'VCA, F-gassen in opleiding', 'ma-do, vrijdag school', 'Met Kees mee', 'w-st-run'],
+      ['BO', 'Bram Oosterhof', 'Ploeg 2', 'VCA, zonnepanelen, hoogwerker', 'ma-vr', 'Verlof 22 dec tot 2 jan', 'w-st-sun'],
+      ['ND', 'Noor Dekker', 'Service, inwerken', 'F-gassen (aangevraagd), VCA', 'start 1 feb · meeloopdag vandaag', 'Nieuw', 'w-st-run']
+    ].map(([ini, name, crew, cert, week, note, cls]) => ({ ini, name, crew, cert, week, note, cls, bg: '#e8edf6', fg: '#182a4f' }));
+    const today = [
+      ['nu', 'Storing Van Laar: Youssef is onderweg, ploeg 1 start zonder hem', 'Kees en Niek maken het leidingwerk bij Brands af', '#a30000', 'PnJob.dc.html'],
+      ['10:00', 'Vrijdag storingsdienst bezetten', 'Youssef is vrij · Kees of Bram vragen · anders Marloes', '#9a4d00', '#'],
+      ['11:00', 'Drie januari-installaties herplannen om de binnenunits', 'nieuwe volgorde naar Marloes · klanten bericht via Mijn Zuidwaard', '#7a4f00', 'LpOwner.dc.html'],
+      ['13:30', 'Sollicitatiegesprek Noor Dekker, met Marloes', 'ze loopt vanmorgen mee met Youssef', '#243b6b', '#'],
+      ['16:00', 'Weekplanning week 50 vastzetten', 'dan krijgen de monteurs hun route in de app', '#243b6b', '#']
+    ].map(([when, title, meta, color, href]) => ({ when, title, meta, color, href }));
+    return { stats, crews, queue, faults, parts, people, today };
+  }
+}
+</script>
+</body>
+</html>

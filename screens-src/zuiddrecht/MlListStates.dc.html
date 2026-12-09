@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mail: conversation list, row states, filter and sort</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; box-sizing: border-box; width: 1440px; height: 3740px; padding: 28px 24px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto auto auto; gap: 24px; overflow: hidden">
+  <sc-for list="{{ lists }}" as="f" hint-placeholder-count="4">
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; {{ f.place }}">
+      <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">{{ f.letter }}</span> &nbsp;{{ f.caption }}</figcaption>
+      <div style="height: {{ f.height }}; box-sizing: border-box; display: flex; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; position: relative">
+        <section aria-label="{{ f.title }}" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: hidden">
+          <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+            <div style="display: flex; align-items: baseline; gap: 8px; min-width: 0"><h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">{{ f.title }}</h2><span style="font-size: 13px; color: #5e6168; white-space: nowrap">{{ f.countLine }}</span></div>
+            <div style="display: flex; gap: 2px; flex: none">
+              <button type="button" aria-label="Fold the conversation list" aria-expanded="true" title="Fold the conversation list" style="width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 4v16M15 4v16"></path></svg></button>
+              <button type="button" aria-label="More for this list" title="More" aria-haspopup="menu" aria-expanded="{{ f.moreOpen }}" style="{{ f.moreStyle }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg><sc-if value="{{ f.filterOpen }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 4px; right: 4px; min-width: 14px; height: 14px; border-radius: 7px; background: #3669a5; color: #ffffff; font-size: 10px; font-weight: 700; line-height: 14px; text-align: center">1</span></sc-if></button>
+            </div>
+          </div>
+          <div role="group" aria-label="Filter" style="flex: none; display: flex; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid #e4e6ea">
+            <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{ c.on }}" title="{{ c.title }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+          </div>
+          <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{ f.rows }}" as="r" hint-placeholder-count="10">
+              <sc-if value="{{ r.heading }}" hint-placeholder-val="{{ false }}">
+                <li aria-hidden="true" style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 16px; box-sizing: border-box; background: #f5f6f8; border-bottom: 1px solid #e4e6ea; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168"><sc-if value="{{ r.hasIcon }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.icon }}"></path></svg></sc-if>{{ r.label }}<span style="font-weight: 400; letter-spacing: 0; text-transform: none">{{ r.count }}</span></li>
+              </sc-if>
+              <sc-if value="{{ r.row }}" hint-placeholder-val="{{ true }}">
+                <li style="position: relative; {{ r.style }}">
+                  <a href="MlThread.dc.html" aria-current="{{ r.current }}" title="{{ r.rowTitle }}" style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 6px; color: #1b1c1d; text-decoration: none">
+                    <span style="flex: none; width: 8px; height: 60px; display: flex; align-items: center; justify-content: center"><span style="{{ r.dot }}"></span></span>
+                    <sc-if value="{{ r.avatarInitials }}" hint-placeholder-val="{{ true }}"><span style="{{ r.avatar }}">{{ r.initials }}</span></sc-if>
+                    <sc-if value="{{ r.avatarPhoto }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Photo of {{ r.from }} from the address book" style="flex: none; width: 32px; height: 32px; margin-top: 2px; border-radius: 16px; background: radial-gradient(circle at 50% 38%, #e8c9b0 0 30%, #4a3a30 31% 100%); box-shadow: inset 0 -9px 0 #3669a5"></span></sc-if>
+                    <sc-if value="{{ r.avatarSite }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Website icon of {{ r.site }}" style="flex: none; width: 32px; height: 32px; margin-top: 2px; border-radius: var(--sc-radius, 8px); background: #1b1c1d; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700">{{ r.initials }}</span></sc-if>
+                    <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0">
+                      <span style="display: flex; align-items: center; gap: 6px; height: 20px">
+                        <span style="{{ r.sender }}">{{ r.from }}</span>
+                        <sc-if value="{{ r.hasCount }}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.count }}</span></sc-if>
+                        <span style="flex: 1 1 auto"></span>
+                        <span style="{{ r.dateStyle }}">{{ r.date }}</span>
+                      </span>
+                      <span style="display: flex; align-items: center; gap: 6px; height: 20px">
+                        <span style="{{ r.subjectStyle }}">{{ r.subject }}</span>
+                        <sc-if value="{{ r.mention }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="You were mentioned" style="flex: none; width: 18px; height: 18px; border-radius: 9px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"></path></svg></span></sc-if>
+                        <sc-if value="{{ r.encrypted }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Encrypted message" style="flex: none; color: #5e6168"><path d="M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zM7 11V7a5 5 0 0 1 10 0v4"></path></svg></sc-if>
+                        <sc-if value="{{ r.hasAttach }}" hint-placeholder-val="{{ true }}"><span role="img" aria-label="Has attachments" style="flex: none; display: inline-flex; align-items: center; gap: 2px; color: #5e6168; font-size: 12px{{ r.hideOnHover }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.attachIcon }}"></path></svg>{{ r.attachCount }}</span></sc-if>
+                        <sc-if value="{{ r.starred }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff9d2e" stroke="#ff9d2e" stroke-width="1.75" stroke-linejoin="round" aria-label="Starred" role="img" style="flex: none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></sc-if>
+                      </span>
+                      <span style="display: flex; align-items: center; gap: 6px; height: 20px">
+                        <sc-if value="{{ r.draft }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; font-weight: 600; line-height: 1; color: #3d4047; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path></svg>Draft</span></sc-if>
+                        <sc-if value="{{ r.failed }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border: 1px solid #cc0000; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; font-weight: 600; line-height: 1; color: #cc0000; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 8v4M12 16h.01"></path></svg>Delivery failed</span></sc-if>
+                        <sc-if value="{{ r.sending }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; font-weight: 600; line-height: 1; color: #5e6168; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>Sending</span></sc-if>
+                        <sc-if value="{{ r.hasChip }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 7px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; line-height: 1; white-space: nowrap"><span style="{{ r.chipType }}">{{ r.wpType }}</span><span style="color: #3d4047">{{ r.wpNumber }}</span><span style="{{ r.chipDot }}"></span><span style="color: #3d4047">{{ r.wpStatus }}</span></span></sc-if>
+                        <sc-for list="{{ r.labels }}" as="l" hint-placeholder-count="1"><span style="flex: none; display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #f0f1f3; font-size: 11px; line-height: 1; color: #3d4047; white-space: nowrap"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {{ l.colour }}"></span>{{ l.name }}</span></sc-for>
+                        <sc-if value="{{ r.hasAssignee }}" hint-placeholder-val="{{ false }}"><span role="img" aria-label="Assigned to {{ r.assignee }}" title="Assigned to {{ r.assignee }}" style="flex: none; display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px 0 2px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; line-height: 1; color: #3d4047; white-space: nowrap"><span style="width: 16px; height: 16px; border-radius: 8px; background: #234a78; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700">{{ r.assigneeInitials }}</span>{{ r.assignee }}</span></sc-if>
+                        <span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.snippet }}</span>
+                      </span>
+                    </span>
+                  </a>
+                  <sc-if value="{{ r.hover }}" hint-placeholder-val="{{ false }}">
+                    <div role="group" aria-label="Row actions" style="position: absolute; right: 10px; top: 6px; display: flex; gap: 2px; padding: 2px; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); box-shadow: 0 2px 6px rgba(27,28,29,0.12)">
+                      <button type="button" aria-label="Mark as read" title="Mark as read" style="width: 28px; height: 28px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6zM22 10l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10"></path></svg></button>
+                      <button type="button" aria-label="Star" title="Star" aria-pressed="false" style="width: 28px; height: 28px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></button>
+                      <button type="button" aria-label="Delete" title="Delete" style="width: 28px; height: 28px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></button>
+                    </div>
+                  </sc-if>
+                </li>
+              </sc-if>
+            </sc-for>
+          </ol>
+          <sc-if value="{{ f.footer }}" hint-placeholder-val="{{ false }}">
+            <button type="button" style="flex: none; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; margin: 0; padding: 0; border: 0; border-bottom: 1px solid #e4e6ea; background: #ffffff; color: var(--sc-link, #3669a5); font: 600 13px 'Fira Sans', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>Load 50 more conversations</button>
+            <div style="flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; font-size: 12px; color: #5e6168"><span>Checked for new mail at 07:12</span><button type="button" style="display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 13px 'Fira Sans', sans-serif; white-space: nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"></path></svg>Check now</button></div>
+          </sc-if>
+        </section>
+        <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; background: #f5f6f8; text-align: center">
+          <span style="width: 64px; height: 64px; border-radius: 32px; background: #ffffff; border: 1px solid #e4e6ea; display: inline-flex; align-items: center; justify-content: center; color: #5e6168; margin-bottom: 8px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6"></path></svg></span>
+          <h3 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3">Select a conversation</h3>
+          <p style="margin: 0; max-width: 220px; font-size: 14px; color: #5e6168">Pick one from the list to read it here.</p>
+        </main>
+
+        <sc-if value="{{ f.moreOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="More for this list" style="position: absolute; left: 416px; top: 46px; margin-top: 4px; width: 262px; min-width: 262px; padding: 8px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); z-index: 10; display: flex; flex-direction: column; gap: 2px">
+            <button type="button" role="menuitem" aria-haspopup="true" aria-expanded="{{ f.filterOpen }}" style="{{ f.groupStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path></svg><span style="flex: 1 1 auto">Filter conversations</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="{{ f.filterChev }}"></path></svg></button>
+            <sc-if value="{{ f.filterOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 4px 10px 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Narrow this view</div>
+            <sc-for list="{{ filterItems }}" as="m" hint-placeholder-count="6">
+              <sc-if value="{{ m.group }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span><div style="padding: 4px 10px 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ m.label }}</div></sc-if>
+              <sc-if value="{{ m.item }}" hint-placeholder-val="{{ true }}"><button type="button" role="menuitemcheckbox" aria-checked="{{ m.on }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><span aria-hidden="true" style="{{ m.box }}"><sc-if value="{{ m.checked }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span><span style="flex: 1 1 auto">{{ m.label }}</span><span style="font-size: 12px; color: #5e6168">{{ m.count }}</span></button></sc-if>
+            </sc-for>
+            <span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span>
+            <button type="button" role="menuitem" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M18 6 6 18M6 6l12 12"></path></svg><span style="flex: 1 1 auto">Clear filters</span><span style="font-size: 12px; font-weight: 400; color: #5e6168">1 on</span></button>
+            <span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span>
+            </sc-if>
+            <button type="button" role="menuitem" style="{{ f.groupStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span style="flex: 1 1 auto">Select conversations</span></button>
+            <button type="button" role="menuitem" aria-haspopup="true" aria-expanded="{{ f.sortOpen }}" style="{{ f.groupStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4"></path></svg><span style="flex: 1 1 auto">Sort conversations</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="{{ f.sortChev }}"></path></svg></button>
+            <sc-if value="{{ f.sortOpen }}" hint-placeholder-val="{{ false }}">
+            <div style="padding: 4px 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Order</div>
+            <sc-for list="{{ sortOrder }}" as="m" hint-placeholder-count="2">
+              <button type="button" role="menuitemradio" aria-checked="{{ m.on }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><span aria-hidden="true" style="{{ m.dot }}"></span><span style="flex: 1 1 auto">{{ m.label }}</span></button>
+            </sc-for>
+            <span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span>
+            <div style="padding: 4px 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Sort by</div>
+            <sc-for list="{{ sortFields }}" as="m" hint-placeholder-count="5">
+              <button type="button" role="menuitemradio" aria-checked="{{ m.on }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><span aria-hidden="true" style="{{ m.dot }}"></span><span style="flex: 1 1 auto">{{ m.label }}</span><span style="font-size: 12px; color: #5e6168; white-space: nowrap">{{ m.hint }}</span></button>
+            </sc-for>
+            <span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span>
+            <div style="padding: 4px 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Show the inbox as</div>
+            <sc-for list="{{ showAs }}" as="m" hint-placeholder-count="2">
+              <button type="button" role="menuitemradio" aria-checked="{{ m.on }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><span aria-hidden="true" style="{{ m.dot }}"></span><span style="flex: 1 1 auto">{{ m.label }}</span><span style="font-size: 12px; color: #5e6168; white-space: nowrap">{{ m.hint }}</span></button>
+            </sc-for>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+    </figure>
+  </sc-for>
+
+  <sc-for list="{{ lists2 }}" as="f" hint-placeholder-count="4">
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; {{ f.place }}">
+      <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px; height: 32px"><span style="color: #5e6168; font-weight: 400">{{ f.letter }}</span> &nbsp;{{ f.caption }}</figcaption>
+      <div style="height: {{ f.height }}; box-sizing: border-box; display: flex; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; position: relative">
+        <section aria-label="{{ f.title }}" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: hidden">
+          <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+            <div style="display: flex; align-items: baseline; gap: 8px; min-width: 0"><h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">{{ f.title }}</h2><span style="font-size: 13px; color: #5e6168; white-space: nowrap">{{ f.countLine }}</span></div>
+            <div style="display: flex; gap: 2px; flex: none">
+              <button type="button" aria-label="Fold the conversation list" aria-expanded="true" title="Fold the conversation list" style="width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 4v16M15 4v16"></path></svg></button>
+              <button type="button" aria-label="More for this list" title="More" aria-haspopup="menu" aria-expanded="{{ f.moreOpen }}" style="{{ f.moreStyle }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
+            </div>
+          </div>
+          <div role="group" aria-label="Filter" style="flex: none; display: flex; gap: 8px; padding: 0 16px 12px; border-bottom: 1px solid #e4e6ea">
+            <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{ c.on }}" title="{{ c.title }}" style="{{ c.style }}">{{ c.label }}</button></sc-for>
+          </div>
+          <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{ f.rows }}" as="r" hint-placeholder-count="7">
+              <sc-if value="{{ r.heading }}" hint-placeholder-val="{{ false }}">
+                <li aria-hidden="true" style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 16px; box-sizing: border-box; background: #f5f6f8; border-bottom: 1px solid #e4e6ea; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ r.label }}</li>
+              </sc-if>
+              <sc-if value="{{ r.row }}" hint-placeholder-val="{{ true }}">
+                <li style="position: relative; {{ r.style }}">
+                  <a href="MlThread.dc.html" aria-current="false" title="{{ r.rowTitle }}" style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 6px; color: #1b1c1d; text-decoration: none">
+                    <span style="flex: none; width: 8px; height: 60px; display: flex; align-items: center; justify-content: center"><span style="{{ r.dot }}"></span></span>
+                    <span style="{{ r.avatar }}">{{ r.initials }}</span>
+                    <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 0">
+                      <span style="display: flex; align-items: center; gap: 6px; height: 20px">
+                        <span style="{{ r.sender }}">{{ r.from }}</span>
+                        <sc-if value="{{ r.hasCount }}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.count }}</span></sc-if>
+                        <span style="flex: 1 1 auto"></span>
+                        <span style="{{ r.dateStyle }}">{{ r.date }}</span>
+                      </span>
+                      <span style="display: flex; align-items: center; gap: 6px; height: 20px">
+                        <span style="{{ r.subjectStyle }}">{{ r.subject }}</span>
+                        <sc-if value="{{ r.prioHigh }}" hint-placeholder-val="{{ false }}"><span style="position: relative; display: inline-flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="High priority, set by the sender" style="flex: none; color: #cc0000"><path d="M12 19V5M5 12l7-7 7 7"></path></svg><sc-if value="{{ r.tip }}" hint-placeholder-val="{{ false }}"><span role="tooltip" style="position: absolute; right: -6px; top: 22px; padding: 4px 8px; border-radius: var(--sc-radius, 8px); background: #1b1c1d; color: #ffffff; font-size: 12px; line-height: 16px; white-space: nowrap; z-index: 5">High priority, set by the sender</span></sc-if></span></sc-if>
+                        <sc-if value="{{ r.prioLow }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Low priority, set by the sender" style="flex: none; color: #5e6168"><path d="M12 5v14M19 12l-7 7-7-7"></path></svg></sc-if>
+                        <sc-if value="{{ r.hasAttach }}" hint-placeholder-val="{{ true }}"><span role="img" aria-label="Has attachments" style="flex: none; display: inline-flex; align-items: center; gap: 2px; color: #5e6168; font-size: 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.attachIcon }}"></path></svg>{{ r.attachCount }}</span></sc-if>
+                        <sc-if value="{{ r.starred }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff9d2e" stroke="#ff9d2e" stroke-width="1.75" stroke-linejoin="round" aria-label="Starred" role="img" style="flex: none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></sc-if>
+                      </span>
+                      <span style="display: flex; align-items: center; gap: 6px; height: 20px">
+                        <sc-if value="{{ r.scheduled }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; font-weight: 600; line-height: 1; color: #234a78; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2"></path></svg>Scheduled</span></sc-if>
+                        <sc-if value="{{ r.hasMailbox }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #f0f1f3; font-size: 11px; line-height: 1; color: #3d4047; white-space: nowrap"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>{{ r.mailbox }}</span></sc-if>
+                        <sc-if value="{{ r.hasChip }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 7px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; line-height: 1; white-space: nowrap"><span style="{{ r.chipType }}">{{ r.wpType }}</span><span style="color: #3d4047">{{ r.wpNumber }}</span><span style="{{ r.chipDot }}"></span><span style="color: #3d4047">{{ r.wpStatus }}</span></span></sc-if>
+                        <span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.snippet }}</span>
+                      </span>
+                    </span>
+                  </a>
+                </li>
+              </sc-if>
+            </sc-for>
+          </ol>
+        </section>
+        <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; background: #f5f6f8; text-align: center">
+          <span style="width: 64px; height: 64px; border-radius: 32px; background: #ffffff; border: 1px solid #e4e6ea; display: inline-flex; align-items: center; justify-content: center; color: #5e6168; margin-bottom: 8px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6"></path></svg></span>
+          <h3 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3">{{ f.emptyTitle }}</h3>
+          <p style="margin: 0; max-width: 220px; font-size: 14px; color: #5e6168">{{ f.emptyText }}</p>
+        </main>
+
+        <sc-if value="{{ f.sortOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="More for this list" style="position: absolute; left: 416px; top: 46px; margin-top: 4px; width: 262px; min-width: 262px; padding: 8px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); z-index: 10; display: flex; flex-direction: column; gap: 2px">
+            <button type="button" role="menuitem" aria-haspopup="true" aria-expanded="false" style="{{ groupStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"></path></svg><span style="flex: 1 1 auto">Filter conversations</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="m9 18 6-6-6-6"></path></svg></button>
+            <button type="button" role="menuitem" style="{{ groupStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg><span style="flex: 1 1 auto">Select conversations</span></button>
+            <button type="button" role="menuitem" aria-haspopup="true" aria-expanded="true" style="{{ groupStyle }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4"></path></svg><span style="flex: 1 1 auto">Sort conversations</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="m6 9 6 6 6-6"></path></svg></button>
+            <div style="padding: 4px 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Order</div>
+            <sc-for list="{{ sortOrderSched }}" as="m" hint-placeholder-count="2">
+              <button type="button" role="menuitemradio" aria-checked="{{ m.on }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><span aria-hidden="true" style="{{ m.dot }}"></span><span style="flex: 1 1 auto">{{ m.label }}</span></button>
+            </sc-for>
+            <span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span>
+            <div style="padding: 4px 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Sort by</div>
+            <sc-for list="{{ sortFieldsSched }}" as="m" hint-placeholder-count="5">
+              <button type="button" role="menuitemradio" aria-checked="{{ m.on }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><span aria-hidden="true" style="{{ m.dot }}"></span><span style="flex: 1 1 auto">{{ m.label }}</span><span style="font-size: 12px; color: #5e6168; white-space: nowrap">{{ m.hint }}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ f.contextOpen }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" aria-label="Actions for Rollout plan phase 2, Voorbeeldzaken" style="position: absolute; left: 176px; top: 214px; width: 250px; padding: 8px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); z-index: 10; display: flex; flex-direction: column; gap: 2px">
+            <sc-for list="{{ contextItems }}" as="i" hint-placeholder-count="9">
+              <sc-if value="{{ i.sep }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span></sc-if>
+              <button type="button" role="menuitem" aria-haspopup="{{ i.popup }}" style="{{ i.style }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: {{ i.iconColor }}"><path d="{{ i.icon }}"></path></svg><span style="flex: 1 1 auto">{{ i.label }}</span><sc-if value="{{ i.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #5e6168"><path d="m9 18 6-6-6-6"></path></svg></sc-if></button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </figure>
+  </sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3740}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
+    const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
+    const ICON = { clip: 'm21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48', image: 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15l-5-5L5 21', calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' };
+    const LABEL = { 'Waiting for customer': '#ff9d2e', 'Offer': '#08a5df', 'Internal': '#5e6168' };
+    const heading = (label, extra) => ({ heading: true, row: false, label, hasIcon: !!(extra && extra.icon), icon: (extra && extra.icon) || '', count: (extra && extra.count) || '' });
+    // The 12 October row: sender and time, subject, then the chip or the snippet. The marks of this board sit on those three lines.
+    // from, initials, subject, count, date, snippet, options
+    const row = (from, initials, subject, count, date, snippet, o) => {
+      o = o ?? {};
+      const unread = !!o.unread;
+      const st = o.wp ? STATUS[o.wp[2]] : null;
+      const kind = o.avatar ?? 'initials';
+      return {
+        heading: false, row: true,
+        from, initials, subject, date, snippet, count: count > 1 ? count : '', hasCount: count > 1,
+        current: 'false', style: 'border-bottom: 1px solid #e4e6ea; ' + (o.hover ? 'background: #f5f6f8;' : 'background: #ffffff;'),
+        dot: 'width: 8px; height: 8px; border-radius: 4px; background: ' + (unread ? '#3669a5' : 'transparent'),
+        avatarInitials: kind === 'initials', avatarPhoto: kind === 'photo', avatarSite: kind === 'site', site: o.site ?? '',
+        avatar: 'flex: none; width: 32px; height: 32px; margin-top: 2px; border-radius: ' + (o.op ? 'var(--sc-radius, 8px)' : '16px') + '; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; ' + (o.op ? 'background: #1b1c1d; color: #ffffff' : o.mine ? 'background: #234a78; color: #ffffff' : 'background: #eaf0f7; color: #234a78'),
+        sender: 'min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; ' + (unread ? 'font-weight: 700' : 'font-weight: 400'),
+        dateStyle: 'flex: none; font-size: 12px; ' + (unread ? 'color: #1b1c1d; font-weight: 600' : 'color: #5e6168') + (o.hover ? '; visibility: hidden' : ''),
+        subjectStyle: 'flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: #1b1c1d; ' + (unread ? 'font-weight: 600' : 'font-weight: 400'),
+        hasAttach: !!o.attach, attachIcon: o.attach ? ICON[o.attach[0]] : '', attachCount: o.attach ? o.attach[1] : '',
+        // Calm fix: the hovered row hides its time and attachment mark so the row actions replace them cleanly.
+        hideOnHover: o.hover ? '; visibility: hidden' : '',
+        // Calm fix: one chip per row, the work package chip first; labels beside a chip and the assignee move to the row's tooltip and to the reading pane.
+        rowTitle: [from + ', ' + subject].concat(o.assignee ? ['Assigned to ' + o.assignee] : [], (o.wp && o.labels && o.labels.length) ? ['Labels: ' + o.labels.join(', ')] : []).join('. '),
+        starred: !!o.starred, mention: !!o.mention, encrypted: !!o.encrypted, draft: !!o.draft, failed: !!o.failed, sending: !!o.sending, hover: !!o.hover,
+        labels: (o.wp ? [] : (o.labels ?? []).slice(0, 1)).map((name) => ({ name, colour: LABEL[name] })),
+        hasAssignee: false, assignee: o.assignee ?? '', assigneeInitials: o.assignee ? o.assignee.split(' ').map((w) => w[0]).join('') : '',
+        hasChip: !!o.wp, wpType: o.wp ? o.wp[0] : '', wpNumber: o.wp ? o.wp[1] : '', wpStatus: o.wp ? o.wp[2] : '',
+        chipType: 'font-weight: 700; letter-spacing: 0.04em; color: ' + (o.wp ? TYPE[o.wp[0]] : '#3d4047'),
+        chipDot: 'flex: none; display: inline-block; width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; ' + (st ? 'background: ' + st[0] + '; border: 1.5px solid ' + st[1] : '')
+      };
+    };
+    const sven = row('Sven Lindqvist', 'SL', 'Request for a demo, 1,200 users', 1, '07:00', 'We are evaluating OpenProject for all of Malmö Energi, about 1,200 users.', { unread: true, starred: true, avatar: 'photo', labels: ['Offer'] });
+    const marc = row('Bas Hendriks', 'BH', 'Rollout plan phase 2, Voorbeeldzaken', 6, '06:00', 'Good. Then we are go for 2 November. One more request from the department head.', { attach: ['clip', ''], hover: true, assignee: 'Tom Achterberg', labels: ['Waiting for customer'] });
+    const jana = row('Jana Köhler', 'JK', 'Gantt export cuts off the last week', 3, '04:00', 'The last week of the plan is missing on the PDF, see the two screenshots.', { unread: true, attach: ['image', '2'], wp: ['BUG', '#58231', 'in development'] });
+    const opn = row('OpenProject notifications', 'OP', '[Northwind - Feature #58412] Link Nextcloud project folders on rollout', 2, '01:00', 'Tom Achterberg mentioned you: can you confirm the folder naming with the ministry?', { unread: true, op: true, mention: true });
+    const sovereign = row('Sovereign Tech Weekly', 'ST', 'Open source in the public sector, issue 41', 1, 'Yesterday', 'In this issue: the Dutch sovereign workplace, procurement in Germany and three new releases.', { unread: true });
+    const rowsA = [
+      heading('Today'),
+      sven, marc, jana, opn,
+      row('Jana Köhler, You', 'JK', 'Re: Angebot Schulung Projektleiter, 12 Personen', 2, '07:04', 'Gerne, ich schicke Ihnen bis Mittwoch ein Angebot für die 12 Projektleiter.', { sending: true }),
+      heading('Yesterday'),
+      row('Bas Hendriks, Draft', 'BH', 'Kick-off date for phase 2', 2, 'Yesterday', 'The department head asks whether the kick-off can move to the afternoon.', { draft: true }),
+      row('Mail delivery system', 'BH', 'Undelivered: Re: Quote for project lead training', 1, 'Yesterday', 'The address j.koehler@stadtwerke-kassel.test was not found on the receiving server.', { failed: true }),
+      heading('Last week'),
+      row('Tom Achterberg', 'TA', 'Fwd: Keycloak realm export for Voorbeeldzaken', 1, '9 Oct', 'Here is the realm export from the Keycloak of the ministry. The client settings are in the attached file.', { encrypted: true, attach: ['clip', ''], labels: ['Internal'] }),
+      row('Hetzner Billing', 'H', 'Invoice 2026-10-0193 is available', 1, '9 Oct', 'Your invoice 2026-10-0193 for September is available in the customer portal.', { attach: ['clip', ''], avatar: 'site', site: 'hetzner.test' })
+    ];
+    const marcQuiet = row('Bas Hendriks', 'BH', 'Rollout plan phase 2, Voorbeeldzaken', 6, '06:00', 'Good. Then we are go for 2 November. One more request from the department head.', { attach: ['clip', ''], assignee: 'Tom Achterberg', labels: ['Waiting for customer'] });
+    const rowsB = [heading('Today'), marcQuiet, jana, heading('Last week'),
+      row('Tom Achterberg', 'TA', 'Fwd: Keycloak realm export for Voorbeeldzaken', 1, '9 Oct', 'Here is the realm export from the Keycloak of the ministry. The client settings are in the attached file.', { encrypted: true, attach: ['clip', ''], labels: ['Internal'] }),
+      row('Hetzner Billing', 'H', 'Invoice 2026-10-0193 is available', 1, '9 Oct', 'Your invoice 2026-10-0193 for September is available in the customer portal.', { attach: ['clip', ''], avatar: 'site', site: 'hetzner.test' })];
+    const rowsC = [heading('Today'), sven, marcQuiet, jana, opn, heading('Yesterday'), sovereign];
+    // Frame d: the priority inbox, the same 410 px list under four headings. The switch lives in the sort menu (frame c, at its foot).
+    const P = { important: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7', star: 'm12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z', follow: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2', other: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z' };
+    const rowsD = [
+      heading('Important', { icon: P.important, count: '2' }),
+      jana,
+      row('Bas Hendriks', 'BH', 'Rollout plan phase 2, Voorbeeldzaken', 6, '06:00', 'Good. Then we are go for 2 November. One more request from the department head: can the kick-off move to the afternoon?', { attach: ['clip', ''], wp: ['FEATURE', '#58412', 'in development'] }),
+      heading('Starred', { icon: P.star, count: '1' }),
+      row('Sven Lindqvist', 'SL', 'Request for a demo, 1,200 users', 1, '07:00', 'We are evaluating OpenProject for all of Malmö Energi, about 1,200 users. Could you show us the Nextcloud link?', { unread: true, starred: true }),
+      heading('Follow up', { icon: P.follow, count: '2' }),
+      row('OpenProject notifications', 'OP', '[Northwind - Feature #58412] Link Nextcloud project folders on rollout', 1, '10 Oct', 'Tom Achterberg mentioned you: can you confirm the folder naming with the ministry?', { op: true }),
+      row('Jana Köhler', 'JK', 'Angebot Schulung Projektleiter, 12 Personen', 1, '10 Oct', 'Könnten Sie uns ein Angebot für eine Schulung für 12 Projektleiter machen, am liebsten im November?', { unread: true }),
+      heading('Other', { icon: P.other, count: '7' }),
+      row('People Team', 'PT', 'Reminder: submit your October hours by Friday', 1, 'Yesterday', 'Please submit your October hours in the time sheet by Friday 16 October.', {}),
+      sovereign
+    ];
+    const groupStyle = 'display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 500 14px \'Fira Sans\', sans-serif; text-align: left; white-space: nowrap';
+    const DOWN = 'm6 9 6 6 6-6', RIGHT = 'm9 18 6-6-6-6';
+    const iconBtn = 'position: relative; width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); color: #3d4047; display: inline-flex; align-items: center; justify-content: center; ';
+    // The chips of MlThreadList, same strings. Linked means "linked to a work package": the tooltip says it in full.
+    const chipBase = 'display: inline-flex; align-items: center; height: 38px; padding: 0 14px; box-sizing: border-box; border-radius: 19px; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap; ';
+    const TIP = { 'All': 'Every conversation in this view', 'Unread': 'Only unread conversations', 'Linked': 'Linked to a work package', 'Not linked': 'Not linked to a work package' };
+    const chips = ['All', 'Unread', 'Linked', 'Not linked'].map((label, i) => ({ label, title: TIP[label], on: i === 0 ? 'true' : 'false',
+      style: chipBase + (i === 0 ? 'border: 1px solid #1b1c1d; background: #1b1c1d; color: #ffffff;' : 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d;') }));
+    const lists = [
+      { letter: 'a', caption: 'The marks a row can carry, under date headings, one chip per row (the work package chip first; a label beside it and the assignee sit in the row tooltip and the reading pane); one row hovered shows its actions in place of its time and attachment mark', place: 'grid-column: 1; grid-row: 1 / span 2', height: '1080px', title: 'Inbox', countLine: '12 conversations', rows: rowsA, footer: true, filterOpen: false, sortOpen: false, moreOpen: false, groupStyle, filterChev: RIGHT, sortChev: RIGHT, moreStyle: iconBtn + 'background: transparent;' },
+      { letter: 'b', caption: 'The list menu (…) open beside the list, its Filter group unfolded: With attachments is on, so the view narrows to 4 of 12', place: 'grid-column: 2; grid-row: 1', height: '560px', title: 'Inbox', countLine: '4 of 12 conversations', rows: rowsB, footer: false, filterOpen: true, sortOpen: false, moreOpen: true, groupStyle, filterChev: DOWN, sortChev: RIGHT, moreStyle: iconBtn + 'background: #eaf0f7; color: #234a78;' },
+      { letter: 'c', caption: 'The list menu (…) open beside the list, its Sort group unfolded: newest first, by date; at its foot the choice between the plain inbox and the priority inbox', place: 'grid-column: 2; grid-row: 2', height: '740px', title: 'Inbox', countLine: '12 conversations', rows: rowsC, footer: false, filterOpen: false, sortOpen: true, moreOpen: true, groupStyle, filterChev: RIGHT, sortChev: DOWN, moreStyle: iconBtn + 'background: #eaf0f7; color: #234a78;' },
+      { letter: 'd', caption: 'The priority inbox: the same list under four headings, important first (people you reply to and work packages assigned to you), then starred, follow up (asked and not answered) and the rest', place: 'grid-column: 1 / -1; grid-row: 3', height: '780px', title: 'Priority inbox', countLine: '12 conversations', rows: rowsD, footer: false, filterOpen: false, sortOpen: false, moreOpen: false, groupStyle, filterChev: RIGHT, sortChev: RIGHT, moreStyle: iconBtn + 'background: transparent;' }
+    ];
+    const boxOn = 'flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 3px; border: 1px solid #3669a5; background: #3669a5; color: #ffffff; display: inline-flex; align-items: center; justify-content: center';
+    const boxOff = 'flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 3px; border: 1px solid #828a95; background: #ffffff';
+    // The views (Starred, Mentions, Assigned to me, Unassigned) live in the navigation; this menu only narrows the open view, on top of the chips.
+    const filterItems = [['With attachments', true, 4], ['With a calendar invitation', false, 1], ['From people in my address book', false, 7], null, ['Waiting for customer', false, 1], ['Offer', false, 1], ['Internal', false, 1]].map((m) => m === null ? { group: true, item: false, label: 'With the label' } : { group: false, item: true, label: m[0], count: m[2], on: m[1] ? 'true' : 'false', checked: m[1], box: m[1] ? boxOn : boxOff });
+    const dotOn = 'flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; border: 5px solid #3669a5; background: #ffffff';
+    const dotOff = 'flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 9px; border: 1px solid #828a95; background: #ffffff';
+    const sortOrder = [['Newest first', true], ['Oldest first', false]].map(([label, on]) => ({ label, on: on ? 'true' : 'false', dot: on ? dotOn : dotOff }));
+    const sortFields = [['Date', true, 'of the last message'], ['Size', false, ''], ['Sender', false, ''], ['Recipient', false, ''], ['Subject', false, '']].map(([label, on, hint]) => ({ label, on: on ? 'true' : 'false', hint, dot: on ? dotOn : dotOff }));
+    const showAs = [['Inbox', true, 'one list'], ['Priority inbox', false, 'what needs you first']].map(([label, on, hint]) => ({ label, on: on ? 'true' : 'false', hint, dot: on ? dotOn : dotOff }));
+    // Round 8 frames e to h: the Scheduled folder sorted by its send time, priority marks, the mailbox on each row of All inboxes, and the row context menu.
+    const row2 = (from, initials, subject, count, date, snippet, o) => {
+      const r = row(from, initials, subject, count, date, snippet, o);
+      o = o ?? {};
+      return { ...r,
+        style: 'border-bottom: 1px solid #e4e6ea; ' + (o.context ? 'background: #eaf0f7;' : 'background: #ffffff;'),
+        prioHigh: o.prio === 'high', prioLow: o.prio === 'low', tip: !!o.tip,
+        scheduled: !!o.scheduled, hasMailbox: !!o.mailbox, mailbox: o.mailbox ?? '',
+        rowTitle: from + ', ' + subject + (o.prio === 'high' ? '. High priority, set by the sender' : o.prio === 'low' ? '. Low priority, set by the sender' : '') + (o.mailbox ? '. In ' + o.mailbox : '')
+      };
+    };
+    const rowsE = [
+      heading('Thursday 15 October'),
+      row2('To Bas Hendriks', 'OB', 'Re: Rollout plan phase 2, Voorbeeldzaken', 1, 'Thu 15 Oct 09:00', 'The afternoon works for us. I will send a new invitation for the kick-off.', { mine: true, scheduled: true }),
+      heading('Friday 16 October'),
+      row2('To Sven Lindqvist', 'OB', 'Re: Request for a demo, 1,200 users', 1, 'Fri 16 Oct 08:30', 'Thank you for your interest. We can show the Nextcloud link in a 45 minute session next week.', { mine: true, scheduled: true }),
+      heading('Monday 19 October'),
+      row2('To Jana Köhler', 'OB', 'Angebot Schulung Projektleiter, 12 Personen', 1, 'Mon 19 Oct 07:00', 'Sehr geehrte Frau Köhler, anbei unser Angebot für die Schulung der 12 Projektleiter.', { mine: true, scheduled: true, attach: ['clip', ''] })
+    ];
+    const rowsF = [
+      heading('Today'),
+      row2('Sven Lindqvist', 'SL', 'Request for a demo, 1,200 users', 1, '07:00', 'We are evaluating OpenProject for all of Malmö Energi, about 1,200 users.', { unread: true, starred: true, prio: 'high', tip: true }),
+      row2('Jana Köhler', 'JK', 'Gantt export cuts off the last week', 3, '04:00', 'The last week of the plan is missing on the PDF, see the two screenshots.', { unread: true, attach: ['image', '2'], prio: 'high' }),
+      row2('Bas Hendriks', 'BH', 'Rollout plan phase 2, Voorbeeldzaken', 6, '06:00', 'Good. Then we are go for 2 November. One more request from the department head.', { attach: ['clip', ''] }),
+      heading('Yesterday'),
+      row2('People Team', 'PT', 'Reminder: submit your October hours by Friday', 1, 'Yesterday', 'Please submit your October hours in the time sheet by Friday 16 October.', { prio: 'low' }),
+      row2('Sovereign Tech Weekly', 'ST', 'Open source in the public sector, issue 41', 1, 'Yesterday', 'In this issue: the Dutch sovereign workplace, procurement in Germany and three new releases.', { unread: true, prio: 'low' })
+    ];
+    const rowsG = [
+      heading('Today'),
+      row2('Sven Lindqvist', 'SL', 'Request for a demo, 1,200 users', 1, '07:00', 'We are evaluating OpenProject for all of Malmö Energi, about 1,200 users.', { unread: true, starred: true, mailbox: 'Support / Inbox' }),
+      row2('Bas Hendriks', 'BH', 'Rollout plan phase 2, Voorbeeldzaken', 6, '06:00', 'Good. Then we are go for 2 November.', { attach: ['clip', ''], mailbox: 'Olivia Brandt / Inbox' }),
+      row2('Website form', 'WF', 'Demo request from Malmö Energi', 1, '05:40', 'Name: Sven Lindqvist. Company: Malmö Energi. Users: about 1,200.', { unread: true, mailbox: 'Support / Inbox' }),
+      row2('Jana Köhler', 'JK', 'Gantt export cuts off the last week', 3, '04:00', 'The last week of the plan is missing on the PDF.', { unread: true, attach: ['image', '2'], mailbox: 'Olivia Brandt / Inbox' }),
+      heading('Yesterday'),
+      row2('People Team', 'PT', 'Reminder: submit your October hours by Friday', 1, 'Yesterday', 'Please submit your October hours in the time sheet by Friday 16 October.', { mailbox: 'Olivia Brandt / Inbox' }),
+      row2('Stadtwerke Kassel, Support', 'SK', 'Zugang zum Kundenportal', 2, 'Yesterday', 'Könnten Sie den Zugang für unsere zwei neuen Kollegen freischalten?', { mailbox: 'Support / Inbox' })
+    ];
+    const rowsH = [
+      heading('Today'),
+      row2('Sven Lindqvist', 'SL', 'Request for a demo, 1,200 users', 1, '07:00', 'We are evaluating OpenProject for all of Malmö Energi, about 1,200 users.', { unread: true, starred: true }),
+      row2('Bas Hendriks', 'BH', 'Rollout plan phase 2, Voorbeeldzaken', 6, '06:00', 'Good. Then we are go for 2 November. One more request from the department head.', { attach: ['clip', ''], context: true, wp: ['FEATURE', '#58412', 'in development'] }),
+      row2('Jana Köhler', 'JK', 'Gantt export cuts off the last week', 3, '04:00', 'The last week of the plan is missing on the PDF, see the two screenshots.', { unread: true, attach: ['image', '2'], wp: ['BUG', '#58231', 'in development'] }),
+      row2('OpenProject notifications', 'OP', '[Northwind - Feature #58412] Link Nextcloud project folders on rollout', 2, '01:00', 'Tom Achterberg mentioned you: can you confirm the folder naming with the ministry?', { unread: true, op: true }),
+      heading('Yesterday'),
+      row2('Sovereign Tech Weekly', 'ST', 'Open source in the public sector, issue 41', 1, 'Yesterday', 'In this issue: the Dutch sovereign workplace, procurement in Germany and three new releases.', { unread: true })
+    ];
+    const emptyOn = { emptyTitle: 'Select a conversation', emptyText: 'Pick one from the list to read it here.' };
+    const lists2 = [
+      { letter: 'e', caption: 'The Scheduled folder, where a message written with Send later waits: the list menu open with its Sort group, by planned send date, soonest first, and every row carrying its send time where the date usually sits', place: 'grid-column: 1; grid-row: 4', height: '640px', title: 'Scheduled', countLine: '3 messages waiting for their time', rows: rowsE, sortOpen: true, contextOpen: false, moreOpen: 'true', moreStyle: iconBtn + 'background: #eaf0f7; color: #234a78;', emptyTitle: 'Select a message', emptyText: 'Pick one from the list to read it here. Edit or cancel it before its time.' },
+      { letter: 'f', caption: 'The priority a sender set on a message, as a mark after the subject: a red arrow up for high, a grey arrow down for low; the mark on the hovered row shows its tooltip, and the row title names it for screen readers', place: 'grid-column: 2; grid-row: 4', height: '640px', title: 'Inbox', countLine: '12 conversations', rows: rowsF, sortOpen: false, contextOpen: false, moreOpen: 'false', moreStyle: iconBtn + 'background: transparent;', ...emptyOn },
+      { letter: 'g', caption: 'All inboxes, the combined view of both mailboxes under the account row: each row names the mailbox and folder it came from on its third line, in front of the snippet', place: 'grid-column: 1; grid-row: 5', height: '700px', title: 'All inboxes', countLine: '14 conversations', rows: rowsG, sortOpen: false, contextOpen: false, moreOpen: 'false', moreStyle: iconBtn + 'background: transparent;', ...emptyOn },
+      { letter: 'h', caption: 'The context menu of a row, opened with a right click or the menu key on the Bas Hendriks conversation: reply, forward, archive, move, label, mark and delete, the same actions as the toolbar of the open conversation', place: 'grid-column: 2; grid-row: 5', height: '700px', title: 'Inbox', countLine: '12 conversations', rows: rowsH, sortOpen: false, contextOpen: true, moreOpen: 'false', moreStyle: iconBtn + 'background: transparent;', ...emptyOn }
+    ];
+    const sortOrderSched = [['Soonest first', true], ['Latest first', false]].map(([label, on]) => ({ label, on: on ? 'true' : 'false', dot: on ? dotOn : dotOff }));
+    const sortFieldsSched = [['Planned send date', true, 'when it goes out'], ['Date', false, 'of writing'], ['Size', false, ''], ['Recipient', false, ''], ['Subject', false, '']].map(([label, on, hint]) => ({ label, on: on ? 'true' : 'false', hint, dot: on ? dotOn : dotOff }));
+    const ctxItem = 'display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; font: 400 14px \'Fira Sans\', sans-serif; text-align: left; white-space: nowrap; color: ';
+    const contextItems = [
+      ['Reply', 'M9 17l-5-5 5-5M4 12h11a5 5 0 0 1 5 5v2', false, false, false],
+      ['Reply all', 'M7 17l-5-5 5-5M12 17l-5-5 5-5M7 12h8a5 5 0 0 1 5 5v2', false, false, false],
+      ['Forward', 'm15 17 5-5-5-5M4 18v-2a4 4 0 0 1 4-4h12', false, false, false],
+      ['Archive', 'M21 8v13H3V8M1 3h22v5H1zM10 12h4', true, false, false],
+      ['Move to folder', 'm15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12', false, true, false],
+      ['Add a label', 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01', false, true, false],
+      ['Mark as unread', 'M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6', true, false, false],
+      ['Star', 'm12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z', false, false, false],
+      ['Delete', 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2', true, false, true]
+    ].map(([label, icon, sep, sub, danger]) => ({ label, icon, sep, hasChevron: sub, popup: sub ? 'menu' : 'false', style: ctxItem + (danger ? '#cc0000' : '#1b1c1d'), iconColor: danger ? '#cc0000' : '#5e6168' }));
+    return { lists, chips, filterItems, sortOrder, sortFields, showAs, lists2, groupStyle, sortOrderSched, sortFieldsSched, contextItems };
+  }
+}
+</script>
+</body>
+</html>

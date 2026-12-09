@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tasks: administration page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; box-sizing: border-box; width: 1440px; height: 2116px; padding: 28px 24px; display: flex; flex-direction: column; gap: 24px; overflow: hidden">
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+    <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">a</span> &nbsp;The administration page of Tasks at rest: who may create projects, sharing with other servers, and how long deleted items are kept. The mark Nextcloud only means: kept in Nextcloud, OpenProject does not have this</figcaption>
+    <div style="position: relative; height: 1053px; box-sizing: border-box; display: flex; flex-direction: column; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+  <dc-import name="MlHeader" app="Administration" placeholder="Search projects or settings" user="Ines Okafor" initials="IO" role="Workspace administrator" hint-size="100%,55px"></dc-import>
+  <div style="display: flex; flex: 1 1 auto; min-height: 0">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="TbAdminNav" active="Settings" hint-size="264px,945px"></dc-import></div>
+    <main style="{{ main }}">
+      <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Tasks</h1>
+        <p style="margin: 0; color: #3d4047">What holds for the Tasks app of everyone on this workspace: who may create a project, whether projects can be shared with other servers, and how long deleted items are kept.</p>
+        <p style="margin: 0; font-size: 12px; color: #5e6168; line-height: 18px">Projects, work packages and members come from OpenProject. These settings are kept in this app. The first one also limits who creates projects in OpenProject from here.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; align-items: start">
+        <div style="{{ col }}">
+          <section aria-labelledby="tb-adm-create" style="{{ card }}">
+            <h3 id="tb-adm-create" style="{{ h3 }}">Who may create projects</h3>
+            <p style="{{ hint }}">A project is created here and in OpenProject at the same time. Limit that to the people who run projects.</p>
+            <fieldset style="{{ fieldsetPlain }}">
+              <legend style="{{ srOnly }}">Who may create projects</legend>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-who" style="{{ radio }}"><span>Everyone signed in</span></label>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-who" checked style="{{ radio }}"><span>Only members of these groups</span></label>
+            </fieldset>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-left: 28px">
+              <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2"><span style="{{ chip }}">{{ g.name }}<span style="font-weight: 400; color: #5e6168">{{ g.count }}</span><button type="button" aria-label="Remove the group {{ g.name }}" style="{{ chipX }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></sc-for>
+              <button type="button" style="{{ btnSmall }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add group</button>
+            </div>
+            <p style="{{ hint }}">Everyone else still sees the projects they are a member of and works in them as usual. 10 people may create a project today.</p>
+          </section>
+          <section aria-labelledby="tb-adm-fed" style="{{ card }}">
+            <h3 id="tb-adm-fed" style="{{ h3 }}">Sharing with other servers</h3>
+            <div style="{{ switchRow }}">
+              <label for="tb-adm-fed-switch" style="{{ switchLabel }}"><span style="display: flex; align-items: center; gap: 8px; font-weight: 600">Share projects with people on other servers<span role="img" title="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." aria-label="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #5e6168; font: 600 11px 'Fira Sans', sans-serif; line-height: 16px; letter-spacing: 0; text-transform: none; white-space: nowrap; vertical-align: middle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Nextcloud only</span></span><span style="{{ hint }}">A person on another server is added by name and server and gets the project under Shared with you there, marked Other server. Off stops new shares and pauses the existing ones.</span></label>
+              <button id="tb-adm-fed-switch" type="button" role="switch" aria-checked="true" style="{{ switchOn }}"><span style="{{ knobOn }}"></span></button>
+            </div>
+            <div style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #3d4047"><span style="{{ dotOk }}"></span>2 projects are shared with 1 other server today: ville-de-voorbeeldzaken.test</div>
+          </section>
+        </div>
+        <div style="{{ col }}">
+          <section aria-labelledby="tb-adm-trash" style="{{ card }}">
+            <h3 id="tb-adm-trash" style="{{ h3 }}">Deleted items</h3>
+            <p style="{{ hint }}">Deleting a work package hides it on the board and keeps it for 30 days under Deleted items of its project, where a member can restore it. OpenProject still has it until then. A column is never deleted, only removed from the board.</p>
+            <div style="{{ fieldRow }}">
+              <label for="tb-adm-days" style="display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600">Keep deleted items for<span role="img" title="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." aria-label="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #5e6168; font: 600 11px 'Fira Sans', sans-serif; line-height: 16px; letter-spacing: 0; text-transform: none; white-space: nowrap; vertical-align: middle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Nextcloud only</span></span><span style="{{ hint }}">After that they are deleted for good, every night at 03:00.</span></label>
+              <span style="display: inline-flex; align-items: center; gap: 8px"><input id="tb-adm-days" type="text" inputmode="numeric" value="30" style="{{ inputDays }}"><span style="font-size: 13px; color: #3d4047">days</span></span>
+            </div>
+            <p style="{{ hint }}">Delete for good, or the end of these days, deletes it in OpenProject. 0 keeps deleted items until a member deletes them for good.</p>
+          </section>
+          <div style="{{ notice }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px; color: #3669a5"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 16v-4M12 8h.01"></path></svg><span>Signed in to openproject.northwind-projects.test as the app account since 14 March 2026. The connection itself is set up under OpenProject in the workspace settings.</span></div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid #e4e6ea">
+        <button type="button" style="{{ btnPrimary }}">Save changes</button>
+        <button type="button" style="{{ btnSecondary }}">Discard</button>
+        <span style="{{ hint }}">Last saved on 2 September by Ines Okafor.</span>
+      </div>
+      <div style="display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: #5e6168; line-height: 18px"><span role="img" title="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." aria-label="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #5e6168; font: 600 11px 'Fira Sans', sans-serif; line-height: 16px; letter-spacing: 0; text-transform: none; white-space: nowrap; vertical-align: middle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Nextcloud only</span><span>Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud.</span></div>
+    </main>
+  </div>
+    </div>
+  </figure>
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+    <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">b</span> &nbsp;The same page scrolled down to its next sections: who may use Tasks and who may add others to a work package, by group; attachments and tags on work packages; the currencies offered for costs; who may make a project public, each with a help icon for the longer story, and the Save changes bar at the foot. Adding others and the currencies are kept in Nextcloud, OpenProject does not have them; the other switches also limit what this app sends to OpenProject</figcaption>
+    <div style="position: relative; height: 913px; box-sizing: border-box; display: flex; flex-direction: column; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+  <dc-import name="MlHeader" app="Administration" placeholder="Search projects or settings" user="Ines Okafor" initials="IO" role="Workspace administrator" hint-size="100%,55px"></dc-import>
+  <div style="display: flex; flex: 1 1 auto; min-height: 0">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="TbAdminNav" active="Settings" hint-size="264px,845px"></dc-import></div>
+    <main style="{{ main }}">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px 24px; align-items: start">
+        <div style="{{ col }}">
+          <section aria-labelledby="tb-adm-use" style="{{ card }}">
+            <h3 id="tb-adm-use" style="{{ h3 }}; display: flex; align-items: center; gap: 8px">Who may use Tasks<button type="button" aria-label="About this setting" title="Tasks shows the projects and work packages of OpenProject to the people who may use it. Everyone else does not see the app. A person who loses access keeps their OpenProject account; only this app closes for them." style="flex: none; width: 24px; height: 24px; border: 0; border-radius: 12px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg></button></h3>
+            <fieldset style="{{ fieldsetPlain }}">
+              <legend style="{{ srOnly }}">Who may use Tasks</legend>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-use" style="{{ radio }}"><span>Everyone signed in</span></label>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-use" checked style="{{ radio }}"><span>Only members of these groups</span></label>
+            </fieldset>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-left: 28px">
+              <sc-for list="{{ useGroups }}" as="g" hint-placeholder-count="3"><span style="{{ chip }}">{{ g.name }}<span style="font-weight: 400; color: #5e6168">{{ g.count }}</span><button type="button" aria-label="Remove the group {{ g.name }}" style="{{ chipX }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></sc-for>
+              <button type="button" style="{{ btnSmall }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add group</button>
+            </div>
+            <p style="{{ hint }}">19 people use Tasks today.</p>
+          </section>
+          <section aria-labelledby="tb-adm-add" style="{{ card }}">
+            <h3 id="tb-adm-add" style="{{ h3 }}; display: flex; align-items: center; gap: 8px">Who may add others to a work package<span role="img" title="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." aria-label="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #5e6168; font: 600 11px 'Fira Sans', sans-serif; line-height: 16px; letter-spacing: 0; text-transform: none; white-space: nowrap; vertical-align: middle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Nextcloud only</span><button type="button" aria-label="About this setting" title="An added person is asked to accept, tentatively accept or decline, with a comment. The answers are kept here; OpenProject gets the person as a watcher." style="flex: none; width: 24px; height: 24px; border: 0; border-radius: 12px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg></button></h3>
+                        <fieldset style="{{ fieldsetPlain }}">
+              <legend style="{{ srOnly }}">Who may add others to a work package</legend>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-add" checked style="{{ radio }}"><span>Everyone who may use Tasks</span></label>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-add" style="{{ radio }}"><span>Only members of these groups</span></label>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-add" style="{{ radio }}"><span>Nobody: assigning stays the only way to involve someone</span></label>
+            </fieldset>
+          </section>
+          <section aria-labelledby="tb-adm-public" style="{{ card }}">
+            <h3 id="tb-adm-public" style="{{ h3 }}; display: flex; align-items: center; gap: 8px">Who may make a project public<button type="button" aria-label="About this setting" title="A public project is seen by everyone in the organisation, in OpenProject too. A project is members only unless its owner makes it public." style="flex: none; width: 24px; height: 24px; border: 0; border-radius: 12px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg></button></h3>
+            <fieldset style="{{ fieldsetPlain }}">
+              <legend style="{{ srOnly }}">Who may make a project public</legend>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-public" style="{{ radio }}"><span>Everyone who may create projects</span></label>
+              <label style="{{ radioRow }}"><input type="radio" name="tb-adm-public" checked style="{{ radio }}"><span>Only members of these groups</span></label>
+            </fieldset>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-left: 28px">
+              <sc-for list="{{ publicGroups }}" as="g" hint-placeholder-count="1"><span style="{{ chip }}">{{ g.name }}<span style="font-weight: 400; color: #5e6168">{{ g.count }}</span><button type="button" aria-label="Remove the group {{ g.name }}" style="{{ chipX }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></sc-for>
+              <button type="button" style="{{ btnSmall }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add group</button>
+            </div>
+            <p style="{{ hint }}">1 project is public today: Example project.</p>
+          </section>
+        </div>
+        <div style="{{ col }}">
+          <section aria-labelledby="tb-adm-wp" style="{{ card }}">
+            <h3 id="tb-adm-wp" style="{{ h3 }}">On every work package</h3>
+            <div style="{{ switchRow }}">
+              <label for="tb-adm-attach" title="A file attached here is uploaded to the work package in OpenProject and counts against its storage." style="{{ switchLabel }}"><span style="font-weight: 600">Attachments on work packages</span><span style="{{ hint }}">Off hides the attachment field and the files already attached.</span></label>
+              <button id="tb-adm-attach" type="button" role="switch" aria-checked="true" style="{{ switchOn }}"><span style="{{ knobOn }}"></span></button>
+            </div>
+            <div style="{{ switchRow }}">
+              <label for="tb-adm-tags" title="Tags are kept per project with a colour each; off, they stay saved." style="{{ switchLabel }}"><span style="font-weight: 600">Tags on work packages</span><span style="{{ hint }}">Off hides the tag field, the tag filter and the tags on the board.</span></label>
+              <button id="tb-adm-tags" type="button" role="switch" aria-checked="true" style="{{ switchOn }}"><span style="{{ knobOn }}"></span></button>
+            </div>
+          </section>
+          <section aria-labelledby="tb-adm-cur" style="{{ card }}">
+            <h3 id="tb-adm-cur" style="{{ h3 }}; display: flex; align-items: center; gap: 8px">Currencies for costs<span role="img" title="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." aria-label="Kept in Nextcloud. OpenProject does not have this, so it stays in Nextcloud." style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 6px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #5e6168; font: 600 11px 'Fira Sans', sans-serif; line-height: 16px; letter-spacing: 0; text-transform: none; white-space: nowrap; vertical-align: middle"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>Nextcloud only</span><button type="button" aria-label="About this setting" title="The currencies a person can pick when entering costs on a work package. Costs are kept in this app; OpenProject sees the amount in a comment on the work package." style="flex: none; width: 24px; height: 24px; border: 0; border-radius: 12px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"></path></svg></button></h3>
+            <p style="{{ hint }}">The first one is the default for a new project.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+              <sc-for list="{{ currencies }}" as="c" hint-placeholder-count="3"><span style="{{ chip }}">{{ c.code }}<span style="font-weight: 400; color: #5e6168">{{ c.name }}</span><button type="button" aria-label="Remove the currency {{ c.code }}" style="{{ chipX }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></sc-for>
+              <button type="button" style="{{ btnSmall }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add currency</button>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 16px; border-top: 1px solid #e4e6ea">
+        <button type="button" style="{{ btnPrimary }}">Save changes</button>
+        <button type="button" style="{{ btnSecondary }}">Discard</button>
+        <span style="{{ hint }}">Last saved on 2 September by Ines Okafor.</span>
+      </div>
+    </main>
+  </div>
+    </div>
+  </figure>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2090}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dot = (bg, ring) => 'display: inline-block; width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; background: ' + bg + '; border: 1.5px solid ' + ring;
+    const srOnly = 'position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)';
+    const main = 'flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px; padding: 24px 28px; overflow: hidden';
+    const btnPrimary = 'display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid var(--sc-action-deep, #234a78); border-radius: var(--sc-radius, 8px); background: var(--sc-action, #3669a5); color: #ffffff; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap;';
+    const btnSmall = 'display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap';
+    const btnSecondary = 'display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap';
+    const col = 'display: flex; flex-direction: column; gap: 16px; min-width: 0';
+    const card = 'display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); min-width: 0';
+    const h3 = 'margin: 0; font-size: 16px; font-weight: 700; line-height: 24px';
+    const hint = 'margin: 0; font-size: 12px; color: #5e6168; line-height: 18px';
+    const switchRow = 'display: flex; align-items: flex-start; justify-content: space-between; gap: 16px';
+    const switchLabel = 'display: flex; flex-direction: column; gap: 2px; min-width: 0';
+    const switchOn = 'flex: none; position: relative; width: 42px; height: 24px; border: 6px solid transparent; background-clip: padding-box; box-sizing: content-box; margin: -6px; padding: 0; margin-top: 0; border-radius: 18px; background: var(--sc-action, #3669a5); box-sizing: border-box; cursor: pointer';
+    const knobOn = 'position: absolute; top: 2px; left: 20px; width: 18px; height: 18px; border-radius: 9px; background: #ffffff';
+    const fieldsetPlain = 'margin: 0; min-width: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px';
+    const radioRow = 'display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; min-height: 32px';
+    const radio = 'width: 18px; height: 18px; margin: 0; accent-color: #3669a5';
+    const fieldRow = 'display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px';
+    const inputDays = 'width: 80px; height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 15px \'Fira Sans\', sans-serif; color: #1b1c1d; text-align: right';
+    const chip = 'display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 4px 0 10px; border-radius: var(--sc-radius, 8px); background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 600; white-space: nowrap';
+    const chipX = 'width: 20px; height: 20px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #234a78; display: inline-flex; align-items: center; justify-content: center';
+    const notice = 'display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #e4e6ea; border-left: 3px solid #3669a5; border-radius: var(--sc-radius, 8px); background: #eaf0f7; font-size: 13px; line-height: 19px; color: #1b1c1d';
+    const groups = [['Project leads', '4'], ['Delivery team', '6']].map(([name, count]) => ({ name, count }));
+    const useGroups = [['Project leads', '4'], ['Delivery team', '6'], ['Support', '9']].map(([name, count]) => ({ name, count }));
+    const publicGroups = [['Project leads', '4']].map(([name, count]) => ({ name, count }));
+    const currencies = [['EUR', 'Euro'], ['SEK', 'Swedish krona'], ['CHF', 'Swiss franc']].map(([code, name]) => ({ code, name }));
+    return { srOnly, main, btnPrimary, btnSmall, btnSecondary, col, card, h3, hint, switchRow, switchLabel, switchOn, knobOn, fieldsetPlain, radioRow, radio, fieldRow, inputDays, chip, chipX, notice, dotOk: dot('#d3f9d8', '#8ff09c'), groups, useGroups, publicGroups, currencies };
+  }
+}
+</script>
+</body>
+</html>

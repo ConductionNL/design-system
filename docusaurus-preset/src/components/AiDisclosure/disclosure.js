@@ -8,10 +8,10 @@
  * the copy register out of the component is what makes tasks 5.1-5.4
  * testable without spinning up a bundler.
  *
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-1.2
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-2.1
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-2.2
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-3.3
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-3.3
  */
 
 'use strict';

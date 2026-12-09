@@ -22,6 +22,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from aliases import FILE as ALIASES, resolve  # noqa: E402
 from flatten import Flattener  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -33,19 +34,43 @@ THUMB_W = 480
 THUMB_MAX = 60_000
 SCHOOLS = [
     ('wilgenboom', 'Basisschool De Wilgenboom'),
-    ('vaartveld', 'Vaartveld College'),
+    ('vaartveld', 'Zuiddrecht College'),
     ('esdoornveen', 'Esdoornveen, mbo college'),
     ('warmtepompacademie', 'Warmtepompacademie'),
 ]
-DESIGN_SYSTEMS = ['conduction', 'zuiddrecht'] + [s for s, _ in SCHOOLS]
-# row key -> app id (stable, used in screen ids like portaliq/MijnZaken)
+DESIGN_SYSTEMS = ['conduction', 'zuiddrecht', 'openproject', 'rijkshuisstijl', 'kvk', 'zuidwaard', 'frankendesk'] + [s for s, _ in SCHOOLS]
+# An organisation set: its own source dir screens-src/<id>/ with a canvas.json that carries `rows`
+# ([key, title, [names]]), `boards` and `notes`, drawn in its own token palette (flatten.PALETTES)
+# so the boards show that organisation with no theme loaded and still follow ?ds=. Every key is
+# prefixed with the set id, so a board name may repeat a Zuiddrecht one. `gallery` is its own page.
+ORG_SETS = {'kvk': {'title': 'KVK'}, 'frankendesk': {'title': 'La Frankendesk'},
+            'rijkshuisstijl': {'title': 'Rijkshuisstijl (voorbeeld)'},
+            'zuidwaard': {'title': 'Zuidwaard Installatietechniek'}}
+# app id -> a set of its own with its own gallery page; its boards are drawn and tokenized
+# like Zuiddrecht (same source dir, same theme) but listed apart from the Zuiddrecht set.
+# `gallery` is the page relative to preview/screens/; the /screens gallery hides these sets
+# and sends old anchors for their boards there.
+OWN_SETS = {'openproject': {'title': 'OpenProject', 'gallery': '../openproject/'}}
+# set id -> the screens-src directory its boards live in, when it is not the set's own
+SOURCE_SET = {app: 'zuiddrecht' for app in OWN_SETS}
+
+
+def source_set(set_id):
+    return SOURCE_SET.get(set_id, set_id)
+# design system -> apps that were drawn for it; their boards get a second thumbnail in that style
+THUMB_STYLES = {'openproject': {'mail', 'calendar', 'tasks', 'openproject'}}
+# row key -> app id (stable, used in screen ids like portaliq/MyCases)
 ROW_APP = {
     'rowHuisstijl': 'huisstijl', 'rowWerkplek': 'werkplek', 'rowSite': 'portaliq', 'rowMijn': 'portaliq',
-    'rowBeheer': 'portaliq', 'rowDossiq': 'dossiq', 'rowPipelinq': 'pipelinq', 'rowAlgemeen': 'pipelinq',
+    'rowBeheer': 'portaliq', 'rowDossiq': 'dossiq', 'rowAlgemeen': 'pipelinq',
+    'rowPqKlantcontact': 'pipelinq', 'rowPqAcquisitie': 'pipelinq', 'rowPqKassa': 'pipelinq',
+    'rowPqMarketing': 'pipelinq', 'rowPqGedeeld': 'pipelinq',
     'rowAnalyse': 'analyse', 'rowOpencatalogi': 'opencatalogi', 'rowLearniq': 'learniq',
     'rowLearniqRollen': 'learniq', 'rowDecidiq': 'decidiq', 'rowThematiq': 'thematiq', 'rowBuildiq': 'buildiq',
     'rowKeepiq': 'keepiq', 'rowOnderdelen2': 'werkplek',
 }
+# row key -> row it is shown in on /screens; the canvas-2 copies of the shared parts are one werkplek section
+MERGE_ROWS = {'rowOnderdelen2': 'rowWerkplek'}
 
 
 def load(path):
@@ -74,6 +99,7 @@ def build_index():
     rows = load(z / 'rows1.json')['rows'] + load(z / 'rows2.json')['rows']
     # One registration file per app (screens-src/zuiddrecht/apps/<app>.json) so parallel work on
     # different apps never edits the same file: {"rows": [[key, title, columns]], "boards": {...}, "notes": {...}}
+    # A row may carry a fourth element: its own blurb, shown instead of the app's line.
     row_app = dict(ROW_APP)
     for frag in sorted((z / 'apps').glob('*.json')):
         f = load(frag)
@@ -85,10 +111,21 @@ def build_index():
 
     index = {'generated': datetime.date.today().isoformat(), 'designSystems': DESIGN_SYSTEMS, 'sets': [], 'boards': {}}
     zset = {'id': 'zuiddrecht', 'title': 'Zuiddrecht', 'themable': True, 'rows': []}
-    for key, title, columns in rows:
+    own_sets = {app: {'id': app, 'title': own['title'], 'themable': True, 'gallery': own['gallery'], 'rows': []}
+                for app, own in OWN_SETS.items()}
+    for key, title, columns, *rest in rows:
         app = row_app.get(key, key.removeprefix('row').lower())
+        set_id = app if app in own_sets else 'zuiddrecht'
         names = [b[:-8] for col in columns for b in col]
-        zset['rows'].append({'id': key, 'app': app, 'title': title, 'boards': names})
+        target = next((r for r in zset['rows'] if r['id'] == MERGE_ROWS.get(key)), None)
+        if target is not None:
+            target['boards'] += [n for n in names if n not in target['boards']]
+            key = target['id']
+        else:
+            row = {'id': key, 'app': app, 'title': title, 'boards': names}
+            if rest and rest[0]:
+                row['blurb'] = rest[0]
+            (own_sets[app] if set_id == app else zset)['rows'].append(row)
         for name in names:
             if name in index['boards']:
                 continue  # a shared component copied into a second row keeps its first row
@@ -100,11 +137,15 @@ def build_index():
                 note = note or (f'Wat je ziet: {n2}' if n2 else '')
             index['boards'][name] = {
                 'id': f'{app}/{name}', 'app': app, 'title': meta.get('title', name),
-                'w': meta.get('w', 1440), 'h': meta.get('h', 1200), 'set': 'zuiddrecht', 'row': key,
+                'w': meta.get('w', 1440), 'h': meta.get('h', 1200), 'set': set_id, 'row': key,
                 'file': f'boards/{name}.html', 'thumb': f'thumbs/{name}.webp', 'caps': caps, 'note': note,
                 'src': f'zuiddrecht/{name}.dc.html',
             }
+            styled = {ds: f'thumbs/{ds}/{name}.webp' for ds, apps in THUMB_STYLES.items() if app in apps}
+            if styled:
+                index['boards'][name]['thumbs'] = styled
     index['sets'].append(zset)
+    index['sets'].extend(s for s in own_sets.values() if s['rows'])
 
     taken = set(index['boards'])
     school_names = {s: [b[:-8] for b in load(SRC / s / 'canvas.json')['order']] for s, _ in SCHOOLS}
@@ -131,11 +172,31 @@ def build_index():
             }
         index['sets'].append({'id': s, 'title': title, 'themable': False,
                               'rows': [{'id': s, 'app': s, 'title': title, 'boards': keys}]})
+    for s, org in ORG_SETS.items():
+        canvas = load(SRC / s / 'canvas.json')
+        oset = {'id': s, 'title': org['title'], 'themable': True, 'rows': []}
+        if org.get('gallery'):
+            oset['gallery'] = org['gallery']
+        for key, title, names, *rest in canvas['rows']:
+            row = {'id': key, 'app': s, 'title': title, 'boards': [f'{s}-{n}' for n in names]}
+            if rest and rest[0]:
+                row['blurb'] = rest[0]
+            oset['rows'].append(row)
+            for name in names:
+                meta = canvas['boards'].get(name + '.dc.html', {})
+                caps, note = note_parts(canvas.get('notes', {}).get('cap_' + name, {}).get('text', ''))
+                index['boards'][f'{s}-{name}'] = {
+                    'id': f'{s}/{name}', 'app': s, 'title': meta.get('title', name),
+                    'w': meta.get('w', 1440), 'h': meta.get('h', 1200), 'set': s, 'row': key,
+                    'file': f'boards/{s}-{name}.html', 'thumb': f'thumbs/{s}-{name}.webp', 'caps': caps, 'note': note,
+                    'src': f'{s}/{name}.dc.html',
+                }
+        index['sets'].append(oset)
     # One Dutch line per app or set, read from screens-src/app-blurbs.json (key = app id as used in board ids)
     blurbs = load(SRC / 'app-blurbs.json')
     for st in index['sets']:
         for row in st['rows']:
-            if blurbs.get(row['app']):
+            if blurbs.get(row['app']) and not row.get('blurb'):
                 row['blurb'] = blurbs[row['app']]
     for b in index['boards'].values():
         if blurbs.get(b['app']):
@@ -151,27 +212,49 @@ def apply_heights(index):
                 index['boards'][k]['h'] = h
 
 
+# Fields capabilities.py adds to each board; build.py cannot compute them, so it keeps the stored ones.
+ENRICHED = ('repo', 'repoUrl', 'repos', 'capIds', 'matrixCapIds', 'specs')
+
+
 def write_index(index):
+    """Write screens.json, keeping the capabilities.py fields of every board whose source did not move."""
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / 'screens.json').write_text(json.dumps(index, ensure_ascii=False, indent=1) + '\n')
+    path = OUT / 'screens.json'
+    stored = load(path).get('boards', {}) if path.exists() else {}
+    boards = {}
+    for key, board in index['boards'].items():
+        board = dict(board)
+        old = stored.get(key, {})
+        if old.get('src', '').removeprefix('screens-src/') == board['src']:
+            board['src'] = old['src']
+            board.update({f: old[f] for f in ENRICHED if f in old})
+        boards[key] = board
+    path.write_text(json.dumps({**index, 'boards': boards}, ensure_ascii=False, indent=1) + '\n')
 
 
 def copy_assets():
-    for d in sorted(p for p in SRC.iterdir() if (p / 'logos').is_dir()):
-        dest = OUT / 'assets' / d.name
-        dest.mkdir(parents=True, exist_ok=True)
-        for f in (d / 'logos').glob('*.svg'):
-            (dest / f.name).write_bytes(f.read_bytes())
+    """logos/*.svg of a set land in assets/<set>/; illustrations/*.svg in assets/<set>/illustrations/."""
+    for d in sorted(p for p in SRC.iterdir() if (p / 'logos').is_dir() or (p / 'illustrations').is_dir()):
+        for sub, dest in (('logos', OUT / 'assets' / d.name), ('illustrations', OUT / 'assets' / d.name / 'illustrations')):
+            if not (d / sub).is_dir():
+                continue
+            dest.mkdir(parents=True, exist_ok=True)
+            for f in (d / sub).glob('*.svg'):
+                (dest / f.name).write_bytes(f.read_bytes())
 
 
 def flatteners(index):
     """One Flattener per set, with board-name -> output-key mapping for internal links."""
     out = {}
-    for s in ['zuiddrecht'] + [s for s, _ in SCHOOLS]:
-        src = SRC / s
+    for s in ['zuiddrecht'] + list(OWN_SETS) + [s for s, _ in SCHOOLS] + list(ORG_SETS):
+        d = source_set(s)
+        if d in out:
+            out[s] = out[d]  # a set drawn in another set's source dir shares its flattener
+            continue
+        src = SRC / d
         blobs = load(src / 'blobs.json')
-        keymap = {b['src'].split('/')[1][:-8]: k for k, b in index['boards'].items() if b['set'] == s}
-        out[s] = Flattener(src, blobs, f'../assets/{s}/', tokenize=(s == 'zuiddrecht'),
+        keymap = {b['src'].split('/')[1][:-8]: k for k, b in index['boards'].items() if source_set(b['set']) == d}
+        out[s] = Flattener(src, blobs, f'../assets/{d}/', tokenize=d if d in ORG_SETS else (d == 'zuiddrecht'),
                            link_name=lambda n, m=keymap: m.get(n, n))
     return out
 
@@ -179,16 +262,24 @@ def flatteners(index):
 THEME_HEAD = '<link rel="stylesheet" href="../screens.css">\n<script src="../theme.js" defer></script>\n'
 
 
-def flatten_one(fl, key, board):
+def render_one(fl, board):
+    """The flattened document of one board, as flatten_one writes it."""
     name = board['src'].split('/')[1][:-8]
-    extra = THEME_HEAD if board['set'] == 'zuiddrecht' else ''
-    html = fl.document(name, board['title'], board['w'], extra_head=extra)
-    (OUT / board['file']).write_text(html)
+    extra = THEME_HEAD if source_set(board['set']) == 'zuiddrecht' or board['set'] in ORG_SETS else ''
+    return fl.document(name, board['title'], board['w'], extra_head=extra)
 
 
+def flatten_one(fl, key, board):
+    (OUT / board['file']).write_text(render_one(fl, board))
+
+
+# An element clipped by an overflow-hidden ancestor (the dimmed page behind a dialog, a dialog's cut-off
+# sections) counts up to that ancestor's bottom, not its own.
 MEASURE = ('<script>addEventListener("load",()=>setTimeout(()=>{const b=document.querySelector(".sc-board");'
-           'let m=0;for(const e of b.querySelectorAll("*")){const q=e.getBoundingClientRect();'
-           'if(q.height>0&&q.bottom>m)m=q.bottom}'
+           'const clip=(e)=>{let c=Infinity;for(let p=e.parentElement;p&&p!==b;p=p.parentElement){const o=getComputedStyle(p).overflow;'
+           'if(o.includes("hidden")||o.includes("clip"))c=Math.min(c,p.getBoundingClientRect().bottom)}return c};'
+           'let m=0;for(const e of b.querySelectorAll("*")){const q=e.getBoundingClientRect();const t=Math.min(q.bottom,clip(e));'
+           'if(q.height>0&&t>m)m=t}'
            'document.body.setAttribute("data-sc-height",Math.ceil(Math.max(b.scrollHeight,m)))},300))</script>')
 
 
@@ -211,21 +302,24 @@ def measure_one(board):
     return int(m.group(1))
 
 
-def thumb_one(key, board):
+def thumb_one(key, board, ds=None, base=None):
+    """Thumbnail of one board. With ds and base (an http address serving preview/screens) it is drawn in that design system."""
     from PIL import Image
     html = OUT / board['file']
+    url = f'{base}/{board["file"]}?ds={ds}' if ds else html.as_uri()
     with tempfile.TemporaryDirectory() as tmp:
         png = pathlib.Path(tmp) / 'shot.png'
         subprocess.run(['timeout', '90', CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
                         f'--user-data-dir={tmp}/profile', '--no-first-run', '--mute-audio',
                         f'--window-size={board["w"]},{board["h"]}', '--virtual-time-budget=5000',
-                        f'--screenshot={png}', html.as_uri()], capture_output=True)
+                        f'--screenshot={png}', url], capture_output=True)
         if not png.exists():
             raise RuntimeError('no screenshot')
         img = Image.open(png).convert('RGB')
     h = round(img.height * THUMB_W / img.width)
     img = img.resize((THUMB_W, h), Image.LANCZOS)
-    dest = OUT / board['thumb']
+    dest = OUT / (board['thumbs'][ds] if ds else board['thumb'])
+    dest.parent.mkdir(parents=True, exist_ok=True)
     for q in (80, 70, 60, 50, 40):
         img.save(dest, 'WEBP', quality=q, method=6)
         if dest.stat().st_size <= THUMB_MAX:
@@ -246,13 +340,18 @@ def main():
     index = build_index()
     apply_heights(index)
     write_index(index)
+    if ALIASES.exists():
+        (OUT / 'board-aliases.json').write_text(ALIASES.read_text())
     print(f'screens.json: {len(index["boards"])} boards in {sum(len(s["rows"]) for s in index["sets"])} rows')
     if a.index_only:
         return
     copy_assets()
     (OUT / 'boards').mkdir(exist_ok=True)
     (OUT / 'thumbs').mkdir(exist_ok=True)
-    keys = a.only or list(index['boards'])
+    keys = [resolve(k, index['boards']) for k in a.only] or list(index['boards'])
+    for k, r in zip(a.only, keys):
+        if k != r:
+            print(f'{k} is now called {r}')
     unknown = [k for k in keys if k not in index['boards']]
     if unknown:
         sys.exit(f'unknown board(s): {", ".join(unknown)}')
@@ -297,6 +396,26 @@ def main():
                 if err:
                     failed[k] = 'thumb: ' + err
         print(f'thumbnails {len(todo) - sum(1 for k in todo if k in failed)} of {len(todo)}')
+        styled = [(k, ds) for k in todo if k not in failed for ds in index['boards'][k].get('thumbs', {})]
+        if styled:
+            # the theme is fetched, so these boards are served over http for the screenshot
+            import functools
+            import http.server
+            import threading
+            class Quiet(http.server.SimpleHTTPRequestHandler):
+                def log_message(self, *args):
+                    pass
+            handler = functools.partial(Quiet, directory=str(OUT))
+            srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+            base = f'http://127.0.0.1:{srv.server_address[1]}'
+            with cf.ThreadPoolExecutor(max_workers=max(1, a.jobs)) as pool:
+                errs = pool.map(lambda kd: _try(thumb_one, kd[0], index['boards'][kd[0]], kd[1], base), styled)
+                for (k, ds), err in zip(styled, errs):
+                    if err:
+                        failed[k] = f'thumb {ds}: ' + err
+            srv.shutdown()
+            print(f'styled thumbnails {len(styled) - sum(1 for k, _ in styled if k in failed)} of {len(styled)}')
 
     for k, err in failed.items():
         print(f'FAILED {k}: {err}', file=sys.stderr)

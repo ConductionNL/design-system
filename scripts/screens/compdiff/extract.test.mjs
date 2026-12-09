@@ -10,11 +10,11 @@ import path from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { parseColour } from './colour.mjs'
-import { compareProps, pairComponents } from './compare.mjs'
+import { compareElement, compareProps, pairComponents } from './compare.mjs'
 
 const require = createRequire(import.meta.url)
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const EXTRACT = `${parseColour.toString()}\n` + fs.readFileSync(path.join(HERE, 'extract.js'), 'utf8')
+const EXTRACT = `${parseColour.toString()}\n` + fs.readFileSync(path.join(HERE, 'chrome.js'), 'utf8') + '\n' + fs.readFileSync(path.join(HERE, 'extract.js'), 'utf8')
 const CHROME = process.env.CHROME || '/opt/google/chrome/chrome'
 
 let chromium = null
@@ -65,7 +65,7 @@ test('a wrapping bar with display: contents rows is measured as one toolbar line
 })
 
 test('a wrapper around a form row is not the toolbar: the row and its gap are', { skip }, async () => {
-	// DqTermijnen's quarter form: a widget box (flex column, gap 8) holding the form (flex row, gap 16).
+	// DqDeadlines's quarter form: a widget box (flex column, gap 8) holding the form (flex row, gap 16).
 	const r = await measure(`<div style="position:absolute;left:300px;top:200px;width:1000px">
 		<div class="box" style="display:flex;flex-direction:column;gap:8px">
 			<form style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 16px"><input style="height:40px;width:130px">${btn('Rapport laden')}${btn('CSV exporteren')}</form>
@@ -115,6 +115,33 @@ test('with a modal dialog open, only what is inside it is measured', { skip }, a
 		assert.equal(r.components.filter((c) => c.role === 'dialog').length, 1)
 		assert.deepEqual(r.elements.map((e) => e.label).sort(), ['', 'Opslaan'])
 	}
+})
+
+test('a native dialog opened with showModal() covers the page as an aria-modal dialog does', { skip }, async () => {
+	const page = `<div style="position:absolute;left:300px;top:100px;width:800px">
+		<h1>Zaak</h1>
+		<section style="border:1px solid #ccc;padding:20px;height:120px"><h2>Zaakgegevens</h2>${btn('Bewerken')}</section></div>`
+	const dialog = (open) => `<dialog id="d" ${open} style="width:600px;border:0;border-radius:12px;padding:20px">
+		<h2>Aanvraag intrekken?</h2><input aria-label="Reden" style="height:40px;width:400px">${btn('Intrekken')}</dialog>`
+	const modal = await measure(page + dialog('') + '<script>document.getElementById("d").showModal()</script>')
+	assert.deepEqual(modal.components.filter((c) => c.role !== 'dialog').map((c) => c.title), [])
+	assert.deepEqual(modal.components.filter((c) => c.role === 'dialog').map((c) => c.title), ['Aanvraag intrekken?'])
+	assert.deepEqual(modal.elements.map((e) => e.label).sort(), ['Intrekken', 'Reden'])
+	// A dialog shown without showModal() leaves the page in view: it is not modal.
+	const open = await measure(page + dialog('open'))
+	assert.ok(open.elements.some((e) => e.label === 'Bewerken'), JSON.stringify(open.elements.map((e) => e.label)))
+})
+
+test('an untitled KPI card keeps its plain label as its lead line', { skip }, async () => {
+	const tile = (head) => `<section style="width:357px;height:200px;border:1px solid #e4e6ea;border-radius:12px;padding:20px;box-sizing:border-box">${head}<p style="margin:8px 0 0">Open pijplijn tegenover het doel.</p></section>`
+	const r = await measure(`<div style="position:absolute;left:300px;top:200px;display:flex;gap:20px">
+		${tile('<p style="margin:0;font-size:14px;color:#5e6168">Dekking pijplijn</p><p style="margin:0;font-size:28px;font-weight:700">4,7 x</p>')}
+		${tile('<h3 style="margin:0;font-size:17px">Omzet per bron</h3>')}
+		${tile('<a href="#" style="display:block;color:inherit;text-decoration:none"><p style="margin:0;font-size:14px;color:#5e6168">Open pijplijn</p><p style="margin:0;font-size:28px;font-weight:700">12</p></a>').replace('<p style="margin:8px 0 0">Open pijplijn tegenover het doel.</p>', '')}
+		${tile('<p style="margin:0"><a href="#">Lees meer</a></p>')}</div>`)
+	const cards = r.components.filter((c) => c.role === 'card').sort((a, b) => a.rect.x - b.rect.x)
+	// A link that is the whole tile keeps its label as the lead; a link beside other content is a control, not a lead.
+	assert.deepEqual(cards.map((c) => [c.title || null, c.lead || null]), [[null, 'Dekking pijplijn'], ['Omzet per bron', null], [null, 'Open pijplijn'], [null, null]])
 })
 
 test('the tab underline is read where it is drawn, on a bar around the tablist', { skip }, async () => {
@@ -215,6 +242,30 @@ test('the buttons on the title line of a tall header block are header buttons', 
 	assert.deepEqual(ph.buttons.map((b) => b.label), ['Document', 'Bewerken', 'Meer'])
 })
 
+test('a title widget in a GridStack cell is the cell, not the item with its gutter', { skip }, async () => {
+	const r = await measure(`<main style="position:absolute;left:290px;top:90px;width:1120px">
+		<div class="grid-stack-item" style="height:136px"><div class="grid-stack-item-content" style="margin:8px;height:120px;display:flex">
+			<h1 style="margin:0;font-size:28px">De Linden</h1></div></div></main>`)
+	const ph = r.components.find((c) => c.role === 'pageHeader')
+	assert.deepEqual([ph.rect.x, ph.rect.y, ph.rect.w, ph.rect.h], [298, 98, 1104, 120])
+})
+
+test('a badge in a link that fills its card is not in a control', { skip }, async () => {
+	const r = await measure(`<main style="position:absolute;left:300px;top:100px;width:600px">
+		<div style="width:141px;height:120px;border-radius:8px;background:#00838f;position:relative;border:1px solid #00838f">
+			<a href="/x" aria-label="Onderzoek, 3 open" style="display:block;width:100%;height:100%;color:#fff">
+				<span aria-hidden="true" style="position:absolute;top:6px;right:6px;min-width:20px;height:20px;box-sizing:border-box;padding:0 6px;border-radius:10px;background:#fff;color:#1b1c1d;font-size:12px;display:flex;align-items:center;justify-content:center">3</span></a></div></main>`)
+	const pill = r.elements.find((e) => e.label === '3')
+	assert.equal(pill?.inControl, null)
+})
+
+test('a short page title at the left edge is the page header, not navigation', { skip }, async () => {
+	const r = await measure(`<main style="position:absolute;left:28px;top:88px;width:1384px"><div style="display:flex;height:120px;align-items:center">
+		<h1 style="margin:0;font-size:28px;width:257px">De Bron</h1></div></main>`)
+	const ph = r.components.find((c) => c.role === 'pageHeader')
+	assert.equal(ph?.title, 'De Bron')
+})
+
 test('an ARIA table with display: contents rows reads its row heights from the cells', { skip }, async () => {
 	const r = await measure(`<div role="table" style="position:absolute;left:300px;top:200px;width:600px;display:grid;grid-template-columns:1fr 1fr">
 		<div role="row" style="display:contents"><div role="columnheader" style="height:40px">Naam</div><div role="columnheader" style="height:40px">Fase</div></div>
@@ -289,6 +340,33 @@ test('a map is measured as a map, for place and size only, and its attribution i
 		assert.deepEqual(Object.keys(r.components[0]).sort(), ['libClass', 'rect', 'role', 'title'].concat(r.components[0].cls ? ['cls'] : []).sort())
 	}
 	assert.equal(live.elements.length, 0, JSON.stringify(live.elements.map((e) => e.label)))
+})
+
+test('the frame that hugs a drawn map is the map\'s edge, not a box left unmeasured', { skip }, async () => {
+	const r = await measure(`<section style="position:absolute;left:292px;top:300px;width:1120px;background:#fff;border:1px solid #e4e6ea;border-radius:12px;padding:18px">
+		<div style="position:relative;display:flex;flex-direction:column;width:655px;border:1px solid #e4e6ea;border-radius:10px;overflow:hidden">
+			<svg viewBox="0 0 640 520" width="100%" height="100%" role="img" aria-label="Kaart van Zuiddrecht met 5 genummerde zaken" style="display:block;min-height:520px;background:#f1efe9"><text x="555" y="440">Stadspark</text></svg>
+			<button type="button" aria-label="Kaartlagen" style="position:absolute;top:12px;left:12px;width:36px;height:36px;border:1px solid #828a95;border-radius:8px;background:#fff"></button></div></section>`)
+	assert.deepEqual(r.unmeasured, [])
+})
+
+test('a pill set apart by a space-between row has no gap of its own: the room is the texts\' (DqAssignedToMe)', { skip }, async () => {
+	const card = (due) => `<div style="width:222px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:10px">
+		<span style="display:inline-block;padding:3px 10px;border-radius:12px;background:#e8e6f6;font-size:13px;font-weight:600">In behandeling</span><span style="font-size:14px;font-weight:600">${due}</span></div>`
+	const r = await measure(`<div style="position:absolute;left:300px;top:200px">${card('Termijn 25 okt')}</div><div style="position:absolute;left:600px;top:200px;display:flex;gap:8px"><span style="display:inline-block;padding:3px 10px;border-radius:12px;background:#e8e6f6;font-size:13px">Open</span><span>3</span></div>`)
+	const pills = r.elements.filter((e) => e.kind === 'pill')
+	assert.equal(pills.find((p) => p.label === 'In behandeling').props.gapNext, null)
+	assert.equal(pills.find((p) => p.label === 'Open').props.gapNext, 8)
+})
+
+test('a drawn avatar\'s initials in an svg are its picture, not the row\'s text (DqShareFilter "HD Hanneke de Boer")', { skip }, async () => {
+	const r = await measure(`<ul role="listbox" style="position:absolute;left:431px;top:300px;width:578px;margin:0;padding:0;list-style:none">
+		<li role="option" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 14px"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" style="flex:none"><circle cx="16" cy="16" r="16" fill="#f7f8ef"></circle><text x="16" y="21" text-anchor="middle" font-size="14" font-weight="400">HD</text></svg><span style="font-size:14px;font-weight:600">Hanneke de Boer</span></li>
+		<li role="option" style="display:flex;align-items:center;gap:12px;height:48px;padding:0 14px"><span style="font-size:14px;font-weight:600">Hanna Bos</span></li></ul>`)
+	const row = r.elements.find((e) => e.kind === 'row' && /Hanneke/.test(e.label))
+	assert.ok(row, JSON.stringify(r.elements.map((e) => [e.kind, e.label])))
+	assert.equal(row.props.fontWeight, 600)
+	assert.equal(row.props.textInsetLeft, 58)
 })
 
 test('a card is named by its own library class, not by an icon in its corner', { skip }, async () => {
@@ -447,6 +525,21 @@ test('a plain line of smaller text right under a card title is its description o
 	assert.ok(Math.abs(gap(board) - gap(live)) <= 4, `board ${gap(board)} vs live ${gap(live)}`)
 })
 
+test('an uppercase section label right under a card title is content on both sides, not a description', { skip }, async () => {
+	// LpDemoKcc "Kennisbank": the board sets "Veelgestelde vragen" straight under the title row; launchpad wraps it with
+	// its link cards in a section. Both read the label as the first content row.
+	const links = '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a href="#" style="padding:10px 12px;border:1px solid #eef0f3">Paspoort</a><a href="#" style="padding:10px 12px;border:1px solid #eef0f3">Verhuizen</a></div>'
+	const label = 'font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#5e6168;padding:8px 0 4px'
+	const board = await measure(`<section style="position:absolute;left:300px;top:200px;width:700px;border:1px solid #ddd;padding:16px 18px;display:flex;flex-direction:column;gap:2px">
+		<div style="margin-bottom:6px"><h2 style="margin:0;font-size:16px">Kennisbank</h2></div><span style="${label}">Veelgestelde vragen</span>${links}<span style="${label}">Werkinstructies</span>${links}</section>`)
+	const live = await measure(`<section style="position:absolute;left:300px;top:200px;width:700px;border:1px solid #ddd;padding:16px 18px">
+		<div style="margin-bottom:8px"><h2 style="margin:0;font-size:16px">Kennisbank</h2></div><div><section style="display:flex;flex-direction:column;gap:2px"><h3 style="margin:0;${label}">Veelgestelde vragen</h3>${links}</section>
+		<section style="display:flex;flex-direction:column;gap:2px"><h3 style="margin:0;${label}">Werkinstructies</h3>${links}</section></div></section>`)
+	const gap = (r) => r.components.find((c) => c.title === 'Kennisbank').content.gapBelowTitle
+	assert.ok(gap(board) < 20, `board gap ${gap(board)}`)
+	assert.ok(Math.abs(gap(board) - gap(live)) <= 2, `board ${gap(board)} vs live ${gap(live)}`)
+})
+
 test('a 1px border with a 1px ring of the same colour reads as the 2px border people see', { skip }, async () => {
 	const row = (style) => `<div style="position:absolute;left:400px;top:200px;width:592px;display:flex;flex-direction:column;gap:12px">
 		<label style="display:flex;gap:12px;padding:12px 14px;border-radius:10px;${style}"><input type="radio" name="s" checked><span><strong>Briefsjabloon</strong><br>Met huisstijl</span></label>
@@ -555,6 +648,8 @@ test('facts, a pill row or a list of rows right under a card title is content, n
 		facts: '<dl style="margin:0;display:grid;grid-template-columns:130px 1fr;gap:8px 16px;font-size:14px"><dt>Prioriteit</dt><dd style="margin:0">Hoog</dd><dt>Reden</dt><dd style="margin:0">Raadsvraag</dd></dl>',
 		pills: '<div style="font-size:13px"><span style="padding:2px 8px;border-radius:10px;background:#eaf0f7">Programma Fietsroutes</span> <span style="padding:2px 8px;border-radius:10px;background:#eaf0f7">3 zaken</span></div>',
 		rows: '<div style="font-size:14px"><div style="display:flex;justify-content:space-between;padding:8px 0">Woo-verzoek<span>12</span></div><div style="display:flex;justify-content:space-between;padding:8px 0">Bezwaar<span>4</span></div><div style="display:flex;justify-content:space-between;padding:8px 0">Melding<span>9</span></div></div>',
+		// A pill set straight under the title, with no wrapper (DqFlow's inspector "Beslistabel van OpenRegister").
+		lonePill: '<span style="align-self:flex-start;padding:3px 10px;border-radius:12px;background:#e8e6f6;color:#4a3f8f;font-size:13px">Beslistabel van OpenRegister</span>',
 	}
 	for (const [name, body] of Object.entries(bodies)) {
 		const r = await measure(`<section style="position:absolute;left:300px;top:200px;width:400px;border:1px solid #ddd;padding:20px 22px;display:flex;flex-direction:column;gap:10px">
@@ -607,6 +702,17 @@ test('the buttons on the page title\'s line are header buttons, not a toolbar, w
 		</div></main>`)
 	assert.equal(r.components.filter((c) => c.role === 'toolbar').length, 0, JSON.stringify(r.components.map((c) => c.role)))
 	assert.deepEqual(r.components.find((c) => c.role === 'pageHeader').buttons.map((b) => b.label), ['Bericht', 'Document', 'Contact vastleggen', 'Bewerken', 'Meer'])
+})
+
+test('a header block that is itself a card keeps the buttons on the title\'s line as header buttons', { skip }, async () => {
+	// CnDetailPage's header card in the board look (kvk/DqCaseSoleProprietorship): the actions sit in the card,
+	// beside the title column, not inside it.
+	const r = await measure(`<main style="position:absolute;left:292px;top:92px;width:1100px;background:#f4f4f4;padding:24px">
+		<div class="detail__header" style="display:grid;grid-template-columns:1fr auto;background:#fff;border:1px solid #ddd;border-top:4px solid #f39200;padding:22px 24px;height:250px;box-sizing:border-box">
+			<div class="detail__header-left"><div style="font-size:13px">HR-2026-0412 · stap 4 van 5</div><div class="detail__title-row"><h1 style="margin:8px 0 0;font-size:30px">Bakkerij De Gouden Korst</h1></div></div>
+			<div class="detail__header-actions" style="display:flex;gap:8px">${btn('Aanvulling vragen')}${btn('Weigeren')}${btn('Bevestigen')}</div>
+		</div></main>`)
+	assert.deepEqual(r.components.find((c) => c.role === 'pageHeader').buttons.map((b) => b.label), ['Aanvulling vragen', 'Weigeren', 'Bevestigen'])
 })
 
 test('a small heading over a larger bold line is a kicker: the larger line is the card title, as heading or as paragraph', { skip }, async () => {
@@ -727,6 +833,29 @@ test('a line under the card title split over spans reads as the one line a board
 	const first = (r) => r.components.find((c) => c.role === 'card').structure
 	assert.equal(first(live), first(board))
 	assert.match(first(board), /title \/ number \/ meta/)
+})
+
+test('a line split over spans that wraps onto a second line is still the one line a board writes as one string', { skip }, async () => {
+	const card = (sub) => `<article style="background:#fff;border:1px solid #e4e6ea;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px;width:180px">
+		<strong style="font-size:15px">Losliggende stoeptegels Kerkplein</strong>${sub}<span style="font-size:13px">Termijn 8 nov</span></article>`
+	const deck = (sub) => `<div style="position:absolute;left:300px;top:300px;display:grid;grid-template-columns:repeat(3,212px);gap:20px">${card(sub)}${card(sub)}${card(sub)}</div>`
+	const board = await measure(deck('<span style="font-size:13px">2026-4870 · Melding openbare ruimte</span>'))
+	const live = await measure(deck('<p style="margin:0;font-size:13px"><span>2026-4870</span><span> · </span><span>Melding openbare ruimte</span></p>'))
+	const first = (r) => r.components.find((c) => c.role === 'card').structure
+	assert.equal(first(live), first(board))
+	// A run that continues on another line, not where the last one ended, is a part of its own.
+	const apart = await measure(deck('<p style="margin:0;font-size:13px"><span>2026-4870</span><br><span>Melding openbare ruimte</span></p>'))
+	assert.match(first(apart), /number \/ meta/)
+})
+
+test('a map widget\'s Leaflet mount point is the map before Leaflet has loaded into it, not an untitled card', { skip }, async () => {
+	const card = (map) => `<section style="position:absolute;left:702px;top:1110px;width:390px;box-sizing:border-box;border:1px solid #e4e6ea;border-radius:12px;padding:20px 22px"><h2 style="margin:0 0 12px;font-size:17px">Locaties</h2>${map}<p style="margin:12px 0 0">Lindelaan 4</p></section>`
+	const r = await measure(card('<div class="cn-map-widget"><div class="cn-map-widget__leaflet cn-map-widget__leaflet--captioned" style="width:344px;height:200px;background:#edeff2"></div></div>'))
+	assert.deepEqual(r.components.filter((c) => c.role === 'map').map((c) => [c.rect.w, c.rect.h]), [[344, 200]])
+	assert.deepEqual(r.components.filter((c) => c.role === 'card').map((c) => c.title), ['Locaties'])
+	// A tinted box that is no map mount point is still a card of its own.
+	const box = await measure(card('<div class="cn-note"><div class="cn-note__body" style="width:344px;height:200px;background:#edeff2"><p>Geen locatie</p></div></div>'))
+	assert.equal(box.components.filter((c) => c.role === 'map').length, 0)
 })
 
 test('a map in a card is its first row at its own box, not the zoom control laid over it', { skip }, async () => {
@@ -1058,6 +1187,37 @@ test('a filled label around a checked radio is the toggle, not a badge', { skip 
 	assert.equal(r.elements.filter((e) => e.kind === 'toggle').length, 2)
 })
 
+test('the filled label of a checked radio is measured as its toggle\'s option ground, not left unmeasured', { skip }, async () => {
+	const r = await measure(`<fieldset style="position:absolute;left:464px;top:280px;border:0;padding:0;display:flex;flex-direction:column;gap:2px">
+		<label style="display:flex;align-self:flex-start;gap:10px;align-items:center;min-height:34px;padding:0 9px 0 7px;border-radius:8px;background:#dce6f2"><input type="radio" name="d" checked style="width:20px;height:20px;margin:0">Behandeling van de zaak</label>
+		<label style="display:flex;gap:10px;align-items:center;min-height:34px"><input type="radio" name="d" style="width:20px;height:20px;margin:0">Overig</label></fieldset>`)
+	assert.deepEqual(r.unmeasured, [])
+	const toggles = r.elements.filter((e) => e.kind === 'toggle')
+	assert.deepEqual(toggles.map((e) => e.props.optionGround || null), ['rgb(220, 230, 242)', null])
+})
+
+test('the filled content beside a checked hidden radio is its option ground (NcCheckboxRadioSwitch)', { skip }, async () => {
+	const r = await measure(`<div style="position:absolute;left:464px;top:280px;display:flex;flex-direction:column;gap:2px">
+		<span class="checkbox-radio-switch" style="display:flex"><input type="radio" name="d" checked style="position:absolute;opacity:0;width:1px;height:1px"><span style="display:flex;gap:10px;align-items:center;min-height:34px;padding:0 9px 0 7px;border-radius:8px;background:#dce6f2"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#3669a5"/></svg>Behandeling van de zaak</span></span>
+		<span class="checkbox-radio-switch" style="display:flex"><input type="radio" name="d" style="position:absolute;opacity:0;width:1px;height:1px"><span style="display:flex;gap:10px;align-items:center;min-height:34px"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#333"/></svg>Overig</span></span></div>`)
+	assert.deepEqual(r.unmeasured, [])
+	assert.deepEqual(r.elements.filter((e) => e.kind === 'toggle').map((e) => e.props.optionGround || null), ['rgb(220, 230, 242)', null])
+})
+
+test('a filled box holding several radios is not one option\'s ground', { skip }, async () => {
+	const r = await measure(`<div style="position:absolute;left:464px;top:280px;padding:4px;background:#fde2e2;display:flex;gap:8px;height:40px;align-items:center">
+		<label><input type="radio" name="d" checked>Ja</label><label><input type="radio" name="d">Nee</label></div>`)
+	assert.deepEqual(r.elements.filter((e) => e.kind === 'toggle').map((e) => e.props.optionGround || null), [null, null])
+})
+
+test('a count drawn as a filled ::after on a button\'s label is the button\'s badge (CnActionsBar filter menu)', { skip }, async () => {
+	const css = `<style>.counted .t::after{content:var(--n);display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-inline-start:6px;padding:0 6px;border-radius:10px;background:#3669a5;color:#fff;font-size:12px}</style>`
+	const b = (cls, n) => `<button class="${cls}" style="--n:${n};display:flex;align-items:center;height:40px;padding:0 14px;border:1px solid #888;border-radius:8px;background:#fff"><span class="t">Filter</span></button>`
+	const r = await measure(`${css}<div style="position:absolute;left:300px;top:200px;display:flex;gap:300px">${b('counted', "'2'")}</div><div style="position:absolute;left:300px;top:400px">${b('', '')}</div><div style="position:absolute;left:300px;top:600px">${b('counted', "''")}</div>`)
+	const filters = r.elements.filter((e) => e.label === 'Filter').sort((x, y) => x.rect.y - y.rect.y)
+	assert.deepEqual(filters.map((e) => e.props.badge), [true, false, false])
+})
+
 test('buttons that wrapped under a subtitle in the header row are not header actions', { skip }, async () => {
 	const r = await measure(`<section style="position:absolute;left:292px;top:268px;width:800px;box-sizing:border-box;border:1px solid #ccc;border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:14px">
 		<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px">
@@ -1165,6 +1325,23 @@ test('a link right under a widget title is its header action in a grid of widget
 	const h = async (html) => (await measure(html)).components.find((c) => c.title === 'Zaken die u volgt').header.actions
 	assert.equal(await h(grid(live)), 1)
 	assert.equal(await h(grid(board)), 1)
+})
+
+test('a link stacked 10px under a widget title is its header action, and the first row\'s rule under it is the header separator', { skip }, async () => {
+	const li = (t, rule) => `<li style="padding:12px 0;border-top:1px solid ${rule}"><strong style="font-size:15px">${t}</strong><br><span style="font-size:13px">8 dagen stil</span></li>`
+	const rows = (rule) => `<ul style="margin:0;padding:0;list-style:none">${li('Dakkapel Kerkstraat 12', rule)}${li('Schuur Molenweg 3', rule)}</ul>`
+	const live = (t) => `<div style="border:1px solid #e4e6ea;border-radius:12px"><div style="padding:20px 22px 0"><div style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:17px;line-height:21px">${t}</h2><a href="#" style="font-size:14px;font-weight:600">Alles bekijken</a></div></div><div style="padding:6px 22px 20px">${rows('#e4e6ea')}</div></div>`
+	const board = (t) => `<section style="border:1px solid #e4e6ea;border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 16px"><div style="flex:1 1 260px"><h2 style="margin:0;font-size:17px;line-height:21px">${t}</h2></div><div style="flex:none"><a href="#" style="font-size:14px;font-weight:600">Alles bekijken</a></div></div>${rows('#eef0f3')}</section>`
+	const grid = (card) => `<div style="position:absolute;left:292px;top:600px;width:1120px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px">${['Zaken die u volgt', 'Recent geopend', 'Vastgelopen zaken'].map(card).join('')}</div>`
+	const head = async (html) => { const c = (await measure(html)).components.find((x) => x.title === 'Vastgelopen zaken'); return [c.header.actions, c.header.separator, c.content.gapBelowTitle] }
+	const b = await head(grid(board))
+	const l = await head(grid(live))
+	assert.deepEqual(l.slice(0, 2), [1, 1])
+	assert.deepEqual(l.slice(0, 2), b.slice(0, 2))
+	assert.ok(Math.abs(l[2] - b[2]) <= 3, JSON.stringify([b, l]))
+	// A widget with no link under its title still has no header action, so a link the board draws and live lacks fails.
+	const bare = await head(grid((t) => live(t).replace('<a href="#" style="font-size:14px;font-weight:600">Alles bekijken</a>', '')))
+	assert.equal(bare[0], 0)
 })
 
 test('a text button drawn on the ground it stands on (a white NcButton on a white card) is a plain link, not a pill', { skip }, async () => {
@@ -1299,4 +1476,455 @@ test('text placed off the page (a live region at left -10000px) does not set a c
 	const a = await measure(card(''))
 	const b = await measure(card('<div style="position:absolute;left:-10000px;top:60px;width:200px;height:20px">3 zaken geladen</div>'))
 	assert.deepEqual(b.components[0].content, a.components[0].content)
+})
+
+test('an open multiple NcSelect is read on its frame: the toggle\'s box and ring, and the input\'s own line inside it', { skip }, async () => {
+	const sel = (toggle) => `<label style="position:absolute;left:424px;top:200px;width:592px;display:flex;flex-direction:column;gap:6px"><span>Delen met</span><div class="v-select select vs--multiple vs--open"><div class="vs__dropdown-toggle" style="display:flex;box-sizing:border-box;height:44px;padding:2px;${toggle}"><div class="vs__selected-options" style="flex:1"><div class="vs__search"><input aria-label="Delen met" style="box-sizing:border-box;width:100%;height:36px;border:1px solid #3669a5;border-radius:8px"></div></div><div class="vs__actions"><svg width="20" height="20"><path d="M7 10l5 5 5-5z"/></svg></div></div></div></label>`
+	const live = await measure(sel('border:2px solid #1b1c1d;border-radius:8px'))
+	const f = live.elements.find((e) => e.kind === 'field').props
+	assert.deepEqual([f.h, f.border, f.borderColor, f.innerBorder, f.innerBorderColor], [44, 2, 'rgb(27, 28, 29)', 1, 'rgb(54, 105, 165)'])
+	// Control: a toggle with no frame of its own leaves the input's border as the field's.
+	const bare = await measure(sel('border:0'))
+	const g = bare.elements.find((e) => e.kind === 'field').props
+	assert.deepEqual([g.border, g.borderColor, g.innerBorder], [1, 'rgb(54, 105, 165)', 0])
+})
+
+test('an avatar drawn as a painted disc under a tinted initials layer is one pill, coloured by what it paints', { skip }, async () => {
+	const live = await measure('<div style="position:absolute;left:450px;top:420px;display:flex;gap:8px;align-items:center"><div class="avatardiv" style="width:32px;height:32px;border-radius:50%;background:#3669a5"><div class="avatardiv__initials-wrapper" style="width:32px;height:32px;border-radius:50%;background:rgba(121, 90, 171, 0.1);display:flex;align-items:center;justify-content:center;color:#fff">B</div></div><span>behandelaars</span></div>')
+	const pills = live.elements.filter((e) => e.kind === 'pill')
+	assert.deepEqual(pills.map((p) => [p.label, p.props.background]), [['B', 'rgb(61, 104, 166)']])
+	// Control: a disc painted another colour still reads as that colour.
+	const other = await measure('<div style="position:absolute;left:450px;top:420px;display:flex;gap:8px;align-items:center"><div style="width:32px;height:32px;border-radius:50%;background:#795aab"><div style="width:32px;height:32px;border-radius:50%;background:rgba(121, 90, 171, 0.1);display:flex;align-items:center;justify-content:center;color:#fff">B</div></div><span>behandelaars</span></div>')
+	assert.deepEqual(other.elements.filter((e) => e.kind === 'pill').map((p) => p.props.background), ['rgb(121, 90, 171)'])
+})
+
+test('the chosen value a select shows beside its search input is the field\'s content, not a pill of its own', { skip }, async () => {
+	const chip = '<span style="width:26px;height:26px;border-radius:13px;background:#3669a5;color:#fff;display:inline-flex;align-items:center;justify-content:center">PJ</span>'
+	const live = await measure(`<label style="position:absolute;left:730px;top:600px;width:324px">Toegewezen aan<div class="v-select"><div class="vs__dropdown-toggle" style="display:flex;height:40px"><div class="vs__selected-options" style="display:flex;flex:1;align-items:center"><span class="vs__selected" style="display:flex;gap:6px;align-items:center">${chip}Pieter Jansen</span><input class="vs__search" aria-label="Toegewezen aan" style="border:1px solid #828a95;height:38px;flex:1"></div></div></div></label>`)
+	assert.deepEqual(live.elements.filter((e) => e.kind === 'pill'), [])
+	// Control: the same chip outside a select is a pill.
+	const out = await measure(`<div style="position:absolute;left:730px;top:600px;display:flex;gap:6px;align-items:center">${chip}Pieter Jansen</div>`)
+	assert.equal(out.elements.filter((e) => e.kind === 'pill').length, 1)
+})
+
+test('a pager\'s boxed row is not a page link: its page buttons are', { skip }, async () => {
+	const r = await measure('<div style="position:absolute;left:0;top:0;width:1440px;height:900px;background:#f5f6f8"><div style="position:absolute;left:622px;top:100px;width:790px;height:300px;box-sizing:border-box;border:1px solid #ddd;border-bottom:0;background:#fff"><p style="margin:16px">Medewerkers</p></div><div class="cn-pagination" style="position:absolute;left:622px;top:400px;width:790px;height:61px;box-sizing:border-box;border:1px solid #ddd;border-top:0;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:#fff;color:#5e6168"><span>5 van 5</span><nav aria-label="Paginering" style="display:flex;gap:6px"><button aria-current="page" style="width:34px;height:34px;border:0;border-radius:8px;background:#3669a5;color:#fff">1</button><button style="height:36px;border:1px solid #e4e6ea;border-radius:8px;background:#fff">Volgende</button></nav></div></div>')
+	const pager = r.elements.filter((e) => e.inControl === 'pager')
+	assert.deepEqual(pager.map((e) => [e.label, e.props.h]), [['1', 34], ['Volgende', 36]])
+})
+
+test('a count pill in a list row is the row\'s badge, as it is in a button drawn as that row', { skip }, async () => {
+	const row = (pill) => `<ul style="position:absolute;left:307px;top:540px;width:280px;margin:0;padding:0;list-style:none"><li style="display:flex;justify-content:space-between;align-items:center;height:36px;padding:0 10px 0 28px;border-radius:8px">Sociaal domein${pill}</li></ul>`
+	const board = await measure(row('<span style="height:20px;padding:0 6px;border-radius:10px;background:#eceef1">120</span>'))
+	assert.equal(board.elements.find((e) => e.kind === 'row').props.badge, true)
+	// Control: a row with no count pill has no badge.
+	const bare = await measure(row(''))
+	assert.equal(bare.elements.find((e) => e.kind === 'row').props.badge, false)
+})
+
+test('a stack of one item per line that wraps is no toolbar (the wrapping chip row above stays one)', { skip }, async () => {
+	const r = await measure('<div style="position:absolute;left:292px;top:187px;width:1120px;display:flex;flex-wrap:wrap;gap:20px"><div style="flex:0 0 100%"><button style="height:40px;border:1px solid #888;border-radius:8px">Acties</button></div><div style="flex:0 0 360px"><input type="search" aria-label="Zoeken" style="height:40px;width:360px;box-sizing:border-box"></div></div>')
+	assert.deepEqual(r.components.filter((c) => c.role === 'toolbar'), [])
+})
+
+test('a row of steps is a progress indicator, not a toolbar; a row of buttons beside it still is', { skip }, async () => {
+	const step = (n, done) => `<li style="display:flex;align-items:center;gap:8px"${n === 4 ? ' aria-current="step"' : ''}>${done ? `<button style="height:28px;border:0;border-radius:14px;background:#1f7a3a;color:#fff">${n}</button>` : `<span style="width:28px;height:28px;border-radius:14px;border:2px solid #888">${n}</span>`}<span>Stap ${n}</span></li>`
+	const r = await measure(`<div style="position:absolute;left:384px;top:175px;width:672px"><ol style="display:flex;gap:12px;margin:0;padding:0;list-style:none">${[1, 2, 3, 4, 5].map((n) => step(n, n < 4)).join('')}</ol></div>`)
+	assert.deepEqual(r.components.filter((c) => c.role === 'toolbar'), [])
+	const bar = await measure(`<div style="position:absolute;left:384px;top:175px;width:672px;display:flex;gap:8px"><button style="height:36px">Vorige</button><button style="height:36px">Volgende</button></div>`)
+	assert.equal(bar.components.filter((c) => c.role === 'toolbar').length, 1)
+})
+
+test('a row of fields each under a label that is not tied to it is a form row, not a toolbar', { skip }, async () => {
+	const field = (l, labelled) => `<div style="display:flex;flex-direction:column;gap:6px">${labelled ? `<label style="font-weight:600">${l}</label>` : ''}<input type="text" style="height:40px;box-sizing:border-box"></div>`
+	const row = (labelled) => `<div style="position:absolute;left:315px;top:558px;width:1074px;display:grid;grid-template-columns:repeat(4, 1fr);gap:14px">${['Naam van de organisatie', 'Plaats van de gemeente', 'Naam van de app', 'Thema'].map((l) => field(l, labelled)).join('')}</div>`
+	assert.deepEqual((await measure(row(true))).components.filter((c) => c.role === 'toolbar'), [])
+	// Control: the same row without labels is still a toolbar.
+	assert.equal((await measure(row(false))).components.filter((c) => c.role === 'toolbar').length, 1)
+})
+
+test('a tag drawn in its row\'s own colour is not part of the row\'s name', { skip }, async () => {
+	const r = await measure('<ul role="listbox" style="position:absolute;left:424px;top:300px;width:592px;margin:0;padding:4px;list-style:none;border:1px solid #1b1c1d;background:#fff"><li role="option" style="display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 14px;background:#f0f1f3">Hanna Bos<span style="height:18px;padding:0 8px;border-radius:9px;background:#f0f1f3;font-size:12px">Persoon</span></li><li role="option" style="display:flex;align-items:center;height:48px;padding:0 14px">Hanneke de Boer</li></ul>')
+	assert.equal(r.elements.find((e) => e.kind === 'row' && /^Hanna /.test(e.label)).label, 'Hanna Bos')
+	// Control: a chip whose only text sits in such a span keeps that text as its name.
+	const chip = await measure('<button style="position:absolute;left:300px;top:300px;height:30px;border:0;border-radius:15px;background:#eceef1;padding:0"><span style="display:inline-block;height:24px;line-height:24px;padding:0 10px;border-radius:12px;background:#eceef1">Woo</span></button>')
+	assert.equal(chip.elements[0].label, 'Woo')
+})
+
+test('a drawn checkbox whose svg glyph fills its box has no icon of its own, as a hidden input drawn by that glyph has none', { skip }, async () => {
+	const board = await measure('<label style="position:absolute;left:315px;top:300px;display:inline-flex;gap:8px"><span role="checkbox" aria-checked="false" style="display:inline-flex"><svg width="20" height="20"><rect x="2" y="2" width="16" height="16" fill="none" stroke="#000"/></svg></span>Ook wie de zaak las</label>')
+	const live = await measure('<span class="checkbox-radio-switch" style="position:absolute;left:315px;top:300px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="position:absolute;opacity:0;width:1px;height:1px"><span class="checkbox-content__icon"><svg width="20" height="20"><rect x="2" y="2" width="16" height="16" fill="none" stroke="#000"/></svg></span><span>Ook wie de zaak las</span></label></span>')
+	const icon = (r) => r.elements.find((e) => e.kind === 'toggle').props.icon
+	assert.deepEqual([icon(board), icon(live)], [false, false])
+	// Control: a switch with a separate glyph inside its track (smaller than the box) still has an icon.
+	const sw = await measure('<button role="switch" aria-checked="true" aria-label="Melden" style="position:absolute;left:300px;top:400px;width:44px;height:24px;border:0;border-radius:12px;background:#3669a5;padding:0"><svg width="12" height="12"><path d="M1 6l3 3 7-7"/></svg></button>')
+	assert.equal(icon(sw), true)
+})
+
+test('a switch inside a transparent hit-area border is cropped at its drawn track', { skip }, async () => {
+	const sw = (style) => `<button role="switch" aria-checked="true" aria-label="Melden vanaf een aantal" style="position:absolute;left:300px;top:300px;${style}"></button>`
+	const board = await measure(sw('width:38px;height:22px;border:6px solid transparent;background-color:#3669a5;background-clip:padding-box;box-sizing:content-box;padding:0;border-radius:17px'))
+	assert.deepEqual(board.elements[0].rect, { x: 306, y: 306, w: 38, h: 22 })
+	// Control: painted under its border, the switch is the whole 50x34 box.
+	const painted = await measure(sw('width:38px;height:22px;border:6px solid transparent;background:#3669a5;box-sizing:content-box;padding:0;border-radius:17px'))
+	assert.deepEqual(painted.elements[0].rect, { x: 300, y: 300, w: 50, h: 34 })
+})
+
+test('a checkbox or switch drawn beside its hidden input below the captured frame is marked below it, as other elements are', { skip }, async () => {
+	const sw = (top) => `<span class="checkbox-radio-switch" style="position:absolute;left:495px;top:${top}px"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" style="position:absolute;opacity:0;width:1px;height:1px"><span class="checkbox-content__icon" style="display:inline-block;width:38px;height:22px;border-radius:11px;background:#3669a5"></span><span>Stuur me elke dag een overzicht</span></label></span>`
+	const below = await measure(`<div style="height:1600px"></div>${sw(1289)}`)
+	assert.equal(below.elements.find((e) => e.kind === 'toggle').belowFrame, true)
+	// Control: in the frame it is not.
+	const inFrame = await measure(sw(400))
+	assert.equal(inFrame.elements.find((e) => e.kind === 'toggle').belowFrame, undefined)
+})
+
+test('a wrapped bar whose lines are rows of their own (CnActionsBar: lens chips, Filter + view switch, search) is one toolbar', { skip }, async () => {
+	const chipEl = (t) => `<button style="height:38px;border-radius:19px;border:1px solid #888;padding:0 14px">${t}</button>`
+	const r = await measure(`<div class="cn-actions-bar" style="position:absolute;left:292px;top:248px;width:1120px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+		<div style="display:contents">
+			<div style="display:flex;flex-wrap:wrap;gap:8px;flex:0 0 950px">${chipEl('Pieter Jansen')}${chipEl('Hanna Bos')}${chipEl('Anouk Bakker')}${chipEl('Fatma Yildiz')}${chipEl('Thomas Kuiper')}${chipEl('Tim Mulder')}</div>
+			<div style="display:flex;gap:8px;margin-left:auto;width:292px"><button style="height:36px;border:1px solid #828a95;border-radius:8px">Filter</button><div style="display:flex"><button aria-label="Lijst" style="height:36px;width:40px;border:1px solid #828a95;border-radius:8px"></button><button aria-label="Kaarten" style="height:36px;width:40px;border:1px solid #828a95;border-radius:8px"></button></div></div>
+		</div>
+		<div style="display:flex;flex:0 0 100%;margin-top:12px"><input type="search" aria-label="Zoeken" style="height:40px;width:360px;box-sizing:border-box"></div>
+	</div>`)
+	const bars = r.components.filter((c) => c.role === 'toolbar')
+	assert.equal(bars.length, 1, JSON.stringify(bars.map((b) => b.rect)))
+	assert.equal(bars[0].rect.y, 248)
+	// Control: a stack of lines that each hold one control (a row with an Acties button, a row with a search field) stays no toolbar.
+	const stack = await measure('<div style="position:absolute;left:292px;top:187px;width:1120px;display:flex;flex-wrap:wrap;gap:20px"><div style="display:flex;flex:0 0 100%"><button style="height:40px;border:1px solid #888;border-radius:8px">Acties</button><span>3 geselecteerd</span></div><div style="display:flex;flex:0 0 360px"><input type="search" aria-label="Zoeken" style="height:40px;width:360px;box-sizing:border-box"></div></div>')
+	assert.deepEqual(stack.components.filter((c) => c.role === 'toolbar'), [])
+})
+
+test('a card alone in the last row of a card grid is a record card, as its siblings are', { skip }, async () => {
+	const card = (t) => `<article style="width:240px;box-sizing:border-box;border:1px solid #e4e6ea;border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-direction:column;gap:10px"><a href="#" style="font-size:17px;font-weight:700;color:#1b1c1d;text-decoration:none">${t}</a><span style="font-size:14px;color:#5e6168">2026-4871 · Woo-verzoek</span></div><div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid #eef0f3;font-size:14px"><span>—</span><span>22 nov</span></div></article>`
+	const r = await measure(`<div style="position:absolute;left:292px;top:200px;width:760px;display:grid;grid-template-columns:repeat(3, 240px);gap:16px">${['Afvalinzameling', 'Losliggende tegels', 'Lakken offerte', 'Kosten nieuw zwembad'].map(card).join('')}</div>`)
+	const last = r.components.find((c) => c.title === 'Kosten nieuw zwembad')
+	const first = r.components.find((c) => c.title === 'Afvalinzameling')
+	assert.deepEqual([last.header.rowHeight, last.header.separator, last.content.gapBelowTitle], [first.header.rowHeight, first.header.separator, first.content.gapBelowTitle])
+	assert.ok(last.header.rowHeight <= 21, String(last.header.rowHeight))
+	// Control: a column of widgets (no two side by side) keeps the line under each title as its description.
+	const col = await measure(`<div style="position:absolute;left:292px;top:200px;width:240px;display:flex;flex-direction:column;gap:16px">${['Een', 'Twee', 'Drie'].map(card).join('')}</div>`)
+	assert.ok(col.components.find((c) => c.title === 'Een').header.rowHeight > 40)
+})
+
+test('a switch or radio drawn by a plain box beside its hidden input is measured on that box', { skip }, async () => {
+	const r = await measure(`<div style="position:absolute;left:315px;top:300px;display:flex;flex-direction:column;gap:12px">
+		<label style="display:flex;gap:12px;align-items:flex-start"><input type="checkbox" role="switch" checked style="position:absolute;opacity:0;width:1px;height:1px"><span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;width:38px;height:22px;border-radius:11px;background:#3669a5;justify-content:flex-end"><span style="width:18px;height:18px;border-radius:9px;background:#fff;margin:0 2px"></span></span><span>Mail op zaaknummer aan zaken koppelen</span></label>
+		<label style="display:flex;gap:10px;align-items:flex-start"><span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:10px;border:2px solid #3669a5"><span style="width:10px;height:10px;border-radius:5px;background:#3669a5"></span></span><input type="radio" name="r1" checked style="position:absolute;opacity:0;width:1px;height:1px"><span>Elke dag</span></label>
+	</div>`)
+	const toggles = r.elements.filter((e) => e.kind === 'toggle')
+	assert.deepEqual(toggles.map((t) => [t.label, t.rect.w, t.rect.h]), [['Mail op zaaknummer aan zaken koppelen', 38, 22], ['Elke dag', 20, 20]])
+	assert.deepEqual(r.unmeasured, [])
+})
+
+test('a tile that only draws an icon, a step marker or initials is an icon of its component, not an unmeasured box', { skip }, async () => {
+	const check = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"/></svg>'
+	const r = await measure(`<section style="position:absolute;left:300px;top:200px;width:600px;border:1px solid #ccc;padding:20px">
+		<h2 style="margin:0">Open zaken</h2>
+		<span style="width:32px;height:32px;border-radius:16px;background:#eaf0f7;display:inline-flex;align-items:center;justify-content:center">${check}</span>
+		<ol style="display:flex;gap:12px;list-style:none;padding:0"><li style="display:flex;gap:8px;align-items:center"><span style="width:28px;height:28px;border-radius:14px;background:#1e6b2a;display:flex;align-items:center;justify-content:center">${check}</span>Organisatie</li><li style="display:flex;gap:8px;align-items:center"><span style="width:20px;height:20px;box-sizing:border-box;border-radius:10px;border:2px solid #3669a5"></span><strong>Stuur de waarschuwing</strong></li></ol>
+		<span role="img" aria-label="Logo Zuiddrecht" style="width:56px;height:56px;border-radius:10px;background:#fcedec;display:flex;align-items:center;justify-content:center;font-weight:700">ZD</span>
+	</section>`)
+	assert.deepEqual(r.unmeasured, [])
+	assert.deepEqual(r.icons.map((i) => [i.rect.w, i.text]), [[32, ''], [28, ''], [56, 'ZD']])
+	// Control: a filled panel larger than a tile, with nothing in it, is still reported as not measured.
+	const panel = await measure('<section style="position:absolute;left:300px;top:200px;width:600px;border:1px solid #ccc;padding:20px"><h2 style="margin:0">Kaart</h2><div style="width:120px;height:80px;background:#eaf0f7"></div></section>')
+	assert.equal(panel.unmeasured.length, 1)
+})
+
+test('a small fixed button floating over the page (the AI chat button) is reported as a floater; a fixed header is not', { skip }, async () => {
+	const fab = '<button aria-label="Open AI chat" style="position:fixed;right:44px;bottom:30px;width:56px;height:60px;border:0;background:#234a78"><span style="position:fixed;right:50px;bottom:40px;width:30px;height:30px"></span></button>'
+	const r = await measure(`<header style="position:fixed;left:0;top:0;width:1440px;height:50px;background:#00679e"></header>${fab}`)
+	assert.deepEqual(r.floaters, [{ x: 1340, y: 810, w: 56, h: 60 }])
+	// Inside a fixed app content box (Nextcloud's #content), the button still floats over what scrolls in it.
+	const inApp = await measure(`<div style="position:fixed;left:0;top:68px;width:1440px;height:832px">${fab}</div>`)
+	assert.deepEqual(inApp.floaters, [{ x: 1340, y: 810, w: 56, h: 60 }])
+})
+
+test('the text a textarea holds is not a part of its card\'s structure: it has no line box of its own', { skip }, async () => {
+	const card = (body) => `<section style="border:1px solid #ccc;padding:20px;display:flex;flex-direction:column;gap:10px"><h2 style="margin:0;font-size:17px">Gesprek met de inwoner</h2><span style="font-size:13px">Inkomend · 3 okt, 14:10</span>${body}</section>`
+	const r = await measure(`<div style="position:absolute;left:300px;top:100px;width:800px;display:flex;flex-direction:column;gap:20px">${card('<textarea rows="2">U hoort binnen vijf dagen van ons, vandaag nog.</textarea>')}${card('')}${card('')}</div>`)
+	const first = r.components.find((c) => c.role === 'card')
+	assert.ok(first.structure.startsWith('title'), first.structure)
+	// Control: the dated line under the title is still read as a deadline.
+	assert.ok(/^title \/ deadline/.test(first.structure), first.structure)
+})
+
+test('a non-modal dialog card outside an open modal dialog is not measured, as nothing else outside it is', { skip }, async () => {
+	const card = '<div role="dialog" aria-modal="false" style="position:fixed;left:1016px;top:102px;width:400px;height:265px;background:#fff;border:1px solid #e4e6ea;border-radius:12px;z-index:3000"><h2 style="margin:16px">Inkomend gesprek</h2>' + btn('Kies contact') + '</div>'
+	const modal = `<div role="dialog" aria-modal="true" style="position:fixed;inset:0;background:rgba(0,0,0,.45)"><div style="position:absolute;left:520px;top:190px;width:400px;background:#fff;border-radius:8px;padding:12px"><h2>Gespreksuitkomst</h2><textarea></textarea>${btn('Opslaan en sluiten')}</div></div>`
+	const r = await measure(card + modal)
+	assert.deepEqual(r.components.filter((c) => /dialog/.test(c.role)).map((c) => c.title), ['Gespreksuitkomst'])
+	// Control: with no modal open, the incoming-call card is measured as a dialog.
+	const alone = await measure(card)
+	assert.deepEqual(alone.components.filter((c) => /dialog/.test(c.role)).map((c) => c.title), ['Inkomend gesprek'])
+})
+
+test('a switch track drawn beside its hidden input is the switch, not the ground of its option', { skip }, async () => {
+	const sw = (track) => `<label style="position:absolute;left:315px;top:300px;display:flex;gap:12px;align-items:flex-start"><input type="checkbox" role="switch" checked style="position:absolute;opacity:0;width:1px;height:1px">${track}<span>Mail op zaaknummer aan zaken koppelen</span></label>`
+	const board = await measure(sw('<span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;width:38px;height:22px;border-radius:11px;background:#3669a5;justify-content:flex-end"><span style="width:18px;height:18px;border-radius:9px;background:#fff;margin:0 2px"></span></span>'))
+	const live = await measure(`<span class="checkbox-radio-switch">${sw('<span class="checkbox-content__icon"><svg width="38" height="22" viewBox="0 0 38 22"><rect width="38" height="22" rx="11" fill="#3669a5"/></svg></span>')}</span>`)
+	const tog = (r) => r.elements.find((e) => e.kind === 'toggle')
+	assert.deepEqual([tog(board).props.optionGround, tog(live).props.optionGround], [undefined, undefined])
+	assert.equal(compareElement(tog(board), tog(live)).filter((x) => x.flag).length, 0, JSON.stringify(compareElement(tog(board), tog(live)).filter((x) => x.flag)))
+	// Control: a filled option beside a checked hidden radio, with the option's text, is still its ground.
+	const chosen = await measure('<span class="checkbox-radio-switch" style="position:absolute;left:464px;top:280px;display:flex"><input type="radio" checked style="position:absolute;opacity:0;width:1px;height:1px"><span style="display:flex;gap:10px;align-items:center;min-height:34px;padding:0 9px 0 7px;border-radius:8px;background:#dce6f2"><svg width="20" height="20"><circle cx="10" cy="10" r="8" fill="#3669a5"/></svg>Behandeling van de zaak</span></span>')
+	assert.equal(tog(chosen).props.optionGround, 'rgb(220, 230, 242)')
+})
+
+test('a toggle drawn by an svg glyph has no corner radius to read: its shape is the glyph\'s', { skip }, async () => {
+	const radio = (icon) => `<label style="position:absolute;left:315px;top:300px;display:flex;gap:10px;align-items:flex-start"><input type="radio" name="m" checked style="position:absolute;opacity:0;width:1px;height:1px">${icon}<span>Eenvoudig</span></label>`
+	const board = await measure(radio('<span aria-hidden="true" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;box-sizing:border-box;border-radius:10px;border:2px solid #3669a5"><span style="width:10px;height:10px;border-radius:5px;background:#3669a5"></span></span>'))
+	const live = await measure(`<span class="checkbox-radio-switch">${radio('<span class="checkbox-content__icon"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#3669a5" d="M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"/></svg></span>')}</span>`)
+	const tog = (r) => r.elements.find((e) => e.kind === 'toggle')
+	assert.equal(tog(live).props.borderRadius, null)
+	assert.equal(compareElement(tog(board), tog(live)).find((x) => x.prop === 'borderRadius'), undefined)
+	// Control: the radio a board draws as a rounded box keeps that box's radius.
+	assert.equal(tog(board).props.borderRadius, 10)
+})
+
+test('a checkbox drawn by its svg glyph is filled with the glyph\'s colour, not the ground behind it', { skip }, async () => {
+	const glyph = (fill, d) => `<span role="checkbox" aria-checked="true" aria-label="Een zaak wordt aan mij toegewezen" style="display:inline-flex"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:${fill}"><path d="${d}"/></svg></span>`
+	const checked = 'M10,17L5,12L6.41,10.58L10,14.17L17.59,6.58L19,8M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z'
+	const board = await measure(`<table style="position:absolute;left:600px;top:300px;background:#fff"><tr><td>Een zaak wordt aan mij toegewezen</td><td>${glyph('#3669a5', checked)}</td></tr></table>`)
+	const live = await measure('<table style="position:absolute;left:600px;top:300px;background:#fff"><tr><td>Een zaak wordt aan mij toegewezen</td><td><input type="checkbox" checked aria-label="Een zaak wordt aan mij toegewezen" style="appearance:none;margin:0;width:24px;height:20px;padding:0 12px;box-sizing:border-box;border-radius:8px;background:#3669a5"></td></tr></table>')
+	const tog = (r) => r.elements.find((e) => e.kind === 'toggle')
+	assert.deepEqual([tog(board).props.background, tog(board).props.borderRadius], ['rgb(54, 105, 165)', null])
+	assert.equal(compareElement(tog(board), tog(live)).filter((x) => x.flag).length, 0, JSON.stringify(compareElement(tog(board), tog(live)).filter((x) => x.flag)))
+	// Control: a drawn checkbox that paints its own box (a filled, rounded span) is measured on that box.
+	const box = await measure('<div style="position:absolute;left:600px;top:300px;background:#fff"><span role="checkbox" aria-checked="true" aria-label="Per e-mail" style="display:inline-block;width:20px;height:20px;border-radius:4px;background:#5e6168"></span></div>')
+	assert.deepEqual([tog(box).props.background, tog(box).props.borderRadius], ['rgb(94, 97, 104)', 4])
+})
+
+test('a focus outline around a field is not its frame: the field is measured on its own box and line', { skip }, async () => {
+	const page = (style) => `<style>#f:focus-visible{${style}} .vs__dropdown-toggle:focus-within{outline:2px solid #1b1c1d}</style><div style="position:absolute;left:424px;top:200px;width:592px;display:flex;flex-direction:column;gap:6px"><label for="f">Nieuw team</label><div class="v-select"><div class="vs__dropdown-toggle" style="display:flex;width:592px"><input id="f" style="flex:1;box-sizing:border-box;height:40px;border:1px solid #3669a5;border-radius:8px"></div></div></div><script>document.getElementById('f').focus()</script>`
+	const live = await measure(page('outline:2px solid #1b1c1d !important;outline-offset:2px'))
+	const f = live.elements.find((e) => e.kind === 'field').props
+	assert.deepEqual([f.h, f.border, f.borderColor, f.innerBorder], [40, 1, 'rgb(54, 105, 165)', 0])
+	// Control: a 2px line the field draws on a wrapper when focused is still its frame.
+	const ring = await measure('<div style="position:absolute;left:424px;top:300px;width:400px;border:2px solid #3669a5;border-radius:10px"><input aria-label="Delen met" style="display:block;width:396px;box-sizing:border-box;height:40px;border:1px solid #828a95;border-radius:8px"></div><script>document.querySelector("input").focus()</script>')
+	assert.deepEqual([ring.elements[0].props.h, ring.elements[0].props.border], [44, 2])
+})
+
+test('a keyboard focus ring drawn as a box shadow on a focused button is not its border', { skip }, async () => {
+	const page = (focus) => `<style>.close:focus-visible{box-shadow:0 0 0 6px rgba(54, 105, 165, 0.5)} .ring{box-shadow:0 0 0 6px rgba(54, 105, 165, 0.5)}</style><div role="dialog" style="position:absolute;left:600px;top:200px;width:400px;height:300px;background:#fff"><button class="close${focus ? '' : ' ring'}" aria-label="Sluiten" style="position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;border-radius:18px;background:#fff"><svg width="20" height="20"><path d="M2 2l16 16M18 2L2 18" stroke="#000"/></svg></button></div>${focus ? '<script>document.querySelector(".close").focus()</script>' : ''}`
+	const focused = await measure(page(true))
+	assert.equal(focused.elements.find((e) => e.label === 'Sluiten').props.border, 0)
+	// Control: the same ring drawn without focus is the button's border.
+	const drawn = await measure(page(false))
+	assert.equal(drawn.elements.find((e) => e.label === 'Sluiten').props.border, 6)
+})
+
+test('a drawn map placeholder and the parcel drawn on it are the map, not unmeasured boxes', { skip }, async () => {
+	const map = (label) => `<div style="position:absolute;left:384px;top:277px;width:460px"><div role="img" aria-label="${label}" style="position:relative;height:200px;border-radius:8px;background:#dfe8d8;overflow:hidden"><span style="position:absolute;left:0;right:0;top:90px;height:14px;background:#fff"></span><span style="position:absolute;left:120px;top:30px;width:110px;height:56px;border:2px dashed #4a3f8f;background:rgba(74,63,143,0.12)"></span></div></div>`
+	const r = await measure(map('Kaart met het perceel Molenweg 4 en een pin'))
+	assert.equal(r.components.filter((c) => c.role === 'map').length, 1)
+	assert.deepEqual(r.unmeasured, [])
+	// Control: the same boxes in a picture that is not a map are still reported.
+	const other = await measure(map('Plattegrond van de verdieping'))
+	assert.ok(other.unmeasured.length >= 1, JSON.stringify(other.unmeasured))
+})
+
+test('a selected row beside an unselected one is not the unselected row\'s option ground', { skip }, async () => {
+	const row = (checked) => `<tr style="background:${checked ? '#f4f7fb' : '#fff'}"><td style="padding:12px 6px 12px 18px"><input type="checkbox" aria-label="Rij selecteren"${checked ? ' checked' : ''} style="width:18px;height:18px;margin:0"></td><td style="padding:12px">Losse stoeptegels</td></tr>`
+	const r = await measure(`<table style="position:absolute;left:292px;top:300px;width:1000px;border-collapse:collapse;background:#fff"><tbody>${row(true)}${row(false)}${row(false)}</tbody></table>`)
+	const grounds = r.elements.filter((e) => e.kind === 'toggle').map((e) => e.props.optionGround || null)
+	assert.deepEqual(grounds.slice(1), [null, null])
+	// Control: the selected row's own tint is its toggle's ground.
+	assert.equal(grounds[0], 'rgb(244, 247, 251)')
+})
+
+test('a note row whose hours field sits in a label that wraps its caption and the field is a form row, not a toolbar', { skip }, async () => {
+	const hours = (wrapped) => wrapped
+		? '<label style="display:flex;flex-direction:column;gap:8px"><span>Uren</span><input type="text" style="height:40px;width:104px;box-sizing:border-box"></label>'
+		: '<div style="display:flex;flex-direction:column;gap:8px"><span>Uren</span><input type="text" style="height:40px;width:104px;box-sizing:border-box"></div>'
+	const row = (wrapped) => `<div style="position:absolute;left:315px;top:317px;width:754px;display:flex;gap:12px;align-items:flex-end"><div style="flex:1;display:flex;flex-direction:column;gap:8px"><label for="n">Wat er gebeurde</label><input id="n" type="text" style="height:40px;box-sizing:border-box"></div>${hours(wrapped)}<button style="height:40px">Vastleggen</button></div>`
+	assert.deepEqual((await measure(row(true))).components.filter((c) => c.role === 'toolbar'), [])
+	// Control: the same caption beside a field it does not label leaves one labelled field of three: a toolbar.
+	assert.equal((await measure(row(false))).components.filter((c) => c.role === 'toolbar').length, 1)
+})
+
+test('a list card titled by its first row\'s text measures its content from the next row, not from the rest of the first', { skip }, async () => {
+	const row = (d) => `<div style="display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid #eef0f3"><span aria-label="Selecteren" style="flex:none;width:18px;height:18px;box-sizing:border-box;border:2px solid #3669a5;border-radius:4px"></span><span style="flex:none;width:60px;font-weight:700">${d} dagen</span><a href="#" style="flex:1;display:flex;flex-direction:column"><strong style="font-size:15px">Afvalinzameling</strong><span style="font-size:13px">2026-4864 · Marja Verbeek</span></a></div>`
+	const card = (n) => `<section style="position:absolute;left:292px;top:438px;width:800px;background:#fff;border:1px solid #e4e6ea;border-radius:12px;display:flex;flex-direction:column">${[6, 5, 4].slice(0, n).map(row).join('')}</section>`
+	const list = (await measure(card(3))).components.find((c) => c.role === 'card')
+	assert.equal(list.title, '6 dagen')
+	// The next row starts at its checkbox, drawn as a bordered empty box (18px padding + the card's 1px border).
+	assert.equal(list.content.firstRowInsetLeft, 19)
+	assert.equal(list.content.firstRowFont.fontSize, 14)
+	// Control: with two rows the first is no list row of its kind yet; the rest of it (its 15px name) stays the card's
+	// first content.
+	const one = (await measure(card(2))).components.find((c) => c.role === 'card')
+	assert.equal(one.content.firstRowFont.fontSize, 15)
+})
+
+test('a list item\'s name set as a text button is the card\'s title, as the same name set as a link is', { skip }, async () => {
+	const item = (n, name, tag) => `<li style="display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid #eef0f3"><span style="flex:none;width:26px;height:26px;border-radius:13px;background:#3669a5;color:#fff;font-weight:700;display:inline-flex;align-items:center;justify-content:center">${n}</span><div style="display:flex;flex-direction:column;gap:4px"><${tag} ${tag === 'a' ? 'href="#"' : 'type="button"'} style="border:0;background:transparent;padding:0;text-align:left;color:#1b1c1d;text-decoration:none;font:600 15px sans-serif">${name}</${tag}><span style="font-size:13px">Marktstraat · 2026-4837</span></div></li>`
+	const card = (tag) => `<ol style="position:absolute;left:984px;top:327px;width:409px;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;border:1px solid #e4e6ea;border-radius:10px;background:#fff">${['Parkeervergunningen binnenstad', 'Verlichting fietspad Lindelaan'].map((t, i) => item(i + 1, t, tag)).join('')}</ol>`
+	const board = (await measure(card('a'))).components.find((c) => c.role === 'card')
+	const live = (await measure(card('button'))).components.find((c) => c.role === 'card')
+	assert.equal(board.title, 'Parkeervergunningen binnenstad')
+	assert.equal(live.title, board.title)
+	assert.equal(live.content.firstRowInsetLeft, board.content.firstRowInsetLeft)
+})
+
+test('a text button with an empty, hidden icon wrapper is a plain link, as one without the wrapper is', { skip }, async () => {
+	const page = (icon) => `<div style="position:absolute;left:984px;top:520px;width:409px;padding:14px;border:1px solid #e4e6ea;border-radius:10px"><strong>9 zaken zonder adres</strong><p>Afvalinzameling Oosthaven 2025 en 6 andere hebben geen locatie.</p><button style="border:0;background:transparent;color:#3669a5;font-weight:600;padding:0">${icon}<span>Toon ze in de tabel</span></button></div>`
+	const hidden = await measure(page('<span class="button-vue__icon" style="display:none"></span>'))
+	assert.equal(hidden.elements.filter((e) => e.label === 'Toon ze in de tabel').length, 0)
+	// Control: a button that shows its icon stays an element.
+	const shown = await measure(page('<span class="button-vue__icon"><svg width="16" height="16"><rect width="16" height="16"/></svg></span>'))
+	assert.equal(shown.elements.filter((e) => e.label === 'Toon ze in de tabel').length, 1)
+})
+
+test('a select-all switch in a tinted head row takes the row\'s ground, as a bare checkbox in the same row does', { skip }, async () => {
+	const table = (cell) => `<table style="position:absolute;left:300px;top:300px;width:800px;border-collapse:collapse"><thead><tr style="background:#fafbfc"><th style="padding:10px 12px;width:18px">${cell}</th><th style="padding:10px 12px">Naam</th></tr></thead><tbody><tr><td style="padding:10px 12px"><input type="checkbox" aria-label="Selecteren"></td><td>Offerte.pdf</td></tr></tbody></table>`
+	const ground = async (cell) => (await measure(table(cell))).elements.find((e) => e.label === 'Selecteer alle documenten').props.optionGround || null
+	const board = await ground('<input type="checkbox" aria-label="Selecteer alle documenten" style="width:18px;height:18px;margin:0">')
+	const live = await ground('<span class="checkbox-radio-switch"><label style="display:flex"><input type="checkbox" aria-label="Selecteer alle documenten" style="position:absolute;opacity:0;width:1px;height:1px"><span class="checkbox-content__icon"><svg width="20" height="20"><rect x="2" y="2" width="16" height="16" fill="none" stroke="#000"/></svg></span></label></span>')
+	assert.equal(board, 'rgb(250, 251, 252)')
+	assert.equal(live, board)
+	// The files browser tints the head cells, not the row: the select cell's ground is the row's.
+	const cellTint = (await measure(table('<input type="checkbox" aria-label="Selecteer alle documenten">').replace('<tr style="background:#fafbfc"><th style="', '<tr><th style="background:#fafbfc;'))).elements.find((e) => e.label === 'Selecteer alle documenten').props.optionGround
+	assert.equal(cellTint, 'rgb(250, 251, 252)')
+	// Control: the unselected body row draws no ground, so its checkbox has none.
+	const r = await measure(table('<input type="checkbox" aria-label="Selecteer alle documenten">'))
+	assert.equal(r.elements.find((e) => e.label === 'Selecteren').props.optionGround || null, null)
+})
+
+const catalogueIcon = '<span style="display:flex;flex:none;width:42px;height:42px;border-radius:10px;background:#e8f0fb"></span>'
+const catalogue = (titles, card) => `<div style="position:absolute;left:316px;top:200px;width:1073px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${titles.map(card).join('')}</div>`
+
+test('a marked description under a report card\'s category line is the card\'s body, as the board\'s plain line is', { skip }, async () => {
+	const footer = '<div style="margin-top:auto;padding-top:10px;border-top:1px solid #eef0f3;display:flex;justify-content:space-between;align-items:center;min-height:34px"><span style="font-size:13px;color:#5e6168">Opent een eigen pagina</span><a href="#" style="display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1px solid #828a95;border-radius:8px">Open</a></div>'
+	const report = (p) => (t) => `<article style="background:#fff;border:1px solid #e4e6ea;border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;height:230px;box-sizing:border-box"><div style="display:flex;gap:12px;align-items:flex-start">${catalogueIcon}<div style="display:flex;flex-direction:column;gap:4px"><h3 style="margin:0;font-size:17px;line-height:1.3">${t}</h3><span style="font-size:13px;color:#5e6168">Mensen en prestaties</span></div></div>${p}${footer}</article>`
+	const text = 'Afhandeltijden en werkdruk per medewerker.'
+	const titles = ['Prestaties medewerkers', 'SLA-realisatie']
+	const board = await measure(catalogue(titles, report(`<p style="margin:0;font-size:14px;line-height:1.5;color:#3d4047">${text}</p>`)))
+	const live = await measure(catalogue(titles, report(`<p class="cn-reports-page__card-description" style="margin:0;font-size:14px;line-height:1.5;color:#6b6f75">${text}</p>`)))
+	const card = (r) => r.components.find((c) => c.title === 'Prestaties medewerkers')
+	assert.ok(Math.abs(card(live).content.gapBelowTitle - card(board).content.gapBelowTitle) <= 2, `live ${card(live).content.gapBelowTitle}, board ${card(board).content.gapBelowTitle}`)
+	// The footer's rule is below the body, not a header separator.
+	assert.equal(card(live).header.separator, card(board).header.separator)
+})
+
+test('a marked description under a module card\'s icon row is the card\'s body, as the board\'s plain line is', { skip }, async () => {
+	const module = (cls) => (t) => `<article style="display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid #e4e6ea;border-radius:12px;background:#fff"><div style="display:flex;align-items:center;gap:12px">${catalogueIcon}<h3 style="flex:1 1 auto;margin:0;font-size:17px">${t}</h3><span style="padding:2px 8px;border-radius:12px;background:#e6f4ea;font-size:12px">In het menu</span></div><p${cls} style="margin:0;font-size:15px;line-height:1.5">Contacten, organisaties en hun gegevens.</p><span style="font-size:13px;color:#5e6168">3 pagina's</span><ul style="display:flex;gap:12px;margin:0;padding:0;list-style:none"><li><a href="#">Contacten</a></li><li><a href="#">Organisaties</a></li></ul></article>`
+	const titles = ['Verkoop', 'Marketing', 'Producten']
+	const board = await measure(catalogue(titles, module('')))
+	const live = await measure(catalogue(titles, module(' class="cn-module-card__description"')))
+	const card = (r) => r.components.find((c) => c.title === 'Verkoop')
+	assert.ok(Math.abs(card(live).content.gapBelowTitle - card(board).content.gapBelowTitle) <= 2, `live ${card(live).content.gapBelowTitle}, board ${card(board).content.gapBelowTitle}`)
+})
+
+test('a marked description right under a card\'s title stays its description', { skip }, async () => {
+	const card = (t) => `<section style="border:1px solid #e4e6ea;border-radius:12px;padding:20px;margin-bottom:16px;background:#fff"><h2 style="margin:0 0 4px;font-size:17px">${t}</h2><p class="card__description" style="margin:0;font-size:14px;color:#5e6168">Waar zaken wachten.</p><table style="margin-top:24px"><tr><td>Vergunningen</td></tr></table></section>`
+	const r = await measure(`<div style="position:absolute;left:316px;top:200px;width:700px">${card('Knelpunten')}</div>`)
+	assert.ok(r.components.find((c) => c.title === 'Knelpunten').content.gapBelowTitle > 30)
+})
+
+test('a heat cell stretched by a two-line row is a badge, as its one-line neighbours are', { skip }, async () => {
+	const cell = (text) => `<span role="cell" style="padding:10px;border-radius:6px;background:#eaf0f7;color:#234a78;font-weight:600;text-align:center">${text}</span>`
+	const r = await measure(`<section style="position:absolute;left:292px;top:200px;width:1076px;background:#fff;border:1px solid #e4e6ea;border-radius:12px;padding:20px 22px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px"><h2 style="margin:0;font-size:17px">Dagen per fase</h2><div role="table" style="display:grid;grid-template-columns:240px repeat(6,minmax(0,1fr));gap:4px;font-size:14px"><span role="rowheader" style="padding:10px 6px">Woo-verzoek</span>${cell('10 d')}${cell('11 d')}${'<span></span>'.repeat(4)}<span role="rowheader" style="padding:10px 6px;width:120px">Kenteken wijzigen parkeervergunning</span>${cell('3 d')}${cell('4 d')}${'<span></span>'.repeat(4)}</div></section>`)
+	const badges = r.elements.filter((e) => e.kind === 'badge')
+	assert.deepEqual(badges.map((e) => e.label).sort(), ['10 d', '11 d', '3 d', '4 d'])
+	assert.ok(badges.some((e) => e.rect.h > 44), 'the two-line row stretches its cells past 44px')
+	assert.equal(r.unmeasured.length, 0)
+})
+
+test('a pill\'s screen-reader prefix is not part of its label, as the board draws only the value', { skip }, async () => {
+	const hidden = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap'
+	const r = await measure(`<ul style="position:absolute;left:300px;top:140px;margin:0;padding:0;list-style:none;display:flex"><li style="display:inline-flex;align-items:center;height:21px;padding:0 10px;border-radius:10.5px;background:#edeff2;color:#5e6168;font-size:13px;font-weight:600"><span style="${hidden}">slug: </span><span>waterland</span></li></ul>`)
+	assert.deepEqual(r.elements.filter((e) => e.kind === 'pill').map((e) => e.label), ['waterland'])
+})
+
+test('text in a display: contents wrapper is drawn: it stays in the label, unlike a 1px screen-reader span', { skip }, async () => {
+	const r = await measure(`<div style="position:absolute;left:300px;top:140px"><span style="display:inline-flex;align-items:center;height:21px;padding:0 10px;border-radius:10.5px;background:#edeff2;color:#5e6168;font-size:13px;font-weight:600"><span style="display:contents">In behandeling</span></span></div>`)
+	assert.deepEqual(r.elements.filter((e) => e.kind === 'pill').map((e) => e.label), ['In behandeling'])
+})
+
+test('a filter chip longer than 320px with its remove button is a pill; a long round box without one is not', { skip }, async () => {
+	const chip = (w, inner) => `<span style="display:inline-flex;align-items:center;gap:6px;height:30px;width:${w}px;border-radius:15px;background:rgb(234,240,247);color:rgb(35,74,120);padding:0 6px 0 12px;font-weight:600">${inner}</span>`
+	const r = await measure(`<div style="position:absolute;left:300px;top:250px;display:flex;gap:24px">
+		${chip(330, 'Deadline: 21 oktober tot en met 10 november<button aria-label="Filter verwijderen" style="width:22px;height:22px;border:0;border-radius:11px;background:rgb(234,240,247)">x</button>')}
+		${chip(400, 'Een lange afgeronde melding zonder knop')}
+	</div>`)
+	const labels = r.elements.filter((e) => e.kind === 'pill').map((e) => e.label)
+	assert.ok(labels.some((l) => l.startsWith('Deadline: 21 oktober')), JSON.stringify(labels))
+	assert.ok(!labels.some((l) => l.startsWith('Een lange')), JSON.stringify(labels))
+})
+
+test('an icon-only close button named after its dialog ("Close tour") is the dialog\'s chrome, not a header action', { skip }, async () => {
+	const x = '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg>'
+	const card = (label, text) => `<div role="dialog" aria-modal="false" aria-labelledby="t" style="position:absolute;left:236px;top:84px;width:340px;background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3)"><div style="display:flex;justify-content:space-between;padding:14px 16px 4px"><div><span>Step 1 of 7</span><h2 id="t" style="margin:0;font-size:18px">Open the apps menu</h2></div><button type="button" aria-label="${label}" style="width:36px;height:36px;border:0;background:transparent">${text}</button></div><p style="padding:0 16px">This walkthrough starts the first time you open the menu.</p><div style="display:flex;justify-content:flex-end;padding:10px 16px"><button style="height:36px">Next</button></div></div>`
+	const tour = await measure(card('Close tour', x))
+	assert.equal(tour.components.find((c) => c.title === 'Open the apps menu').header.actions, 0)
+	// A button with text that closes something is an action.
+	const act = await measure(card('Close case', 'Close case'))
+	assert.equal(act.components.find((c) => c.title === 'Open the apps menu').header.actions, 1)
+})
+
+test('a tour spotlight (an empty ring box, or dim strips around a cut-out) is decoration, not a card', { skip }, async () => {
+	const card = '<div role="dialog" aria-labelledby="t" style="position:absolute;left:900px;top:104px;width:320px;background:#fff;border-radius:12px;padding:14px 16px"><h2 id="t" style="margin:0">Your apps in a row</h2><p>The apps you use most are at the top.</p><button>Next</button></div>'
+	const board = await measure(`<div aria-hidden="true" style="position:absolute;left:173px;top:110px;width:694px;height:160px;border-radius:12px;box-shadow:0 0 0 3px #fff,0 0 0 6px #3669a5,0 0 0 9999px rgba(27,28,29,.45)"></div>${card}`)
+	assert.deepEqual(board.components.filter((c) => c.role === 'card' || c.role === 'dialog-card').map((c) => c.rect.x), [])
+	const strip = (l, t, w, h) => `<div style="position:fixed;left:${l}px;top:${t}px;width:${w}px;height:${h}px;background:rgba(0,0,0,.5)"></div>`
+	const live = await measure(`<div role="dialog" aria-modal="false">${strip(0, 0, 1440, 110)}${strip(0, 270, 1440, 630)}${strip(0, 110, 173, 160)}${strip(867, 110, 573, 160)}<div aria-hidden="true" style="position:fixed;left:173px;top:110px;width:694px;height:160px;box-shadow:0 0 0 2px #3669a5"></div></div>${card}`)
+	assert.deepEqual(live.components.filter((c) => c.role === 'card' || c.role === 'dialog-card').map((c) => c.rect.x), [])
+	// Inside a full-screen tour dialog, the dialog is the card, not a ring wider than it.
+	const wide = await measure(`<div role="dialog" aria-modal="false" style="position:fixed;inset:0">${strip(0, 0, 1440, 110)}<div aria-hidden="true" style="position:fixed;left:173px;top:110px;width:694px;height:160px;border-radius:12px;box-shadow:0 0 0 2px #3669a5"></div><div style="position:fixed;left:900px;top:104px;width:320px;background:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,.3);padding:14px 16px"><h2 style="margin:0">Your apps in a row</h2><p>The apps you use most are at the top.</p><button>Next</button></div></div>`)
+	assert.deepEqual(wide.components.filter((c) => c.role === 'dialog').map((c) => c.rect.x), [900])
+})
+
+test('the tinted band behind the page title is measured with the page header', { skip }, async () => {
+	const r = await measure(`<div style="background:#e6f2f5;height:280px;padding:36px 112px;box-sizing:border-box">
+		<h1 style="margin:0;font-size:40px">Goedemorgen, Sanne</h1><p>Je hebt vandaag twee afspraken.</p></div>`)
+	const ph = r.components.find((c) => c.role === 'pageHeader')
+	assert.deepEqual(ph.band, { h: 280, background: 'rgb(230, 242, 245)' })
+})
+
+test('a full-bleed ::before band behind the page title is measured with the page header', { skip }, async () => {
+	const r = await measure(`<style>.greet{position:relative;width:800px;margin:0 auto;height:260px}
+		.greet::before{content:"";position:absolute;top:0;left:-320px;width:1440px;height:260px;background:#e6f2f5;z-index:-1}</style>
+		<main style="position:absolute;left:0;top:75px;width:1440px"><div class="greet"><h1 style="margin:0;font-size:40px">Goedemorgen, Ruud</h1></div></main>`)
+	const ph = r.components.find((c) => c.role === 'pageHeader')
+	assert.deepEqual(ph.band, { h: 260, background: 'rgb(230, 242, 245)' })
+})
+
+test('a page title on the plain page has no band', { skip }, async () => {
+	const r = await measure(`<main style="position:absolute;left:290px;top:90px;width:1120px"><h1 style="margin:0;font-size:28px">Zaken</h1></main>`)
+	assert.equal(r.components.find((c) => c.role === 'pageHeader').band, undefined)
+})
+
+test('a two-line lead in the body ink under a card title is content, one text run or split by a strong', { skip }, async () => {
+	const head = (top, lead) => `<section style="position:absolute;left:138px;top:${top}px;width:1164px;box-sizing:border-box;border:1px solid #d9d9d9;padding:28px;display:flex;flex-direction:column;gap:20px;color:#343434">
+		<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap">
+			<div style="display:flex;flex-direction:column;gap:10px;max-width:720px"><span style="display:flex;gap:12px;font-size:14px"><span style="padding:3px 10px;background:#e6f2e6">Afgerond</span><span style="color:#757575">Zaaknummer HR-2026-0412</span></span>
+				<h1 style="margin:0;font-size:32px;line-height:1.2;color:#00526e">Inschrijving Bakkerij De Gouden Korst</h1>
+				<p style="margin:0;font-size:17px;font-weight:300;line-height:1.5">${lead}</p></div>
+			<div style="display:flex;gap:12px"><button style="height:44px;padding:0 24px">Vraag stellen</button></div></div></section>`
+	const words = 'Je inschrijving is klaar. Sinds vanochtend 09.14 uur staat Bakkerij De Gouden Korst in het Handelsregister, met KVK-nummer'
+	const r = await measure(head(100, `${words} <strong>90412736</strong>. Je hoeft niets meer te doen voor deze zaak.`) + head(500, `${words} 90412736. Je hoeft niets meer te doen voor deze zaak.`))
+	const cards = r.components.filter((c) => c.role === 'card' && /Gouden Korst/.test(c.title || '')).sort((a, b) => a.rect.y - b.rect.y)
+	assert.equal(cards.length, 2, JSON.stringify(r.components.map((c) => [c.role, c.title])))
+	assert.deepEqual(cards.map((c) => c.content.firstRowInsetLeft), [29, 29], JSON.stringify(cards.map((c) => c.content)))
+	assert.equal(cards[0].content.gapBelowTitle, cards[1].content.gapBelowTitle)
+	assert.ok(cards[1].content.gapBelowTitle < 20, JSON.stringify(cards[1].content))
+})
+
+test('a tab strip in a dialog head is the dialog content, not header actions', { skip }, async () => {
+	const tabs = ['Look', 'Widgets', 'Layout', 'Sharing', 'Versions', 'Publication'].map((t, i) => `<button role="tab" aria-selected="${i === 0}" style="height:40px;padding:0 14px;border:0;background:none;font-size:15px">${t}</button>`).join('')
+	const r = await measure(`<div role="dialog" aria-modal="true" style="position:absolute;left:360px;top:100px;width:720px;background:#fff;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.28)">
+		<div class="dialog__head" style="padding:41px 24px 0">
+			<h2 style="margin:0;font-size:20px;line-height:24px;font-weight:700">Dashboard settings</h2>
+			<div role="tablist" style="display:flex;gap:4px;margin-top:8px;border-bottom:1px solid #ddd">${tabs}</div>
+		</div>
+		<div style="padding:16px 24px 24px"><p style="margin:0;font-size:15px">Choose how your dashboard looks.</p><p style="margin:8px 0 0;font-size:15px">Pick a theme.</p></div>
+	</div>`)
+	const d = r.components.find((c) => c.role === 'dialog')
+	assert.ok(d && d.header, JSON.stringify(r.components.map((c) => c.role)))
+	assert.equal(d.header.actions, 0)
+	assert.equal(d.header.separator, 0)
+	assert.ok(d.content.gapBelowTitle < 30, String(d.content.gapBelowTitle))
 })

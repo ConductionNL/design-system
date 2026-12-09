@@ -1,6 +1,6 @@
 // node --test scripts/screens/compdiff/crop.test.mjs
 // The crop comparison reads text set a fraction of a pixel apart as the same and a different shape as different
-// (r32: DqCatalogus table heads read 33% different from a 1.5px offset; DqZaakDoel's filled radio row stays flagged).
+// (r32: DqCatalogue table heads read 33% different from a 1.5px offset; DqCasePurpose's filled radio row stays flagged).
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { covered, cropFlag, cropMismatch, pixelsFlag, wholePixels } from './crop.mjs'
@@ -51,4 +51,18 @@ test('a crop an open menu lies over part of is not flagged; an element inside th
 	const item = { rect: { x: 1110, y: 600, w: 200, h: 40 } }
 	assert.equal(covered(item.rect, [menu]), false)
 	assert.equal(pixelsFlag(item, item, 52.4, 30, { board: [menu], live: [] }), true)
+})
+
+test('a crop a floating button lies over, in part or whole, is not flagged; the floating button itself still is', () => {
+	const fab = { x: 1340, y: 1010, w: 56, h: 60, float: true }
+	const acties = { rect: { x: 1361, y: 1044.9, w: 34, h: 34 } }
+	assert.equal(covered(acties.rect, [fab]), true)
+	const under = { x: 1350, y: 1020, w: 34, h: 34 }
+	assert.equal(covered(under, [fab]), true)
+	assert.equal(pixelsFlag(acties, acties, 70.2, 30, { board: [], live: [fab] }), false)
+	const self = { rect: { x: 1340, y: 1010, w: 56, h: 60 } }
+	assert.equal(covered(self.rect, [fab]), false)
+	// Control: an element the button does not reach still flags.
+	const far = { rect: { x: 900, y: 1044.9, w: 34, h: 34 } }
+	assert.equal(pixelsFlag(far, far, 70.2, 30, { board: [], live: [fab] }), true)
 })

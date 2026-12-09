@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
-import { accountFor, browserEnv, markIgnored, parkPointer, readPosts, resetScroll, routeId, sessionEntries, tableShape, loadingCount, trackRequests, waitForLoaded, waitForQuiet, waitForTables } from './live.mjs'
+import { accountFor, applyInjection, browserEnv, focusRingsOff, markIgnored, parkPointer, readInjection, readMethods, readPosts, resetScroll, routeId, sessionEntries, tableShape, leaveClosedSelect, loadingIndicators, retryOnce, chunks, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
 
 const require = createRequire(import.meta.url)
 const CHROME = process.env.CHROME || '/opt/google/chrome/chrome'
@@ -131,6 +131,20 @@ test('--read-post lets a POST that only reads through, by path glob; every other
 	assert.equal(readPosts(undefined)('POST', 'http://localhost:8080/apps/dossiq/api/search'), false)
 })
 
+test('--read-methods lets CalDAV reads through under /remote.php/dav/ only; every write stays refused', () => {
+	const allowed = readMethods('PROPFIND|report')
+	assert.equal(allowed('PROPFIND', 'http://localhost:8080/remote.php/dav/calendars/admin/'), true)
+	assert.equal(allowed('REPORT', 'http://localhost:8080/remote.php/dav/calendars/admin/personal/'), true)
+	assert.equal(allowed('PROPFIND', 'http://localhost:8080/apps/dossiq/api/cases'), false)
+	assert.equal(allowed('PROPFIND', 'http://localhost:8080/index.php/remote.php/dav/calendars/admin/'), false)
+	for (const write of ['PUT', 'POST', 'DELETE', 'PROPPATCH', 'MKCOL', 'MKCALENDAR', 'MOVE', 'COPY', 'LOCK']) {
+		assert.equal(allowed(write, 'http://localhost:8080/remote.php/dav/calendars/admin/personal/x.ics'), false, write)
+	}
+	assert.equal(readMethods(undefined)('PROPFIND', 'http://localhost:8080/remote.php/dav/calendars/admin/'), false)
+	assert.throws(() => readMethods('PROPFIND|PROPPATCH'), /PROPPATCH/)
+	assert.throws(() => readMethods('MKCOL'), /--read-methods/)
+})
+
 test('the document and an inner scroll area scrolled by a hash are scrolled back to the top', { skip }, async () => {
 	const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] })
 	try {
@@ -173,7 +187,7 @@ test('a session seed keyed by the record follows the route\'s record id ({routeI
 test('waits for a widget that fills seconds after the page, until no loading indicator shows', { skip }, async () => {
 	await withPage('<section><h2>Kaarten</h2><div class="cn-widget__loading"><span class="loading-icon" style="display:inline-block;width:20px;height:20px"></span></div></section>', async (page) => {
 		await page.evaluate(() => setTimeout(() => { document.querySelector('.cn-widget__loading').outerHTML = '<ul><li><a href="#">Hoorzitting voorbereiden</a></li></ul>' }, 1200))
-		assert.ok(await page.evaluate(loadingCount) > 0)
+		assert.ok((await page.evaluate(loadingIndicators)).length > 0)
 		assert.equal(await waitForLoaded(page, { timeout: 6000, still: 300 }), true)
 		assert.equal(await page.evaluate(() => document.querySelectorAll('li').length), 1)
 	})
@@ -192,4 +206,119 @@ test('the measuring Chrome shows a native date-time input in Dutch (28-10-2026, 
 	} finally {
 		await browser.close()
 	}
+})
+
+test('a status line naming what is still loading keeps the wait going; another status line does not', { skip }, async () => {
+	await withPage('<section><h2>Gerelateerd</h2><ul><li>Klantcontact</li></ul><p class="cn-related-objects-widget__section-status" data-testid="cn-related-pending" role="status">Nog aan het laden: Objecten</p></section><p role="status">3 resultaten</p>', async (page) => {
+		assert.deepEqual(await page.evaluate(loadingIndicators), ['cn-related-objects-widget__section-status "Nog aan het laden: Objecten"'])
+		await page.evaluate(() => setTimeout(() => document.querySelector('[data-testid="cn-related-pending"]').remove(), 1000))
+		assert.equal(await waitForLoaded(page, { timeout: 6000, still: 300 }), true)
+	})
+	await withPage('<p role="status">Still loading: Files</p>', async (page) => {
+		assert.equal((await page.evaluate(loadingIndicators)).length, 1)
+	})
+})
+
+test('a map widget whose Leaflet has not loaded into its mount point yet keeps the wait going', { skip }, async () => {
+	await withPage('<section><h2>Locaties</h2><div class="cn-map-widget"><div class="cn-map-widget__leaflet cn-map-widget__leaflet--captioned" style="width:344px;height:200px;background:#edeff2"></div></div></section>', async (page) => {
+		assert.deepEqual(await page.evaluate(loadingIndicators), ['cn-map-widget__leaflet'])
+		await page.evaluate(() => setTimeout(() => document.querySelector('.cn-map-widget__leaflet').classList.add('leaflet-container'), 1000))
+		assert.equal(await waitForLoaded(page, { timeout: 6000, still: 300 }), true)
+	})
+	// Leaflet's own panes are no mount points.
+	await withPage('<div class="leaflet-container" style="width:300px;height:200px"><div class="leaflet-pane leaflet-map-pane" style="width:10px;height:10px"></div></div>', async (page) => {
+		assert.deepEqual(await page.evaluate(loadingIndicators), [])
+	})
+	// A mount point Leaflet drew its map into (a child container with the attribution) is loaded.
+	await withPage('<div class="cn-map-widget"><div class="cn-map-widget__leaflet" style="width:344px;height:200px"><div class="leaflet-container" style="width:344px;height:200px"><div class="leaflet-control-attribution" style="width:200px;height:16px">Leaflet | © OpenStreetMap contributors</div></div></div></div>', async (page) => {
+		assert.deepEqual(await page.evaluate(loadingIndicators), [])
+	})
+})
+
+test('an avatar that has not loaded its picture yet (NcAvatar\'s empty span) keeps the wait going', { skip }, async () => {
+	const avatar = (inner) => `<span class="avatardiv popovermenu-wrapper" style="--avatar-size:32px;display:inline-block;width:32px;height:32px;border-radius:50%">${inner}</span>`
+	await withPage(`<ul><li>${avatar('<!---->')} Hanneke de Boer</li></ul>`, async (page) => {
+		assert.deepEqual(await page.evaluate(loadingIndicators), ['avatardiv'])
+		await page.evaluate(() => setTimeout(() => { document.querySelector('.avatardiv').innerHTML = '<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="32" height="32" alt="">' }, 1000))
+		assert.equal(await waitForLoaded(page, { timeout: 6000, still: 300 }), true)
+	})
+	// An avatar with its picture, its initials or an icon is loaded.
+	await withPage(avatar('<img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" width="32" height="32" alt="">') + avatar('<span class="avatardiv__initials-wrapper"><span class="avatardiv__initials">Z</span></span>') + avatar('<span class="avatar-class-icon icon-group" style="display:block;width:32px;height:32px"></span>'), async (page) => {
+		assert.deepEqual(await page.evaluate(loadingIndicators), [])
+	})
+})
+
+test('a step that fails once is tried once more, and a second failure is thrown', async () => {
+	let n = 0
+	const seen = []
+	assert.equal(await retryOnce(async () => { if (++n === 1) throw new Error('timeout'); return 'in' }, (e) => seen.push(e.message)), 'in')
+	assert.deepEqual(seen, ['timeout'])
+	n = 0
+	await assert.rejects(retryOnce(async () => { n++; throw new Error(`down ${n}`) }), /down 2/)
+	assert.equal(n, 2)
+})
+
+test('crops are taken in chunks, in order', () => {
+	assert.deepEqual(chunks([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]])
+	assert.deepEqual(chunks([], 2), [])
+})
+
+test('a select whose list closed on a pick is left; an open one keeps its focus', { skip }, async () => {
+	await withPage('<div class="v-select" id="a"><input id="ia"></div><div class="v-select vs--open" id="b"><input id="ib"></div>', async (page) => {
+		await page.focus('#ia')
+		assert.equal(await leaveClosedSelect(page), true)
+		assert.equal(await page.evaluate(() => document.activeElement.id), '')
+		await page.focus('#ib')
+		assert.equal(await leaveClosedSelect(page), false)
+		assert.equal(await page.evaluate(() => document.activeElement.id), 'ib')
+	})
+})
+
+test('a colour is read once its transition has ended; a spinner turning for ever is not waited for', { skip }, async () => {
+	await withPage('<style>@keyframes s{to{transform:rotate(360deg)}}</style><span style="display:inline-block;width:10px;height:10px;animation:s 1s linear infinite"></span><button id="b" style="background:rgb(243,108,33);transition:background-color 800ms linear">buildiq</button>', async (page) => {
+		await page.evaluate(() => { document.getElementById('b').style.backgroundColor = 'rgb(198, 78, 11)' })
+		await page.waitForTimeout(100)
+		const start = Date.now()
+		await waitForTransitions(page, 3000)
+		assert.ok(Date.now() - start < 2500, 'waited on the endless spinner')
+		assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('b')).backgroundColor), 'rgb(198, 78, 11)')
+	})
+})
+
+
+test('takes the keyboard focus rings off a focused field and its wrapper, and keeps every other shadow', { skip }, async () => {
+	const css = '<style>.wrap:focus-within{outline:2px solid #1b1c1d} input:focus-visible{outline:2px solid #3669a5;box-shadow:0 0 0 2px #3669a5, 0 0 0 4px #fff, 0 4px 8px rgba(0,0,0,0.3)} .card{box-shadow:0 0 0 1px #ccc, 0 12px 40px rgba(0,0,0,0.28)} .edge{box-shadow:0 0 0 1px #3669a5}</style>'
+	const body = `${css}<div class="card" style="padding:20px"><div class="wrap"><input class="edge" type="text"></div></div>`
+	await withPage(body, async (page) => {
+		await page.focus('input')
+		assert.equal(await page.evaluate(focusRingsOff), 2)
+		const look = await page.evaluate(() => Object.fromEntries(['.wrap', 'input', '.card'].map((s) => { const cs = getComputedStyle(document.querySelector(s)); return [s, [cs.outlineStyle, cs.boxShadow]] })))
+		assert.deepEqual(look['.wrap'][0], 'none')
+		assert.deepEqual(look.input, ['none', 'rgba(0, 0, 0, 0.3) 0px 4px 8px 0px'])
+		assert.deepEqual(look['.card'], ['none', 'rgb(204, 204, 204) 0px 0px 0px 1px, rgba(0, 0, 0, 0.28) 0px 12px 40px 0px'])
+	})
+	// Control: nothing focused, nothing is taken off, and a ring a field draws without focus stays.
+	await withPage(`${css}<div class="wrap"><input class="edge" type="text"></div>`, async (page) => {
+		assert.equal(await page.evaluate(focusRingsOff), 0)
+		assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('input')).boxShadow), 'rgb(54, 105, 165) 0px 0px 0px 1px')
+	})
+})
+
+test('an injection is off unless a file is named, and a flag without a file is refused', () => {
+	const read = (f) => `contents of ${f}`
+	assert.equal(readInjection({}, read), null)
+	assert.equal(readInjection({ board: 'PtInvite', url: '/apps/portaliq' }, read), null)
+	assert.deepEqual(readInjection({ 'inject-css': 'fix.css' }, read), { css: 'contents of fix.css', js: null, files: { css: 'fix.css' } })
+	assert.deepEqual(readInjection({ 'inject-css': 'fix.css', 'inject-js': 'fix.js' }, read).files, { css: 'fix.css', js: 'fix.js' })
+	assert.throws(() => readInjection({ 'inject-css': 'true' }, read), /--inject-css needs a file/)
+})
+
+test('lays the injected script and style sheet over the page, and leaves it alone without one', { skip }, async () => {
+	const body = '<button class="b" style="padding: 0 14px">Annuleren</button>'
+	await withPage(body, async (page) => {
+		await applyInjection(page, null)
+		assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.b')).paddingLeft), '14px')
+		await applyInjection(page, { js: "document.querySelector('.b').classList.add('x')", css: '.b.x { padding: 0 16px !important }' })
+		assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.b')).paddingLeft), '16px')
+	})
 })

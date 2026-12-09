@@ -123,7 +123,7 @@ class Component extends DCLogic {
     const chipBad = chipBase + 'background: #ffffff; color: #ab0000; border: 1px solid #ab0000';
     const avatar = 'width: 18px; height: 18px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; ';
     const chip = (initials, name, bad, label) => ({ initials, name, bad: !!bad, label: label || name, style: bad ? chipBad : chipOk, avatar: avatar + (bad ? 'background: #ab0000; color: #ffffff' : 'background: #234a78; color: #ffffff') });
-    const marc = chip('MD', 'Marc Dubois'), tom = chip('TA', 'Tom Achterberg'), jana = chip('JK', 'Jana Köhler'), sven = chip('SL', 'Sven Lindqvist'), priya = chip('PR', 'Priya Raman');
+    const marc = chip('BH', 'Bas Hendriks'), tom = chip('TA', 'Tom Achterberg'), jana = chip('JK', 'Jana Köhler'), sven = chip('SL', 'Sven Lindqvist'), priya = chip('PR', 'Priya Raman');
     const primary = 'display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid var(--sc-action-deep, #234a78); border-radius: var(--sc-radius, 8px); background: var(--sc-action, #3669a5); color: #ffffff; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap';
     const secondary = 'display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap';
     const danger = 'display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #ab0000; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #ab0000; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap';
@@ -135,9 +135,9 @@ class Component extends DCLogic {
     const badge = 'flex: none; width: 34px; height: 20px; border-radius: var(--sc-radius, 8px); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: #ffffff; background: ';
     const subj = 'color: #1b1c1d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis';
     const base = {
-      windowLabel: 'Compose window', title: 'New message', chips: [marc], more: '', subject: 'Kick-off Lyon phase 2 moves to the afternoon', subjectStyle: subj,
+      windowLabel: 'Compose window', title: 'New message', chips: [marc], more: '', subject: 'Kick-off Voorbeeldzaken phase 2 moves to the afternoon', subjectStyle: subj,
       noticeTop: false, noticeBottom: false, noticeRole: 'status', noticeStyle: info, noticeText: '', noticeAction: '',
-      body: 'Hi Marc, confirmed: the kick-off on Monday 2 November moves to 14:00 to 16:00 at your office.', files: false,
+      body: 'Hi Bas, confirmed: the kick-off on Monday 2 November moves to 14:00 to 16:00 at your office.', files: false,
       sendOff: 'false', sendStyle: sendOn, foot: 'Draft saved 09:41',
       dialog: false, dialogTitle: '', dialogText: '', buttons: [],
       toast: false, spinner: false, check: false, toastText: '', undo: false, cancel: false, progress: false, progressText: '',
@@ -145,13 +145,13 @@ class Component extends DCLogic {
     };
     // One rule for every check: the fix is the green button on the right, Send anyway is the plain button on the left.
     // Calm fix (after round 7): one wrong address is said twice at most (red chip and the inline notice), the footer keeps the draft line; the no-reply notice is one line with the comment button as its only action.
-    const rows = [['SL', 'Sven Lindqvist', 'Request for a demo, 1,200 users'], ['MD', 'Marc Dubois', 'Rollout plan phase 2, Lyon'], ['JK', 'Jana Köhler', 'Gantt export cuts off the last week'], ['OP', 'OpenProject notifications', '[Northwind - Bug #58231] Gantt PDF export drops trailing columns'], ['PT', 'People Team', 'Reminder: submit your October hours by Friday']].map(([initials, from, subject]) => ({ initials, from, subject }));
+    const rows = [['SL', 'Sven Lindqvist', 'Request for a demo, 1,200 users'], ['BH', 'Bas Hendriks', 'Rollout plan phase 2, Voorbeeldzaken'], ['JK', 'Jana Köhler', 'Gantt export cuts off the last week'], ['OP', 'OpenProject notifications', '[Northwind - Bug #58231] Gantt PDF export drops trailing columns'], ['PT', 'People Team', 'Reminder: submit your October hours by Friday']].map(([initials, from, subject]) => ({ initials, from, subject }));
     const f = (o) => ({ screenPad: '24px 24px 90px', ...base, ...o, windowLabel: o.title ? 'Compose window: ' + o.title : base.windowLabel });
     const frames = [
       f({ letter: 'a', caption: 'No subject: a question before sending', subject: 'No subject', subjectStyle: 'color: #5e6168; font-style: italic',
-        dialog: true, dialogTitle: 'Send without a subject?', dialogText: 'This message has no subject. Marc will find it harder to place and to find back later.',
+        dialog: true, dialogTitle: 'Send without a subject?', dialogText: 'This message has no subject. Bas will find it harder to place and to find back later.',
         buttons: [{ label: 'Send anyway', style: secondary }, { label: 'Add a subject', style: primary }] }),
-      f({ letter: 'b', caption: 'The text says attached, but nothing is', body: 'Hi Marc, the agenda for the kick-off is attached. Let me know what you would like to add.',
+      f({ letter: 'b', caption: 'The text says attached, but nothing is', body: 'Hi Bas, the agenda for the kick-off is attached. Let me know what you would like to add.',
         dialog: true, dialogTitle: 'No attachment added', dialogText: 'Your text mentions an attachment ("is attached"), but there is no file on this message.',
         buttons: [{ label: 'Send anyway', style: secondary }, { label: 'Attach a file', style: primary }] }),
       f({ letter: 'c', caption: 'A reply to a no-reply address', title: 'Re: [Northwind - Bug #58231] Gantt PDF export drops trailing columns', chips: [chip('OP', 'no-reply@openproject.northwind-projects.test', true)],
@@ -170,7 +170,7 @@ class Component extends DCLogic {
         files: [{ ext: 'PDF', name: 'gantt-export-week-41.pdf', meta: '11.2 MB', badge: badge + '#ab0000' }, { ext: 'PDF', name: 'gantt-export-week-42.pdf', meta: '10.8 MB', badge: badge + '#ab0000' }, { ext: 'PNG', name: 'screenshot-gantt-week-42.png', meta: '6.4 MB', badge: badge + '#08a5df' }],
         noticeBottom: true, noticeRole: 'alert', noticeStyle: error, noticeText: 'Attachments total 28.4 MB. The limit is 25 MB per message.', noticeAction: 'Send the largest as a link',
         sendOff: 'true', sendStyle: sendOffStyle, foot: '28.4 of 25 MB' }),
-      f({ letter: 'h', caption: 'A typed address that is not valid: Send is off until it is fixed', chips: [chip('?', 'marc.dubois@', true, 'marc.dubois@, not a valid address')], subject: 'Kick-off Lyon phase 2 moves to the afternoon',
+      f({ letter: 'h', caption: 'A typed address that is not valid: Send is off until it is fixed', chips: [chip('?', 'marc.dubois@', true, 'marc.dubois@, not a valid address')], subject: 'Kick-off Voorbeeldzaken phase 2 moves to the afternoon',
         noticeTop: true, noticeRole: 'alert', noticeStyle: error, noticeText: 'marc.dubois@ is not a valid address. The part after the @ is missing.', noticeAction: 'Edit', sendOff: 'true', sendStyle: sendOffStyle, foot: 'Draft saved 09:41' }),
       f({ letter: 'i', caption: 'An address that does not exist here, told at once: Send is off', chips: [chip('JK', 'jana.kohler@northwind-projects.test', true, 'jana.kohler@northwind-projects.test, no such mailbox')], subject: 'Gantt export: fixed in 16.5',
         noticeTop: true, noticeRole: 'alert', noticeStyle: error, noticeText: 'There is no mailbox jana.kohler@northwind-projects.test here. Did you mean jana.koehler@stadtwerke-kassel.de?', noticeAction: 'Use the suggestion',
@@ -182,14 +182,14 @@ class Component extends DCLogic {
         dialog: true, dialogTitle: 'Three messages are already open', dialogText: 'You can have three messages open at once. To start a new one, the oldest, Re: Gantt export cuts off the last week, is saved as a draft and closed. Open it again from Drafts.',
         buttons: [{ label: 'Keep writing', style: secondary }, { label: 'Save it and start the new one', style: primary }], foot: 'Not saved yet' }),
       f({ letter: 'l', caption: 'After Send the window closes: the sending toast with progress at the foot of the reading pane', screen: true, window: false, rows,
-        toast: true, spinner: true, toastText: 'Sending to Marc Dubois and Tom Achterberg', cancel: true, progress: true, progressText: '2 of 3 attachments uploaded, 1.4 of 2.3 MB' }),
+        toast: true, spinner: true, toastText: 'Sending to Bas Hendriks and Tom Achterberg', cancel: true, progress: true, progressText: '2 of 3 attachments uploaded, 1.4 of 2.3 MB' }),
       f({ letter: 'm', caption: 'Sent: the toast at the foot of the reading pane, the first seconds can be undone', screen: true, window: false, rows,
-        toast: true, check: true, toastText: 'Sent to Marc Dubois and Tom Achterberg', undo: true }),
+        toast: true, check: true, toastText: 'Sent to Bas Hendriks and Tom Achterberg', undo: true }),
       // Round 8: the checks OX App Suite has and we had not drawn.
-      f({ letter: 'n', caption: 'Replying to a message from a mailing list: the list or only the sender', title: 'Re: Kick-off agenda, 2 November', chips: [chip('RL', 'rollout-lyon@lists.ville-de-lyon.example')], subject: 'Re: Kick-off agenda, 2 November',
-        body: 'Marc, the afternoon works for us. 14:00 at your office.', foot: 'Draft saved 10:20',
-        dialog: true, dialogTitle: 'Reply to the list or only to the sender?', dialogText: 'This message came through the mailing list rollout-lyon@lists.ville-de-lyon.example. Marc Dubois sent it.',
-        buttons: [{ label: 'Only to Marc Dubois', style: secondary }, { label: 'Reply to the list', style: primary }] }),
+      f({ letter: 'n', caption: 'Replying to a message from a mailing list: the list or only the sender', title: 'Re: Kick-off agenda, 2 November', chips: [chip('RL', 'rollout-voorbeeldzaken@lists.ville-de-voorbeeldzaken.example')], subject: 'Re: Kick-off agenda, 2 November',
+        body: 'Bas, the afternoon works for us. 14:00 at your office.', foot: 'Draft saved 10:20',
+        dialog: true, dialogTitle: 'Reply to the list or only to the sender?', dialogText: 'This message came through the mailing list rollout-voorbeeldzaken@lists.ville-de-voorbeeldzaken.example. Bas Hendriks sent it.',
+        buttons: [{ label: 'Only to Bas Hendriks', style: secondary }, { label: 'Reply to the list', style: primary }] }),
       f({ letter: 'o', caption: 'Forwarding a message whose external pictures were blocked: with or without them', title: 'Fwd: Release 16.5: what changes for you', chips: [tom], subject: 'Fwd: Release 16.5: what changes for you',
         body: 'Tom, the release notes for the Kassel team, see below.', foot: 'Draft saved 10:24',
         dialog: true, dialogTitle: 'Forward with the blocked pictures?', dialogText: 'This message has external pictures that you have not loaded. Forward it with the pictures, so Tom sees them, or without.',
@@ -201,11 +201,11 @@ class Component extends DCLogic {
         dialog: true, dialogTitle: 'This draft was changed in another tab', dialogText: 'Re: Gantt export cuts off the last week was saved from another tab or browser at 10:14. Which version do you want to keep writing?',
         buttons: [{ label: 'Keep this version', style: secondary }, { label: 'Load the other version', style: primary }], foot: 'Draft saved 10:12' }),
       f({ letter: 'r', caption: 'Closing the browser tab while the message is still sending: the browser asks before leaving; dimmed behind it, the sending toast from frame l', screen: true, window: false, rows, screenPad: '200px 24px 90px',
-        toast: true, spinner: true, toastText: 'Sending to Marc Dubois and Tom Achterberg', cancel: true, progress: true, progressText: '2 of 3 attachments uploaded, 1.4 of 2.3 MB',
+        toast: true, spinner: true, toastText: 'Sending to Bas Hendriks and Tom Achterberg', cancel: true, progress: true, progressText: '2 of 3 attachments uploaded, 1.4 of 2.3 MB',
         leave: true, leaveText: 'This message is still being sent. If you leave now, it may not go out.' }),
-      f({ letter: 's', caption: 'An attached file is empty: a question before sending', body: 'Hi Marc, the agenda for the kick-off is attached. Let me know what you would like to add.',
+      f({ letter: 's', caption: 'An attached file is empty: a question before sending', body: 'Hi Bas, the agenda for the kick-off is attached. Let me know what you would like to add.',
         files: [{ ext: 'DOCX', name: 'kickoff-agenda.docx', meta: '0 bytes', badge: badge + '#ab0000' }],
-        dialog: true, dialogTitle: 'kickoff-agenda.docx is empty', dialogText: 'The file has no content (0 bytes). Marc would receive an empty attachment.',
+        dialog: true, dialogTitle: 'kickoff-agenda.docx is empty', dialogText: 'The file has no content (0 bytes). Bas would receive an empty attachment.',
         buttons: [{ label: 'Send anyway', style: secondary }, { label: 'Remove the file', style: primary }] })
     ];
     return { frames };

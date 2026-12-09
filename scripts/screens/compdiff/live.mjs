@@ -1,4 +1,5 @@
 // Helpers for the live side of a measurement: who logs in, what to leave out, and when the tables are ready.
+import fs from 'node:fs'
 
 /**
  * The account a board is measured as. `--login none` measures the page without logging in (a public site, as a
@@ -15,6 +16,34 @@ export function accountFor(login, env) {
 	const user = env[`${prefix}USER`], password = env[`${prefix}PASSWORD`]
 	if (!user || !password) throw new Error(`no account: set ${prefix}USER and ${prefix}PASSWORD`)
 	return { user, password }
+}
+
+/**
+ * Whether a page is Nextcloud's login page.
+ *
+ * @param {object} page A playwright page.
+ * @return {boolean} True on /login.
+ */
+export function onLoginPage(page) {
+	const u = new URL(page.url())
+	return /\/login(\?|$)/.test(u.pathname + u.search)
+}
+
+/**
+ * Logs a page in through Nextcloud's login form. A session that is still valid is sent on from /login, and then
+ * there is nothing to fill. Under load the login page can take minutes to answer: each action gets 90 s.
+ *
+ * @param {object} page A playwright page.
+ * @param {string} base The instance, e.g. http://localhost:8080.
+ * @param {{user: string, password: string}} account The account.
+ * @return {Promise<void>} Once the browser has left /login; the app it lands on need not finish loading.
+ */
+export async function logIn(page, base, account) {
+	await page.goto(base + '/login', { waitUntil: 'domcontentloaded', timeout: 180000 })
+	if (!onLoginPage(page)) return
+	await page.fill('#user', account.user, { timeout: 90000 })
+	await page.fill('#password', account.password, { timeout: 90000 })
+	await Promise.all([page.waitForURL((u) => !/\/login(\?|$)/.test(u.pathname + u.search), { waitUntil: 'commit', timeout: 180000 }), page.press('#password', 'Enter', { timeout: 90000 })])
 }
 
 /**
@@ -68,6 +97,32 @@ export function readPosts(raw) {
 	}
 }
 
+/** The WebDAV methods that only read, the ones --read-methods may name. */
+export const DAV_READ_METHODS = ['PROPFIND', 'REPORT', 'SEARCH']
+
+/**
+ * The WebDAV read methods a spec lets through (--read-methods, joined by `|`), only under `/remote.php/dav/`. CalDAV
+ * and CardDAV list with PROPFIND and REPORT, so Nextcloud Calendar loads empty when they are refused. A method that
+ * can write (PROPPATCH, MKCOL, PUT, MOVE, COPY, LOCK, ...) is not accepted, so every write stays refused.
+ *
+ * @param {string|undefined} raw The --read-methods value, such as `PROPFIND|REPORT`.
+ * @return {(method: string, url: string) => boolean} Whether a request may pass as a read.
+ * @throws {Error} When the value names a method that is not a WebDAV read.
+ */
+export function readMethods(raw) {
+	const methods = (raw || '').split('|').map((x) => x.trim().toUpperCase()).filter(Boolean)
+	const bad = methods.filter((m) => !DAV_READ_METHODS.includes(m))
+	if (bad.length) throw new Error(`--read-methods takes only WebDAV reads (${DAV_READ_METHODS.join('|')}), not ${bad.join('|')}`)
+	return (method, url) => {
+		if (!methods.includes(String(method).toUpperCase())) return false
+		try {
+			return new URL(url).pathname.startsWith('/remote.php/dav/')
+		} catch {
+			return false
+		}
+	}
+}
+
 /**
  * Scrolls the document and every scrolled container back to the top-left, so the capture starts where the board
  * does. A spec hash (`#section-kadaster`) or a step can scroll an app's inner scroll area (Nextcloud's settings
@@ -93,7 +148,7 @@ export async function resetScroll(page) {
 
 /**
  * Moves the pointer off whatever a click step left it on, to a spot over no control, so the capture does not read a
- * hover ground (DqZaakMeer: "Meer" read 240 grey under the pointer that opened it, white once the pointer left).
+ * hover ground (DqCaseMore: "Meer" read 240 grey under the pointer that opened it, white once the pointer left).
  *
  * @param {object} page A playwright page.
  * @return {Promise<{x: number, y: number}|null>} Where the pointer went, or null when no free spot was found.
@@ -165,17 +220,27 @@ export async function waitForTables(page, { timeout = 20000, still = 1000, inter
 }
 
 /**
- * Runs in the page: how many loading indicators are on screen (a spinner, a skeleton, a busy region). A widget that
- * fills from another app (the Kaarten card asking Deck) shows one until its data is in.
+ * Runs in the page: the loading indicators on screen (a spinner, a skeleton, a busy region). A widget that fills from
+ * another app (the Kaarten card asking Deck) shows one until its data is in. A status line that
+ * names what is still loading (CnRelatedObjectsWidget's "Nog aan het laden: Objecten") is one: the card around it is
+ * not filled yet. So is an avatar that has not loaded its picture (a share dialog's people list).
  *
- * @return {number} The visible loading indicators.
+ * @return {Array<string>} A short description of each indicator: its first class or tag, and its text.
  */
-export function loadingCount() {
-	const sel = '[aria-busy="true"], .icon-loading, .icon-loading-small, .loading-icon, [class*="loading-icon"], [class*="skeleton"], [class*="--loading"], [class*="__loading"]'
-	return [...document.querySelectorAll(sel)].filter((e) => {
+export function loadingIndicators() {
+	const sel = '[aria-busy="true"], .icon-loading, .icon-loading-small, .loading-icon, [class*="loading-icon"], [class*="skeleton"], [class*="--loading"], [class*="__loading"], [data-testid$="-pending"], [role="status"]'
+	const pending = /^(nog aan het laden|still loading|bezig met laden|laden\s*(…|\.\.\.)|loading\s*(…|\.\.\.))/i
+	// A map widget's Leaflet mount point that Leaflet has not loaded into yet (it is imported lazily). Leaflet may draw
+	// its container on the mount point itself or on a child of it; either way the map is loaded.
+	const unmounted = (e) => !e.classList.contains('leaflet-container') && !e.querySelector('.leaflet-container') && [...e.classList].some((c) => /(^|__)leaflet$/.test(c))
+	// An avatar (NcAvatar) whose picture is still loading is an empty span: no image, no initials, no icon yet.
+	const blankAvatar = (e) => e.classList.contains('avatardiv') && !e.textContent.trim() && !e.querySelector('img, svg, [class*="initials"], [class*="icon"]')
+	return [...document.querySelectorAll(`${sel}, [class*="leaflet"], .avatardiv`)].filter((e) => {
 		const r = e.getBoundingClientRect(), cs = getComputedStyle(e)
-		return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05
-	}).length
+		if (!(r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05)) return false
+		if (!e.matches(sel)) return unmounted(e) || blankAvatar(e)
+		return !e.matches('[role="status"]') || e.matches(sel.replace(', [role="status"]', '')) || pending.test(e.textContent.trim())
+	}).map((e) => `${e.classList[0] || e.tagName.toLowerCase()}${e.textContent.trim() ? ` "${e.textContent.trim().replace(/\s+/g, ' ').slice(0, 60)}"` : ''}`)
 }
 
 /**
@@ -191,7 +256,7 @@ export async function waitForLoaded(page, { timeout = 20000, still = 1000, inter
 	const start = Date.now()
 	let last = null, since = Date.now()
 	while (Date.now() - start < timeout) {
-		const [n, sig] = await page.evaluate(`[(${loadingCount.toString()})(), (${layoutSignature.toString()})()]`)
+		const [n, sig] = await page.evaluate(`[(${loadingIndicators.toString()})().length, (${layoutSignature.toString()})()]`)
 		if (n > 0 || sig !== last) { last = sig; since = Date.now() }
 		if (n === 0 && Date.now() - since >= still) return true
 		await page.waitForTimeout(interval)
@@ -280,4 +345,162 @@ export function routeId(route) {
  */
 export function browserEnv(env) {
 	return { ...env, LANG: 'nl_NL.UTF-8', LANGUAGE: 'nl_NL', LC_ALL: 'nl_NL.UTF-8' }
+}
+
+/**
+ * Runs `fn`, and once more when it throws: a login page that times out under load usually answers the second time.
+ * A second failure is thrown, so a run never loops on a page that does not answer.
+ *
+ * @param {Function} fn The step, an async function.
+ * @param {(error: Error) => void} [onRetry] Told the first error before the retry.
+ * @return {Promise<*>} What `fn` returned.
+ */
+export async function retryOnce(fn, onRetry = () => {}) {
+	try {
+		return await fn()
+	} catch (e) {
+		onRetry(e)
+		return fn()
+	}
+}
+
+/**
+ * Slices a list into chunks of at most `size` items, in order.
+ *
+ * @param {Array} list The items.
+ * @param {number} size The largest chunk.
+ * @return {Array<Array>} The chunks.
+ */
+export function chunks(list, size) {
+	const out = []
+	for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size))
+	return out
+}
+
+/**
+ * Leaves a select whose list is closed again: picking an option in an NcSelect closes the list but keeps the focus in
+ * its search input, which a board draws at rest. An open select keeps its focus, as the board draws it open.
+ *
+ * @param {object} page A Playwright page.
+ * @return {Promise<boolean>} Whether a closed select was left.
+ */
+export function leaveClosedSelect(page) {
+	return page.evaluate(() => {
+		const a = document.activeElement
+		if (!a || !a.matches('input') || !a.closest('.v-select') || a.closest('.v-select.vs--open')) return false
+		a.blur()
+		return true
+	})
+}
+
+/**
+ * Runs in the page: takes the keyboard focus rings off the focused control and its wrappers, so a field typed into is
+ * measured and pictured as drawn, without the theme's rings round it. A ring is what a `:focus`, `:focus-visible` or
+ * `:focus-within` rule draws on an element it matches now: its outline, and the zero-offset, unblurred spread rings in
+ * its box shadow. A drop shadow, and a ring the element draws without such a rule, stay.
+ *
+ * @return {number} How many elements lost a ring.
+ */
+export function focusRingsOff() {
+	const FOCUS = /:focus(?:-visible|-within)?(?![-\w])/
+	const topLevel = (s) => {
+		const parts = []
+		let depth = 0, from = 0
+		for (let i = 0; i < s.length; i++) {
+			if (s[i] === '(') depth++
+			else if (s[i] === ')') depth--
+			else if (s[i] === ',' && depth === 0) { parts.push(s.slice(from, i).trim()); from = i + 1 }
+		}
+		parts.push(s.slice(from).trim())
+		return parts.filter(Boolean)
+	}
+	const ringed = new Map()
+	const walk = (rules) => {
+		for (const r of rules) {
+			if (r.cssRules && r.cssRules.length) walk(r.cssRules)
+			if (!r.selectorText || !r.style || !FOCUS.test(r.selectorText)) continue
+			const outline = !!(r.style.getPropertyValue('outline-style') || r.style.getPropertyValue('outline-width') || r.style.getPropertyValue('outline'))
+			const shadow = !!r.style.getPropertyValue('box-shadow')
+			if (!outline && !shadow) continue
+			for (const sel of topLevel(r.selectorText).filter((x) => FOCUS.test(x))) {
+				let els = []
+				try { els = document.querySelectorAll(sel) } catch { continue }
+				for (const el of els) {
+					const was = ringed.get(el) || { outline: false, shadow: false }
+					ringed.set(el, { outline: was.outline || outline, shadow: was.shadow || shadow })
+				}
+			}
+		}
+	}
+	for (const sheet of document.styleSheets) {
+		try { walk(sheet.cssRules) } catch { /* a stylesheet from another origin cannot be read */ }
+	}
+	let n = 0
+	for (const [el, what] of ringed) {
+		const cs = getComputedStyle(el)
+		let changed = false
+		if (what.outline && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) { el.style.setProperty('outline', 'none', 'important'); changed = true }
+		if (what.shadow && cs.boxShadow !== 'none') {
+			const keep = topLevel(cs.boxShadow).filter((s) => {
+				if (/\binset\b/.test(s)) return true
+				const len = s.replace(/[a-z-]+\([^)]*\)/gi, ' ').match(/-?[\d.]+px/g) || []
+				return !(len.length === 4 && parseFloat(len[0]) === 0 && parseFloat(len[1]) === 0 && parseFloat(len[2]) === 0 && parseFloat(len[3]) > 0)
+			})
+			if (keep.length < topLevel(cs.boxShadow).length) { el.style.setProperty('box-shadow', keep.length ? keep.join(', ') : 'none', 'important'); changed = true }
+		}
+		if (changed) { el.style.setProperty('transition', 'none', 'important'); n++ }
+	}
+	return n
+}
+
+/**
+ * Waits, at most `max` ms, until the page's finite transitions and animations have ended, so a colour is read at its
+ * end value and not halfway (a button's ground fading in). A spinner that turns for ever is not waited for.
+ *
+ * @param {object} page A Playwright page.
+ * @param {number} [max] The longest wait in milliseconds.
+ * @return {Promise<void>}
+ */
+export function waitForTransitions(page, max = 3000) {
+	return page.evaluate((ms) => Promise.race([
+		Promise.all(document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => null))),
+		new Promise((resolve) => setTimeout(resolve, ms)),
+	]).then(() => undefined), max)
+}
+
+
+/**
+ * The files `--inject-css` and `--inject-js` name, read once before the run. A measurement taken with either shows a
+ * proposed fix laid over the live page, not the live page, so the report records the files and `runall.sh` refuses
+ * them: an injection is for proving one fix, never for a measurement round.
+ *
+ * @param {object} args The parsed command line.
+ * @param {Function} [read] Reads a file as text.
+ * @return {{css: string|null, js: string|null, files: {css?: string, js?: string}}|null} The injection, or null.
+ */
+export function readInjection(args, read = (f) => fs.readFileSync(f, 'utf8')) {
+	const files = {}
+	for (const kind of ['css', 'js']) {
+		const file = args[`inject-${kind}`]
+		if (file === undefined) continue
+		if (file === 'true' || file === '') throw new Error(`--inject-${kind} needs a file`)
+		files[kind] = file
+	}
+	if (!Object.keys(files).length) return null
+	return { css: files.css ? read(files.css) : null, js: files.js ? read(files.js) : null, files }
+}
+
+/**
+ * Lays an injection over the live page: the script runs first, then the style sheet is added last in the document,
+ * and the page gets half a second to lay out again.
+ *
+ * @param {object} page A Playwright page.
+ * @param {{css: string|null, js: string|null}|null} injection From readInjection.
+ * @return {Promise<void>}
+ */
+export async function applyInjection(page, injection) {
+	if (!injection) return
+	if (injection.js) await page.evaluate(injection.js)
+	if (injection.css) await page.addStyleTag({ content: injection.css })
+	await page.waitForTimeout(500)
 }

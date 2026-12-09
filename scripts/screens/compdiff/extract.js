@@ -21,10 +21,24 @@ window.__compdiffExtract = function () {
 	}
 	// Hidden from assistive tech (NcSelect's chevron button, aria-hidden with tabindex -1): decoration, not a control.
 	const ariaHidden = (el) => !!el.closest('[aria-hidden="true"]')
+	// An empty box laid over the page (no children, no text, absolute or fixed): a spotlight's ring or dim strip.
+	const emptyOverlay = (el, cs = getComputedStyle(el)) => (cs.position === 'fixed' || cs.position === 'absolute') && el.childElementCount === 0 && !el.textContent.trim()
 	const rect = (el) => { const r = el.getBoundingClientRect(); return { x: round(r.x), y: round(r.y), w: round(r.width), h: round(r.height) } }
 	const bgBehind = (el) => {
 		for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (opaque(c)) return c }
 		return 'rgb(255, 255, 255)'
+	}
+	// The colour painted under an element: its ground laid over the grounds behind it, so a 10% tint over a blue circle
+	// (NcAvatar's initials over its painted disc) reads as the blue people see, not as the tint.
+	const painted = (el) => {
+		const layers = []
+		for (let e = el; e; e = e.parentElement) {
+			const v = rgba(getComputedStyle(e).backgroundColor)
+			if (v && v[3] > 0) { layers.push(v); if (v[3] >= 0.999) break }
+		}
+		let c = [255, 255, 255]
+		for (let i = layers.length - 1; i >= 0; i--) { const [r, g, b, a] = layers[i]; c = [r * a + c[0] * (1 - a), g * a + c[1] * (1 - a), b * a + c[2] * (1 - a)] }
+		return `rgb(${c.map(Math.round).join(', ')})`
 	}
 	const SIDES = ['Top', 'Right', 'Bottom', 'Left']
 	const borders = (cs) => Object.fromEntries(SIDES.map((s) => [s.toLowerCase(), cs['border' + s + 'Style'] === 'none' || cs['border' + s + 'Style'] === 'hidden' || !opaque(cs['border' + s + 'Color']) ? 0 : px(cs['border' + s + 'Width'])]))
@@ -109,14 +123,18 @@ window.__compdiffExtract = function () {
 		return { fontSize: px(cs.fontSize), fontWeight: Number(cs.fontWeight), lineHeight: lineHeight(cs), color: cs.color, letterSpacing: cs.letterSpacing === 'normal' ? 0 : px(cs.letterSpacing), textTransform: cs.textTransform, fontFamily: cs.fontFamily.split(',')[0].replace(/["']/g, '').trim() }
 	}
 	// The element that holds an element's first rendered text (title text often sits in a nested span).
-	const textEl = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && n.parentElement && visible(n.parentElement)) return n.parentElement; return el }
+	// Text drawn inside an svg (an avatar's initials) is part of that picture: an element's text is its other text, and
+	// the svg's only when it has no other.
+	const ownText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && n.parentElement && visible(n.parentElement) && !n.parentElement.closest('svg')) return true; return false }
+	const textEl = (el) => { const skipSvg = ownText(el); const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) if (n.textContent.trim() && n.parentElement && visible(n.parentElement) && !(skipSvg && n.parentElement.closest('svg'))) return n.parentElement; return el }
 	const textRect = (el) => {
 		// Box of the rendered glyphs of an element's text, not of its (possibly stretched) element box.
 		const range = document.createRange()
 		let r = null
+		const skipSvg = ownText(el)
 		const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
 		for (let n = walker.nextNode(); n; n = walker.nextNode()) {
-			if (!n.textContent.trim() || !n.parentElement || !visible(n.parentElement)) continue
+			if (!n.textContent.trim() || !n.parentElement || !visible(n.parentElement) || (skipSvg && n.parentElement.closest('svg'))) continue
 			range.selectNodeContents(n)
 			for (const q of range.getClientRects()) {
 				if (q.width < 1) continue
@@ -129,12 +147,22 @@ window.__compdiffExtract = function () {
 	// pill centred beside a due date that wrapped to two lines). A box centred between two separate lines (beside a
 	// title and its meta line) is on neither, however tight the two lines are set.
 	const sameLine = (line, b) => { const mid = (b.y + (b.b ?? b.y)) / 2; return mid >= line.y + 3 && mid <= (line.lb ?? line.b ?? line.y) - 3 }
-	// An open modal dialog covers the page with its scrim: only what is inside the dialog is in view.
-	const modals = [...document.querySelectorAll('[aria-modal=true]')].filter(visible)
+	// An open modal dialog covers the page with its scrim: only what is inside the dialog is in view. A native <dialog>
+	// opened with showModal() is modal without aria-modal (:modal); one opened with show() or `open` is not.
+	const modals = [...document.querySelectorAll('[aria-modal=true], dialog:modal')].filter(visible)
 	// The app top bar and the left navigation are chrome around every page; they are not page components. A spec can
 	// mark more chrome to leave out (compdiff --ignore), such as an editor's own button on a public site.
+	// With --chrome the top bar, the app navigation and an open app menu are measured part by part (chrome.js): their
+	// logo, links, search, buttons, avatar, nav items, captions and tiles. What lies inside them is then not measured a
+	// second time as cards and elements.
+	const chrome = window.__compdiffChrome && typeof __compdiffChromeParts === 'function' ? __compdiffChromeParts() : { parts: [], roots: [] }
 	const outOfScope = (el) => {
-		if (el.closest('header[data-sc-header], #header, #app-navigation, #app-navigation-vue, .app-navigation, #appmenu, [data-compdiff-ignore]')) return true
+		// A board of the chrome itself (the header, the app navigation, the app menu) is measured with compdiff --chrome,
+		// which keeps them in scope.
+		if (el.closest('[data-compdiff-ignore]')) return true
+		// A wrapper that draws the same box as a chrome root (a popover's frame around the app menu) is that root too.
+		if (chrome.roots.some((r) => r.contains(el) || (el.contains(r) && (() => { const p = el.getBoundingClientRect(), q = r.getBoundingClientRect(); return Math.abs(p.left - q.left) <= 4 && Math.abs(p.top - q.top) <= 4 && Math.abs(p.right - q.right) <= 4 && Math.abs(p.bottom - q.bottom) <= 4 })()))) return true
+		if (!window.__compdiffChrome && el.closest('header[data-sc-header], #header, #app-navigation, #app-navigation-vue, .app-navigation, #appmenu')) return true
 		// A map's attribution is the tile provider's credit, not part of the page.
 		if (el.closest('.leaflet-control-attribution, .maplibregl-ctrl-attrib, .mapboxgl-ctrl-attrib, .ol-attribution')) return true
 		// A select's listbox appended to the body (NcSelect) belongs to the dialog that opened it.
@@ -145,10 +173,12 @@ window.__compdiffExtract = function () {
 		const r = el.getBoundingClientRect()
 		// A floating launcher pinned to the window's lower right corner (the AI assistant button) is app chrome: it
 		// sits over the content and follows the window, not the page.
-		if (r.width <= 72 && r.height <= 72 && r.right >= window.innerWidth - 120 && r.bottom >= window.innerHeight - 140 && !el.closest('[role=dialog]')) {
+		if (r.width <= 72 && r.height <= 72 && r.right >= window.innerWidth - 120 && r.bottom >= window.innerHeight - 140 && !el.closest('[role=dialog], dialog:modal')) {
 			for (let e = el, i = 0; e && i < 4; e = e.parentElement, i++) if (/fixed|sticky/.test(getComputedStyle(e).position) || (getComputedStyle(e).position === 'absolute' && e.getBoundingClientRect().bottom >= window.innerHeight - 140)) return true
 		}
-		return (r.x < 250 && r.right < 300) || r.bottom <= 70
+		// A short page title at the left edge of a page without navigation (LpDemoDeBron at 1440: "De Bron", 28 to
+		// 285) is the page's, not the navigation's.
+		return (r.x < 250 && r.right < 300 && el.tagName !== 'H1') || r.bottom <= 70
 	}
 	const all = [...document.body.querySelectorAll('*')].filter((el) => !['SCRIPT', 'STYLE', 'LINK', 'META', 'svg', 'path', 'TR', 'TD', 'TH', 'THEAD', 'TBODY', 'BR', 'OPTION'].includes(el.tagName))
 	// Tab strips: a tablist, or a nav of page links whose current page carries aria-current (nc-vue's page tabs, which
@@ -194,7 +224,9 @@ window.__compdiffExtract = function () {
 	// A map: a map library's container, or a drawn placeholder (role=img named as a map). It is measured for its place
 	// and size only: tiles, a placeholder's tint and its corners are not styling to compare.
 	const MAPLIB = '.leaflet-container, .maplibregl-map, .mapboxgl-map, .ol-viewport'
-	const isMap = (el) => el.matches(MAPLIB) || (el.matches('[role=img]') && /^kaart\b|\bmap\b/i.test(el.getAttribute('aria-label') || ''))
+	// A widget's Leaflet mount point (CnMapWidget's `__leaflet` box) is the map's box before Leaflet has loaded into it.
+	const mapMount = (el) => [...el.classList].some((c) => /(^|__)leaflet$/.test(c))
+	const isMap = (el) => el.matches(MAPLIB) || mapMount(el) || (el.matches('[role=img]') && /^kaart\b|\bmap\b/i.test(el.getAttribute('aria-label') || ''))
 	// A drawn map is often an svg (role=img), which `all` leaves out, so those are looked at too.
 	const mapCandidates = [...all, ...document.querySelectorAll('svg[role=img]')]
 	const maps = mapCandidates.filter((el) => visible(el) && !outOfScope(el) && isMap(el) && !mapCandidates.some((o) => o !== el && o.contains(el) && isMap(o)))
@@ -205,7 +237,7 @@ window.__compdiffExtract = function () {
 		const a = el.getBoundingClientRect(), b = m.getBoundingClientRect()
 		return Math.abs(a.left - b.left) <= 4 && Math.abs(a.top - b.top) <= 4 && Math.abs(a.right - b.right) <= 4 && Math.abs(a.bottom - b.bottom) <= 4
 	})
-	const pageTitle = [...document.querySelectorAll('h1')].find((h) => visible(h) && !outOfScope(h) && !h.closest('[role=dialog]')) || null
+	const pageTitle = [...document.querySelectorAll('h1')].find((h) => visible(h) && !outOfScope(h) && !h.closest('[role=dialog], dialog:modal')) || null
 	let cards = []
 	for (const el of all) {
 		// Links can be cards (a KPI tile is often one big <a>), and so can a framed label (a choice card, a checkbox
@@ -223,6 +255,9 @@ window.__compdiffExtract = function () {
 		const tinted = opaque(cs.backgroundColor) && el.parentElement && cs.backgroundColor !== bgBehind(el.parentElement)
 		if (r.height < 48 && !band && !((framed(el, cs) === 'background' || (framed(el, cs) === 'border' && tinted)) && el.textContent.trim() && !el.querySelector(INTERACTIVE))) continue
 		if ((cs.position === 'fixed' || cs.position === 'absolute') && r.width >= VW * 0.9) continue
+		// An empty box laid over the page is a spotlight's decoration (a tour's ring, the dim strips around its
+		// cut-out), drawn as one box with a wide shadow on a board and as several boxes on live: not a card.
+		if (emptyOverlay(el, cs)) continue
 		if (r.width >= VW * 0.75 && r.height >= window.innerHeight * 0.6) continue
 		// The column that holds the page's title is the page (narrowed by an open side panel), not a card on it.
 		if (pageTitle && el.contains(pageTitle) && r.height >= window.innerHeight * 0.6) continue
@@ -259,6 +294,13 @@ window.__compdiffExtract = function () {
 	}
 	cards = cards.filter((c) => ![...continuation.values()].includes(c.el))
 	const cardEls = new Set(cards.map((c) => c.el))
+	// A link that fills its card (launchpad's tile: a card box around one full-size link) is the card itself, as a board
+	// draws the tile as one link: a badge inside it is not in a control of its own.
+	const fillsCard = (ctl) => [...cardEls].some((c) => {
+		if (!c.contains(ctl)) return false
+		const a = c.getBoundingClientRect(), b = ctl.getBoundingClientRect()
+		return Math.abs(a.width - b.width) <= 2 && Math.abs(a.height - b.height) <= 2
+	})
 	const ownerCard = (el) => { for (let e = el.parentElement; e; e = e.parentElement) if (cardEls.has(e)) return e; return null }
 	const ownedBy = (node, card) => { const p = node.nodeType === 1 ? node : node.parentElement; if (!card.contains(p)) return false; for (let e = p; e && e !== card; e = e.parentElement) if (cardEls.has(e)) return false; return true }
 
@@ -304,7 +346,10 @@ window.__compdiffExtract = function () {
 				: box.height >= 16 && box.height <= 48 && Math.abs(box.width - box.height) <= 4 && el.textContent.trim().length <= 3)
 			// A box drawn by a pseudo-element (NcCheckboxRadioSwitch's checkbox as a ::before on .checkbox-content__icon)
 			// is a part where its element sits.
-			if (!isMedia && !isDot && !pseudoBox(el)) continue
+			// So is an empty box drawn by its border alone (a board's checkbox as a bordered span), as the svg glyph that
+			// draws the same box on live is.
+			const isFrame = !el.textContent.trim() && ![...el.children].some(visible) && box.height <= 48 && box.width <= 48 && nBorders(el) >= 3
+			if (!isMedia && !isDot && !isFrame && !pseudoBox(el)) continue
 			if (el.closest('svg') && el.tagName !== 'svg') continue
 			// A transparent border its ground is not painted under (a switch's hit area) is not where the part is drawn.
 			const b = hitArea(cs)
@@ -361,7 +406,8 @@ window.__compdiffExtract = function () {
 			// A card that is itself one link (a record card) is no control around its own title.
 			const ctl = n.parentElement.closest(INTERACTIVE)
 			const own = ctl && (ctl === card || ctl.contains(card))
-			const plainLink = ctl && ctl.tagName === 'A' && !opaque(getComputedStyle(ctl).backgroundColor) && !Object.values(borders(getComputedStyle(ctl))).some((v) => v > 0)
+			// So is a button drawn as text around it (a map list's name, which a board sets as a link).
+			const plainLink = ctl && (ctl.tagName === 'A' || (ctl.tagName === 'BUTTON' && !ctl.querySelector('svg, img') && px(cs.fontSize) >= 15)) && !opaque(getComputedStyle(ctl).backgroundColor) && !Object.values(borders(getComputedStyle(ctl))).some((v) => v > 0)
 			// A choice row's label (a radio or checkbox with its option title, nested in the option's card beside its
 			// details) carries the option's title, as it does when the label is the whole card.
 			const choiceLabel = ctl && ctl.tagName === 'LABEL' && !!ctl.querySelector('input[type=radio], input[type=checkbox], [role=radio], [role=checkbox]')
@@ -428,6 +474,15 @@ window.__compdiffExtract = function () {
 		}
 		const leaves = leavesOf(card)
 		const title = headingIn(card, cr, role)
+		// An untitled card keeps the plain line at its top as its lead (a KPI tile's muted label over its value), so it
+		// can pair with a card the other side titles with the same words. A link that is the card's whole content (a
+		// tile that opens a list) does not make its label a control's.
+		if (!title) {
+			const t = textEl(card), ctl = t.closest(INTERACTIVE)
+			const words = (e) => e.textContent.replace(/\s+/g, ' ').trim()
+			const whole = !ctl || ctl.contains(card) || (card.contains(ctl) && words(ctl) === words(card))
+			if (t !== card && t.getBoundingClientRect().top - cr.top <= 64 && whole) comp.lead = words(t).slice(0, 80)
+		}
 		let headerRow = null, titleBox = null
 		if (title) {
 			comp.title = title.textContent.trim().replace(/\s+/g, ' ').slice(0, 80)
@@ -443,16 +498,37 @@ window.__compdiffExtract = function () {
 				// A subtitle set right under the title in the same heading block (CnTimelineManage's title + description)
 				// belongs to the title, so the row with the heading's actions is still the header row.
 				const titleSize = px(getComputedStyle(textEl(title)).fontSize)
-				const subtitle = (l) => !record && l.text && l.y <= titleBox.y + titleBox.h + 32 && px(getComputedStyle(l.node.nodeType === 1 ? l.node : l.node.parentElement).fontSize) < titleSize
+				// A run that wraps is a subtitle only when it reads as a description (14px or less, or muted): a paragraph
+				// in the body's ink and size under the title (a case head's two-line lead) is content, whether it is one
+				// text run or split by a <strong> into runs whose later ones start on the second line.
+				const titleInk = rgba(getComputedStyle(textEl(title)).color)
+				const describes = (e) => {
+					const ecs = getComputedStyle(e), v = rgba(ecs.color)
+					return px(ecs.fontSize) <= 14 || !v || !titleInk || (v[0] + v[1] + v[2]) / 3 - (titleInk[0] + titleInk[1] + titleInk[2]) / 3 > 50
+				}
+				// A tab strip under the title (CnDialog's head keeps the tabs fixed while the body scrolls) is the card's
+				// content, as a board draws it: neither a subtitle nor a line of header actions.
+				const inTabs = (l) => !!(l.node.nodeType === 1 ? l.node : l.node.parentElement).closest('[role=tablist]')
+				const subtitle = (l) => {
+					if (record || !l.text || inTabs(l) || l.y > titleBox.y + titleBox.h + 32) return false
+					const e = l.node.nodeType === 1 ? l.node : l.node.parentElement
+					if (px(getComputedStyle(e).fontSize) >= titleSize) return false
+					return !(l.lb > l.b + 2) || describes(e)
+				}
 				// A row taller than a title line is past the header, unless all it holds under the title is a subtitle
-				// (one that wraps to a second line, CnWidgetWrapper on DqZaaktypeVelden "Velden") and the actions beside it.
-				// Actions that wrapped under the subtitle (DqZaaktype "Fasen en taken") end the header at the subtitle.
+				// (one that wraps to a second line, CnWidgetWrapper on DqCaseTypeFields "Velden") and the actions beside it.
+				// Actions that wrapped under the subtitle (DqCaseType "Fasen en taken") end the header at the subtitle.
 				const titleAndSubtitle = leaves.every((l) => !p.contains(l.node) || l.y <= titleBox.y + titleBox.h + 4 || subtitle(l) || (inAction(l) && l.x >= titleBox.x + titleBox.w))
 				if (pr.height > titleBox.h + 56 && !titleAndSubtitle) break
 				// In a record card a line of text under the title (its number line) is a row of its own, however tight; a link
 				// or button there ("Alles bekijken" under a widget's title) stays in the header, as its action.
 				const ownControl = (l) => { const e = l.node.nodeType === 1 ? l.node : l.node.parentElement; const c = e && e.closest('a, button, [role=button]'); return !!c && c !== card && card.contains(c) }
-				if (leaves.some((l) => p.contains(l.node) && l.y > titleBox.y + titleBox.h + (record && l.text && !ownControl(l) ? -1 : 4) && !(wraps && inAction(l)) && !subtitle(l))) break
+				// So is one line of links or buttons stacked right under the title in the title's own block (CnWidgetWrapper's
+				// title stack with "Alles bekijken" under the title), when that block holds nothing else.
+				const under = leaves.filter((l) => p.contains(l.node) && l.y > titleBox.y + titleBox.h + 4)
+				const rowOf = (l) => (l.node.nodeType === 1 ? l.node : l.node.parentElement).closest('li, tr, [role=row], [role=listitem]')
+				const stackedAction = under.length > 0 && under.every((l) => ownControl(l) && !rowOf(l) && !inTabs(l) && l.y <= titleBox.y + titleBox.h + 16 && Math.abs(l.y - under[0].y) <= 4)
+				if (!stackedAction && leaves.some((l) => p.contains(l.node) && l.y > titleBox.y + titleBox.h + (record && l.text && !ownControl(l) ? -1 : 4) && !(wraps && inAction(l)) && !subtitle(l))) break
 				headerRow = p
 			}
 			const hcs = getComputedStyle(headerRow)
@@ -469,7 +545,9 @@ window.__compdiffExtract = function () {
 			// A dialog's close button is the dialog's own chrome, drawn by both sides in their own place (in the title
 			// row, or in the corner by NcDialog): it is not a header action of the dialog's content.
 			if (role === 'dialog' || role === 'dialog-card') {
-				const closing = (a) => /^(sluiten|close|dialoog sluiten|close dialog|annuleren|cancel)$/i.test((a.getAttribute('aria-label') || a.getAttribute('title') || '').trim()) || /(^|[_-])close\b/i.test(String(a.className))
+				// An icon-only button whose name says close ("Close tour", "Rondleiding sluiten") is that close button too.
+				const named = (a) => (a.getAttribute('aria-label') || a.getAttribute('title') || '').trim()
+				const closing = (a) => /^(sluiten|close|dialoog sluiten|close dialog|annuleren|cancel)$/i.test(named(a)) || /(^|[_-])close\b/i.test(String(a.className)) || (/\b(close|sluiten)\b/i.test(named(a)) && a.textContent.trim() === '')
 				for (let i = actions.length - 1; i >= 0; i--) if (closing(actions[i])) actions.splice(i, 1)
 			}
 			comp.header = {
@@ -493,9 +571,13 @@ window.__compdiffExtract = function () {
 			// boxed part (a pill or a framed row) and no term list.
 			if (e.matches('dl') || e.querySelector('dl, dt, li')) return false
 			const ecs = getComputedStyle(e)
+			// An uppercase label under the title heads a section of the content (LpDemoKcc "Veelgestelde vragen" over
+			// its link cards); a description is never set in capitals.
+			if (ecs.textTransform === 'uppercase') return false
 			const lh = px(ecs.lineHeight) || px(ecs.fontSize) * 1.25
 			if (e.getBoundingClientRect().height > lh * 2 + 2) return false
-			if ([...e.querySelectorAll('*')].some((d) => { const dcs = getComputedStyle(d); return opaque(dcs.backgroundColor) || Object.values(borders(dcs)).some((v) => v > 0) })) return false
+			// The line itself counts: a pill set straight under the title, with no wrapper, is boxed too.
+			if ([e, ...e.querySelectorAll('*')].some((d) => { const dcs = getComputedStyle(d); return opaque(dcs.backgroundColor) || Object.values(borders(dcs)).some((v) => v > 0) })) return false
 			const top = e.getBoundingClientRect().top - (titleBox.y + titleBox.h)
 			// A description reads as one: smaller than the title and either 14px or less, or muted. A 15px line in the
 			// title's own ink ("Deze zaak hangt niet onder een programma.") is the card's content.
@@ -511,8 +593,30 @@ window.__compdiffExtract = function () {
 		// A record card's line under its title (number, type, handler) is its first row, not a description: the card's
 		// height follows the row it sits in, so a gap measured past that line lands on a footer pinned to the bottom.
 		// A line marked as a description (a settings section's __desc) stays one in a column of such cards.
-		const desc = next && (next.matches('.settings-section__desc, [class*="__desc"], [class*="subtitle"], [class*="description"]') || (!record && plainLine(next))) ? next : null
-		const inHeader = (n) => (headerRow && headerRow.contains(n)) || (desc && desc.contains(n))
+		// A marked line belongs to the header only when it sits right under the title: set below a category line or an
+		// icon row taller than the title (a catalogue card, a module card), it is the card's body text.
+		const marked = (e) => e.matches('.settings-section__desc, [class*="__desc"], [class*="subtitle"], [class*="description"]') && (!titleBox || e.getBoundingClientRect().top - (titleBox.y + titleBox.h) <= 12)
+		const desc = next && (marked(next) || (!record && plainLine(next))) ? next : null
+		// A title read from the first row of a list card (a queue row's "6 dagen") takes that whole row with it: what
+		// follows the title in its own row (the row's checkbox, its name and meta line) is not the card's content.
+		let titleRows = []
+		const titleRow = (() => {
+			if (!title) return null
+			for (let r = title.parentElement; r && r !== card && card.contains(r); r = r.parentElement) {
+				const { width: w, height: h } = r.getBoundingClientRect()
+				if (w < cr.width * 0.8) continue
+				if (h > 160) return null
+				const alike = r.parentElement ? [...r.parentElement.children].filter((s) => {
+					const sr = s.getBoundingClientRect()
+					return s !== r && s.tagName === r.tagName && s.children.length === r.children.length && visible(s) && Math.abs(sr.width - w) <= 2 && sr.height >= h * 0.6 && sr.height <= h * 1.6
+				}) : []
+				if (alike.length < 2) return null
+				titleRows = alike
+				return r
+			}
+			return null
+		})()
+		const inHeader = (n) => (headerRow && headerRow.contains(n)) || (desc && desc.contains(n)) || (titleRow && titleRow.contains(n))
 		const content = leaves.filter((l) => !inHeader(l.node) && l.y >= below)
 		if (content.length) {
 			const top = Math.min(...content.map((l) => l.y))
@@ -527,7 +631,10 @@ window.__compdiffExtract = function () {
 			const ROWEL = 'li, [role=listitem], [role=row], [role=option]'
 			const leadRow = lead.map((f) => (f.node.nodeType === 1 ? f.node : f.node.parentElement).closest(ROWEL)).find(Boolean)
 			const inLeadRow = (l) => { if (!leadRow || l.text) return false; const rr = leadRow.getBoundingClientRect(); return leadRow.contains(l.node) && l.y < rr.top + rr.height / 2 }
-			const firstRow = content.filter((l) => l.y <= top + 6 || (!l.text && l.y < lineBottom) || lead.some((f) => sameLine(f, l)) || inLeadRow(l))
+			// In a list card titled by its first row, the first content row is the next row, all of it: its parts are
+			// centred on the row, so a two-line name starts higher than the checkbox and the label beside it.
+			const leadSibling = titleRows.find((s) => lead.some((f) => s.contains(f.node)))
+			const firstRow = content.filter((l) => l.y <= top + 6 || (!l.text && l.y < lineBottom) || lead.some((f) => sameLine(f, l)) || inLeadRow(l) || (leadSibling && leadSibling.contains(l.node)))
 			comp.content = {
 				firstRowInsetLeft: round(Math.min(...firstRow.map((l) => l.x)) - cr.left),
 				minInsetLeft: round(Math.min(...content.map((l) => l.x)) - cr.left),
@@ -573,7 +680,7 @@ window.__compdiffExtract = function () {
 	}
 
 	const components = []
-	for (const c of cards) components.push(describeCard(c.el, c.el.closest('[role=dialog]') ? 'dialog-card' : 'card'))
+	for (const c of cards) components.push(describeCard(c.el, c.el.closest('[role=dialog], dialog:modal') ? 'dialog-card' : 'card'))
 
 	// Record cards: a card with two or more siblings of about its width (a deck, a card grid or a column of widgets).
 	// Each is compared, with the order and placement of its parts as its structure; the count follows the data.
@@ -581,7 +688,7 @@ window.__compdiffExtract = function () {
 	// control holding only such a glyph is no pill; an avatar's hidden initials still draw one.
 	const readText = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t = ''; for (let n = w.nextNode(); n; n = w.nextNode()) if (n.parentElement && !ariaHidden(n.parentElement)) t += n.textContent; return t.trim() }
 	const PILLISH = (el) => { const cs = getComputedStyle(el), r = el.getBoundingClientRect(); return r.height >= 12 && r.height <= 44 && r.width <= 320 && (el.matches('button, [role=button]') ? readText(el) : el.textContent.trim()) && ((opaque(cs.backgroundColor) && cs.backgroundColor !== bgBehind(el.parentElement)) || nBorders(el) >= 3) }
-	const DATE = /\b\d{1,2}\s(jan|feb|mrt|apr|mei|jun|jul|aug|sep|okt|nov|dec)|vandaag|morgen|gisteren|\bdag(en)?\b|\bweken?\b|over \d|nog \d|verlopen|termijn/i
+	const DATE = /\b\d{1,2}\s(jan|feb|mrt|mar|apr|mei|may|jun|jul|aug|sep|okt|oct|nov|dec)|vandaag|morgen|gisteren|\bdag(en)?\b|\bweken?\b|over \d|nog \d|verlopen|termijn/i
 	const NUMBER = /^[A-Z]{1,6}-?\d{2,}|^\d{4}[-/]\d+|^#?\d{3,}$|^ZK|^Z-\d/
 	const structureOf = (card) => {
 		const cr = card.getBoundingClientRect()
@@ -619,13 +726,18 @@ window.__compdiffExtract = function () {
 			if (!t || !n.parentElement || !visible(n.parentElement) || !ownedBy(n, card) || ariaHidden(n.parentElement) || [...seen].some((s) => s.contains(n.parentElement))) continue
 			range.selectNodeContents(n)
 			const q = range.getBoundingClientRect()
+			// A text that wraps starts on its first line box and ends on its last.
+			const lines = [...range.getClientRects()].filter((l) => l.width >= 1)
+			// A text with no line box (a textarea's value, drawn by the field) is no part of the card.
+			if (!lines.length) continue
+			const first = lines[0], last = lines[lines.length - 1]
 			const ecs = getComputedStyle(n.parentElement)
 			// Runs of one line in one type, split over spans ("2026-0110", " · ", "Woo-verzoek"), are one text, as they
-			// are when a board writes them as one string.
+			// are when a board writes them as one string. So is such a run that wraps onto a next line.
 			const prev = texts[texts.length - 1]
 			const fs = px(ecs.fontSize), fw = Number(ecs.fontWeight)
-			if (prev && prev.fs === fs && prev.fw === fw && Math.abs(prev.y - q.top) <= 2 && q.left - prev.r >= -1 && q.left - prev.r <= fs * 1.2) { prev.t += ' ' + t; prev.r = q.right; continue }
-			texts.push({ t, y: q.top, b: q.bottom, x: q.left, r: q.right, fs, fw })
+			if (prev && prev.fs === fs && prev.fw === fw && Math.abs(prev.ly - first.top) <= 2 && first.left - prev.r >= -1 && first.left - prev.r <= fs * 1.2) { prev.t += ' ' + t; prev.r = last.right; prev.ly = last.top; prev.b = Math.max(prev.b, q.bottom); continue }
+			texts.push({ t, y: q.top, b: q.bottom, x: q.left, r: last.right, ly: last.top, fs, fw })
 		}
 		const maxFs = Math.max(0, ...texts.filter((x) => x.fw >= 600).map((x) => x.fs))
 		// A figure (a KPI tile's 76, 311 or 1.284, 12,5 %) is a number like a record number, however many digits it has.
@@ -671,7 +783,9 @@ window.__compdiffExtract = function () {
 		c.record = { deck: deckOf.get(row), index: sibs.indexOf(c.el), count: sibs.length }
 		// A record card proper (a card of a grid of cards, a link, a draggable or listed item) reads the line under its
 		// title as its first row; a column of widgets or settings sections keeps its descriptions.
-		const grid = sibs.some((e) => e !== c.el && Math.abs(e.getBoundingClientRect().top - c.el.getBoundingClientRect().top) <= 4)
+		// A card alone in the last row of a grid is a grid card too: the deck is a grid when any two of its cards stand side by side.
+		const sideBySide = (a) => sibs.some((e) => e !== a && Math.abs(e.getBoundingClientRect().top - a.getBoundingClientRect().top) <= 4)
+		const grid = sibs.some(sideBySide)
 		if (grid || c.el.matches('a, [role=listitem], [draggable=true]') || c.el.closest('a, [role=listitem], [draggable=true]') !== null) {
 			const asRecord = describeCard(c.el, 'card', true)
 			c.content = asRecord.content
@@ -681,11 +795,13 @@ window.__compdiffExtract = function () {
 	}
 
 	// 2. Dialogs: the visible dialog box (a full-screen role=dialog mask is narrowed to its framed child).
-	for (const d of document.querySelectorAll('[role=dialog], [role=alertdialog]')) {
+	for (const d of document.querySelectorAll('[role=dialog], [role=alertdialog], dialog:modal')) {
 		if (!visible(d)) continue
+		// With a modal open, a non-modal dialog outside it (an incoming-call card) is behind it, as the page is.
+		if (modals.length && !modals.some((m) => m.contains(d) || d.contains(m))) continue
 		let boxEl = d
 		if (d.getBoundingClientRect().width >= VW * 0.9) {
-			boxEl = [...d.querySelectorAll('*')].filter((e) => visible(e) && framed(e, getComputedStyle(e)) && e.getBoundingClientRect().width < VW * 0.9 && e.getBoundingClientRect().width > 240).sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]
+			boxEl = [...d.querySelectorAll('*')].filter((e) => visible(e) && !emptyOverlay(e) && framed(e, getComputedStyle(e)) && e.getBoundingClientRect().width < VW * 0.9 && e.getBoundingClientRect().width > 240).sort((a, b) => b.getBoundingClientRect().width * b.getBoundingClientRect().height - a.getBoundingClientRect().width * a.getBoundingClientRect().height)[0]
 		}
 		if (!boxEl) continue
 		const i = components.findIndex((c) => c.el === boxEl)
@@ -707,16 +823,22 @@ window.__compdiffExtract = function () {
 		return { label: b.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), h: round(b.getBoundingClientRect().height), borderRadius: radius(b, bcs), paddingLeft: px(bcs.paddingLeft), paddingRight: px(bcs.paddingRight), fontSize: px(bcs.fontSize), fontWeight: Number(bcs.fontWeight), background: bgBehind(b), border: borders(bcs).top, color: bcs.color }
 	}
 	// 3. Page header: the first visible h1 and the buttons on its line.
-	const h1 = [...document.querySelectorAll('h1')].find((h) => visible(h) && !outOfScope(h) && !h.closest('[role=dialog]'))
+	const h1 = [...document.querySelectorAll('h1')].find((h) => visible(h) && !outOfScope(h) && !h.closest('[role=dialog], dialog:modal'))
 	if (h1) {
 		let container = h1, scope = null
 		for (let p = h1.parentElement; p && p !== document.body; p = p.parentElement) {
 			const pr = p.getBoundingClientRect()
+			// A title widget in a GridStack cell: the item's outer box adds the grid's gutter around the cell the
+			// board draws, so the header is the cell's content, not the item.
+			if (p.classList.contains('grid-stack-item')) break
 			if (pr.height > 150 || cardEls.has(p)) {
 				// A header block that also holds the chips and the status stepper under the title (CnDetailPage) is
 				// taller than one line, but the buttons on the title's line are still the header's.
-				for (let q = p; q && q !== document.body && q.getBoundingClientRect().height <= 300 && !cardEls.has(q); q = q.parentElement) {
+				// A header block that is itself a card (CnDetailPage's header card in the board look) is still the
+				// header: its title-row actions sit beside the title column, inside that card.
+				for (let q = p; q && q !== document.body && q.getBoundingClientRect().height <= 300; q = q.parentElement) {
 					if (q.matches('header, [class*=header]')) scope = q
+					if (cardEls.has(q)) break
 				}
 				break
 			}
@@ -736,12 +858,33 @@ window.__compdiffExtract = function () {
 			return b.tagName === 'BUTTON' || opaque(bcs.backgroundColor) || nBorders(b) >= 3
 		})
 		const sub = [...container.querySelectorAll('p, span, div')].find((e) => visible(e) && !e.children.length && e.textContent.trim() && e.getBoundingClientRect().top > tb.y + tb.h - 2 && !e.closest('button, a'))
+		// The band the title sits on (a greeting band across the page): the nearest box around the title, short of the
+		// page, whose own ground is tinted against what lies behind it, or that paints a page-wide tinted pseudo-element
+		// (a full-bleed ::before). Its height belongs to the header, so a taller band is a flag on the header, not a
+		// missing card.
+		const headerBand = () => {
+			for (let p = h1.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+				const pr = p.getBoundingClientRect()
+				if (pr.height >= window.innerHeight * 0.6) break
+				const pcs = getComputedStyle(p)
+				const tint = opaque(pcs.backgroundColor) && pcs.backgroundColor !== (p.parentElement ? bgBehind(p.parentElement) : 'rgb(255, 255, 255)')
+				if (tint && pr.width >= VW * 0.9) return { h: round(pr.height), background: pcs.backgroundColor }
+				for (const which of ['::before', '::after']) {
+					const ps = getComputedStyle(p, which)
+					if (ps.content === 'none' || ps.content === 'normal' || !opaque(ps.backgroundColor) || px(ps.width) < VW * 0.9) continue
+					return { h: round(px(ps.height) || pr.height), background: ps.backgroundColor }
+				}
+			}
+			return null
+		}
+		const band = headerBand()
 		components.push({
 			role: 'pageHeader', title: h1.textContent.trim().replace(/\s+/g, ' ').slice(0, 80), rect: rect(container),
 			header: { ...font(textEl(h1)), titleX: tb.x, titleY: tb.y, actions: btns.length },
 			subtitle: sub ? { ...font(sub), gapBelowTitle: round(sub.getBoundingClientRect().top - (tb.y + tb.h)) } : null,
 			buttons: btns.map(headerButton),
 			quickActions: { separate: false },
+			...(band ? { band } : {}),
 		})
 	}
 
@@ -787,6 +930,7 @@ window.__compdiffExtract = function () {
 	}
 
 	for (const m of maps) components.push({ el: m, role: 'map', title: 'map', rect: rect(m) })
+	for (const c of chrome.parts) if (!c.el.closest('[data-compdiff-ignore]')) components.push(c)
 
 	// 5. Tables (and ARIA grids).
 	// A month calendar (seven weekday column heads) is a date picker, not a list of records: a board draws it as a plain
@@ -845,11 +989,16 @@ window.__compdiffExtract = function () {
 		const ls = by.length ? by : [...(c.labels || [])]
 		const cr = c.getBoundingClientRect()
 		if (ls.some((l) => visible(l) && l.textContent.trim() && l.getBoundingClientRect().bottom <= cr.top + 2)) return true
-		// A board names the field with aria-label and sets the same words as a caption over it in its wrapper.
+		// A label that wraps its field sets its caption over the field inside it (humaniq's "Uren" row).
+		const captionOver = (l) => [...l.querySelectorAll('*')].some((t) => !t.contains(c) && !c.contains(t) && !t.children.length && visible(t) && t.textContent.trim() && t.getBoundingClientRect().bottom <= cr.top + 2)
+		if (ls.some((l) => l.contains(c) && visible(l) && captionOver(l))) return true
+		// A board names the field with aria-label and sets the same words as a caption over it in its wrapper, or sets a
+		// label element right over it without tying it to the field (no for, not wrapping it).
 		const name = (c.getAttribute('aria-label') || '').trim()
-		if (!name) return false
+		const over = (t) => visible(t) && t.textContent.trim() && t.getBoundingClientRect().bottom <= cr.top + 2 && cr.top - t.getBoundingClientRect().bottom <= 24 && t.getBoundingClientRect().left < cr.right && t.getBoundingClientRect().right > cr.left
 		for (let w = c.parentElement, i = 0; w && i < 3; w = w.parentElement, i++) {
-			if ([...w.querySelectorAll('span, div, p, strong, b, legend')].some((t) => !t.children.length && t.textContent.trim() === name && visible(t) && t.getBoundingClientRect().bottom <= cr.top + 2)) return true
+			if (name && [...w.querySelectorAll('span, div, p, strong, b, legend')].some((t) => !t.children.length && t.textContent.trim() === name && visible(t) && t.getBoundingClientRect().bottom <= cr.top + 2)) return true
+			if ([...w.querySelectorAll('label, legend')].some((t) => !t.contains(c) && over(t))) return true
 		}
 		return false
 	}
@@ -880,7 +1029,7 @@ window.__compdiffExtract = function () {
 	}
 	const actionFooter = (el, cs) => {
 		if (!cs.every((c) => c.matches('button, [role=button], a'))) return false
-		const owner = el.closest('[role=dialog]') || (() => { for (let e = el.parentElement; e; e = e.parentElement) if (cardEls.has(e)) return e; return null })()
+		const owner = el.closest('[role=dialog], dialog:modal') || (() => { for (let e = el.parentElement; e; e = e.parentElement) if (cardEls.has(e)) return e; return null })()
 		if (!owner) return false
 		const bottom = el.getBoundingClientRect().bottom
 		return ![...owner.querySelectorAll('*')].some((d) => !el.contains(d) && !d.contains(el) && ![...listboxEls].some((lb) => lb.contains(d)) && visible(d) && d.getBoundingClientRect().top >= bottom - 1 && (d.textContent.trim() || d.matches(CONTROL_BOX)) && !d.children.length)
@@ -949,8 +1098,14 @@ window.__compdiffExtract = function () {
 		}
 		// A wrapping row of short items (chips, Filter, a view switch) that wrapped onto a second or third line is still
 		// one toolbar: whether it wraps follows how many chips the data brings.
+		// A stack of one item per line (an Acties button over a search field, wrapping because each takes the full width) is
+		// no toolbar: a wrapped toolbar has a line with two or more items. A line that is a flex row of two or more
+		// controls of its own (CnActionsBar's Filter + view switch unit, wrapped under the lens chips) is such a line.
+		const kids = flatItems(el).filter(visible)
+		const rowOfControls = (c) => /flex|grid/.test(getComputedStyle(c).display) && [...c.querySelectorAll(ctrl)].filter((k) => visible(k) && !ariaHidden(k) && k.getBoundingClientRect().height >= 24 && !chip(k)).length >= 2
 		const wrapped = r.height > 72 && r.height <= 160 && /flex/.test(cs.display) && cs.flexWrap === 'wrap' && !cardEls.has(el)
-			&& [...el.children].filter(visible).every((c) => c.getBoundingClientRect().height <= 48)
+			&& kids.every((c) => c.getBoundingClientRect().height <= 48)
+			&& (kids.some((c) => kids.some((d) => d !== c && Math.abs(d.getBoundingClientRect().top - c.getBoundingClientRect().top) <= 4)) || kids.some(rowOfControls))
 		if ((r.height > 72 && !wrapped) || r.width < 300) continue
 		// A list row with its open button and its row menu (the saved-views list), or the line inside one, is a row,
 		// not a toolbar.
@@ -958,6 +1113,9 @@ window.__compdiffExtract = function () {
 		const ctrls = [...el.querySelectorAll(ctrl)].filter((c) => visible(c) && !ariaHidden(c) && c.getBoundingClientRect().height >= 24 && !chip(c))
 		if (ctrls.length < 2) continue
 		if (formRow(ctrls) || headerActions(el) || actionFooter(el, ctrls)) continue
+		// A row of steps (CnStepper: done steps are buttons to jump back, the rest spans; a board draws them all as spans)
+		// is a progress indicator, not a toolbar.
+		if (el.querySelector('[aria-current=step]') || (el.closest('ol') && el.closest('ol').querySelector('[aria-current=step]'))) continue
 		if ([...el.querySelectorAll('h1, h2, h3, h4, [role=heading]')].some(visible)) continue
 		if (tabStrips.some((s) => el.contains(s))) continue
 		// A wrapper whose one visible child is itself the flex or grid row of these controls (a form inside a widget
@@ -1008,53 +1166,117 @@ window.__compdiffExtract = function () {
 		return 0
 	}
 	const TOGGLE = 'input[type=checkbox], input[type=radio], [role=checkbox], [role=switch], [role=radio]'
+	// A box around a radio or checkbox, or beside one (NcCheckboxRadioSwitch's content next to its hidden input): the
+	// option the toggle belongs to.
+	const isOptionBox = (el) => !!(el.querySelector(TOGGLE) || (el.parentElement && [...el.parentElement.children].some((c) => c !== el && c.matches(TOGGLE))))
+	// The filled ground of a toggle's option (the chosen row of a radio list), from the boxed option around the toggle or
+	// beside its input, or null when the option draws none. The box is the toggle's state, so it is not measured again.
+	const optionGrounds = new Set()
+	const optionGround = (toggle) => {
+		const boxes = []
+		for (let a = toggle.parentElement, i = 0; a && a !== document.body && i < 3; a = a.parentElement, i++) {
+			boxes.push(a, ...[...a.children].filter((c) => c !== toggle && !c.contains(toggle)))
+			if (a.matches('label, .checkbox-radio-switch')) break
+		}
+		// A toggle in a table cell takes the ground of its row, however deep the library sets it in the cell (a board's
+		// bare input in the th, NcCheckboxRadioSwitch's label and wrapper in it), whether the row paints it or each of its
+		// cells does (the files browser's tinted th): the row holds the text.
+		const cell = toggle.closest('td, th, [role=cell], [role=gridcell], [role=columnheader]')
+		const row = cell && cell.closest('tr, [role=row]')
+		if (row && row.textContent.trim() && row.getBoundingClientRect().height <= 80 && !row.querySelectorAll(TOGGLE)[1]) {
+			const painted = [cell, row].find((b) => { const c = getComputedStyle(b).backgroundColor; return opaque(c) && c !== bgBehind(b.parentElement) })
+			if (painted) { optionGrounds.add(painted); return getComputedStyle(painted).backgroundColor }
+		}
+		const box = boxes.find((b) => {
+			const cs = getComputedStyle(b), r = b.getBoundingClientRect()
+			// An option's ground holds its text: a switch track or radio ring beside the input draws the toggle itself.
+			// A box beside this toggle that holds a toggle of its own (a selected sibling row) is that toggle's option.
+			if (!b.contains(toggle) && b.querySelector(TOGGLE)) return false
+			return visible(b) && r.height <= 80 && b.textContent.trim() && isOptionBox(b) && b.parentElement && opaque(cs.backgroundColor) && cs.backgroundColor !== bgBehind(b.parentElement) && !b.querySelectorAll(TOGGLE)[1]
+		})
+		if (!box) return null
+		optionGrounds.add(box)
+		return getComputedStyle(box).backgroundColor
+	}
 	const kindOf = (el, cs, r) => {
 		if (el.matches(FIELD)) return 'field'
 		if (el.matches(TOGGLE)) return 'toggle'
 		const ownBg = opaque(cs.backgroundColor) && el.parentElement && cs.backgroundColor !== bgBehind(el.parentElement)
 		const boxed = ownBg || nBorders(el) >= 3
-		// A pager's boxed items are its page links, including a disabled "Volgende" drawn as a span.
-		if (boxed && pagerRows.some((p) => p.contains(el))) return 'button'
+		// A pager's boxed items are its page links, including a disabled "Volgende" drawn as a span. The pager's own row,
+		// boxed around them, is not one.
+		if (boxed && pagerRows.some((p) => p.contains(el)) && !pagerRows.includes(el) && !el.querySelector('a, button, [role=button]')) return 'button'
 		// A disclosure's summary is the button that opens it, however it is drawn (a native summary has no box of its own).
 		if (el.tagName === 'SUMMARY') return 'button'
 		// A button drawn as a plain text link (no ground of its own, no border, no icon: "Alles wissen", NcButton's
 		// tertiary "Toon ze in de tabel" painted the card's white) is read as a plain link is: not an element.
-		if (el.matches('button, [role=button]') && !boxed && !el.querySelector('svg, img, [class*=icon]')) return null
+		// An icon wrapper left empty or hidden (NcButton's .button-vue__icon without an icon) draws no icon.
+		if (el.matches('button, [role=button]') && !boxed && !el.querySelector('svg, img') && ![...el.querySelectorAll('[class*=icon]')].some((i) => visible(i) && i.getBoundingClientRect().width >= 4)) return null
 		if (el.matches('button, [role=button]') || (el.tagName === 'A' && boxed)) return radius(el, cs) >= r.height / 2 - 1 && r.height <= 44 ? 'pill' : 'button'
 		// A filled label around a radio or checkbox, or beside one (NcCheckboxRadioSwitch fills the content next to its
 		// input on the checked row), is that toggle's state, not a badge.
-		if (boxed && (el.querySelector(TOGGLE) || (el.parentElement && [...el.parentElement.children].some((c) => c !== el && c.matches(TOGGLE))))) return null
+		if (boxed && isOptionBox(el)) return null
 		// A list row is a row, highlighted (the chosen folder) or not: a board's tinted li is no badge. A narrow tinted li
 		// (a tag in a list of tags) stays a pill.
 		if (el.matches('li, [role=listitem], [role=option], [role=row]') && !el.closest('table') && r.height >= 24 && r.height <= 160 && r.width >= 160) return 'row'
 		// A count or tag inside a button ("1 actief" on Filter) is that button's badge, not an element of its own.
 		if (boxed && el.parentElement && el.parentElement.closest('button, [role=button]')) return null
 		if (boxed && r.height >= 12 && r.height <= 44 && r.width <= 320 && el.textContent.trim()) return radius(el, cs) >= r.height / 2 - 1 ? 'pill' : 'badge'
+		// A boxed matrix cell that a two-line row heading stretches (a heat map's "13 d" beside a long case type) is the
+		// same badge as its one-line neighbours.
+		if (boxed && el.matches('[role=cell], [role=gridcell]') && r.height > 44 && r.height <= 96 && r.width <= 320 && el.textContent.trim()) return 'badge'
+		// A round filter chip with its own remove button ("Deadline: 21 oktober tot en met 10 november" x) is a pill however
+		// long its value runs.
+		if (boxed && r.height >= 12 && r.height <= 44 && r.width <= 640 && radius(el, cs) >= r.height / 2 - 1 && el.textContent.trim() && el.querySelector('button, [role=button]')) return 'pill'
 		return null
 	}
 	// A focused field whose ring is drawn on a wrapper around it (NcTextField's .input-field__main-wrapper: 2px around a
 	// 1px input) is seen as that wrapper: its height and its ring are the field's, as on a board that draws the ring as
-	// the input's own border.
+	// the input's own border. An outline is not: a keyboard focus outline (thematiq's :focus-visible, vue-select's
+	// :focus-within) lies outside the layout and is not the field's frame.
 	const focusRing = (el) => {
 		const a = document.activeElement
 		if (!a || (a !== el && !el.contains(a))) return null
 		const own = fieldBorder(el).width
 		const r0 = el.getBoundingClientRect()
 		let best = null
-		for (let e = el.parentElement, i = 0; e && e !== document.body && i < 4; e = e.parentElement, i++) {
+		for (let e = el, i = 0; e && e !== document.body && i < 5; e = e.parentElement, i++) {
 			const r = e.getBoundingClientRect()
 			if (r.left < r0.left - 6 || r.top < r0.top - 6 || r.right > r0.right + 6 || r.bottom > r0.bottom + 6) break
+			if (i === 0) continue
 			const ecs = getComputedStyle(e), b = borders(ecs), g = ring(ecs)
 			const w = Math.max(Object.values(b).filter((v) => v > 0).length >= 3 ? b.top : 0, g ? g.width : 0)
-			if (w > own && (!best || w > best.width)) best = { width: w, color: g && g.width >= b.top ? g.color : ecs.borderTopColor, h: r.height }
+			if (w > own && (!best || w > best.width)) best = { width: w, color: g && g.width >= b.top ? g.color : ecs.borderTopColor, h: r.height, el: e }
 		}
 		return best
 	}
+	// A select library that frames its whole control (NcSelect's multiple .vs__dropdown-toggle: 2px main-text when open)
+	// draws the field people see: its box and its frame, not those of the search input inside it.
+	const selectFrame = (el) => {
+		const t = el.closest('.vs__dropdown-toggle')
+		if (!t || t === el) return null
+		const tcs = getComputedStyle(t), b = borders(tcs), g = ring(tcs)
+		const nb = Object.values(b).filter((v) => v > 0).length
+		if (nb < 3 && !g) return null
+		return nb >= 3 ? { width: b.left || b.top, color: opaque(tcs.borderLeftColor) ? tcs.borderLeftColor : tcs.borderTopColor, h: t.getBoundingClientRect().height, el: t } : { width: g.width, color: g.color, h: t.getBoundingClientRect().height, el: t }
+	}
+	// The frame people see around a field: the select's frame, a focus ring drawn around it, or its own border. A line
+	// of another colour inside that frame (the input's own primary line inside the select's dark ring) is its innerBorder.
+	const fieldFrame = (el) => {
+		const outer = selectFrame(el) || focusRing(el)
+		const own = fieldBorder(el)
+		if (!outer) return { ...own, inner: { width: 0, color: null } }
+		const ca = rgba(own.color), cb = rgba(outer.color)
+		const apart = own.width > 0 && ca && cb && Math.max(...[0, 1, 2].map((i) => Math.abs(ca[i] - cb[i]))) > 12
+		return { ...outer, inner: apart ? own : { width: 0, color: null } }
+	}
 	const elementBorder = (el, kind, cs) => {
-		if (kind === 'field') { const ring = focusRing(el); const b = ring || fieldBorder(el); return { border: b.width, borderColor: b.width ? b.color : null } }
-		const seen = seenBorders(cs)
+		if (kind === 'field') { const f = fieldFrame(el); return { border: f.width, borderColor: f.width ? f.color : null, innerBorder: f.inner.width, innerBorderColor: f.inner.width ? f.inner.color : null } }
+		// A keyboard focus ring drawn as a box shadow on the focused control is not part of its look.
+		const focusShown = el.matches(':focus-visible')
+		const seen = focusShown ? borders(cs) : seenBorders(cs)
 		const three = Object.values(seen).filter((v) => v > 0).length >= 3
-		return { border: three ? seen.top : 0, borderColor: three ? seenBorderColour(cs) : null }
+		return { border: three ? seen.top : 0, borderColor: three ? (focusShown ? cs.borderTopColor : seenBorderColour(cs)) : null }
 	}
 	// The switch people see. A native checkbox or radio draws a square glyph centred in its box, so a box stretched by
 	// its row is not the switch; an unstyled input stretched over its label (NcCheckboxRadioSwitch) is drawn by the
@@ -1071,6 +1293,12 @@ window.__compdiffExtract = function () {
 	const elements = []
 	const elementEls = new Set()
 	const recordEls = new Set(components.filter((c) => c.record).map((c) => c.el))
+	// The title of the innermost titled card around an element: a list row pairs only with a row of the same card.
+	const cardTitleOf = (el) => {
+		let best = null
+		for (const c of components) if (c.el && c.title && c.el !== el && c.el.contains(el) && (!best || best.el.contains(c.el))) best = c
+		return best ? best.title : null
+	}
 	const inRecord = (el) => { for (let e = el; e; e = e.parentElement) if (recordEls.has(e)) return true; return false }
 	// A field's name from its markup: aria-labelledby, then a <label for> or a wrapping <label>. A textarea's text is
 	// its value, not its name.
@@ -1110,16 +1338,23 @@ window.__compdiffExtract = function () {
 		}
 		return ''
 	}
-	// An element's own label, without the text of a count badge or tag nested inside it.
+	// An element's own label, without the text of a count badge or tag nested inside it. A tag set on a ground of its own
+	// in the same colour as its row (a "Persoon" pill on a highlighted option) is still a tag: fully rounded, filled.
+	const tagShaped = (e) => { const ecs = getComputedStyle(e), r = e.getBoundingClientRect(); return r.height >= 12 && r.height <= 30 && r.width <= 160 && opaque(ecs.backgroundColor) && radius(e, ecs) >= r.height / 2 - 1 }
 	const ownLabel = (el) => {
 		const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
-		const parts = []
+		const parts = [], tags = []
 		for (let n = w.nextNode(); n; n = w.nextNode()) {
-			let nested = false
-			for (let e = n.parentElement; e && e !== el; e = e.parentElement) if (PILLISH(e)) { nested = true; break }
-			if (!nested && n.textContent.trim()) parts.push(n.textContent.trim())
+			let nested = false, tag = false
+			for (let e = n.parentElement; e && e !== el; e = e.parentElement) { if (PILLISH(e)) { nested = true; break } if (tagShaped(e)) tag = true }
+			// Text only a screen reader gets (a chip's "slug: " before its value, in a 1px clipped span) is not drawn.
+			const host = n.parentElement
+			if (host && host !== el && getComputedStyle(host).display !== 'contents') { const q = host.getBoundingClientRect(); if (q.width <= 1 && q.height <= 1) continue }
+			if (!nested && n.textContent.trim()) (tag ? tags : parts).push(n.textContent.trim())
 		}
-		return (el.getAttribute('aria-label') || fieldLabel(el) || parts.join(' ') || el.getAttribute('placeholder') || el.value || '').trim().replace(/\s+/g, ' ').slice(0, 50)
+		// Text that is all in such a tag is the element's own (a chip drawn as a rounded span inside its button).
+		const text = (parts.length ? parts : tags).join(' ')
+		return (el.getAttribute('aria-label') || fieldLabel(el) || text || el.getAttribute('placeholder') || el.value || '').trim().replace(/\s+/g, ' ').slice(0, 50)
 	}
 	// A list row drawn by a full-width box inside it (cn-folder-tree: an unstyled li around a button; cn-menu-tree: a
 	// treeitem around a padded row div) is measured on that box, which is then not an element of its own.
@@ -1139,8 +1374,26 @@ window.__compdiffExtract = function () {
 	const toggleIcon = (input) => {
 		const host = input.parentElement && input.parentElement.closest('.checkbox-radio-switch, label, [class*="checkbox"], [class*="switch"]')
 		const fits = (i) => visible(i) && i.getBoundingClientRect().height >= 8 && i.getBoundingClientRect().height <= 40
-		return host ? [...host.querySelectorAll('svg')].find(fits) || [...host.querySelectorAll('[class*="icon"]')].find(fits) || null : null
+		// A board draws it as a plain box with no text (a switch track with its knob, a radio ring with its dot).
+		const drawnBox = (i) => fits(i) && i.getBoundingClientRect().width <= 60 && !i.textContent.trim() && (opaque(getComputedStyle(i).backgroundColor) || nBorders(i) >= 3)
+		return host ? [...host.querySelectorAll('svg')].find(fits) || [...host.querySelectorAll('[class*="icon"]')].find(fits) || [...host.querySelectorAll('span, div, i')].find(drawnBox) || null : null
 	}
+	// A ::before or ::after that draws text on a filled ground of its own, lower than the element it sits in.
+	const pseudoBadge = (c, ground, height) => ['::before', '::after'].some((p) => {
+		const ps = getComputedStyle(c, p)
+		const text = ps.content.replace(/^["']|["']$/g, '').trim()
+		return ps.display !== 'none' && ps.content !== 'none' && ps.content !== 'normal' && !!text && opaque(ps.backgroundColor) && ps.backgroundColor !== ground && px(ps.height) < height
+	})
+	const withGround = (toggle) => { const g = optionGround(toggle); return g ? { optionGround: g } : {} }
+	// A toggle drawn by an svg glyph (a radio's circle icon, a drawn checkbox's 20px icon in a span that paints nothing)
+	// has no corner radius to read: its shape is the glyph's. Its ground is the glyph's fill.
+	const paintsBox = (e) => { const ecs = getComputedStyle(e); return opaque(ecs.backgroundColor) || nBorders(e) >= 3 || !!ring(ecs) }
+	const fillingGlyph = (e) => {
+		const r = e.getBoundingClientRect()
+		return [...e.querySelectorAll('svg')].find((i) => visible(i) && Math.abs(i.getBoundingClientRect().width - r.width) <= 4 && Math.abs(i.getBoundingClientRect().height - r.height) <= 4) || null
+	}
+	const glyphFill = (svg) => { const f = getComputedStyle(svg.querySelector('path, circle, rect, polygon, ellipse') || svg).fill; return opaque(f) ? f : null }
+	const glyphToggle = (e, kind) => kind === 'toggle' && !e.matches('input') && !paintsBox(e) ? fillingGlyph(e) : null
 	for (const el0 of all) {
 		if (drawnBy.has(el0)) continue
 		const hiddenToggle = el0.matches('input[type=checkbox], input[type=radio]') && !visible(el0) && !outOfScope(el0) ? toggleIcon(el0) : null
@@ -1150,8 +1403,8 @@ window.__compdiffExtract = function () {
 			elementEls.add(hiddenToggle)
 			elements.push({
 				inRow: !!el0.closest('li, [role=row], [role=listitem], [role=option], tr'), kind: 'toggle', label: ownLabel(el0), inControl: inRecord(el0) ? 'record card' : null,
-				interactive: true, container: containerOf(hiddenToggle), rect: rect(hiddenToggle),
-				props: { h: round(ir.height), borderRadius: radius(hiddenToggle, getComputedStyle(hiddenToggle)), border: 0, borderColor: null, background: null, color: getComputedStyle(hiddenToggle).color, fontSize: px(getComputedStyle(hiddenToggle).fontSize), fontWeight: Number(getComputedStyle(hiddenToggle).fontWeight), paddingLeft: 0, paddingRight: 0, icon: false, text: false, badge: false, gapNext: null },
+				interactive: true, container: containerOf(hiddenToggle), rect: rect(hiddenToggle), ...(ir.top >= window.innerHeight ? { belowFrame: true } : {}),
+				props: { h: round(ir.height), borderRadius: paintsBox(hiddenToggle) ? radius(hiddenToggle, getComputedStyle(hiddenToggle)) : null, border: 0, borderColor: null, background: null, color: getComputedStyle(hiddenToggle).color, fontSize: px(getComputedStyle(hiddenToggle).fontSize), fontWeight: Number(getComputedStyle(hiddenToggle).fontWeight), paddingLeft: 0, paddingRight: 0, icon: false, text: false, badge: false, gapNext: null, ...withGround(el0) },
 			})
 			continue
 		}
@@ -1172,39 +1425,81 @@ window.__compdiffExtract = function () {
 		const el = drawer || el0, cs = drawer ? getComputedStyle(drawer) : cs0, r = drawer ? drawer.getBoundingClientRect() : r0
 		// Inner parts of a control (the input inside a combobox, a button inside a button) are the control itself.
 		if ([...elementEls].some((e) => e !== el && e.contains(el) && (e.matches(FIELD) || ((kind === 'button' || kind === 'field') && e.matches('button, [role=button], a'))))) continue
+		// The chosen value a select shows beside its search input (NcSelect's .vs__selected: an avatar chip and a name)
+		// is the field's content, as it is inside a board's drawn combobox.
+		if (kind !== 'field' && el.closest('.vs__selected, .vs__selected-options')) continue
+		// A tag drawn in two layers of one box (NcAvatar: a painted disc, and the initials over it on a 10% tint) is one
+		// tag: named by its text, coloured by what the layers paint together.
+		if (kind === 'pill' || kind === 'badge') {
+			const host = elements.find((x) => (x.kind === 'pill' || x.kind === 'badge') && x.el && x.el !== el && x.el.contains(el) && Math.abs(x.rect.x - r.x) <= 1 && Math.abs(x.rect.y - r.y) <= 1 && Math.abs(x.rect.w - r.width) <= 1 && Math.abs(x.rect.h - r.height) <= 1)
+			if (host) {
+				if (!host.label.trim()) host.label = ownLabel(el)
+				host.props.background = painted(el)
+				elementEls.add(el)
+				continue
+			}
+		}
 		elementEls.add(el)
 		const parentCtl = el.parentElement && el.parentElement.closest('button, [role=button], a')
 		const label = ownLabel(el)
 		const next = el.nextElementSibling && visible(el.nextElementSibling) ? el.nextElementSibling.getBoundingClientRect() : null
 		const te = textEl(el)
 		const tcs = te ? getComputedStyle(te) : cs
+		const tr = kind === 'row' || kind === 'button' ? textRect(el) : null
+		// A switch's transparent hit-area border is not where it is drawn: its box is the track.
+		const ha = kind === 'toggle' ? hitArea(cs) : { top: 0, right: 0, bottom: 0, left: 0 }
+		const box0 = rect(el)
+		const ground = bgBehind(el)
+		const glyph = glyphToggle(el, kind)
 		elements.push({
+			el,
 			inRow: !!el0.closest('li, [role=row], [role=listitem], [role=option], tr') && !el0.matches('li, [role=row], [role=listitem], [role=option]'),
 			// Page links pair with page links: a lone "2" elsewhere on the page is not the pager's.
-			kind, label, inControl: inRecord(el) ? 'record card' : pagerRows.some((p) => p.contains(el)) ? 'pager' : parentCtl && parentCtl !== el && !cardEls.has(parentCtl) ? ownLabel(parentCtl) : null,
+			kind, label, inControl: inRecord(el) ? 'record card' : pagerRows.some((p) => p.contains(el)) ? 'pager' : parentCtl && parentCtl !== el && !cardEls.has(parentCtl) && !fillsCard(parentCtl) ? ownLabel(parentCtl) : null,
 			interactive: el.matches('button, a[href], [role=button], [role=link], [role=tab], [role=menuitem]'),
-			container: containerOf(el), rect: rect(el), ...(r.top >= window.innerHeight ? { belowFrame: true } : {}), ...(el.closest('th, [role=columnheader]') ? { inHead: true } : {}),
+			container: containerOf(el), ...(kind === 'row' && cardTitleOf(el) ? { inCard: cardTitleOf(el) } : {}), rect: { x: round(box0.x + ha.left), y: round(box0.y + ha.top), w: round(box0.w - ha.left - ha.right), h: round(box0.h - ha.top - ha.bottom) }, ...(r.top >= window.innerHeight ? { belowFrame: true } : {}), ...(el.closest('th, [role=columnheader]') ? { inHead: true } : {}),
 			props: {
-				h: round(kind === 'field' && focusRing(el) ? focusRing(el).h : drawnHeight(el, kind, cs, r)), borderRadius: kind === 'toggle' ? Math.max(0, radius(el, cs) - hitArea(cs).top) : radius(el, cs), ...elementBorder(el, kind, cs),
+				h: round(kind === 'field' && (selectFrame(el) || focusRing(el)) ? (selectFrame(el) || focusRing(el)).h : drawnHeight(el, kind, cs, r)), borderRadius: glyph ? null : kind === 'toggle' ? Math.max(0, radius(el, cs) - hitArea(cs).top) : radius(el, cs), ...elementBorder(el, kind, cs),
 				// A native checkbox or radio draws its own glyph: its computed background (grey when disabled, the accent
 				// when checked) is not painted anywhere, so it has none to compare.
-				background: nativeToggle(el, kind, cs) ? null : bgBehind(el), native: nativeToggle(el, kind, cs) || undefined, color: tcs.color, fontSize: px(tcs.fontSize), fontWeight: Number(tcs.fontWeight),
+				// A translucent ground reads as what it paints over what is behind it.
+				background: glyph ? glyphFill(glyph) : nativeToggle(el, kind, cs) ? null : (rgba(ground) || [0, 0, 0, 1])[3] < 0.999 ? painted(el) : ground, native: nativeToggle(el, kind, cs) || undefined, color: tcs.color, fontSize: px(tcs.fontSize), fontWeight: Number(tcs.fontWeight),
 				paddingLeft: px(cs.paddingLeft), paddingRight: px(cs.paddingRight),
+				// Where the text starts from the element's left edge, whatever places it (a padding, a dot beside it).
+				...(tr ? { textInsetLeft: round(tr.x - r.left) } : {}),
 				// A native select draws its own arrow.
 				// A select library's open indicator sits in its own actions box beside the input (NcSelect's .vs__actions).
 				// A native select's arrow and a native date or time input's picker button are drawn by the browser, not by an element.
-				icon: (el.matches('select, input[type=date], input[type=time], input[type=datetime-local], input[type=month], input[type=week]') && cs.appearance !== 'none') || [...(kind === 'field' ? (el.closest('.cn-search-select') || el.closest('.vs__dropdown-toggle, .v-select') || fieldBox(el)) : el).querySelectorAll('svg, img, .material-design-icon, [class*="icon"]')].some((i) => visible(i) && i.getBoundingClientRect().width >= 6),
+				// A drawn checkbox whose glyph fills its own box (a board's span[role=checkbox] around a 20px svg) is that glyph,
+				// as a hidden input drawn by its icon is: no icon of its own.
+				icon: (el.matches('select, input[type=date], input[type=time], input[type=datetime-local], input[type=month], input[type=week]') && cs.appearance !== 'none') || [...(kind === 'field' ? (el.closest('.cn-search-select') || el.closest('.vs__dropdown-toggle, .v-select') || fieldBox(el)) : el).querySelectorAll('svg, img, .material-design-icon, [class*="icon"]')].some((i) => visible(i) && i.getBoundingClientRect().width >= 6 && !(kind === 'toggle' && Math.abs(i.getBoundingClientRect().width - r.width) <= 4 && Math.abs(i.getBoundingClientRect().height - r.height) <= 4)),
 				text: !!(te && te !== el ? te.textContent.trim() : [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())),
-				badge: !!(kind === 'button' || kind === 'pill') && [...el.querySelectorAll('*')].some((c) => c !== te && visible(c) && c.textContent.trim() && opaque(getComputedStyle(c).backgroundColor) && getComputedStyle(c).backgroundColor !== bgBehind(el) && c.getBoundingClientRect().height < r.height),
-				gapNext: next && Math.abs(next.top - r.top) < 6 && next.left >= r.right ? round(next.left - r.right) : null,
+				// A count pill in a list row (a folder's "120") is its badge, as it is in a button drawn as that row.
+				// A count drawn as a ::before or ::after (the Filter menu's active-filter count) is a badge as well.
+				badge: !!(kind === 'button' || kind === 'pill' || kind === 'row') && ([...el.querySelectorAll('*')].some((c) => c !== te && visible(c) && c.textContent.trim() && opaque(getComputedStyle(c).backgroundColor) && getComputedStyle(c).backgroundColor !== bgBehind(el) && c.getBoundingClientRect().height < r.height)
+					|| [el, ...el.querySelectorAll('*')].some((c) => visible(c) && pseudoBadge(c, bgBehind(el), r.height))),
+				// In a row that spreads its items (space-between and the like) the gap is the room the texts leave, not a spacing.
+				gapNext: next && Math.abs(next.top - r.top) < 6 && next.left >= r.right && !/^space-/.test(getComputedStyle(el.parentElement).justifyContent) ? round(next.left - r.right) : null,
+				...(kind === 'toggle' ? withGround(el0) : {}),
 			},
 		})
 	}
 
 	// Coverage: board elements with a box of their own (ground, border or rounded ground) that no component or element
 	// above accounts for. Reported as "not measured", never read as "no differences".
-	const measuredEls = new Set([...cardEls, ...elementEls])
+	const measuredEls = new Set([...cardEls, ...elementEls, ...optionGrounds])
+	// Small buttons fixed over the page (the AI chat button in the corner) lie over whatever scrolls under them.
+	// A fixed box inside another such button is part of it; a fixed app content box around it (#content) is not one.
+	const floating = all.filter((el) => { if (!visible(el) || getComputedStyle(el).position !== 'fixed') return false; const q = el.getBoundingClientRect(); return q.width >= 24 && q.height >= 24 && q.width <= 120 && q.height <= 120 })
+	const floaters = floating.filter((el) => !floating.some((f) => f !== el && f.contains(el))).map(rect)
 	const unmeasured = []
+	const icons = []
+	const iconTile = (el, r) => {
+		if (r.width > 64 || r.height > 64 || el.matches('button, a, [role=button], input, select, textarea')) return false
+		const text = el.textContent.trim()
+		if (text && !(el.matches('[role=img]') && text.length <= 3)) return false
+		return [...el.querySelectorAll('*')].every((d) => !visible(d) || d.matches('svg, svg *, img, [class*="icon"], [class*="icon"] *') || !d.textContent.trim())
+	}
 	for (const el of all) {
 		if (!visible(el) || outOfScope(el) || measuredEls.has(el)) continue
 		const r = el.getBoundingClientRect()
@@ -1212,6 +1507,8 @@ window.__compdiffExtract = function () {
 		const cs = getComputedStyle(el)
 		const ownBg = opaque(cs.backgroundColor) && el.parentElement && cs.backgroundColor !== bgBehind(el.parentElement)
 		if (!ownBg && nBorders(el) < 3) continue
+		// A map is measured for its place and size: its tint and what is drawn on it (a parcel, a road) are the map.
+		if (inMap(el) || framesMap(el)) continue
 		if (inTabStrip(el) || el.closest('table, [role=dialog] > *:first-child:empty') || [...elementEls].some((e) => e.contains(el)) || [...cardEls].some((c) => c === el)) continue
 		if (el.matches('svg, svg *, img, canvas, [role=progressbar], progress, hr') || (!el.textContent.trim() && r.height <= 16)) continue
 		// A box around controls that are each measured (a view switch's track around its icon buttons) is accounted for
@@ -1219,6 +1516,9 @@ window.__compdiffExtract = function () {
 		const kids = [...el.children].filter(visible)
 		if (kids.length >= 2 && kids.every((k) => measuredEls.has(k) || listboxEls.has(k))) continue
 		if (listboxEls.has(el)) continue
+		// A tile that only draws an icon, a step marker or a logo's initials (a KPI's tinted disc around its glyph, a done
+		// step's check, an empty step ring) is an icon of what it sits in, seen in that component's crop.
+		if (iconTile(el, r)) { icons.push({ tag: el.tagName.toLowerCase(), text: el.textContent.trim().slice(0, 4), rect: rect(el) }); continue }
 		unmeasured.push({ tag: el.tagName.toLowerCase(), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), rect: rect(el) })
 	}
 
@@ -1232,5 +1532,5 @@ window.__compdiffExtract = function () {
 	// that scrolls on past the page) is in neither picture. It is kept, marked, so that a component the board draws
 	// inside its frame can still find its counterpart on a taller live page; unpaired, it is neither missing nor extra.
 	for (const c of components) if (c.rect && c.rect.y >= window.innerHeight) c.belowFrame = true
-	return { viewport: { w: VW, h: window.innerHeight }, scroll: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }, components: components.map(({ el, ...c }) => c), elements, unmeasured }
+	return { viewport: { w: VW, h: window.innerHeight }, scroll: { w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }, components: components.map(({ el, ...c }) => c), elements: elements.map(({ el, ...e }) => e), unmeasured, icons, floaters }
 }

@@ -86,16 +86,17 @@
 
   /* ---------- state ---------- */
   var S = null;            /* screens.json */
+  var ALIASES = null;      /* board-aliases.json: old board names to new ones */
   var DS = null;           /* design-systems.json */
   var BS = null;           /* build-status.json, optional */
   var BSX = window.screensBuildStatus;
   var dsId = null;
   var rowsByKey = {};      /* key -> { set, row, el, rendered } */
-  var anchorToBoard = {};  /* "portaliq-MijnZaken" -> board name */
+  var anchorToBoard = {};  /* "portaliq-MyCases" -> board name */
   var SETS = [];           /* the sets this page shows */
 
-  /* one chosen set, or every set that has no gallery page of its own */
-  function pickSets() { return S.sets.filter(function (set) { return SET ? set.id === SET : !set.gallery; }); }
+  /* one chosen set, or every set: the overview shows all of them, a set's own page is a deep link into it */
+  function pickSets() { return S.sets.filter(function (set) { return !SET || set.id === SET; }); }
   function anchorOf(b) { return (b.id || (b.app + '/' + b.name)).replace(/\//g, '-'); }
   function rowKey(setId, rowId) { return setId + '/' + rowId; }
   function el(tag, attrs, kids) {
@@ -140,6 +141,15 @@
     return el('span', { class: 'sc-id', title: t('screens.idTitle', 'Stable screen id') }, [el('code', { text: id }), btn]);
   }
 
+  /* Opens the board with its Download PNG menu open: the PNG is rendered there. */
+  function pngLink(name, href) {
+    var b = S.boards[name];
+    var a = el('a', { class: 'png', href: href + (href.indexOf('?') === -1 ? '?' : '&') + 'png=1',
+      'aria-label': t('screens.png.tile', 'Download PNG of {title}', { title: b.title || name }), title: t('screens.png.button', 'Download PNG') });
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>';
+    return a;
+  }
+
   function tile(name, set, row) {
     var b = S.boards[name];
     var href = boardHref(name);
@@ -163,7 +173,7 @@
         el('a', { class: 'title', href: href, text: b.title || name }),
         b.caps ? el('p', { class: 'caps', text: shortCaps(b.caps), title: b.caps }) : null,
         bsTile(name),
-        el('div', { class: 'foot' }, [idChip(b.id || name), el('span', { class: 'size', text: (b.w || '?') + ' × ' + (b.h || '?') })])
+        el('div', { class: 'foot' }, [idChip(b.id || name), el('span', { class: 'foot-r' }, [el('span', { class: 'size', text: (b.w || '?') + ' × ' + (b.h || '?') }), pngLink(name, href)])])
       ])
     ]);
     return art;
@@ -284,6 +294,7 @@
         head.appendChild(el('a', { href: withLang(BASE + 'design-systems.html#' + set.id), text: t('screens.set.about', 'About this design system') }));
       } else {
         head.appendChild(el('span', { class: 'sub', text: t('screens.set.themable', 'Follows the design system you pick') }));
+        if (DS && DS.systems[set.id]) head.appendChild(el('a', { href: withLang(BASE + 'design-systems.html#' + set.id), text: t('screens.set.about', 'About this design system') }));
       }
       /* a page of one set names it in its own hero, so the set heading would repeat it */
       var sec = el('section', { class: 'sc-set', id: 'set-' + set.id, 'data-set': set.id }, [SET ? null : head]);
@@ -415,37 +426,20 @@
     saveRows(rowState);
   });
 
-  /* ---------- anchors: #portaliq-MijnZaken, #portaliq (app), #row-<set>-<row> ---------- */
-  /* An anchor for a set that moved to a gallery of its own (an OpenProject board, its app,
-     or one of its rows under its old set) lands on that gallery, with the same anchor. */
-  function movedTo(h) {
-    if (SET) return null;
-    for (var i = 0; i < S.sets.length; i++) {
-      var set = S.sets[i];
-      if (!set.gallery) continue;
-      for (var j = 0; j < set.rows.length; j++) {
-        var row = set.rows[j];
-        if (row.app === h) return set.gallery + '#' + h;  /* the app anchor opens every row of the app there */
-        if (h.replace(/^row-[^-]+-/, '') === row.id) return set.gallery + '#row-' + set.id + '-' + row.id;
-        for (var k = 0; k < row.boards.length; k++) {
-          var b = S.boards[row.boards[k]];
-          if (b && anchorOf(b) === h) return set.gallery + '#' + h;
-        }
-      }
-      if (h === 'set-' + set.id || h === set.id) return set.gallery;
-    }
-    return null;
-  }
+  /* ---------- anchors: #portaliq-MyCases, #portaliq (app), #row-<set>-<row> ---------- */
   function openHash() {
     var h = decodeURIComponent(location.hash.replace(/^#/, ''));
     if (!h) return;
-    var moved = movedTo(h);
-    if (moved) {
-      var i = moved.indexOf('#');
-      location.replace(withLang(BASE + (i === -1 ? moved : moved.slice(0, i))) + (i === -1 ? '' : moved.slice(i)));
-      return;
-    }
     var name = anchorToBoard[h];
+    if (!name && window.screensAliases) {
+      /* an old board name, as an anchor (#dossiq-DqCase) or an id (#dossiq/DqCase), moves to the board's anchor now */
+      var now = window.screensAliases.resolve(ALIASES, h.replace(/\//g, '-'), function (k) { return !!anchorToBoard[k]; });
+      if (now !== h && anchorToBoard[now]) {
+        history.replaceState(null, '', location.pathname + location.search + '#' + now);
+        openHash();
+        return;
+      }
+    }
     if (name) {
       var b = S.boards[name];
       var entry = rowsByKey[rowKey(b.set, b.row)];
@@ -480,9 +474,10 @@
     BSX ? BSX.load() : null,
     /* English gallery titles and board titles; screensI18n (theme.js) reads them next to itself */
     LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/_gallery.json') : null,
-    LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/index.json') : null
+    LANG === 'en' && window.screensI18n ? window.screensI18n.fetchJson('i18n/en/index.json') : null,
+    window.screensAliases ? window.screensAliases.load(BASE) : null
   ]).then(function (res) {
-    S = res[0]; DS = res[1]; BS = res[3];
+    S = res[0]; DS = res[1]; BS = res[3]; ALIASES = res[6];
     if (window.screensI18n) window.screensI18n.applyGallery(S, res[4], res[5]);
     Object.keys(S.boards).forEach(function (n) { S.boards[n].name = n; });
     SETS = pickSets();

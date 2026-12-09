@@ -10,12 +10,12 @@ You need python3 with Pillow (`pip install pillow`), node, and Chrome or Chromiu
 
 ## Change one board
 
-1. **Find the source.** A board with the id `dossiq/DqZaakTaken` lives in `screens-src/zuiddrecht/DqZaakTaken.dc.html`. School boards live in `screens-src/<school>/<Name>.dc.html`. The `src` field of the board in `preview/screens/screens.json` gives the exact path.
-2. **Edit it.** A shared part (header, footer, side bar) is a board of its own, for example `Kop.dc.html`. Every board that imports it changes with it.
+1. **Find the source.** A board with the id `dossiq/DqCaseTasks` lives in `screens-src/zuiddrecht/DqCaseTasks.dc.html`. School boards live in `screens-src/<school>/<Name>.dc.html`. The `src` field of the board in `preview/screens/screens.json` gives the exact path.
+2. **Edit it.** A shared part (header, footer, side bar) is a board of its own, for example `Header.dc.html`. Every board that imports it changes with it.
 3. **Build that board.**
 
    ```bash
-   python3 scripts/screens/build.py --only DqZaakTaken
+   python3 scripts/screens/build.py --only DqCaseTasks
    ```
 
    For a school board use its key, for example `--only wilgenboom-Home`. Changed a shared part? Leave out `--only` and build everything.
@@ -72,7 +72,7 @@ Serve the repo root and open the board:
 python3 -m http.server 8000
 ```
 
-- The board: `http://localhost:8000/preview/screens/board.html?id=dossiq/DqZaakTaken`
+- The board: `http://localhost:8000/preview/screens/board.html?id=dossiq/DqCaseTasks`
 - In English: add `&lang=en`
 - The gallery, with your new thumbnail: `http://localhost:8000/preview/screens/`
 
@@ -104,6 +104,6 @@ Add `screens-src/<set>/<Name>.dc.html` and register it, then build it with `--on
 
 ## A board file
 
-A `.dc.html` board is a canvas artboard. The markup sits inside `<x-dc>`, uses inline styles, and can contain `{{ holes }}`, `<sc-for>`, `<sc-if>` and `<dc-import name="Kop">` (a shared component such as the header). Its data comes from the `renderVals()` method in the `<script>` block at the bottom.
+A `.dc.html` board is a canvas artboard. The markup sits inside `<x-dc>`, uses inline styles, and can contain `{{ holes }}`, `<sc-for>`, `<sc-if>` and `<dc-import name="Header">` (a shared component such as the header). Its data comes from the `renderVals()` method in the `<script>` block at the bottom.
 
 [scripts/screens/README.md](../scripts/screens/README.md) explains every build step, the design-system tokens and the other scripts.

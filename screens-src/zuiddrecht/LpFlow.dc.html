@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>launchpad: een flow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<!-- Gedeelde flow-delen (decision 379): OrFlowCanvas, OrFlowHeader, OrFlowPalette, OrFlowStep. -->
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1150px; position: relative">
+  <dc-import name="DqHeader" app="Launchpad" placeholder="Zoek dashboards, widgets en apps" role="Medewerker" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="LpSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" active="Flows" admin="true" hint-size="264px,1082px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+<dc-import name="OrFlowHeader" title="Gedeeld dashboard gewijzigd: lezers melden" state="actief" mode="canvas" crumbs='[["Flows", "LpFlows.dc.html"]]' meta="trigger Dashboard opgeslagen · 6 stappen · versie 3, vorige week opgeslagen door Pieter Jansen · stuurt wie een gedeeld dashboard volgt een melding zodra de eigenaar een nieuwe versie opslaat" pill="Laatste uitvoering vandaag 09:12 klaar" actions='["check", "test", "run", "more"]' primary="Opslaan" canvas-href="LpFlow.dc.html" list-href="LpFlow.dc.html"></dc-import><div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 0 0 256px; width: 256px"><dc-import name="OrFlowPalette" title="Triggers en stappen" groups="{{ palet }}" selected="Dashboard opgeslagen" templates='[["Aankondiging: leesbevestiging herinneren", "Herinnert na drie werkdagen wie een aankondiging met leesbevestiging nog niet bevestigde."]]' note="Launchpad brengt zijn eigen gebeurtenissen mee: dashboards, aankondigingen, tegels en de marktplaats. Een flow ziet wie wat deed en wanneer, nooit de inhoud van een widget."></dc-import></div><div style="flex: 1 1 auto; min-width: 0"><dc-import name="OrFlowCanvas" flow="{{ flow }}" direction="down" height="auto" title="{{ title }}" selected="n" valid="Flow is geldig"></dc-import></div><div style="flex: 0 0 336px; width: 336px"><dc-import name="OrFlowStep" kind="Bericht · Melding sturen" title="Volgers van het dashboard melden" fields='[["Versturen aan", "Iedereen die het dashboard volgt", "select"], ["Sjabloon", "Dashboard bijgewerkt", "select", "Noemt het dashboard, wie het opsloeg en wat er veranderde."], ["Tekst", "{eigenaar} heeft {dashboard} bijgewerkt: {wijziging}"]]' continue="true" continue-text="Mislukt het versturen, leg dan een waarschuwing vast en ga door naar de volgende stap." recent='[["Geslaagd", "vandaag 09:12", "Melding over Team Vergunningen aan 14 volgers gestuurd."], ["Geslaagd", "gisteren 16:40", "Melding over Intranet Zuiddrecht aan 212 volgers gestuurd."], ["Info", "gisteren 11:05", "Managementinfo sociaal domein heeft geen volgers, niets verstuurd."]]' run-href="#"></dc-import></div></div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // /apps/launchpad/flows/:id (manifest page FlowDetail, type flow): the shared flow canvas over OpenRegister's one
+    // flow engine, drawn with the same parts as every other app's flow. The step panel on the right is the NC app
+    // sidebar, so the canvas keeps its width.
+    const flow = {"nodes": [
+      {"id": "t", "kind": "trigger", "title": "Dashboard opgeslagen", "sub": "bij: nieuwe versie van een dashboard", "col": 1, "row": 0},
+      {"id": "c", "kind": "condition", "title": "Gedeeld of groepsdashboard?", "sub": "veld type, 2 routes", "col": 1, "row": 1},
+      {"id": "d", "kind": "condition", "title": "Alleen de eigenaar?", "sub": "0 volgers, 2 routes", "col": 0, "row": 2},
+      {"id": "n", "kind": "message", "title": "Volgers van het dashboard melden", "sub": "aan: iedereen die het dashboard volgt", "col": 0, "row": 3},
+      {"id": "a", "kind": "object", "title": "Versie vastleggen", "sub": "in: versiegeschiedenis van het dashboard", "col": 2, "row": 2},
+      {"id": "e", "kind": "end", "title": "Einde", "sub": "sluit de uitvoering af", "col": 1, "row": 4}
+    ], "edges": [["t", "c"], ["c", "d", "gedeeld"], ["c", "a", "persoonlijk"], ["d", "n", "nee"], ["d", "e", "ja"], ["n", "e"], ["a", "e"]]};
+    const title = "Gedeeld dashboard gewijzigd: lezers melden";
+    const palet = [
+      {"title": "Dashboards", "items": [["trigger", "Dashboard opgeslagen", ""], ["trigger", "Dashboard gedeeld", ""], ["trigger", "Dashboard 90 dagen niet geopend", ""]]},
+      {"title": "Aankondigingen", "items": [["trigger", "Aankondiging geplaatst", ""], ["trigger", "Leesbevestiging ontbreekt", ""]]},
+      {"title": "Tegels en marktplaats", "items": [["trigger", "Tegelstatus gewijzigd", ""], ["schedule", "Op schema", ""], ["trigger", "Update in het register", ""]]},
+      {"title": "Acties", "items": [["message", "Melding sturen", ""], ["message", "E-mail sturen", ""], ["object", "Versie vastleggen", ""], ["action", "Dashboard archiveren", ""], ["action", "Sjabloon kopiëren", ""]]},
+      {"title": "Logica", "items": [["condition", "Voorwaarde", ""], ["wait", "Wachten", ""], ["end", "Einde", ""]]}
+    ];
+    return { flow, title, palet };
+  }
+}
+</script>
+</body>
+</html>

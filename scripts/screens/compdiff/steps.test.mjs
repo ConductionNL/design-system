@@ -1,5 +1,5 @@
 // node --test scripts/screens/compdiff/steps.test.mjs
-// compdiff --steps plays a board's steps in their order, so a step can rest on the one before it: DqOverdragen types
+// compdiff --steps plays a board's steps in their order, so a step can rest on the one before it: DqHandOver types
 // a team into the search and then clicks the option the search found. --clicks and --fills could not: every click
 // ran before every fill.
 import assert from 'node:assert/strict'
@@ -86,14 +86,14 @@ test('refuses a step it cannot play', () => {
 
 test('writes a specs row per board with its steps, the route without origin or /index.php', () => {
 	const rows = specRows([
-		{ board: 'DqOverdragen', liveUrl: 'http://localhost:8080/index.php/apps/dossiq/cases/710d', steps: OVERDRAGEN },
-		{ board: 'DqZaken', liveUrl: 'http://localhost:8080/index.php/apps/dossiq/cases?view=mine', steps: [] },
+		{ board: 'DqHandOver', liveUrl: 'http://localhost:8080/index.php/apps/dossiq/cases/710d', steps: OVERDRAGEN },
+		{ board: 'DqCases', liveUrl: 'http://localhost:8080/index.php/apps/dossiq/cases?view=mine', steps: [] },
 		{ board: 'DqVth', liveUrl: 'http://localhost:8080/index.php/settings/admin/dossiq?tab=vth', steps: [] },
-	], ['DqZaken\t/old', 'DqExtra\t/apps/dossiq/extra\t--clicks\ta', ''])
+	], ['DqCases\t/old', 'DqExtra\t/apps/dossiq/extra\t--clicks\ta', ''])
 	const [board, route, flag, json] = rows[0].split('\t')
-	assert.deepEqual([board, route, flag], ['DqOverdragen', '/apps/dossiq/cases/710d', '--steps'])
+	assert.deepEqual([board, route, flag], ['DqHandOver', '/apps/dossiq/cases/710d', '--steps'])
 	assert.deepEqual(JSON.parse(json), OVERDRAGEN)
-	assert.equal(rows[1], 'DqZaken\t/apps/dossiq/cases?view=mine')
+	assert.equal(rows[1], 'DqCases\t/apps/dossiq/cases?view=mine')
 	assert.equal(rows[2], 'DqVth\t/settings/admin/dossiq?tab=vth')
 	assert.deepEqual(rows.slice(3), ['DqExtra\t/apps/dossiq/extra\t--clicks\ta'])
 	assert.equal(routeOf('/apps/dossiq/tasks'), '/apps/dossiq/tasks')
@@ -101,10 +101,10 @@ test('writes a specs row per board with its steps, the route without origin or /
 
 test('writes no row for a board without a live page', () => {
 	const rows = specRows([
-		{ board: 'DqZaakDialogen', liveUrl: null, steps: [] },
-		{ board: 'DqZaken', liveUrl: 'http://localhost:8080/index.php/apps/dossiq/cases', steps: [] },
-	], ['DqZaakDialogen\t/old'])
-	assert.deepEqual(rows, ['DqZaken\t/apps/dossiq/cases'])
+		{ board: 'DqCaseDialogs', liveUrl: null, steps: [] },
+		{ board: 'DqCases', liveUrl: 'http://localhost:8080/index.php/apps/dossiq/cases', steps: [] },
+	], ['DqCaseDialogs\t/old'])
+	assert.deepEqual(rows, ['DqCases\t/apps/dossiq/cases'])
 })
 
 test('passes a board\'s login and ignored elements to compdiff', () => {
@@ -123,9 +123,9 @@ test('a phone board is measured at its own width, a desktop board at 1440', () =
 	assert.throws(() => parseWidth('100'), /320 to 2560/)
 	assert.throws(() => parseWidth('390px'), /whole number/)
 	const [row] = specRows([
-		{ board: 'MobielZaak', liveUrl: 'http://localhost:8080/index.php/apps/portaliq/site/mijn/cases', steps: [], width: 390 },
+		{ board: 'MobileCase', liveUrl: 'http://localhost:8080/index.php/apps/portaliq/site/mijn/cases', steps: [], width: 390 },
 	])
-	assert.equal(row, 'MobielZaak\t/apps/portaliq/site/mijn/cases\t--width\t390')
+	assert.equal(row, 'MobileCase\t/apps/portaliq/site/mijn/cases\t--width\t390')
 })
 
 test('drags files over a drop zone without dropping them (the board draws the drop state)', async () => {
@@ -138,7 +138,7 @@ test('drags files over a drop zone without dropping them (the board draws the dr
 	assert.throws(() => normaliseStep({ dragFiles: '.x', files: [] }), /files/)
 })
 
-test('takes the page off the network and back, for a board that draws the offline state (DqInspectie)', async () => {
+test('takes the page off the network and back, for a board that draws the offline state (DqInspection)', async () => {
 	assert.deepEqual(normaliseStep({ offline: true }), { kind: 'offline', offline: true })
 	const page = fakePage()
 	page.context = () => ({ setOffline: async (v) => page.calls.push(`offline ${v}`) })
@@ -153,6 +153,20 @@ test('--clock fixes the live page\'s date for a board drawn on one (a calendar o
 	assert.equal(parseClock('2026-12-01').getMonth(), 11)
 	assert.throws(() => parseClock('december'), /--clock/)
 	assert.throws(() => parseClock('2026-13-45'), /--clock/)
+})
+
+test('--clock "@monday 13:00" is that weekday of the measuring week, so a board drawn on a weekday keeps its day', () => {
+	// Wednesday 4 November 2026, 03:10: the week runs Monday 2 to Sunday 8 November.
+	const now = new Date(2026, 10, 4, 3, 10)
+	const mon = parseClock('@monday 13:00', now)
+	assert.deepEqual([mon.getFullYear(), mon.getMonth(), mon.getDate(), mon.getHours(), mon.getMinutes()], [2026, 10, 2, 13, 0])
+	assert.equal(parseClock('@wednesday 09:30', now).getDate(), 4)
+	assert.equal(parseClock('@friday 09:00', now).getDate(), 6)
+	assert.equal(parseClock('@today 16:45', now).getHours(), 16)
+	// A Sunday belongs to the week that started the Monday before it.
+	assert.equal(parseClock('@monday 09:00', new Date(2026, 10, 8, 12, 0)).getDate(), 2)
+	assert.throws(() => parseClock('@maandag 09:00', now), /--clock/)
+	assert.throws(() => parseClock('@monday 25:00', now), /--clock/)
 })
 
 test('a filled field is left (blurred) so it is measured at rest; a typed one keeps its focus', async () => {
@@ -174,7 +188,7 @@ test('after a click the pointer is moved off the page content, so nothing is mea
 	assert.ok(!p2.calls.includes('mouse 0,0'))
 })
 
-test('opens other pages of the instance in order and returns, for a board drawn after visits (DqMijnWerk Verder werken)', async () => {
+test('opens other pages of the instance in order and returns, for a board drawn after visits (DqMyWork Verder werken)', async () => {
 	assert.deepEqual(normaliseStep({ goto: '/apps/dossiq/cases/a' }), { kind: 'goto', path: '/apps/dossiq/cases/a' })
 	assert.throws(() => normaliseStep({ goto: 'https://elsewhere.example/x' }), /path on the instance/)
 	const page = fakePage()
@@ -186,4 +200,23 @@ test('opens other pages of the instance in order and returns, for a board drawn 
 		'goto http://localhost:8080/apps/dossiq/cases/b',
 		'goto http://localhost:8080/apps/dossiq/?view=mine',
 	])
+})
+
+test('clickIf is a step of its own that needs a selector', () => {
+	assert.deepEqual(normaliseStep({ clickIf: '.cn-walkthrough__close' }), { kind: 'clickIf', selector: '.cn-walkthrough__close' })
+	assert.throws(() => normaliseStep({ clickIf: '' }), /needs a selector/)
+})
+
+test('clickIf clicks a shown element and passes over a missing one', async () => {
+	const clicked = [], warned = []
+	const page = {
+		waitForSelector: async (sel) => { if (sel !== '.shown') throw new Error('timeout') },
+		click: async (sel) => { clicked.push(sel) },
+		waitForTimeout: async () => {},
+		mouse: { move: async () => {} },
+		evaluate: async () => {},
+	}
+	await playSteps(page, [{ kind: 'clickIf', selector: '.shown' }, { kind: 'clickIf', selector: '.gone' }], (m) => warned.push(m))
+	assert.deepEqual(clicked, ['.shown'])
+	assert.equal(warned.length, 1)
 })

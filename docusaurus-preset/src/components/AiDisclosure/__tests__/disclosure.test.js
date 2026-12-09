@@ -8,10 +8,10 @@
  * the JSX component). Run with `npm test` from docusaurus-preset/, or
  * `node --test src` from the same directory.
  *
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-5.1
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-5.2
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-5.3
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-5.4
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-5.2
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-5.3
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-5.4
  */
 
 'use strict';

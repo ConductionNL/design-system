@@ -4,6 +4,9 @@
 //
 // A step is one of:
 //   { "click": "<selector>" }
+//   { "clickIf": "<selector>" }                      clicks it when it shows within 8 seconds, else goes on: a
+//                                                    first-run card that a fresh instance shows and a used one does
+//                                                    not (the app menu's walkthrough, closed by its close button)
 //   { "fill": "<selector>", "value": "<text>" }      replaces the field's value at once
 //   { "type": "<selector>", "value": "<text>" }      types key by key, for a field that searches as you type
 //   { "press": "<selector>", "key": "<key>" }        one key, such as Enter or ArrowDown
@@ -12,7 +15,7 @@
 //   { "dragFiles": "<selector>", "files": ["<name>", ...] }   drags files over a drop zone and holds them there,
 //                                                            without dropping (a board that draws the drop state)
 //   { "goto": "<path>" }                             opens another page of the same instance and waits for it, for
-//                                                    a board that draws what visiting pages leaves behind (DqMijnWerk
+//                                                    a board that draws what visiting pages leaves behind (DqMyWork
 //                                                    "Verder werken" lists the cases opened last); end on the route
 //                                                    the board is measured at
 //   { "offline": true }                              takes the page off the network (navigator.onLine false, the
@@ -22,7 +25,7 @@
 // form only meets that refusal.
 import fs from 'node:fs'
 
-const KINDS = ['click', 'fill', 'type', 'press', 'wait', 'waitFor', 'dragFiles', 'offline', 'goto']
+const KINDS = ['click', 'clickIf', 'fill', 'type', 'press', 'wait', 'waitFor', 'dragFiles', 'offline', 'goto']
 
 /**
  * Check one step and return it in its plain form.
@@ -74,7 +77,7 @@ export function normaliseStep(step, index = 0) {
 }
 
 /**
- * Read a --width argument: the viewport both pages are measured at, so a phone board (MobielZaak, 390px) is compared
+ * Read a --width argument: the viewport both pages are measured at, so a phone board (MobileCase, 390px) is compared
  * with the live page at a phone's width. Unset, 1440, the width every desktop board is drawn at.
  *
  * @param {string|undefined} arg The argument.
@@ -87,17 +90,29 @@ export function parseWidth(arg) {
 	return width
 }
 
+const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']
+
 /**
  * Read a --clock argument: the moment the live page believes it is, for a board drawn on a fixed date (a calendar
- * opened on December 2026, a "today" row). Unset, the real time.
+ * opened on December 2026, a "today" row). Unset, the real time. `@<weekday> HH:MM` is that day of the measuring
+ * week (Monday first) and `@today HH:MM` today, at that local time: for a board drawn on a weekday whose data moves
+ * with the day it is measured (a week strip with today marked).
  *
- * @param {string|undefined} arg An ISO date or date-time.
+ * @param {string|undefined} arg An ISO date or date-time, or `@<weekday>|@today HH:MM`.
+ * @param {Date} now The measuring moment a relative clock counts from.
  * @return {Date|null} The moment, or null for the real time.
  */
-export function parseClock(arg) {
+export function parseClock(arg, now = new Date()) {
 	if (arg === undefined) return null
+	const rel = /^@([a-z]+) (\d{2}):(\d{2})$/.exec(arg)
+	if (rel) {
+		const day = rel[1] === 'today' ? (now.getDay() + 6) % 7 : WEEKDAYS.indexOf(rel[1])
+		const h = Number(rel[2]), m = Number(rel[3])
+		if (day < 0 || h > 23 || m > 59) throw new Error('--clock must be an ISO date such as 2026-12-01T09:00:00, or @monday 13:00')
+		return new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7) + day, h, m)
+	}
 	const at = new Date(arg)
-	if (!/^\d{4}-\d{2}-\d{2}/.test(arg) || Number.isNaN(at.getTime())) throw new Error('--clock must be an ISO date such as 2026-12-01T09:00:00')
+	if (!/^\d{4}-\d{2}-\d{2}/.test(arg) || Number.isNaN(at.getTime())) throw new Error('--clock must be an ISO date such as 2026-12-01T09:00:00, or @monday 13:00')
 	return at
 }
 
@@ -129,6 +144,13 @@ export async function playSteps(page, steps, warn = (m) => console.error(m)) {
 	let focusBy = null
 	for (const step of steps) {
 		if (['fill', 'type', 'click', 'press'].includes(step.kind)) focusBy = step.kind
+		if (step.kind === 'clickIf') {
+			const shown = await page.waitForSelector(step.selector, { state: 'visible', timeout: 8000 }).then(() => true, () => false)
+			if (shown) {
+				await page.click(step.selector, { timeout: 15000 })
+				await page.waitForTimeout(1000)
+			} else warn(`clickIf: ${step.selector} not shown, nothing to click`)
+		}
 		if (step.kind === 'click') {
 			await page.click(step.selector, { timeout: 60000 })
 			await page.waitForTimeout(1500)
@@ -169,6 +191,6 @@ export async function playSteps(page, steps, warn = (m) => console.error(m)) {
 		}
 	}
 	// The pointer stays where the last click left it: a row's menu toggle under it is measured in its hover colour.
-	if (steps.some((s) => s.kind === 'click')) await page.mouse.move(0, 0)
+	if (steps.some((s) => s.kind === 'click' || s.kind === 'clickIf')) await page.mouse.move(0, 0)
 	if (focusBy === 'fill') await page.evaluate(() => { if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur() })
 }

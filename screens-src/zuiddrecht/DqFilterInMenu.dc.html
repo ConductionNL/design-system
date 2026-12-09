@@ -15,9 +15,9 @@ a{color:#3669a5}a:hover{color:#234a78}
 </style>
 </helmet>
 <div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; position: relative; display: flex; flex-direction: column; min-height: 1120px">
-  <dc-import name="DqKop" app="Dossiq" hint-size="100%,68px"></dc-import>
+  <dc-import name="DqHeader" app="Dossiq" hint-size="100%,68px"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
-    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="DqZijbalk" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" active="Termijn deze week" filter="Termijn deze week" hint-size="264px,1052px"></dc-import></div>
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="DqSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" active="Termijn deze week" filter="Termijn deze week" hint-size="264px,1052px"></dc-import></div>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
       <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
         <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
@@ -75,7 +75,7 @@ a{color:#3669a5}a:hover{color:#234a78}
                 <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
                   <tr style="border-top: 1px solid #eef0f3">
                     <td style="padding: 14px 16px"><input type="checkbox" aria-label="{{ r.selectLabel }}" style="width: 18px; height: 18px; accent-color: #3669a5"></td>
-                    <td style="padding: 14px 16px"><span style="display: flex; flex-direction: column; gap: 2px"><a href="DqZaak.dc.html" style="font-size: 15px; font-weight: 600; color: #1b1c1d">{{ r.title }}</a><span style="color: #5e6168">{{ r.number }} · {{ r.who }}</span></span></td>
+                    <td style="padding: 14px 16px"><span style="display: flex; flex-direction: column; gap: 2px"><a href="DqCase.dc.html" style="font-size: 15px; font-weight: 600; color: #1b1c1d">{{ r.title }}</a><span style="color: #5e6168">{{ r.number }} · {{ r.who }}</span></span></td>
                     <td style="padding: 14px 16px">{{ r.type }}</td>
                     <td style="padding: 14px 16px"><span style="{{ r.statusStyle }}">{{ r.status }}</span></td>
                     <td style="padding: 14px 16px"><span style="display: flex; align-items: center; gap: 8px"><sc-if value="{{ r.hasOwner }}" hint-placeholder-val="{{ true }}"><span style="width: 28px; height: 28px; border-radius: 14px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{ r.initials }}</span></sc-if>{{ r.owner }}</span></td>
@@ -94,7 +94,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 
       </main>
     </div>
-    <div style="flex: 0 0 360px; width: 360px; display: flex; align-items: stretch"><dc-import name="IndexZijpaneel" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" tab="Weergaven" view="Tabel" menu="Termijn deze week" active="Termijn deze week" title="Termijn deze week" count="2 zaken" hint-size="360px,1052px"></dc-import></div>
+    <div style="flex: 0 0 360px; width: 360px; display: flex; align-items: stretch"><dc-import name="IndexSidePanel" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" tab="Weergaven" view="Tabel" menu="Termijn deze week" active="Termijn deze week" title="Termijn deze week" count="2 zaken" hint-size="360px,1052px"></dc-import></div>
   </div>
 </div>
 </x-dc>
@@ -105,8 +105,8 @@ class Component extends DCLogic {
     const S = { 'Ontvangen': pill('#eaf0f7', '#234a78'), 'In behandeling': pill('#e8e6f6', '#4a3f8f'), 'Wacht op inwoner': pill('#fff4de', '#7a4f00'), 'Besluit': pill('#e3f1f3', '#1d5e66'), 'Afgehandeld': pill('#e7f3ea', '#1e6b2a') };
     const dueS = (lvl) => lvl === 'late' ? 'font-weight: 700; color: #a30000' : lvl === 'soon' ? 'font-weight: 600; color: #7a4f00' : 'color: #1b1c1d';
     const data = [
-      ['Bezwaar parkeerboete Havenstraat', '2026-4836', 'Fatima El-Amrani', 'Bezwaar', 'In behandeling', 'PJ', 'Pieter Jansen', '27 okt', 'soon'],
       ['Parkeervergunningen binnenstad', '2026-4837', 'Linda Bakker', 'Woo-verzoek', 'In behandeling', 'PJ', 'Pieter Jansen', '27 okt', 'soon'],
+      ['Bezwaar parkeerboete Havenstraat', '2026-4836', 'Fatima El-Amrani', 'Bezwaar', 'In behandeling', 'PJ', 'Pieter Jansen', '27 okt', 'soon'],
       ['Afvalinzameling Oosthaven 2025', '2026-4864', 'Marja Verbeek', 'Woo-verzoek', 'Ontvangen', '', '—', '31 okt', 'soon'],
       ['Afgewezen parkeervergunningen 2025', '2026-4866', 'Linda Bakker', 'Woo-verzoek', 'Ontvangen', '', '—', '2 nov', 'ok'],
       ['Vergunningen dakkapellen Beukenlaan', '2026-4865', 'Henk Visser', 'Woo-verzoek', 'Ontvangen', '', '—', '2 nov', 'ok'],

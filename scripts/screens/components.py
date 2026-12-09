@@ -20,7 +20,7 @@ Two parts.
    which components the drawn screen uses. What the rules cannot see is corrected per board in
    `screens-src/components-overrides.json`:
 
-       { "boards": { "dossiq/DqZaken": { "add": ["CnSavedViewsControl"], "remove": ["CnCard"],
+       { "boards": { "dossiq/DqCases": { "add": ["CnSavedViewsControl"], "remove": ["CnCard"],
                                           "patterns": ["index-list"], "note": "why" } } }
 
    `add` and `remove` take component keys, `set` replaces the list entirely, `patterns` replaces
@@ -425,38 +425,38 @@ def catalogue_portaliq(tree):
 
 # Shared parts a board pulls in with <dc-import name="...">, and what each one is built from.
 IMPORTS = {
-    'AppZijbalk': ['CnAppNav'],
-    'DqZijbalk': ['CnAppNav'],
-    'DqKop': [],            # the Nextcloud top bar: Nextcloud core, not a library component
-    'WerkKop': [],          # the same top bar in the school sets
-    'Kop': [PQ + 'BrandHeader', PQ + 'SiteMenu'],
-    'Voet': [PQ + 'FooterColumns'],
-    'MijnMenu': [PQ + 'ResidentMenu'],
+    'AppSidebar': ['CnAppNav'],
+    'DqSidebar': ['CnAppNav'],
+    'DqHeader': [],            # the Nextcloud top bar: Nextcloud core, not a library component
+    'WorkHeader': [],          # the same top bar in the school sets
+    'Header': [PQ + 'BrandHeader', PQ + 'SiteMenu'],
+    'Footer': [PQ + 'FooterColumns'],
+    'MyMenu': [PQ + 'ResidentMenu'],
 }
-WORKPLACE_IMPORTS = {'AppZijbalk', 'DqZijbalk', 'DqKop', 'WerkKop'}
-SITE_IMPORTS = {'Kop', 'Voet', 'MijnMenu'}
+WORKPLACE_IMPORTS = {'AppSidebar', 'DqSidebar', 'DqHeader', 'WorkHeader'}
+SITE_IMPORTS = {'Header', 'Footer', 'MyMenu'}
 
 # Boards that document a shared part, a token set or an analysis instead of drawing a screen.
 PART_BOARDS = {
-    'Kop': ([PQ + 'BrandHeader', PQ + 'SiteMenu', PQ + 'HeaderTools'], ['site-chrome'], 'The shared site header part.'),
-    'Voet': ([PQ + 'FooterColumns'], ['site-chrome'], 'The shared site footer part.'),
-    'MijnMenu': ([PQ + 'ResidentMenu'], ['site-chrome'], 'The shared menu of the signed-in area.'),
-    'AppZijbalk': (['CnAppNav'], ['chrome'], 'The shared app sidebar part.'),
-    'DqZijbalk': (['CnAppNav'], ['chrome'], 'The shared dossiq sidebar part.'),
-    'DqKop': ([], ['chrome'], 'The Nextcloud top bar: drawn by Nextcloud itself, no library component.'),
-    'WerkKop': ([], ['chrome'], 'The Nextcloud top bar: drawn by Nextcloud itself, no library component.'),
+    'Header': ([PQ + 'BrandHeader', PQ + 'SiteMenu', PQ + 'HeaderTools'], ['site-chrome'], 'The shared site header part.'),
+    'Footer': ([PQ + 'FooterColumns'], ['site-chrome'], 'The shared site footer part.'),
+    'MyMenu': ([PQ + 'ResidentMenu'], ['site-chrome'], 'The shared menu of the signed-in area.'),
+    'AppSidebar': (['CnAppNav'], ['chrome'], 'The shared app sidebar part.'),
+    'DqSidebar': (['CnAppNav'], ['chrome'], 'The shared dossiq sidebar part.'),
+    'DqHeader': ([], ['chrome'], 'The Nextcloud top bar: drawn by Nextcloud itself, no library component.'),
+    'WorkHeader': ([], ['chrome'], 'The Nextcloud top bar: drawn by Nextcloud itself, no library component.'),
     'Main': ([], ['tokens'], 'A brand and token board: colours, type and logos, no screen.'),
     'DqTokens': ([], ['tokens'], 'A token board: the workplace tokens, no screen.'),
     'LqTokens': ([], ['tokens'], 'A token board: the workplace tokens, no screen.'),
-    'Nodig': ([], ['analysis'], 'An analysis board: what the school needs, no screen.'),
-    'Acties': ([], ['analysis'], 'An analysis board, no screen.'),
-    'Vereenvoudiging': ([], ['analysis'], 'An analysis board, no screen.'),
+    'Needed': ([], ['analysis'], 'An analysis board: what the school needs, no screen.'),
+    'Actions': ([], ['analysis'], 'An analysis board, no screen.'),
+    'Simplification': ([], ['analysis'], 'An analysis board, no screen.'),
     'Gaps': ([], ['analysis'], 'An analysis board, no screen.'),
 }
 
 SITE_ROWS = {'rowSite', 'rowMijn', 'rowHuisstijl'}
 SCHOOL_SETS = {'wilgenboom', 'vaartveld', 'esdoornveen', 'warmtepompacademie'}
-SCHOOL_APP_BOARDS = re.compile(r'^(Lq|Nc|Lp|AppZijbalk|WerkKop)')
+SCHOOL_APP_BOARDS = re.compile(r'^(Lq|Nc|Lp|AppSidebar|WorkHeader)')
 
 
 def norm(html):
@@ -806,7 +806,7 @@ def detect_site(h, markup, script, name, title):
         page = markup[:markup.find(dlg)]
     t = text_of(page)
     tl = title.lower()
-    mijn = 'MijnMenu' in markup or rx(r'signed-in="\{\{ true \}\}"', markup)
+    mijn = 'MyMenu' in markup or rx(r'signed-in="\{\{ true \}\}"', markup)
     h.pattern('site-mijn' if mijn else 'site')
     if mijn and rx(r'signed-in="\{\{ true \}\}"', markup):
         h.add(PQ + 'AccountArea', 'signed-in header', 'medium')

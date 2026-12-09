@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mail: several conversations selected with the bulk bar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; box-sizing: border-box; width: 1440px; height: 4146px; padding: 28px 24px; display: flex; flex-direction: column; gap: 24px; overflow: hidden">
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+    <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">a</span> &nbsp;Five conversations selected, a range among them: the bulk bar takes the place of the list head with Archive, Delete and Move to folder on one row and More beside the count; the reading pane says what is selected</figcaption>
+    <div style="height: 1013px; box-sizing: border-box; display: flex; flex-direction: column; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      <dc-import name="MlHeader" hint-size="100%,55px"></dc-import>
+      <div style="display: flex; flex: 1 1 auto; min-height: 0">
+        <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="MlNav" active="Inbox" hint-size="264px,945px"></dc-import></div>
+        <section aria-label="Inbox, 5 conversations selected" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: hidden">
+          <div role="toolbar" aria-label="Actions for the selected conversations" style="flex: none; display: flex; flex-direction: column; background: #eaf0f7; border-bottom: 1px solid #e4e6ea">
+            <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+              <button type="button" role="checkbox" aria-checked="mixed" aria-label="Select all conversations" title="Select all conversations" style="{{ boxMixed }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <strong style="flex: 1 1 auto; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">5 selected</strong>
+              <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for the selected conversations" style="{{ bulkBtn }}">More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button type="button" aria-label="Clear the selection" title="Clear the selection" style="flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px">
+              <sc-for list="{{ bulkText }}" as="b" hint-placeholder-count="3"><button type="button" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="{{ bulkBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg>{{ b.label }}<sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></sc-if></button></sc-for>
+            </div>
+          </div>
+          <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+              <li style="{{ r.style }}">
+                <div style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 14px; color: #1b1c1d">
+                  <span role="checkbox" aria-checked="{{ r.checked }}" aria-label="Select {{ r.from }}: {{ r.subject }}" style="margin-top: 9px; {{ r.box }}"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+                  <span style="{{ r.avatar }}">{{ r.initials }}</span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.sender }}">{{ r.from }}</span><sc-if value="{{ r.hasCount }}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.count }}</span></sc-if><span style="flex: 1 1 auto"></span><span style="{{ r.dateStyle }}">{{ r.date }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.subjectStyle }}">{{ r.subject }}</span><sc-if value="{{ r.hasAttach }}" hint-placeholder-val="{{ true }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 2px; color: #5e6168; font-size: 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.attachIcon }}"></path></svg>{{ r.attachCount }}</span></sc-if><sc-if value="{{ r.starred }}" hint-placeholder-val="{{ true }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ff9d2e" stroke="#ff9d2e" stroke-width="1.75" stroke-linejoin="round" aria-label="Starred" role="img" style="flex: none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg></sc-if></span>
+                    <span style="display: flex; align-items: center; gap: 8px; height: 20px"><sc-if value="{{ r.hasWp }}" hint-placeholder-val="{{ true }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 7px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; line-height: 1; white-space: nowrap"><span style="{{ r.chipType }}">{{ r.wpType }}</span><span style="color: #3d4047">{{ r.wpNumber }}</span><span style="{{ r.chipDot }}"></span><span style="color: #3d4047">{{ r.wpStatus }}</span></span></sc-if><span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.snippet }}</span></span>
+                  </span>
+                </div>
+              </li>
+            </sc-for>
+          </ol>
+        </section>
+        <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 40px; background: #f5f6f8; text-align: center">
+          <span style="width: 64px; height: 64px; border-radius: 32px; background: #ffffff; border: 1px solid #e4e6ea; display: inline-flex; align-items: center; justify-content: center; color: #5e6168; margin-bottom: 8px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3">5 conversations selected</h2>
+        </main>
+      </div>
+    </div>
+  </figure>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">b</span> &nbsp;The selection dragged onto the folder Voorbeeldzaken: the folder lights up, the ghost says what moves and what a drop does</figcaption>
+      <div style="position: relative; height: 600px; box-sizing: border-box; display: flex; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="MlNav" active="Inbox" hint-size="264px,600px"></dc-import></div>
+        <section aria-label="Inbox, 5 conversations selected" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: hidden">
+          <div role="toolbar" aria-label="Actions for the selected conversations" style="flex: none; display: flex; flex-direction: column; background: #eaf0f7; border-bottom: 1px solid #e4e6ea">
+            <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+              <button type="button" role="checkbox" aria-checked="mixed" aria-label="Select all conversations" title="Select all conversations" style="{{ boxMixed }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <strong style="flex: 1 1 auto; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">5 selected</strong>
+              <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for the selected conversations" style="{{ bulkBtn }}">More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button type="button" aria-label="Clear the selection" title="Clear the selection" style="flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px">
+              <sc-for list="{{ bulkText }}" as="b" hint-placeholder-count="3"><button type="button" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="{{ bulkBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg>{{ b.label }}<sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></sc-if></button></sc-for>
+            </div>
+          </div>
+          <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{ rowsShort }}" as="r" hint-placeholder-count="5">
+              <li style="{{ r.style }}">
+                <div style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 14px; color: #1b1c1d">
+                  <span role="checkbox" aria-checked="{{ r.checked }}" aria-label="Select {{ r.from }}: {{ r.subject }}" style="margin-top: 9px; {{ r.box }}"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+                  <span style="{{ r.avatar }}">{{ r.initials }}</span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.sender }}">{{ r.from }}</span><sc-if value="{{ r.hasCount }}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.count }}</span></sc-if><span style="flex: 1 1 auto"></span><span style="{{ r.dateStyle }}">{{ r.date }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.subjectStyle }}">{{ r.subject }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 8px; height: 20px"><span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.snippet }}</span></span>
+                  </span>
+                </div>
+              </li>
+            </sc-for>
+          </ol>
+        </section>
+        <main style="flex: 1 1 0; min-width: 0; background: #f5f6f8"></main>
+        <span aria-hidden="true" style="position: absolute; left: 12px; top: 444px; width: 221px; height: 34px; box-sizing: border-box; border-radius: var(--sc-radius, 8px); background: rgba(54,105,165,0.12); outline: 2px dashed #3669a5; outline-offset: -2px; z-index: 11"></span>
+        <div aria-hidden="true" style="position: absolute; left: 244px; top: 426px; width: 320px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border: 1px solid #3669a5; border-radius: var(--sc-radius, 8px); box-shadow: 0 8px 20px rgba(27,28,29,0.22); transform: rotate(-2deg); z-index: 12; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px">
+            <span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">JK</span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 16px"><strong style="font-size: 13px; font-weight: 600">5 conversations</strong><span style="font-size: 12px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Gantt export cuts off the last week, and 4 more</span></span>
+          </div>
+          <div role="status" style="display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; background: #1b1c1d; color: #ffffff; font-size: 12px; font-weight: 600; white-space: nowrap"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12"></path></svg>Drop to move 5 conversations to Voorbeeldzaken</div>
+        </div>
+      </div>
+    </figure>
+
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">c</span> &nbsp;The More menu of the bulk bar open: mark as read, labels, star, important, unread, spam, not spam and forward as attachments for the 5 selected</figcaption>
+      <div style="position: relative; height: 600px; box-sizing: border-box; display: flex; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <section aria-label="Inbox, 5 conversations selected" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: visible">
+          <div role="toolbar" aria-label="Actions for the selected conversations" style="flex: none; display: flex; flex-direction: column; background: #eaf0f7; border-bottom: 1px solid #e4e6ea">
+            <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+              <button type="button" role="checkbox" aria-checked="mixed" aria-label="Select all conversations" title="Select all conversations" style="{{ boxMixed }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <strong style="flex: 1 1 auto; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">5 selected</strong>
+              <span style="position: relative; display: inline-flex"><button type="button" aria-haspopup="menu" aria-expanded="true" aria-label="More actions for the selected conversations" style="{{ bulkBtnOn }}">More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+                <div role="menu" aria-label="More actions for the selected conversations" style="position: absolute; right: 0; top: 40px; width: 340px; padding: 8px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); z-index: 10; display: flex; flex-direction: column; gap: 2px">
+                  <div style="padding: 4px 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">For the 5 selected</div>
+                  <sc-for list="{{ moreItems }}" as="b" hint-placeholder-count="8"><button type="button" role="menuitem" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg><span style="flex: 1 1 auto">{{ b.label }}</span><sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #5e6168"><path d="m9 18 6-6-6-6"></path></svg></sc-if></button></sc-for>
+                </div></span>
+              <button type="button" aria-label="Clear the selection" title="Clear the selection" style="flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px">
+              <sc-for list="{{ bulkText }}" as="b" hint-placeholder-count="3"><button type="button" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="{{ bulkBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg>{{ b.label }}<sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></sc-if></button></sc-for>
+            </div>
+          </div>
+          <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{ rowsShort }}" as="r" hint-placeholder-count="5">
+              <li style="{{ r.style }}">
+                <div style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 14px; color: #1b1c1d">
+                  <span role="checkbox" aria-checked="{{ r.checked }}" aria-label="Select {{ r.from }}: {{ r.subject }}" style="margin-top: 9px; {{ r.box }}"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+                  <span style="{{ r.avatar }}">{{ r.initials }}</span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.sender }}">{{ r.from }}</span><sc-if value="{{ r.hasCount }}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.count }}</span></sc-if><span style="flex: 1 1 auto"></span><span style="{{ r.dateStyle }}">{{ r.date }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.subjectStyle }}">{{ r.subject }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 8px; height: 20px"><span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.snippet }}</span></span>
+                  </span>
+                </div>
+              </li>
+            </sc-for>
+          </ol>
+        </section>
+        <main style="flex: 1 1 0; min-width: 0; background: #f5f6f8"></main>
+      </div>
+    </figure>
+
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">d</span> &nbsp;Keyboard shortcuts, opened from Help (?) in the top bar: every key the list understands</figcaption>
+      <div style="position: relative; height: 393px; box-sizing: border-box; display: flex; flex-direction: column; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <dc-import name="MlHeader" hint-size="100%,55px"></dc-import>
+        <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 32px 40px; background: #f5f6f8; text-align: center">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3">5 conversations selected</h2>
+          <span style="display: inline-flex">
+            <div role="dialog" aria-label="Keyboard shortcuts for the list" style="position: absolute; right: 124px; top: 60px; width: 360px; padding: 12px 14px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); z-index: 10; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: #1b1c1d; text-align: left">
+              <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Keyboard shortcuts in the list</div>
+              <span style="display: flex; align-items: center; gap: 6px"><kbd style="{{ kbd }}">↑</kbd><kbd style="{{ kbd }}">↓</kbd>Move through the list</span>
+              <span style="display: flex; align-items: center; gap: 6px"><kbd style="{{ kbd }}">Home</kbd><kbd style="{{ kbd }}">End</kbd>First or last conversation</span>
+              <span style="display: flex; align-items: center; gap: 6px"><kbd style="{{ kbd }}">Shift</kbd>+<kbd style="{{ kbd }}">↑</kbd><kbd style="{{ kbd }}">↓</kbd>Extend the selection</span>
+              <span style="display: flex; align-items: center; gap: 6px"><kbd style="{{ kbd }}">Ctrl</kbd>or<kbd style="{{ kbd }}">Cmd</kbd>+<kbd style="{{ kbd }}">A</kbd>Select all conversations</span>
+              <span style="display: flex; align-items: center; gap: 6px"><kbd style="{{ kbd }}">Esc</kbd>Clear the selection</span>
+            </div>
+          </span>
+        </main>
+      </div>
+    </figure>
+
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">e</span> &nbsp;The drafts folder with two drafts selected: Delete 2 drafts asks for confirmation, because a deleted draft cannot be brought back</figcaption>
+      <div style="position: relative; height: 380px; box-sizing: border-box; display: flex; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <section aria-label="Drafts, 2 selected" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: hidden">
+          <div role="toolbar" aria-label="Actions for the selected drafts" style="flex: none; display: flex; flex-direction: column; background: #eaf0f7; border-bottom: 1px solid #e4e6ea">
+            <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+              <button type="button" role="checkbox" aria-checked="mixed" aria-label="Select all drafts" style="{{ boxMixed }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <strong style="flex: 1 1 auto; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">2 selected</strong>
+              <button type="button" aria-label="Clear the selection" title="Clear the selection" style="flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px; padding: 0 16px 12px">
+              <button type="button" aria-haspopup="dialog" aria-expanded="true" style="{{ bulkBtn }}; color: #cc0000"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>Delete 2 drafts</button>
+            </div>
+          </div>
+          <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{ drafts }}" as="d" hint-placeholder-count="3">
+              <li style="{{ d.style }}">
+                <div style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 14px; color: #1b1c1d">
+                  <span role="checkbox" aria-checked="{{ d.checked }}" aria-label="Select draft: {{ d.subject }}" style="margin-top: 9px; {{ d.box }}"><sc-if value="{{ d.on }}" hint-placeholder-val="{{ true }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+                  <span style="flex: none; width: 32px; height: 32px; margin-top: 2px; border-radius: 16px; background: #234a78; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">OB</span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px">To {{ d.to }}</span><span style="flex: 1 1 auto"></span><span style="flex: none; font-size: 12px; color: #5e6168">{{ d.date }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: #1b1c1d">{{ d.subject }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="flex: none; display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font-size: 11px; font-weight: 600; line-height: 1; color: #3d4047; white-space: nowrap">Draft</span><span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.snippet }}</span></span>
+                  </span>
+                </div>
+              </li>
+            </sc-for>
+          </ol>
+        </section>
+        <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: #f5f6f8; text-align: center">
+          <span style="font-size: 14px; color: #5e6168">2 drafts selected</span>
+        </main>
+        <div role="alertdialog" aria-labelledby="ls-del-title" aria-describedby="ls-del-text" style="position: absolute; left: 152px; top: 100px; width: 380px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 8px; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 8px 24px rgba(27,28,29,0.18); z-index: 10">
+          <h3 id="ls-del-title" style="margin: 0; font-size: 16px; font-weight: 700; line-height: 22px">Delete 2 drafts?</h3>
+          <p id="ls-del-text" style="margin: 0; font-size: 14px; line-height: 21px; color: #3d4047">Deleting a draft cannot be undone.</p>
+          <div style="display: flex; gap: 8px; margin-top: 8px">
+            <button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #a30000; border-radius: var(--sc-radius, 8px); background: #cc0000; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Delete 2 drafts</button>
+            <button type="button" style="height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <figcaption style="{{ cap }}"><span style="color: #5e6168; font-weight: 400">f</span> &nbsp;The reading pane while five conversations are selected: a summary card with the count, who they are from, what they carry, and the four actions of the bulk bar once more where the eye already is</figcaption>
+      <div style="position: relative; height: 560px; box-sizing: border-box; display: flex; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="MlNav" active="Inbox" hint-size="264px,560px"></dc-import></div>
+        <section aria-label="Inbox, 5 conversations selected" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: hidden">
+          <div role="toolbar" aria-label="Actions for the selected conversations" style="flex: none; display: flex; flex-direction: column; background: #eaf0f7; border-bottom: 1px solid #e4e6ea">
+            <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+              <button type="button" role="checkbox" aria-checked="mixed" aria-label="Select all conversations" title="Select all conversations" style="{{ boxMixed }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <strong style="flex: 1 1 auto; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">5 selected</strong>
+              <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for the selected conversations" style="{{ bulkBtn }}">More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button type="button" aria-label="Clear the selection" title="Clear the selection" style="flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px">
+              <sc-for list="{{ bulkText }}" as="b" hint-placeholder-count="3"><button type="button" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="{{ bulkBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg>{{ b.label }}<sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></sc-if></button></sc-for>
+            </div>
+          </div>
+          <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{ rowsShort }}" as="r" hint-placeholder-count="5">
+              <li style="{{ r.style }}">
+                <div style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 14px; color: #1b1c1d">
+                  <span role="checkbox" aria-checked="{{ r.checked }}" aria-label="Select {{ r.from }}: {{ r.subject }}" style="margin-top: 9px; {{ r.box }}"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+                  <span style="{{ r.avatar }}">{{ r.initials }}</span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.sender }}">{{ r.from }}</span><sc-if value="{{ r.hasCount }}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.count }}</span></sc-if><span style="flex: 1 1 auto"></span><span style="{{ r.dateStyle }}">{{ r.date }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.subjectStyle }}">{{ r.subject }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 8px; height: 20px"><span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.snippet }}</span></span>
+                  </span>
+                </div>
+              </li>
+            </sc-for>
+          </ol>
+        </section>
+        <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; background: #f5f6f8">
+          <section aria-label="Summary of the 5 selected conversations" style="width: 100%; max-width: 420px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 20px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px)">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span style="flex: none; width: 40px; height: 40px; border-radius: 20px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>
+              <h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3">5 conversations selected</h2>
+            </div>
+            <dl style="margin: 0; display: grid; grid-template-columns: 72px 1fr; gap: 6px 12px; font-size: 14px; line-height: 20px">
+              <dt style="color: #5e6168">From</dt><dd style="margin: 0">Bas Hendriks, Jana Köhler, OpenProject notifications, People Team and Sovereign Tech Weekly</dd>
+              <dt style="color: #5e6168">Carrying</dt><dd style="margin: 0">14 messages, 3 unread, 2 with attachments, 2 linked to a work package</dd>
+              <dt style="color: #5e6168">Dates</dt><dd style="margin: 0">Yesterday to today 06:00</dd>
+            </dl>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 12px; border-top: 1px solid #eef0f3">
+              <sc-for list="{{ summaryActions }}" as="b" hint-placeholder-count="4"><button type="button" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="{{ bulkBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg>{{ b.label }}<sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></sc-if></button></sc-for>
+            </div>
+          </section>
+        </main>
+      </div>
+    </figure>
+
+    <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+      <figcaption style="{{ cap }}"><span style="color: #5e6168; font-weight: 400">g</span> &nbsp;Two conversations with files selected: the More menu of the bulk bar adds New message with their attachments at its foot, which gathers the four files into one new message</figcaption>
+      <div style="position: relative; height: 560px; box-sizing: border-box; display: flex; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <section aria-label="Inbox, 2 conversations selected" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: visible">
+          <div role="toolbar" aria-label="Actions for the selected conversations" style="flex: none; display: flex; flex-direction: column; background: #eaf0f7; border-bottom: 1px solid #e4e6ea">
+            <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+              <button type="button" role="checkbox" aria-checked="mixed" aria-label="Select all conversations" title="Select all conversations" style="{{ boxMixed }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+              <strong style="flex: 1 1 auto; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">2 selected</strong>
+              <span style="position: relative; display: inline-flex"><button type="button" aria-haspopup="menu" aria-expanded="true" aria-label="More actions for the selected conversations" style="{{ bulkBtnOn }}">More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+                <div role="menu" aria-label="More actions for the selected conversations" style="position: absolute; right: 0; top: 40px; width: 340px; padding: 8px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); z-index: 10; display: flex; flex-direction: column; gap: 2px">
+                  <div style="padding: 4px 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">For the 2 selected</div>
+                  <sc-for list="{{ moreItemsTwo }}" as="b" hint-placeholder-count="9"><sc-if value="{{ b.sep }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span></sc-if><button type="button" role="menuitem" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg><span style="flex: 1 1 auto">{{ b.label }}</span><sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #5e6168"><path d="m9 18 6-6-6-6"></path></svg></sc-if><sc-if value="{{ b.hasHint }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5e6168; white-space: nowrap">{{ b.hint }}</span></sc-if></button></sc-for>
+                </div></span>
+              <button type="button" aria-label="Clear the selection" title="Clear the selection" style="flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px">
+              <sc-for list="{{ bulkText }}" as="b" hint-placeholder-count="3"><button type="button" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="{{ bulkBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg>{{ b.label }}<sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></sc-if></button></sc-for>
+            </div>
+          </div>
+          <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+            <sc-for list="{{ rowsTwo }}" as="r" hint-placeholder-count="5">
+              <li style="{{ r.style }}">
+                <div style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 14px; color: #1b1c1d">
+                  <span role="checkbox" aria-checked="{{ r.checked }}" aria-label="Select {{ r.from }}: {{ r.subject }}" style="margin-top: 9px; {{ r.box }}"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+                  <span style="{{ r.avatar }}">{{ r.initials }}</span>
+                  <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.sender }}">{{ r.from }}</span><sc-if value="{{ r.hasCount }}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.count }}</span></sc-if><span style="flex: 1 1 auto"></span><span style="{{ r.dateStyle }}">{{ r.date }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.subjectStyle }}">{{ r.subject }}</span><sc-if value="{{ r.hasAttach }}" hint-placeholder-val="{{ true }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 2px; color: #5e6168; font-size: 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.attachIcon }}"></path></svg>{{ r.attachCount }}</span></sc-if></span>
+                    <span style="display: flex; align-items: center; gap: 8px; height: 20px"><span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.snippet }}</span></span>
+                  </span>
+                </div>
+              </li>
+            </sc-for>
+          </ol>
+        </section>
+        <main style="flex: 1 1 0; min-width: 0; background: #f5f6f8"></main>
+      </div>
+    </figure>
+
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+    <figcaption style="{{ cap }}"><span style="color: #5e6168; font-weight: 400">h</span> &nbsp;What New message with their attachments opens: the compose panel at the right with the four files of the two selected conversations already attached, no recipient and no subject yet; the selection stays in the list</figcaption>
+    <div style="position: relative; height: 640px; box-sizing: border-box; display: flex; background: #f5f6f8; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="MlNav" active="Inbox" hint-size="264px,640px"></dc-import></div>
+      <section aria-label="Inbox, 2 conversations selected" style="flex: 0 0 410px; width: 410px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-right: 1px solid #e4e6ea; overflow: hidden">
+        <div role="toolbar" aria-label="Actions for the selected conversations" style="flex: none; display: flex; flex-direction: column; background: #eaf0f7; border-bottom: 1px solid #e4e6ea">
+          <div style="display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 8px 0 16px; box-sizing: border-box">
+            <button type="button" role="checkbox" aria-checked="mixed" aria-label="Select all conversations" title="Select all conversations" style="{{ boxMixed }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"></path></svg></button>
+            <strong style="flex: 1 1 auto; font-size: 20px; font-weight: 700; line-height: 1.2; white-space: nowrap">2 selected</strong>
+            <button type="button" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for the selected conversations" style="{{ bulkBtn }}">More<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+            <button type="button" aria-label="Clear the selection" title="Clear the selection" style="flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px">
+            <sc-for list="{{ bulkText }}" as="b" hint-placeholder-count="3"><button type="button" aria-label="{{ b.aria }}" aria-haspopup="{{ b.popup }}" style="{{ bulkBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ b.icon }}"></path></svg>{{ b.label }}<sc-if value="{{ b.hasChevron }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></sc-if></button></sc-for>
+          </div>
+        </div>
+        <ol style="flex: none; list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column">
+          <sc-for list="{{ rowsTwo }}" as="r" hint-placeholder-count="5">
+            <li style="{{ r.style }}">
+              <div style="display: flex; align-items: flex-start; gap: 8px; height: 78px; box-sizing: border-box; padding: 9px 14px 9px 14px; color: #1b1c1d">
+                <span role="checkbox" aria-checked="{{ r.checked }}" aria-label="Select {{ r.from }}: {{ r.subject }}" style="margin-top: 9px; {{ r.box }}"><sc-if value="{{ r.on }}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></span>
+                <span style="{{ r.avatar }}">{{ r.initials }}</span>
+                <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column">
+                  <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.sender }}">{{ r.from }}</span><sc-if value="{{ r.hasCount }}" hint-placeholder-val="{{ true }}"><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.count }}</span></sc-if><span style="flex: 1 1 auto"></span><span style="{{ r.dateStyle }}">{{ r.date }}</span></span>
+                  <span style="display: flex; align-items: center; gap: 6px; height: 20px"><span style="{{ r.subjectStyle }}">{{ r.subject }}</span><sc-if value="{{ r.hasAttach }}" hint-placeholder-val="{{ true }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 2px; color: #5e6168; font-size: 12px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.attachIcon }}"></path></svg>{{ r.attachCount }}</span></sc-if></span>
+                  <span style="display: flex; align-items: center; gap: 8px; height: 20px"><span style="flex: 1 1 auto; min-width: 0; font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.snippet }}</span></span>
+                </span>
+              </div>
+            </li>
+          </sc-for>
+        </ol>
+      </section>
+      <main style="flex: 1 1 0; min-width: 0; background: #f5f6f8"></main>
+      <section aria-label="Compose: new message with 4 attachments" style="flex: 0 0 440px; width: 440px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-left: 1px solid #e4e6ea; overflow: hidden">
+        <div style="flex: none; display: flex; align-items: center; gap: 4px; height: 52px; padding: 0 8px 0 16px; background: #234a78; color: #ffffff">
+          <span style="flex: 1 1 auto; min-width: 0; font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">New message</span>
+          <button type="button" aria-label="Close the message" style="width: 34px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #ffffff; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <label style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid #e4e6ea; font-size: 14px"><span style="flex: none; width: 56px; color: #5e6168">To</span><input type="text" placeholder="Name or address" aria-label="To" style="flex: 1 1 auto; min-width: 0; height: 32px; border: 0; background: transparent; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; outline: none"></label>
+        <label style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-bottom: 1px solid #e4e6ea; font-size: 14px"><span style="flex: none; width: 56px; color: #5e6168">Subject</span><input type="text" aria-label="Subject" style="flex: 1 1 auto; min-width: 0; height: 32px; border: 0; background: transparent; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; outline: none"></label>
+        <div role="textbox" aria-multiline="true" aria-label="Message body" style="flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 12px 16px; font-size: 14px; line-height: 21px; color: #1b1c1d"><span style="display: inline-block; width: 1px; height: 16px; background: #1b1c1d; vertical-align: text-bottom"></span></div>
+        <div aria-label="4 attachments, 2.3 MB" style="display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-top: 1px solid #e4e6ea">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: #5e6168">4 ATTACHMENTS, 2.3 MB</span>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+            <sc-for list="{{ carried }}" as="c" hint-placeholder-count="4">
+              <span style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 8px; box-sizing: border-box; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #ffffff; min-width: 0"><span style="{{ c.badge }}">{{ c.ext }}</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 15px"><span style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.name }}</span><span style="font-size: 11px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.meta }}</span></span><button type="button" aria-label="Remove {{ c.name }}" style="flex: none; width: 24px; height: 24px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; padding: 12px 14px 14px; border-top: 1px solid #eef0f3">
+          <button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px; border: 1px solid var(--sc-action-deep, #234a78); border-radius: var(--sc-radius, 8px); background: var(--sc-action, #3669a5); color: #ffffff; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4ZM22 2 11 13"></path></svg>Send</button>
+          <button type="button" aria-label="Attach a file" title="Attach a file" style="width: 40px; height: 40px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg></button>
+          <span style="flex: 1 1 auto"></span>
+          <span style="font-size: 13px; color: #5e6168">Draft saved 09:52</span>
+        </div>
+      </section>
+    </div>
+  </figure>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const I = {
+      archive: 'M21 8v13H3V8M1 3h22v5H1zM10 12h4',
+      spam: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 8v4M12 16h.01',
+      trash: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+      star: 'm12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z',
+      flag: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+      mailOpen: 'M21.2 8.4c.5.38.8.97.8 1.6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V10a2 2 0 0 1 .8-1.6l8-6a2 2 0 0 1 2.4 0l8 6zM22 10l-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 10',
+      mail: 'M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6',
+      shieldOff: 'M19.7 14a6.9 6.9 0 0 0 .3-2V5l-8-3-3.2 1.2M4.7 4.7 4 5v7c0 6 8 10 8 10a20.3 20.3 0 0 0 5.6-4.4M1 1l22 22',
+      move: 'm15 10 5 5-5 5M4 4v7a4 4 0 0 0 4 4h12',
+      tag: 'M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01',
+      forward: 'm15 17 5-5-5-5M4 18v-2a4 4 0 0 1 4-4h12'
+    };
+    // The bulk bar takes the place of the list head when something is selected: the count and More on the first line, Archive, Delete and Move to folder on the line under it. Mark all as read belongs to the folder menu, not here.
+    // Calm fix (after round 7): Mark as read and Labels fold into More, the More rows carry no hints, the reading pane says only what is selected, the keys open from Help (?), and Delete drafts asks for confirmation instead of a standing sentence.
+    const bulkBtn = 'flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap';
+    const bulkBtnOn = 'flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px; border: 1px solid #1b1c1d; border-radius: var(--sc-radius, 8px); background: #1b1c1d; color: #ffffff; font: 600 14px \'Fira Sans\', sans-serif; white-space: nowrap';
+    const boxMixed = 'flex: none; width: 18px; height: 18px; padding: 0; box-sizing: border-box; border: 1px solid #3669a5; border-radius: 3px; background: #3669a5; color: #ffffff; display: inline-flex; align-items: center; justify-content: center';
+    const bulkText = [
+      ['Archive', 'Archive selected', I.archive, 'false'],
+      ['Delete', 'Delete selected', I.trash, 'false'],
+      ['Move to folder', 'Move selected to a folder', I.move, 'menu']
+    ].map(([label, aria, icon, popup]) => ({ label, aria, icon, popup, hasChevron: popup === 'menu' }));
+    const moreItems = [
+      ['Mark as read', 'Mark selected as read', I.mailOpen, 'false'],
+      ['Labels', 'Edit labels of selected', I.tag, 'menu'],
+      ['Star', 'Star selected', I.star, 'false'],
+      ['Mark as important', 'Mark selected as important', I.flag, 'false'],
+      ['Mark as unread', 'Mark selected as unread', I.mail, 'false'],
+      ['Mark as spam', 'Mark selected as spam', I.spam, 'false'],
+      ['Not spam', 'Mark selected as not spam', I.shieldOff, 'false'],
+      ['Forward as attachments', 'Forward selected as attachments', I.forward, 'false']
+    ].map(([label, aria, icon, popup]) => ({ label, aria, icon, popup, hasChevron: popup === 'menu' }));
+    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
+    const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
+    const ICON = { clip: 'm21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48', image: 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M21 15l-5-5L5 21', calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z' };
+    // The same twelve conversations as MlThreadList, with a checkbox where the unread dot sits.
+    const data = [
+      ['Sven Lindqvist', 'SL', 'Request for a demo, 1,200 users', 1, '07:00', 'We are evaluating OpenProject for all of Malmö Energi, about 1,200 users. Could you show us the Nextcloud link?', { unread: true, starred: true }],
+      ['Bas Hendriks', 'BH', 'Rollout plan phase 2, Voorbeeldzaken', 6, '06:00', 'Good. Then we are go for 2 November. One more request from the department head: can the kick-off move to the afternoon?', { attach: ['clip', ''], wp: ['FEATURE', '#58412', 'in development'] }],
+      ['Jana Köhler', 'JK', 'Gantt export cuts off the last week', 3, '04:00', 'The last week of the plan is missing on the PDF, see the two screenshots. We need the export for the board on Thursday.', { unread: true, attach: ['image', '2'], wp: ['BUG', '#58231', 'in development'] }],
+      ['OpenProject notifications', 'OP', '[Northwind - Bug #58231] Gantt PDF export drops trailing columns', 2, '01:00', 'Priya Raman set the status to in development', { unread: true, op: true }],
+      ['People Team', 'PT', 'Reminder: submit your October hours by Friday', 1, 'Yesterday', 'Please submit your October hours in the time sheet by Friday 16 October.', {}],
+      ['Sovereign Tech Weekly', 'ST', 'Open source in the public sector, issue 41', 1, 'Yesterday', 'In this issue: the Dutch sovereign workplace, procurement in Germany and three new releases.', { unread: true }],
+      ['Jana Köhler', 'JK', 'Angebot Schulung Projektleiter, 12 Personen', 1, '10 Oct', 'Könnten Sie uns ein Angebot für eine Schulung für 12 Projektleiter machen, am liebsten im November?', { unread: true }],
+      ['OpenProject notifications', 'OP', '[Northwind - Feature #58412] Link Nextcloud project folders on rollout', 1, '10 Oct', 'Tom Achterberg mentioned you: can you confirm the folder naming with the ministry?', { op: true }],
+      ['Hetzner Billing', 'HB', 'Invoice 2026-10-0193 is available', 1, '9 Oct', 'Your invoice 2026-10-0193 for September is available in the customer portal.', { attach: ['clip', ''] }],
+      ['Tom Achterberg, Olivia Brandt', 'TA', 'Scope for release 16.5', 8, '9 Oct', 'Agreed, the Gantt fix goes in 16.5 and the OIDC work moves to 16.6.', { wp: ['EPIC', '#57990', 'in review'] }],
+      ['Tom Achterberg', 'TA', 'Invitation: Rollout review Voorbeeldzaken, phase 2', 1, '9 Oct', 'Thursday 15 October, 14:00 to 15:00. Rollout review with Bas and the ministry team.', { attach: ['calendar', ''] }],
+      ['Tom Achterberg', 'TA', 'Fwd: Keycloak realm export for Voorbeeldzaken', 1, '9 Oct', 'Here is the realm export from the Keycloak of the ministry. The client settings are in the attached file.', { attach: ['clip', ''] }]
+    ];
+    const selected = [2, 3, 4, 5, 6];
+    const boxOn = 'flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 3px; border: 1px solid #3669a5; background: #3669a5; color: #ffffff; display: inline-flex; align-items: center; justify-content: center';
+    const boxOff = 'flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 3px; border: 1px solid #828a95; background: #ffffff; display: inline-flex';
+    const rows = data.map(([from, initials, subject, count, date, snippet, o], i) => {
+      const n = i + 1;
+      const on = selected.includes(n);
+      const unread = !!o.unread;
+      const st = o.wp ? STATUS[o.wp[2]] : null;
+      const focus = n === 6;
+      return {
+        from, initials, subject, date, snippet, count: count > 1 ? count : '', hasCount: count > 1,
+        on, checked: on ? 'true' : 'false', box: on ? boxOn : boxOff,
+        style: 'border-bottom: 1px solid #e4e6ea; ' + (on ? 'background: #eaf0f7; box-shadow: inset 3px 0 0 #3669a5' + (focus ? ', inset 0 0 0 2px #3669a5' : '') + ';' : 'background: #ffffff;'),
+        avatar: 'flex: none; width: 32px; height: 32px; margin-top: 2px; border-radius: ' + (o.op ? 'var(--sc-radius, 8px)' : '16px') + '; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; ' + (o.op ? 'background: #1b1c1d; color: #ffffff' : 'background: #eaf0f7; color: #234a78'),
+        sender: 'min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; ' + (unread ? 'font-weight: 700' : 'font-weight: 400'),
+        dateStyle: 'flex: none; font-size: 12px; ' + (unread ? 'color: #1b1c1d; font-weight: 600' : 'color: #5e6168'),
+        subjectStyle: 'flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: #1b1c1d; ' + (unread ? 'font-weight: 600' : 'font-weight: 400'),
+        hasAttach: !!o.attach, attachIcon: o.attach ? ICON[o.attach[0]] : '', attachCount: o.attach ? o.attach[1] : '',
+        starred: !!o.starred, hasWp: !!o.wp,
+        wpType: o.wp ? o.wp[0] : '', wpNumber: o.wp ? o.wp[1] : '', wpStatus: o.wp ? o.wp[2] : '',
+        chipType: 'font-weight: 700; letter-spacing: 0.04em; color: ' + (o.wp ? TYPE[o.wp[0]] : '#3d4047'),
+        chipDot: 'flex: none; display: inline-block; width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; ' + (st ? 'background: ' + st[0] + '; border: 1.5px solid ' + st[1] : '')
+      };
+    });
+    const kbd = 'display: inline-flex; align-items: center; height: 20px; padding: 0 6px; box-sizing: border-box; border: 1px solid #828a95; border-bottom-width: 2px; border-radius: 4px; background: #ffffff; font: 600 11px \'Fira Sans\', sans-serif; color: #3d4047';
+    const drafts = [
+      ['Bas Hendriks', 'Re: Rollout plan phase 2, Voorbeeldzaken', 'Today 07:10', 'The afternoon works for us. I will send a new invitation for the kick-off.', true],
+      ['Sven Lindqvist', 'Re: Request for a demo, 1,200 users', 'Today 06:52', 'Thank you for your interest. We can show the Nextcloud link in a 45 minute session next week.', true],
+      ['Jana Köhler', 'Re: Angebot Schulung Projektleiter', '10 Oct', 'Sehr geehrte Frau Köhler, gerne schicke ich Ihnen', false]
+    ].map(([to, subject, date, snippet, on]) => ({ to, subject, date, snippet, on, checked: on ? 'true' : 'false', box: on ? boxOn : boxOff, style: 'border-bottom: 1px solid #e4e6ea; ' + (on ? 'background: #eaf0f7; box-shadow: inset 3px 0 0 #3669a5;' : 'background: #ffffff;') }));
+    const rowsShort = rows.slice(0, 6);
+    // Round 8 frames f to h: the summary card in the reading pane, New message with their attachments in the More menu, and the compose panel it opens.
+    const cap = 'font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px; height: 32px';
+    const summaryActions = [
+      ['Archive', 'Archive the 5 selected', I.archive, 'false'],
+      ['Move to folder', 'Move the 5 selected to a folder', I.move, 'menu'],
+      ['Labels', 'Edit labels of the 5 selected', I.tag, 'menu'],
+      ['Delete', 'Delete the 5 selected', I.trash, 'false']
+    ].map(([label, aria, icon, popup]) => ({ label, aria, icon, popup, hasChevron: popup === 'menu' }));
+    // Two conversations with files selected: Bas (2 and 3 in the list), both carrying attachments.
+    const selectedTwo = [2, 3];
+    const rowsTwo = data.slice(0, 5).map(([from, initials, subject, count, date, snippet, o], i) => {
+      const n = i + 1;
+      const on = selectedTwo.includes(n);
+      const unread = !!o.unread;
+      return {
+        from, initials, subject, date, snippet, count: count > 1 ? count : '', hasCount: count > 1,
+        on, checked: on ? 'true' : 'false', box: on ? boxOn : boxOff,
+        style: 'border-bottom: 1px solid #e4e6ea; ' + (on ? 'background: #eaf0f7; box-shadow: inset 3px 0 0 #3669a5;' : 'background: #ffffff;'),
+        avatar: 'flex: none; width: 32px; height: 32px; margin-top: 2px; border-radius: ' + (o.op ? 'var(--sc-radius, 8px)' : '16px') + '; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; ' + (o.op ? 'background: #1b1c1d; color: #ffffff' : 'background: #eaf0f7; color: #234a78'),
+        sender: 'min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; ' + (unread ? 'font-weight: 700' : 'font-weight: 400'),
+        dateStyle: 'flex: none; font-size: 12px; ' + (unread ? 'color: #1b1c1d; font-weight: 600' : 'color: #5e6168'),
+        subjectStyle: 'flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; color: #1b1c1d; ' + (unread ? 'font-weight: 600' : 'font-weight: 400'),
+        hasAttach: !!o.attach, attachIcon: o.attach ? ICON[o.attach[0]] : '', attachCount: o.attach ? o.attach[1] : ''
+      };
+    });
+    const moreItemsTwo = [
+      ['Mark as read', 'Mark selected as read', I.mailOpen, 'false', false, ''],
+      ['Labels', 'Edit labels of selected', I.tag, 'menu', false, ''],
+      ['Star', 'Star selected', I.star, 'false', false, ''],
+      ['Mark as important', 'Mark selected as important', I.flag, 'false', false, ''],
+      ['Mark as unread', 'Mark selected as unread', I.mail, 'false', false, ''],
+      ['Mark as spam', 'Mark selected as spam', I.spam, 'false', false, ''],
+      ['Not spam', 'Mark selected as not spam', I.shieldOff, 'false', false, ''],
+      ['Forward as attachments', 'Forward selected as attachments', I.forward, 'false', false, ''],
+      ['New message with their attachments', 'New message with the attachments of the selected conversations', 'M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z', 'false', true, '4 files']
+    ].map(([label, aria, icon, popup, sep, hint]) => ({ label, aria, icon, popup, sep, hint, hasHint: hint !== '', hasChevron: popup === 'menu' }));
+    const badge = (bg) => 'flex: none; width: 34px; height: 22px; border-radius: var(--sc-radius, 8px); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; color: #ffffff; background: ' + bg;
+    const carried = [
+      ['PDF', 'Rollout-plan-phase-2.pdf', '1.8 MB, from Bas', badge('#ab0000')],
+      ['XLSX', 'oidc-client-settings.xlsx', '46 KB, from Tom', badge('#538b28')],
+      ['PNG', 'gantt-export-week-40.png', '240 KB, from Jana', badge('#005b77')],
+      ['PNG', 'gantt-export-week-41.png', '236 KB, from Jana', badge('#005b77')]
+    ].map(([ext, name, meta, b]) => ({ ext, name, meta, badge: b }));
+    return { bulkBtn, bulkBtnOn, boxMixed, bulkText, moreItems, rows, rowsShort, kbd, drafts, cap, summaryActions, rowsTwo, moreItemsTwo, carried };
+  }
+}
+</script>
+</body>
+</html>

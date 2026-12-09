@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar: appearance, grid and time zones in the settings dialog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; box-sizing: border-box; width: 1440px; height: 5316px; padding: 28px 24px; display: flex; flex-direction: column; gap: 24px; overflow: hidden">
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+    <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">a</span> &nbsp;The settings dialog on View: appearance is read only here, the grid options follow</figcaption>
+    <div style="position: relative; height: 1333px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; display: flex; flex-direction: column; height: 100%; overflow: hidden; position: relative">
+  <dc-import name="MlHeader" app="Calendar" placeholder="Search events, people or #work package" hint-size="100%,55px"></dc-import>
+  <div style="display: flex; flex: 1 1 auto; min-height: 0">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="ClNav" active="Week" hint-size="264px,945px"></dc-import></div>
+    <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: #ffffff; overflow: hidden">
+      <div style="flex: none; display: flex; align-items: baseline; gap: 10px; height: 56px; padding: 0 16px 0 20px; box-sizing: border-box">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 56px; white-space: nowrap">October <span style="font-weight: 400; color: #5e6168">2026</span></h1>
+        <span style="font-size: 12px; color: #5e6168; white-space: nowrap">Week 42</span>
+        <span style="flex: 1 1 auto"></span>
+        <div style="display: flex; align-items: center; gap: 4px; align-self: center">
+          <button type="button" aria-haspopup="menu" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Week<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Today</button>
+        </div>
+      </div>
+      <div style="flex: none; display: flex; height: 34px">
+        <div style="flex: none; width: 84px; display: flex; align-items: flex-end; padding-bottom: 6px; box-sizing: border-box; font-size: 10px; line-height: 12px; letter-spacing: 0.04em; color: #5e6168"><span style="width: 42px; box-sizing: border-box; padding-right: 8px; text-align: right">CEST</span><span style="width: 42px; box-sizing: border-box; padding-right: 8px; text-align: right; opacity: 0.6">UTC</span></div>
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <div style="{{ d.headStyle }}"><span>{{ d.name }}</span><span style="{{ d.numStyle }}">{{ d.n }}</span></div>
+        </sc-for>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; border-top: 1px solid #e4e6ea">
+        <sc-for list="{{ hours }}" as="h" hint-placeholder-count="11">
+          <div style="{{ h.lineStyle }}"></div>
+          <div style="{{ h.localStyle }}">{{ h.local }}</div>
+          <div style="{{ h.utcStyle }}">{{ h.utc }}</div>
+        </sc-for>
+        <div style="position: absolute; top: 0; bottom: 0; left: 84px; right: 0; display: flex">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+            <div style="{{ d.colStyle }}">
+              <sc-for list="{{ d.events }}" as="e" hint-placeholder-count="2">
+                <div aria-hidden="true" style="{{ e.style }}"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ e.title }}</span><span style="font-size: 11px; color: #5e6168; white-space: nowrap">{{ e.time }}</span></div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+    <aside aria-label="Context" style="flex: 0 0 300px; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding: 16px; background: #f5f6f8; overflow: hidden">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Next meeting</h2>
+        <div style="font-size: 14px; font-weight: 600; line-height: 20px">Stand-up</div>
+        <div style="font-size: 12px; color: #5e6168; line-height: 16px">10:00 to 10:15, in 1 h</div>
+      </section>
+    </aside>
+  </div>
+  <div style="position: absolute; inset: 0; z-index: 20; background: rgba(27,28,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding-top: 20px">
+    <div role="dialog" aria-modal="true" aria-labelledby="cl-settings-title" style="width: 960px; min-height: 720px; box-sizing: border-box; display: flex; background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); overflow: hidden">
+      <div style="flex: 0 0 236px; width: 236px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="ClSettingsNav" active="View" hint-size="236px,720px"></dc-import></div>
+      <section aria-label="View" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden">
+        <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 16px 20px 24px; box-sizing: border-box; border-bottom: 1px solid #e4e6ea">
+          <h3 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 24px">View</h3>
+          <button type="button" aria-label="Close settings" style="flex: none; width: 40px; height: 40px; margin: -8px 0; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 24px">
+<p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 21px">These settings apply to every calendar. Changes are saved at once.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #e4e6ea; padding-top: 0; border-top: 0"><div style="display: flex; flex-direction: column; gap: 2px"><h4 style="margin: 0; font-size: 16px; font-weight: 700; line-height: 24px">Appearance</h4><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 21px">Theme, interface scale, language and region apply to all apps of the workspace, not only to the calendar. Change them in your workspace settings; this is what is set now.</p></div><div style="display: flex; flex-direction: column; gap: 2px"><div style="display: flex; align-items: baseline; gap: 12px; min-height: 28px; font-size: 14px; line-height: 20px"><span style="flex: 0 0 150px; color: #5e6168">Theme</span><span>Automatic, follows your device</span></div><div style="display: flex; align-items: baseline; gap: 12px; min-height: 28px; font-size: 14px; line-height: 20px"><span style="flex: 0 0 150px; color: #5e6168">Interface scale</span><span>100%. Makes text and controls of the whole workspace larger or smaller.</span></div><div style="display: flex; align-items: baseline; gap: 12px; min-height: 28px; font-size: 14px; line-height: 20px"><span style="flex: 0 0 150px; color: #5e6168">Language</span><span>English. The app is translated in many languages. Pick the one you read best.</span></div><div style="display: flex; align-items: baseline; gap: 12px; min-height: 28px; font-size: 14px; line-height: 20px"><span style="flex: 0 0 150px; color: #5e6168">Region</span><span>Netherlands. The first day of the week and the date format follow the region unless you set them below.</span></div><a href="#" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 34px; margin-top: 6px; padding: 0 12px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none">Change in your workspace settings<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M14 10l7-7M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></a></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #e4e6ea"><div style="display: flex; flex-direction: column; gap: 2px"><h4 style="margin: 0; font-size: 16px; font-weight: 700; line-height: 24px">Week and time</h4><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 21px">How the calendar writes days and times, for this app only.</p></div><div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><label for="cl-view-weekstart" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Week starts on</span></label><button id="cl-view-weekstart" type="button" aria-haspopup="listbox" style="display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; min-width: 160px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; color: #1b1c1d; font: 400 15px 'Fira Sans', sans-serif; white-space: nowrap"><span>Monday</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #5e6168"><path d="m6 9 6 6 6-6"></path></svg></button></div><fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px"><legend style="padding: 0; margin: 0; float: left; width: 100%; font-weight: 600">Time format</legend><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-timefmt" checked style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">24-hour, 14:00</label><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-timefmt" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">12-hour, 2:00 pm</label></fieldset></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #e4e6ea"><div style="display: flex; flex-direction: column; gap: 2px"><h4 style="margin: 0; font-size: 16px; font-weight: 700; line-height: 24px">Grid</h4><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 21px">What the week and month views show.</p></div><div style="display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><label for="cl-view-weekends" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Show weekends</span></label><span style="display: inline-flex; align-items: center; gap: 10px"><span style="font-size: 13px; color: #538b28; font-weight: 600">Saved</span><button id="cl-view-weekends" type="button" role="switch" aria-checked="true" style="{{ switchOn }}"><span style="{{ knobOn }}"></span></button></span></div><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><label for="cl-view-weeknr" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Show week numbers</span></label><button id="cl-view-weeknr" type="button" role="switch" aria-checked="true" style="{{ switchOn }}"><span style="{{ knobOn }}"></span></button></div><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><label for="cl-view-declined" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Show declined events</span><span style="font-size: 13px; color: #5e6168; line-height: 19px">Off hides events you declined; they stay in the calendar.</span></label><button id="cl-view-declined" type="button" role="switch" aria-checked="false" style="{{ switchOff }}"><span style="{{ knobOff }}"></span></button></div><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><label for="cl-view-monthlimit" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Events per day in month view</span><span style="font-size: 13px; color: #5e6168; line-height: 19px">After this number a day shows a link such as "3 more".</span></label><button id="cl-view-monthlimit" type="button" aria-haspopup="listbox" style="display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; min-width: 160px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; color: #1b1c1d; font: 400 15px 'Fira Sans', sans-serif; white-space: nowrap"><span>3 events</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #5e6168"><path d="m6 9 6 6 6-6"></path></svg></button></div><fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px"><legend style="padding: 0; margin: 0; float: left; width: 100%; font-weight: 600">Time slot size</legend><p style="margin: 0 0 4px; font-size: 13px; color: #5e6168; line-height: 19px">How fine the time grid is. You can also zoom the grid with Ctrl and scroll.</p><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-slot" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">15 minutes</label><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-slot" checked style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">30 minutes</label><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-slot" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">60 minutes</label></fieldset><fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px"><legend style="padding: 0; margin: 0; float: left; width: 100%; font-weight: 600">A click on an event opens</legend><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-editor" checked style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">The quick popover, with the fields you use most</label><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-editor" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">The full editor, with every field</label></fieldset><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><label for="cl-view-maps" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Open locations in</span><span style="font-size: 13px; color: #5e6168; line-height: 19px">A location on an event becomes a link to this maps app.</span></label><button id="cl-view-maps" type="button" aria-haspopup="listbox" style="display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; min-width: 200px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; color: #1b1c1d; font: 400 15px 'Fira Sans', sans-serif; white-space: nowrap"><span>OpenStreetMap</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #5e6168"><path d="m6 9 6 6 6-6"></path></svg></button></div></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+    </div>
+  </figure>
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+    <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">b</span> &nbsp;The same dialog on Time zones, its own entry in the settings navigation</figcaption>
+    <div style="position: relative; height: 1253px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; display: flex; flex-direction: column; height: 100%; overflow: hidden; position: relative">
+  <dc-import name="MlHeader" app="Calendar" placeholder="Search events, people or #work package" hint-size="100%,55px"></dc-import>
+  <div style="display: flex; flex: 1 1 auto; min-height: 0">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="ClNav" active="Week" hint-size="264px,945px"></dc-import></div>
+    <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: #ffffff; overflow: hidden">
+      <div style="flex: none; display: flex; align-items: baseline; gap: 10px; height: 56px; padding: 0 16px 0 20px; box-sizing: border-box">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 56px; white-space: nowrap">October <span style="font-weight: 400; color: #5e6168">2026</span></h1>
+        <span style="font-size: 12px; color: #5e6168; white-space: nowrap">Week 42</span>
+        <span style="flex: 1 1 auto"></span>
+        <div style="display: flex; align-items: center; gap: 4px; align-self: center">
+          <button type="button" aria-haspopup="menu" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Week<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Today</button>
+        </div>
+      </div>
+      <div style="flex: none; display: flex; height: 34px">
+        <div style="flex: none; width: 84px; display: flex; align-items: flex-end; padding-bottom: 6px; box-sizing: border-box; font-size: 10px; line-height: 12px; letter-spacing: 0.04em; color: #5e6168"><span style="width: 42px; box-sizing: border-box; padding-right: 8px; text-align: right">CEST</span><span style="width: 42px; box-sizing: border-box; padding-right: 8px; text-align: right; opacity: 0.6">UTC</span></div>
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <div style="{{ d.headStyle }}"><span>{{ d.name }}</span><span style="{{ d.numStyle }}">{{ d.n }}</span></div>
+        </sc-for>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; border-top: 1px solid #e4e6ea">
+        <sc-for list="{{ hours }}" as="h" hint-placeholder-count="11">
+          <div style="{{ h.lineStyle }}"></div>
+          <div style="{{ h.localStyle }}">{{ h.local }}</div>
+          <div style="{{ h.utcStyle }}">{{ h.utc }}</div>
+        </sc-for>
+        <div style="position: absolute; top: 0; bottom: 0; left: 84px; right: 0; display: flex">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+            <div style="{{ d.colStyle }}">
+              <sc-for list="{{ d.events }}" as="e" hint-placeholder-count="2">
+                <div aria-hidden="true" style="{{ e.style }}"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ e.title }}</span><span style="font-size: 11px; color: #5e6168; white-space: nowrap">{{ e.time }}</span></div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+    <aside aria-label="Context" style="flex: 0 0 300px; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding: 16px; background: #f5f6f8; overflow: hidden">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Next meeting</h2>
+        <div style="font-size: 14px; font-weight: 600; line-height: 20px">Stand-up</div>
+        <div style="font-size: 12px; color: #5e6168; line-height: 16px">10:00 to 10:15, in 1 h</div>
+      </section>
+    </aside>
+  </div>
+  <div style="position: absolute; inset: 0; z-index: 20; background: rgba(27,28,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding-top: 20px">
+    <div role="dialog" aria-modal="true" aria-labelledby="cl-settings-title" style="width: 960px; min-height: 720px; box-sizing: border-box; display: flex; background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); overflow: hidden">
+      <div style="flex: 0 0 236px; width: 236px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="ClSettingsNav" active="Time zones" hint-size="236px,720px"></dc-import></div>
+      <section aria-label="Time zones" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden">
+        <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 16px 20px 24px; box-sizing: border-box; border-bottom: 1px solid #e4e6ea">
+          <h3 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 24px">Time zones</h3>
+          <button type="button" aria-label="Close settings" style="flex: none; width: 40px; height: 40px; margin: -8px 0; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 140px">
+<p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 21px">These settings apply to every calendar. Changes are saved at once.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #e4e6ea"><div style="display: flex; flex-direction: column; gap: 2px"><h4 style="margin: 0; font-size: 16px; font-weight: 700; line-height: 24px">Time zones</h4><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 21px">One zone is yours: the grid and every event use it. Extra zones only add columns at the left.</p></div><div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #e4e6ea; border-left: 3px solid #ff9d2e; border-radius: var(--sc-radius, 8px); background: #fff4e6; font-size: 13px; line-height: 19px; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px; color: #ff9d2e"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"></path></svg><span>Your browser reports UTC, which usually means its time zone is unknown. Events show in Europe/Amsterdam, your time zone, until this is fixed.</span></div><fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px"><legend style="padding: 0; margin: 0; float: left; width: 100%; font-weight: 600">Your time zone</legend><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-tz" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">Follow the browser automatically</label><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-tz" checked style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">Fixed, the zone chosen below</label></fieldset><div style="display: flex; align-items: center; gap: 12px; padding-left: 26px"><label for="cl-view-tzpick" style="font-size: 13px">Zone</label><button id="cl-view-tzpick" type="button" aria-haspopup="listbox" style="display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; height: 40px; min-width: 240px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; color: #1b1c1d; font: 400 15px 'Fira Sans', sans-serif; white-space: nowrap"><span>Europe/Amsterdam, CEST</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #5e6168"><path d="m6 9 6 6 6-6"></path></svg></button></div><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><label for="cl-view-tzask" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Ask to switch when I am somewhere else</span><span style="font-size: 13px; color: #5e6168; line-height: 19px">When the browser reports another zone than the fixed one you get a question, not a silent change.</span></label><button id="cl-view-tzask" type="button" role="switch" aria-checked="true" style="{{ switchOn }}"><span style="{{ knobOn }}"></span></button></div><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Show another time zone for now</span><span style="font-size: 13px; color: #5e6168; line-height: 19px">Pick a zone and the grid shows it until you close the app. Nothing is saved. The key Z does the same from the grid.</span></span><span style="display: inline-flex; align-items: center; gap: 8px"><button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Show another time zone for now</button><kbd aria-label="Shortcut Z" style="flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 5px; box-sizing: border-box; border: 1px solid #828a95; border-bottom-width: 2px; border-radius: 4px; background: #ffffff; font: 600 11px 'Fira Sans', sans-serif; color: #1b1c1d">Z</kbd></span></div><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-weight: 600">Extra time zones</span><span style="font-size: 13px; color: #5e6168; line-height: 19px">Each one is an extra column at the left of the grid, next to your time zone. Events are saved in your time zone, never in an extra one.</span><div style="display: flex; align-items: center; gap: 12px; margin-top: 2px"><button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add time zone</button><span style="font-size: 13px; color: #5e6168">Any zone of the world, shown as one more column.</span></div><div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; overflow: visible"><table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px"><thead><tr style="background: #fafbfc"><th scope="col" style="text-align: left; padding: 12px 16px; font-size: 14px; font-weight: 600; line-height: 20px; color: #5e6168; border-top-left-radius: var(--sc-radius-lg, 10px)">Name</th><th scope="col" style="text-align: left; padding: 12px 16px; font-size: 14px; font-weight: 600; line-height: 20px; color: #5e6168">Zone</th><th scope="col" style="text-align: left; padding: 12px 16px; font-size: 14px; font-weight: 600; line-height: 20px; color: #5e6168">Now</th><th scope="col" style="text-align: left; padding: 12px 16px; font-size: 14px; font-weight: 600; line-height: 20px; color: #5e6168; text-align: right; width: 1%; white-space: nowrap; border-top-right-radius: var(--sc-radius-lg, 10px)">Actions</th></tr></thead><tbody>
+<tr style="border-top: 1px solid #eef0f3; background: #f5f6f8"><td style="padding: 14px 16px; border-bottom-left-radius: var(--sc-radius-lg, 10px)"><span style="display: flex; align-items: center; white-space: nowrap; line-height: 20px"><strong style="font-size: 15px; font-weight: 600">UTC</strong></span></td><td style="padding: 14px 16px"><span style="white-space: nowrap">UTC</span></td><td style="padding: 14px 16px"><span style="white-space: nowrap">07:00</span></td><td style="padding: 7px 16px; text-align: right; white-space: nowrap; position: relative"><span style="display: inline-flex; align-items: center; justify-content: flex-end; gap: 2px; height: 34px"><button type="button" aria-label="Make UTC your time zone" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px; border: 0; background: transparent; color: var(--sc-link, #3669a5); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer">Use as your time zone</button><button type="button" aria-label="More actions for UTC" aria-haspopup="menu" aria-expanded="true" style="width: 28px; height: 28px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center; background: #e4e6ea; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2"></path></svg></button></span><div role="menu" aria-label="Actions for UTC" style="position: absolute; right: 16px; top: 44px; z-index: 5; min-width: 220px; padding: 6px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); text-align: left"><button type="button" role="menuitem" aria-label="Rename UTC" style="display: flex; align-items: center; width: 100%; height: 40px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left; white-space: nowrap">Rename</button><button type="button" role="menuitem" aria-label="Replace UTC with another zone" style="display: flex; align-items: center; width: 100%; height: 40px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left; white-space: nowrap">Replace with another zone</button><button type="button" role="menuitem" aria-label="Remove UTC" style="display: flex; align-items: center; width: 100%; height: 40px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left; white-space: nowrap; color: #cc0000">Remove</button></div></td></tr>
+</tbody></table></div></div></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+    </div>
+  </figure>
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+    <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">c</span> &nbsp;View scrolled on to its last group, Sidebar and colours: the mini calendar switch (off gives the calendar list more room; the key G still opens a date, listed under Shortcuts) and what gives an event its colour</figcaption>
+    <div style="position: relative; height: 1253px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; display: flex; flex-direction: column; height: 100%; overflow: hidden; position: relative">
+  <dc-import name="MlHeader" app="Calendar" placeholder="Search events, people or #work package" hint-size="100%,55px"></dc-import>
+  <div style="display: flex; flex: 1 1 auto; min-height: 0">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="ClNav" active="Week" hint-size="264px,945px"></dc-import></div>
+    <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: #ffffff; overflow: hidden">
+      <div style="flex: none; display: flex; align-items: baseline; gap: 10px; height: 56px; padding: 0 16px 0 20px; box-sizing: border-box">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 56px; white-space: nowrap">October <span style="font-weight: 400; color: #5e6168">2026</span></h1>
+        <span style="font-size: 12px; color: #5e6168; white-space: nowrap">Week 42</span>
+        <span style="flex: 1 1 auto"></span>
+        <div style="display: flex; align-items: center; gap: 4px; align-self: center">
+          <button type="button" aria-haspopup="menu" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Week<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Today</button>
+        </div>
+      </div>
+      <div style="flex: none; display: flex; height: 34px">
+        <div style="flex: none; width: 84px; display: flex; align-items: flex-end; padding-bottom: 6px; box-sizing: border-box; font-size: 10px; line-height: 12px; letter-spacing: 0.04em; color: #5e6168"><span style="width: 42px; box-sizing: border-box; padding-right: 8px; text-align: right">CEST</span><span style="width: 42px; box-sizing: border-box; padding-right: 8px; text-align: right; opacity: 0.6">UTC</span></div>
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <div style="{{ d.headStyle }}"><span>{{ d.name }}</span><span style="{{ d.numStyle }}">{{ d.n }}</span></div>
+        </sc-for>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; border-top: 1px solid #e4e6ea">
+        <sc-for list="{{ hours }}" as="h" hint-placeholder-count="11">
+          <div style="{{ h.lineStyle }}"></div>
+          <div style="{{ h.localStyle }}">{{ h.local }}</div>
+          <div style="{{ h.utcStyle }}">{{ h.utc }}</div>
+        </sc-for>
+        <div style="position: absolute; top: 0; bottom: 0; left: 84px; right: 0; display: flex">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+            <div style="{{ d.colStyle }}">
+              <sc-for list="{{ d.events }}" as="e" hint-placeholder-count="2">
+                <div aria-hidden="true" style="{{ e.style }}"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ e.title }}</span><span style="font-size: 11px; color: #5e6168; white-space: nowrap">{{ e.time }}</span></div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+    <aside aria-label="Context" style="flex: 0 0 300px; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding: 16px; background: #f5f6f8; overflow: hidden">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Next meeting</h2>
+        <div style="font-size: 14px; font-weight: 600; line-height: 20px">Stand-up</div>
+        <div style="font-size: 12px; color: #5e6168; line-height: 16px">10:00 to 10:15, in 1 h</div>
+      </section>
+    </aside>
+  </div>
+  <div style="position: absolute; inset: 0; z-index: 20; background: rgba(27,28,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding-top: 20px">
+    <div role="dialog" aria-modal="true" aria-labelledby="cl-settings-title-c" style="width: 960px; min-height: 720px; box-sizing: border-box; display: flex; background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); overflow: hidden">
+      <div style="flex: 0 0 236px; width: 236px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="ClSettingsNav" active="View" hint-size="236px,720px"></dc-import></div>
+      <section aria-label="View, sidebar and colours" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden">
+        <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 16px 20px 24px; box-sizing: border-box; border-bottom: 1px solid #e4e6ea">
+          <h3 id="cl-settings-title-c" style="margin: 0; font-size: 20px; font-weight: 700; line-height: 24px">View</h3>
+          <button type="button" aria-label="Close settings" style="flex: none; width: 40px; height: 40px; margin: -8px 0; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><h4 style="margin: 0; font-size: 16px; font-weight: 700; line-height: 24px">Sidebar and colours</h4><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 21px">What the navigation column shows, and where an event gets its colour from.</p></div>
+<div style="display: flex; flex-direction: column; gap: 16px"><div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; min-height: 40px"><label for="cl-view-mini" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">Show the mini calendar</span><span style="font-size: 13px; color: #5e6168; line-height: 19px">The small month at the top of the navigation.</span></label><button id="cl-view-mini" type="button" role="switch" aria-checked="true" style="{{ switchOn }}"><span style="{{ knobOn }}"></span></button></div>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px"><legend style="padding: 0; margin: 0; float: left; width: 100%; font-weight: 600">Colour events by</legend><p style="margin: 0 0 4px; font-size: 13px; color: #5e6168; line-height: 19px">The left edge and the fill of every event block in the grid.</p><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-colour" checked style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5"><span style="flex: none; width: 10px; height: 10px; border-radius: 3px; background: #3669a5"></span>The calendar it is in</label><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-colour" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5"><span style="flex: none; width: 10px; height: 10px; border-radius: 3px; background: #ab0000"></span>Its own colour, set on the event, else the calendar</label><label style="display: flex; align-items: center; gap: 10px; min-height: 32px"><input type="radio" name="cl-view-colour" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5"><span style="flex: none; width: 10px; height: 10px; border-radius: 3px; background: #ff9d2e"></span>Its first category, else the calendar</label></fieldset></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+    </div>
+  </figure>
+  <figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0">
+    <figcaption style="font-size: 13px; font-weight: 600; color: #3d4047; line-height: 16px"><span style="color: #5e6168; font-weight: 400">d</span> &nbsp;Time zones scrolled on to Favourite time zones: the zones you pick most sit at the top of every zone picker in the app</figcaption>
+    <div style="position: relative; height: 1253px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; display: flex; flex-direction: column; height: 100%; overflow: hidden; position: relative">
+  <dc-import name="MlHeader" app="Calendar" placeholder="Search events, people or #work package" hint-size="100%,55px"></dc-import>
+  <div style="display: flex; flex: 1 1 auto; min-height: 0">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="ClNav" active="Week" hint-size="264px,945px"></dc-import></div>
+    <main style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: #ffffff; overflow: hidden">
+      <div style="flex: none; display: flex; align-items: baseline; gap: 10px; height: 56px; padding: 0 16px 0 20px; box-sizing: border-box">
+        <h1 style="margin: 0; font-size: 22px; font-weight: 600; line-height: 56px; white-space: nowrap">October <span style="font-weight: 400; color: #5e6168">2026</span></h1>
+        <span style="font-size: 12px; color: #5e6168; white-space: nowrap">Week 42</span>
+        <span style="flex: 1 1 auto"></span>
+        <div style="display: flex; align-items: center; gap: 4px; align-self: center">
+          <button type="button" aria-haspopup="menu" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Week<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <button type="button" style="height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Today</button>
+        </div>
+      </div>
+      <div style="flex: none; display: flex; height: 34px">
+        <div style="flex: none; width: 84px; display: flex; align-items: flex-end; padding-bottom: 6px; box-sizing: border-box; font-size: 10px; line-height: 12px; letter-spacing: 0.04em; color: #5e6168"><span style="width: 42px; box-sizing: border-box; padding-right: 8px; text-align: right">CEST</span><span style="width: 42px; box-sizing: border-box; padding-right: 8px; text-align: right; opacity: 0.6">UTC</span></div>
+        <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+          <div style="{{ d.headStyle }}"><span>{{ d.name }}</span><span style="{{ d.numStyle }}">{{ d.n }}</span></div>
+        </sc-for>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; border-top: 1px solid #e4e6ea">
+        <sc-for list="{{ hours }}" as="h" hint-placeholder-count="11">
+          <div style="{{ h.lineStyle }}"></div>
+          <div style="{{ h.localStyle }}">{{ h.local }}</div>
+          <div style="{{ h.utcStyle }}">{{ h.utc }}</div>
+        </sc-for>
+        <div style="position: absolute; top: 0; bottom: 0; left: 84px; right: 0; display: flex">
+          <sc-for list="{{ days }}" as="d" hint-placeholder-count="7">
+            <div style="{{ d.colStyle }}">
+              <sc-for list="{{ d.events }}" as="e" hint-placeholder-count="2">
+                <div aria-hidden="true" style="{{ e.style }}"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ e.title }}</span><span style="font-size: 11px; color: #5e6168; white-space: nowrap">{{ e.time }}</span></div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </main>
+    <aside aria-label="Context" style="flex: 0 0 300px; width: 300px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; padding: 16px; background: #f5f6f8; overflow: hidden">
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Next meeting</h2>
+        <div style="font-size: 14px; font-weight: 600; line-height: 20px">Stand-up</div>
+        <div style="font-size: 12px; color: #5e6168; line-height: 16px">10:00 to 10:15, in 1 h</div>
+      </section>
+    </aside>
+  </div>
+  <div style="position: absolute; inset: 0; z-index: 20; background: rgba(27,28,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding-top: 20px">
+    <div role="dialog" aria-modal="true" aria-labelledby="cl-settings-title-d" style="width: 960px; box-sizing: border-box; display: flex; background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); overflow: hidden">
+      <div style="flex: 0 0 236px; width: 236px; display: flex; align-items: stretch; overflow: hidden"><dc-import name="ClSettingsNav" active="Time zones" hint-size="236px,720px"></dc-import></div>
+      <section aria-label="Time zones, favourite time zones" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; overflow: hidden">
+        <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 16px 20px 24px; box-sizing: border-box; border-bottom: 1px solid #e4e6ea">
+          <h3 id="cl-settings-title-d" style="margin: 0; font-size: 20px; font-weight: 700; line-height: 24px">Time zones</h3>
+          <button type="button" aria-label="Close settings" style="flex: none; width: 40px; height: 40px; margin: -8px 0; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div style="flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 24px">
+<div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; flex-direction: column; gap: 2px"><h4 style="margin: 0; font-size: 16px; font-weight: 700; line-height: 24px">Favourite time zones</h4><p style="margin: 0; font-size: 14px; color: #5e6168; line-height: 21px">Wherever you pick a zone, for an event, an extra column or the zone shown for now, these come first, above the full list of the world. Nothing else changes.</p></div>
+<div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; overflow: hidden"><table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px"><thead><tr style="background: #fafbfc"><th scope="col" style="text-align: left; padding: 12px 16px; font-size: 14px; font-weight: 600; line-height: 20px; color: #5e6168">Zone</th><th scope="col" style="text-align: left; padding: 12px 16px; font-size: 14px; font-weight: 600; line-height: 20px; color: #5e6168">Used for</th><th scope="col" style="text-align: left; padding: 12px 16px; font-size: 14px; font-weight: 600; line-height: 20px; color: #5e6168">Now</th><th scope="col" style="text-align: left; padding: 12px 16px; font-size: 14px; font-weight: 600; line-height: 20px; color: #5e6168; text-align: right; width: 1%; white-space: nowrap">Actions</th></tr></thead><tbody>
+<sc-for list="{{ favouriteZones }}" as="z" hint-placeholder-count="3"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 14px 16px; white-space: nowrap"><strong style="font-size: 15px; font-weight: 600">{{ z.name }}</strong></td><td style="padding: 14px 16px; color: #5e6168">{{ z.why }}</td><td style="padding: 14px 16px; white-space: nowrap">{{ z.now }}</td><td style="padding: 7px 16px; text-align: right; white-space: nowrap"><button type="button" aria-label="Remove {{ z.name }} from the favourites" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Remove</button></td></tr></sc-for>
+</tbody></table></div>
+<div style="display: flex; align-items: center; gap: 12px; margin-top: 2px"><button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add a favourite</button><span style="font-size: 13px; color: #5e6168">Up to eight. A zone you pick three times in a row is offered as a favourite.</span></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+    </div>
+  </figure>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5264}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const switchOn = 'flex: none; position: relative; width: 42px; height: 24px; border: 6px solid transparent; background-clip: padding-box; box-sizing: content-box; margin: -6px; padding: 0; margin-top: 0; border-radius: 18px; background: var(--sc-action, #3669a5); box-sizing: border-box; cursor: pointer';
+    const knobOn = 'position: absolute; top: 2px; left: 20px; width: 18px; height: 18px; border-radius: 9px; background: #ffffff';
+    const switchOff = 'flex: none; position: relative; width: 42px; height: 24px; border: 6px solid transparent; background-clip: padding-box; box-sizing: content-box; margin: -6px; padding: 0; margin-top: 0; border-radius: 18px; background: #ffffff; box-sizing: border-box; cursor: pointer';
+    const knobOff = 'position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 9px; background: #5e6168';
+    // dimmed week behind the dialog, simplified from ClWeek
+    const H = 72, OFF = 14;
+    const CAL = { personal: '#3669a5', team: '#538b28', customers: '#ff9d2e' };
+    const pale = (c) => 'color-mix(in srgb, ' + c + ' 14%, #ffffff)';
+    const dark = (c) => 'color-mix(in srgb, ' + c + ' 60%, #1b1c1d)';
+    const pad = (n) => String(n).padStart(2, '0');
+    const fmt = (t) => pad(Math.floor(t)) + ':' + pad(Math.round((t % 1) * 60));
+    const hours = [];
+    for (let i = 0; i <= 10; i++) {
+      const top = i * H + OFF;
+      hours.push({
+        local: fmt(8 + i), utc: fmt(6 + i),
+        lineStyle: 'position: absolute; left: 84px; right: 0; top: ' + top + 'px; border-top: 1px solid #eef0f3',
+        localStyle: 'position: absolute; left: 0; width: 42px; box-sizing: border-box; padding-right: 8px; top: ' + (top - 8) + 'px; font-size: 11px; line-height: 16px; color: #5e6168; text-align: right',
+        utcStyle: 'position: absolute; left: 42px; width: 42px; box-sizing: border-box; padding-right: 8px; top: ' + (top - 8) + 'px; font-size: 11px; line-height: 16px; color: #5e6168; opacity: 0.6; text-align: right'
+      });
+    }
+    const ev = (title, start, dur, cal) => {
+      const c = CAL[cal];
+      return { title, time: fmt(start) + ' to ' + fmt(start + dur), style: 'position: absolute; left: 2px; right: 4px; top: ' + ((start - 8) * H + OFF + 1) + 'px; height: ' + (dur * H - 2) + 'px; box-sizing: border-box; display: flex; flex-direction: column; padding: 4px 7px; border-radius: 4px; overflow: hidden; font-size: 12px; line-height: 15px; color: ' + dark(c) + '; background: ' + pale(c) + '; border-left: 3px solid ' + c };
+    };
+    const standup = ev('Stand-up', 10, 0.5, 'personal');
+    const perDay = [
+      [ev('Week planning', 8, 0.75, 'personal'), standup],
+      [standup, ev('Demo preparation Malmo Energi', 11, 1, 'customers')],
+      [standup, ev('Release 16.5 scope review', 9.5, 1.5, 'team')],
+      [standup, ev('Rollout review Voorbeeldzaken, phase 2', 14, 1, 'customers')],
+      [standup, ev('Submit October hours', 17, 0.5, 'personal')],
+      [], []
+    ];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name, i) => {
+      const today = i === 0, weekend = i >= 5;
+      return {
+        name, n: 12 + i, events: perDay[i],
+        headStyle: 'flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; gap: 5px; padding: 0 0 6px 8px; box-sizing: border-box; font-size: 13px; line-height: 20px; color: #5e6168; ' + (weekend ? 'background: #f5f6f8;' : ''),
+        numStyle: today ? 'display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 4px; background: #3669a5; color: #ffffff; font-weight: 600' : 'color: #1b1c1d; font-weight: 500',
+        colStyle: 'flex: 1 1 0; min-width: 0; position: relative; border-left: 1px solid #eef0f3; ' + (weekend ? 'background: #f5f6f8;' : '')
+      };
+    });
+    const favouriteZones = [
+      ['Europe/Amsterdam, CEST', 'Your time zone', '09:00'],
+      ['Europe/Stockholm, CEST', 'Malmo Energi', '09:00'],
+      ['America/New_York, EDT', 'OpenProject core, Tom', '03:00']
+    ].map(([name, why, now]) => ({ name, why, now }));
+    return { switchOn, knobOn, switchOff, knobOff, hours, days, favouriteZones };
+  }
+}
+</script>
+</body>
+</html>

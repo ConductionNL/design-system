@@ -29,6 +29,20 @@
   .sc-chrome .btn.primary { background: var(--c-blue-cobalt); color: white; border-color: var(--c-blue-cobalt); }
   .sc-chrome .btn[aria-disabled="true"] { opacity: 0.4; pointer-events: none; }
   .sc-chrome .btn:focus-visible { outline: 2px solid var(--conduction-color-focus-ring); outline-offset: 2px; }
+  .sc-chrome .btn[aria-busy="true"] { cursor: progress; opacity: 0.7; }
+  .sc-chrome .btn svg { width: 16px; height: 16px; flex: none; }
+  /* Download PNG: a menu button with one item per language */
+  .png { position: relative; display: inline-flex; }
+  .png-menu { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; min-width: 180px; margin: 0; padding: 4px; list-style: none;
+    background: white; border: 1px solid var(--c-cobalt-200); border-radius: var(--radius-md); box-shadow: var(--shadow-2); }
+  .png-menu[hidden] { display: none; }
+  .png-menu button { display: block; width: 100%; text-align: left; min-height: 36px; padding: 6px 12px; font: inherit; font-size: 14px;
+    color: var(--c-cobalt-900); background: transparent; border: 0; border-radius: var(--radius-sm); cursor: pointer; }
+  .png-menu button:hover, .png-menu button:focus { background: var(--c-cobalt-50); color: var(--c-blue-cobalt); }
+  .png-menu button:focus-visible { outline: 2px solid var(--conduction-color-focus-ring); outline-offset: -2px; }
+  .png-status { font-size: 13px; color: var(--c-cobalt-700); }
+  .png-status[data-kind="error"] { color: var(--conduction-color-status-error-ink); }
+  .png-frame { position: fixed; left: -100000px; top: 0; border: 0; pointer-events: none; }
   .bar .label { font-family: var(--conduction-typography-font-family-code); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-cobalt-400); }
 
   /* Board and sidebar: side by side on wide screens, stacked below 1100 px */
@@ -83,9 +97,35 @@
   .side .comp .chip:hover { border-color: var(--c-blue-cobalt); color: var(--c-coral-600); }
   .side .comp .chip:focus-visible { outline: 2px solid var(--conduction-color-focus-ring); outline-offset: 1px; }
   .side .comp .all { font-size: 13px; color: var(--c-blue-cobalt); }
+  .side .comp .chip.pq { border-style: dashed; }
+  .side .comp .chip.only { background: white; border-color: var(--c-orange-knvb); color: var(--c-cobalt-900); }
+  .side .comp .chip.only::after { content: "\25B3"; margin-left: 4px; font-size: 9px; color: var(--c-orange-knvb); }
+  .side .comp .cs { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: var(--c-cobalt-200); }
+  .side .comp .cs[data-cs="match"] { background: var(--conduction-color-status-success-ink); }
+  .side .comp .cs[data-cs="differs"] { background: var(--conduction-color-status-info-ink); }
+  .side .comp h3 .n { font-weight: 400; color: var(--c-cobalt-400); }
+  .side .comp .meta { font-size: 12px; line-height: 1.45; color: var(--c-cobalt-700); margin: 0; overflow-wrap: anywhere; }
+  .side .comp .meta code { font-family: var(--conduction-typography-font-family-code); font-size: 11.5px; }
+  .side .comp .diff { font-size: 12.5px; color: var(--c-cobalt-900); margin: 0; }
+  .side .comp .diff.same { color: var(--conduction-color-status-success-ink); }
+  .side .comp .unres { font-size: 12px; color: var(--conduction-color-status-warning-ink); margin: 0; }
+  .side .comp details { font-size: 12.5px; }
+  .side .comp details > summary { cursor: pointer; color: var(--c-blue-cobalt); }
+  .side .comp details > summary:focus-visible { outline: 2px solid var(--conduction-color-focus-ring); outline-offset: 2px; }
+  .side .comp details ul { margin: 4px 0 0; padding-left: 16px; }
+  .side .comp details li { font-family: var(--conduction-typography-font-family-code); font-size: 11.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  .side .comp .legend { font-size: 11.5px; color: var(--c-cobalt-700); margin: 0; display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; }
   .side .fb { justify-content: center; }
   .side .fb-note { font-size: 12px; color: var(--c-cobalt-700); margin: 0; line-height: 1.45; }
 
+  .side .bs .bs-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .side .bs .bs-head a { font-size: 13px; color: var(--c-blue-cobalt); }
+  .side .bs dl { margin: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.45; }
+  .side .bs dt { font-size: 12px; color: var(--c-cobalt-700); }
+  .side .bs dd { margin: 0 0 8px; color: var(--c-cobalt-900); overflow-wrap: anywhere; min-width: 0; }
+  .side .bs dd:last-child { margin-bottom: 0; }
+  .side .bs dd code { font-family: var(--conduction-typography-font-family-code); font-size: 12px; }
+  .side .bs .gen { font-size: 12px; color: var(--c-cobalt-700); margin: 0; }
   .missing { max-width: 640px; margin: 96px auto; text-align: center; color: var(--c-cobalt-700); }
   @media (max-width: 1100px) {
     .layout { grid-template-columns: minmax(0, 1fr); }
@@ -100,6 +140,7 @@
     .bar .hint { display: none; }
   }
 </style>
+<script src="../lang.js"></script>
 </head>
 <body class="sc-chrome">
 
@@ -114,6 +155,17 @@
         <a class="btn" id="prev" href="#" rel="prev"><span aria-hidden="true">&larr;</span> <span data-i18n="screens.board.prev">Previous</span></a>
         <a class="btn" id="next" href="#" rel="next"><span data-i18n="screens.board.next">Next</span> <span aria-hidden="true">&rarr;</span></a>
         <a class="btn primary" id="full" href="#" target="_blank" rel="noopener" data-i18n="screens.board.full">Open full size</a>
+        <div class="png" id="png">
+          <button class="btn" id="png-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="png-menu">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+            <span data-i18n="screens.png.button">Download PNG</span>
+          </button>
+          <ul class="png-menu" id="png-menu" role="menu" aria-labelledby="png-btn" hidden>
+            <li role="none"><button type="button" role="menuitem" tabindex="-1" data-png-lang="en" lang="en">English</button></li>
+            <li role="none"><button type="button" role="menuitem" tabindex="-1" data-png-lang="nl" lang="nl">Nederlands</button></li>
+          </ul>
+        </div>
+        <span data-lang-slot></span>
       </nav>
     </div>
     <div class="line">
@@ -121,7 +173,11 @@
       <span class="label" id="ds-label" data-i18n="screens.ds.label">Design system</span>
       <div class="sc-seg" id="ds-seg" role="group" aria-labelledby="ds-label"></div>
       <span class="sc-badge" id="own" hidden data-i18n="screens.badge.own">Own house style</span>
+      <span class="sc-badge" id="lang-nl" hidden lang="nl" title="This screen has no English catalogue yet">Nederlands</span>
+      <span class="hint" id="lang-note" hidden>Names, addresses and dates are those of the Dutch demo municipality and stay in Dutch.</span>
       <span class="hint" data-i18n="screens.board.keys"><kbd>&larr;</kbd> and <kbd>&rarr;</kbd> step through all screens, <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last</span>
+      <span class="sc-legal sc-legal-short" role="note" data-i18n="screens.legal.short">Mock-up. The house style belongs to its owner; production use needs their permission. All data is fictional.</span>
+      <span class="png-status" id="png-status" role="status" aria-live="polite"></span>
     </div>
   </div>
 </header>
@@ -138,6 +194,12 @@
       <h2 data-i18n="screens.side.about">About this screen</h2>
       <p class="txt" id="blurbtext" style="color:var(--c-cobalt-700)" hidden></p>
       <p class="txt" id="notetext"></p>
+    </section>
+    <section class="box bs" id="bs" hidden>
+      <h2 data-i18n="screens.bs.title">Build status</h2>
+      <div class="bs-head" id="bs-head"></div>
+      <dl id="bs-facts"></dl>
+      <p class="gen" id="bs-gen"></p>
     </section>
     <section class="box">
       <h2 data-i18n="screens.side.caps">Capabilities</h2>
@@ -160,6 +222,7 @@
       <h2 data-i18n="screens.side.comp">Components</h2>
       <div id="comp-groups"></div>
       <p class="empty" id="comp-empty" hidden></p>
+      <p class="legend" id="comp-legend" hidden></p>
       <a class="all" id="comp-all" href="components.html" data-i18n="screens.side.compAll">All components</a>
     </section>
     <section class="box repo">
@@ -182,13 +245,15 @@
 </div>
 
 <script src="theme.js"></script>
+<script src="aliases.js"></script>
+<script src="build-status.js"></script>
 <script>
 (function () {
   'use strict';
 
   /* ---------- i18n (same contract as ../i18n.js) ---------- */
   var params = new URLSearchParams(location.search);
-  var LANG = (params.get('lang') || 'nl').toLowerCase();
+  var LANG = (window.kitLang ? window.kitLang.lang : (params.get('lang') || 'nl')).toLowerCase();
   var DICT = null;
   function lookup(key) {
     if (!DICT) return null;
@@ -219,18 +284,21 @@
     fetch('../i18n.' + LANG + '.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; }).then(function (d) { DICT = d; applyStatic(); });
   function withLang(url) {
+    if (window.kitLang) return window.kitLang.withLang(url);
     if (!params.get('lang')) return url;
     var i = url.indexOf('#');
     var path = i === -1 ? url : url.slice(0, i), frag = i === -1 ? '' : url.slice(i);
     return path + (path.indexOf('?') === -1 ? '?' : '&') + 'lang=' + encodeURIComponent(LANG) + frag;
   }
 
+  var EN_BOARDS = null;   /* i18n/en/index.json: boards with an English catalogue */
   var DS_REPO = 'ConductionNL/design-system';
   var LIVE = 'https://identity.conduction.nl/screens/board?id=';
   var SCHOOLS = { wilgenboom: 1, vaartveld: 1, esdoornveen: 1, warmtepompacademie: 1 };
   var MAX_URL = 6000;
 
-  var S, DS, C, K, name, board, set, dsId;
+  var S, DS, C, K, BS, A, CS, ALIASES, name, board, set, dsId;
+  var BSX = window.screensBuildStatus;
   var ORDER = [];           /* every board once, in gallery order */
   var frame = document.getElementById('frame');
   var stage = document.getElementById('stage');
@@ -260,8 +328,13 @@
   }
 
   function findBoard() {
-    var id = params.get('id');
-    var nm = params.get('name');
+    var found = boardFor(params.get('id'), params.get('name'));
+    if (found || !window.screensAliases) return found;
+    /* an old board name (before the boards were renamed to English) opens the board under its new name */
+    var R = window.screensAliases.resolve;
+    return boardFor(R(ALIASES, params.get('id')), R(ALIASES, params.get('name')));
+  }
+  function boardFor(id, nm) {
     if (nm && S.boards[nm]) return nm;
     if (id) {
       var keys = Object.keys(S.boards);
@@ -280,7 +353,10 @@
     return withLang(u);
   }
   function fileHref() {
-    return board.file + (set.themable ? '?ds=' + encodeURIComponent(dsId) : '');
+    var q = [];
+    if (set.themable) q.push('ds=' + encodeURIComponent(dsId));
+    if (LANG === 'en') q.push('lang=en');
+    return board.file + (q.length ? '?' + q.join('&') : '');
   }
 
   function fit() {
@@ -332,6 +408,7 @@
     var u = new URL(location.href);
     u.searchParams.delete('name');
     u.searchParams.delete('start');
+    u.searchParams.delete('png');
     u.searchParams.set('id', board.id || name);
     if (dsId) u.searchParams.set('ds', dsId);
     history.replaceState(null, '', u.pathname + u.search.replace(/%2F/g, '/') + u.hash);
@@ -366,7 +443,8 @@
     sp.href = prev.href; sp.title = prev.title;
     sn.href = next.href; sn.title = next.title;
     document.getElementById('full').href = fileHref();
-    var back = 'index.html' + (set.themable && dsId ? '?ds=' + encodeURIComponent(dsId) : '');
+    /* a set with a gallery page of its own (OpenProject) takes the reader back there */
+    var back = (set.gallery || 'index.html') + (set.themable && dsId ? '?ds=' + encodeURIComponent(dsId) : '');
     document.getElementById('back').href = withLang(back) + '#' + anchorOf(board, name);
     document.getElementById('pos').textContent = t('screens.board.pos', '{i} of {n}', { i: i + 1, n: n });
   }
@@ -466,6 +544,7 @@
     document.getElementById('specs-empty').hidden = specs.length > 0;
 
     renderComp();
+    renderBs();
 
     var repo = repoOf(board);
     var rl = document.getElementById('repo-link');
@@ -489,41 +568,141 @@
     document.getElementById('notetext').textContent = board.note || '';
   }
 
-  /* ---------- components of this screen, from components.json (scripts/screens/components.py) ----------
-     Chips link to the component's source on GitHub; the hover title is its purpose.
-     Grouped by library: nextcloud-vue (Cn*) and the portaliq site widgets (key prefix "portaliq:").
-     A screen without an entry shows no section at all. */
+  /* ---------- build status of this screen, from build-status.json (scripts/screens/build_status.py) ----------
+     The route is the path on the test instance, shown as text: it is not reachable from this site. */
+  function renderBs() {
+    var box = document.getElementById('bs');
+    box.hidden = !BS;
+    if (!BS) return;
+    var row = BS.boards[name];
+    var k = BSX.kind(row);
+    var head = document.getElementById('bs-head'); head.innerHTML = '';
+    head.appendChild(el('span', { class: 'sc-bs', 'data-bs': k, text: BSX.label(k, row, t) }));
+    if (row && row.stateOf && S.boards[row.stateOf]) {
+      head.appendChild(el('a', { href: hrefFor(row.stateOf), text: t('screens.bs.openParent', 'Open {board}', { board: row.stateOf }) }));
+    }
+    var dl = document.getElementById('bs-facts'); dl.innerHTML = '';
+    function fact(label, value) {
+      if (value == null || value === '') return;
+      dl.appendChild(el('dt', { text: label }));
+      dl.appendChild(el('dd', null, [value]));
+    }
+    if (row) {
+      fact(t('screens.bs.route', 'Route on the test instance'), row.route ? el('code', { text: row.route }) : t('screens.bs.noRoute', 'none'));
+      fact(t('screens.bs.mismatch', 'Mismatch'), row.mismatchPct != null ? BSX.pct(row.mismatchPct, LANG) : t('screens.bs.notMeasured', 'not measured'));
+      fact(t('screens.bs.layout', 'Layout'), row.layoutMatch === true ? t('screens.bs.layoutYes', 'matches the board')
+        : row.layoutMatch === false ? t('screens.bs.layoutNo', 'differs from the board') : t('screens.bs.layoutUnknown', 'not judged yet'));
+      fact(t('screens.bs.measuredOn', 'Measured on'), el('code', { text: row.measuredOn || 'development' }));
+      fact(t('screens.bs.notes', 'What differs'), row.notes);
+    }
+    document.getElementById('bs-gen').textContent = t('screens.bs.generated', 'Status generated {date}', { date: BSX.date(BS.generated, LANG) });
+  }
+
+  /* ---------- components of this screen ----------
+     Two lists. "On the board": components.json (scripts/screens/components.py), what the drawn
+     board is built from. "In the app": app-components.json (scripts/screens/app_components.py),
+     what the live app renders on the board's route. A component on one list only is flagged.
+     Each chip carries a dot with the component's own match against its drawn specimen, from
+     component-status.json (scripts/screens/component_status.py): green match, blue differs,
+     grey not measured. Every file is optional; a missing one hides its part. */
+  function csKind(k) {
+    var c = CS && CS.components ? CS.components[k] : null;
+    return c && c.kind ? c.kind : 'none';
+  }
+  function csText(k) {
+    var kind = csKind(k);
+    var s = kind === 'match' ? t('screens.cs.match', 'matches its drawn specimen')
+      : kind === 'differs' ? t('screens.cs.differs', 'differs from its drawn specimen') : t('screens.cs.none', 'not measured yet');
+    var c = CS && CS.components ? CS.components[k] : null;
+    if (c && c.mismatchPct != null) s += ', ' + BSX.pct(c.mismatchPct, LANG);
+    if (c && c.specimenBoard) s += ' (' + c.specimenBoard + ')';
+    return s;
+  }
+  function compChip(k, where, via) {
+    var c = (K && K.components || {})[k] || {};
+    var label = c.name || k.replace(/^portaliq:/, '');
+    var cls = 'chip' + (k.indexOf('portaliq:') === 0 ? ' pq' : '') + (where === 'both' ? '' : ' only');
+    var src = c.source || (A && A.components && A.components[k] ? A.components[k].source : '');
+    var a = src ? el('a', { class: cls, href: src, target: '_blank', rel: 'noopener' }) : el('span', { class: cls });
+    a.appendChild(el('span', { class: 'cs', 'data-cs': csKind(k), 'aria-hidden': 'true' }));
+    a.appendChild(document.createTextNode(label));
+    var tip = [c.purpose, via, csText(k)];
+    tip.push(where === 'both' ? t('screens.side.compBoth', 'On the board and in the app')
+      : where === 'board' ? t('screens.side.compOnlyBoard', 'On the board, not in the app')
+      : t('screens.side.compOnlyApp', 'In the app, not on the board'));
+    a.setAttribute('title', tip.filter(Boolean).join(' · '));
+    return a;
+  }
+  function compGroup(titleKey, titleFb, keys, whereOf) {
+    var chips = el('div', { class: 'chips' });
+    keys.forEach(function (k) { chips.appendChild(compChip(k, whereOf(k), null)); });
+    return el('div', { class: 'grp' }, [el('h3', null, [t(titleKey, titleFb) + ' ', el('span', { class: 'n', text: '(' + keys.length + ')' })]), chips]);
+  }
   function renderComp() {
     var box = document.getElementById('comp');
     var groups = document.getElementById('comp-groups'); groups.innerHTML = '';
-    var entry = K && K.screens ? K.screens[board.id || name] : null;
-    box.hidden = !entry;
-    if (!entry) return;
-    var keys = entry.components || [];
-    var lib = { nc: [], pq: [] };
-    keys.forEach(function (k) { (k.indexOf('portaliq:') === 0 ? lib.pq : lib.nc).push(k); });
-    [['nc', 'screens.side.compNc', 'nextcloud-vue'], ['pq', 'screens.side.compPq', 'portaliq site widgets']].forEach(function (g) {
-      var list = lib[g[0]];
-      if (!list.length) return;
+    var id = board.id || name;
+    var entry = K && K.screens ? K.screens[id] : null;
+    var app = A && A.screens ? A.screens[id] : null;
+    box.hidden = !entry && !app;
+    document.getElementById('comp-legend').hidden = !entry && !app;
+    if (!entry && !app) return;
+    var onBoard = entry ? (entry.components || []) : [];
+    var inApp = app ? (app.components || []) : [];
+    /* the board side: flagged against the app only when the app side was derived */
+    var derived = !!(app && app.page);
+    groups.appendChild(compGroup('screens.side.compBoard', 'On the board', onBoard, function (k) { return derived && inApp.indexOf(k) === -1 ? 'board' : 'both'; }));
+    if (entry && !onBoard.length) groups.appendChild(el('p', { class: 'meta', text: entry.note || t('screens.side.compNone', 'No component assigned to this screen.') }));
+
+    /* the app side */
+    var g = el('div', { class: 'grp' });
+    g.appendChild(el('h3', null, [t('screens.side.compApp', 'In the app') + ' ', el('span', { class: 'n', text: '(' + inApp.length + ')' })]));
+    if (!app) {
+      g.appendChild(el('p', { class: 'meta', text: t('screens.side.compAppNone', 'Not derived from the app yet.') }));
+    } else if (!app.page) {
+      var why = app.reason && app.reason.indexOf('no page') === 0
+        ? t('screens.side.compAppNoPage', 'The route {route} matches no page in the manifest.', { route: app.route || '' })
+        : t('screens.side.compAppNoRoute', 'No route in the app for this screen, so nothing to derive.');
+      g.appendChild(el('p', { class: 'meta', text: why }));
+    } else {
       var chips = el('div', { class: 'chips' });
-      list.forEach(function (k) {
-        var c = (K.components || {})[k] || {};
-        var label = c.name || k.replace(/^portaliq:/, '');
-        var tip = [c.purpose, c.family].filter(Boolean).join(' · ');
-        var a = c.source
-          ? el('a', { class: 'chip', href: c.source, target: '_blank', rel: 'noopener', text: label })
-          : el('span', { class: 'chip', text: label });
-        if (tip) a.setAttribute('title', tip);
-        chips.appendChild(a);
-      });
-      groups.appendChild(el('div', { class: 'grp' }, [
-        el('h3', { text: t(g[1], g[2]) + ' (' + list.length + ')' }), chips
+      inApp.forEach(function (k) { chips.appendChild(compChip(k, onBoard.indexOf(k) === -1 ? 'app' : 'both', app.via ? app.via[k] : null)); });
+      g.appendChild(chips);
+      var pg = app.page;
+      g.appendChild(el('p', { class: 'meta' }, [
+        t('screens.side.compPage', 'Page {id} ({type}) in {source}', { id: pg.id || '?', type: pg.type || '?', source: pg.source || '' }),
+        app.route ? el('span', null, [' · ', t('screens.side.compRoute', 'Route'), ' ', el('code', { text: app.route })]) : null
       ]));
+      var onlyB = onBoard.filter(function (k) { return inApp.indexOf(k) === -1; }).length;
+      var onlyA = inApp.filter(function (k) { return onBoard.indexOf(k) === -1; }).length;
+      g.appendChild(onlyB + onlyA === 0
+        ? el('p', { class: 'diff same', text: t('screens.side.compSame', 'Board and app use the same components.') })
+        : el('p', { class: 'diff', text: '\u25B3 ' + t('screens.side.compDiffLine', '{board} only on the board, {app} only in the app', { board: onlyB, app: onlyA }) }));
+      var local = Object.keys(app.appComponents || {});
+      if (local.length) {
+        g.appendChild(el('details', null, [
+          el('summary', { text: t('screens.side.compAppLocal', 'The app\'s own components ({n})', { n: local.length }) }),
+          el('ul', null, local.map(function (n) { var li = el('li', { text: n }); li.setAttribute('title', app.appComponents[n]); return li; }))
+        ]));
+      }
+      if (app.unresolved && app.unresolved.length) {
+        g.appendChild(el('details', null, [
+          el('summary', { class: 'unres', text: t('screens.side.compUnresolved', 'Not resolved ({n})', { n: app.unresolved.length }) }),
+          el('ul', null, app.unresolved.map(function (n) { return el('li', { text: n }); }))
+        ]));
+      }
+      if (A.generated) g.appendChild(el('p', { class: 'meta', text: t('screens.side.compAppGen', 'Derived from the app on {date}', { date: A.generated }) }));
+    }
+    groups.appendChild(g);
+
+    var lg = document.getElementById('comp-legend'); lg.innerHTML = '';
+    lg.appendChild(el('span', { text: t('screens.side.compLegend', 'Dot per component:') }));
+    [['match', 'screens.cs.match', 'matches its drawn specimen'], ['differs', 'screens.cs.differs', 'differs from its drawn specimen'], ['none', 'screens.cs.none', 'not measured yet']].forEach(function (x) {
+      lg.appendChild(el('span', null, [el('span', { class: 'cs', 'data-cs': x[0], 'aria-hidden': 'true' }), t(x[1], x[2])]));
     });
     var empty = document.getElementById('comp-empty');
-    empty.hidden = keys.length > 0;
-    empty.textContent = keys.length ? '' : (entry.note || t('screens.side.compNone', 'No component assigned to this screen.'));
-    document.getElementById('comp-all').href = withLang('components.html') + '#q=' + encodeURIComponent(board.id || name);
+    empty.hidden = true;
+    document.getElementById('comp-all').href = withLang('components.html') + '#q=' + encodeURIComponent(id);
   }
 
   /* ---------- open issues about this screen, live from GitHub search ----------
@@ -665,6 +844,7 @@
     board = S.boards[n];
     set = setOf(board);
     realH = null;
+    pngSay('');
     var row = set.rows.filter(function (r) { return r.id === board.row; })[0] || { id: board.row, title: '' };
     var id = board.id || n;
 
@@ -683,12 +863,16 @@
 
     var where = document.getElementById('where');
     where.textContent = row.title === set.title ? '' : set.title + ' · ';
-    where.appendChild(el('a', { href: withLang('index.html') + '#row-' + set.id + '-' + row.id, text: row.title }));
+    where.appendChild(el('a', { href: withLang(set.gallery || 'index.html') + '#row-' + set.id + '-' + row.id, text: row.title }));
 
     var themable = !!(set.themable && DS);
     document.getElementById('ds-seg').hidden = !themable;
     document.getElementById('ds-label').hidden = !themable;
     document.getElementById('own').hidden = themable;
+    var hasEn = !!(EN_BOARDS && EN_BOARDS[name]);
+    var drawnEn = !!set.gallery;  /* a set with a gallery of its own (OpenProject) is drawn in English and has no catalogue */
+    document.getElementById('lang-nl').hidden = !(LANG === 'en' && !hasEn && !drawnEn);
+    document.getElementById('lang-note').hidden = !(LANG === 'en' && hasEn);
 
     renderSide();
     links();
@@ -706,6 +890,188 @@
       if (frame.contentWindow && frame.getAttribute('src')) { frame.contentWindow.location.replace(url); return; }
     } catch (e) { /* fall through */ }
     frame.src = url;
+  }
+
+  /* ---------- download the board as a PNG, in English or Dutch ----------
+     Rendered in the browser with modern-screenshot, loaded on first use into
+     the board document itself, at twice the pixel density and at the board's
+     full width and height. The board on screen is used when it shows the
+     chosen language; otherwise the board loads in an off-screen frame. */
+  var MS_URL = 'https://cdn.jsdelivr.net/npm/modern-screenshot@4.7.0/dist/index.js';
+  var MS_SRI = 'sha384-5Ua3TI0kiMYH8QdNy+vc5IWS3MTa2DzQEm/uKFDQ+/biJctek9hiSP6moIm2PVog';
+  var MAX_SIDE = 32000, MAX_AREA = 2.4e8;   /* stay under Chrome's canvas limits */
+  var pngBtn = document.getElementById('png-btn');
+  var pngMenu = document.getElementById('png-menu');
+  var pngStatus = document.getElementById('png-status');
+  var pngItems = Array.prototype.slice.call(pngMenu.querySelectorAll('[role="menuitem"]'));
+  var pngBusy = false;
+
+  function pngSay(text, kind) { pngStatus.textContent = text || ''; pngStatus.setAttribute('data-kind', kind || ''); }
+  function menuOpen(focusIdx) {
+    pngMenu.hidden = false;
+    pngBtn.setAttribute('aria-expanded', 'true');
+    var i = focusIdx != null ? focusIdx : Math.max(0, pngItems.findIndex(function (b) { return b.getAttribute('data-png-lang') === LANG; }));
+    pngItems[(i + pngItems.length) % pngItems.length].focus();
+  }
+  function menuClose(refocus) {
+    if (pngMenu.hidden) return;
+    pngMenu.hidden = true;
+    pngBtn.setAttribute('aria-expanded', 'false');
+    if (refocus) pngBtn.focus();
+  }
+  pngBtn.addEventListener('click', function () { if (pngMenu.hidden) menuOpen(); else menuClose(false); });
+  pngBtn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); menuOpen(e.key === 'ArrowUp' ? -1 : 0); }
+  });
+  pngMenu.addEventListener('keydown', function (e) {
+    var i = pngItems.indexOf(document.activeElement);
+    var keys = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: pngItems.length - 1 };
+    if (e.key in keys) { e.preventDefault(); pngItems[(keys[e.key] + pngItems.length) % pngItems.length].focus(); }
+    else if (e.key === 'Escape') { e.preventDefault(); menuClose(true); }
+    else if (e.key === 'Tab') menuClose(false);
+    /* the page's own keys (arrows, Home, End) step through the screens; not while the menu has focus */
+    e.stopPropagation();
+  });
+  pngItems.forEach(function (b) {
+    b.addEventListener('click', function () { menuClose(true); downloadPng(b.getAttribute('data-png-lang')); });
+  });
+  document.addEventListener('click', function (e) { if (!document.getElementById('png').contains(e.target)) menuClose(false); });
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function within(p, ms) { return Promise.race([p, wait(ms)]); }
+  function pngName(lang) {
+    var ds = set.themable && dsId ? dsId : 'own';
+    return [(board.id || name).replace(/\//g, '-'), lang, ds].join('-').replace(/[^A-Za-z0-9._-]/g, '_') + '.png';
+  }
+  function boardUrl(lang) {
+    var u = new URL(board.file, location.href);
+    if (set.themable && dsId) u.searchParams.set('ds', dsId);
+    u.searchParams.set('lang', lang);
+    return u.href;
+  }
+  function loadLib(win) {
+    if (win.modernScreenshot) return Promise.resolve(win.modernScreenshot);
+    return new Promise(function (resolve, reject) {
+      var s = win.document.createElement('script');
+      s.src = MS_URL; s.integrity = MS_SRI; s.crossOrigin = 'anonymous';
+      s.setAttribute('data-png-lib', '');
+      s.onload = function () { win.modernScreenshot ? resolve(win.modernScreenshot) : reject(new Error('library')); };
+      s.onerror = function () { reject(new Error('library')); };
+      win.document.head.appendChild(s);
+    });
+  }
+  /* The renderer can only embed web fonts from style sheets it may read, so a
+     cross-origin sheet (Google Fonts) is loaded again with CORS in its place. */
+  function corsFonts(doc) {
+    var links = Array.prototype.filter.call(doc.querySelectorAll('link[rel="stylesheet"][href]'), function (l) {
+      try { return !l.crossOrigin && new URL(l.href).origin !== doc.location.origin; } catch (e) { return false; }
+    });
+    return Promise.all(links.map(function (old) {
+      return new Promise(function (resolve) {
+        var l = doc.createElement('link');
+        l.rel = 'stylesheet';
+        l.crossOrigin = 'anonymous';
+        l.onload = function () { var id = old.id; old.remove(); if (id) l.id = id; resolve(); };
+        l.onerror = function () { l.remove(); resolve(); };
+        l.href = old.href;
+        old.parentNode.insertBefore(l, old.nextSibling);
+      });
+    }));
+  }
+  /* Resolves when the board shows its final text, theme, fonts and images,
+     with the catalogue coverage (null when the board stayed in Dutch). */
+  function settle(win) {
+    var doc = win.document;
+    var tr = null;
+    return Promise.all([
+      win.screensTheme ? within(win.screensTheme.ready, 8000) : null,
+      win.screensI18n && win.screensI18n.done ? within(win.screensI18n.done, 8000) : null
+    ]).then(function (res) {
+      tr = res[1] || null;
+      var link = doc.getElementById('sc-font-link');
+      if (!link || link.sheet) return null;
+      return within(new Promise(function (r) { link.addEventListener('load', r); link.addEventListener('error', r); }), 6000);
+    }).then(function () {
+      return within(corsFonts(doc), 6000);
+    }).then(function () {
+      void doc.body.offsetHeight;
+      return doc.fonts ? within(doc.fonts.ready, 8000) : null;
+    }).then(function () {
+      return within(Promise.all(Array.prototype.map.call(doc.images, function (img) {
+        if (img.loading === 'lazy') img.loading = 'eager';
+        if (img.complete && img.naturalWidth) return null;
+        return img.decode ? img.decode().catch(function () {}) : null;
+      })), 10000);
+    }).then(function () { return wait(150); }).then(function () { return tr; });
+  }
+  function heightOf(doc) {
+    return Math.max(doc.documentElement.scrollHeight, doc.body ? doc.body.scrollHeight : 0);
+  }
+  function offscreen(lang, w) {
+    return new Promise(function (resolve, reject) {
+      var f = document.createElement('iframe');
+      f.className = 'png-frame';
+      f.setAttribute('aria-hidden', 'true');
+      f.tabIndex = -1;
+      f.title = '';
+      f.style.width = w + 'px';
+      f.style.height = (board.h || 900) + 'px';
+      f.addEventListener('load', function () { resolve(f); }, { once: true });
+      f.addEventListener('error', function () { reject(new Error('frame')); }, { once: true });
+      f.src = boardUrl(lang);
+      document.body.appendChild(f);
+    });
+  }
+  function save(blob, file) {
+    var url = URL.createObjectURL(blob);
+    var a = el('a', { href: url, download: file });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  function downloadPng(lang) {
+    if (pngBusy || !board) return;
+    pngBusy = true;
+    pngBtn.setAttribute('aria-busy', 'true');
+    var w = board.w || 1440;
+    var file = pngName(lang);
+    var temp = null;
+    var langName = lang === 'en' ? 'English' : 'Nederlands';
+    pngSay(t('screens.png.busy', 'Making the PNG ({lang}).', { lang: langName }));
+    var onScreen = lang === LANG && frame.contentDocument && frame.contentDocument.readyState === 'complete';
+    (onScreen ? Promise.resolve(frame) : offscreen(lang, w).then(function (f) { temp = f; return f; }))
+      .then(function (f) {
+        var win = f.contentWindow;
+        var translated = null;
+        return settle(win).then(function (r) {
+          translated = r;
+          if (temp) { temp.style.height = heightOf(win.document) + 'px'; return wait(100); }
+          return null;
+        }).then(function () { return loadLib(win); }).then(function (ms) {
+          var doc = win.document;
+          var h = heightOf(doc);
+          var scale = Math.min(2, MAX_SIDE / w, MAX_SIDE / h, Math.sqrt(MAX_AREA / (w * h)));
+          return ms.domToBlob(doc.documentElement, {
+            width: w, height: h, scale: scale, type: 'image/png', backgroundColor: '#ffffff', timeout: 20000,
+            filter: function (n) { return !(n.hasAttribute && n.hasAttribute('data-png-lib')); }
+          }).then(function (blob) {
+            if (!blob || !blob.size) throw new Error('empty');
+            save(blob, file);
+            var untranslated = lang === 'en' && !set.gallery && !translated;
+            pngSay(t(untranslated ? 'screens.png.doneDutch' : 'screens.png.done', untranslated
+              ? 'Saved {file}. This screen has no English text yet, so it is in Dutch.' : 'Saved {file} ({w} × {h} px).',
+              { file: file, w: Math.round(w * scale), h: Math.round(h * scale) }));
+          });
+        });
+      })
+      .catch(function () {
+        pngSay(t('screens.png.error', 'Could not make a PNG of this screen. Use Open full size and take a screenshot instead.'), 'error');
+      })
+      .then(function () {
+        if (temp) temp.remove();
+        pngBusy = false;
+        pngBtn.removeAttribute('aria-busy');
+      });
   }
 
   document.getElementById('prev').addEventListener('click', function (e) { if (S && board) { e.preventDefault(); step(-1); } });
@@ -731,9 +1097,17 @@
     window.screensTheme.ready,
     dictReady,
     fetch('capabilities.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-    fetch('components.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+    fetch('components.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    BSX ? BSX.load() : null,
+    fetch('app-components.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch('component-status.json', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    LANG === 'en' ? window.screensI18n.fetchJson('i18n/en/_gallery.json') : null,
+    LANG === 'en' ? window.screensI18n.fetchJson('i18n/en/index.json') : null,
+    window.screensAliases ? window.screensAliases.load('') : null
   ]).then(function (res) {
-    S = res[0]; DS = res[1]; C = res[3]; K = res[4];
+    S = res[0]; DS = res[1]; C = res[3]; K = res[4]; BS = res[5]; A = res[6]; CS = res[7]; ALIASES = res[10];
+    window.screensI18n.applyGallery(S, res[8], res[9]);
+    EN_BOARDS = res[9] && res[9].boards ? res[9].boards : null;
     buildOrder();
     var n = findBoard();
     if (!n && params.get('start') === 'first') n = ORDER[0];
@@ -745,7 +1119,9 @@
     }
     dsId = window.screensTheme.get() || (DS && DS.default) || null;
     if (DS) buildSeg();
+    var openPng = params.get('png') != null;
     show(n);
+    if (openPng) menuOpen();
   }).catch(function (err) {
     document.getElementById('layout').hidden = true;
     var m = document.getElementById('missing'); m.hidden = false;

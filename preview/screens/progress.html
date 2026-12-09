@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Bouwvoortgang, Conduction Design System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../preview.css">
+<link rel="stylesheet" href="screens.css">
+<script src="../lang.js"></script>
+<style>
+  /* Page tokens on the kit's semantic tokens, so dark mode follows tokens.css. */
+  .pg {
+    --pg-bg: var(--conduction-color-background-muted);
+    --pg-panel: var(--conduction-color-surface-card);
+    --pg-fg: var(--conduction-color-text-default);
+    --pg-strong: var(--conduction-color-text-strong);
+    --pg-muted: var(--conduction-color-text-muted);
+    --pg-line: var(--conduction-color-border-default);
+  }
+  body.sc-chrome.pg { background: var(--pg-bg); color: var(--pg-fg); }
+  .pg .hero { background: var(--c-blue-cobalt); }
+  .sc-chrome.pg main.sc-wrap { display: grid; gap: 40px; padding-top: 40px; padding-bottom: 40px; }
+  .sc-chrome.pg main.sc-wrap > section { min-width: 0; }
+  .pg tbody th, .pg tfoot th { font-size: 14px; color: var(--pg-fg); font-weight: 600; white-space: normal; }
+  .pg h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--pg-muted); margin: 0 0 var(--space-3); font-weight: 600; }
+  .pg .note { font-size: 14px; color: var(--pg-muted); margin: var(--space-3) 0 0; max-width: 72ch; }
+  .pg .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3); }
+  .pg .tile-n { background: var(--pg-panel); border: 1px solid var(--pg-line); border-radius: var(--radius-md); padding: var(--space-4); }
+  .pg .tile-n b { display: block; font-size: 28px; font-weight: 700; color: var(--pg-strong); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .pg .tile-n span { font-size: 13px; color: var(--pg-muted); }
+  .pg .tbl { overflow-x: auto; background: var(--pg-panel); border: 1px solid var(--pg-line); border-radius: var(--radius-md); }
+  .pg table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .pg th, .pg td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--pg-line); vertical-align: top; }
+  .pg th { font-size: 12px; color: var(--pg-muted); font-weight: 600; white-space: nowrap; }
+  .pg tbody tr:last-child td, .pg tfoot td { border-bottom: 0; }
+  .pg tfoot td { font-weight: 600; border-top: 2px solid var(--pg-line); }
+  .pg td.n, .pg th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pg code, .pg .mono { font-family: var(--conduction-typography-font-family-code); font-size: 13px; }
+  .pg a { color: var(--pg-fg); }
+  .pg a:focus-visible, .pg summary:focus-visible { outline: 2px solid var(--conduction-color-focus-ring); outline-offset: 2px; }
+  .pg .bar { height: 8px; min-width: 80px; border-radius: 99px; background: var(--pg-line); overflow: hidden; margin-top: 6px; }
+  .pg .bar i { display: block; height: 100%; background: var(--conduction-color-status-success); }
+  .pg .chip { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .pg .up { color: var(--conduction-color-status-success-ink); background: var(--conduction-color-status-success-tint); }
+  .pg .down { color: var(--conduction-color-status-error-ink); background: var(--conduction-color-status-error-tint); }
+  .pg .flat { color: var(--conduction-color-status-info-ink); background: var(--conduction-color-status-info-tint); }
+  .pg .yes { color: var(--conduction-color-status-success-ink); background: var(--conduction-color-status-success-tint); }
+  .pg .no { color: var(--conduction-color-status-warning-ink); background: var(--conduction-color-status-warning-tint); }
+  .pg .muted { color: var(--pg-muted); }
+  .pg .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .pg details { background: var(--pg-panel); border: 1px solid var(--pg-line); border-radius: var(--radius-md); }
+  .pg details + details { margin-top: var(--space-3); }
+  .pg summary { cursor: pointer; padding: 12px 14px; font-weight: 600; }
+  .pg details .tbl { border: 0; border-top: 1px solid var(--pg-line); border-radius: 0 0 var(--radius-md) var(--radius-md); }
+  .pg .empty { background: var(--pg-panel); border: 1px dashed var(--pg-line); border-radius: var(--radius-md); padding: var(--space-4); color: var(--pg-muted); }
+  .pg .hub-footer, .pg .hub-footer a { color: var(--pg-muted); }
+  @media (max-width: 720px) {
+    .sc-chrome .sc-wrap { padding: 0 16px; }
+    .pg .hero { padding: 48px 16px 32px; }
+    .sc-chrome .hero h1 { font-size: 40px; }
+    .sc-chrome.pg main.sc-wrap { padding-top: 24px; gap: 32px; }
+    .pg .hub-footer { padding: 0 16px; flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body class="sc-chrome pg">
+
+<div class="hero">
+  <div class="crumb"><a href="../index.html" data-keep-lang data-t="crumbSystem">Design system</a> &nbsp;/&nbsp; <a href="index.html" data-keep-lang data-t="crumbScreens">Screens</a> &nbsp;/&nbsp; <span data-t="crumbHere">Bouwvoortgang</span></div>
+  <h1 data-t="title">Bouwvoortgang.</h1>
+  <p data-t="lede">Hoe ver de pagina's in de apps kloppen met hun getekende boards. Elk onderdeel van een board wordt gemeten tegen de live pagina: positie, maat en opmaak. Een board klopt pas als elk onderdeel klopt.</p>
+  <div class="meta">
+    <span><span data-t="metaGenerated">Bijgewerkt</span><strong id="m-generated">&nbsp;</strong></span>
+    <span><span data-t="metaLastRun">Laatste meting</span><strong id="m-run">&nbsp;</strong></span>
+    <span><span data-t="metaSource">Bron</span><strong><code>build-status.json</code></strong></span>
+  </div>
+</div>
+
+<main class="sc-wrap">
+  <section aria-labelledby="h-total">
+    <h2 id="h-total" data-t="hTotal">Alle gemeten apps</h2>
+    <div class="tiles" id="tiles"></div>
+    <p class="note" data-t="noteTotal">Gemeten met compdiff: elk getekend onderdeel moet op de live pagina staan, binnen een paar pixels en met dezelfde opmaak. Afwijkende onderdelen telt alles wat verschilt, ontbreekt of extra op de live pagina staat. Gemarkeerde componenten is wat de lanes tellen: gekoppelde componenten met een opmaakverschil. Een board zonder gemarkeerd component kan nog afwijken, door een component dat ontbreekt of extra is, een positie, of een element zoals een pill of knop.</p>
+  </section>
+
+  <section aria-labelledby="h-apps">
+    <h2 id="h-apps" data-t="hApps">Per app</h2>
+    <div class="tbl"><table>
+      <caption class="sr-only" data-t="capApps">Boards per app: getekend, gemeten, kloppend, afwijkende onderdelen, laatste meting en trend</caption>
+      <thead><tr>
+        <th scope="col" data-t="colApp">App</th>
+        <th scope="col" class="n" data-t="colMatch">Klopt</th>
+        <th scope="col" class="n" data-t="colMeasured">Gemeten</th>
+        <th scope="col" class="n" data-t="colDrawn">Getekend</th>
+        <th scope="col" class="n" data-t="colFailing">Afwijkende onderdelen</th>
+        <th scope="col" data-t="colLastRun">Laatste meting</th>
+        <th scope="col" data-t="colTrend">Trend</th>
+      </tr></thead>
+      <tbody id="apps"></tbody>
+      <tfoot id="apps-total"></tfoot>
+    </table></div>
+    <p class="note" data-t="noteTrend">De trend vergelijkt de laatste meting met de vorige meting van dezelfde boards, alleen over de boards die in allebei zitten.</p>
+  </section>
+
+  <section aria-labelledby="h-runs">
+    <h2 id="h-runs" data-t="hRuns">Metingen</h2>
+    <div class="tbl"><table>
+      <caption class="sr-only" data-t="capRuns">Alle metingen, nieuwste eerst</caption>
+      <thead><tr>
+        <th scope="col" data-t="colRun">Meting</th>
+        <th scope="col" data-t="colDate">Datum</th>
+        <th scope="col" data-t="colApp">App</th>
+        <th scope="col" class="n" data-t="colMatch">Klopt</th>
+        <th scope="col" class="n" data-t="colMeasured">Gemeten</th>
+        <th scope="col" class="n" data-t="colFailing">Afwijkende onderdelen</th>
+        <th scope="col" class="n" data-t="colFlagged">Gemarkeerde componenten</th>
+      </tr></thead>
+      <tbody id="runs"></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-boards">
+    <h2 id="h-boards" data-t="hBoards">Boards per app</h2>
+    <div id="boards"></div>
+    <p class="note" data-t="noteBoards">Gesorteerd op het aantal afwijkende onderdelen, de meeste eerst. De trend vergelijkt elk board met de vorige meting die het mat. Open een board voor wat er precies verschilt.</p>
+  </section>
+</main>
+
+<div class="hub-footer">
+  <span data-t="footer">Bijwerken: scripts/screens/build_status.py met --compdiff per meting</span>
+  <span><a href="index.html" data-keep-lang data-t="back">&larr; Terug naar screens</a></span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var LANG = window.kitLang ? window.kitLang.lang : 'nl';
+  var EN = {
+    crumbSystem: 'Design system', crumbScreens: 'Screens', crumbHere: 'Build progress',
+    title: 'Build progress.',
+    lede: 'How far the pages in the apps match their drawn boards. Every component of a board is measured against the live page: position, size and styling. A board matches only when every component does.',
+    metaGenerated: 'Updated', metaLastRun: 'Last run', metaSource: 'Source',
+    hTotal: 'All measured apps',
+    noteTotal: 'Measured with compdiff: every drawn component must be on the live page, within a few pixels and with the same styling. Failing items counts everything that differs, is missing or is extra on the live page. Flagged components is what the lanes count: paired components with a styling difference. A board with none can still differ, through a component that is missing or extra, a position, or an element such as a pill or button.',
+    hApps: 'Per app', capApps: 'Boards per app: drawn, measured, matching, failing items, last run and trend',
+    colApp: 'App', colMatch: 'Match', colMeasured: 'Measured', colDrawn: 'Drawn', colFailing: 'Failing items', colFlagged: 'Flagged components',
+    colLastRun: 'Last run', colTrend: 'Trend', colRun: 'Run', colDate: 'Date',
+    noteTrend: 'The trend compares the last run with the previous run of the same boards, counted only over the boards in both.',
+    hRuns: 'Runs', capRuns: 'All runs, newest first',
+    hBoards: 'Boards per app',
+    noteBoards: 'Sorted by failing items, most first. The trend compares each board with the previous run that measured it. Open a board to see exactly what differs.',
+    footer: 'Refresh: scripts/screens/build_status.py with --compdiff per run',
+    back: '← Back to screens'
+  };
+  var T = {
+    tMatch: ['boards kloppen', 'boards match'],
+    tMeasured: ['boards gemeten, van {n} getekend', 'boards measured, of {n} drawn'],
+    tFailing: ['afwijkende onderdelen', 'failing items'],
+    tClean: ['boards zonder gemarkeerd component', 'boards without a flagged component'],
+    tFlagged: ['gemarkeerde componenten', 'flagged components'],
+    tRuns: ['metingen', 'runs'],
+    total: ['Totaal', 'Total'],
+    none: ['nog geen tweede meting', 'no second run yet'],
+    trend: ['{from} naar {to}: {mf} naar {mt} kloppend, {ff} naar {ft} afwijkend ({b} boards)', '{from} to {to}: {mf} to {mt} matching, {ff} to {ft} failing ({b} boards)'],
+    better: ['beter', 'better'], worse: ['slechter', 'worse'], same: ['gelijk', 'unchanged'],
+    yes: ['klopt', 'match'], no: ['wijkt af', 'differs'],
+    board: ['Board', 'Board'], run: ['Laatste meting', 'Last run'], verdict: ['Oordeel', 'Verdict'], failing: ['Afwijkend', 'Failing'], flagged: ['Gemarkeerd', 'Flagged'], share: ['Aandeel', 'Share'],
+    boardTrend: ['Trend', 'Trend'], firstRun: ['eerste meting', 'first run'], since: ['{run}: {from} naar {to}', '{run}: {from} to {to}'],
+    boardsOf: ['{app}: {m} van {n} kloppen', '{app}: {m} of {n} match'],
+    empty: ['Nog geen compdiff-meting in build-status.json. Draai build_status.py met --compdiff.', 'No compdiff run in build-status.json yet. Run build_status.py with --compdiff.'],
+    loadError: ['build-status.json kon niet worden geladen.', 'build-status.json could not be loaded.']
+  };
+  function t(key, vars) {
+    var s = T[key] ? T[key][LANG === 'en' ? 1 : 0] : key;
+    Object.keys(vars || {}).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); });
+    return s;
+  }
+  if (LANG === 'en') {
+    document.documentElement.lang = 'en';
+    document.title = 'Build progress, Conduction Design System';
+    [].forEach.call(document.querySelectorAll('[data-t]'), function (el) { var v = EN[el.getAttribute('data-t')]; if (v) el.textContent = v; });
+  }
+
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); });
+    (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function num(n) { try { return n.toLocaleString(LANG === 'en' ? 'en' : 'nl'); } catch (e) { return String(n); } }
+  function when(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return iso || '';
+    try { return d.toLocaleString(LANG === 'en' ? 'en-GB' : 'nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Amsterdam' }); }
+    catch (e) { return iso; }
+  }
+  function link(href) { return window.kitLang ? window.kitLang.withLang(href) : href; }
+  function td(text, cls) { return el('td', cls ? { 'class': cls, text: text } : { text: text }); }
+  function pctOf(a, b) { return b ? Math.round(100 * a / b) : 0; }
+
+  function trendCell(tr) {
+    if (!tr) return el('td', { 'class': 'muted', text: t('none') });
+    var better = tr.matchTo > tr.matchFrom || (tr.matchTo === tr.matchFrom && tr.failingTo < tr.failingFrom);
+    var worse = tr.matchTo < tr.matchFrom || (tr.matchTo === tr.matchFrom && tr.failingTo > tr.failingFrom);
+    var k = better ? 'better' : worse ? 'worse' : 'same';
+    return el('td', null, [
+      el('span', { 'class': 'chip ' + (better ? 'up' : worse ? 'down' : 'flat'), text: t(k) }), ' ',
+      el('span', { 'class': 'muted', text: t('trend', { from: tr.from, to: tr.to, mf: num(tr.matchFrom), mt: num(tr.matchTo), ff: num(tr.failingFrom), ft: num(tr.failingTo), b: num(tr.boards) }) })
+    ]);
+  }
+
+  function boardTrendCell(b) {
+    var h = b.history || [];
+    if (h.length < 2) return el('td', { 'class': 'muted', text: t('firstRun') });
+    var p = h[h.length - 2], c = h[h.length - 1];
+    var better = (c.verdict === 'MATCH' && p.verdict !== 'MATCH') || (c.verdict === p.verdict && c.failing < p.failing);
+    var worse = (p.verdict === 'MATCH' && c.verdict !== 'MATCH') || (c.verdict === p.verdict && c.failing > p.failing);
+    return el('td', null, [
+      el('span', { 'class': 'chip ' + (better ? 'up' : worse ? 'down' : 'flat'), text: t(better ? 'better' : worse ? 'worse' : 'same') }), ' ',
+      el('span', { 'class': 'muted', text: t('since', { run: p.run, from: num(p.failing), to: num(c.failing) }) })
+    ]);
+  }
+  function render(D) {
+    document.getElementById('m-generated').textContent = when(D.generated);
+    var C = D.compdiff;
+    if (!C || !C.runs || !C.runs.length) {
+      document.getElementById('tiles').appendChild(el('p', { 'class': 'empty', text: t('empty') }));
+      return;
+    }
+    var last = C.runs[C.runs.length - 1];
+    document.getElementById('m-run').textContent = last.id + ', ' + when(last.date);
+
+    var tot = C.total;
+    var tiles = document.getElementById('tiles');
+    [[num(tot.match) + ' / ' + num(tot.measured), t('tMatch')],
+     [num(tot.measured), t('tMeasured', { n: num(tot.boards) })],
+     [num(tot.failing), t('tFailing')],
+     [num(tot.noFlaggedComponents || 0) + ' / ' + num(tot.measured), t('tClean')],
+     [num(tot.flaggedComponents || 0), t('tFlagged')],
+     [num(C.runs.length), t('tRuns')]].forEach(function (x) {
+      tiles.appendChild(el('div', { 'class': 'tile-n' }, [el('b', { text: x[0] }), el('span', { text: x[1] })]));
+    });
+
+    var apps = Object.keys(C.apps).sort().map(function (k) { return C.apps[k]; });
+    var body = document.getElementById('apps');
+    apps.forEach(function (a) {
+      var share = pctOf(a.match, a.measured);
+      var bar = el('div', { 'class': 'bar', role: 'img', 'aria-label': share + '%' }, [el('i', { style: 'width:' + share + '%' })]);
+      body.appendChild(el('tr', null, [
+        el('th', { scope: 'row', text: a.app }),
+        el('td', { 'class': 'n' }, [num(a.match), bar]),
+        td(num(a.measured), 'n'), td(num(a.boards), 'n'), td(num(a.failing), 'n'),
+        el('td', null, [el('code', { text: a.lastRun.id }), el('div', { 'class': 'muted', text: when(a.lastRun.date) })]),
+        trendCell(a.trend)
+      ]));
+    });
+    document.getElementById('apps-total').appendChild(el('tr', null, [
+      el('th', { scope: 'row', text: t('total') }), td(num(tot.match), 'n'), td(num(tot.measured), 'n'), td(num(tot.boards), 'n'),
+      td(num(tot.failing), 'n'), td(last.id + ', ' + when(last.date)), td('')
+    ]));
+
+    var runs = document.getElementById('runs');
+    C.runs.slice().reverse().forEach(function (r) {
+      var tr = el('tr', null, [el('th', { scope: 'row' }, [el('code', { text: r.id })]), td(when(r.date)), td(r.apps.join(', ')),
+        td(num(r.match), 'n'), td(num(r.measured), 'n'), td(num(r.failing), 'n'), td(r.flaggedComponents == null ? '' : num(r.flaggedComponents), 'n')]);
+      if (r.info) tr.title = r.info;
+      runs.appendChild(tr);
+    });
+
+    var wrap = document.getElementById('boards');
+    apps.forEach(function (a) {
+      var rows = Object.keys(D.boards).filter(function (n) { return D.boards[n].app === a.app && D.boards[n].verdict; })
+        .map(function (n) { return [n, D.boards[n]]; })
+        .sort(function (x, y) { return y[1].failing - x[1].failing || (x[0] < y[0] ? -1 : 1); });
+      var tb = el('tbody');
+      rows.forEach(function (x) {
+        var b = x[1], ok = b.verdict === 'MATCH';
+        tb.appendChild(el('tr', null, [
+          el('th', { scope: 'row' }, [el('a', { href: link('board.html?id=' + encodeURIComponent(a.app + '/' + x[0])), text: x[0] })]),
+          el('td', null, [el('span', { 'class': 'chip ' + (ok ? 'yes' : 'no'), text: t(ok ? 'yes' : 'no') })]),
+          td(num(b.failing), 'n'),
+          td(b.flaggedComponents == null ? '' : num(b.flaggedComponents), 'n'),
+          boardTrendCell(b),
+          td(b.mismatchPct == null ? '' : num(b.mismatchPct) + '%', 'n'),
+          el('td', null, [el('code', { text: b.run }), el('div', { 'class': 'muted', text: when(b.runDate) })])
+        ]));
+      });
+      var table = el('table', null, [
+        el('thead', null, [el('tr', null, [el('th', { scope: 'col', text: t('board') }), el('th', { scope: 'col', text: t('verdict') }),
+          el('th', { scope: 'col', 'class': 'n', text: t('failing') }), el('th', { scope: 'col', 'class': 'n', text: t('flagged') }), el('th', { scope: 'col', text: t('boardTrend') }), el('th', { scope: 'col', 'class': 'n', text: t('share') }),
+          el('th', { scope: 'col', text: t('run') })])]),
+        tb]);
+      var det = el('details', null, [el('summary', { text: t('boardsOf', { app: a.app, m: num(a.match), n: num(a.measured) }) }), el('div', { 'class': 'tbl' }, [table])]);
+      if (a.lastRun.id === last.id) det.open = true;
+      wrap.appendChild(det);
+    });
+  }
+
+  fetch('build-status.json', { credentials: 'omit' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(function () { document.getElementById('tiles').appendChild(el('p', { 'class': 'empty', role: 'alert', text: t('loadError') })); });
+})();
+</script>
+</body>
+</html>

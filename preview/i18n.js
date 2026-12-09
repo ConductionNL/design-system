@@ -10,8 +10,9 @@
      1. Pages mark translatable text with data-i18n="some.key"
         on the element. The element's textContent is the EN
         default; it shows on first paint with no JS.
-     2. This script reads ?lang=… from the URL (default 'nl' for
-        kit pages, since NL is the brand default).
+     2. This script asks lang.js which language is chosen: ?lang=…
+        in the URL, else the stored choice, else 'nl' (the brand
+        default). lang.js also draws the NL/EN switch.
      3. If lang !== 'en' it loads /preview/i18n.<lang>.json and
         replaces every data-i18n element's textContent with the
         matching translation. Missing keys fall back to the
@@ -32,21 +33,38 @@
   const DEFAULT_LANG = 'nl';
   const FALLBACK_LANG = 'en';
 
+  /* lang.js (loaded first on every page) resolves ?lang=, the stored choice
+     and the default in one place; without it the query param still works. */
   function readLang() {
+    if (window.kitLang && window.kitLang.lang) return window.kitLang.lang;
     try {
       const params = new URLSearchParams(window.location.search);
       return (params.get('lang') || DEFAULT_LANG).toLowerCase();
     } catch (e) { return DEFAULT_LANG; }
   }
 
+  /* The dictionary sits next to this script. Resolve it from the script's
+     own URL so it loads from any page depth and from any site root
+     (identity.conduction.nl serves preview/ as the root, so a hard-coded
+     /preview/ path 404s there). */
+  const SCRIPT_SRC = (document.currentScript && document.currentScript.src) || '';
+
+  function dictUrl(lang) {
+    const file = 'i18n.' + lang + '.json';
+    return SCRIPT_SRC ? new URL(file, SCRIPT_SRC).href : file;
+  }
+
   function fetchDict(lang) {
-    return fetch('/preview/i18n.' + lang + '.json', {credentials: 'omit'})
+    return fetch(dictUrl(lang), {credentials: 'omit'})
       .then(r => r.ok ? r.json() : null)
       .catch(() => null);
   }
 
   function get(dict, key) {
     if (!dict || !key) return null;
+    /* The dictionary uses flat dotted keys ("kit.title"); try that first,
+       then fall back to nested objects. */
+    if (typeof dict[key] === 'string') return dict[key];
     let cur = dict;
     for (const seg of key.split('.')) {
       if (cur == null || typeof cur !== 'object') return null;

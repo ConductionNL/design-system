@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>launchpad: managementinformatie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.lp-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(52px,auto);gap:16px;align-items:stretch}
+.lp-card{background:#ffffff;border:1px solid #e4e6ea;border-radius:var(--sc-radius-lg, 12px);box-sizing:border-box;min-width:0;min-height:0;display:flex;flex-direction:column}
+.lp-kop{grid-column:1 / -1;display:flex;flex-direction:column;justify-content:flex-end;height:52px;box-sizing:border-box;padding:0 0 4px;border-bottom:1px solid #e4e6ea}
+.lp-kop h2{margin:0;font-size:20px;font-weight:700;line-height:22px}
+.lp-kop span{font-size:14px;line-height:17px;color:#5e6168}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:1 / -1}
+.r2{grid-row:span 2}.r3{grid-row:span 3}.r4{grid-row:span 4}.r5{grid-row:span 5}.r6{grid-row:span 6}.r7{grid-row:span 7}.r8{grid-row:span 8}
+@media (max-width: 1200px){
+  .c2,.c3{grid-column:span 4}
+  .c8{grid-column:1 / -1}
+  .lp-tile{grid-column:span 2}
+}
+@media (max-width: 760px){
+  .lp-grid > *{grid-column:1 / -1 !important;grid-row:auto !important}
+  .lp-tile{grid-column:span 3 !important}
+}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; box-sizing: border-box; display: flex; flex-direction: column; min-height: 100vh">
+  <dc-import name="DqHeader" app="Launchpad" placeholder="Zoek dashboards, widgets en apps" role="Medewerker" hint-size="100%,68px"></dc-import>
+  <main class="lp-grid" style="position: relative; flex: 1 1 auto; width: 100%; box-sizing: border-box; padding: 20px 28px 28px">
+        <div class="c12 r2" style="display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; min-width: 0">
+          <div style="display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Managementinformatie</h1>
+            <span style="font-size: 15px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Groepsdashboard van Bedrijfsvoering · alleen bekijken · bijgewerkt 10:45</span>
+          </div>
+          <div style="flex: none; display: flex; align-items: center; gap: 12px">
+            <div role="group" aria-label="Periode" style="display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #eceef1">
+              <sc-for list="{{ periods }}" as="p" hint-placeholder-count="3"><button type="button" aria-pressed="{{ p.on }}" style="{{ p.style }}">{{ p.label }}</button></sc-for>
+            </div>
+            <button type="button" aria-haspopup="menu" aria-expanded="false" title="Ook: downloaden als PDF of afbeelding" style="flex: none; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg>Meer</button>
+          </div>
+        </div>
+
+        <div aria-label="Filter op dit dashboard" class="c12 r2" style="display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 10px; padding: 10px 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px)">
+          <span style="font-size: 14px; font-weight: 600">Filter</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 6px 0 12px; border-radius: 16px; background: #eaf0f7; color: #234a78; font-size: 14px; font-weight: 600">Zaaktype: Omgevingsvergunning<button type="button" aria-label="Filter Zaaktype: Omgevingsvergunning wissen" style="width: 24px; height: 24px; border: 0; border-radius: 12px; background: #3669a5; color: #ffffff; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></span>
+          <span style="font-size: 13px; color: #5e6168">Gekozen in Lopende zaken per zaaktype · 4 widgets volgen het filter, Power BI en Beveiliging niet</span>
+          <span style="flex: 1"></span>
+          <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d">Alles wissen</button>
+          <span style="flex: 1 1 100%; display: flex; align-items: center; gap: 8px; font: 400 13px ui-monospace, Menlo, monospace; color: #5e6168"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"></path></svg>cloud.zuiddrecht.nl/apps/launchpad/d/managementinformatie?filter=zaaktype:omgevingsvergunning · deelbaar, het filter staat in het adres</span>
+        </div>
+          <section aria-labelledby="w-cont" class="c12 r4" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px"><h2 id="w-cont" style="flex: 1; margin: 0; font-size: 18px; font-weight: 700">Vergunningen deze maand</h2><span style="font-size: 13px; color: #5e6168">Container met 4 widgets · bron: dossiq, zaaktype omgevingsvergunning</span></div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 12px; border-radius: 10px; background: #f5f6f8">
+              <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+                <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 10px; padding: 16px 18px; display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 14px; color: #5e6168">{{ k.label }}</span>
+                  <strong style="font-size: 28px; font-weight: 700; line-height: 1">{{ k.value }}</strong>
+                  <span style="{{ k.noteStyle }}">{{ k.note }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+
+          <section aria-labelledby="w-donut" class="c4 r5" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 16px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="w-donut" style="margin: 0; font-size: 16px; font-weight: 700">Zaken per status</h2><span style="font-size: 13px; color: #5e6168">Cirkeldiagram · bron: register Zaken (dossiq), filter volgt</span></div>
+            <div style="display: flex; align-items: center; gap: 18px">
+              <svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Verdeling van 312 zaken over vier statussen" style="flex: none">
+                <sc-for list="{{ donut }}" as="d" hint-placeholder-count="4"><circle cx="75" cy="75" r="56" fill="none" stroke="{{ d.color }}" stroke-width="22" stroke-dasharray="{{ d.dash }}" stroke-dashoffset="{{ d.offset }}" transform="rotate(-90 75 75)"></circle></sc-for>
+                <text x="75" y="72" text-anchor="middle" font-family="Fira Sans, sans-serif" font-size="28" font-weight="700" fill="#1b1c1d">312</text>
+                <text x="75" y="92" text-anchor="middle" font-family="Fira Sans, sans-serif" font-size="13" fill="#5e6168">zaken</text>
+              </svg>
+              <ul style="flex: 1; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+                <sc-for list="{{ donut }}" as="d" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 8px"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{ d.color }}; flex: none"></span><span style="flex: 1; min-width: 0">{{ d.label }}</span><strong style="font-variant-numeric: tabular-nums">{{ d.value }}</strong><span style="width: 36px; text-align: right; font-size: 12px; color: #5e6168; font-variant-numeric: tabular-nums">{{ d.pct }}</span></li></sc-for>
+              </ul>
+            </div>
+          </section>
+
+          <section aria-labelledby="w-graph" class="c8 r5" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 16px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 12px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="w-graph" style="margin: 0; font-size: 16px; font-weight: 700">Aanvragen en besluiten per maand</h2><span style="font-size: 13px; color: #5e6168">Grafiek · staven en lijn · bron: register Zaken (dossiq), april tot september</span></div><span style="display: flex; gap: 14px; font-size: 13px; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #3669a5"></span>Aanvragen</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; height: 3px; border-radius: 2px; background: #cc0000"></span>Besluiten</span></span></div>
+            <svg width="100%" height="220" viewBox="0 0 640 220" preserveAspectRatio="none" role="img" aria-label="Staafdiagram met aanvragen per maand en een lijn met besluiten per maand, april tot september">
+              <sc-for list="{{ ticks }}" as="k" hint-placeholder-count="4"><line x1="44" x2="620" y1="{{ k.y }}" y2="{{ k.y }}" stroke="#eef0f3"></line><text x="36" y="{{ k.ty }}" text-anchor="end" font-family="Fira Sans, sans-serif" font-size="11" fill="#5e6168">{{ k.label }}</text></sc-for>
+              <line x1="44" x2="620" y1="180" y2="180" stroke="#828a95"></line>
+              <sc-for list="{{ months }}" as="m" hint-placeholder-count="6"><rect x="{{ m.x }}" y="{{ m.y }}" width="40" height="{{ m.h }}" rx="3" fill="#3669a5"><title>{{ m.tip }}</title></rect><text x="{{ m.cx }}" y="200" text-anchor="middle" font-family="Fira Sans, sans-serif" font-size="12" fill="#3d4047">{{ m.label }}</text></sc-for>
+              <polyline points="{{ linePoints }}" fill="none" stroke="#cc0000" stroke-width="3" stroke-linejoin="round"></polyline>
+              <sc-for list="{{ months }}" as="m" hint-placeholder-count="6"><circle cx="{{ m.cx }}" cy="{{ m.ly }}" r="4.5" fill="#ffffff" stroke="#cc0000" stroke-width="3"></circle></sc-for>
+            </svg>
+          </section>
+
+          <section aria-labelledby="w-bars" class="c8 r4" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><h2 id="w-bars" style="margin: 0; font-size: 16px; font-weight: 700">Lopende zaken per zaaktype</h2><span style="font-size: 13px; color: #5e6168">Uit het register Zaken · 312 zaken · klik een balk om te filteren</span></div>
+            <sc-for list="{{ bars }}" as="b" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 200px 1fr 48px; align-items: center; gap: 12px; font-size: 14px">
+                <span>{{ b.label }}</span>
+                <span style="height: 14px; border-radius: 7px; background: #eef0f3; overflow: hidden"><span style="{{ b.bar }}"></span></span>
+                <strong style="text-align: right; font-variant-numeric: tabular-nums">{{ b.value }}</strong>
+              </div>
+            </sc-for>
+          </section>
+
+          <section aria-labelledby="w-live" class="c4 r4" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 8px">
+            <h2 id="w-live" style="margin: 0; font-size: 16px; font-weight: 700">Wachttijd KCC</h2>
+            <strong style="font-size: 40px; font-weight: 700; line-height: 1.1">4 min 20 s</strong>
+            <span style="font-size: 14px; color: #3d4047">7 bellers in de wachtrij · norm 5 minuten</span>
+            <span style="display: flex; align-items: center; gap: 6px; padding-top: 8px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="flex: none"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"></path></svg>Ververst elke 5 minuten · laatst om 10:45</span>
+            <span style="font-size: 13px; color: #5e6168; word-break: break-all">Van kcc.zuiddrecht.nl/api/wachtrij</span>
+          </section>
+
+          <section aria-labelledby="w-spend" class="c8 r5" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px"><h2 id="w-spend" style="margin: 0; font-size: 16px; font-weight: 700">Uitgaven per afdeling</h2><span style="font-size: 13px; color: #5e6168">Uit shillinq en de zaakapps · tot en met september</span></div>
+            <sc-for list="{{ spend }}" as="s" hint-placeholder-count="5">
+              <div style="display: grid; grid-template-columns: 200px 1fr 170px; align-items: center; gap: 12px; font-size: 14px">
+                <span>{{ s.label }}</span>
+                <span style="height: 14px; border-radius: 7px; background: #eef0f3; overflow: hidden"><span style="{{ s.bar }}"></span></span>
+                <span style="text-align: right; font-variant-numeric: tabular-nums"><strong>{{ s.value }}</strong><span style="{{ s.pctStyle }}"> · {{ s.pct }}</span></span>
+              </div>
+            </sc-for>
+            <span style="font-size: 13px; color: #5e6168">Percentage van het jaarbudget. Boven 80 procent in september kleurt rood.</span>
+          </section>
+
+          <section aria-labelledby="w-comp" class="c4 r5" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 8px; display: flex; flex-direction: column; gap: 2px">
+            <h2 id="w-comp" style="margin: 0 0 6px; font-size: 16px; font-weight: 700">Compliance</h2>
+            <sc-for list="{{ compliance }}" as="c" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #eef0f3">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ c.label }}</span><span style="font-size: 13px; color: #5e6168">{{ c.note }}</span></span>
+                <span style="{{ c.pill }}">{{ c.value }}</span>
+              </div>
+            </sc-for>
+          </section>
+
+          <section aria-labelledby="w-bi" class="c8 r6" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 id="w-bi" style="margin: 0; font-size: 16px; font-weight: 700">Rapport Sociaal domein (Power BI)</h2><span style="font-size: 13px; font-weight: 600; color: #a30000">Storing</span></div>
+            <div style="border: 1px solid #e4e6ea; border-radius: 8px; overflow: hidden">
+              <div style="display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #f0f1f3; font-size: 12px; color: #5e6168">Ingesloten rapport · app.powerbi.com · aangemeld als Pieter Jansen</div>
+              <div role="status" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 28px 16px; min-height: 180px; text-align: center">
+                <span style="width: 44px; height: 44px; border-radius: 22px; background: #fcedec; color: #a30000; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg></span>
+                <span style="font-size: 16px; font-weight: 700">Het rapport kon niet worden geladen</span>
+                <span style="font-size: 14px; color: #3d4047; max-width: 440px; line-height: 1.5">De koppeling met app.powerbi.com gaf vandaag om 09:30 een fout: token verlopen. Laad het rapport opnieuw of open het in Power BI zelf.</span>
+                <span style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin-top: 4px"><button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border: 1px solid #828a95; border-radius: 6px; background: #ffffff; color: #1a1a1a; font: 600 14px 'Fira Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"></path></svg>Opnieuw laden</button><a href="#" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600">Openen in een nieuw tabblad<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"></path></svg></a></span>
+              </div>
+            </div>
+          </section>
+
+          <section aria-labelledby="w-sec" class="c4 r6" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 8px; display: flex; flex-direction: column; gap: 2px">
+            <h2 id="w-sec" style="margin: 0 0 6px; font-size: 16px; font-weight: 700">Beveiliging en toegang</h2>
+            <sc-for list="{{ security }}" as="c" hint-placeholder-count="4">
+              <div style="display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid #eef0f3">
+                <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">{{ c.label }}</span><span style="font-size: 13px; color: #5e6168">{{ c.note }}</span></span>
+                <span style="{{ c.pill }}">{{ c.value }}</span>
+              </div>
+            </sc-for>
+            <a href="#" style="padding: 10px 0; border-top: 1px solid #eef0f3; font-size: 14px; font-weight: 600">Accounts zonder MFA bekijken</a>
+          </section>
+
+          <section aria-labelledby="w-map" class="c8 r6" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 8px"><h2 id="w-map" style="margin: 0; font-size: 16px; font-weight: 700">Meldingen openbare ruimte op de kaart</h2><span style="font-size: 13px; color: #5e6168">Uit het register Meldingen · 148 met een locatie · kaart van PDOK</span><div role="img" aria-label="Kaart van Zuiddrecht met 148 meldingen, geclusterd" style="position: relative; height: 270px; border-radius: 8px; overflow: hidden; background: #eef3ee"><svg viewBox="0 0 560 270" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="560" height="270" fill="#eef3ee"/><path d="M0,120 C120,100 200,160 300,130 S480,90 560,120 L560,150 C470,130 380,170 290,160 S120,130 0,150 Z" fill="#cfe0f2"/><path d="M40,0 L60,270 M180,0 L170,270 M300,0 L320,270 M440,0 L430,270 M0,60 L560,40 M0,200 L560,220" stroke="#ffffff" stroke-width="6" fill="none"/><path d="M40,0 L60,270 M180,0 L170,270 M300,0 L320,270 M440,0 L430,270 M0,60 L560,40 M0,200 L560,220" stroke="#d9dfd9" stroke-width="1.5" fill="none"/><circle cx="80" cy="60" r="5" fill="#3669a5" stroke="#ffffff" stroke-width="2"/><circle cx="120" cy="150" r="5" fill="#3669a5" stroke="#ffffff" stroke-width="2"/><circle cx="330" cy="70" r="5" fill="#3669a5" stroke="#ffffff" stroke-width="2"/><circle cx="390" cy="190" r="5" fill="#3669a5" stroke="#ffffff" stroke-width="2"/><circle cx="450" cy="110" r="5" fill="#3669a5" stroke="#ffffff" stroke-width="2"/><circle cx="210" cy="210" r="5" fill="#3669a5" stroke="#ffffff" stroke-width="2"/><circle cx="500" cy="60" r="5" fill="#3669a5" stroke="#ffffff" stroke-width="2"/><circle cx="70" cy="200" r="5" fill="#3669a5" stroke="#ffffff" stroke-width="2"/><g><circle cx="240" cy="110" r="20" fill="#3669a5" fill-opacity="0.85" stroke="#ffffff" stroke-width="3"/><text x="240" y="115" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">23</text></g><g><circle cx="400" cy="205" r="16" fill="#3669a5" fill-opacity="0.85" stroke="#ffffff" stroke-width="3"/><text x="400" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">8</text></g><g><circle cx="150" cy="190" r="14" fill="#3669a5" fill-opacity="0.85" stroke="#ffffff" stroke-width="3"/><text x="150" y="195" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">5</text></g></svg><div style="position: absolute; right: 16px; top: 16px; width: 220px; background: #ffffff; border-radius: 8px; box-shadow: 0 6px 18px rgba(27,28,29,0.2); padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px"><strong style="font-size: 14px">Kapotte lantaarnpaal</strong><span style="color: #3d4047">Havenstraat 12 · gemeld gisteren · Open</span><a href="#" style="color: #3669a5; font-weight: 600">Melding openen in Dossiq</a></div><div style="position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; border: 1px solid #828a95; border-radius: 6px; overflow: hidden; background: #ffffff"><button type="button" aria-label="Inzoomen" style="width: 30px; height: 30px; border: 0; background: #ffffff; font: 700 16px 'Fira Sans', sans-serif">+</button><button type="button" aria-label="Uitzoomen" style="width: 30px; height: 30px; border: 0; border-top: 1px solid #828a95; background: #ffffff; font: 700 16px 'Fira Sans', sans-serif">−</button></div><span style="position: absolute; left: 8px; bottom: 8px; font-size: 11px; color: #3d4047; background: rgba(255,255,255,0.8); padding: 1px 6px; border-radius: 4px">Kaartgegevens: PDOK, BRT Achtergrondkaart</span></div><span style="font-size: 13px; color: #5e6168">Een getal is een cluster: inzoomen splitst het. Klik een punt en de melding opent in een nieuw tabblad.</span></section>
+          <section aria-labelledby="w-conn" class="c12 r6" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); overflow: hidden">
+            <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 16px 18px 10px"><h2 id="w-conn" style="margin: 0; font-size: 16px; font-weight: 700">Koppelingen van dit dashboard</h2><span style="font-size: 13px; color: #5e6168">Elke verbinding naar buiten die een widget hier gebruikt</span></div>
+            <table style="border-collapse: collapse; width: 100%; font-size: 14px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 18px; font-weight: 600"><span style="display: inline-flex; align-items: center; gap: 4px"><button type="button" style="border: 0; background: transparent; padding: 0; font: inherit; color: inherit; display: inline-flex; gap: 4px; align-items: center; text-align: left">Koppeling <svg width="14" height="14" viewBox="0 0 24 24" fill="#828a95" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><button type="button" aria-haspopup="dialog" aria-label="Filteren op Koppeling" title="Filteren op Koppeling" style="width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,19.88C15.04,20.18 14.94,20.5 14.71,20.71C14.32,21.1 13.69,21.1 13.3,20.71L9.29,16.7C9.06,16.47 8.96,16.16 9,15.87V10.75L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L15,10.75V19.88M7.04,5L11,10.06V15.58L13,17.58V10.05L16.96,5H7.04Z"></path></svg></button></span></th><th scope="col" style="padding: 10px 18px; font-weight: 600"><span style="display: inline-flex; align-items: center; gap: 4px"><button type="button" style="border: 0; background: transparent; padding: 0; font: inherit; color: inherit; display: inline-flex; gap: 4px; align-items: center; text-align: left">Gebruikt door <svg width="14" height="14" viewBox="0 0 24 24" fill="#828a95" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><button type="button" aria-haspopup="dialog" aria-label="Filteren op Gebruikt door" title="Filteren op Gebruikt door" style="width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,19.88C15.04,20.18 14.94,20.5 14.71,20.71C14.32,21.1 13.69,21.1 13.3,20.71L9.29,16.7C9.06,16.47 8.96,16.16 9,15.87V10.75L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L15,10.75V19.88M7.04,5L11,10.06V15.58L13,17.58V10.05L16.96,5H7.04Z"></path></svg></button></span></th><th scope="col" style="padding: 10px 18px; font-weight: 600"><span style="display: inline-flex; align-items: center; gap: 4px"><button type="button" style="border: 0; background: transparent; padding: 0; font: inherit; color: inherit; display: inline-flex; gap: 4px; align-items: center; text-align: left">Laatst gelukt <svg width="14" height="14" viewBox="0 0 24 24" fill="#828a95" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><button type="button" aria-haspopup="dialog" aria-label="Filteren op Laatst gelukt" title="Filteren op Laatst gelukt" style="width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,19.88C15.04,20.18 14.94,20.5 14.71,20.71C14.32,21.1 13.69,21.1 13.3,20.71L9.29,16.7C9.06,16.47 8.96,16.16 9,15.87V10.75L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L15,10.75V19.88M7.04,5L11,10.06V15.58L13,17.58V10.05L16.96,5H7.04Z"></path></svg></button></span></th><th scope="col" style="padding: 10px 18px; font-weight: 600"><span style="display: inline-flex; align-items: center; gap: 4px"><button type="button" style="border: 0; background: transparent; padding: 0; font: inherit; color: inherit; display: inline-flex; gap: 4px; align-items: center; text-align: left">Laatste fout <svg width="14" height="14" viewBox="0 0 24 24" fill="#828a95" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><button type="button" aria-haspopup="dialog" aria-label="Filteren op Laatste fout" title="Filteren op Laatste fout" style="width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,19.88C15.04,20.18 14.94,20.5 14.71,20.71C14.32,21.1 13.69,21.1 13.3,20.71L9.29,16.7C9.06,16.47 8.96,16.16 9,15.87V10.75L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L15,10.75V19.88M7.04,5L11,10.06V15.58L13,17.58V10.05L16.96,5H7.04Z"></path></svg></button></span></th><th scope="col" style="padding: 10px 18px; font-weight: 600"><span style="display: inline-flex; align-items: center; gap: 4px"><button type="button" style="border: 0; background: transparent; padding: 0; font: inherit; color: inherit; display: inline-flex; gap: 4px; align-items: center; text-align: left">Status <svg width="14" height="14" viewBox="0 0 24 24" fill="#828a95" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><button type="button" aria-haspopup="dialog" aria-label="Filteren op Status" title="Filteren op Status" style="width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,19.88C15.04,20.18 14.94,20.5 14.71,20.71C14.32,21.1 13.69,21.1 13.3,20.71L9.29,16.7C9.06,16.47 8.96,16.16 9,15.87V10.75L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L15,10.75V19.88M7.04,5L11,10.06V15.58L13,17.58V10.05L16.96,5H7.04Z"></path></svg></button></span></th></tr></thead>
+              <tbody>
+                <sc-for list="{{ conns }}" as="c" hint-placeholder-count="5">
+                  <tr style="border-top: 1px solid #eef0f3"><td style="padding: 12px 18px"><strong style="font-weight: 600">{{ c.name }}</strong><br><span style="font-size: 13px; color: #5e6168">{{ c.via }}</span></td><td style="padding: 12px 18px">{{ c.widget }}</td><td style="padding: 12px 18px">{{ c.ok }}</td><td style="{{ c.errStyle }}">{{ c.err }}</td><td style="padding: 12px 18px"><span style="{{ c.pill }}">{{ c.status }}</span></td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":2820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const seg = (on) => 'height: 30px; padding: 0 12px; border: 0; border-radius: 6px; font: 600 13px \'Fira Sans\', sans-serif; ' + (on ? 'background: #ffffff; color: #1b1c1d; box-shadow: 0 1px 2px rgba(27,28,29,0.12);' : 'background: transparent; color: #3d4047;');
+    const periods = [['Deze maand', true], ['Kwartaal', false], ['Jaar', false]].map(([label, on]) => ({ label, on: on ? 'true' : 'false', style: seg(on) }));
+    const note = (c, w) => 'font-size: 13px; color: ' + c + '; font-weight: ' + (w || 500);
+    const kpis = [
+      ['Aanvragen', '86', '12 meer dan september', note('#5e6168')],
+      ['Verleend', '61', 'waarvan 9 met voorwaarden', note('#5e6168')],
+      ['Binnen de termijn', '94%', 'norm 95 procent', note('#a30000', 600)],
+      ['Gemiddelde doorlooptijd', '23 dagen', 'wettelijk 56 dagen', note('#5e6168')]
+    ].map(([label, value, n, noteStyle]) => ({ label, value, note: n, noteStyle }));
+    const bar = (pct, c) => 'display: block; height: 100%; border-radius: 7px; width: ' + pct + '%; background: ' + c;
+    const bars = [['Omgevingsvergunning', 96, true], ['Woo-verzoek', 54], ['Melding openbare ruimte', 72], ['Bezwaar', 31], ['Subsidie', 25], ['Parkeervergunning', 34]].map(([label, v, on]) => ({ label: on ? label + ' (gekozen)' : label, value: String(v), bar: bar(Math.round(v / 96 * 100), on ? '#234a78' : '#b9c6d9') }));
+    const spend = [
+      ['Ruimte en wonen', '€ 4,2 mln', 71, false], ['Sociaal domein', '€ 18,6 mln', 83, true], ['Dienstverlening', '€ 2,1 mln', 66, false], ['Bedrijfsvoering', '€ 3,4 mln', 74, false], ['Openbare ruimte', '€ 5,8 mln', 69, false]
+    ].map(([label, value, pct, over]) => ({ label, value, pct: pct + '%', bar: bar(pct, over ? '#cc0000' : '#234a78'), pctStyle: over ? 'color: #a30000; font-weight: 600' : 'color: #5e6168' }));
+    const PILL = { ok: ['#e7f3ea', '#1e6b2a'], warn: ['#fff4de', '#7a4f00'], bad: ['#fcedec', '#a30000'], grey: ['#f0f1f3', '#3d4047'] };
+    const pill = (t) => 'flex: none; padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: ' + PILL[t][0] + '; color: ' + PILL[t][1];
+    const compliance = [
+      ['AVG-verzoeken op tijd', '14 van 15 binnen 1 maand', '93%', 'warn'],
+      ['Verwerkingsregister', '128 verwerkingen, 3 te herzien', 'Bijgewerkt', 'ok'],
+      ['Datalekken dit kwartaal', '1 gemeld bij de AP binnen 72 uur', '1', 'grey'],
+      ['Woo-verzoeken op tijd', '41 van 46 binnen termijn', '89%', 'bad']
+    ].map(([label, n, value, t]) => ({ label, note: n, value, pill: pill(t) }));
+    const security = [
+      ['MFA ingeschakeld', '412 van 431 accounts', '96%', 'ok'],
+      ['Accounts zonder MFA', 'waarvan 4 met beheerrechten', '19', 'bad'],
+      ['Niet gebruikt sinds 90 dagen', 'voorstel: blokkeren', '11', 'warn'],
+      ['Mislukte aanmeldingen vandaag', 'geen opvallend patroon', '23', 'grey']
+    ].map(([label, n, value, t]) => ({ label, note: n, value, pill: pill(t) }));
+    const cols = [42, 55, 48, 61, 58, 66, 52, 70, 74].map((v, i) => ({ t: v + ' aanvragen', style: 'flex: 1; border-radius: 3px 3px 0 0; background: #3669a5; height: ' + v + '%' }));
+    const conns = [
+      ['Register Zaken', 'OpenRegister, intern', 'Lopende zaken per zaaktype', 'vandaag 10:45', 'geen', 'Werkt', 'ok'],
+      ['KCC-wachtrij', 'via OpenConnector', 'Wachttijd KCC', 'vandaag 10:45', 'gisteren 16:10, time-out', 'Werkt', 'ok'],
+      ['Financiële administratie', 'shillinq, nachtelijk', 'Uitgaven per afdeling', 'vandaag 02:00', 'geen', 'Werkt', 'ok'],
+      ['Power BI Sociaal domein', 'app.powerbi.com', 'Rapport Sociaal domein', 'vrijdag 17:02', 'vandaag 09:30, token verlopen', 'Storing', 'bad'],
+      ['Gebruikersbeheer', 'Nextcloud en Keycloak', 'Beveiliging en toegang', 'vandaag 10:40', 'geen', 'Werkt', 'ok']
+    ].map(([name, via, widget, ok, err, status, t]) => ({ name, via, widget, ok, err, status, pill: pill(t), errStyle: 'padding: 12px 18px; ' + (t === 'bad' ? 'color: #a30000; font-weight: 600' : 'color: #3d4047') }));
+    const donutData = [['In behandeling', 138, '#3669a5'], ['Wacht op aanvrager', 74, '#828a95'], ['Wacht op advies', 46, '#234a78'], ['Afgerond deze maand', 54, '#cc0000']];
+    const total = donutData.reduce((n, [, v]) => n + v, 0);
+    const C = 2 * Math.PI * 56;
+    let acc = 0;
+    const donut = donutData.map(([label, value, color]) => { const len = C * value / total; const d = { label, value, color, pct: Math.round(100 * value / total) + '%', dash: len.toFixed(1) + ' ' + (C - len).toFixed(1), offset: (-acc).toFixed(1) }; acc += len; return d; });
+    const yOf = (v) => 180 - v / 150 * 164;
+    const ticks = [0, 50, 100, 150].map((v) => ({ label: String(v), y: yOf(v).toFixed(1), ty: (yOf(v) + 4).toFixed(1) }));
+    const months = [['apr', 112, 95], ['mei', 98, 104], ['jun', 130, 118], ['jul', 121, 110], ['aug', 142, 125], ['sep', 136, 140]].map(([label, bar, line], i) => { const cx = 44 + 96 * i + 48; return { label, cx, x: cx - 20, y: yOf(bar).toFixed(1), h: (180 - yOf(bar)).toFixed(1), ly: yOf(line).toFixed(1), tip: label + ': ' + bar + ' aanvragen, ' + line + ' besluiten' }; });
+    const linePoints = months.map((m) => m.cx + ',' + m.ly).join(' ');
+    return { periods, kpis, bars, spend, compliance, security, cols, conns, donut, ticks, months, linePoints };
+  }
+}
+</script>
+</body>
+</html>

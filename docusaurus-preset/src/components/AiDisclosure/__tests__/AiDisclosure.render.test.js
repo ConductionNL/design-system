@@ -15,7 +15,7 @@
  * passed through base-url resolution", not a snapshot of a real
  * deployed URL.
  *
- * @spec openspec/changes/ai-content-disclosure/tasks.md#task-5.2
+ * @spec openspec/changes/archive/2026-12-05-ai-content-disclosure/tasks.md#task-5.2
  */
 
 'use strict';

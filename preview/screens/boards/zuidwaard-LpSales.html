@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad: start van een adviseur</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #243b6b)}a:hover{color:var(--sc-primary-deep, #182a4f)}
+.w-h{font-family:var(--sc-font, 'Source Sans 3'),system-ui,sans-serif;color:var(--sc-primary, #243b6b);font-weight:700;margin:0;line-height:1.2}
+.w-sect{font-family:var(--sc-font, 'Source Sans 3'),system-ui,sans-serif;color:var(--sc-primary, #243b6b);font-weight:700;font-size:20px;margin:0;line-height:1.2}
+.w-card{background:#ffffff;border:1px solid var(--sc-work-line, #e4e6ea);border-radius:8px;box-sizing:border-box}
+.w-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--sc-work-soft, #eef0f3);color:var(--sc-work-ink, #1b1c1d);text-decoration:none}
+.w-kpi{display:flex;flex-direction:column;gap:2px;min-width:140px;padding:12px 16px;background:#ffffff;border:1px solid var(--sc-work-line, #e4e6ea);border-radius:8px;text-decoration:none;color:var(--sc-work-ink, #1b1c1d)}
+.w-tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px 16px;background:#ffffff;border:1px solid var(--sc-work-line, #e4e6ea);border-radius:8px;color:var(--sc-work-ink, #1b1c1d);text-decoration:none;text-align:center;font-size:14px;font-weight:600}
+.w-tile svg{color:var(--sc-primary, #243b6b)}
+.w-th{font-size:13px;font-weight:600;color:var(--sc-work-muted, #5e6168);text-align:left;padding:10px 14px;border-bottom:1px solid var(--sc-work-line, #e4e6ea);background:#ffffff;white-space:nowrap}
+.w-td{font-size:15px;padding:12px 14px;border-bottom:1px solid var(--sc-work-soft, #eef0f3);vertical-align:top}
+.w-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:12px}
+.w-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.w-st-run{background:var(--sc-primary-light, #e8edf6);color:var(--sc-primary-deep, #182a4f)}
+.w-st-you{background:#fff4de;color:#7a4f00}
+.w-st-done{background:#e7f3ea;color:#1e6b2a}
+.w-st-late{background:#fcedec;color:#a30000}
+.w-st-sun{background:var(--sc-accent-light, #fdeedc);color:#8a4500}
+.w-col{background:var(--sc-work-ground, #f5f6f8);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.w-lead{background:#ffffff;border:1px solid var(--sc-work-line, #e4e6ea);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--sc-work-ink, #1b1c1d)}
+.w-lead strong{font-size:14px;font-weight:600}
+.w-lead span{font-size:12px;color:var(--sc-work-muted, #5e6168)}
+.w-art{display:flex;flex-direction:column;background:#ffffff;border:1px solid var(--sc-work-line, #e4e6ea);border-top:4px solid var(--sc-accent, #f28c28);border-radius:0 0 8px 8px;overflow:hidden;color:var(--sc-work-ink, #1b1c1d);text-decoration:none}
+.w-art .w-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px}
+</style>
+<style>
+a{color:var(--sc-primary, #243b6b)}a:hover{color:var(--sc-primary-deep, #182a4f)}
+.w-h{font-family:var(--sc-font, 'Source Sans 3'),system-ui,sans-serif;color:var(--sc-primary, #243b6b);font-weight:700;margin:0;line-height:1.2}
+.w-sect{font-family:var(--sc-font, 'Source Sans 3'),system-ui,sans-serif;color:var(--sc-primary, #243b6b);font-weight:700;font-size:20px;margin:0;line-height:1.2}
+.w-card{background:#ffffff;border:1px solid var(--sc-work-line, #e4e6ea);border-radius:8px;box-sizing:border-box}
+.w-btn,.w-btn-2,.w-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;font:600 15px var(--sc-font, 'Source Sans 3'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.w-btn{border:1px solid var(--sc-primary, #243b6b);background:var(--sc-primary, #243b6b);color:#ffffff}
+.w-btn-2{border:1px solid var(--sc-primary, #243b6b);background:#ffffff;color:var(--sc-primary, #243b6b)}
+.w-btn-3{border:1px solid var(--sc-work-field, #828a95);background:#ffffff;color:var(--sc-work-ink, #1b1c1d)}
+.w-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:var(--sc-primary-light, #e8edf6);color:var(--sc-primary-deep, #182a4f);font-size:13px;font-weight:600;white-space:nowrap}
+.w-sun{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:12px;background:var(--sc-accent-light, #fdeedc);color:#8a4500;font-size:13px;font-weight:600;white-space:nowrap}
+.w-muted{color:var(--sc-work-muted, #5e6168)}
+.w-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--sc-work-soft, #eef0f3)}
+.w-th{font-size:13px;font-weight:600;color:var(--sc-work-muted, #5e6168);text-align:left;padding:10px 14px;border-bottom:1px solid var(--sc-work-line, #e4e6ea);background:#ffffff;white-space:nowrap}
+.w-td{font-size:15px;padding:12px 14px;border-bottom:1px solid var(--sc-work-soft, #eef0f3);vertical-align:top}
+.w-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;padding:3px 10px;border-radius:12px}
+.w-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.w-st-run{background:var(--sc-primary-light, #e8edf6);color:var(--sc-primary-deep, #182a4f)}
+.w-st-you{background:#fff4de;color:#7a4f00}
+.w-st-done{background:#e7f3ea;color:#1e6b2a}
+.w-st-late{background:#fcedec;color:#a30000}
+.w-st-sun{background:var(--sc-accent-light, #fdeedc);color:#8a4500}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="LpSales">
+
+<div style="position: relative; overflow: hidden; font-family: var(--sc-font, 'Source Sans 3'), system-ui, sans-serif; color: var(--sc-work-ink, #1b1c1d); background: var(--sc-work-ground, #f5f6f8); min-height: 1620px; display: flex; flex-direction: column">
+  
+
+<header data-sc-header="app" data-sc-band="zuidwaard" style="font-family: var(--sc-font, 'Source Sans 3'), system-ui, sans-serif; color: var(--sc-work-ink, #1b1c1d); width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #e4e6ea)">
+  <div aria-hidden="true" style="height: 6px; background: linear-gradient(90deg, var(--sc-accent, #f28c28) 0 25%, var(--sc-primary, #243b6b) 25%)"></div>
+  <div style="min-height: 68px; padding: 0 20px 0 24px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px">
+      <a href="zuidwaard-LpSales.html" aria-label="Zuidwaard Installatietechniek, Start" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">
+        <img src="../assets/zuidwaard/emblem.svg" alt="Zuidwaard Installatietechniek" style="height: 36px; width: 36px; flex: none" data-sc-logo="emblem">
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org style="font-size: 12px; color: var(--sc-work-muted, #5e6168); white-space: nowrap">Zuidwaard Installatietechniek</span><strong class="w-h" style="font-size: 18px; white-space: nowrap">Start</strong></span>
+      </a>
+      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: var(--sc-work-line, #e4e6ea)"></span>
+      <button type="button" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="false" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 6px; background: transparent; color: var(--sc-primary, #243b6b); display: flex; align-items: center; justify-content: center">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor"><path d="M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z"></path></svg>
+      </button>
+      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 6px">
+        
+          <a href="zuidwaard-LpSales.html" aria-current="page" style="display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; border-radius: 6px 6px 0 0; background: var(--sc-primary-light, #e8edf6); color: var(--sc-primary-deep, #182a4f); font-weight: 600; box-shadow: inset 0 -3px 0 var(--sc-accent, #f28c28);">Start</a>
+        
+          <a href="#" aria-current="false" style="display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; border-radius: 6px 6px 0 0; color: var(--sc-work-ink, #1b1c1d); font-weight: 400;">Pipelinq</a>
+        
+          <a href="#" aria-current="false" style="display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; border-radius: 6px 6px 0 0; color: var(--sc-work-ink, #1b1c1d); font-weight: 400;">Planninq</a>
+        
+          <a href="#" aria-current="false" style="display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; border-radius: 6px 6px 0 0; color: var(--sc-work-ink, #1b1c1d); font-weight: 400;">Shillinq</a>
+        
+          <a href="#" aria-current="false" style="display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; border-radius: 6px 6px 0 0; color: var(--sc-work-ink, #1b1c1d); font-weight: 400;">Humaniq</a>
+        
+          <a href="#" aria-current="false" style="display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; border-radius: 6px 6px 0 0; color: var(--sc-work-ink, #1b1c1d); font-weight: 400;">Agenda</a>
+        
+      </nav>
+    </div>
+    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 380px; position: relative">
+      <label for="ww-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="#5e6168" style="position: absolute; left: 14px; top: 11px;fill:var(--sc-work-muted, #5e6168)"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="ww-zoek" type="search" placeholder="Zoek een klant, adres of offerte" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 14px 0 42px; border: 1px solid var(--sc-work-field, #828a95); border-radius: 6px; background: #ffffff; font: 400 15px var(--sc-font, 'Source Sans 3'), system-ui, sans-serif; color: var(--sc-work-ink, #1b1c1d)">
+    </form>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      
+        <button type="button" class="w-btn" aria-haspopup="menu" style="height: 40px; padding: 0 14px 0 12px; margin-right: 8px"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuwe lead</button>
+      
+      <button type="button" aria-label="Meldingen, 5 nieuw" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: var(--sc-primary, #243b6b); display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span style="position: absolute; top: 6px; right: 6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #b30000; color: #ffffff; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">5</span>
+      </button>
+      <button type="button" aria-label="Contacten" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; color: var(--sc-primary, #243b6b); display: flex; align-items: center; justify-content: center">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor"><path d="M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16Z"></path></svg>
+      </button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-work-line, #e4e6ea); margin: 0 6px"></span>
+      <button type="button" aria-label="Menu van Joost Hermans" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px var(--sc-font, 'Source Sans 3'), system-ui, sans-serif; color: var(--sc-work-ink, #1b1c1d)">
+        <span style="width: 36px; height: 36px; border-radius: 18px; background: var(--sc-primary, #243b6b); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">JH</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 600">Joost Hermans</strong><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Adviseur duurzame installaties</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#243b6b" style="fill:var(--sc-primary, #243b6b)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <div style="background: var(--sc-primary-light, #e8edf6); border-bottom: 1px solid var(--sc-work-line, #e4e6ea)">
+    <div style="width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 36px 32px 32px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; color: var(--sc-primary-deep, #182a4f)">woensdag 2 december 2026 · verkoop en advies</span>
+        <h1 class="w-h" style="font-size: 40px">Goedemorgen, Joost</h1>
+        <span style="font-size: 17px; color: var(--sc-work-text, #3d4047)">Je hebt vandaag een adviesgesprek bij mensen thuis en een vervolggesprek bij Woonstichting De Waard. Zes offertes wachten op antwoord, twee daarvan verlopen deze week.</span>
+      </div>
+      <div style="display: flex; gap: 12px">
+        
+          <a href="#" class="w-kpi">
+            <strong class="w-h" style="font-size: 28px; color: var(--sc-accent-deep, #9a4d00)">2</strong>
+            <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">gesprekken vandaag</span>
+          </a>
+        
+          <a href="#" class="w-kpi">
+            <strong class="w-h" style="font-size: 28px; color: var(--sc-primary, #243b6b)">11</strong>
+            <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">leads op mijn naam</span>
+          </a>
+        
+          <a href="#" class="w-kpi">
+            <strong class="w-h" style="font-size: 28px; color: var(--sc-primary, #243b6b)">6</strong>
+            <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">offertes wachten op antwoord</span>
+          </a>
+        
+          <a href="#" class="w-kpi">
+            <strong class="w-h" style="font-size: 28px; color: #1e6b2a">€ 68.200</strong>
+            <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">gewonnen in november</span>
+          </a>
+        
+      </div>
+    </div>
+  </div>
+  <main style="position: relative; z-index: 1; width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px; border-top: 4px solid var(--sc-accent, #f28c28); border-radius: 0 0 8px 8px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Vandaag eerst</h2><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">uit Pipelinq en je agenda</span></div>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: var(--sc-accent-deep, #9a4d00)">10:30</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Adviesgesprek Gijs Verhoef, Polderweg 5 in Westerdrecht</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">aanvraag via de website · hybride warmtepomp of volledig · vrijstaand 1978, label D · warmteverliesberekening meenemen</span></span>
+            <svg width="16" height="16" viewbox="0 0 24 24" fill="#243b6b" aria-hidden="true" style="fill:var(--sc-primary, #243b6b)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+          </a>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: #a30000">vandaag</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Offerte De Boer verloopt morgen: nabellen</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">offerte 2026-0431, € 14.850 · lucht-water 6 kW + 10 panelen · Lotte heeft twee keer gebeld, geen gehoor</span></span>
+            <svg width="16" height="16" viewbox="0 0 24 24" fill="#243b6b" aria-hidden="true" style="fill:var(--sc-primary, #243b6b)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+          </a>
+        
+          <a href="zuidwaard-LpOwner.html" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: var(--sc-primary, #243b6b)">13:00</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">VvE Parkzicht: definitieve versie naar Marloes</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">24 appartementen op een collectieve warmtepomp · € 212.000 · bestuur beslist donderdag</span></span>
+            <svg width="16" height="16" viewbox="0 0 24 24" fill="#243b6b" aria-hidden="true" style="fill:var(--sc-primary, #243b6b)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+          </a>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: var(--sc-accent-deep, #9a4d00)">15:00</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Vervolggesprek Woonstichting De Waard, 12 woningen Havenkade</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">met Saskia Kok · na de eerste 6 hybride warmtepompen · planning checken met Ilse</span></span>
+            <svg width="16" height="16" viewbox="0 0 24 24" fill="#243b6b" aria-hidden="true" style="fill:var(--sc-primary, #243b6b)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+          </a>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: #7a4f00">vr 4 dec</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">ISDE-rekenvoorbeelden 2027 in de offertesjablonen</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">nieuwe bedragen bekend · vóór de weekstart van maandag</span></span>
+            <svg width="16" height="16" viewbox="0 0 24 24" fill="#243b6b" aria-hidden="true" style="fill:var(--sc-primary, #243b6b)"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
+          </a>
+        
+      </section>
+      <section class="w-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="w-sect">Agenda</h2><a href="#" style="font-size: 14px; font-weight: 600">Open agenda</a></div>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: var(--sc-primary, #243b6b)">09:30</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Dagstart kantoor</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">kantine</span></span>
+          </a>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: var(--sc-primary, #243b6b)">10:30</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Gijs Verhoef, Polderweg 5, Westerdrecht</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">adviesgesprek thuis · 1 uur · bus 3</span></span>
+          </a>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: var(--sc-primary, #243b6b)">13:00</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">VvE Parkzicht met Marloes</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">kantoor 1</span></span>
+          </a>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: var(--sc-primary, #243b6b)">15:00</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Woonstichting De Waard, Havenkade 2</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">vervolggesprek op kantoor bij Saskia Kok</span></span>
+          </a>
+        
+          <a href="#" class="w-row">
+            <span style="flex: none; width: 52px; font-size: 13px; font-weight: 600; color: var(--sc-primary, #243b6b)">16:30</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">Terugbellen: 3 nieuwe aanvragen van de website</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Lotte heeft ze klaargezet in Pipelinq</span></span>
+          </a>
+        
+      </section>
+    </div>
+    <section class="w-card" style="padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 class="w-sect">Mijn leads</h2><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">11 leads op mijn naam ·<a href="#" style="font-weight: 600">Pipelinq</a></span></div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+        
+          <div class="w-col">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px"><strong style="font-size: 14px; color: var(--sc-primary-deep, #182a4f)">Nieuw</strong><span style="min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; background: var(--sc-accent, #f28c28); color: var(--sc-work-ink, #1b1c1d); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">5</span></div>
+            
+              <a href="#" class="w-lead"><strong>Fam. Willems, Zuiddrecht</strong><span>website · warmtepomp · gisteren</span></a>
+            
+              <a href="#" class="w-lead"><strong>R. Bos, Westerdrecht</strong><span>telefoon · 12 panelen · gisteren</span></a>
+            
+              <a href="#" class="w-lead"><strong>Sportschool FitPlus</strong><span>via VvE Parkzicht · zonnedak · vandaag</span></a>
+            
+          </div>
+        
+          <div class="w-col">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px"><strong style="font-size: 14px; color: var(--sc-primary-deep, #182a4f)">Gesprek gepland</strong><span style="min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; background: var(--sc-primary-light, #e8edf6); color: var(--sc-primary-deep, #182a4f); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">3</span></div>
+            
+              <a href="#" class="w-lead"><strong>G. Verhoef, Polderweg 5</strong><span>vandaag 10:30 · hybride of volledig</span></a>
+            
+              <a href="#" class="w-lead"><strong>Woonstichting De Waard</strong><span>vandaag 15:00 · 12 woningen Havenkade</span></a>
+            
+              <a href="#" class="w-lead"><strong>Fam. Özdemir, Kerkstraat 41</strong><span>do 3 dec 19:00 · warmtepomp</span></a>
+            
+          </div>
+        
+          <div class="w-col">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px"><strong style="font-size: 14px; color: var(--sc-primary-deep, #182a4f)">Offerte verstuurd</strong><span style="min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; background: var(--sc-primary-light, #e8edf6); color: var(--sc-primary-deep, #182a4f); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">6</span></div>
+            
+              <a href="#" class="w-lead"><strong>VvE Parkzicht</strong><span>€ 212.000 · besluit donderdag</span></a>
+            
+              <a href="#" class="w-lead"><strong>Fam. De Boer</strong><span>€ 14.850 · verloopt morgen</span></a>
+            
+              <a href="zuidwaard-PqLead.html" class="w-lead"><strong>Fam. Benali, Molenstraat 3</strong><span>€ 4.750 · 12 panelen · vraag gesteld</span></a>
+            
+          </div>
+        
+          <div class="w-col">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px"><strong style="font-size: 14px; color: var(--sc-primary-deep, #182a4f)">Gewonnen in november</strong><span style="min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; background: var(--sc-primary-light, #e8edf6); color: var(--sc-primary-deep, #182a4f); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">4</span></div>
+            
+              <a href="#" class="w-lead"><strong>Fam. Brands, Dijkweg 14</strong><span>€ 16.400 · inbedrijfstelling vandaag</span></a>
+            
+              <a href="#" class="w-lead"><strong>VvE Parkzicht, zonnedak</strong><span>€ 29.800 · 60 panelen, deze week</span></a>
+            
+              <a href="#" class="w-lead"><strong>Woonstichting De Waard</strong><span>€ 48.600 · 6 hybride warmtepompen, start donderdag</span></a>
+            
+          </div>
+        
+      </div>
+    </section>
+    <section class="w-card" style="overflow: hidden">
+      <div style="padding: 18px 22px 12px; display: flex; align-items: center; justify-content: space-between"><h2 class="w-sect">Offertes die wachten op antwoord <span style="color: var(--sc-work-muted, #5e6168); font-weight: 400; font-size: 15px">6</span></h2><a href="#" style="font-size: 14px; font-weight: 600">Alle offertes</a></div>
+      <table style="width: 100%; border-collapse: collapse">
+        <thead><tr><th class="w-th">Klant</th><th class="w-th">Wat</th><th class="w-th" style="text-align: right">Bedrag</th><th class="w-th">Verstuurd</th><th class="w-th">Geldig tot</th><th class="w-th">Status</th><th class="w-th"></th></tr></thead>
+        <tbody>
+          
+            <tr><td class="w-td" style="font-weight: 600">Fam. De Boer</td><td class="w-td">lucht-water 6 kW, 10 panelen</td><td class="w-td" style="text-align: right; font-variant-numeric: tabular-nums">€ 14.850</td><td class="w-td" style="color: var(--sc-work-muted, #5e6168)">12 nov</td><td class="w-td" style="color: #a30000; font-weight: 600">morgen</td><td class="w-td"><span class="w-status w-st-late">Verloopt</span></td><td class="w-td"><a href="#" style="font-size: 14px; font-weight: 600; white-space: nowrap">Nabellen</a></td></tr>
+          
+            <tr><td class="w-td" style="font-weight: 600">VvE Parkzicht</td><td class="w-td">collectieve warmtepomp, 24 appartementen</td><td class="w-td" style="text-align: right; font-variant-numeric: tabular-nums">€ 212.000</td><td class="w-td" style="color: var(--sc-work-muted, #5e6168)">20 nov</td><td class="w-td" style="color: var(--sc-work-ink, #1b1c1d); font-weight: 400">18 dec</td><td class="w-td"><span class="w-status w-st-sun">Besluit donderdag</span></td><td class="w-td"><a href="#" style="font-size: 14px; font-weight: 600; white-space: nowrap">Openen</a></td></tr>
+          
+            <tr><td class="w-td" style="font-weight: 600">Fam. Van Dam</td><td class="w-td">hybride warmtepomp</td><td class="w-td" style="text-align: right; font-variant-numeric: tabular-nums">€ 7.950</td><td class="w-td" style="color: var(--sc-work-muted, #5e6168)">18 nov</td><td class="w-td" style="color: #7a4f00; font-weight: 600">vr 4 dec</td><td class="w-td"><span class="w-status w-st-you">Verloopt deze week</span></td><td class="w-td"><a href="#" style="font-size: 14px; font-weight: 600; white-space: nowrap">Herinnering sturen</a></td></tr>
+          
+            <tr><td class="w-td" style="font-weight: 600">Fam. Benali, Molenstraat 3</td><td class="w-td">zonnedak 12 panelen</td><td class="w-td" style="text-align: right; font-variant-numeric: tabular-nums">€ 4.750</td><td class="w-td" style="color: var(--sc-work-muted, #5e6168)">26 nov</td><td class="w-td" style="color: var(--sc-work-ink, #1b1c1d); font-weight: 400">26 dec</td><td class="w-td"><span class="w-status w-st-run">Vraag gesteld</span></td><td class="w-td"><a href="zuidwaard-PqLead.html" style="font-size: 14px; font-weight: 600; white-space: nowrap">Beantwoorden</a></td></tr>
+          
+            <tr><td class="w-td" style="font-weight: 600">Fam. Smit</td><td class="w-td">warmtepomp en vloerverwarming</td><td class="w-td" style="text-align: right; font-variant-numeric: tabular-nums">€ 21.300</td><td class="w-td" style="color: var(--sc-work-muted, #5e6168)">26 nov</td><td class="w-td" style="color: var(--sc-work-ink, #1b1c1d); font-weight: 400">26 dec</td><td class="w-td"><span class="w-status w-st-run">Verstuurd</span></td><td class="w-td"><a href="#" style="font-size: 14px; font-weight: 600; white-space: nowrap">Openen</a></td></tr>
+          
+            <tr><td class="w-td" style="font-weight: 600">Bakkerij Het Korenveld</td><td class="w-td">zonnedak 36 panelen, laadpaal</td><td class="w-td" style="text-align: right; font-variant-numeric: tabular-nums">€ 24.600</td><td class="w-td" style="color: var(--sc-work-muted, #5e6168)">28 nov</td><td class="w-td" style="color: var(--sc-work-ink, #1b1c1d); font-weight: 400">28 dec</td><td class="w-td"><span class="w-status w-st-run">Verstuurd</span></td><td class="w-td"><a href="#" style="font-size: 14px; font-weight: 600; white-space: nowrap">Openen</a></td></tr>
+          
+        </tbody>
+      </table>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="w-sect">Snel naar</h2><a href="#" style="font-size: 14px; font-weight: 600">Snelkoppelingen aanpassen</a></div>
+      <div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px">
+        
+          <a href="#" class="w-tile"><svg width="30" height="30" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Nieuwe lead</a>
+        
+          <a href="#" class="w-tile"><svg width="30" height="30" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h9l5 5v11H5zM14 4v5h5M8 13h8M8 17h5"></path></svg>Offerte maken</a>
+        
+          <a href="#" class="w-tile"><svg width="30" height="30" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7h6a2.5 2.5 0 0 1 0 5H9a2.5 2.5 0 0 0 0 5h7"></path></svg>Prijslijst 2026</a>
+        
+          <a href="#" class="w-tile"><svg width="30" height="30" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"></path></svg>ISDE-subsidiecheck</a>
+        
+          <a href="#" class="w-tile"><svg width="30" height="30" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4zM8 3v4M16 3v4M4 10h16"></path></svg>Gesprek plannen</a>
+        
+          <a href="zuidwaard-LpPlanner.html" class="w-tile"><svg width="30" height="30" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"></path></svg>Levertijden</a>
+        
+          <a href="#" class="w-tile"><svg width="30" height="30" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5"></path></svg>Klanten</a>
+        
+          <a href="zuidwaard-PtOverview.html" class="w-tile"><svg width="30" height="30" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg>Mijn Zuidwaard</a>
+        
+      </div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="w-sect">Voor verkoop</h2><a href="#" style="font-size: 14px; font-weight: 600">Alle berichten</a></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+        
+          <a href="#" class="w-art">
+            <span class="w-body"><span style="display: inline-flex; align-self: flex-start; padding: 3px 10px; border-radius: 12px; background: var(--sc-primary-light, #e8edf6); color: var(--sc-primary-deep, #182a4f); font-size: 13px; font-weight: 600">Subsidie</span><span style="font-size: 16px; font-weight: 600; line-height: 1.3">ISDE 2027: warmtepomp gemiddeld € 300 lager, zonneboiler gelijk</span><span style="font-size: 14px; line-height: 1.45; color: var(--sc-work-text, #3d4047)">Zeg het in elk gesprek: wie dit jaar nog tekent en aanvraagt, krijgt de bedragen van 2026. De rekenvoorbeelden in de sjablonen past Lotte vrijdag aan.</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); margin-top: 4px">gisteren · Joost Hermans</span></span>
+          </a>
+        
+          <a href="#" class="w-art">
+            <span class="w-body"><span style="display: inline-flex; align-self: flex-start; padding: 3px 10px; border-radius: 12px; background: var(--sc-primary-light, #e8edf6); color: var(--sc-primary-deep, #182a4f); font-size: 13px; font-weight: 600">Inkoop</span><span style="font-size: 16px; font-weight: 600; line-height: 1.3">Warmtebron: Thermoflux-binnenunits zes weken levertijd</span><span style="font-size: 14px; line-height: 1.45; color: var(--sc-work-text, #3d4047)">Beloof in nieuwe offertes geen installatie vóór half februari. Voor de Climaro-serie geldt drie weken.</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); margin-top: 4px">vandaag · Ilse de Wit</span></span>
+          </a>
+        
+          <a href="#" class="w-art">
+            <span class="w-body"><span style="display: inline-flex; align-self: flex-start; padding: 3px 10px; border-radius: 12px; background: var(--sc-primary-light, #e8edf6); color: var(--sc-primary-deep, #182a4f); font-size: 13px; font-weight: 600">Verkoop</span><span style="font-size: 16px; font-weight: 600; line-height: 1.3">Nieuw in de prijslijst: thuisbatterij 10 kWh</span><span style="font-size: 14px; line-height: 1.45; color: var(--sc-work-text, #3d4047)">Combinatie met zonnepanelen, vanaf € 5.400 geplaatst. Productblad en rekenvoorbeeld staan in Documenten.</span><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168); margin-top: 4px">maandag · Marloes Verbrugge</span></span>
+          </a>
+        
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+</body>
+</html>

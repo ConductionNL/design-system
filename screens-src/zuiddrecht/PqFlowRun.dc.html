@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>pipelinq: flow run on the canvas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<!-- Gedeelde flow-delen (decision 379): OrFlowCanvas, OrFlowHeader, OrFlowRunSummary, OrFlowRunStep. -->
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1200px; position: relative">
+  <dc-import name="DqHeader" app="Pipelinq" placeholder="Zoek tickets, contacten of afspraken" role="Klantcontactmedewerker" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="AppSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="pipelinq" primary="Nieuw verzoek" active="" settings="Geavanceerd" help="Hulp en uitleg" fold="open" fold-groups='[{"title":"Rapportages en automatisering","items":[["Rapportages","reports",false,"PqReports.dc.html"],["Flows","flows",false,"PqFlows.dc.html"]]},{"title":"De app inrichten","items":[["Pipelines","columns",false,"PqPipelines.dc.html"],["Diensten","grid",false,"PqServices.dc.html"],["Resources","source",false,"PqServices.dc.html"],["Koppelingen","plug",false,"PqIntegrations.dc.html"],["BI-export","export",false,"PqBiExport.dc.html"]]},{"title":"Over de app","items":[["Modules en meer","grid",false,"PqModules.dc.html"],["Marktplaats","store",false,"PqStore.dc.html"],["Functies en roadmap","roadmap",false,"PqRoadmap.dc.html"]]},{"title":"Instellingen","items":[["Persoonlijke instellingen","cog"],["Beheerinstellingen","admin",true,"PqAdmin.dc.html"]]}]' fold-active="Flows" groups="{{ nav }}" hint-size="264px,1952px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+<dc-import name="OrFlowHeader" title="Ontvangst bevestigen aan de inwoner" state="actief" mode="run" crumbs='[["Flows", "PqFlows.dc.html"], ["Ontvangst bevestigen aan de inwoner", "PqFlow.dc.html"]]' current="Uitvoering 2026-10-07-0841" meta="van vandaag 08:41 · ticket PQ-2026-0423 · klaar in 0,9 s" pill="" actions='["more"]' primary="" switch='false' buildiq='true'></dc-import><dc-import name="OrFlowRunSummary" level="warning" title="Uitvoering 2026-10-07-0841" warn="1 stap met een waarschuwing" facts='[["Gestart", "vandaag 08:41:02"], ["Duur", "0,9 s"], ["Gestart door", "Ticket aangemaakt, PQ-2026-0423"], ["Stappen", "5 van 8 uitgevoerd"]]' subject-label="Ticket openen" back-href="PqFlow.dc.html"></dc-import><div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1 1 auto; min-width: 0"><dc-import name="OrFlowCanvas" flow="{{ flow }}" direction="down" height="auto" title="{{ title }}" run="{{ run }}" selected="p"></dc-import></div><div style="flex: 0 0 336px; width: 336px"><dc-import name="OrFlowRunStep" kind="Actie · Bericht plaatsen op Mijn Zuiddrecht" title="Plaatsen op Mijn Zuiddrecht" level="warning" when="gestart 08:41:02.380 · duurde 96 ms" log='[["Info", "08:41:02.380", "Account op Mijn Zuiddrecht opzoeken van de inwoner op PQ-2026-0423."], ["Waarschuwing", "08:41:02.441", "De inwoner heeft geen account op Mijn Zuiddrecht."], ["Info", "08:41:02.452", "Geen bericht in het portaal geplaatst. De ontvangstbevestiging ging alleen per e-mail."], ["Waarschuwing", "08:41:02.476", "Stap klaar met een waarschuwing. Doorgaan bij fout staat aan, dus de uitvoering ging door."]]' note="Doorgaan bij fout staat aan voor deze stap, dus de uitvoering ging door naar Einde." edit-href="PqFlow.dc.html"></dc-import></div></div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = [
+      { title: '', items: [['Dashboard', 'dashboard'], ['Mijn werk', 'inbox', 5], ['Wachtrij', 'queue', 12]] },
+      { title: 'Klantcontact', items: [['Vragen en meldingen', 'chat'], ['Contactmomenten', 'phone'], ['Afspraken', 'cal']] },
+      { title: 'Relaties', items: [['Inwoners en bedrijven', 'people'], ['Organisaties', 'org']] },
+      { title: 'Verkoop', items: [['Leads', 'trend'], ['Pijplijn', 'pipeline'], ['Producten', 'products']] },
+      { title: 'Marketing', items: [['Campagnes', 'bullhorn'], ['Nieuwsbrieven', 'mail']] },
+    ];
+    const flow = {"nodes": [{"id": "t", "kind": "trigger", "title": "Ticket aangemaakt", "sub": "bij: nieuw ticket", "col": 1, "row": 0}, {"id": "c", "kind": "condition", "title": "Verzoek of melding?", "sub": "veld soort, 2 routes", "col": 1, "row": 1}, {"id": "s", "kind": "message", "title": "E-mail sturen aan de inwoner", "sub": "aan: de inwoner op het ticket", "col": 0, "row": 2}, {"id": "p", "kind": "action", "title": "Plaatsen op Mijn Zuiddrecht", "sub": "kanaal: berichtenbox", "col": 0, "row": 3}, {"id": "w", "kind": "wait", "title": "2 werkdagen", "sub": "tot: een antwoord", "col": 2, "row": 2}, {"id": "a", "kind": "condition", "title": "Beantwoord?", "sub": "veld status, 2 routes", "col": 2, "row": 3}, {"id": "r", "kind": "message", "title": "Behandelaar herinneren", "sub": "aan: de behandelaar", "col": 2, "row": 4}, {"id": "e", "kind": "end", "title": "Einde", "sub": "sluit de uitvoering af", "col": 1, "row": 5}], "edges": [["t", "c"], ["c", "s", "melding"], ["c", "w", "verzoek"], ["s", "p"], ["p", "e"], ["w", "a"], ["a", "e", "ja"], ["a", "r", "nee"], ["r", "e"]]};
+    const run = {"steps": {"t": {"level": "success", "count": 1}, "c": {"level": "info", "count": 2}, "s": {"level": "success", "count": 3}, "p": {"level": "warning", "count": 4}, "e": {"level": "success", "count": 1}}};
+    const title = "Ontvangst bevestigen aan de inwoner";
+
+    return { nav, flow, run, title };
+  }
+}
+</script>
+</body>
+</html>

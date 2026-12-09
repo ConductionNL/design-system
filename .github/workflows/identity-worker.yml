@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: 2026 Conduction B.V.
+# SPDX-License-Identifier: EUPL-1.2
+#
+# Publishes identity.conduction.nl: the Cloudflare Worker "identity-conduction"
+# (wrangler.jsonc) serves _site, so this is what makes a merge to main visible.
+# pages.yml only feeds GitHub Pages, which the Worker's route sits in front of.
+name: identity worker
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: identity-worker
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Stage the site
+        run: |
+          node scripts/stage-site.mjs
+          # Workers static assets take files up to 25 MiB.
+          find _site -size +25M -delete
+      - name: Deploy the Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        # Uploads a version and sends all traffic to it. Unlike `wrangler deploy`
+        # this leaves the zone route (identity.conduction.nl/*) as it is, which the
+        # repository token has no permission to edit.
+        run: |
+          npx -y wrangler@4 versions upload --message "design-system ${GITHUB_SHA::8}" | tee upload.log
+          version=$(grep -oE 'Worker Version ID: [0-9a-f-]+' upload.log | awk '{print $4}')
+          test -n "$version"
+          npx -y wrangler@4 versions deploy "$version@100%" --yes
+      - name: Check the movies page answers
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://identity.conduction.nl/movies/?r=$GITHUB_RUN_ID")
+          echo "identity.conduction.nl/movies/ -> $code"
+          test "$code" = 200
+      - name: Check every movie is served as deployed
+        # Each demo film on /movies must come back at the size just deployed; the
+        # Worker can take a moment to serve a new version, so it retries.
+        run: |
+          bad=0
+          for f in _site/movies/media/demo-*.mp4; do
+            want=$(stat -c %s "$f")
+            for attempt in 1 2 3 4 5 6; do
+              # A HEAD carries no Content-Length here and Range is ignored: GET, keep the headers, stop the body.
+              got=$(curl -s -D - -o /dev/null --max-time 4 "https://identity.conduction.nl/movies/media/$(basename "$f")?r=$GITHUB_RUN_ID$attempt" | tr -d '\r' | awk 'tolower($1)=="content-length:"{print $2}')
+              [ "$got" = "$want" ] && break
+              sleep 10
+            done
+            if [ "$got" = "$want" ]; then echo "ok   $(basename "$f") $want"; else echo "DIFF $(basename "$f") want $want got ${got:-none}"; bad=1; fi
+          done
+          exit $bad

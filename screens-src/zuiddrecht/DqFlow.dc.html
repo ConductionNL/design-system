@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>dossiq: flow van een zaaktype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<!-- Gedeelde flow-delen (decision 379): OrFlowCanvas, OrFlowHeader, OrFlowPalette, OrFlowStep. -->
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1250px; position: relative">
+  <dc-import name="DqHeader" app="Dossiq" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="DqSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" active="Geavanceerd" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+<dc-import name="OrFlowHeader" title="Omgevingsvergunning regulier" state="actief" mode="canvas" crumbs='[["Instellingen", "DqSettings.dc.html"], ["Flows", "#"]]' meta="de werkwijze van het zaaktype · wijzigingen gelden voor nieuwe zaken" pill="" actions='["check", ["test", "Testen met een zaak"], "more"]' primary="Opslaan" list-href="DqCaseTypeFlow.dc.html" notice-level="error" notice="Opslaan geweigerd: het formulier van de stap Volledigheid toetsen kan niet getoond worden. OpenRegister zegt: Property identifier on schema zaak is read-only. Niemand kan dat veld invullen, dus de stap zou bij de uitvoerder vastlopen. Haal het veld uit de stap of kies een schrijfbaar veld."></dc-import><div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 0 0 256px; width: 256px"><dc-import name="OrFlowPalette" groups="{{ palet }}" note="dossiq levert alleen stappen die een zaak zelf kan. De rest komt van de app die het doet. Met het toetsenbord: Tab naar een stap, Enter om te kiezen, pijltjes om te verbinden."></dc-import></div><div style="flex: 1 1 auto; min-width: 0"><dc-import name="OrFlowCanvas" flow="{{ flow }}" direction="down" height="auto" title="{{ title }}" selected="vt" valid="1 fout, 1 waarschuwing" valid-level="error" messages='[["error", "de stap Ontvangstbericht heeft geen uitgaande overgang, dus Einde is niet vanuit elke stap bereikbaar. Opslaan kan, publiceren pas als de fout weg is."], ["warning", "de overgang van Welstand nodig? naar Besluit publiceren staat er twee keer."]]'></dc-import></div><div style="flex: 0 0 336px; width: 336px"><dc-import name="OrFlowStep" kind="Taak · Persoon vragen (dossiq)" title="Volledigheid toetsen" fields='[["Formulier", "Volledigheidstoets", "select", "Een veld dat het schema niet kent, zoals verslagje, geeft hier: Property verslagje does not exist on schema zaak."], ["Toewijzen aan", "De behandelaar van de zaak", "select"], ["Termijn", "5 werkdagen"]]' continue="false" continue-text="Mislukt de taak, dan blijft de zaak in deze status en krijgt de behandelaar een melding." recent='[["Geslaagd", "vandaag 09:40", "Toets ingevuld voor ZAAK-2026-0412 door Pieter Jansen."], ["Wacht", "gisteren 15:10", "Taak open voor ZAAK-2026-0409."]]' run-href="#"></dc-import></div></div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = [];
+    const flow = {"nodes": [{"id": "t", "kind": "trigger", "title": "Zaak aangemaakt", "sub": "zaaktype Omgevingsvergunning regulier", "col": 1, "row": 0}, {"id": "st", "kind": "status", "title": "Status: ontvangen", "sub": "dossiq", "col": 1, "row": 1, "app": "dossiq"}, {"id": "vt", "kind": "human", "title": "Volledigheid toetsen", "sub": "persoon vragen, 5 werkdagen", "col": 1, "row": 2, "app": "dossiq"}, {"id": "wn", "kind": "condition", "title": "Welstand nodig?", "sub": "beslistabel", "col": 1, "row": 3, "app": "OpenRegister"}, {"id": "dz", "kind": "subflow", "title": "Deelzaak welstandsadvies", "sub": "deelzaak aanmaken", "col": 0, "row": 4, "app": "dossiq"}, {"id": "ob", "kind": "message", "title": "Ontvangstbericht", "sub": "bericht of e-mail aan de aanvrager", "col": 2, "row": 4, "app": "dossiq"}, {"id": "bp", "kind": "action", "title": "Besluit publiceren", "sub": "na het besluit", "col": 1, "row": 5, "app": "dossiq"}, {"id": "e", "kind": "end", "title": "Einde", "sub": "zaak afgehandeld", "col": 1, "row": 6}], "edges": [["t", "st"], ["st", "vt"], ["vt", "wn"], ["wn", "dz", "ja"], ["wn", "ob", "nee"], ["dz", "bp"], ["bp", "e"]]};
+    const title = "Omgevingsvergunning regulier";
+    const palet = [{"title": "dossiq", "items": [["status", "Status zetten", ""], ["subflow", "Deelzaak aanmaken", ""], ["human", "Taak aanmaken", ""], ["human", "Persoon vragen", "met een formulier"], ["message", "Bericht of e-mail", ""], ["action", "Besluit publiceren", ""]]}, {"title": "OpenRegister", "items": [["object", "Veld schrijven", ""], ["condition", "Beslistabel", ""]]}, {"title": "Integriq", "items": [["integration", "Externe aanroep", "oude webhookstappen lopen hierlangs"]]}, {"title": "Filinq", "items": [["document", "Document maken", ""]]}];
+
+    return { nav, flow, title, palet };
+  }
+}
+</script>
+</body>
+</html>

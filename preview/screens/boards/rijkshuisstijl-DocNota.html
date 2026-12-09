@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office: de nota in de tekstverwerker</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-link, #01689b)}a:hover{color:var(--sc-accent-deep, #01496c)}
+.o-menu{display:inline-flex;align-items:center;height:32px;padding:0 10px;font-size:14px;color:var(--sc-work-ink, #0f172a);border-radius:0}
+.o-tool{width:32px;height:32px;border:0;border-radius:0;background:transparent;color:var(--sc-work-muted, #334155);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.o-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;height:32px;padding:0 10px;border:1px solid var(--sc-work-line, #cbd5e1);border-radius:0;background:#ffffff;font-size:13px;color:var(--sc-work-ink, #0f172a);box-sizing:border-box}
+.o-sep{width:1px;height:22px;background:var(--sc-work-line, #cbd5e1);margin:0 6px;flex:none}
+.o-page{position:relative;background:#ffffff;box-shadow:0 1px 3px rgba(15,23,42,0.18);width:794px;height:1123px;overflow:hidden;box-sizing:border-box;padding:34px 94px 90px;font-family:'Open Sans',system-ui,sans-serif;font-size:13.3px;line-height:1.7;color:var(--sc-work-ink, #0f172a);flex:none}
+.d-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-height:52px;padding-bottom:4px;border-bottom:1.33px solid var(--sc-primary, #154273)}
+.d-mark{font-size:16px;font-weight:700;color:var(--sc-primary, #154273);line-height:1.3}
+.d-head-r{display:flex;flex-direction:column;align-items:flex-end;font-size:12px;line-height:1.3;color:var(--sc-work-muted, #334155)}
+.d-head-r strong{color:var(--sc-primary, #154273)}
+.d-org{font-size:12px;line-height:1.3;color:var(--sc-work-muted, #334155);margin:7px 0 16px}
+.d-kicker{font-size:11.3px;font-weight:700;color:var(--sc-primary, #154273);letter-spacing:2px;text-transform:uppercase;line-height:1.2;margin:0 0 3px}
+.d-title{font-size:24px;font-weight:700;color:var(--sc-primary, #154273);line-height:1.6;margin:0 0 8px}
+.d-meta{display:grid;grid-template-columns:151px 1fr;margin:0 0 14px}
+.d-meta dt,.d-meta dd{margin:0;padding:4px 8px 4px 0;border-bottom:0.67px solid var(--sc-work-line, #cbd5e1);line-height:1.5}
+.d-meta dt{font-size:11.3px;font-weight:700;color:var(--sc-work-muted, #334155);padding-top:6px}
+.d-meta dd{font-size:13.3px}
+.d-callout{background:#e8f0f8;border-left:3px solid var(--sc-primary, #154273);padding:6px 17px 8px 17px;margin:8px 0 12px}
+.d-h2{font-size:15.3px;font-weight:700;color:var(--sc-primary, #154273);line-height:1.5;margin:9px 0 2px}
+.d-callout .d-h2{margin-top:0}
+.d-p{margin:0 0 4px}
+.d-ol{list-style:none;margin:0;padding:0;counter-reset:d-item}
+.d-ol li{display:grid;grid-template-columns:28px 1fr;margin:0 0 4px}
+.d-ol li::before{content:counter(d-item) '.';counter-increment:d-item;font-weight:700;color:var(--sc-primary, #154273)}
+.d-foot{position:absolute;left:94px;right:94px;bottom:34px;font-size:10px;line-height:1.3;color:var(--sc-work-muted, #334155);border-top:0.67px solid var(--sc-work-line, #cbd5e1);padding-top:8px}
+.d-foot .d-line{display:flex;justify-content:space-between;gap:16px}
+.d-foot .d-demo{margin-top:3px}
+.d-foot .d-demo strong{color:var(--sc-link, #01689b)}
+.o-mark{background:#fff1bf;box-shadow:inset 0 -2px 0 #ffb612;position:relative;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.o-mark .o-n{display:inline-flex;margin-left:4px;vertical-align:3px;width:16px;height:16px;border-radius:8px;background:#ffb612;color:var(--sc-work-ink, #0f172a);font-size:10px;font-weight:700;line-height:1;align-items:center;justify-content:center}
+.o-mark[data-done]{background:var(--sc-work-soft, #f1f5f9);box-shadow:inset 0 -2px 0 var(--sc-work-line, #cbd5e1)}
+.o-mark[data-done] .o-n{background:var(--sc-work-line, #cbd5e1);color:var(--sc-work-muted, #334155)}
+.o-cmt{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px solid var(--sc-work-line, #cbd5e1);border-left:3px solid #ffb612;background:#ffffff;font-size:14px;line-height:1.45}
+.o-cmt.o-done{border-left-color:var(--sc-work-line, #cbd5e1)}
+.o-cmt .o-head{display:flex;align-items:center;gap:10px}
+.o-cmt .o-av{width:30px;height:30px;border-radius:15px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex:none}
+.o-reply{display:flex;flex-direction:column;gap:4px;padding:8px 0 0 12px;border-left:2px solid var(--sc-work-soft, #f1f5f9)}
+.o-step{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid var(--sc-work-line, #cbd5e1)}
+.o-step .o-dot{width:10px;height:10px;border-radius:5px;flex:none}
+</style>
+<style>
+a{color:var(--sc-link, #01689b)}a:hover{color:var(--sc-accent-deep, #01496c)}
+.r-h{font-family:var(--sc-font, 'Fira Sans'),system-ui,sans-serif;color:var(--sc-primary, #154273);font-weight:700;margin:0;line-height:1.25}
+.r-sect{font-family:var(--sc-font, 'Fira Sans'),system-ui,sans-serif;color:var(--sc-primary, #154273);font-weight:700;font-size:24px;margin:0;line-height:1.25}
+.r-card{background:#ffffff;border:1px solid var(--sc-work-line, #cbd5e1);border-radius:0;box-sizing:border-box}
+.r-btn,.r-btn-2,.r-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 16px;border-radius:0;font:700 20px/1.5 var(--sc-font, 'Fira Sans'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.r-btn{border:1px solid transparent;background:var(--sc-primary, #154273);color:#ffffff}
+.r-btn:hover{background:var(--sc-primary-deep, #162f50);color:#ffffff}
+.r-btn-2{border:1px solid var(--sc-primary, #154273);background:transparent;color:var(--sc-primary, #154273)}
+.r-btn-2:hover{background:var(--sc-primary-light, #dce3ea);color:var(--sc-primary-deep, #162f50)}
+.r-btn-3{border:1px solid transparent;background:transparent;color:var(--sc-primary, #154273)}
+.r-btn-3:hover{background:var(--sc-primary-light, #dce3ea);color:var(--sc-primary-deep, #162f50)}
+.r-chip{display:inline-flex;align-items:center;gap:6px;min-height:24px;padding:2px 4px;border-radius:0;background:var(--sc-work-soft, #f1f5f9);color:var(--sc-work-ink, #0f172a);font-size:16px;font-weight:600;line-height:1.25;white-space:nowrap}
+.r-chip-blue{background:var(--sc-primary-light, #dce3ea);color:var(--sc-primary, #154273)}
+.r-muted{color:var(--sc-work-muted, #334155)}
+.r-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--sc-work-line, #cbd5e1)}
+.r-dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;font-size:16px}
+.r-dl div{display:flex;flex-direction:column;gap:3px;padding-bottom:10px;border-bottom:1px solid var(--sc-work-line, #cbd5e1)}
+.r-dl dt{font-size:14px;color:var(--sc-work-muted, #334155)}.r-dl dd{margin:0;font-weight:600}
+.r-tab{display:inline-flex;align-items:center;min-height:48px;padding:0 12px;font-size:20px;line-height:1.5;color:var(--sc-primary, #154273);text-decoration:none;box-shadow:inset 0 -4px 0 transparent}
+.r-tab:hover{background:var(--sc-primary-light, #dce3ea);color:var(--sc-primary-deep, #162f50);box-shadow:inset 0 -4px 0 var(--sc-primary-deep, #162f50)}
+.r-tab[aria-selected="true"]{color:var(--sc-primary, #154273);font-weight:700;box-shadow:inset 0 -4px 0 var(--sc-primary, #154273);background:#ffffff}
+.r-th{font-size:16px;font-weight:700;color:var(--sc-work-ink, #0f172a);text-align:left;padding:10px 12px;border-bottom:2px solid var(--sc-work-line, #cbd5e1);background:transparent;white-space:nowrap}
+.r-td{font-size:16px;padding:12px;border-bottom:1px solid var(--sc-work-line, #cbd5e1);vertical-align:top}
+.r-status{display:inline-flex;align-items:center;gap:6px;font-size:16px;font-weight:600;white-space:nowrap}
+.r-status::before{content:"";width:12px;height:12px;border-radius:6px;background:currentColor}
+.r-top{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;min-height:72px}
+.r-logo{flex:none;display:flex;align-items:center;gap:12px;min-height:72px;padding:12px 0;box-sizing:border-box;text-decoration:none}
+.r-logo-caption{display:flex;flex-direction:column;color:var(--sc-primary, #154273);font-size:14.4px;line-height:1.18}
+.r-sep{flex:none;width:1px;height:28px;background:var(--sc-work-line, #cbd5e1)}
+.r-apps{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:0;background:var(--sc-work-soft, #f1f5f9);color:var(--sc-work-ink, #0f172a);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.r-apps:hover{background:var(--sc-work-chip, #e2e8f0)}
+.r-apps[aria-expanded="true"]{background:var(--sc-work-chip, #e2e8f0);box-shadow:inset 0 0 0 2px var(--sc-primary, #154273)}
+.r-nav{flex:none;align-self:stretch;display:flex;align-items:stretch;gap:2px;color:var(--sc-primary, #154273)}
+.r-nav-link{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 8px;font-size:16px;line-height:1.5;color:var(--sc-primary, #154273);text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.r-tools{flex:0 1 auto;min-width:0;margin-left:auto;display:flex;align-items:center;gap:4px;height:48px}
+.r-search{position:relative;flex:1 1 300px;min-width:170px;max-width:320px}
+.r-create{min-height:44px;padding:6px 12px 6px 10px;font-size:16px}
+.r-nav-link:hover{background:var(--sc-primary-light, #dce3ea);color:var(--sc-primary-deep, #162f50);box-shadow:inset 0 -4px 0 var(--sc-primary-deep, #162f50)}
+.r-nav-link[aria-current="page"]{font-weight:700;box-shadow:inset 0 -4px 0 var(--sc-primary, #154273)}
+.r-nav-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:48px;border:0;border-radius:0;background:transparent;color:var(--sc-primary, #154273);cursor:pointer;position:relative;padding:0}
+.r-nav-btn:hover{background:var(--sc-primary-light, #dce3ea);color:var(--sc-primary-deep, #162f50)}
+.r-nav-btn[aria-expanded="true"]{background:var(--sc-primary-light, #dce3ea)}
+.r-count{position:absolute;top:2px;right:2px;min-width:24px;height:24px;padding:2px 8px;box-sizing:border-box;border-radius:999px;background:#d52b1e;color:#ffffff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="DocNota">
+
+<div style="font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #0f172a); background: var(--sc-work-ground, #f8fafc); min-height: 1240px; display: flex; flex-direction: column">
+  
+
+<header data-sc-header="app" style="position: relative; font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #0f172a); width: 100%; box-sizing: border-box; background: #ffffff">
+  <div style="width: 100%; max-width: 1440px; box-sizing: border-box; margin: 0 auto; padding: 0 24px; display: flex; flex-direction: column">
+    <div class="r-top">
+      <a href="rijkshuisstijl-LpToday.html" class="r-logo" aria-label="Ministerie van Voorbeeldzaken, Office, naar de startpagina">
+        <img src="../assets/rijkshuisstijl/nederland-map.svg" alt="" style="width: 40px; height: 48px; flex: none" data-sc-logo="nederland-map">
+        <span class="r-logo-caption"><span data-sc-org style="font-weight: 600; white-space: nowrap">Ministerie van Voorbeeldzaken</span><span style="font-weight: 400; letter-spacing: -0.004em; white-space: nowrap">Office</span></span>
+      </a>
+      <span class="r-sep" aria-hidden="true"></span>
+      <button type="button" class="r-apps" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="false">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z"></path></svg>
+      </button>
+      <nav class="r-nav" aria-label="Werkplek">
+        
+          <a href="rijkshuisstijl-LpToday.html" class="r-nav-link" aria-current="false">Intranet</a>
+        
+          <a href="rijkshuisstijl-DqKamervragen.html" class="r-nav-link" aria-current="false">Dossiq</a>
+        
+          <a href="rijkshuisstijl-PqOrganisation.html" class="r-nav-link" aria-current="false">Pipelinq</a>
+        
+          <a href="#" class="r-nav-link" aria-current="false">Agenda</a>
+        
+          <a href="#" class="r-nav-link" aria-current="false">Mail</a>
+        
+      </nav>
+      <div class="r-tools">
+        <form role="search" class="r-search">
+          <label for="rh-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="#64748b" aria-hidden="true" style="position: absolute; left: 12px; top: 12px;fill:var(--sc-work-field, #64748b)"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+          <input id="rh-zoek" type="search" placeholder="Zoek in Bestanden" style="width: 100%; height: 44px; box-sizing: border-box; padding: 6px 12px 6px 40px; border: 1px solid var(--sc-primary, #154273); border-radius: 0; background: #ffffff; font: 400 17px/1.5 var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #0f172a)">
+        </form>
+        
+        <button type="button" class="r-nav-btn" aria-label="Meldingen, 2 nieuw">
+          <svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+          <span class="r-count">2</span>
+        </button>
+        <button type="button" class="r-nav-btn" aria-label="Contacten">
+          <svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16Z"></path></svg>
+        </button>
+        <button type="button" aria-label="Menu van Annemiek Vos" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 4px; border: 0; border-radius: 0; background: transparent; font: 400 15px var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #0f172a); cursor: pointer">
+          <span style="width: 36px; height: 36px; border-radius: 18px; background: var(--sc-primary, #154273); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">AV</span>
+          <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; white-space: nowrap"><strong style="font-size: 15px; font-weight: 700">Annemiek Vos</strong><span style="font-size: 13px; color: var(--sc-work-muted, #334155)">Directeur Beleid</span></span>
+          <svg width="16" height="16" viewbox="0 0 24 24" fill="#154273" aria-hidden="true" style="fill:var(--sc-primary, #154273)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+        </button>
+      </div>
+    </div>
+    <span aria-hidden="true" style="display: block; height: 2px; background: #738eab"></span>
+  </div>
+</header>
+
+  <div style="background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #cbd5e1); padding: 0 24px 0 62px; display: flex; align-items: center; gap: 16px; min-height: 56px">
+    <span style="width: 36px; height: 36px; border-radius: 0; background: var(--sc-primary-light, #dce3ea); color: var(--sc-primary, #154273); display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"></path></svg></span>
+    <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto">
+      <span style="font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Nota hoofdlijnen Wdto v3.docx</span>
+      <nav aria-label="Map" style="font-size: 14px; color: var(--sc-work-muted, #334155); display: flex; gap: 6px; align-items: center"><a href="#" style="color: var(--sc-link, #01689b); text-decoration: none">Dossiers</a><span aria-hidden="true">/</span><a href="rijkshuisstijl-DqDossier.html" style="color: var(--sc-link, #01689b); text-decoration: none">Wdto</a><span aria-hidden="true">/</span><span>Nota's</span><span aria-hidden="true">·</span><span>opgeslagen gisteren 11:40 · versie 3</span></nav>
+    </div>
+    <span class="r-chip" style="background: var(--sc-primary-light, #dce3ea); color: var(--sc-primary, #154273)"><svg width="14" height="14" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"></path></svg>Alleen lezen: in de parafeerroute</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--sc-work-muted, #334155)"><span style="width: 26px; height: 26px; border-radius: 13px; background: var(--sc-primary, #154273); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 10px">WD</span>Wouter Dijkstra leest ook</span>
+    <span class="o-sep"></span>
+    <button type="button" class="r-btn-3" style="height: 36px; font-size: 14px" aria-pressed="true"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg>Opmerkingen <span style="color: var(--sc-work-muted, #334155); font-weight: 400">3</span></button>
+    <button type="button" class="r-btn-3" style="height: 36px; font-size: 14px">Versies</button>
+    <button type="button" class="r-btn-2" style="height: 36px; font-size: 14px"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg>Delen</button>
+    <a href="rijkshuisstijl-DqNota.html" class="r-btn-3" style="height: 36px; font-size: 14px" aria-label="Sluiten, terug naar de nota in Dossiq"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg>Sluiten</a>
+  </div>
+  <div style="background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #cbd5e1); padding: 0 24px 0 62px; display: flex; flex-direction: column">
+    <div role="menubar" aria-label="Office" style="display: flex; align-items: center; gap: 2px; height: 36px">
+      <span role="menuitem" class="o-menu">Bestand</span><span role="menuitem" class="o-menu">Bewerken</span><span role="menuitem" class="o-menu">Beeld</span><span role="menuitem" class="o-menu">Invoegen</span><span role="menuitem" class="o-menu">Opmaak</span><span role="menuitem" class="o-menu">Tabel</span><span role="menuitem" class="o-menu">Extra</span><span role="menuitem" class="o-menu">Help</span>
+      <span style="flex: 1 1 auto"></span>
+      <span style="font-size: 14px; color: var(--sc-work-muted, #334155)">pagina 1 van 2 · 100%</span>
+    </div>
+    <div role="toolbar" aria-label="Opmaak" style="display: flex; align-items: center; gap: 2px; height: 48px; border-top: 1px solid var(--sc-work-line, #cbd5e1)">
+      <button type="button" class="o-tool" aria-label="Ongedaan maken" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M12.5,8C9.85,8 7.45,9 5.6,10.6L2,7V16H11L7.38,12.38C8.77,11.22 10.54,10.5 12.5,10.5C16.04,10.5 19.05,12.81 20.1,16L22.47,15.22C21.08,11.03 17.15,8 12.5,8Z"></path></svg></button>
+      <button type="button" class="o-tool" aria-label="Opnieuw" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M18.4,10.6C16.55,9 14.15,8 11.5,8C6.85,8 2.92,11.03 1.54,15.22L3.9,16C4.95,12.81 7.95,10.5 11.5,10.5C13.45,10.5 15.23,11.22 16.62,12.38L13,16H22V7L18.4,10.6Z"></path></svg></button>
+      <span class="o-sep"></span>
+      <span class="o-sel" style="width: 150px">Standaardtekst<svg width="14" height="14" viewbox="0 0 24 24" fill="#334155" style="fill:var(--sc-work-muted, #334155)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span>
+      <span class="o-sel" style="width: 150px">Open Sans<svg width="14" height="14" viewbox="0 0 24 24" fill="#334155" style="fill:var(--sc-work-muted, #334155)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span>
+      <span class="o-sel" style="width: 64px">11<svg width="14" height="14" viewbox="0 0 24 24" fill="#334155" style="fill:var(--sc-work-muted, #334155)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span>
+      <span class="o-sep"></span>
+      <button type="button" class="o-tool" aria-label="Vet" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M13.5,15.5H10V12.5H13.5A1.5,1.5 0 0,1 15,14A1.5,1.5 0 0,1 13.5,15.5M10,6.5H13A1.5,1.5 0 0,1 14.5,8A1.5,1.5 0 0,1 13,9.5H10M15.6,10.79C16.57,10.11 17.25,9 17.25,8C17.25,5.74 15.5,4 13.25,4H7V18H14.04C16.13,18 17.75,16.3 17.75,14.21C17.75,12.69 16.89,11.39 15.6,10.79Z"></path></svg></button><button type="button" class="o-tool" aria-label="Cursief" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M10,4V7H12.21L8.79,15H6V18H14V15H11.79L15.21,7H18V4H10Z"></path></svg></button><button type="button" class="o-tool" aria-label="Onderstrepen" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M5,21H19V19H5V21M12,17A6,6 0 0,0 18,11V3H15.5V11A3.5,3.5 0 0,1 12,14.5A3.5,3.5 0 0,1 8.5,11V3H6V11A6,6 0 0,0 12,17Z"></path></svg></button><button type="button" class="o-tool" aria-label="Links uitlijnen" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M3,3H21V5H3V3M3,7H15V9H3V7M3,11H21V13H3V11M3,15H15V17H3V15M3,19H21V21H3V19Z"></path></svg></button><button type="button" class="o-tool" aria-label="Centreren" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M3,3H21V5H3V3M7,7H17V9H7V7M3,11H21V13H3V11M7,15H17V17H7V15M3,19H21V21H3V19Z"></path></svg></button><button type="button" class="o-tool" aria-label="Uitvullen" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M3,3H21V5H3V3M3,7H21V9H3V7M3,11H21V13H3V11M3,15H21V17H3V15M3,19H21V21H3V19Z"></path></svg></button><button type="button" class="o-tool" aria-label="Opsomming" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z"></path></svg></button><button type="button" class="o-tool" aria-label="Nummering" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M7,13V11H21V13H7M7,19V17H21V19H7M7,7V5H21V7H7M3,8V5H2V4H4V8H3M2,17V16H5V20H2V19H4V18.5H3V17.5H4V17H2M4.25,10A0.75,0.75 0 0,1 5,10.75C5,10.95 4.92,11.14 4.79,11.27L3.12,13H5V14H2V13.08L4,11H2V10H4.25Z"></path></svg></button><button type="button" class="o-tool" aria-label="Koppeling" disabled><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M3.9,12C3.9,10.29 5.29,8.9 7,8.9H11V7H7A5,5 0 0,0 2,12A5,5 0 0,0 7,17H11V15.1H7C5.29,15.1 3.9,13.71 3.9,12M8,13H16V11H8V13M17,7H13V8.9H17C18.71,8.9 20.1,10.29 20.1,12C20.1,13.71 18.71,15.1 17,15.1H13V17H17A5,5 0 0,0 22,12A5,5 0 0,0 17,7Z"></path></svg></button>
+      <span class="o-sep"></span>
+      <button type="button" class="r-btn-2" style="height: 32px; font-size: 14px; padding: 0 12px"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9M10,16V19.08L13.08,16H20V4H4V16H10M13,10H11V6H13V10M13,14H11V12H13V14Z"></path></svg>Opmerking plaatsen</button>
+      <span style="font-size: 14px; color: var(--sc-work-muted, #334155); margin-left: 8px">Bewerken is uit zolang de nota in de route is; Terug naar opsteller geeft de tekst vrij.</span>
+    </div>
+  </div>
+  <div style="flex: 1 1 auto; display: flex; align-items: stretch; gap: 0">
+    <div style="flex: 1 1 auto; min-width: 0; padding: 28px 32px 48px 62px; display: flex; justify-content: center; box-sizing: border-box">
+      <article class="o-page" aria-label="Pagina 1 van 2">
+        <header class="d-head">
+          <span class="d-mark">Ministerie van Voorbeeldzaken</span>
+          <span class="d-head-r"><strong>Nota 2026-0471 &nbsp;·&nbsp; versie 3</strong><span>Departementaal vertrouwelijk</span></span>
+        </header>
+        <p class="d-org">Ministerie van Voorbeeldzaken &nbsp;·&nbsp; Directoraat-generaal Digitale Overheid &nbsp;·&nbsp; Directie Beleid</p>
+        <p class="d-kicker">Nota</p>
+        <h1 class="d-title">Nota hoofdlijnen wetsvoorstel digitale toegang overheidsdiensten (Wdto)</h1>
+        <dl class="d-meta">
+          <dt>Kenmerk</dt><dd>Nota 2026-0471 · versie 3</dd><dt>Aan</dt><dd>de minister, via de directeur-generaal Digitale Overheid</dd><dt>Van</dt><dd>directie Beleid</dd><dt>Opsteller</dt><dd>Wouter Dijkstra · medeparaaf Daan Mulder (juridisch adviseur)</dd><dt>Datum</dt><dd>30 november 2026</dd><dt>Dossier</dt><dd>Wetsvoorstel digitale toegang overheidsdiensten (DOS-2026-014)</dd><dt>Bespreken in</dt><dd>ministerstaf van donderdag 4 december, 10:00</dd>
+        </dl>
+        <h2 class="d-h2">Aanleiding</h2>
+        <p class="d-p">De internetconsultatie van het wetsvoorstel is op 1 december gesloten met 23 reacties. De uitkomsten vragen om twee aanpassingen van de hoofdlijnen en om een brief aan de Tweede Kamer voor het kerstreces.</p>
+        <section class="d-callout">
+          <h2 class="d-h2">Gevraagd besluit</h2>
+          <p class="d-p">Instemmen met de hoofdlijnen van het wetsvoorstel Wdto en met de brief aan de Tweede Kamer over de uitkomst van de internetconsultatie, zodat beide na de ministerstaf van 4 december kunnen worden verzonden.</p>
+        </section>
+        <h2 class="d-h2">Kern</h2>
+        <ol class="d-ol">
+          <li><span>Elke overheidsdienst wordt binnen twee jaar na inwerkingtreding ook digitaal toegankelijk, met een loket als vangnet voor wie dat niet kan of wil. <span class="o-mark" data-done="true">In artikel 4, tweede lid, wordt de dienst digitaal aangeboden ("moet", na het advies van de toezichthouder).<span class="o-n" aria-label="Opmerking 1">1</span></span></span></li>
+          <li><span><span class="o-mark">Gemeenten en uitvoerders krijgen een invoeringstermijn van 24 maanden in plaats van 18;<span class="o-n" aria-label="Opmerking 2">2</span></span> dat is de belangrijkste uitkomst van de internetconsultatie en sluit aan op de uitvoeringstoets.</span></li>
+          <li><span>De Kamer krijgt de hoofdlijnen en het consultatieverslag in één brief, <span class="o-mark">uiterlijk 19 december,<span class="o-n" aria-label="Opmerking 3">3</span></span> zodat het wetsvoorstel in het eerste kwartaal van 2027 naar de Raad van State kan.</span></li>
+        </ol>
+        <h2 class="d-h2">Toelichting</h2>
+        <p class="d-p">De Koepel Digitale Gemeenten, het Platform Uitvoeringsorganisaties en veertien gemeenten vragen een langere invoeringstermijn; de uitvoeringstoets (bijlage 3) komt op 24 maanden uit. Gemeente Zuiddrecht wijst op de samenloop met de eigen dienstverleningsagenda en vraagt om een gezamenlijke invoeringskalender.</p>
+        <div class="d-foot">
+          <div class="d-line"><span>Ministerie van Voorbeeldzaken &nbsp;·&nbsp; Nota 2026-0471 &nbsp;·&nbsp; Departementaal vertrouwelijk</span><span>Pagina 1 van 2</span></div>
+          <div class="d-demo"><strong>Dit is een demo.</strong> Het Ministerie van Voorbeeldzaken is fictief; alle personen, zaken en stukken zijn verzonnen.</div>
+        </div>
+      </article>
+    </div>
+    <aside aria-label="Zijbalk" style="flex: 0 0 400px; width: 400px; background: #ffffff; border-left: 1px solid var(--sc-work-line, #cbd5e1); display: flex; flex-direction: column; gap: 0; box-sizing: border-box">
+      <section style="padding: 20px 20px 18px; border-bottom: 1px solid var(--sc-work-line, #cbd5e1); display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="r-sect" style="font-size: 16px; display: inline-flex; align-items: center; gap: 8px"><span style="width: 22px; height: 22px; border-radius: 0; background: var(--sc-primary, #154273); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">Dq</span>Route in Dossiq</h2>
+          <a href="rijkshuisstijl-DqNota.html" style="font-size: 14px; font-weight: 600">Nota 2026-0471</a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+          <span class="r-status" style="color: var(--sc-accent, #007bc7)">Stap 3 van 5 · nu bij jou</span>
+          <span style="font-size: 14px; color: var(--sc-work-muted, #334155)">sinds gisteren 09:12 · termijn woensdag 17:00</span>
+        </div>
+        <div style="display: flex; flex-direction: column">
+          
+            <div class="o-step" aria-current="false"><span class="o-dot" style="background: #39870c"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 500; color: var(--sc-work-ink, #0f172a)">Opsteller</span><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">Wouter Dijkstra · ingediend 30 november</span></span></div>
+          
+            <div class="o-step" aria-current="false"><span class="o-dot" style="background: #39870c"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 500; color: var(--sc-work-ink, #0f172a)">Medeparaaf</span><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">Daan Mulder · wetgevingstoets afgerond</span></span></div>
+          
+            <div class="o-step" aria-current="step"><span class="o-dot" style="background: var(--sc-accent, #007bc7)"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 700; color: var(--sc-work-ink, #0f172a)">Directeur</span><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">Annemiek Vos · nu bij jou</span></span></div>
+          
+            <div class="o-step" aria-current="false"><span class="o-dot" style="background: var(--sc-work-line, #cbd5e1)"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 500; color: var(--sc-work-muted, #334155)">Directeur-generaal</span><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">na de directeur</span></span></div>
+          
+            <div class="o-step" aria-current="false"><span class="o-dot" style="background: var(--sc-work-line, #cbd5e1)"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 1px"><span style="font-weight: 500; color: var(--sc-work-muted, #334155)">Minister</span><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">ministerstaf donderdag 10:00</span></span></div>
+          
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 4px">
+          <button type="button" class="r-btn" style="height: 36px; font-size: 14px; flex: 1 1 auto"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,16.17L4.83,12L3.41,13.41L9,19L21,7L19.59,5.59L9,16.17Z"></path></svg>Paraaf zetten</button>
+          <button type="button" class="r-btn-2" style="height: 36px; font-size: 14px; flex: 1 1 auto">Paraaf met opmerking</button>
+        </div>
+      </section>
+      <section style="padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="r-sect" style="font-size: 16px">Opmerkingen <span style="color: var(--sc-work-muted, #334155); font-weight: 400; font-size: 14px">3</span></h2>
+          <span class="o-sel" style="height: 28px; font-size: 14px">Alle<svg width="14" height="14" viewbox="0 0 24 24" fill="#334155" style="fill:var(--sc-work-muted, #334155)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span>
+        </div>
+        
+          <div class="o-cmt o-done">
+            <div class="o-head">
+              <span class="o-av" style="background: var(--sc-primary-light, #dce3ea); color: var(--sc-primary, #154273)">DM</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-weight: 600">Daan Mulder</span><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">juridisch adviseur · gisteren 09:12</span></span>
+              <span class="r-chip" style="background: var(--sc-work-chip, #e2e8f0); color: var(--sc-work-muted, #334155)">1 · Opgelost</span>
+            </div>
+            <span>Na het advies van de toezichthouder wordt "kan" hier "moet". Juridisch houdbaar: het loket als vangnet borgt de evenredigheid.</span>
+            
+              <div class="o-reply"><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">Wouter Dijkstra · gisteren 11:38</span><span>Verwerkt in versie 3, zie ook de toelichting.</span></div>
+            
+            <div style="display: flex; gap: 12px; font-size: 14px; font-weight: 600"><a href="#" style="text-decoration: none">Beantwoorden</a><a href="#" style="text-decoration: none; color: var(--sc-work-muted, #334155)">Heropenen</a></div>
+          </div>
+        
+          <div class="o-cmt">
+            <div class="o-head">
+              <span class="o-av" style="background: var(--sc-primary-light, #dce3ea); color: var(--sc-primary, #154273)">FW</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-weight: 600">Femke de Wit</span><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">Woo-coördinator · 27 november 14:40</span></span>
+              <span class="r-chip" style="background: var(--sc-primary-light, #dce3ea); color: var(--sc-primary, #154273)">2 · Open</span>
+            </div>
+            <span>24 maanden is ook wat de uitvoeringstoets uitwijst. Graag in de toelichting naar de toets verwijzen, dan hoeft de DG niet te zoeken.</span>
+            
+              <div class="o-reply"><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">Wouter Dijkstra · 27 november 16:05</span><span>Toegevoegd onder Toelichting met bijlage 3. Laat je weten of dit zo volstaat?</span></div>
+            
+            <div style="display: flex; gap: 12px; font-size: 14px; font-weight: 600"><a href="#" style="text-decoration: none">Beantwoorden</a><a href="#" style="text-decoration: none; color: var(--sc-work-muted, #334155)">Oplossen</a></div>
+          </div>
+        
+          <div class="o-cmt">
+            <div class="o-head">
+              <span class="o-av" style="background: var(--sc-primary-light, #dce3ea); color: var(--sc-primary, #154273)">YB</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-weight: 600">Yasmin Bouzid</span><span style="font-size: 14px; color: var(--sc-work-muted, #334155)">parlementair adviseur · 28 november 16:12</span></span>
+              <span class="r-chip" style="background: var(--sc-primary-light, #dce3ea); color: var(--sc-primary, #154273)">3 · Open</span>
+            </div>
+            <span>Woordvoering wil de Kamerbrief op dezelfde dag als het consultatieverslag. Klopt 19 december nog als de ministerstaf op 4 december akkoord gaat?</span>
+            
+            <div style="display: flex; gap: 12px; font-size: 14px; font-weight: 600"><a href="#" style="text-decoration: none">Beantwoorden</a><a href="#" style="text-decoration: none; color: var(--sc-work-muted, #334155)">Oplossen</a></div>
+          </div>
+        
+        <div style="display: flex; align-items: flex-start; gap: 10px; padding-top: 6px">
+          <span class="o-av" style="width: 30px; height: 30px; border-radius: 15px; background: var(--sc-primary, #154273); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; flex: none">AV</span>
+          <label style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Nieuwe opmerking</span><textarea rows="2" placeholder="Opmerking voor de opsteller..." style="width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--sc-primary, #154273); border-radius: 0; font: 400 16px var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #0f172a); resize: none"></textarea></label>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+</div>
+</body>
+</html>

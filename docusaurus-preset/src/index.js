@@ -714,7 +714,7 @@ function createConfig(opts) {
          title / intro / route path. */
       [
         require.resolve('./plugins/features-page.js'),
-        opts.featuresPage || {},
+        Object.assign({repoUrl: opts.repoUrl}, opts.featuresPage || {}),
       ],
       ...(opts.plugins || []),
     ],

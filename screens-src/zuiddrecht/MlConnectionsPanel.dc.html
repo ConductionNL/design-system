@@ -22,81 +22,110 @@ a{color:#3669a5}a:hover{color:#234a78}
   <div style="display: flex; flex-direction: column; gap: 16px; padding: 16px">
     <h2 style="margin: 0; font-size: 16px; font-weight: 700; line-height: 22px">{{ subject }}</h2>
 
+    <section aria-label="Connect to" style="position: relative; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px">
+        <div style="position: relative; display: flex; align-items: center; min-width: 0">
+          <sc-if value="{{ labelFloats }}" hint-placeholder-val="{{ false }}"><label for="{{ id }}-connect" style="position: absolute; left: 8px; top: -8px; padding: 0 4px; background: #ffffff; font-size: 12px; font-weight: 500; line-height: 16px; color: {{ labelColor }}; z-index: 1">Connect to</label></sc-if>
+          <sc-if value="{{ labelInside }}" hint-placeholder-val="{{ true }}"><label for="{{ id }}-connect" style="position: absolute; left: 12px; font-size: 15px; line-height: 20px; color: #5e6168">Connect to</label></sc-if>
+          <input id="{{ id }}-connect" type="text" value="{{ typed }}" placeholder="{{ placeholder }}" role="combobox" aria-autocomplete="list" aria-expanded="{{ resultsAria }}" aria-controls="{{ id }}-results" aria-describedby="{{ id }}-help" style="{{ fieldStyle }}">
+          <span id="{{ id }}-help" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">Type a number or words from the title of a case or work queue item. Matches appear under the field, grouped by kind.</span>
+          <button type="button" aria-label="Search" title="Search" style="position: absolute; right: 5px; width: 30px; height: 30px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 21l-4.35-4.35M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14"></path></svg></button>
+        </div>
+        <button type="button" aria-label="New from this email" aria-haspopup="menu" aria-expanded="{{ createAria }}" title="New from this email" style="{{ plusStyle }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+      </div>
+
+      <sc-if value="{{ isCreate }}" hint-placeholder-val="{{ false }}">
+        <div role="menu" aria-label="New from this email" style="position: absolute; right: 0; top: 46px; width: 250px; padding: 8px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); z-index: 10; display: flex; flex-direction: column; gap: 2px">
+          <div style="padding: 6px 10px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">New from this email</div>
+          <sc-for list="{{ createItems }}" as="m" hint-placeholder-count="2">
+            <button type="button" role="menuitem" style="display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="{{ m.icon }}"></path></svg><span style="flex: 1 1 auto">{{ m.label }}</span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ isBusy }}" hint-placeholder-val="{{ false }}">
+        <p role="status" style="display: flex; align-items: center; gap: 8px; margin: 0; padding: 2px 10px 0; font-size: 13px; line-height: 18px; color: #3d4047">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="flex: none; color: #3669a5"><path d="M21 12a9 9 0 1 1-6.22-8.56"></path></svg>
+          <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ busyText }}</span>
+        </p>
+      </sc-if>
+
+      <sc-if value="{{ hasResults }}" hint-placeholder-val="{{ true }}">
+        <div id="{{ id }}-results" role="listbox" aria-label="Search results" style="display: flex; flex-direction: column; gap: 6px">
+          <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+            <div role="group" aria-label="{{ g.title }}" style="display: flex; flex-direction: column; gap: 2px">
+              <div aria-hidden="true" style="padding: 0 10px; font-size: 12px; font-weight: 600; line-height: 18px; color: #5e6168">{{ g.title }}</div>
+              <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
+                <div role="option" aria-selected="{{ r.selected }}" style="{{ r.style }}">
+                  <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0; line-height: 20px">
+                    <span style="flex: none; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #234a78">{{ r.kind }}</span>
+                    <span style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5)">{{ r.number }}</span>
+                    <span style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.titleHtml }}</span>
+                  </span>
+                  <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; color: #5e6168; white-space: nowrap">
+                    <span style="{{ r.dot }}"></span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis">{{ r.status }} · {{ r.handler }}</span>
+                  </span>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ isNone }}" hint-placeholder-val="{{ false }}">
+        <p role="status" style="margin: 0; padding: 2px 10px 0; font-size: 14px; line-height: 20px; color: #3d4047">{{ noneText }}</p>
+      </sc-if>
+    </section>
+
+    <sc-if value="{{ isConnected }}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="display: flex; align-items: center; gap: 8px; margin: -4px 0; font-size: 13px; line-height: 18px; color: #3d4047">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #234a78"><path d="M20 6 9 17l-5-5"></path></svg>
+        <span style="flex: 1 1 auto">Connected to case #2026-4833</span>
+        <button type="button" style="flex: none; height: 28px; padding: 0 8px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: var(--sc-link, #3669a5); font: 600 13px 'Fira Sans', sans-serif">Undo</button>
+      </div>
+    </sc-if>
+
     <section aria-labelledby="{{ id }}-connected" style="display: flex; flex-direction: column; gap: 8px">
-      <h3 id="{{ id }}-connected" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168; line-height: 18px">Connected to</h3>
+      <h3 id="{{ id }}-connected" style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168; line-height: 18px">Connected to<sc-if value="{{ hasCards }}" hint-placeholder-val="{{ true }}"><span style="font-weight: 400; letter-spacing: 0; text-transform: none"> · {{ cardCount }}</span></sc-if></h3>
       <sc-if value="{{ hasCards }}" hint-placeholder-val="{{ true }}">
         <sc-for list="{{ cards }}" as="c" hint-placeholder-count="1">
           <article aria-label="{{ c.aria }}" style="{{ c.style }}">
-            <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
-              <span style="flex: none; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #234a78">{{ c.kind }}</span>
-              <a href="#" style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ c.number }}</a>
-              <span style="flex: 1 1 auto"></span>
-              <button type="button" aria-label="{{ c.removeAria }}" title="Remove" style="flex: none; width: 28px; height: 28px; margin: -4px -6px -4px 0; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+            <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
+                <span style="flex: none; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #234a78">{{ c.kind }}</span>
+                <span style="flex: none; font-size: 13px; font-weight: 600; color: var(--sc-link, #3669a5)">{{ c.number }}</span>
+              </span>
+              <a href="#" title="Open connected item" style="font-size: 15px; font-weight: 600; line-height: 20px; color: #1b1c1d; text-decoration: none">{{ c.title }}</a>
+              <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; color: #5e6168; white-space: nowrap; overflow: hidden">
+                <span style="{{ c.dot }}"></span><span>{{ c.status }}</span><span aria-hidden="true">·</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis">{{ c.handler }}</span>
+              </div>
             </div>
-            <a href="#" style="font-size: 15px; font-weight: 600; line-height: 20px; color: #1b1c1d; text-decoration: none">{{ c.title }}</a>
-            <p style="margin: 0; font-size: 13px; line-height: 18px; color: #3d4047; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{ c.text }}</p>
-            <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; color: #5e6168; white-space: nowrap; overflow: hidden">
-              <span style="{{ c.dot }}"></span><span>{{ c.status }}</span><span aria-hidden="true">·</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis">{{ c.handler }}</span>
-            </div>
+            <button type="button" aria-label="{{ c.menuAria }}" aria-haspopup="menu" aria-expanded="{{ c.menuAria2 }}" style="{{ c.menuStyle }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2"></path></svg></button>
             <sc-if value="{{ c.drop }}" hint-placeholder-val="{{ false }}">
-              <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; padding: 8px 10px; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #234a78; font-size: 13px; font-weight: 600; line-height: 18px">
+              <div style="grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #234a78; font-size: 13px; font-weight: 600; line-height: 18px">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
                 <span>Drop an attachment here to add it</span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ c.menuOpen }}" hint-placeholder-val="{{ false }}">
+              <div role="menu" aria-label="{{ c.menuAria }}" style="position: absolute; right: 4px; top: 44px; width: 220px; padding: 8px; box-sizing: border-box; background: #ffffff; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 4px 12px rgba(27,28,29,0.12); z-index: 10; display: flex; flex-direction: column; gap: 2px">
+                <sc-for list="{{ menuItems }}" as="m" hint-placeholder-count="4">
+                  <sc-if value="{{ m.sep }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="height: 1px; margin: 4px 0; background: #e4e6ea"></span></sc-if>
+                  <button type="button" role="menuitem" style="{{ m.style }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: {{ m.iconColor }}"><path d="{{ m.icon }}"></path></svg><span style="flex: 1 1 auto">{{ m.label }}</span></button>
+                </sc-for>
               </div>
             </sc-if>
           </article>
         </sc-for>
       </sc-if>
       <sc-if value="{{ isDrop }}" hint-placeholder-val="{{ false }}">
-        <div aria-hidden="true" style="position: absolute; right: 28px; top: 176px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #ffffff; box-shadow: 0 8px 20px rgba(27,28,29,0.18); font-size: 13px; color: #1b1c1d; white-space: nowrap; transform: rotate(-3deg); z-index: 5">
+        <div aria-hidden="true" style="position: absolute; right: 24px; top: 236px; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #ffffff; box-shadow: 0 8px 20px rgba(27,28,29,0.18); font-size: 13px; color: #1b1c1d; white-space: nowrap; transform: rotate(-3deg); z-index: 5">
           <span style="flex: none; padding: 1px 6px; border-radius: 4px; background: #cc0000; color: #ffffff; font-size: 10px; font-weight: 700; letter-spacing: 0.04em">PDF</span>photo-report-lindelaan.pdf<span style="color: #5e6168">975 B</span>
         </div>
       </sc-if>
       <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
         <p style="margin: 0; padding: 2px 0; font-size: 14px; line-height: 20px; color: #5e6168">Not connected to anything yet.</p>
       </sc-if>
-      <sc-if value="{{ isConnected }}" hint-placeholder-val="{{ false }}">
-        <div role="status" style="display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: #3d4047">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #234a78"><path d="M20 6 9 17l-5-5"></path></svg>
-          <span style="flex: 1 1 auto">Connected to case #2026-4833</span>
-          <button type="button" style="flex: none; height: 28px; padding: 0 8px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: var(--sc-link, #3669a5); font: 600 13px 'Fira Sans', sans-serif">Undo</button>
-        </div>
-      </sc-if>
     </section>
-
-    <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="2">
-      <section style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
-        <label for="{{ k.fieldId }}" style="font-size: 14px; font-weight: 600; line-height: 20px">{{ k.label }}</label>
-        <div style="position: relative; display: flex; align-items: center">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; color: #5e6168"><path d="M21 21l-4.35-4.35M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14"></path></svg>
-          <input id="{{ k.fieldId }}" type="search" value="{{ k.typed }}" placeholder="Number or words" aria-describedby="{{ k.fieldId }}-help" style="{{ k.fieldStyle }}">
-          <sc-if value="{{ k.hasTyped }}" hint-placeholder-val="{{ false }}"><button type="button" aria-label="Clear the search" style="position: absolute; right: 6px; width: 28px; height: 28px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></sc-if>
-        </div>
-        <span id="{{ k.fieldId }}-help" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap">{{ k.help }}</span>
-        <sc-if value="{{ k.hasRows }}" hint-placeholder-val="{{ true }}">
-          <div role="listbox" aria-label="{{ k.listLabel }}" style="display: flex; flex-direction: column; gap: 2px">
-            <sc-for list="{{ k.rows }}" as="r" hint-placeholder-count="3">
-              <button type="button" role="option" aria-selected="{{ r.selected }}" style="{{ r.style }}">
-                <span style="display: flex; align-items: center; gap: 8px; min-width: 0; line-height: 20px">
-                  <sc-if value="{{ r.busy }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true" style="flex: none; color: #3669a5"><path d="M21 12a9 9 0 1 1-6.22-8.56"></path></svg></sc-if>
-                  <span style="flex: none; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #234a78">{{ r.kind }}</span>
-                  <span style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5)">{{ r.number }}</span>
-                  <span style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.titleHtml }}</span>
-                </span>
-                <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 18px; color: #5e6168; white-space: nowrap">
-                  <span style="{{ r.dot }}"></span><span style="flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis">{{ r.status }} · {{ r.handler }}</span>
-                  <sc-if value="{{ r.hasNote }}" hint-placeholder-val="{{ false }}"><span style="flex: none">{{ r.note }}</span></sc-if>
-                </span>
-              </button>
-            </sc-for>
-          </div>
-        </sc-if>
-        <sc-if value="{{ k.isNone }}" hint-placeholder-val="{{ false }}">
-          <p role="status" style="margin: 0; padding: 2px 10px 0; font-size: 14px; line-height: 20px; color: #3d4047">{{ k.noneText }}</p>
-        </sc-if>
-        <button type="button" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: var(--sc-link, #3669a5); font: 500 14px 'Fira Sans', sans-serif; text-align: left; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg>{{ k.newLabel }}</button>
-      </section>
-    </sc-for>
 
     <section style="display: flex; flex-direction: column; gap: 2px; margin: 0 -6px; padding-top: 12px; border-top: 1px solid #e4e6ea">
       <button type="button" aria-expanded="{{ foundAria }}" aria-controls="{{ id }}-found" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 6px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #1b1c1d; font: 400 14px 'Fira Sans', sans-serif; text-align: left">
@@ -111,77 +140,144 @@ a{color:#3669a5}a:hover{color:#234a78}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="{{ e.icon }}"></path></svg>
             <span style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ e.text }}</span>
             <span style="flex: none; font-size: 12px; color: #5e6168">{{ e.kind }}</span>
-            <button type="button" aria-label="{{ e.aria }}" style="flex: none; height: 28px; padding: 0 8px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: var(--sc-link, #3669a5); font: 600 13px 'Fira Sans', sans-serif">Search</button>
+            <button type="button" aria-label="{{ e.aria }}" title="Fills the Connect to field with this value" style="flex: none; height: 28px; padding: 0 8px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: var(--sc-link, #3669a5); font: 600 13px 'Fira Sans', sans-serif">Search</button>
           </li>
         </sc-for>
       </ul>
     </section>
   </div>
+
+  <sc-if value="{{ isTask }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; background: rgba(27,28,29,0.45); display: flex; align-items: flex-start; justify-content: center; padding-top: 36px; z-index: 20">
+      <div role="dialog" aria-modal="true" aria-labelledby="{{ id }}-task-title" style="width: 360px; box-sizing: border-box; display: flex; flex-direction: column; background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28)">
+        <div style="padding: 20px 20px 16px"><strong id="{{ id }}-task-title" style="font-size: 20px; font-weight: 700; line-height: 26px">Add task</strong></div>
+        <div style="padding: 0 20px 4px; display: flex; flex-direction: column; gap: 18px">
+          <div style="position: relative; display: flex; align-items: center">
+            <label for="{{ id }}-task-name" style="position: absolute; left: 8px; top: -8px; padding: 0 4px; background: #ffffff; font-size: 12px; font-weight: 500; line-height: 16px; color: #5e6168">Title</label>
+            <input id="{{ id }}-task-name" type="text" value="{{ subject }}" style="{{ dialogInput }}">
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <label for="{{ id }}-task-who" style="font-size: 14px; font-weight: 600; line-height: 20px">Assignee</label>
+            <button id="{{ id }}-task-who" type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" style="{{ dialogSelect }}">
+              <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">PJ</span>
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 18px; text-align: left"><span style="font-weight: 500">Pieter Jansen</span><span style="font-size: 12px; color: #5e6168">You</span></span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <label for="{{ id }}-task-list" style="font-size: 14px; font-weight: 600; line-height: 20px">Task list</label>
+            <button id="{{ id }}-task-list" type="button" role="combobox" aria-expanded="false" aria-haspopup="listbox" style="{{ dialogSelect }}">
+              <span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: 6px; background: #3669a5"></span>
+              <span style="flex: 1 1 auto; min-width: 0; text-align: left">Public space</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+            <span style="font-size: 12px; line-height: 16px; color: #5e6168">Your lists, and the lists the assignee shares with you.</span>
+          </div>
+          <div style="position: relative; display: flex; align-items: center">
+            <label for="{{ id }}-task-due" style="position: absolute; left: 8px; top: -8px; padding: 0 4px; background: #ffffff; font-size: 12px; font-weight: 500; line-height: 16px; color: #5e6168">Due</label>
+            <input id="{{ id }}-task-due" type="text" value="" placeholder="dd-mm-yyyy" style="{{ dialogInput }}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168"><path d="M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"></path></svg>
+          </div>
+          <p style="display: flex; align-items: center; gap: 8px; margin: -6px 0 0; font-size: 13px; line-height: 18px; color: #5e6168">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6"></path></svg>
+            <span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ subject }}</span>
+          </p>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; padding: 16px 20px">
+          <button type="button" style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif">Cancel</button>
+          <button type="button" style="display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border: 1px solid var(--sc-action-deep, #234a78); border-radius: var(--sc-radius, 8px); background: var(--sc-action, #3669a5); color: #ffffff; font: 600 14px 'Fira Sans', sans-serif">Add</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
 </aside>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"text","default":"full"},"edge":{"editor":"text","default":"left"},"$preview":{"width":400,"height":1013}}'>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"text","default":"full"},"edge":{"editor":"text","default":"left"},"$preview":{"width":400,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
-    // The connections panel of a mail: what the mail is connected to in OpenRegister (a case, a work queue item), one search per kind,
-    // and the entities found in the mail. state draws one moment: full (connected, the found list open), empty (nothing connected),
-    // typing (matches under the case field), none (no match), connecting (the picked row with a spinner), connected (just done),
-    // drop (an attachment dragged over the case card). edge="none" leaves out the left border for a framed specimen.
+    // The connections panel of a mail, as OpenRegister ships it (openregister #11656, #11657, #11655): one Connect to row at the top
+    // that searches every kind at once, with a magnifier and a plus that creates a new item from the mail; under it what the mail is
+    // connected to, each card with one actions menu; at the bottom the entities found in the mail. state draws one moment:
+    // full (connected, the found list open), empty (nothing connected), typing (matches grouped by kind under the field), none (no match),
+    // connecting (the busy line while OpenRegister writes the connection), connected (just done, with Undo), drop (an attachment dragged
+    // over the card), create (the plus menu open), menu (the card's actions menu open), task (the Add task dialog over the panel).
+    // edge="none" leaves out the left border for a framed specimen.
     const state = this.props.state || 'full';
     const id = 'mlc-' + state;
     const STATUS = { 'received': ['#f5f6f8', '#828a95'], 'in progress': ['#eaf0f7', '#3669a5'], 'closed': ['#e4e6ea', '#828a95'] };
     const dot = (status) => 'flex: none; display: inline-block; width: 10px; height: 10px; box-sizing: border-box; border-radius: 5px; background: ' + STATUS[status][0] + '; border: 1.5px solid ' + STATUS[status][1];
     const mark = (text, word) => word ? text.replace(new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark style="background: #eaf0f7; color: inherit; border-radius: 2px; padding: 0 1px">$1</mark>') : text;
-    const rowBase = 'display: flex; flex-direction: column; width: 100%; min-height: 40px; padding: 6px 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); font: 400 14px \'Fira Sans\', sans-serif; color: #1b1c1d; text-align: left; ';
-    const lindelaan = ['Case', '#2026-4833', 'Street lighting Lindelaan: lights out on the cycle path', 'Report from a resident: light post 14-03 on the Lindelaan cycle path has been out for three weeks.', 'in progress', 'Pieter Jansen'];
+    const subject = 'Street light on Lindelaan still broken';
+    const lindelaan = ['Case', '#2026-4833', 'Street lighting Lindelaan: lights out on the cycle path', 'in progress', 'Pieter Jansen'];
     const isDrop = state === 'drop';
-    const card = ([kind, number, title, text, status, handler]) => ({
-      kind, number, title, text, status, handler, dot: dot(status), drop: isDrop,
+    const menuOpen = state === 'menu';
+    const card = ([kind, number, title, status, handler]) => ({
+      kind, number, title, status, handler, dot: dot(status), drop: isDrop, menuOpen,
       aria: kind + ' ' + number + ', ' + title,
-      removeAria: 'Remove the connection to ' + kind.toLowerCase() + ' ' + number,
-      style: 'position: relative; display: flex; flex-direction: column; gap: 4px; padding: 12px; box-sizing: border-box; border-radius: var(--sc-radius, 8px); ' + (isDrop ? 'background: #eaf0f7; border: 1px dashed #3669a5' : 'background: #ffffff; border: 1px solid #e4e6ea')
+      menuAria: 'Actions for ' + kind.toLowerCase() + ' ' + number,
+      menuAria2: menuOpen ? 'true' : 'false',
+      menuStyle: 'flex: none; width: 34px; height: 34px; margin: -6px -2px 0 0; border: 0; border-radius: var(--sc-radius, 8px); color: #5e6168; display: inline-flex; align-items: center; justify-content: center; ' + (menuOpen ? 'background: #eef0f3' : 'background: transparent'),
+      style: 'position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 0 4px; padding: 10px 6px 10px 12px; box-sizing: border-box; border-radius: var(--sc-radius, 8px); ' + (isDrop ? 'background: #eaf0f7; border: 1px dashed #3669a5' : 'background: #ffffff; border: 1px solid #e4e6ea')
     });
-    const cards = ['full', 'connected', 'drop'].includes(state) ? [card(lindelaan)] : [];
-    const row = (word) => ([kind, number, title, status, handler, note, selected, busy]) => ({
-      kind, number, status, handler, note: note || '', hasNote: !!note, busy: !!busy,
-      titleHtml: mark(title, word), selected: selected ? 'true' : 'false', dot: dot(status),
-      style: rowBase + (selected ? 'background: #eaf0f7;' : 'background: transparent;')
+    const cards = ['full', 'connected', 'drop', 'menu', 'task'].includes(state) ? [card(lindelaan)] : [];
+    const rowBase = 'display: flex; flex-direction: column; min-height: 40px; padding: 6px 10px; box-sizing: border-box; border-radius: var(--sc-radius, 8px); font: 400 14px \'Fira Sans\', sans-serif; color: #1b1c1d; cursor: pointer; ';
+    const row = (word) => ([kind, number, title, status, handler, selected]) => ({
+      kind, number, status, handler, titleHtml: mark(title, word), selected: selected ? 'true' : 'false', dot: dot(status),
+      style: rowBase + (selected ? 'background: #eaf0f7; outline: 2px solid #3669a5; outline-offset: -2px;' : 'background: transparent;')
     });
-    const matches = (word, busy) => [
-      ['Case', '#2026-4833', 'Street lighting Lindelaan: lights out on the cycle path', 'in progress', 'Pieter Jansen', busy ? 'Connecting' : '', true, busy],
-      ['Case', '#2026-4791', 'Leaf blower nuisance on the Lindelaan', 'received', 'Anouk Bakker', '', false, false],
-      ['Case', '#2025-3310', 'Tree felling permit Lindelaan 27', 'closed', 'Mark de Wit', '', false, false]
-    ].map(row(word));
-    const kind = (label, fieldId, typed, rows, noneText, newLabel, focused) => ({
-      label, fieldId, typed, rows, hasRows: rows.length > 0, isNone: !!noneText, noneText: noneText || '', newLabel,
-      listLabel: label + ' matches', hasTyped: typed !== '',
-      help: 'Type a ' + label.toLowerCase() + ' number or words from its title. Matches appear below the field.',
-      fieldStyle: 'width: 100%; height: 40px; box-sizing: border-box; padding: 0 ' + (typed ? '38px' : '12px') + ' 0 38px; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 15px \'Fira Sans\', sans-serif; color: #1b1c1d; ' +
-        (focused ? 'border: 1px solid #3669a5; outline: 2px solid #eaf0f7' : 'border: 1px solid #828a95; outline: 0')
-    });
-    let caseRows = [];
-    let typed = '';
-    let noneText = '';
-    if (state === 'typing') { typed = 'Lindelaan'; caseRows = matches(typed, false); }
-    if (state === 'connecting') { typed = 'Lindelaan'; caseRows = matches(typed, true).slice(0, 1); }
-    if (state === 'none') { typed = 'parking garage'; noneText = 'No case matches “parking garage”.'; }
-    const kinds = [
-      kind('Case', id + '-case', typed, caseRows, noneText, 'New case from this mail', ['typing', 'none', 'connecting'].includes(state)),
-      kind('Work queue', id + '-queue', '', [], '', 'New work queue item from this mail', false)
-    ];
+    const typed = ['typing', 'connecting'].includes(state) ? 'Lindelaan' : (state === 'none' ? 'parking garage' : '');
+    const groups = state === 'typing' ? [
+      { title: 'Case', rows: [
+        ['Case', '#2026-4833', 'Street lighting Lindelaan: lights out on the cycle path', 'in progress', 'Pieter Jansen', true],
+        ['Case', '#2026-4791', 'Leaf blower nuisance on the Lindelaan', 'received', 'Anouk Bakker', false],
+        ['Case', '#2025-3310', 'Tree felling permit Lindelaan 27', 'closed', 'Mark de Wit', false]
+      ].map(row(typed)) },
+      { title: 'Work queue', rows: [
+        ['Work queue', '#WQ-118', 'Inspect light post 14-03, Lindelaan', 'received', 'Team Public space', false]
+      ].map(row(typed)) }
+    ] : [];
+    const focused = ['typing', 'none', 'connecting'].includes(state);
+    const labelFloats = typed !== '';
+    const isCreate = state === 'create';
+    const createItems = [
+      ['New case', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 11v6M9 14h6'],
+      ['New work queue item', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01']
+    ].map(([label, icon]) => ({ label, icon }));
+    const itemBase = 'display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; font: 400 14px \'Fira Sans\', sans-serif; text-align: left; ';
+    const menuItems = [
+      ['Add note', 'M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z', false, false],
+      ['Add task', 'M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4 12 14.01l-3-3', false, false],
+      ['Add card', 'M3 3h18v18H3zM3 9h18M9 21V9', false, false],
+      ['Disconnect', 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71M3 3l18 18', true, true]
+    ].map(([label, icon, sep, danger]) => ({ label, icon, sep, iconColor: danger ? '#cc0000' : '#5e6168', style: itemBase + (danger ? 'color: #cc0000' : 'color: #1b1c1d') }));
     const foundOpen = state === 'full';
     const found = [
       ['Jana Koehler', 'sender', 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0z'],
       ['Lindelaan 14, Zuiddrecht', 'address', 'M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],
       ['light post 14-03', 'asset number', 'M4 9h16M4 15h16M10 3 8 21M16 3l-2 18']
-    ].map(([text, kindName, icon]) => ({ text, kind: kindName, icon, aria: 'Search cases for ' + text }));
+    ].map(([text, kindName, icon]) => ({ text, kind: kindName, icon, aria: 'Search for ' + text }));
+    const busy = state === 'connecting';
     return {
-      id, subject: 'Street light on Lindelaan still broken',
-      asideStyle: 'position: relative; font-family: \'Fira Sans\', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; width: 400px; box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; background: #ffffff; overflow: hidden; ' + (this.props.edge === 'none' ? 'border-left: 0' : 'border-left: 1px solid #e4e6ea'),
-      cards, hasCards: cards.length > 0, isEmpty: cards.length === 0, isConnected: state === 'connected', isDrop,
-      kinds,
+      id, subject,
+      asideStyle: 'position: relative; font-family: \'Fira Sans\', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; width: 400px; box-sizing: border-box; min-height: ' + (state === 'task' ? '620px' : (state === 'menu' ? '560px' : '100%')) + '; display: flex; flex-direction: column; background: #ffffff; overflow: hidden; ' + (this.props.edge === 'none' ? 'border-left: 0' : 'border-left: 1px solid #e4e6ea'),
+      typed, placeholder: focused && !typed ? 'Number or words' : '',
+      labelFloats, labelInside: !labelFloats, labelColor: focused ? '#3669a5' : '#5e6168',
+      fieldStyle: 'width: 100%; height: 40px; box-sizing: border-box; padding: 0 40px 0 12px; border-radius: var(--sc-radius-lg, 10px); font: 400 15px \'Fira Sans\', sans-serif; color: #1b1c1d; ' +
+        (busy ? 'background: #f5f6f8; color: #5e6168; ' : 'background: #ffffff; ') +
+        (focused && !busy ? 'border: 1px solid #3669a5; outline: 2px solid #eaf0f7' : 'border: 1px solid #828a95; outline: 0'),
+      plusStyle: 'flex: none; width: 40px; height: 40px; border: 1px solid var(--sc-action-deep, #234a78); border-radius: var(--sc-radius, 8px); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; ' + (isCreate ? 'background: var(--sc-action-deep, #234a78)' : 'background: var(--sc-action, #3669a5)'),
+      createAria: isCreate ? 'true' : 'false', isCreate, createItems,
+      isBusy: busy, busyText: 'Connecting to Street lighting Lindelaan: lights out on the cycle path…',
+      hasResults: groups.length > 0, resultsAria: groups.length > 0 ? 'true' : 'false', groups,
+      isNone: state === 'none', noneText: 'Nothing matches “parking garage”.',
+      isConnected: state === 'connected',
+      cards, cardCount: String(cards.length), hasCards: cards.length > 0, isEmpty: cards.length === 0, isDrop, menuItems,
       found, foundSummary: 'Names, addresses and numbers', foundAria: foundOpen ? 'true' : 'false',
       foundChevron: foundOpen ? 'm18 15-6-6-6 6' : 'm6 9 6 6 6-6',
-      foundStyle: 'margin: 0; padding: 0; list-style: none; flex-direction: column; display: ' + (foundOpen ? 'flex' : 'none')
+      foundStyle: 'margin: 0; padding: 0; list-style: none; flex-direction: column; display: ' + (foundOpen ? 'flex' : 'none'),
+      isTask: state === 'task',
+      dialogInput: 'width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 15px \'Fira Sans\', sans-serif; color: #1b1c1d',
+      dialogSelect: 'display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; box-sizing: border-box; padding: 4px 10px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; color: #1b1c1d; font: 400 15px \'Fira Sans\', sans-serif'
     };
   }
 }

@@ -36,7 +36,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
 </helmet>
 <header data-sc-header="app" data-sc-band="zuidwaard" style="font-family: 'Source Sans 3', system-ui, sans-serif; color: #1b1c1d; width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid #e4e6ea">
   <div aria-hidden="true" style="height: 6px; background: linear-gradient(90deg, #f28c28 0 25%, #243b6b 25%)"></div>
-  <div style="min-height: 68px; padding: 0 20px 0 24px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+  <div style="min-height: 68px; padding: 0 20px 0 24px; display: flex; flex-wrap: nowrap; align-items: center; gap: 12px">
     <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px">
       <a href="{{ home }}" aria-label="Zuidwaard Installatietechniek, {{ app }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #1b1c1d; text-decoration: none">
         <img src="/_blob/zuidwaard-emblem" alt="Zuidwaard Installatietechniek" style="height: 36px; width: 36px; flex: none">
@@ -80,7 +80,7 @@ a{color:#243b6b}a:hover{color:#182a4f}
       <span aria-hidden="true" style="width: 1px; height: 28px; background: #e4e6ea; margin: 0 6px"></span>
       <button type="button" aria-label="Menu van {{ user }}" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px 'Source Sans 3', system-ui, sans-serif; color: #1b1c1d">
         <span style="width: 36px; height: 36px; border-radius: 18px; background: #243b6b; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">{{ initials }}</span>
-        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 600">{{ user }}</strong><span style="font-size: 13px; color: #5e6168">{{ role }}</span></span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; max-width: 150px; min-width: 0"><strong style="font-size: 15px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ user }}</strong><span style="font-size: 13px; color: #5e6168; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ role }}</span></span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="#243b6b"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
       </button>
     </div>
@@ -90,13 +90,23 @@ a{color:#243b6b}a:hover{color:#182a4f}
 <script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"Start"},"placeholder":{"editor":"text","default":"Zoek een klant, adres, offerte of klus"},"role":{"editor":"text","default":"Directeur-eigenaar"},"user":{"editor":"text","default":"Marloes Verbrugge"},"initials":{"editor":"text","default":"MV"},"create":{"editor":"text","default":"Nieuw"},"active":{"editor":"text","default":"Start"},"home":{"editor":"text","default":"LpOwner.dc.html"},"menu":{"editor":"text","default":""},"createmenu":{"editor":"text","default":""},"notifications":{"editor":"text","default":"3"},"$preview":{"width":1440,"height":74}}'>
 class Component extends DCLogic {
   renderVals() {
+    // The bar's budget at 1440: 24 + brand block + six titled pins (10px
+    // padding) + 12 + search (160px at least) + 12 + the end block + 20.
+    // The end block holds the written create button (the open app's own
+    // action), bell, contacts, divider and the account chip, whose words
+    // sit in a 150px column (name and role each end in an ellipsis). With
+    // the longest own action (Nieuwe medewerker) that leaves room for a role
+    // of one or two words: the set's roles are Directeur-eigenaar,
+    // Adviseur, Planner, Servicemonteur, Administratie, Personeelszaken.
+    // So the search field never falls under 160px and no pin folds at 1440,
+    // which is thematiq's order of giving way (field, then pins).
     const active = this.props.active ?? 'Start';
     const home = this.props.home ?? 'LpOwner.dc.html';
     const names = [['Start', home], ['Pipelinq', '#'], ['Planninq', '#'], ['Shillinq', '#'], ['Humaniq', '#'], ['Agenda', '#']];
     const pins = names.map(([name, href]) => {
       const on = name.toLowerCase() === String(active).toLowerCase();
       return { name, href, current: on ? 'page' : 'false',
-        style: 'display: inline-flex; align-items: center; height: 40px; padding: 0 12px; font-size: 15px; text-decoration: none; white-space: nowrap; border-radius: 6px 6px 0 0; ' +
+        style: 'display: inline-flex; align-items: center; height: 40px; padding: 0 10px; font-size: 15px; text-decoration: none; white-space: nowrap; border-radius: 6px 6px 0 0; ' +
           (on ? 'background: #e8edf6; color: #182a4f; font-weight: 600; box-shadow: inset 0 -3px 0 #f28c28;' : 'color: #1b1c1d; font-weight: 400;') };
     });
     const create = this.props.create ?? 'Nieuw';

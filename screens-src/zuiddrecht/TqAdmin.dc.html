@@ -13,7 +13,7 @@
 body{margin:0}
 </style>
 </helmet>
-<dc-import name="NcAdminSettings" app="Thema's en uiterlijk" max-width="1240px" app-icon="{{ icon }}" apps="{{ apps }}" title="{{ title }}" section="{{ section }}" tabs="{{ tabs }}" tabs-label="Onderdelen van Thema's en uiterlijk" scope="{{ scope }}" role="{{ role }}" user="{{ user }}" initials="{{ initials }}" sections="{{ sections }}" hint-size="100%,1400px"></dc-import>
+<dc-import name="NcAdminSettings" app="Thema's en uiterlijk" max-width="1240px" app-icon="{{ icon }}" apps="{{ apps }}" title="{{ title }}" section="{{ section }}" crumbs="{{ crumbs }}" top-space="24px" card-radius="16px" card-padding="20px 24px" card-title-size="20px" field-height="34px" tabs="{{ tabs }}" tabs-label="Onderdelen van Thema's en uiterlijk" scope="{{ scope }}" role="{{ role }}" user="{{ user }}" initials="{{ initials }}" sections="{{ sections }}" hint-size="100%,1400px"></dc-import>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"section":{"editor":"text","default":"Algemeen"},"title":{"editor":"text","default":""},"scope":{"editor":"text","default":"geldt voor de hele organisatie, elke kaart slaat apart op"},"role":{"editor":"text","default":"Communicatieadviseur"},"user":{"editor":"text","default":"Pieter Jansen"},"initials":{"editor":"text","default":"PJ"},"sections":{"editor":null,"default":[]},"$preview":{"width":1440,"height":1400}}'>
 class Component extends DCLogic {
@@ -26,11 +26,15 @@ class Component extends DCLogic {
     // TqAdminHeader draws (keep both the same): Algemeen #general, Naam, kleur en logo #nextcloud, Eigen sets en
     // galerij #sets, Indeling #layout, Letters en donker #typography, Componenten en tokens #tokens, Groepen en apps
     // #groups, Wijzigingen #log. The version card is the first card of Algemeen. No buildiq square.
+    // The head reads as TqAdminHeader draws it: the tab's label as the title, the breadcrumb through Thematiq, 24px
+    // clear above it for the band under Nextcloud's navigation toggle (thematiq#3234); the cards wear the shared
+    // admin style of thematiq#3235 (16px corners, 20px 24px padding, 20px titles, 34px fields).
     const tabs = [['Algemeen', ''], ['Naam, kleur en logo', ''], ['Eigen sets en galerij', ''], ['Indeling', ''], ['Letters en donker', ''], ['Componenten en tokens', ''], ['Groepen en apps', ''], ['Wijzigingen', '7']];
     const section = this.props.section || 'Algemeen';
     return {
       tabs, section,
-      title: this.props.title || ("Thema's en uiterlijk: " + section.toLowerCase()),
+      crumbs: [['Thematiq', false]],
+      title: this.props.title || section,
       scope: this.props.scope || 'geldt voor de hele organisatie, elke kaart slaat apart op',
       role: this.props.role || 'Communicatieadviseur', user: this.props.user || 'Pieter Jansen', initials: this.props.initials || 'PJ',
       apps: ['Decidiq', 'Dossiq', 'Launchpad', 'Openregister', 'Pipelinq', 'Portaliq'],

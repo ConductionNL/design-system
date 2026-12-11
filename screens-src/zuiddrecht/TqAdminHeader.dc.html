@@ -13,9 +13,9 @@
 body{margin:0}
 </style>
 </helmet>
-<dc-import name="NcAdminHeader" app="Thema's en uiterlijk" title="{{ title }}" section="{{ section }}" scope="{{ scope }}" tabs="{{ tabs }}" tabs-label="Onderdelen van Thema's en uiterlijk" hint-size="100%,96px"></dc-import>
+<dc-import name="NcAdminHeader" app="Thema's en uiterlijk" title="{{ title }}" section="{{ section }}" crumbs="{{ crumbs }}" crumb="{{ crumb }}" top-space="24px" scope="{{ scope }}" tabs="{{ tabs }}" tabs-label="Onderdelen van Thema's en uiterlijk" hint-size="100%,120px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"section":{"editor":"text","default":"Algemeen"},"title":{"editor":"text","default":""},"scope":{"editor":"text","default":"geldt voor de hele organisatie, elke kaart slaat apart op"},"$preview":{"width":1184,"height":140}}'>
+<script type="text/x-dc" data-dc-script data-props='{"section":{"editor":"text","default":"Algemeen"},"title":{"editor":"text","default":""},"path":{"editor":null,"default":[]},"crumb":{"editor":"text","default":""},"scope":{"editor":"text","default":"geldt voor de hele organisatie, elke kaart slaat apart op"},"$preview":{"width":1184,"height":164}}'>
 class Component extends DCLogic {
   renderVals() {
     // The head of thematiq's one admin page, /settings/admin/theming, in Nextcloud's section Thema's en uiterlijk:
@@ -27,11 +27,28 @@ class Component extends DCLogic {
     // board imports this head with its tab as `section`; TqAdmin draws the same list for the boards that use the
     // generic page. No buildiq square and no page-local actions in the head: a board's own actions sit in the row
     // under the head, Opslaan at the right of the card it saves.
+    //
+    // The head is the same on every tab and panel (thematiq js/admin-panels.js drawHead): the title is the tab's
+    // label, or the open panel's own title (Donkere variant, Indeling, the set's name); the breadcrumb reads
+    // Beheerinstellingen / Thema's en uiterlijk / Thematiq / the panel's `path` (Tokensets, the set, each a label or
+    // [label, true] for a link) / `crumb`, the page's own short name (Donker), the title when left out. Above the
+    // head 24px stay clear: Nextcloud's navigation toggle sits in that corner and the page keeps a band the
+    // toggle's height clear, so the rows scroll behind it (thematiq#3234, closes #2510; the shared admin style of
+    // #3235 is drawn in the cards: 16px corners, 20px titles, 20px 24px padding, 34px fields, 24px pills).
     const tabs = [['Algemeen', ''], ['Naam, kleur en logo', ''], ['Eigen sets en galerij', ''], ['Indeling', ''], ['Letters en donker', ''], ['Componenten en tokens', ''], ['Groepen en apps', ''], ['Wijzigingen', '7']];
     const section = this.props.section || 'Algemeen';
+    const title = this.props.title || section;
+    // `path` as a list of labels or [label, true], or as one string "Tokensets / Gemeente Zuiddrecht" with the
+    // steps that are links in square brackets: "[Tokensets] / Gemeente Zuiddrecht".
+    const rawPath = this.props.path;
+    const path = Array.isArray(rawPath) ? rawPath : String(rawPath || '').split(' / ').filter(Boolean).map((s) => {
+      const m = s.match(/^\[(.*)\]$/);
+      return m ? [m[1], true] : [s, false];
+    });
     return {
-      tabs, section,
-      title: this.props.title || ("Thema's en uiterlijk: " + section.toLowerCase()),
+      tabs, section, title,
+      crumbs: [['Thematiq', false]].concat(path),
+      crumb: this.props.crumb || title,
       scope: this.props.scope || 'geldt voor de hele organisatie, elke kaart slaat apart op'
     };
   }

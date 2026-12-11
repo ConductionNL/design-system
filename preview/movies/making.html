@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>How we make the demo films, Conduction Design System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How the workspace demo films are recorded, reviewed and published, how the README screenshots are taken, how the daily cloud check works, and how the doc sites moved to React 19. Written so anyone can repeat it.">
+<link rel="stylesheet" href="../preview.css">
+<link rel="stylesheet" href="../identity/film/film.css">
+<style>
+  .mk-body h2 { scroll-margin-top: var(--space-6); }
+  .mk-body p, .mk-body li { max-width: 76ch; }
+  .mk-body li { margin: 0 0 var(--space-2); }
+  .mk-body code { overflow-wrap: anywhere; }
+  .mk-body pre { overflow-x: auto; padding: var(--space-3) var(--space-4); background: var(--fp-card); border: 1px solid var(--fp-line); font-size: 13px; line-height: 1.5; }
+  .mk-toc { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: var(--space-2) var(--space-5); margin: 0 0 var(--space-8); padding: 0; list-style: none; }
+  .mk-toc a { font-size: 15px; }
+  .mk-table { width: 100%; border-collapse: collapse; margin: var(--space-3) 0 var(--space-6); font-size: 14px; }
+  .mk-table th, .mk-table td { text-align: left; vertical-align: top; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--fp-line); }
+  .mk-table th { color: var(--fp-ink); font-weight: 600; }
+  .mk-note { border-left: 3px solid var(--fp-mark); padding: var(--space-2) var(--space-4); margin: var(--space-4) 0; }
+  @media (max-width: 700px) { .kit-body { padding: var(--space-8) 16px; } .mk-table { font-size: 13px; } }
+</style>
+<script src="../lang.js"></script>
+</head>
+<body>
+
+<div class="hero">
+  <div class="crumb"><a href="../index.html">Design system</a> &nbsp;/&nbsp; <a href="index.html">Films</a> &nbsp;/&nbsp; How we make the demo films</div>
+  <div class="eyebrow">Method</div>
+  <h1>How we make the demo films.</h1>
+  <p>The demo films on this site are recordings of the real apps in the <a class="on-hero" href="https://github.com/ConductionNL/workspace-demo">workspace demos</a>. This page says how they are recorded, reviewed and published, how the README screenshots are taken, how a daily check in the cloud keeps them right, and how the doc sites moved to React 19. Everything here is done the same way every time, so anyone can repeat it.</p>
+</div>
+
+<main class="kit-body mk-body">
+
+  <ul class="mk-toc">
+    <li><a href="#parts">The parts</a></li>
+    <li><a href="#record">Record a film</a></li>
+    <li><a href="#rules">The rules a film must meet</a></li>
+    <li><a href="#review">Review a take</a></li>
+    <li><a href="#publish">Publish a take</a></li>
+    <li><a href="#cloud">The daily check in the cloud</a></li>
+    <li><a href="#screenshots">The README screenshots</a></li>
+    <li><a href="#react19">The doc sites on React 19</a></li>
+    <li><a href="#traps">Traps we met</a></li>
+  </ul>
+
+  <h2 class="section-label" id="parts">The parts</h2>
+  <table class="mk-table">
+    <tr><th>Part</th><th>Where</th><th>What it does</th></tr>
+    <tr><td>The demos</td><td><a href="https://github.com/ConductionNL/workspace-demo">workspace-demo</a>, <code>demos/&lt;demo&gt;/</code></td><td>One folder per setup (zuiddrecht, ministry, education, kvk, business, woo, frankendesk, northwind): its app pins in <code>apps.env</code>, its data in <code>snapshot/</code>, its compose file. <code>./demo up &lt;setup&gt;</code> starts one from public images on ghcr.io.</td></tr>
+    <tr><td>The images</td><td><code>.github/workflows/image.yml</code></td><td>Builds a demo, seeds it, takes a database snapshot, runs a smoke test, measures its pages against the boards, takes the README screenshots and records films. On main with <code>push</code> it publishes the images.</td></tr>
+    <tr><td>The films</td><td><code>movies/&lt;name&gt;/movie.js</code></td><td>One script per film (baarn, frankendesk, kvk, ministry, op-connect, woo-portal, zuiddrecht): the steps, the people, the captions in <code>captions.nl.json</code> and <code>captions.en.json</code>.</td></tr>
+    <tr><td>The recorder</td><td><code>movies/lib/record.js</code></td><td>Drives the browser with Playwright, draws the pointer and the caption cards, and cuts away anything that is still loading.</td></tr>
+    <tr><td>The review</td><td><code>movies/lib/review.js</code></td><td>Makes the material a reviewer looks at: a contact sheet, strips at 2 frames a second, zooms, and the log lines that fail a take.</td></tr>
+    <tr><td>The opening and closing</td><td>design-system <code>preview/films/</code></td><td>The Conduction opening and the closing card, built with the <a href="../identity/film/index.html">film method</a>.</td></tr>
+    <tr><td>This site</td><td>design-system <code>preview/movies/</code></td><td>The cards, the posters and the web copies in <code>media/</code>. Every push to main deploys identity.conduction.nl.</td></tr>
+    <tr><td>The cloud lane</td><td>openregister branch <code>kvk-demo/state</code>: <code>LANE-MOV.md</code> and <code>log/MOV.md</code></td><td>The brief and the log of the daily routine that checks the films and can record, review and publish them without a laptop.</td></tr>
+  </table>
+
+  <h2 class="section-label" id="record">Record a film</h2>
+  <p>A film is recorded on a freshly built demo in GitHub Actions, not on a laptop, so every take starts from the same state.</p>
+<pre>gh workflow run image.yml -R ConductionNL/workspace-demo --ref main \
+  -f demo=ministry -f movie=ministry -f movie_lang=nl \
+  -f push=false -f review_branch=true -f screenshots=false</pre>
+  <ul>
+    <li><code>demo</code> is the setup to build; <code>movie</code> the film folder, or several separated by spaces (<code>movie="zuiddrecht baarn"</code> on the zuiddrecht demo). op-connect records on the ministry demo, woo-portal on the woo demo.</li>
+    <li><code>movie_lang</code> is <code>nl</code> or <code>en</code>: the captions and the closing. Record each language in its own run.</li>
+    <li><code>push=false</code> keeps the images off ghcr.io; only a main run with <code>push=true</code> publishes them.</li>
+    <li><code>review_branch=true</code> also pushes the take to a branch <code>review/movies-&lt;demo&gt;-&lt;run&gt;</code>. Either way the take is an artifact of the run, <code>movies-&lt;demo&gt;</code>, kept for 90 days.</li>
+    <li><code>style</code> records in another house style, for example <code>baarn</code> on the municipality.</li>
+  </ul>
+  <p>To change a film, change its <code>movie.js</code> or captions in a pull request, merge it, then record on main. Locally, <code>./demo movie &lt;name&gt;</code> records the same film on a running demo.</p>
+
+  <h2 class="section-label" id="rules">The rules a film must meet</h2>
+  <p>Each rule comes from a take that failed it. The recorder enforces most of them; the review checks all of them.</p>
+  <ul>
+    <li><strong>No loading on camera.</strong> A step opens the next page with <code>movie.ready()</code> (or <code>readyInner()</code> for a page inside a frame), which waits off camera until the page holds real content and no spinner, skeleton or status line is busy (the <code>BUSY</code> and <code>BUSY_STATUS</code> selectors, including empty states). The cut starts 0.35 s after the click, so the viewer sees the click but not the wait. Wait for the thing that matters: a PDF counts as open when a page of it is drawn, not when the viewer's frame exists.</li>
+    <li><strong>No jumps.</strong> Every page is reached the way a person would, by clicking. A step that had to open a page by its address logs <code>opened by url</code>, and the review fails the take.</li>
+    <li><strong>The pointer travels.</strong> <code>glideClicks</code> draws the pointer gliding to every click. A drag is shown the same way; where a native drag hangs under the recorder (the PortalIQ widget picker), the film fires the drag events inside the page and animates the pointer along (<code>dragCard</code> in <code>movies/woo-portal/movie.js</code>).</li>
+    <li><strong>Euro-Office shows its ribbon.</strong> When a document opens, <code>hideEditorTips()</code> closes the editor's tips through their own buttons and hides any that come back, but never the ribbon (tabs and buttons) and never the toolbar. The film then pauses about a second, so the "document is loading" notice is gone before the take shows it.</li>
+    <li><strong>Every opened document is in the organisation's house style</strong>, from the case type's starting document.</li>
+    <li><strong>Square corners</strong>, as the house styles draw them, and the logos without a wordmark.</li>
+    <li><strong>Short and to the point.</strong> No hold longer than the caption needs; the warm-up of the apps happens before the recording starts.</li>
+    <li><strong>One language per take.</strong> Captions and closing follow <code>movie_lang</code>.</li>
+  </ul>
+
+  <h2 class="section-label" id="review">Review a take</h2>
+  <p>Every take is reviewed before it is published. Download it and make the review material:</p>
+<pre>gh run download &lt;run&gt; -R ConductionNL/workspace-demo -n movies-&lt;demo&gt; -D ~/take
+cd workspace-demo/movies &amp;&amp; npm ci
+node lib/review.js ~/take/&lt;name&gt;.mp4 ~/take/&lt;name&gt;/record.log --out ~/review --zoom &lt;t&gt;</pre>
+  <ul>
+    <li><code>--zoom &lt;t&gt;</code> adds a 10 frames a second crop of the lower right from second <code>t</code>: give it one second before Euro-Office opens.</li>
+    <li>The output lists the images and two sets of log lines: <code>fails</code> (a jump, a step that did not take, a stop) and <code>notes</code> (requests that failed, loading the recorder could not wait out). Exit code 1 means the log failed.</li>
+    <li>Also scan every frame for blank pages: extract the take at 4 frames a second and flag frames that are almost all white or almost flat. Look closely at each flagged moment.</li>
+  </ul>
+  <p>A take passes only when all of these hold. When in doubt, hold it and write down why.</p>
+  <ul>
+    <li><code>fails</code> is empty.</li>
+    <li>No blank white page, skeleton, spinner or loading text lasts longer than one frame at 2 frames a second (half a second). A quarter-second white frame during a page change is fine; 0.6 s is not.</li>
+    <li>Euro-Office shows its full ribbon, and the zoom shows no loading notice and no tip.</li>
+    <li>The captions and the closing are in the take's language.</li>
+    <li>The step you changed does what you wanted. Look at it frame by frame.</li>
+  </ul>
+
+  <h2 class="section-label" id="publish">Publish a take</h2>
+  <ol>
+    <li><strong>workspace-demo</strong>: replace <code>docs/movies/&lt;name&gt;-movie.mp4</code> (the README links it), in a pull request.</li>
+    <li><strong>design-system</strong>: copy the take to <code>preview/movies/media/demo-&lt;name&gt;.&lt;nl|en&gt;.mp4</code> (web copies stay under 25 MiB) and update that language's line in the film's card in <code>preview/movies/index.html</code>: length, when the take was recorded, the run, the workspace-demo commit. Merge with <code>gh pr merge --squash --admin</code> and without <code>[skip ci]</code> in the title: the push to main is what deploys the site.</li>
+    <li><strong>Check it is served</strong>: the deploy workflow <code>identity-worker.yml</code> ends with "Check every movie is served as deployed". Every film must read <code>ok</code> with its size. Read that step; a green run alone does not prove the new file is out.</li>
+    <li><strong>Log it</strong>: a <code>PUBLISHED &lt;film&gt; &lt;lang&gt; run &lt;id&gt; ...</code> line in <code>log/MOV.md</code>, or <code>HELD ...</code> with the reason.</li>
+  </ol>
+
+  <h2 class="section-label" id="cloud">The daily check in the cloud</h2>
+  <p>Two scheduled Claude routines run the lane every day, at 03:37 and 03:52 UTC, from the brief <code>LANE-MOV.md</code> on the openregister branch <code>kvk-demo/state</code>. They need no laptop.</p>
+  <ul>
+    <li><strong>Unfinished work first.</strong> A recording dispatched earlier without a <code>PUBLISHED</code>, <code>HELD</code> or <code>FAILED</code> line is reviewed and published or held, with the checklist above.</li>
+    <li><strong>The films.</strong> Every <code>demo-*.{nl,en}.mp4</code> must be served at the size of the file in design-system main, and the movies page must list every film in both languages. On a mismatch the routine redeploys the site once and checks again. It writes <code>WATCH ok 14/14</code> or what is wrong.</li>
+    <li><strong>The doc sites.</strong> Through the GitHub API (the routine cannot reach conduction.nl), each app's <code>docs/package.json</code> must have React 19 and preset 3.54 or newer, and its last deploy on its base branch must have succeeded. It writes <code>DOCS ok 20/20</code> or the repo that is off.</li>
+    <li><strong>New work</strong> starts only from a <code>FOR workspace-demo: &lt;film&gt; ...</code> line from the coordinator. The routine never closes someone else's issue and only one run of the lane goes at a time.</li>
+  </ul>
+
+  <h2 class="section-label" id="screenshots">The README screenshots</h2>
+  <p>The login page, start page and portal pictures in the workspace-demo README are taken by the same workflow, so they always show a demo as it is built.</p>
+  <ul>
+    <li><code>image.yml</code> with <code>screenshots=true</code> runs <code>.github/screenshots/take.sh</code> after the smoke test. On main with <code>push=true</code> it opens a pull request with <code>docs/screenshots/&lt;demo&gt;-login.png</code>, <code>-start.png</code> and <code>-portal.png</code>.</li>
+    <li>The pictures are taken in the demo's own language, from <code>DEMO_LANGUAGE</code> (English by default).</li>
+    <li>The portal picture comes from the portal's start board where the demo's measure spec has one (Mijn KVK, MijnOverheid voorbeeld), otherwise from <code>.github/screenshots/portals.tsv</code> (Mijn Zuidwaard, Mijn Lindenmark).</li>
+    <li>Look at every picture before merging: each widget filled, or empty on purpose.</li>
+  </ul>
+
+  <h2 class="section-label" id="react19">The doc sites on React 19</h2>
+  <p>Every app's documentation site uses <code>@conduction/docusaurus-preset</code>. From version 3.54.0 it accepts React 18 or 19. All 21 doc sites moved to React 19 in December 2026; a new site starts on it from the app template.</p>
+  <ol>
+    <li>In <code>docs/package.json</code>: <code>react</code> and <code>react-dom</code> to <code>^19.2.0</code>, every <code>@docusaurus/*</code> to <code>^3.10.2</code>, the preset to <code>^3.54.0</code>. Delete and regenerate <code>package-lock.json</code>.</li>
+    <li><code>npm ci</code> must pass, then build from a clean folder: <code>npx docusaurus clear; npx docusaurus build</code>.</li>
+    <li>A site with <code>redocusaurus</code> (the API pages) needs one small plugin in <code>docusaurus.config.js</code> that points <code>debug</code> at its browser build for the server bundle. Without it the build fails with <code>Invalid left-hand side in assignment</code> at <code>(void 0) = namespaces</code>. See openregister's docs config for the exact lines.</li>
+    <li>Open the home page and one docs page (and <code>/api</code> where there is one) and read the browser console. The API page shows one recovered hydration message from redoc; that comes from redoc and was worse on React 18.</li>
+    <li>Merge into the app's base branch. Some apps develop on main, with a read-only development branch: check <code>gh api repos/ConductionNL/&lt;app&gt;/rules/branches/development</code>.</li>
+    <li>Check it is live: a site's own JavaScript bundle names its React version.</li>
+  </ol>
+
+  <h2 class="section-label" id="traps">Traps we met</h2>
+  <ul>
+    <li><strong>A green run is not a published file.</strong> A docs workflow run on a pull request only builds; read the deploy job of the push run. A movie deploy is proven by the served check, not by the run's colour.</li>
+    <li><strong><code>[skip ci]</code> can keep a site stale.</strong> A docs workflow that only runs on push publishes nothing after a <code>[skip ci]</code> merge. Merge docs changes there without it, or give the workflow <code>workflow_dispatch</code>.</li>
+    <li><strong>A second build in the same folder fails.</strong> Docusaurus picks up the first build's output; always clear first.</li>
+    <li><strong>A ticket starts as new.</strong> Pipelinq's ticket lifecycle refuses a ticket created in another status (HTTP 422); create it as new, then move it.</li>
+    <li><strong>CI sets <code>GITHUB_REF</code>.</strong> A script that reads every <code>*_REF</code> variable as an app pin picks it up as an app called "github".</li>
+    <li><strong>Downloads under <code>/tmp</code> can vanish.</strong> The snap build of <code>gh</code> cannot write there and still exits 0; download into your home folder.</li>
+    <li><strong>A long CI wait belongs to whoever coordinates.</strong> A helper agent that must wait 40 minutes for a build tends to stop halfway; let it dispatch the run and hand back, and wait yourself.</li>
+  </ul>
+
+</main>
+
+</body>
+</html>

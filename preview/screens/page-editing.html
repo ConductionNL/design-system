@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Page editing, Conduction Design System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How Conduction apps let an editor build a page: one widget picker, one settings window and one grid from nextcloud-vue, opened from the buildiq square.">
+<link rel="stylesheet" href="../preview.css">
+<link rel="stylesheet" href="screens.css">
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-8) 0 0; }
+  .jump a { font-size: 14px; color: var(--c-blue-cobalt); background: white; border: 1px solid var(--c-cobalt-100); border-radius: 999px; padding: 6px 14px; text-decoration: none; }
+  .jump a:hover { border-color: var(--c-blue-cobalt); }
+
+  .pe { background: white; border-radius: var(--radius-xl); box-shadow: var(--shadow-1); padding: var(--space-10); margin: var(--space-8) 0; scroll-margin-top: var(--space-6); }
+  .pe .kind { font-family: var(--conduction-typography-font-family-code); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-cobalt-400); }
+  .pe h2 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-top: var(--space-2); }
+  .pe p, .pe li { font-size: 16px; line-height: 1.6; color: var(--c-cobalt-700); max-width: 72ch; }
+  .pe p { margin-top: var(--space-3); }
+  .pe ul { margin: var(--space-3) 0 0; padding-left: 1.2em; }
+  .pe li + li { margin-top: var(--space-2); }
+  .pe code { font-size: 0.92em; }
+  .pe a { color: var(--c-blue-cobalt); }
+  .pe a:focus-visible, .jump a:focus-visible, .boards a:focus-visible { outline: 2px solid var(--conduction-color-focus-ring); outline-offset: 2px; }
+
+  .pe .boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-4); margin-top: var(--space-6); padding: 0; list-style: none; }
+  .boards li { margin: 0; max-width: none; }
+  .boards a { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--c-cobalt-100); border-radius: var(--radius-md); overflow: hidden; text-decoration: none; color: inherit; background: white; }
+  .boards a:hover { border-color: var(--c-blue-cobalt); }
+  .boards .shot { aspect-ratio: 16 / 10; overflow: hidden; background: var(--c-cobalt-50); border-bottom: 1px solid var(--c-cobalt-100); }
+  .boards img { width: 100%; display: block; }
+  .boards .id { font-family: var(--conduction-typography-font-family-code); font-size: 12px; color: var(--c-blue-cobalt); padding: 8px 12px 0; }
+  .boards .what { font-size: 14px; line-height: 1.45; color: var(--c-cobalt-700); padding: 4px 12px 12px; }
+
+  @media (max-width: 720px) {
+    .pe { padding: var(--space-6) var(--space-4); }
+    .pe h2 { font-size: 24px; }
+  }
+</style>
+<script src="../lang.js"></script>
+</head>
+<body class="sc-chrome">
+
+<div class="hero">
+  <div class="crumb"><a href="../index.html">Design system</a> &nbsp;/&nbsp; <a href="index.html">Screens</a> &nbsp;/&nbsp; <span>Page editing</span></div>
+  <h1>Page editing.</h1>
+  <p>Launchpad dashboards and portaliq site pages are built with the same parts from nextcloud-vue. You place a widget with one picker, set it up in one window and arrange it on one grid. You open all of it from the buildiq square. This page says what each part does, what a widget needs before it goes in the picker, and what a visitor gets.</p>
+  <nav class="jump" aria-label="On this page">
+    <a href="#entry">Entry</a>
+    <a href="#picker">One picker</a>
+    <a href="#previews">Previews</a>
+    <a href="#settings">Settings</a>
+    <a href="#grid">Grid</a>
+    <a href="#language">Language</a>
+    <a href="#public">Public pages</a>
+    <a href="#boards">Boards and specs</a>
+  </nav>
+</div>
+
+<main class="sc-wrap">
+
+  <section class="pe" id="entry">
+    <span class="kind">Entry</span>
+    <h2>Edit mode opens from the buildiq square</h2>
+    <p>An app gets no layout button of its own. Arranging a page lives under the buildiq square, the orange button in the header. That is the in-app editing rule of ADR-101 in hydra, numbered ADR-041 until 26 August 2026.</p>
+    <ul>
+      <li>On a portaliq site page the square (<code>CnBuildiqSquare</code> from <code>@conduction/nextcloud-vue/public</code>) stands in the header beside the signed-in pill. Its <strong>Edit page</strong> opens edit mode on the page itself.</li>
+      <li><code>?cn_edit=1</code> on a site address opens edit mode too, the way it opens a manifest app in edit mode.</li>
+      <li>Only a Nextcloud editor gets the square. A portal account never edits, and a page on a custom portal domain is not edited there (board <code>portaliq/PtSiteEditStates</code>).</li>
+    </ul>
+  </section>
+
+  <section class="pe" id="picker">
+    <span class="kind">Adding</span>
+    <h2>One picker: CnWidgetPicker</h2>
+    <p>Every page builder adds widgets through one shared window, <code>CnWidgetPicker</code> in nextcloud-vue. Launchpad and portaliq both mount it, so the two cannot drift. The host hands it the cards, the kinds and the sections. The picker makes no request and never changes the grid itself: it reports what the editor does, and the host places the widget.</p>
+    <ul>
+      <li><strong>A click selects</strong> a card. Nothing is placed yet.</li>
+      <li><strong>Widget toevoegen</strong> ("Add widget") or a <strong>double click</strong> places it at the first free spot. The picker stays open for the next one.</li>
+      <li><strong>A drag</strong> places it where you drop it. While you drag, the window steps aside into a slim tray at the bottom, so the grid and its drop outline (<code>CnWidgetDropOutline</code>) take the pointer. It comes back on the drop or on Escape.</li>
+      <li><strong>Enter</strong> on a card opens <strong>Add at…</strong>: first free spot, top, bottom, or a column and row of your choice.</li>
+      <li>A card that cannot go on this page is shown grey with its reason, never hidden. On a public portaliq page that reads "Niet op een openbare pagina".</li>
+    </ul>
+  </section>
+
+  <section class="pe" id="previews">
+    <span class="kind">Previews</span>
+    <h2>Every card draws a miniature, without a request</h2>
+    <p>A picker card shows the widget itself, scaled down. <code>CnWidgetMiniature</code> mounts the registry entry's renderer with its <code>sampleContent</code> and <code>preview: true</code>; <code>sampleProps</code> carries any other prop the sample needs, such as a fixed date. A widget without a sample, or one that throws while drawing it, falls back to its icon.</p>
+    <p>So every widget needs a sample mode: with sample data it draws, and it reads, stores, reports and sends nothing.</p>
+    <ul>
+      <li><a href="https://github.com/ConductionNL/portaliq/pull/4105">portaliq#4105</a> wraps each portal widget so the sample reaches its props. The search block takes <code>sampleAnswer</code> and the publication block <code>samplePublication</code>, instead of fetching and drawing an error.</li>
+      <li><a href="https://github.com/ConductionNL/portaliq/pull/4106">portaliq#4106</a> gives the remaining blocks a <code>sample…</code> prop: forms, intake, contact, assistant, public records and reports. A <code>sample…</code> prop is never offered to an author as a field.</li>
+    </ul>
+  </section>
+
+  <section class="pe" id="settings">
+    <span class="kind">Settings</span>
+    <h2>One settings window: CnWidgetSettingsModal</h2>
+    <p><strong>Configure</strong> on a placed widget opens <code>CnWidgetSettingsModal</code>. It is one scrolling form. Under Content sits the widget type's own form from the registry. Under Appearance sits the shared chrome: title, background, border, padding, header and icon.</p>
+    <ul>
+      <li>Save writes the draft onto the widget. A form with errors blocks Save and scrolls back to the problem. Cancel changes nothing.</li>
+      <li>A host can hide Appearance. Portaliq does, because its public widgets carry no chrome.</li>
+    </ul>
+  </section>
+
+  <section class="pe" id="grid">
+    <span class="kind">Grid</span>
+    <h2>One grid: CnDashboardGrid</h2>
+    <p>Widgets sit on <code>CnDashboardGrid</code>, a 12-column grid on GridStack, where you drag to move and pull a corner to resize. Every move also works from the keyboard.</p>
+    <p>Most hosts use <code>CnPageEditor</code>, which puts it all together: the grid, the picker with its drop outline, a menu per widget (Configure, Duplicate, Remove) and the draft. Changes stay a draft until Save, and the host stores the page.</p>
+  </section>
+
+  <section class="pe" id="language">
+    <span class="kind">Language</span>
+    <h2>The picker speaks the editor's language</h2>
+    <p>Labels follow the language of the person who edits, not the language of the site.</p>
+    <ul>
+      <li>The picker's own words come from nextcloud-vue's translations: "Add widget" reads "Widget toevoegen" for a Dutch editor.</li>
+      <li><a href="https://github.com/ConductionNL/portaliq/pull/4107">portaliq#4107</a> gives every card name and description an English source string, with Dutch, French and German beside it. Only the editor loads those, so a visitor's download stays the same.</li>
+      <li><a href="https://github.com/ConductionNL/portaliq/pull/4104">portaliq#4104</a> does the same for the menu under the buildiq square.</li>
+      <li>On a site page the editor's own Nextcloud language counts. The admin designer uses Nextcloud's language.</li>
+    </ul>
+  </section>
+
+  <section class="pe" id="public">
+    <span class="kind">Public pages</span>
+    <h2>Visitors never download the editor</h2>
+    <p>A visitor to a public page gets a plain CSS grid: twelve columns, no GridStack, no picker and no forms. A published page looks exactly as it did before edit mode existed.</p>
+    <ul>
+      <li>The editor is a separate bundle, <code>portaliq-site-editor.js</code>. The site loads it the first time an editor asks to edit, and never for a visitor.</li>
+      <li>Portaliq registers its widgets in the shared registry inside the editor and admin bundles only.</li>
+      <li>The signed-in Mijn pages use the same GridStack-free grid for residents, and the same edit mode for editors.</li>
+    </ul>
+  </section>
+
+  <section class="pe" id="boards">
+    <span class="kind">Boards and specs</span>
+    <h2>The drawn boards are the canon</h2>
+    <p>The boards show every state of the edit mode. When the code and a board disagree, the board wins and the spec follows it.</p>
+    <ul class="boards">
+      <li><a href="board.html?id=portaliq/PtSitePage"><span class="shot"><img src="thumbs/PtSitePage.webp" alt="" loading="lazy"></span><span class="id">portaliq/PtSitePage</span><span class="what">A site page at rest, for a visitor and for an editor</span></a></li>
+      <li><a href="board.html?id=portaliq/PtSiteEditMode"><span class="shot"><img src="thumbs/PtSiteEditMode.webp" alt="" loading="lazy"></span><span class="id">portaliq/PtSiteEditMode</span><span class="what">Editing the page on the grid</span></a></li>
+      <li><a href="board.html?id=portaliq/PtSiteWidgetGallery"><span class="shot"><img src="thumbs/PtSiteWidgetGallery.webp" alt="" loading="lazy"></span><span class="id">portaliq/PtSiteWidgetGallery</span><span class="what">Adding a widget from the shared picker</span></a></li>
+      <li><a href="board.html?id=portaliq/PtSiteDragWidget"><span class="shot"><img src="thumbs/PtSiteDragWidget.webp" alt="" loading="lazy"></span><span class="id">portaliq/PtSiteDragWidget</span><span class="what">Dragging a widget from the picker</span></a></li>
+      <li><a href="board.html?id=portaliq/PtSiteConfigureWidget"><span class="shot"><img src="thumbs/PtSiteConfigureWidget.webp" alt="" loading="lazy"></span><span class="id">portaliq/PtSiteConfigureWidget</span><span class="what">Setting up a widget</span></a></li>
+      <li><a href="board.html?id=portaliq/PtSiteEditStates"><span class="shot"><img src="thumbs/PtSiteEditStates.webp" alt="" loading="lazy"></span><span class="id">portaliq/PtSiteEditStates</span><span class="what">No rights, a custom domain and a conflict</span></a></li>
+      <li><a href="board.html?id=kvk/PtHomeEdit"><span class="shot"><img src="thumbs/kvk-PtHomeEdit.webp" alt="" loading="lazy"></span><span class="id">kvk/PtHomeEdit</span><span class="what">Mijn KVK after login, edited on the grid</span></a></li>
+    </ul>
+    <p>The changes that built it, each archived on 10 December 2026:</p>
+    <ul>
+      <li>portaliq <a href="https://github.com/ConductionNL/portaliq/tree/development/openspec/changes/archive/2026-12-10-pages-on-shared-widget-gallery">pages-on-shared-widget-gallery</a>: site pages on the shared picker, the settings window and the buildiq square.</li>
+      <li>portaliq <a href="https://github.com/ConductionNL/portaliq/tree/development/openspec/changes/archive/2026-12-10-mijn-pages-on-grid">mijn-pages-on-grid</a>: the signed-in Mijn pages on the same grid and edit mode.</li>
+      <li>launchpad <a href="https://github.com/ConductionNL/launchpad/tree/main/openspec/changes/archive/2026-12-10-adopt-shared-widget-gallery">adopt-shared-widget-gallery</a>: launchpad's own picker replaced by the shared one.</li>
+      <li>nextcloud-vue <a href="https://github.com/ConductionNL/nextcloud-vue/tree/development/openspec/changes/shared-widget-gallery">shared-widget-gallery</a>: the picker, the drop outline and the miniature in the library.</li>
+    </ul>
+    <p>Adding a page builder to another app? Start from <code>CnPageEditor</code>, feed it your catalogue, and give every widget a sample mode before it goes in the picker.</p>
+  </section>
+
+</main>
+
+<div class="hub-footer">
+  <span>Page editing · nextcloud-vue <code>CnWidgetPicker</code>, <code>CnWidgetSettingsModal</code>, <code>CnDashboardGrid</code></span>
+  <span><a href="index.html" data-keep-lang>Screens</a> &middot; <a href="../index.html" data-keep-lang>&larr; Back to system</a></span>
+</div>
+
+</body>
+</html>

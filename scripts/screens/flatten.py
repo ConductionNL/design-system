@@ -144,6 +144,23 @@ ZUIDWAARD_ROLES = {
     '#828a95': 'work-field',     # a field's edge (3.5:1 on white)
     '#c64e0b': 'buildiq',
 }
+PROXYSERVICES_ROLES = {
+    '#1e1e1e': 'primary',        # Proxy black: buttons, links, headings, the selected row, the flame line
+    '#0e2431': 'primary-deep',   # Proxy night (the bar colour of proxy.nl): hover, deep panels
+    '#efefef': 'primary-light',  # the selected row, the pinned app, soft grounds
+    '#fa3200': 'accent',         # Proxy orange: the flame, the primary button (with #000 on it), counters, today
+    '#b82500': 'accent-deep',    # orange as text on white (6.4:1) and on the grey (5.5:1)
+    '#fff1ec': 'accent-light',   # a soft orange marking
+    '#232323': 'work-ink',       # titles and labels
+    '#333333': 'work-text',      # body text (proxy.nl's #333)
+    '#62717a': 'work-muted',     # secondary text (5.1:1 on white, 4.6:1 on the ground)
+    '#dcdcdc': 'work-line',      # hairlines and card edges (proxy.nl's --grey)
+    '#f3f3f3': 'work-soft',      # row hover, a disabled button
+    '#f5f5f5': 'work-ground',    # the page ground behind white cards
+    '#e8e8e8': 'work-chip',      # neutral tags
+    '#6f7a84': 'work-field',     # a field's edge (4.4:1 on white)
+    '#c64e0b': 'buildiq',
+}
 # Conduction literal -> theme role, for the boards under screens-src/conduction/. The literals are the
 # brand kit's own tokens (tokens.css, theme-conduction-2026): cobalt-500 for every action, the cobalt ramp
 # for every neutral, coral-600 as the text-safe orange and KNVB orange as a fill only. The set is the
@@ -166,6 +183,7 @@ CONDUCTION_ROLES = {
 PALETTES = {
     'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
     'conduction': {'roles': CONDUCTION_ROLES, 'font': 'Figtree'},
+    'proxyservices': {'roles': PROXYSERVICES_ROLES, 'font': 'Poppins'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
     'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
     'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},

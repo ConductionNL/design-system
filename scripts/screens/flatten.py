@@ -168,6 +168,27 @@ OFFICEEU_ROLES = {
     '#717680': 'work-field',     # placeholders and the field edge
     '#c64e0b': 'buildiq',
 }
+# Common Ground literal -> theme role, for the boards under screens-src/commonground/. The literals are
+# commonground.nl's values (screens-src/commonground/tokens/README.md): navy is the ink of the logo and
+# the one action colour, cyan a fill with a derived text step, yellow a fill with navy ink on it.
+COMMONGROUND_ROLES = {
+    '#143462': 'primary',        # navy: buttons, headings, the bar, the diamond
+    '#1b4d97': 'primary-deep',   # hover of a navy button, raised surfaces on dark
+    '#ebf8fd': 'primary-light',  # the light blue band: the selected row, soft grounds
+    '#a9bad6': 'primary-soft',   # the progress track, muted text on dark
+    '#006b99': 'accent',         # cyan as text and links (5.9:1 on white)
+    '#0c1b33': 'accent-deep',    # the dark ground, the footer note
+    '#ffefcd': 'accent-light',   # the cream card: a warm highlight
+    '#f6ad00': 'highlight',      # the yellow circle and band: a fill only, navy ink on it
+    '#5a6469': 'work-muted',     # secondary text (6.1:1 on white)
+    '#e3e3e3': 'work-line',      # hairlines and card edges
+    '#262d30': 'work-ink',       # titles, labels and body text
+    '#eef1f5': 'work-soft',      # hover of a row
+    '#f5f7fa': 'work-ground',    # the workplace ground
+    '#f5f5f5': 'work-chip',      # neutral tag fill
+    '#6f787d': 'work-field',     # a field's edge and placeholders (4.5:1 on white)
+    '#c64e0b': 'buildiq',
+}
 PROXYSERVICES_ROLES = {
     '#1e1e1e': 'primary',        # Proxy black: buttons, links, headings, the selected row, the flame line
     '#0e2431': 'primary-deep',   # Proxy night (the bar colour of proxy.nl): hover, deep panels
@@ -209,6 +230,7 @@ PALETTES = {
     'officeeu': {'roles': OFFICEEU_ROLES, 'font': 'Montserrat'},
     'conduction': {'roles': CONDUCTION_ROLES, 'font': 'Figtree'},
     'proxyservices': {'roles': PROXYSERVICES_ROLES, 'font': 'Poppins'},
+    'commonground': {'roles': COMMONGROUND_ROLES, 'font': 'Nunito Sans'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
     'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
     'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},

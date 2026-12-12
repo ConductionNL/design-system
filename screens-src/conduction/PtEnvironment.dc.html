@@ -26,6 +26,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-btn.sm,.cn-btn-2.sm{height:36px;padding:0 14px;font-size:14px}
 .cn-tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px;margin-right:24px;font-size:15px;font-weight:500;color:#152d5c;text-decoration:none;box-shadow:inset 0 -2px 0 transparent}
 .cn-tab[aria-selected="true"]{color:#21468b;font-weight:700;box-shadow:inset 0 -3px 0 #21468b}
+.cn-count{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#21468b;color:#ffffff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .cn-badge{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 10px 0 8px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;background:#ffffff;border:1px solid #b6c2dd;white-space:nowrap}
 .cn-badge .cn-hex{width:10px;height:12px}
 .cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -47,7 +48,7 @@ tbody tr:hover>.cn-td{background:#eef2f8}
 .cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
 </style>
 </helmet>
-<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; display: flex; flex-direction: column; min-height: 1440px">
+<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; display: flex; flex-direction: column; min-height: 1600px">
   <dc-import name="PtHeader" active="Omgeving" hint-size="100%,73px"></dc-import>
   <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
     <div style="background: #ffffff; border-bottom: 1px solid #b6c2dd">
@@ -64,7 +65,7 @@ tbody tr:hover>.cn-td{background:#eef2f8}
           </div>
         </div>
         <div role="tablist" aria-label="Onderdelen" style="display: flex">
-          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><a href="#" role="tab" class="cn-tab" aria-selected="{{ t.on }}">{{ t.label }}</a></sc-for>
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><a href="{{ t.href }}" role="tab" class="cn-tab" aria-selected="{{ t.on }}">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ false }}"><span class="cn-count">{{ t.count }}</span></sc-if></a></sc-for>
         </div>
       </div>
     </div>
@@ -127,6 +128,17 @@ tbody tr:hover>.cn-td{background:#eef2f8}
             <div style="display: flex; gap: 8px; margin-top: 4px"><a href="PtDocuments.dc.html" class="cn-btn sm">Lees het draaiboek</a><a href="#" class="cn-btn-2 sm">Verzet</a></div>
           </section>
 
+          <section class="cn-card" aria-labelledby="h-toegang" style="padding: 20px; display: flex; flex-direction: column; gap: 14px; border-color: #c64e0b">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 id="h-toegang" class="cn-head">Toegangsgegevens</h2><span class="cn-status" style="color: #833307"><span class="cn-hex" style="background: #c64e0b"></span>2 staan klaar</span></div>
+            <ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 10px">
+              <li style="display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.45"><span class="cn-hex" style="width: 10px; height: 12px; background: #c64e0b; margin-top: 4px"></span><span style="flex: 1; color: #0a172f"><strong>API-sleutel en client secret</strong> van Noor, één keer te bekijken. Vervallen 19 december.</span></li>
+              <li style="display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.45"><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b; margin-top: 4px"></span><span style="flex: 1; color: #0a172f"><strong>SMTP-wachtwoord:</strong> rotatie aangevraagd, uiterlijk 13:41 klaar.</span></li>
+              <li style="display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.45"><span class="cn-hex" style="width: 10px; height: 12px; background: #3d7c3a; margin-top: 4px"></span><span style="flex: 1; color: #0a172f"><strong>Beheerdersaccount:</strong> van jou, nooit bij Conduction geweest.</span></li>
+            </ul>
+            <p style="margin: 0; padding-top: 12px; border-top: 1px solid #b6c2dd; font-size: 13px; line-height: 1.5; color: #4d69a4">Sleutels en wachtwoorden krijg je alleen hier, nooit per mail of chat.</p>
+            <a href="PtCredentials.dc.html" class="cn-btn sm" style="align-self: flex-start">Bekijk je toegangsgegevens</a>
+          </section>
+
           <section class="cn-card" aria-labelledby="h-bak" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
             <h2 id="h-bak" class="cn-head">Back-ups</h2>
             <ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 10px">
@@ -140,7 +152,7 @@ tbody tr:hover>.cn-td{background:#eef2f8}
           <section class="cn-card" aria-labelledby="h-chg" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
             <h2 id="h-chg" class="cn-head">Laatste wijzigingen</h2>
             <ol class="cn-tl">
-              <sc-for list="{{ changes }}" as="c" hint-placeholder-count="4">
+              <sc-for list="{{ changes }}" as="c" hint-placeholder-count="5">
                 <li><span class="cn-hex" style="background: {{ c.hex }}"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: #0a172f; font-weight: 600">{{ c.label }}</strong><span class="cn-mono">{{ c.when }}</span></span></li>
               </sc-for>
             </ol>
@@ -152,7 +164,7 @@ tbody tr:hover>.cn-td{background:#eef2f8}
   <dc-import name="PtFooter" hint-size="100%,73px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
 class Component extends DCLogic {
   renderVals() {
     const G = {
@@ -171,7 +183,7 @@ class Component extends DCLogic {
     });
     const days = Array.from({ length: 30 }, (_, i) => (i === 13 ? '#c64e0b' : '#3d7c3a'));
     return {
-      tabs: [['Overzicht', true], ['Apps'], ['Koppelingen'], ['Gebruikers'], ['Logboek']].map(([label, on]) => ({ label, on: on ? 'true' : 'false' })),
+      tabs: [['Overzicht', '#', 0, true], ['Apps', '#'], ['Koppelingen', '#'], ['Gebruikers', '#'], ['Toegangsgegevens', 'PtCredentials.dc.html', 2], ['Logboek', '#']].map(([label, href, count, on]) => ({ label, href, count: count || '', hasCount: !!count, on: on ? 'true' : 'false' })),
       facts: [{ k: 'Nextcloud', v: '31.0.4 Enterprise' }, { k: 'Host', v: 'Procolix, Ede (NL)' }, { k: 'Pakket', v: 'Common Ground+ met SLA Plus' }, { k: 'Klant sinds', v: '14 maart 2024' }],
       days,
       apps: [
@@ -185,7 +197,7 @@ class Component extends DCLogic {
       ].map(app),
       backups: [{ label: 'Dagelijkse back-up', when: 'vannacht 02:10' }, { label: 'Database', when: 'vannacht 02:14' }, { label: 'Kopie naar tweede datacenter', when: 'vannacht 03:00' }],
       changes: [
-        ['Filinq 1.8.2 geïnstalleerd', '5 december', '#3d7c3a'], ['Zoekserver: drempel schijfruimte verlaagd', '27 november', '#3d7c3a'],
+        ['Twee toegangsgegevens klaargezet door Noor de Vries', 'vandaag 09:12', '#c64e0b'], ['Filinq 1.8.2 geïnstalleerd', '5 december', '#3d7c3a'], ['Zoekserver: drempel schijfruimte verlaagd', '27 november', '#3d7c3a'],
         ['Storing zoekserver, 50 minuten', '26 november', '#c64e0b'], ['Portaliq 1.3.0 als proef aangezet', '14 november', '#3d7c3a']
       ].map(([label, when, hex]) => ({ label, when, hex }))
     };

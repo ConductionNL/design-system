@@ -366,7 +366,7 @@ def build_features(app, d, caps):
             if not key:
                 linked = set(c.get('matrixRows', [])) | spec_rows.get(c['id'], set())
                 votes = [row_feature[r] for r in sorted(linked) if r in row_feature]
-                key = max(set(votes), key=votes.count) if votes else None
+                key = max(sorted(set(votes)), key=votes.count) if votes else None
         else:
             key = None
         if not key:
@@ -377,7 +377,7 @@ def build_features(app, d, caps):
         if f['area'] is None:  # the area most of its rows are in
             areas = [caps[k]['area'] for k in f['caps'] if caps[k].get('area')]
             if areas:
-                f['area'] = max(set(areas), key=areas.count)
+                f['area'] = max(sorted(set(areas)), key=areas.count)
                 a = d['areas'].get(f['area']) or {}
                 f['areaTitle'], f['areaTitleNl'] = a.get('name'), a.get('name_nl')
     return {k: v for k, v in out.items() if v['caps']}
@@ -535,6 +535,7 @@ def main():
             scr = r.get('screen') if isinstance(r.get('screen'), dict) else built.get('screen')  # dossiq keeps it in built
             bnames = scr.get('board') if isinstance(scr, dict) else None
             for bn in ([bnames] if isinstance(bnames, str) else bnames or []):
+                bn = resolve_alias(bn, by_name)
                 if bn in by_name:
                     screens.append(by_name[bn])
                 else:
@@ -659,6 +660,7 @@ def main():
             own = d['specScreens'].get(name) if isinstance(d['specScreens'].get(name), dict) else {}
             bn = own.get('board')
             for b in ([bn] if isinstance(bn, str) else bn or []):
+                b = resolve_alias(b, by_name)
                 if b in by_name and by_name[b] not in c['screens']:
                     c['screens'].append(by_name[b])
                 elif b not in by_name:

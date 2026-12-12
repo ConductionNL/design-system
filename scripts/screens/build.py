@@ -43,7 +43,7 @@ DESIGN_SYSTEMS = ['conduction', 'zuiddrecht', 'openproject', 'rijkshuisstijl', '
 # ([key, title, [names]]), `boards` and `notes`, drawn in its own token palette (flatten.PALETTES)
 # so the boards show that organisation with no theme loaded and still follow ?ds=. Every key is
 # prefixed with the set id, so a board name may repeat a Zuiddrecht one. `gallery` is its own page.
-ORG_SETS = {'kvk': {'title': 'KVK'}, 'frankendesk': {'title': 'La Frankendesk'},
+ORG_SETS = {'conduction': {'title': 'Conduction'}, 'kvk': {'title': 'KVK'}, 'frankendesk': {'title': 'La Frankendesk'},
             'rijkshuisstijl': {'title': 'Rijkshuisstijl (voorbeeld)'},
             'zuidwaard': {'title': 'Zuidwaard Installatietechniek'},
             'vng': {'title': 'VNG'}}

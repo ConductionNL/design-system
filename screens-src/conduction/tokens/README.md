@@ -59,6 +59,19 @@ The portal and internal boards (lane B) add no colour; the pairs they lean on ar
 
 `TodayFirst` (the dashboard hero, 12 Dec 2026) adds no colour either. Its pairs are above: white and cobalt-100 on cobalt (9.08 and 7.04 : 1) for the greeting and the summary, white on coral-600 for the primary button and the urgent hex number (4.67 : 1, bold 12 px), white on cobalt for the other hex numbers (9.08 : 1), cobalt-600 on cobalt-100 for a low one (8.53 : 1), cobalt-900 and cobalt-400 on the white card (17.85 and 5.42 : 1), the ghost button's white edge on cobalt (9.08 : 1) and the KNVB hex bullet on cobalt (3.02 : 1, a shape).
 
+The credential boards (`CnKq*`, `PtCredential*`, 12 Dec 2026) add no colour either. Two keepiq type hexes are shapes next to a label: API key `#4a3f8f` and password `#1d5e66`. The reveal banner is cobalt-900 with cobalt-100 text, and the countdown bar is coral-600 on cobalt-100. Measured:
+
+| pair | ratio |
+|---|---|
+| API key type hex, shape: `#4a3f8f` on `#ffffff` | 8.75 : 1 |
+| password type hex, shape: `#1d5e66` on `#ffffff` | 7.38 : 1 |
+| reveal banner text on cobalt-900: `#dce3f0` on `#0a172f` | 13.85 : 1 |
+| reveal banner title: `#ffffff` on `#0a172f` | 17.85 : 1 |
+| countdown bar on cobalt-100, shape: `#c64e0b` on `#dce3f0` | 3.62 : 1 |
+| ready-row rail on cobalt-50, shape: `#c64e0b` on `#eef2f8` | 4.16 : 1 |
+| eye hex in the banner: `#ffffff` on `#c64e0b` | 4.67 : 1 |
+| muted text on the ready row: `#4d69a4` on `#eef2f8` | 4.83 : 1 |
+
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
 ## Sources and licences

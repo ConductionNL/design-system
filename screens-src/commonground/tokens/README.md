@@ -47,6 +47,23 @@ Common Ground is two circles that overlap: a yellow one and a cyan one, and wher
 | dark: muted `#A9BAD6` on `#0C1B33` / `#143462` | 8.8 / 6.3 : 1 |
 | dark: link `#5FC6F2` on `#0C1B33` / `#143462` | 8.9 / 6.4 : 1 |
 
+The credential boards (`PtCredential*`, 12 Dec 2026) add no colour. The ready rows sit on the light blue with a yellow rail, the reveal banner is navy with the yellow diamond and a yellow countdown bar, and the highlighted cards carry a 2 px yellow edge instead of a top band. Measured:
+
+| pair | ratio |
+|---|---|
+| ready status on the light blue row: `#9a3412` on `#ebf8fd` | 6.74 : 1 |
+| title on the light blue row: `#143462` on `#ebf8fd` | 11.42 : 1 |
+| muted text on the light blue row: `#5a6469` on `#ebf8fd` | 5.60 : 1 |
+| check on the green diamond: `#ffffff` on `#1a7f37` | 5.08 : 1 |
+| green line on the success tint: `#1a7f37` on `#e8f5ec` | 4.52 : 1 |
+| countdown and bullets on navy, shape: `#f6ad00` on `#143462` | 6.42 : 1 |
+| list text on the navy card: `#e6edf7` on `#143462` | 10.50 : 1 |
+| step notes on the navy card: `#a9bad6` on `#143462` | 6.29 : 1 |
+| step number on the yellow diamond: `#143462` on `#f6ad00` | 6.42 : 1 |
+| yellow card edge, 2 px: `#f6ad00` on `#ffffff` | 1.93 : 1 |
+
+The yellow edge is decorative, like the hairline: the card is named by its heading and its chip, not by the edge.
+
 Never: white on yellow (1.9 : 1), white on cyan (2.9 : 1), cyan as small text on white (2.9 : 1). The cyan circle on white measures 2.9 : 1, so the mark always carries its navy diamond, and a lone cyan dot is decorative next to a text label. The hairline `#E3E3E3` (1.3 : 1) is decorative; every control has a 1 px `#6F787D` edge or a filled ground.
 
 ## Sources and licences

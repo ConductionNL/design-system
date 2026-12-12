@@ -105,6 +105,28 @@ RIJKSHUISSTIJL_ROLES = {
 # literals are Conduction's own design for the fictitious installation company of the workspace-demo business
 # setup (the `zuidwaard` thematiq set): navy for every action, sun orange as the one accent (never a button),
 # the Zuiddrecht workplace neutrals for text, lines and grounds.
+# VNG literal -> theme role, for the boards under screens-src/vng/. The literals are read from the live
+# stylesheets of vng.nl (screens-src/vng/tokens/vng.css, 12 Dec 2026): congress blue for every action and
+# the footer, navy for the kader, orange as the one call to action, light blue as the marker, vng.nl's
+# own greys for text, lines and grounds. Cyan #009fe4 (the logo's rings) and cerulean stay as drawn.
+VNG_ROLES = {
+    '#004488': 'primary',        # congress blue: buttons, links, the active tab, the footer
+    '#002a54': 'primary-deep',   # navy: the kader, the sign-in panel, the footer's note strip
+    '#e1f5fe': 'primary-light',  # light blue: Mijn VNG, the selected row, the "Online sessie" pill
+    '#e7f7fe': 'primary-soft',   # lighter blue: chips, the hover wash
+    '#ef6c00': 'accent',         # orange: the call to action, the focus ring (ink on it, never white)
+    '#b85300': 'accent-deep',    # orange as text (4.9:1 on white)
+    '#1a1a1a': 'work-ink',       # titles, body text, the ink on orange
+    '#495057': 'work-text',      # secondary text, tag text
+    '#6a6a6a': 'work-muted',     # muted text (5.4:1 on white, 5.1:1 on the ground)
+    '#dee2e6': 'work-line',      # hairlines, card edges, table rules
+    '#e9ecef': 'work-soft',      # row hover, a disabled control
+    '#f8f9fa': 'work-ground',    # the page ground, the tag fill
+    '#75757c': 'work-field',     # the grey button, a field's edge (4.6:1 on white)
+    '#0277bd': 'highlight',      # cerulean: the timeline, the hero's side panel
+    '#c64e0b': 'buildiq',
+}
+# Zuidwaard Installatietechniek literal -> theme role, for the boards under screens-src/zuidwaard/. The
 ZUIDWAARD_ROLES = {
     '#243b6b': 'primary',        # navy: buttons, links, headings, the selected row, the band's long part
     '#182a4f': 'primary-deep',   # hover, text on the light tint
@@ -120,6 +142,47 @@ ZUIDWAARD_ROLES = {
     '#f5f6f8': 'work-ground',    # the page ground behind white cards
     '#f0f1f3': 'work-chip',      # neutral tags
     '#828a95': 'work-field',     # a field's edge (3.5:1 on white)
+    '#c64e0b': 'buildiq',
+}
+# Office EU literal -> theme role, for the boards under screens-src/officeeu/. The literals are
+# office.eu's live CSS values (screens-src/officeeu/tokens/README.md): navy is the identity, one
+# blue is the action colour, the yellow EU tag is the brand's own element (always with navy text).
+OFFICEEU_ROLES = {
+    '#1570ef': 'primary',        # brand-blue: buttons, the active rail, focus, checked states
+    '#175cd3': 'primary-deep',   # hover of a button; link text (5.7:1 on the ground)
+    '#eff8ff': 'primary-light',  # the active row, the selected tab, a soft blue ground
+    '#b2ddff': 'primary-soft',   # edge of a blue tint, the progress track
+    '#020434': 'site-ink',       # brand-navy: the header bar, headings, the footer, the tag on light
+    '#1b1d49': 'accent-deep',    # hover of a navy surface, text on yellow
+    '#ffe600': 'highlight',      # the EU tag: counters, today, the step you are on (navy text)
+    '#414651': 'site-muted',     # secondary text on the public pages
+    '#e4e4ef': 'site-border',    # card edges on the public pages
+    '#f9f9f9': 'site-ground',    # brand-bg: the page behind the cards
+    '#181d27': 'work-ink',       # titles and labels
+    '#2e2e39': 'work-text',      # body text
+    '#535862': 'work-muted',     # secondary text (7.1:1 on white)
+    '#e9eaeb': 'work-line',      # hairlines
+    '#eff0f7': 'work-soft',      # hover of a row, a soft ground
+    '#fafafa': 'work-ground',    # the workplace ground
+    '#f5f5f5': 'work-chip',      # neutral tag fill
+    '#717680': 'work-field',     # placeholders and the field edge
+    '#c64e0b': 'buildiq',
+}
+PROXYSERVICES_ROLES = {
+    '#1e1e1e': 'primary',        # Proxy black: buttons, links, headings, the selected row, the flame line
+    '#0e2431': 'primary-deep',   # Proxy night (the bar colour of proxy.nl): hover, deep panels
+    '#efefef': 'primary-light',  # the selected row, the pinned app, soft grounds
+    '#fa3200': 'accent',         # Proxy orange: the flame, the primary button (with #000 on it), counters, today
+    '#b82500': 'accent-deep',    # orange as text on white (6.4:1) and on the grey (5.5:1)
+    '#fff1ec': 'accent-light',   # a soft orange marking
+    '#232323': 'work-ink',       # titles and labels
+    '#333333': 'work-text',      # body text (proxy.nl's #333)
+    '#62717a': 'work-muted',     # secondary text (5.1:1 on white, 4.6:1 on the ground)
+    '#dcdcdc': 'work-line',      # hairlines and card edges (proxy.nl's --grey)
+    '#f3f3f3': 'work-soft',      # row hover, a disabled button
+    '#f5f5f5': 'work-ground',    # the page ground behind white cards
+    '#e8e8e8': 'work-chip',      # neutral tags
+    '#6f7a84': 'work-field',     # a field's edge (4.4:1 on white)
     '#c64e0b': 'buildiq',
 }
 # Conduction literal -> theme role, for the boards under screens-src/conduction/. The literals are the
@@ -143,11 +206,14 @@ CONDUCTION_ROLES = {
 }
 PALETTES = {
     'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
+    'officeeu': {'roles': OFFICEEU_ROLES, 'font': 'Montserrat'},
     'conduction': {'roles': CONDUCTION_ROLES, 'font': 'Figtree'},
+    'proxyservices': {'roles': PROXYSERVICES_ROLES, 'font': 'Poppins'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
     'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
     'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},
     'zuidwaard': {'roles': ZUIDWAARD_ROLES, 'font': 'Source Sans 3'},
+    'vng': {'roles': VNG_ROLES, 'font': 'Nunito Sans'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud

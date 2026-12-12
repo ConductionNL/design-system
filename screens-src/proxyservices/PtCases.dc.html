@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Mijn Proxy: mijn meldingen en wijzigingen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1e1e1e}a:hover{color:#0e2431}
+.p-h{font-family:'Poppins',system-ui,sans-serif;color:#232323;font-weight:600;margin:0;line-height:1.15}
+.p-btn,.p-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:2px solid #1e1e1e;font:600 14px 'Poppins',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.p-btn{background:#fa3200;border-color:#fa3200;color:#000000}.p-btn:hover{background:#ffffff;color:#b82500}
+.p-btn-3{background:#ffffff;color:#1e1e1e}.p-btn-3:hover{background:#efefef}
+.p-card{background:#ffffff;border:1px solid #dcdcdc;box-sizing:border-box}
+.p-st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-st::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.p-st-run{background:#e3eef7;color:#185a8a}.p-st-you{background:#fff4de;color:#7a4f00}.p-st-done{background:#e7f3ea;color:#1e6b2a}.p-st-late{background:#fcedec;color:#a30000}.p-st-new{background:#fff1ec;color:#b82500}
+.p-tag{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;background:#efefef;color:#333333}
+.p-th{font-size:13px;font-weight:600;color:#62717a;text-align:left;padding:10px 14px;border-bottom:2px solid #1e1e1e;background:#ffffff;white-space:nowrap}
+.p-td{font-size:14px;padding:14px 14px;border-bottom:1px solid #dcdcdc;vertical-align:top}
+.p-tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px;font-size:14px;font-weight:500;text-decoration:none;color:#232323}
+.p-tab[aria-current="page"]{font-weight:600;background:#efefef;box-shadow:inset 0 -3px 0 #fa3200}
+.p-sel{height:40px;box-sizing:border-box;padding:0 36px 0 12px;border:1px solid #6f7a84;background:#ffffff;font:400 14px 'Poppins',system-ui,sans-serif;color:#232323;appearance:none;-webkit-appearance:none}
+.p-count{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#fa3200;color:#000000;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+tr.p-sel-row{background:#efefef;box-shadow:inset 3px 0 0 #1e1e1e}
+</style>
+</helmet>
+<div style="font-family: 'Poppins', system-ui, sans-serif; color: #232323; background: #f5f5f5; min-height: 1500px; display: flex; flex-direction: column">
+  <dc-import name="PtHeader" signed-in="{{ true }}" active="Meldingen en wijzigingen" hint-size="100%,168px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; max-width: 1260px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #62717a">Zorggroep Linde · 2 omgevingen</span>
+        <h1 class="p-h" style="font-size: 32px">Meldingen en wijzigingen</h1>
+        <span style="font-size: 15px; color: #333333">Alles wat jouw organisatie heeft gemeld en alles wat Proxy voor je plant, met de SLA-tijd ernaast.</span>
+      </div>
+      <a href="PtForm.dc.html" class="p-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Melding doen</a>
+    </div>
+    <div class="p-card" style="display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 8px; border-bottom: 1px solid #dcdcdc; flex-wrap: wrap">
+        <nav aria-label="Status" style="display: flex; gap: 2px">
+          <a href="#" class="p-tab" aria-current="page">Open <span class="p-count">3</span></a>
+          <a href="#" class="p-tab">Wacht op jou <span class="p-count">1</span></a>
+          <a href="#" class="p-tab">Gepland</a>
+          <a href="#" class="p-tab">Afgerond</a>
+          <a href="#" class="p-tab">Alles</a>
+        </nav>
+        <div style="display: flex; gap: 10px; padding: 8px 8px; flex-wrap: wrap">
+          <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="f-soort">Soort</label>
+          <select id="f-soort" class="p-sel"><option>Soort: alles</option><option>Melding</option><option>Wijziging</option></select>
+          <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="f-omg">Omgeving</label>
+          <select id="f-omg" class="p-sel"><option>Omgeving: alle</option><option>cloud.zorggroeplinde.nl</option><option>test.zorggroeplinde.nl</option></select>
+          <label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="f-per">Periode</label>
+          <select id="f-per" class="p-sel"><option>Laatste 90 dagen</option><option>Dit jaar</option><option>Alles</option></select>
+        </div>
+      </div>
+      <table style="border-collapse: collapse; width: 100%">
+        <thead><tr><th class="p-th">Nummer</th><th class="p-th">Onderwerp</th><th class="p-th">Soort</th><th class="p-th">Omgeving</th><th class="p-th">Engineer</th><th class="p-th">SLA</th><th class="p-th">Status</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+            <tr class="{{ r.cls }}">
+              <td class="p-td" style="font-variant-numeric: tabular-nums; white-space: nowrap; color: #62717a">{{ r.id }}</td>
+              <td class="p-td"><a href="PtCase.dc.html" style="font-weight: 600; text-decoration: none; display: block">{{ r.title }}</a><span style="font-size: 13px; color: #62717a">{{ r.meta }}</span></td>
+              <td class="p-td"><span class="p-tag">{{ r.kind }}</span></td>
+              <td class="p-td" style="white-space: nowrap">{{ r.env }}</td>
+              <td class="p-td" style="white-space: nowrap">{{ r.who }}</td>
+              <td class="p-td" style="white-space: nowrap; color: {{ r.slaColor }}">{{ r.sla }}</td>
+              <td class="p-td"><span class="p-st {{ r.stCls }}">{{ r.status }}</span></td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-size: 14px; color: #62717a">
+        <span>8 van 23 in de laatste 90 dagen</span>
+        <div style="display: flex; gap: 6px"><button type="button" class="p-btn-3" style="height: 36px; padding: 0 12px" disabled>Vorige</button><button type="button" class="p-btn-3" style="height: 36px; padding: 0 12px">Volgende</button></div>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <div class="p-card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #62717a">Reactietijd dit kwartaal</span><strong class="p-h" style="font-size: 26px">18 min</strong><span style="font-size: 14px; color: #333333">gemiddeld op een storing, afspraak 30 minuten</span></div>
+      <div class="p-card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #62717a">Opgelost binnen de SLA</span><strong class="p-h" style="font-size: 26px">23 van 23</strong><span style="font-size: 14px; color: #333333">dit jaar, 0 buiten de afspraak</span></div>
+      <div class="p-card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #62717a">Wijzigingen 2026</span><strong class="p-h" style="font-size: 26px">14</strong><span style="font-size: 14px; color: #333333">11 door Proxy voorgesteld, 3 op jouw verzoek</span></div>
+    </div>
+  </main>
+  <dc-import name="PtFooter" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      ['CHG-2026-0412', 'Nextcloud 32 op productie', 'aangemaakt 2 december · onderhoudsvenster vanavond 22.00', 'wijziging', 'cloud.zorggroeplinde.nl', 'Sander Vos', 'venster vanavond', '#232323', 'Gepland', 'p-st-run', 'p-sel-row'],
+      ['CHG-2026-0419', 'Opslag uitbreiden van 6 naar 10 TB', 'offerte van 8 december · wacht op jouw akkoord', 'wijziging', 'cloud.zorggroeplinde.nl', 'Jeroen Bakker', 'geen', '#62717a', 'Wacht op jou', 'p-st-you', ''],
+      ['INC-2026-1187', 'Talk-gesprek valt weg na 40 minuten', 'gemeld 11 december 14.20 · gereageerd na 25 min', 'melding', 'cloud.zorggroeplinde.nl', 'Sander Vos', 'oplossing binnen 2 werkdagen', '#232323', 'In behandeling', 'p-st-run', ''],
+      ['INC-2026-1180', 'Trage synchronisatie op de desktop-app', 'gemeld 8 december · oorzaak: oude client op 12 werkplekken', 'melding', 'cloud.zorggroeplinde.nl', 'Mirthe de Boer', 'binnen de SLA', '#1e6b2a', 'Afgerond', 'p-st-done', ''],
+      ['CHG-2026-0401', 'Nextcloud 32 op acceptatie', 'uitgevoerd 8 december · ter controle door jullie', 'wijziging', 'test.zorggroeplinde.nl', 'Sander Vos', 'binnen de SLA', '#1e6b2a', 'Afgerond', 'p-st-done', ''],
+      ['INC-2026-1162', 'Inloggen met Entra werkt niet voor nieuwe medewerkers', 'gemeld 27 november · groepsregel in Entra aangepast', 'melding', 'cloud.zorggroeplinde.nl', 'Sander Vos', 'binnen de SLA', '#1e6b2a', 'Afgerond', 'p-st-done', ''],
+      ['CHG-2026-0388', 'Office-app ingeschakeld voor alle gebruikers', 'op jouw verzoek · 18 november', 'wijziging', 'cloud.zorggroeplinde.nl', 'Mirthe de Boer', 'binnen de SLA', '#1e6b2a', 'Afgerond', 'p-st-done', ''],
+      ['INC-2026-1140', 'Omgeving 9 minuten niet bereikbaar', 'storing 12 november 03.12 · netwerk bij de datacenterpartner · rapport bij documenten', 'melding', 'cloud.zorggroeplinde.nl', 'Proxy (nachtdienst)', 'gereageerd na 6 min', '#1e6b2a', 'Afgerond', 'p-st-done', '']
+    ].map(([id, title, meta, kind, env, who, sla, slaColor, status, stCls, cls]) => ({ id, title, meta, kind, env, who, sla, slaColor, status, stCls, cls }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

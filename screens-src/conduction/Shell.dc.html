@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: de appschil met een lege staat en een tabel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 14px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid #8095bd;background:#ffffff;color:#21468b;font:600 14px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px;margin-right:24px;font-size:15px;font-weight:500;color:#152d5c;text-decoration:none;box-shadow:inset 0 -2px 0 transparent}
+.cn-tab[aria-selected="true"]{color:#21468b;font-weight:700;box-shadow:inset 0 -3px 0 #21468b}
+.cn-count{min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cn-th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;text-align:left;padding:12px 16px;border-bottom:1px solid #b6c2dd;white-space:nowrap}
+.cn-td{font-size:15px;padding:14px 16px;border-bottom:1px solid #b6c2dd;color:#152d5c;vertical-align:middle}
+tbody tr:hover>.cn-td{background:#eef2f8}
+tbody tr[aria-selected="true"]>.cn-td{background:#dce3f0}
+tbody tr[aria-selected="true"]>.cn-td:first-child{box-shadow:inset 3px 0 0 #21468b}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-link{color:#0a172f;text-decoration:none;font-weight:600}
+tr:hover .cn-link{color:#21468b;text-decoration:underline}
+</style>
+</helmet>
+<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 900px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="dossiq" active="Dossiq" hint-size="100%,64px"></dc-import>
+  <div style="flex: 1 1 auto; display: flex; align-items: stretch">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="Sidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="dossiq" active="Mijn zaken" hint-size="264px,836px"></dc-import></div>
+    <main id="inhoud" style="flex: 1 1 auto; min-width: 0; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Dossiq · Dienstverlening</p>
+          <h1 class="cn-h" style="font-size: 30px">Mijn zaken</h1>
+          <p style="margin: 0; font-size: 15px; color: #4d69a4">5 open zaken. 1 met een termijn vandaag, 1 wacht op de aanvrager.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <button type="button" class="cn-btn-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v2H3zm2 5h14v2H5zm2 5h10v2H7z"></path></svg>Filters</button>
+          <button type="button" class="cn-btn-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h4.17v6h5V9h4.17L12 2z"></path></svg>Exporteren</button>
+          <a href="#" class="cn-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuwe zaak</a>
+        </div>
+      </div>
+      <div role="tablist" aria-label="Weergaven" style="display: flex; border-bottom: 1px solid #b6c2dd">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+          <a href="#" role="tab" class="cn-tab" aria-selected="{{ t.on }}">{{ t.label }}<span class="cn-count">{{ t.count }}</span></a>
+        </sc-for>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start">
+        <div class="cn-card" style="overflow: hidden">
+          <table style="width: 100%; border-collapse: collapse">
+            <thead><tr><th class="cn-th">Zaak</th><th class="cn-th">Aanvrager</th><th class="cn-th">Status</th><th class="cn-th">Termijn</th><th class="cn-th">Behandelaar</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+                <tr aria-selected="{{ r.selected }}">
+                  <td class="cn-td"><a href="#" class="cn-link">{{ r.title }}</a><br><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4d69a4">{{ r.id }}</span></td>
+                  <td class="cn-td">{{ r.who }}</td>
+                  <td class="cn-td"><span class="cn-status" style="color: {{ r.statusInk }}"><span class="cn-hex" style="background: {{ r.statusBg }}"></span>{{ r.status }}</span></td>
+                  <td class="cn-td" style="color: {{ r.dueInk }}; font-weight: {{ r.dueWeight }}">{{ r.due }}</td>
+                  <td class="cn-td"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 28px; height: 32px; background: #dce3f0; color: #1b3a75; font-size: 11px; font-weight: 700">{{ r.initials }}</span>{{ r.owner }}</span></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div class="cn-card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+            <p class="cn-eyebrow">Team Dienstverlening</p>
+            <ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 10px">
+              <sc-for list="{{ team }}" as="m" hint-placeholder-count="4">
+                <li style="display: flex; align-items: center; gap: 12px"><span class="cn-hex" style="width: 36px; height: 41px; background: {{ m.bg }}; color: {{ m.ink }}; font-size: 13px; font-weight: 700">{{ m.initials }}</span><span style="display: flex; flex-direction: column; line-height: 1.25"><strong style="font-size: 14px; color: #0a172f">{{ m.name }}</strong><span style="font-size: 13px; color: #4d69a4">{{ m.role }}</span></span><span class="cn-count" style="margin-left: auto">{{ m.open }}</span></li>
+              </sc-for>
+            </ul>
+          </div>
+          <div class="cn-card" style="padding: 28px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+            <svg width="112" height="72" viewBox="0 0 112 72" aria-hidden="true">
+              <polygon points="30,8 48,18.4 48,39.2 30,49.6 12,39.2 12,18.4" fill="none" stroke="#b6c2dd" stroke-width="2"></polygon>
+              <polygon points="82,8 100,18.4 100,39.2 82,49.6 64,39.2 64,18.4" fill="none" stroke="#b6c2dd" stroke-width="2"></polygon>
+              <polygon points="56,22 74,32.4 74,53.2 56,63.6 38,53.2 38,32.4" fill="#21468b"></polygon>
+              <path d="M50 43.5l4 4 8-8" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <h2 class="cn-h" style="font-size: 17px">Geen taken voor vandaag</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4d69a4">Alles wat een termijn had, is afgerond. Nieuwe taken verschijnen hier.</p>
+            <a href="#" class="cn-btn-2" style="margin-top: 4px">Bekijk het werkbord</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      open: ['In behandeling', '#21468b', '#1b3a75'], wait: ['Wacht op aanvrager', '#c64e0b', '#833307'],
+      done: ['Besloten', '#3d7c3a', '#2c5a2a'], new: ['Nieuw', '#8095bd', '#152d5c']
+    };
+    const row = ([title, id, who, st, due, late, owner, initials, selected]) => ({
+      title, id, who, status: S[st][0], statusBg: S[st][1], statusInk: S[st][2], due,
+      dueInk: late ? '#833307' : '#152d5c', dueWeight: late ? '700' : '400', owner, initials, selected: selected ? 'true' : 'false'
+    });
+    return {
+      tabs: [['Open', 5, true], ['Wacht op aanvrager', 1], ['Afgerond', 23], ['Alles', 29]].map(([label, count, on]) => ({ label, count, on: on ? 'true' : 'false' })),
+      rows: [
+        ['Woo-verzoek over het parkeerbeleid', 'Z-2026-0412', 'M. Jansen', 'open', 'Vandaag', true, 'Noor de Vries', 'NV', true],
+        ['Verzoek om inzage persoonsgegevens', 'Z-2026-0398', 'Stichting Buurthuis', 'wait', '18 december', false, 'Noor de Vries', 'NV'],
+        ['Melding openbare ruimte, Lauriergracht', 'Z-2026-0391', 'A. el Amrani', 'open', '22 december', false, 'Jules Bakker', 'JB'],
+        ['Bezwaar tegen de WOZ-beschikking', 'Z-2026-0377', 'K. Visser', 'new', '8 januari', false, 'Sam Pieters', 'SP'],
+        ['Subsidie buurtinitiatief 2027', 'Z-2026-0364', 'Buurtvereniging Oost', 'done', 'Afgerond', false, 'Noor de Vries', 'NV']
+      ].map(row),
+      team: [
+        ['Noor de Vries', 'Consultant', 'NV', 5, '#21468b', '#ffffff'], ['Jules Bakker', 'Behandelaar', 'JB', 8, '#dce3f0', '#1b3a75'],
+        ['Sam Pieters', 'Behandelaar', 'SP', 3, '#dce3f0', '#1b3a75'], ['Fenna Smit', 'Teamleider', 'FS', 2, '#dce3f0', '#1b3a75']
+      ].map(([name, role, initials, open, bg, ink]) => ({ name, role, initials, open, bg, ink }))
+    };
+  }
+}
+</script>
+</body>
+</html>

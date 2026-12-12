@@ -144,6 +144,30 @@ ZUIDWAARD_ROLES = {
     '#828a95': 'work-field',     # a field's edge (3.5:1 on white)
     '#c64e0b': 'buildiq',
 }
+# Office EU literal -> theme role, for the boards under screens-src/officeeu/. The literals are
+# office.eu's live CSS values (screens-src/officeeu/tokens/README.md): navy is the identity, one
+# blue is the action colour, the yellow EU tag is the brand's own element (always with navy text).
+OFFICEEU_ROLES = {
+    '#1570ef': 'primary',        # brand-blue: buttons, the active rail, focus, checked states
+    '#175cd3': 'primary-deep',   # hover of a button; link text (5.7:1 on the ground)
+    '#eff8ff': 'primary-light',  # the active row, the selected tab, a soft blue ground
+    '#b2ddff': 'primary-soft',   # edge of a blue tint, the progress track
+    '#020434': 'site-ink',       # brand-navy: the header bar, headings, the footer, the tag on light
+    '#1b1d49': 'accent-deep',    # hover of a navy surface, text on yellow
+    '#ffe600': 'highlight',      # the EU tag: counters, today, the step you are on (navy text)
+    '#414651': 'site-muted',     # secondary text on the public pages
+    '#e4e4ef': 'site-border',    # card edges on the public pages
+    '#f9f9f9': 'site-ground',    # brand-bg: the page behind the cards
+    '#181d27': 'work-ink',       # titles and labels
+    '#2e2e39': 'work-text',      # body text
+    '#535862': 'work-muted',     # secondary text (7.1:1 on white)
+    '#e9eaeb': 'work-line',      # hairlines
+    '#eff0f7': 'work-soft',      # hover of a row, a soft ground
+    '#fafafa': 'work-ground',    # the workplace ground
+    '#f5f5f5': 'work-chip',      # neutral tag fill
+    '#717680': 'work-field',     # placeholders and the field edge
+    '#c64e0b': 'buildiq',
+}
 PROXYSERVICES_ROLES = {
     '#1e1e1e': 'primary',        # Proxy black: buttons, links, headings, the selected row, the flame line
     '#0e2431': 'primary-deep',   # Proxy night (the bar colour of proxy.nl): hover, deep panels
@@ -182,6 +206,7 @@ CONDUCTION_ROLES = {
 }
 PALETTES = {
     'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
+    'officeeu': {'roles': OFFICEEU_ROLES, 'font': 'Montserrat'},
     'conduction': {'roles': CONDUCTION_ROLES, 'font': 'Figtree'},
     'proxyservices': {'roles': PROXYSERVICES_ROLES, 'font': 'Poppins'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},

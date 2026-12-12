@@ -1,0 +1,66 @@
+# Conduction token set
+
+The boards under `screens-src/conduction/` draw Conduction's own house style. Every value comes from the brand kit in this repo: `tokens.css` (theme-conduction-2026) and `brand/tokens.json`. Nothing is invented; where the kit offers two steps, the choice and its reason are below. `conduction.css` is the record of the roles as plain custom properties; `preview/screens/design-systems.json` (`systems.conduction`) is what the gallery loads, and `scripts/screens/flatten.py` (`CONDUCTION_ROLES`) maps the drawn literals to the `--sc-*` roles so the boards follow `?ds=` like every other set.
+
+## The choices and their kit basis
+
+| role | value | kit token | used for |
+|---|---|---|---|
+| primary | `#21468b` | `--c-blue-cobalt` / cobalt-500 | buttons, links, headings on white, the header and hero ground |
+| primary-deep | `#1b3a75` | cobalt-600 (`--conduction-color-primary-dark`) | hover, the hex mesh on a cobalt surface, the app hexes in the hero ring |
+| primary-light | `#dce3f0` | cobalt-100 (`--conduction-color-surface-sunken`) | the selected row, the open app, a hex avatar, a soft chip. Was cobalt-50, which also carries the page ground; cobalt-100 keeps the selection visible on that ground (cobalt on it 7.0:1) |
+| accent | `#c64e0b` | coral-600 (`--conduction-color-text-accent`) | the one orange per component: orange text, the New button and primary CTA on a cobalt surface, the open app's hex |
+| accent-deep | `#833307` | coral-700 (`--conduction-color-status-warning-ink`) | orange as ink on the warning tint, hover of an orange button |
+| highlight | `#f36c21` | `--c-orange-knvb` (`--conduction-color-focus-ring`) | the hex bullet and the focus ring. A fill only: 3.0:1 on white, never text |
+| work-ink / site-ink | `#0a172f` | cobalt-900 (`--conduction-color-text-strong`, `--conduction-color-background-dark`) | titles, the footer ground |
+| work-text | `#152d5c` | cobalt-700 (`--conduction-color-text-body`) | body text |
+| work-muted / site-muted | `#4d69a4` | cobalt-400 (`--conduction-color-text-muted`) | secondary text and mono eyebrows |
+| work-line / site-border / work-chip | `#dce3f0` | cobalt-100 | hairlines, card edges, table rules. The boards draw the line in cobalt-200 `#b6c2dd` so the flattener can tell it from primary-light; the system renders cobalt-100, as the kit's cards do |
+| work-ground / site-ground / work-soft | `#eef2f8` | cobalt-50 (`--conduction-color-surface-subtle`) | the workspace page ground, a tinted card on a white site page |
+| work-field | `#8095bd` | cobalt-300 (`--conduction-color-border-default`) | a field's edge. Was cobalt-400; cobalt-300 is the step the kit names for a control boundary, the lightest that clears 3:1 |
+| link | `#21468b` | cobalt-500 (`--conduction-color-link-default`) | links; hover is coral-600 |
+| radius / radius-lg | 6 px / 10 px | `--radius-md` / `--radius-lg` | controls / cards and panels |
+| font | Figtree, IBM Plex Mono | `typography.css` | text / eyebrows, labels, key figures (uppercase via CSS, 0.08 em) |
+
+Status colours stay literal on every board, because they are meaning, not brand: success forest-500 `#3d7c3a` with ink `#2c5a2a` on tint `#eef7ee`; warning coral-600 with ink coral-700 on tint `#fff3ea`; error vermilion `#ae1c28` with ink `#8d1720` on tint `#fce8ea`; info cobalt. Two third-party fills stay literal too: Nextcloud blue `#0082c9` and Common Ground yellow `#f6ad00`, each only as the hex behind that brand's own mark (cobalt-900 ink on the yellow).
+
+## The hex motif
+
+- Pointy-top only, never rotated: `clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)`, height = width / 0.866 (12x14, 28x32, 36x41, 48x55, 56x64, 128x148, 200x231).
+- A hex background is a mesh of `<polygon>` outlines in an SVG `<pattern>` (vertex radius R, tile `1.732R x 3R`, the kit's `honeycomb-mesh` geometry), cobalt-600 strokes on cobalt, cobalt-100 strokes on white, with two or three solid hexes dropped in the mesh. No gradients, no rgba.
+- One orange per component. On a cobalt surface the icon hex and the primary CTA go orange together (the kit's DetailHero rule). Partner and client logos sit on white hexes; the brand-anchor centre hex is the one solid-fill exception.
+- A coloured side rail is a straight 3 px `inset` shadow with square ends; the carrier drops the radius on that side.
+
+## Contrast (WCAG 2.x), measured
+
+| pair | ratio |
+|---|---|
+| white on cobalt `#21468b` | 9.08 : 1 |
+| white on cobalt-600 `#1b3a75` | 11.0 : 1 |
+| white on coral-600 `#c64e0b` (orange button, open app hex) | 4.67 : 1 |
+| cobalt-900 `#0a172f` on white / on cobalt-50 | 17.85 / 15.89 : 1 |
+| cobalt-700 `#152d5c` on white / on cobalt-50 / on cobalt-100 | 13.45 / 11.97 / 10.43 : 1 |
+| cobalt-400 `#4d69a4` on white / on cobalt-50 | 5.42 / 4.83 : 1 |
+| cobalt on cobalt-100 (selected row) / on cobalt-50 | 7.04 / 8.08 : 1 |
+| cobalt-600 on cobalt-100 (hex avatar initials) | 8.53 : 1 |
+| coral-600 `#c64e0b` on white (orange text) | 4.67 : 1 |
+| coral-700 `#833307` on coral-50 `#fff3ea` (warning) | 7.89 : 1 |
+| forest-700 `#2c5a2a` on forest-50 `#eef7ee` (success) | 7.37 : 1 |
+| red-700 `#8d1720` on red-50 `#fce8ea` (error) | 7.85 : 1 |
+| white on forest-500 / on vermilion | 5.07 / 7.01 : 1 |
+| cobalt-100 `#dce3f0` on cobalt (header org line, hero lede) | 7.04 : 1 |
+| cobalt-200 `#b6c2dd` on cobalt-900 (footer legal line) | 9.99 : 1 |
+| cobalt-300 `#8095bd` on cobalt-900 (footer column eyebrow) | 5.91 : 1 |
+| cobalt-300 field edge on white (UI, 3:1) | 3.02 : 1 |
+| KNVB `#f36c21` hex bullet on white / on cobalt (shape, 3:1) | 3.01 / 3.02 : 1 |
+| focus ring: KNVB ring plus cobalt-900 halo, worst case on the orange button | 5.93 : 1 |
+
+Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
+
+## Sources and licences
+
+- Colours, radii, hex geometry: this repo, `tokens.css` and `brand/tokens.json` (EUPL-1.2, Conduction's own brand). Kit rules applied: `CLAUDE.md` of this repo (pointy-top hexes only, one orange per component, orange on a cobalt surface, logos on white).
+- Copy and structure: www.conduction.nl (hero, stats strip, most installed, two doors, partners, clients, closing call, footer columns and legal line), rewritten to the Conduction voice (`je`, sentence case, no em-dashes, under 16 words).
+- Typefaces: Figtree (SIL OFL 1.1) and IBM Plex Mono (SIL OFL 1.1), via Google Fonts as `typography.css` declares.
+- Logos: `logos/` are copies of `brand/assets/` (wordmark, avatar, white variants); `emblem-grijs.svg` is the avatar in cobalt-300. `illustrations/` holds the partner marks from `brand/assets/partners/` (Acato, Shift2, Centric, Procolix, BCT, Open Gemeenten, xxllnc, iO, Nextcloud) and the white Nextcloud logo, each the property of its owner, shown on white as the kit requires.
+- App glyphs: `brand/assets/apps/glyphs/` (Conduction's own), inlined as SVG so they follow the hex colour.

@@ -1,0 +1,29 @@
+# The Conduction set
+
+Conduction's own house style as boards: the flagship behind `?ds=conduction`, the default of the gallery. Lane A (12 Dec 2026) drew the parts, the component sheet, the app shell and the public landing page. Lane B draws the client portal and the internal boards on the parts below. The token record and the AA table are in [`tokens/README.md`](tokens/README.md).
+
+## Parts you import
+
+| part | `dc-import` | props | what it is |
+|---|---|---|---|
+| `Header` | `<dc-import name="Header" app="dossiq" active="Dossiq" hint-size="100%,64px"></dc-import>` | `app` (dossiq, pipelinq, launchpad, files, portaliq, openregister, opencatalogi, or any label), `active` (the pinned app that carries the white underline), `create` (`uit` hides the orange New button), `menu="open"` (highlights the app menu button), `user`, `initials`, `role`, `notifications`, `placeholder` | the cobalt workspace top bar, 64 px: white emblem, mono organisation line (`data-sc-org`, filled by the chosen system), app name, app menu, pinned apps, search, the one orange (New), notifications with a hex counter, the account with a hex avatar, a hex mesh at the right |
+| `Sidebar` | `<dc-import name="Sidebar" app="dossiq" active="Mijn zaken" hint-size="264px,836px"></dc-import>` inside a `flex: 0 0 264px` column | `app` (dossiq, pipelinq; add an entry in `APPS` for another app), `active` (label of the current row, or `Instellingen`) | the white 264 px sidebar: primary button, groups with mono eyebrows, the selected row on cobalt-100 with a straight 3 px rail, counters, My views with hex bullets, a hex divider, Help and Settings. Give the host column `min-height: 100%` so it stretches |
+| `SiteHeader` | `<dc-import name="SiteHeader" active="Apps" cta="Installeer" hint-size="100%,81px"></dc-import>` | `active` (menu label), `cta` (button text) | the white site header: emblem, wordmark (`data-sc-logo`, swapped per system), five menu items, NL/EN, one cobalt button |
+| `Hero` | `<dc-import name="Hero" title="..." title2="..." lede="..." primary="..." secondary="..." eyebrow="..." hint-size="100%,620px"></dc-import>` | every text is a prop; the ring of six app hexes around the white emblem is fixed | the cobalt hero: mesh on the right half, orange hex bullet eyebrow, two-line title, orange primary CTA (the sanctioned exception on cobalt), white ghost CTA, three key figures |
+| `SiteFooter` | `<dc-import name="SiteFooter" hint-size="100%,420px"></dc-import>` | none | the footer as a `<div role="contentinfo">` (theme.js replaces every `<footer>`): cobalt-900 ground, mesh at the right, white emblem and wordmark, four columns, social buttons, two ISO hexes, the legal line in mono |
+
+`Shell.dc.html` shows Header and Sidebar around a page (eyebrow with hex bullet, title, actions, tabs, table with hex status and hex avatars, the selected row with rail, a team card, an empty state). Copy its `<main>` skeleton and its `<style>` block for an internal board. `Landing.dc.html` shows SiteHeader, Hero and SiteFooter around the public page; copy its section rhythm (80 px sections, `cn-wrap` of 1280 px, eyebrow + 40 px h2) for a portal board. `Components.dc.html` is the sheet to copy any single element from.
+
+## The rules, short
+
+- **Colours are literals from `tokens/README.md`.** The flattener turns each into its `--sc-*` role (`CONDUCTION_ROLES` in `scripts/screens/flatten.py`), so a board follows `?ds=`. Use `#21468b` for anything that acts, `#1b3a75` for its hover and for the mesh on cobalt, `#dce3f0` for the selected row and the hex avatar, `#eef2f8` for the workspace ground, `#b6c2dd` for every hairline (rendered cobalt-100 in this system), `#8095bd` for a field's edge, `#0a172f` titles, `#152d5c` text, `#4d69a4` muted. Status colours and the two partner fills stay as they are.
+- **One orange per component.** `#c64e0b` for orange text and buttons, `#f36c21` only as the hex bullet (a shape). On a cobalt surface the icon hex and the primary CTA both go orange, nothing else does.
+- **Hexes are pointy-top, never rotated,** `clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)`, height = width / 0.866. Sizes in use: bullet 12x14, dot 10x12, avatar 28x32 / 36x41 / 48x55, app icon 48x55 / 56x64, logo cell 128x148 / 132x152. A background is an SVG `<pattern>` of `<polygon>` outlines (copy the `cn-mesh-*` block from Hero and give the pattern a new id per part), never a radial gradient, never rgba.
+- **Radii:** 6 px on controls, 10 px on cards and panels, pills for chips and counters. A coloured rail is a straight 3 px inset shadow and the carrier squares that side.
+- **Type:** Figtree 700 for headings (−0.02 em), 600 for labels and buttons, 400 for text. IBM Plex Mono 500 at 11–12 px, uppercase via CSS, 0.08 em, for eyebrows, table headers, ids and key figures.
+- **Logos on white.** A partner or client mark sits on a white hex or tile; only the Conduction emblem may sit on a cobalt one.
+- **Copy:** `je`, sentence case, under 16 words, no em-dashes. Both languages: run `python3 scripts/screens/i18n.py extract --app conduction` after a board changes and fill the English in `preview/screens/i18n/en/conduction-<Board>.json`.
+
+## Register a new board
+
+Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

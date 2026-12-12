@@ -93,7 +93,7 @@ a{color:#006b99}a:hover{color:#143462}
             <div class="g-card-head"><h2 class="g-h" style="font-size: 20px">Apps</h2><a href="PtEnvironment.dc.html">Beheren</a></div>
             <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
               <sc-for list="{{ apps }}" as="a" hint-placeholder-count="8">
-                <span style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-align: center"><span class="g-sq" style="background: {{ a.color }}"></span>{{ a.name }}</span>
+                <span style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-align: center"><span class="g-sq" style="background: {{ a.color }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span>{{ a.name }}</span>
               </sc-for>
             </div>
             <span class="g-meta">8 apps aan, 4 beschikbaar. Vergaderen krijgt zaterdag een nieuwe versie.</span>
@@ -138,7 +138,8 @@ class Component extends DCLogic {
       ['2', '#143462', '#ffffff', 'SSO-koppeling: groepen uit Entra ID', 'T-2026-0412 · Joris werkt eraan · vandaag antwoord', 'In behandeling', 'g-chip-blue'],
       ['3', '#143462', '#ffffff', 'App Vergaderen: opnames bewaren', 'T-2026-0420 · vraag van team Communicatie', 'In behandeling', 'g-chip-blue']
     ].map(([n, diaBg, diaInk, title, meta, status, cls]) => ({ n, diaBg, diaInk, title, meta, status, cls }));
-    const apps = [['Bestanden', '#143462'], ['Documenten', '#006b99'], ['Mail', '#1b4d97'], ['Agenda', '#1b4d97'], ['Vergaderen', '#1a7f37'], ['Chat', '#1a7f37'], ['Zaken', '#f6ad00'], ['Formulieren', '#9a3412']].map(([name, color]) => ({ name, color }));
+    const P = { files: 'M4 7h16v12H4zM4 7l2-3h12l2 3', docs: 'M6 3h9l5 5v13H6zM14 3v6h6M9 13h6M9 17h6', mail: 'M4 5h16v14H4zM4 7l8 6 8-6', cal: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4', talk: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5', chat: 'M3 6h12v9H7l-4 3zM15 10h6v8l-3-2h-3', cases: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', forms: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4' };
+    const apps = [['Bestanden', '#143462', P.files], ['Documenten', '#006b99', P.docs], ['Mail', '#1b4d97', P.mail], ['Agenda', '#1b4d97', P.cal], ['Vergaderen', '#1a7f37', P.talk], ['Chat', '#1a7f37', P.chat], ['Zaken', '#f6ad00', P.cases], ['Formulieren', '#9a3412', P.forms]].map(([name, color, icon]) => ({ name, color, icon }));
     return { kpis, health, tickets, apps };
   }
 }

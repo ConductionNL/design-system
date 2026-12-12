@@ -55,7 +55,7 @@ a{color:#006b99}a:hover{color:#143462}
             <div style="display: flex; justify-content: space-between; align-items: center"><h2 class="g-h" style="font-size: 20px">Aan in je omgeving</h2><span class="g-meta">Een wijziging staat binnen een minuut in de werkplek.</span></div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
               <sc-for list="{{ on }}" as="a" hint-placeholder-count="8">
-                <div class="g-app"><span class="g-sq" style="background: {{ a.color }}"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px"><strong style="color: #143462">{{ a.name }}</strong><span class="g-chip {{ a.cls }}">{{ a.tag }}</span></span><span class="g-meta">{{ a.text }}</span></span><span class="g-sw" role="switch" aria-checked="true" aria-label="{{ a.name }} aan" style="background: #143462"><i style="left: 22px"></i></span></div>
+                <div class="g-app"><span class="g-sq" style="background: {{ a.color }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px"><strong style="color: #143462">{{ a.name }}</strong><span class="g-chip {{ a.cls }}">{{ a.tag }}</span></span><span class="g-meta">{{ a.text }}</span></span><span class="g-sw" role="switch" aria-checked="true" aria-label="{{ a.name }} aan" style="background: #143462"><i style="left: 22px"></i></span></div>
               </sc-for>
             </div>
           </div>
@@ -63,7 +63,7 @@ a{color:#006b99}a:hover{color:#143462}
             <h2 class="g-h" style="font-size: 20px">Beschikbaar in je pakket</h2>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
               <sc-for list="{{ off }}" as="a" hint-placeholder-count="4">
-                <div class="g-app" style="background: #f5f7fa"><span class="g-sq" style="background: {{ a.color }}"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><strong style="color: #143462">{{ a.name }}</strong><span class="g-meta">{{ a.text }}</span></span><span class="g-sw" role="switch" aria-checked="false" aria-label="{{ a.name }} uit" style="background: #6f787d"><i style="left: 2px"></i></span></div>
+                <div class="g-app" style="background: #f5f7fa"><span class="g-sq" style="background: {{ a.color }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span><span style="flex: 1; display: flex; flex-direction: column; gap: 4px"><strong style="color: #143462">{{ a.name }}</strong><span class="g-meta">{{ a.text }}</span></span><span class="g-sw" role="switch" aria-checked="false" aria-label="{{ a.name }} uit" style="background: #6f787d"><i style="left: 2px"></i></span></div>
               </sc-for>
             </div>
           </div>
@@ -108,6 +108,7 @@ a{color:#006b99}a:hover{color:#143462}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
 class Component extends DCLogic {
   renderVals() {
+    const P = { 'Bestanden': 'M4 7h16v12H4zM4 7l2-3h12l2 3', 'Documenten': 'M6 3h9l5 5v13H6zM14 3v6h6M9 13h6M9 17h6', 'Mail en agenda': 'M4 5h16v14H4zM4 7l8 6 8-6', 'Vergaderen en chat': 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5', 'Zaken': 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', 'Formulieren': 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4', 'Publiceren': 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M12 3a9 9 0 1 0 0 18', 'Start (launchpad)': 'M3 12l9-8 9 8M5 10v10h14V10', 'Projecten': 'M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v7h-4z', 'Kennisbank': 'M4 4h12l4 4v12H4zM8 10h8M8 14h8', 'Enquêtes': 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4', 'Verzamelingen': 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z', default: 'M4 4h16v16H4z' };
     const on = [
       ['Bestanden', '#143462', 'Standaard', 'g-chip-ok', '412 gebruikers · 1,84 TB · delen met 6 organisaties'],
       ['Documenten', '#006b99', 'Standaard', 'g-chip-ok', 'tekst, rekenbladen en presentaties in de browser'],
@@ -117,13 +118,13 @@ class Component extends DCLogic {
       ['Formulieren', '#9a3412', 'Voor gemeenten', 'g-chip-blue', '6 formulieren live · 213 aanvragen deze maand'],
       ['Publiceren', '#262d30', 'Voor gemeenten', 'g-chip-blue', 'Woo-documenten naar noorderwaard.nl'],
       ['Start (launchpad)', '#5a6469', 'Standaard', 'g-chip-ok', 'de startpagina van elke medewerker']
-    ].map(([name, color, tag, cls, text]) => ({ name, color, tag, cls, text }));
+    ].map(([name, color, tag, cls, text]) => ({ name, color, tag, cls, text, icon: P[name] ?? P.default }));
     const off = [
       ['Projecten', '#5a6469', 'borden en taken voor je teams'],
       ['Kennisbank', '#5a6469', 'handboeken en werkinstructies, met versies'],
       ['Enquêtes', '#5a6469', 'vragenlijsten voor inwoners en collega\'s'],
       ['Verzamelingen', '#5a6469', 'een project, zijn bestanden, taken en gesprekken bij elkaar']
-    ].map(([name, color, text]) => ({ name, color, text }));
+    ].map(([name, color, text]) => ({ name, color, text, icon: P[name] ?? P.default }));
     return { on, off };
   }
 }

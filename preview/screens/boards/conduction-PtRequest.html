@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portaal: aanvraag van een app of omgeving in drie stappen</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--sc-work-muted, #4d69a4)}
+.cn-wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.cn-card{background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box}
+.cn-card-t{background:var(--sc-work-ground, #eef2f8);border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2,.cn-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--sc-primary, #21468b);background:var(--sc-primary, #21468b);color:#ffffff;font:600 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:var(--sc-primary-deep, #1b3a75);border-color:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary, #21468b)}.cn-btn-2:hover{border-color:var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-btn-3{background:transparent;border-color:transparent;color:var(--sc-primary, #21468b)}.cn-btn-3:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-field{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);width:100%}
+.cn-field::placeholder{color:var(--sc-work-muted, #4d69a4)}
+.cn-area{width:100%;min-height:110px;box-sizing:border-box;padding:12px 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 15px/1.5 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);resize:vertical}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--sc-work-ink, #0a172f)}
+.cn-help{font-size:13px;font-weight:400;color:var(--sc-work-muted, #4d69a4)}
+.cn-step{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--sc-work-muted, #4d69a4)}
+.cn-step .cn-hex{width:28px;height:32px;background:var(--sc-primary-light, #dce3f0);color:var(--sc-primary-deep, #1b3a75);font-size:12px;font-weight:700}
+.cn-step[aria-current="step"]{color:var(--sc-work-ink, #0a172f)}
+.cn-step[aria-current="step"] .cn-hex{background:var(--sc-primary, #21468b);color:#ffffff}
+.cn-step.done .cn-hex{background:#3d7c3a;color:#ffffff}
+.cn-step-line{flex:1;height:2px;background:var(--sc-primary-light, #dce3f0);margin:0 12px}
+.cn-step-line.done{background:#3d7c3a}
+.cn-opt{display:grid;grid-template-columns:20px 1fr;gap:14px;align-items:start;padding:16px 18px;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;background:#ffffff;cursor:pointer}
+.cn-opt[aria-checked="true"]{border-color:var(--sc-primary, #21468b);box-shadow:inset 0 0 0 1px var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8)}
+.cn-radio{width:20px;height:20px;box-sizing:border-box;border:2px solid var(--sc-work-field, #8095bd);border-radius:10px;background:#ffffff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.cn-opt[aria-checked="true"] .cn-radio{border-color:var(--sc-primary, #21468b)}.cn-opt[aria-checked="true"] .cn-radio::after{content:"";width:10px;height:10px;border-radius:5px;background:var(--sc-primary, #21468b)}
+.cn-app{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 12px;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;background:#ffffff;color:var(--sc-work-text, #152d5c);text-align:center;font-size:13px;font-weight:600;line-height:1.25;cursor:pointer}
+.cn-app .cn-hex{width:48px;height:55px;background:var(--sc-primary, #21468b);color:#ffffff}
+.cn-app[aria-checked="true"]{border-color:var(--sc-primary, #21468b);box-shadow:inset 0 0 0 1px var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-work-ink, #0a172f)}
+.cn-app[aria-checked="true"] .cn-hex{background:var(--sc-accent, #c64e0b)}
+.cn-app[aria-disabled="true"]{color:var(--sc-work-muted, #4d69a4);cursor:default}
+.cn-app[aria-disabled="true"] .cn-hex{background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-muted, #4d69a4)}
+.cn-check{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:var(--sc-work-text, #152d5c)}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid var(--sc-primary, #21468b);border-radius:4px;background:var(--sc-primary, #21468b);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.cn-tl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.cn-tl li{position:relative;display:grid;grid-template-columns:20px 1fr;gap:12px;padding-bottom:16px}
+.cn-tl li::before{content:"";position:absolute;left:9px;top:18px;bottom:0;width:2px;background:var(--sc-primary-light, #dce3f0)}
+.cn-tl li:last-child::before{display:none}
+.cn-tl .cn-hex{width:14px;height:16px;margin:2px 3px 0;background:var(--sc-primary, #21468b)}
+.cn-head{font-size:16px;font-weight:700;color:var(--sc-work-ink, #0a172f);margin:0}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-pnav{display:inline-flex;align-items:center;gap:8px;height:72px;padding:0 2px;font-size:15px;font-weight:500;color:var(--sc-work-text, #152d5c);text-decoration:none;white-space:nowrap;box-shadow:inset 0 -3px 0 transparent}
+.cn-pnav:hover{color:var(--sc-primary, #21468b)}
+.cn-pnav[aria-current="page"]{color:var(--sc-primary, #21468b);font-weight:700;box-shadow:inset 0 -3px 0 var(--sc-primary, #21468b)}
+.cn-pnav .cn-count{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--sc-primary, #21468b);color:#ffffff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:var(--sc-primary, #21468b);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.cn-ib:hover{background:var(--sc-work-ground, #eef2f8)}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-pf a{font-size:14px;font-weight:500;color:var(--sc-work-text, #152d5c);text-decoration:none}
+.cn-pf a:hover{color:var(--sc-accent, #c64e0b)}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="PtRequest">
+
+<div style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); background: var(--sc-work-ground, #eef2f8); display: flex; flex-direction: column; min-height: 1400px">
+  
+
+<header data-sc-header="portal" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #b6c2dd)">
+  <a href="#inhoud" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Direct naar de inhoud</a>
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 72px; display: flex; align-items: center; gap: 32px">
+    <a href="conduction-PtHome.html" aria-label="Mijn Conduction, naar het overzicht" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--sc-work-ink, #0a172f)">
+      <img src="../assets/conduction/emblem.svg" data-sc-logo="emblem" alt="" style="height: 36px; width: 31px; display: block" data-sc-logo="emblem">
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-work-muted, #4d69a4); white-space: nowrap">Conduction</span><strong style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap">Mijn Conduction</strong></span>
+    </a>
+    <nav aria-label="Portaalmenu" style="display: flex; gap: 26px; margin-left: 8px">
+      
+        <a href="conduction-PtHome.html" class="cn-pnav" aria-current="false">Overzicht</a>
+      
+        <a href="conduction-PtTickets.html" class="cn-pnav" aria-current="false">Tickets<span class="cn-count">3</span></a>
+      
+        <a href="conduction-PtDocuments.html" class="cn-pnav" aria-current="false">Documenten</a>
+      
+        <a href="conduction-PtMessages.html" class="cn-pnav" aria-current="false">Berichten<span class="cn-count">2</span></a>
+      
+        <a href="conduction-PtEnvironment.html" class="cn-pnav" aria-current="page">Omgeving</a>
+      
+        <a href="conduction-PtTeam.html" class="cn-pnav" aria-current="false">Team</a>
+      
+    </nav>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px">
+      <button type="button" class="cn-ib" aria-label="Meldingen, 2 nieuw">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: var(--sc-primary, #21468b); color: #ffffff; font-size: 11px; font-weight: 700">2</span>
+      </button>
+      <a href="#" class="cn-ib" aria-label="Hulp"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"></path></svg></a>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-work-line, #b6c2dd); margin: 0 8px"></span>
+      <button type="button" aria-label="Menu van Fatima el Idrissi" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); cursor: pointer">
+        <span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary, #21468b); color: #ffffff; font-weight: 700; font-size: 13px">FI</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 600; color: var(--sc-work-ink, #0a172f)">Fatima el Idrissi</strong><span style="font-size: 12px; color: var(--sc-work-muted, #4d69a4)">Gemeente Zuiddrecht</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#4d69a4" aria-hidden="true" style="fill:var(--sc-work-muted, #4d69a4)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
+    <div style="background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #b6c2dd)">
+      <div class="cn-wrap" style="padding-top: 32px; padding-bottom: 28px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-highlight, #f36c21)"></span>Aanvraag · Gemeente Zuiddrecht</p>
+          <h1 class="cn-h" style="font-size: 32px">Vraag een app of omgeving aan</h1>
+          <p style="margin: 0; font-size: 15px; color: var(--sc-work-muted, #4d69a4)">Drie stappen. Je consultant neemt binnen twee werkdagen contact op met een plan en een datum.</p>
+        </div>
+        <ol aria-label="Stappen" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center; max-width: 760px">
+          <li class="cn-step done"><span class="cn-hex"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Wat wil je</li>
+          <li class="cn-step-line done" aria-hidden="true"></li>
+          <li class="cn-step" aria-current="step"><span class="cn-hex">2</span>Details</li>
+          <li class="cn-step-line" aria-hidden="true"></li>
+          <li class="cn-step"><span class="cn-hex">3</span>Bevestig</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="cn-wrap" style="width: 100%; padding-top: 24px; padding-bottom: 48px; display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start">
+      <form class="cn-card" style="padding: 28px; display: flex; flex-direction: column; gap: 28px">
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 16px; font-weight: 700; color: var(--sc-work-ink, #0a172f); padding: 0; margin-bottom: 4px">Wat vraag je aan?</legend>
+          <div role="radiogroup" aria-label="Soort aanvraag" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px">
+            
+              <div class="cn-opt" role="radio" aria-checked="true" tabindex="0"><span class="cn-radio"></span><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Een app erbij</strong><span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #4d69a4)">In je huidige omgeving, met jouw gegevens en huisstijl.</span></span></div>
+            
+              <div class="cn-opt" role="radio" aria-checked="false" tabindex="0"><span class="cn-radio"></span><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Een extra omgeving</strong><span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #4d69a4)">Test of acceptatie, los van productie.</span></span></div>
+            
+              <div class="cn-opt" role="radio" aria-checked="false" tabindex="0"><span class="cn-radio"></span><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Meer ruimte</strong><span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #4d69a4)">Gebruikers, opslag of een hogere SLA.</span></span></div>
+            
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 16px; font-weight: 700; color: var(--sc-work-ink, #0a172f); padding: 0; margin-bottom: 4px">Welke app?</legend>
+          <p style="margin: -8px 0 4px; font-size: 14px; color: var(--sc-work-muted, #4d69a4)">Apps die al in je omgeving staan, zijn grijs. Kies er één per aanvraag.</p>
+          <div role="radiogroup" aria-label="App" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px">
+            
+              <div class="cn-app" role="radio" aria-checked="true" aria-disabled="false" tabindex="0"><span class="cn-hex"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.3,20.28L11.9,10.68L10.5,9.26L9.78,9.97C9.39,10.36 8.76,10.36 8.37,9.97L7.66,9.26C7.27,8.87 7.27,8.24 7.66,7.85L13.32,2.19C13.71,1.8 14.34,1.8 14.73,2.19L15.44,2.9C15.83,3.29 15.83,3.92 15.44,4.31L14.73,5L16.15,6.43C16.54,6.04 17.17,6.04 17.56,6.43C17.95,6.82 17.95,7.46 17.56,7.85L18.97,9.26L19.68,8.55C20.07,8.16 20.71,8.16 21.1,8.55L21.8,9.26C22.19,9.65 22.19,10.29 21.8,10.68L16.15,16.33C15.76,16.72 15.12,16.72 14.73,16.33L14.03,15.63C13.63,15.24 13.63,14.6 14.03,14.21L14.73,13.5L13.32,12.09L3.71,21.7C3.32,22.09 2.69,22.09 2.3,21.7C1.91,21.31 1.91,20.67 2.3,20.28M20,19A2,2 0 0,1 22,21V22H12V21A2,2 0 0,1 14,19H20Z"></path></svg></span>Decidiq<span class="cn-mono" style="font-size: 11px; font-weight: 500">besluitvorming</span></div>
+            
+              <div class="cn-app" role="radio" aria-checked="false" aria-disabled="false" tabindex="0"><span class="cn-hex"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7.5" r="3.5"></circle><path d="M2,20V17.5C2,15.01,6.03,13,9,13S16,15.01,16,17.5V20Z"></path><rect x="18" y="5" width="4" height="2" rx="0.5"></rect><rect x="18" y="10" width="4" height="2" rx="0.5"></rect><rect x="18" y="15" width="3" height="2" rx="0.5"></rect></svg></span>Pipelinq<span class="cn-mono" style="font-size: 11px; font-weight: 500">relaties</span></div>
+            
+              <div class="cn-app" role="radio" aria-checked="false" aria-disabled="false" tabindex="0"><span class="cn-hex"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"></path></svg></span>Learniq<span class="cn-mono" style="font-size: 11px; font-weight: 500">leren</span></div>
+            
+              <div class="cn-app" role="radio" aria-checked="false" aria-disabled="false" tabindex="0"><span class="cn-hex"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path fill-rule="evenodd" d="M12 2.25A4.75 4.75 0 0 0 7.25 7v4h1.5V7a3.25 3.25 0 0 1 6.5 0v4h1.5V7A4.75 4.75 0 0 0 12 2.25Z"></path></svg></span>Keepiq<span class="cn-mono" style="font-size: 11px; font-weight: 500">wachtwoorden</span></div>
+            
+              <div class="cn-app" role="radio" aria-checked="false" aria-disabled="false" tabindex="0"><span class="cn-hex"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,5V18H21V5M4,18H9V5H4M10,18H15V5H10V18Z"></path></svg></span>Planninq<span class="cn-mono" style="font-size: 11px; font-weight: 500">planning</span></div>
+            
+              <div class="cn-app" role="radio" aria-checked="false" aria-disabled="true" tabindex="0"><span class="cn-hex"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5,3H19A2,2,0,0,1,21,5V19A2,2,0,0,1,19,21H5A2,2,0,0,1,3,19V5A2,2,0,0,1,5,3M5,5V9H19V5H5M5,11V19H9V11H5M11,11V19H19V11H11"></path><circle cx="7" cy="14" r="1.5"></circle><circle cx="7" cy="18" r="1.5"></circle><rect x="13" y="13" width="4.5" height="1.5" rx="0.5"></rect><rect x="13" y="17" width="3" height="1.5" rx="0.5"></rect></svg></span>Dossiq<span class="cn-mono" style="font-size: 11px; font-weight: 500">al actief</span></div>
+            
+          </div>
+        </fieldset>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+          <label class="cn-label">Gewenste startdatum<input type="text" class="cn-field" value="februari 2027"><span class="cn-help">Een maand is genoeg. We plannen de dag met jou.</span></label>
+          <label class="cn-label">Aantal gebruikers<input type="text" class="cn-field" value="40"><span class="cn-help">Schatting. Het aantal telt niet voor de prijs van de app.</span></label>
+          <label class="cn-label" style="grid-column: 1 / -1">Waarvoor ga je het gebruiken?<textarea class="cn-area">Besluitvorming van het college en de raad: agenda's, stukken en besluiten op één plek, met publicatie naar OpenCatalogi.</textarea><span class="cn-help">Dit helpt je consultant om de juiste zaaktypen en koppelingen voor te stellen.</span></label>
+          <label class="cn-label">Contactpersoon voor de uitrol<input type="text" class="cn-field" value="Bram Kok, b.kok@zuiddrecht.nl"></label>
+          <label class="cn-label">Koppelen met<input type="text" class="cn-field" value="OpenCatalogi, iBabs (export)"><span class="cn-help">Noem systemen of registers, wij zoeken de weg.</span></label>
+        </div>
+
+        <label class="cn-check"><span class="cn-box"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span>Ik weet dat de app gratis is en de implementatie op offerte gaat. De offerte volgt in stap 3 en pas na jouw akkoord beginnen we.</span></label>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--sc-work-line, #b6c2dd)">
+          <a href="#" class="cn-btn-3"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg>Vorige</a>
+          <div style="display: flex; gap: 10px"><a href="#" class="cn-btn-2">Bewaar als concept</a><a href="#" class="cn-btn">Verder naar bevestigen<svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></a></div>
+        </div>
+      </form>
+
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <section class="cn-card-t" aria-labelledby="h-sum" style="position: relative; padding: 28px 24px 24px 40px; display: flex; flex-direction: column; gap: 14px; margin-top: 24px">
+          <span class="cn-hex" style="position: absolute; left: -22px; top: -26px; width: 52px; height: 60px; background: var(--sc-work-ink, #0a172f); color: #ffffff"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.3,20.28L11.9,10.68L10.5,9.26L9.78,9.97C9.39,10.36 8.76,10.36 8.37,9.97L7.66,9.26C7.27,8.87 7.27,8.24 7.66,7.85L13.32,2.19C13.71,1.8 14.34,1.8 14.73,2.19L15.44,2.9C15.83,3.29 15.83,3.92 15.44,4.31L14.73,5L16.15,6.43C16.54,6.04 17.17,6.04 17.56,6.43C17.95,6.82 17.95,7.46 17.56,7.85L18.97,9.26L19.68,8.55C20.07,8.16 20.71,8.16 21.1,8.55L21.8,9.26C22.19,9.65 22.19,10.29 21.8,10.68L16.15,16.33C15.76,16.72 15.12,16.72 14.73,16.33L14.03,15.63C13.63,15.24 13.63,14.6 14.03,14.21L14.73,13.5L13.32,12.09L3.71,21.7C3.32,22.09 2.69,22.09 2.3,21.7C1.91,21.31 1.91,20.67 2.3,20.28M20,19A2,2 0 0,1 22,21V22H12V21A2,2 0 0,1 14,19H20Z"></path></svg></span>
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-highlight, #f36c21)"></span>Je aanvraag</p>
+          <h2 id="h-sum" class="cn-h" style="font-size: 20px">Decidiq in je omgeving</h2>
+          <dl style="margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 14px">
+            <dt class="cn-mono" style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px">Soort</dt><dd style="margin: 0; color: var(--sc-work-ink, #0a172f); font-weight: 500">Een app erbij</dd><dt class="cn-mono" style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px">App</dt><dd style="margin: 0; color: var(--sc-work-ink, #0a172f); font-weight: 500">Decidiq</dd><dt class="cn-mono" style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px">Start</dt><dd style="margin: 0; color: var(--sc-work-ink, #0a172f); font-weight: 500">februari 2027</dd><dt class="cn-mono" style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px">Gebruikers</dt><dd style="margin: 0; color: var(--sc-work-ink, #0a172f); font-weight: 500">40</dd><dt class="cn-mono" style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px">Koppelen</dt><dd style="margin: 0; color: var(--sc-work-ink, #0a172f); font-weight: 500">OpenCatalogi, iBabs</dd>
+          </dl>
+          <div style="display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--sc-work-line, #b6c2dd)">
+            <span style="display: flex; justify-content: space-between; font-size: 14px"><span>App en updates</span><strong style="color: var(--sc-work-ink, #0a172f)">€ 0</strong></span>
+            <span style="display: flex; justify-content: space-between; font-size: 14px"><span>Implementatie</span><strong style="color: var(--sc-work-ink, #0a172f)">op offerte</strong></span>
+            <span style="display: flex; justify-content: space-between; font-size: 14px"><span>Beheer en support</span><strong style="color: var(--sc-work-ink, #0a172f)">in je SLA Plus</strong></span>
+          </div>
+        </section>
+
+        <section class="cn-card" aria-labelledby="h-then" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="h-then" class="cn-head">Wat gebeurt daarna</h2>
+          <ol class="cn-tl">
+            
+              <li><span class="cn-hex"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f); font-weight: 600">Je consultant belt</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">Binnen twee werkdagen. Jullie lopen de aanvraag door.</span></span></li>
+            
+              <li><span class="cn-hex"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f); font-weight: 600">Offerte voor de implementatie</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">Vast bedrag, met een plan en een datum. Je ziet hem hier in het portaal.</span></span></li>
+            
+              <li><span class="cn-hex"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f); font-weight: 600">Installatie en inrichting</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">Eerst op acceptatie, dan op productie. Jij test mee.</span></span></li>
+            
+              <li><span class="cn-hex"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f); font-weight: 600">Live, met academy</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">Korte lessen voor je team. Support zit in je SLA.</span></span></li>
+            
+          </ol>
+        </section>
+
+        <section class="cn-card" aria-label="Je consultant" style="padding: 20px; display: flex; align-items: center; gap: 14px">
+          <span class="cn-hex" style="width: 48px; height: 55px; background: var(--sc-primary, #21468b); color: #ffffff; font-size: 15px; font-weight: 700">NV</span>
+          <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Noor de Vries</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Je consultant. Liever eerst bellen? Plan een half uur.</span></span>
+          <a href="#" class="cn-btn-2" style="margin-left: auto; height: 36px; padding: 0 14px; font-size: 14px">Plan</a>
+        </section>
+      </div>
+    </div>
+  </main>
+  
+
+<div role="contentinfo" class="cn-pf" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); width: 100%; box-sizing: border-box; background: #ffffff; border-top: 1px solid var(--sc-work-line, #b6c2dd)">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
+    <a href="#" aria-label="Conduction" style="display: inline-flex"><img src="../assets/conduction/emblem-grijs.svg" data-sc-logo="emblem-grijs" alt="" style="height: 28px; width: 24px; display: block" data-sc-logo="emblem-grijs"></a>
+    <nav aria-label="Portaalvoet" style="display: flex; gap: 24px">
+      <a href="#">Status</a><a href="#">Support</a><a href="#">Documentatie</a><a href="#">Privacy</a><a href="#">Voorwaarden</a>
+    </nav>
+    <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #2c5a2a"><span class="cn-hex" style="width: 10px; height: 12px; background: #3d7c3a"></span>Alle systemen werken</span>
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-work-muted, #4d69a4)">Conduction B.V. · KVK 72640124 · Amsterdam</span>
+  </div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

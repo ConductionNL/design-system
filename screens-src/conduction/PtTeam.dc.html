@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: account en team in het klantportaal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-btn.sm,.cn-btn-2.sm{height:36px;padding:0 14px;font-size:14px}
+.cn-field{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 15px 'Figtree',system-ui,sans-serif;color:#0a172f;width:100%}
+.cn-field[readonly]{background:#eef2f8;color:#152d5c}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#0a172f}
+.cn-help{font-size:13px;font-weight:400;color:#4d69a4}
+.cn-side{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:#152d5c;text-decoration:none;font-size:15px;font-weight:500}
+.cn-side:hover{background:#eef2f8;color:#152d5c}
+.cn-side[aria-current="page"]{background:#dce3f0;color:#0a172f;font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 #21468b}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:12px;font-weight:600;white-space:nowrap}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;text-align:left;padding:12px 16px;border-bottom:1px solid #b6c2dd;white-space:nowrap}
+.cn-td{font-size:15px;padding:12px 16px;border-bottom:1px solid #b6c2dd;color:#152d5c;vertical-align:middle}
+tbody tr:last-child>.cn-td{border-bottom:0}
+tbody tr:hover>.cn-td{background:#eef2f8}
+.cn-switch{width:44px;height:24px;border-radius:12px;background:#8095bd;position:relative;display:inline-block;flex:none}
+.cn-switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:#ffffff}
+.cn-switch.on{background:#21468b}.cn-switch.on::after{left:23px}
+.cn-pref{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid #b6c2dd}
+.cn-pref:last-child{border-bottom:0;padding-bottom:0}
+.cn-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;height:36px;padding:0 10px 0 12px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:500 14px 'Figtree',system-ui,sans-serif;color:#0a172f;box-sizing:border-box;min-width:150px;cursor:pointer}
+.cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
+</style>
+</helmet>
+<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; display: flex; flex-direction: column; min-height: 1700px">
+  <dc-import name="PtHeader" active="Team" hint-size="100%,73px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
+    <div style="background: #ffffff; border-bottom: 1px solid #b6c2dd">
+      <div class="cn-wrap" style="padding-top: 32px; padding-bottom: 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Account en team · Gemeente Zuiddrecht</p>
+          <h1 class="cn-h" style="font-size: 32px">Account en team</h1>
+          <p style="margin: 0; font-size: 15px; color: #4d69a4">Wie uit jouw organisatie het portaal gebruikt, wat ze mogen en hoe we je bereiken.</p>
+        </div>
+        <a href="#" class="cn-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15,14C12.33,14 7,15.33 7,18V20H23V18C23,15.33 17.67,14 15,14M6,10V7H4V10H1V12H4V15H6V12H9V10M15,12A4,4 0 0,0 19,8A4,4 0 0,0 15,4A4,4 0 0,0 11,8A4,4 0 0,0 15,12Z"></path></svg>Nodig een collega uit</a>
+      </div>
+    </div>
+
+    <div class="cn-wrap" style="width: 100%; padding-top: 24px; padding-bottom: 48px; display: grid; grid-template-columns: 248px 1fr; gap: 24px; align-items: start">
+      <nav aria-label="Instellingen" class="cn-card" style="padding: 12px; display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{ menu }}" as="m" hint-placeholder-count="5"><a href="#" class="cn-side" aria-current="{{ m.current }}">{{ m.label }}</a></sc-for>
+      </nav>
+
+      <div style="display: flex; flex-direction: column; gap: 24px; min-width: 0">
+        <section class="cn-card" aria-labelledby="h-me" style="padding: 24px; display: grid; grid-template-columns: 96px 1fr; gap: 24px">
+          <span class="cn-hex" style="width: 96px; height: 111px; background: #21468b; color: #ffffff; font-size: 30px; font-weight: 700">FI</span>
+          <div style="display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-me" class="cn-h" style="font-size: 22px">Fatima el Idrissi</h2><span style="font-size: 14px; color: #4d69a4">Informatiemanager, Gemeente Zuiddrecht · Beheerder van dit portaal</span></div><span class="cn-status" style="color: #2c5a2a"><span class="cn-hex" style="background: #3d7c3a"></span>Tweede factor aan</span></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+              <label class="cn-label">Naam<input type="text" class="cn-field" value="Fatima el Idrissi"></label>
+              <label class="cn-label">Functie<input type="text" class="cn-field" value="Informatiemanager"></label>
+              <label class="cn-label">E-mailadres<input type="email" class="cn-field" value="f.elidrissi@zuiddrecht.nl" readonly><span class="cn-help">Komt uit het account van je organisatie.</span></label>
+              <label class="cn-label">Telefoon voor storingen<input type="tel" class="cn-field" value="06 12 34 56 78"><span class="cn-help">Alleen voor een P1, buiten kantoortijd.</span></label>
+            </div>
+            <div style="display: flex; gap: 10px"><button type="button" class="cn-btn sm">Bewaar</button><a href="#" class="cn-btn-2 sm">Beheer je tweede factor</a></div>
+          </div>
+        </section>
+
+        <section class="cn-card" aria-labelledby="h-team" style="overflow: hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px 14px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-team" class="cn-head">Team</h2><span style="font-size: 14px; color: #4d69a4">Zes mensen uit je organisatie. Een beheerder nodigt uit en kent rollen toe.</span></div><span class="cn-chip">6 van 10 plekken</span></div>
+          <table style="width: 100%; border-collapse: collapse">
+            <thead><tr><th class="cn-th">Naam</th><th class="cn-th">Rol</th><th class="cn-th">Mag</th><th class="cn-th">Laatst actief</th><th class="cn-th" style="text-align: right">Actie</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ team }}" as="p" hint-placeholder-count="6">
+                <tr>
+                  <td class="cn-td"><span style="display: flex; align-items: center; gap: 12px"><span class="cn-hex" style="width: 36px; height: 41px; background: {{ p.bg }}; color: {{ p.ink }}; font-size: 12px; font-weight: 700">{{ p.initials }}</span><span style="display: flex; flex-direction: column"><strong style="color: #0a172f">{{ p.name }}</strong><span class="cn-mono">{{ p.email }}</span></span></span></td>
+                  <td class="cn-td"><button type="button" class="cn-sel" aria-haspopup="listbox">{{ p.role }}<svg width="16" height="16" viewBox="0 0 24 24" fill="#4d69a4" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></td>
+                  <td class="cn-td" style="font-size: 14px; color: #4d69a4">{{ p.can }}</td>
+                  <td class="cn-td" style="white-space: nowrap">{{ p.active }}</td>
+                  <td class="cn-td" style="text-align: right"><a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; color: {{ p.actionInk }}">{{ p.action }}</a></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </section>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+          <section class="cn-card" aria-labelledby="h-not" style="padding: 24px; display: flex; flex-direction: column; gap: 4px">
+            <h2 id="h-not" class="cn-head" style="margin-bottom: 6px">Meldingen</h2>
+            <sc-for list="{{ prefs }}" as="n" hint-placeholder-count="5">
+              <div class="cn-pref"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: #0a172f">{{ n.label }}</strong><span style="font-size: 13px; color: #4d69a4">{{ n.text }}</span></span><span class="cn-switch {{ n.cls }}" role="switch" aria-checked="{{ n.on }}" aria-label="{{ n.label }}"></span></div>
+            </sc-for>
+          </section>
+          <section class="cn-card" aria-labelledby="h-org" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <h2 id="h-org" class="cn-head">Organisatie</h2>
+            <dl style="margin: 0; display: grid; grid-template-columns: 130px 1fr; gap: 10px 12px; font-size: 14px">
+              <sc-for list="{{ org }}" as="o" hint-placeholder-count="5"><dt class="cn-mono" style="font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding-top: 2px">{{ o.k }}</dt><dd style="margin: 0; color: #0a172f; font-weight: 500">{{ o.v }}</dd></sc-for>
+            </dl>
+            <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid #b6c2dd">
+              <strong style="font-size: 14px; color: #0a172f">Inloggen via je organisatie</strong>
+              <span style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span class="cn-hex" style="width: 10px; height: 12px; background: #3d7c3a"></span>Gekoppeld aan Entra ID van zuiddrecht.nl sinds 2 mei 2024</span>
+              <a href="#" style="font-size: 14px; font-weight: 600; text-decoration: none">Beheer de koppeling</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+  <dc-import name="PtFooter" hint-size="100%,73px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      menu: [['Mijn account'], ['Team', true], ['Meldingen'], ['Organisatie'], ['Beveiliging']].map(([label, on]) => ({ label, current: on ? 'page' : 'false' })),
+      team: [
+        ['Fatima el Idrissi', 'FI', 'f.elidrissi@zuiddrecht.nl', 'Beheerder', 'Alles, ook team en contract', 'Nu online', 'Dat ben jij', '#4d69a4', true],
+        ['Bram Kok', 'BK', 'b.kok@zuiddrecht.nl', 'Technisch', 'Tickets, omgeving, koppelingen', 'Vandaag', 'Bewerk', '#21468b'],
+        ['Lotte Hendriks', 'LH', 'l.hendriks@zuiddrecht.nl', 'Financieel', 'Facturen en contract', 'Gisteren', 'Bewerk', '#21468b'],
+        ['Daan Mulder', 'DM', 'd.mulder@zuiddrecht.nl', 'Melder', 'Tickets melden en volgen', '8 december', 'Bewerk', '#21468b'],
+        ['Sanne de Boer', 'SB', 's.deboer@zuiddrecht.nl', 'Melder', 'Tickets melden en volgen', '28 november', 'Bewerk', '#21468b'],
+        ['Youssef Amrani', 'YA', 'y.amrani@zuiddrecht.nl', 'Melder', 'Uitnodiging verstuurd', 'Nog niet ingelogd', 'Stuur opnieuw', '#21468b']
+      ].map(([name, initials, email, role, can, active, action, actionInk, me]) => ({ name, initials, email, role, can, active, action, actionInk, bg: me ? '#21468b' : '#dce3f0', ink: me ? '#ffffff' : '#1b3a75' })),
+      prefs: [
+        ['Antwoord op een ticket', 'Direct per e-mail, ook buiten kantoortijd', true], ['Storing of onderhoud', 'E-mail en sms naar je storingsnummer', true],
+        ['Nieuwe factuur', 'E-mail naar financieel en jou', true], ['Weekoverzicht', 'Elke maandag: tickets, gebruik en wat eraan komt', false],
+        ['Nieuws van Conduction', 'Releases en academy, hooguit eens per maand', false]
+      ].map(([label, text, on]) => ({ label, text, on: on ? 'true' : 'false', cls: on ? 'on' : '' })),
+      org: [{ k: 'Organisatie', v: 'Gemeente Zuiddrecht' }, { k: 'Klantnummer', v: 'K-2024-031' }, { k: 'Domein', v: 'zuiddrecht.nl' }, { k: 'Contract', v: 'CON-2024-031, tot 31 december 2027' }, { k: 'Factuuradres', v: 'crediteuren@zuiddrecht.nl' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

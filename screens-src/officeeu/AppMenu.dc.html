@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Office EU: appmenu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#175cd3}a:hover{color:#1570ef}
+.o-h{font-family:'Montserrat',system-ui,sans-serif;color:#020434;font-weight:600;margin:0;line-height:1.2}
+.o-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border-radius:12px;text-decoration:none;box-sizing:border-box;background:#ffffff;border:1px solid #e9eaeb}
+.o-tile:hover{border-color:#1570ef}
+.o-tile[aria-current="page"]{background:#eff8ff;border-color:#1570ef}
+.o-tile:focus-visible{outline:2px solid #1570ef;outline-offset:2px}
+.o-sq{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#ffffff}
+</style>
+</helmet>
+<div style="font-family: 'Montserrat', system-ui, sans-serif; color: #181d27; background: #fafafa; width: 1440px; height: 760px; position: relative; overflow: hidden">
+  <dc-import name="Header" app="Start" menu="open" active="Start" hint-size="100%,68px"></dc-import>
+  <div aria-hidden="true" style="position: absolute; left: 232px; top: 66px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 10px solid #ffffff"></div>
+  <div role="menu" aria-labelledby="appmenu-titel" style="position: absolute; left: 126px; top: 76px; width: 820px; box-sizing: border-box; background: #ffffff; border: 1px solid #e9eaeb; border-radius: 16px; box-shadow: 0 2px 8px 0 rgba(2, 4, 52, 0.05); padding: 20px 24px 18px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h2 id="appmenu-titel" class="o-h" style="font-size: 20px">Office EU apps</h2>
+      <span style="font-size: 13px; color: #535862">Sleep een app naar de bovenbalk om hem vast te zetten</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ suite }}" as="a" hint-placeholder-count="8">
+        <a href="{{ a.href }}" role="menuitem" draggable="true" aria-current="{{ a.current }}" class="o-tile">
+          <span class="o-sq" style="background: {{ a.color }}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span>
+          <span style="font-size: 14px; font-weight: 600; color: #181d27; text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">{{ a.name }}<sc-if value="{{ a.live }}" hint-placeholder-val="{{ false }}"><span aria-label="live" style="width: 8px; height: 8px; border-radius: 4px; background: #00979e; display: inline-block"></span></sc-if></span>
+          <span style="font-size: 12px; color: #535862; text-align: center; line-height: 1.25">{{ a.sub }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div aria-hidden="true" style="height: 4px; margin: 2px 0 0; border-radius: 2px; background: linear-gradient(90deg, #020434 0 calc(100% - 96px), #ffe600 calc(100% - 96px))"></div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h3 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #535862">Werk van het team</h3>
+      <span style="font-size: 13px; color: #535862">Conduction-apps in dezelfde schil</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ team }}" as="a" hint-placeholder-count="4">
+        <a href="{{ a.href }}" role="menuitem" draggable="true" aria-current="{{ a.current }}" class="o-tile">
+          <span class="o-sq" style="background: #eff8ff; color: #020434"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span>
+          <span style="font-size: 14px; font-weight: 600; color: #181d27; text-align: center; line-height: 1.25">{{ a.name }}</span>
+          <span style="font-size: 12px; color: #535862; text-align: center; line-height: 1.25">{{ a.sub }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #e9eaeb; font-size: 14px">
+      <a href="#" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none">Appmenu instellen<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+      <span style="color: #535862">7 EU-apps, 1 live · 4 teamapps</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const suite = [
+      ['Start', 'launchpad, je startpagina', 'LpWorkspace.dc.html', '#020434', 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z', false],
+      ['EU Drive', 'bestanden, delen, samenwerken', '#', '#c11605', 'M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18zM12 16v-5m0 0-2 2m2-2 2 2', true],
+      ['EU Docs', 'documenten, ook .docx', '#', '#491c84', 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5', false],
+      ['EU Spreadsheet', 'rekenbladen, ook .xlsx', '#', '#7d4e24', 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', false],
+      ['EU Presentation', 'presentaties met sjablonen', '#', '#00979e', 'M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4', false],
+      ['EU Calendar', 'agenda, uitnodigingen, herinneringen', '#', '#aa0059', 'M4 5h16v15H4zM8 3v4M16 3v4M4 10h16', false],
+      ['EU Talk', 'videobellen en chat', '#', '#0034aa', 'M4 6h12v9H9l-4 3zM16 9h4v9l-3-2h-5', false],
+      ['EU Email', 'versleutelde e-mail zonder advertenties', '#', '#02a324', 'M3 6h18v12H3zM3 7l9 6 9-6', false]
+    ].map(([name, sub, href, color, icon, live]) => ({ name, sub, href, color, icon, live, current: name === 'Start' ? 'page' : 'false' }));
+    const team = [
+      ['Klantzaken', 'dossiq: migraties, onboarding, support', 'DqCases.dc.html', 'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5'],
+      ['Partners', 'pipelinq: leads en partnerprogramma', '#', 'M4 4h16l-6 8v6l-4 2v-8z'],
+      ['Facturen', 'shillinq: abonnementen en facturen', '#', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4'],
+      ['Thema', 'thematiq: de huisstijl van Office EU', '#', 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5S13 18 12 18a2 2 0 0 1 0-4h2a4 4 0 0 0 4-4c0-4-3-7-6-7zM8 12h.01M10 8h.01M15 8h.01']
+    ].map(([name, sub, href, icon]) => ({ name, sub, href, icon, current: 'false' }));
+    return { suite, team };
+  }
+}
+</script>
+</body>
+</html>

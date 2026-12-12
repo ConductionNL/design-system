@@ -22,7 +22,37 @@ Office EU looks like its website: a navy bar on top, white pages on a near-white
 - **Elevation:** cards are flat with a 1 px edge; the app menu, popovers and the sign-in card cast `0 2px 8px rgba(2, 4, 52, 0.05)`, the site's own shadow.
 - **Dark:** grounds `#06060F` and `#0A0B2E`, raised `#1B1D49`, text `#E4E4EF`, muted `#B8B9CC`, link `#2E90FA`, the tag stays yellow. All four values sit in office.eu's CSS.
 
+## EU Drive: the Files boards
+
+The `Files*` boards draw Nextcloud Files as EU Drive, office.eu's live product. They are a theme plus light overrides of Files, not another app: the left navigation is Files' own tree (All files, Recent, Favourites, the three share views, Tags, Deleted files) with the storage quota and an "Opgeslagen in de EU" line; the breadcrumbs, the New button, the list, the grid, the selection bar, the details sidebar with its four tabs and the viewer are the Files components in the set's tokens.
+
+- **Folders** are the action blue `#1570EF`, as Nextcloud colours them with the primary. **Files** carry a 32 px square in the colour of the product that opens them: EU Docs `#491C84`, EU Spreadsheet `#7D4E24`, EU Presentation `#00979E`, images `#AA0059`, PDF and text `#535862`. The squares hold a white line icon only, never text, because white on the presentation teal is 3.55 : 1 (a UI graphic, not text).
+- **Thumbnails** in the grid are a product-coloured 6 px strip and a tinted ground (`#F4EFFA`, `#F7F1EC`, `#E9F6F6`, `#F9EEF4`, `#EFF0F7`) with a white page on it; the first line of the page is in the product colour. The build lane replaces them with real previews; the strip and the tint stay.
+- **Selection** is the blue tint `#EFF8FF` with the 4 px blue rail, the same as a selected case in Dossiq; the selection bar sits on `#EFF8FF` with a `#B2DDFF` edge.
+- **Today** and **the current version** carry the small EU tag; a search match is `<mark>` in the tag's yellow with navy text.
+- **The EU data residency note** is the teal shield `#007A80` with text on the soft ground `#EFF0F7`; it appears in the sidebar quota block, under the list, in the Sharing tab and in the viewer.
+- **The viewer** keeps the navy header, adds a white document bar and a white toolbar, puts the page on `#EFF0F7` and the comments to the right. The page opens with the tag line.
+
 ## Contrast (WCAG 2.x, measured)
+
+Pairs added by the Files boards:
+
+| pair | ratio |
+|---|---|
+| white icon on EU Docs `#491C84` / EU Spreadsheet `#7D4E24` / image `#AA0059` / grey `#535862` | 11.8 / 7.0 / 7.4 / 7.1 : 1 |
+| white icon on EU Presentation `#00979E` (UI graphic only, never text) | 3.55 : 1 |
+| docs text `#491C84` on its tint `#F4EFFA` / sheet text `#7D4E24` on `#F7F1EC` / teal text `#007A80` on `#E9F6F6` (the product chips) | 10.4 / 6.3 / 4.6 : 1 |
+| navy `#020434` on the search mark `#FFE600` | 15.5 : 1 |
+| link `#175CD3` on the soft ground `#EFF0F7` / on the tint `#EFF8FF` | 5.3 / 5.6 : 1 |
+| text `#2E2E39` / muted `#535862` on the tint `#EFF8FF` (selected rows, the selection bar) | 12.5 / 6.7 : 1 |
+| text `#2E2E39` / muted `#535862` on the soft ground `#EFF0F7` (quota block, the residency note) | 11.8 / 6.3 : 1 |
+| dashed drop-zone edge `#717680` on white (UI) | 4.6 : 1 |
+| blue folder `#1570EF` on white (UI graphic) | 4.6 : 1 |
+| success `#008138` (Opgeslagen) / error `#BF000F` (Verwijderen) on white | 5.0 / 6.5 : 1 |
+
+The thumbnail page edge `#E4E4EF` on a tint and the `#B2DDFF` edge of the selection bar are decorative (1.1 and 1.3 : 1); nothing a user needs relies on them.
+
+Pairs of the set:
 
 | pair | ratio |
 |---|---|
@@ -59,4 +89,5 @@ The card edge `#E4E4EF` (1.3 : 1) and the hairline `#E9EAEB` (1.2 : 1) are decor
 - **Logos:** `../logos/`, verbatim copies of `https://office.eu/icons/office-eu-logo.svg` (`logo.svg`, navy), `https://office.eu/icons/office-footer-logo.svg` (`logo-wit.svg`, white with the yellow tag) and `https://office.eu/icons/office-eu-product.svg` (`emblem.svg` and `emblem-wit.svg`, the tag alone, 40 by 40). `emblem-grijs.svg` is the mark recoloured `#717680` with white letters. The favicon `https://office.eu/icon.png` is the same mark in navy. Copyright EUfforic Europe B.V.; used with permission as a partner.
 - **Typeface:** Montserrat (SIL Open Font License 1.1, Google Fonts), the typeface office.eu serves itself (`@font-face Montserrat` 300 to 600 in its CSS), so no substitute is needed.
 - **Product tiles:** the seven app colours of the site's suite row, `/icons/eu-*.svg`: calendar `#AA0059`, spreadsheet `#7D4E24`, email `#02A324`, talk `#0034AA`, drive `#C11605`, docs `#491C84`, presentation `#00979E`. Drawn as flat squares on the boards; the site's own icons are not copied.
+- **Nextcloud Files structure** on the `Files*` boards: the navigation views, breadcrumbs, the New menu, list and grid, the selection bar, the details sidebar tabs (Details, Activity, Sharing, Versions) and the viewer follow Nextcloud Files 31 and nextcloud-vue (`NcAppNavigation`, `NcBreadcrumbs`, `NcAppSidebar`). The viewer is drawn as EU Docs, office.eu's announced editor, in a richdocuments-style full-page frame.
 - **Facts on the boards:** Office EU is built on Nextcloud Hub (office.eu/partners), is run by EUfforic Europe B.V., Doctor Kuyperstraat 10, 2514 BB The Hague, KvK 98746243 (site footer), won the Computable Award 2026 for tech start-up (office.eu/media), and migrates from Microsoft 365 and Google Workspace through an audriga-backed self-service flow (office.eu/migration). EU Drive is live; EU Docs, EU Spreadsheet, EU Presentation, EU Calendar, EU Talk and EU Email are announced. All customers, people, numbers and amounts on the boards are fictional.

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>DAWO: bovenbalk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;family=Nunito:wght@800&amp;display=swap">
+<style>
+body{margin:0}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f6ad00;outline-offset:2px}
+.g-seam{display:flex;height:4px}.g-seam span{flex:1}.g-seam span:first-child{background:#f6ad00}.g-seam span:last-child{background:#00a1e5}
+.g-pin{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:6px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;color:#e6edf7}
+.g-pin:hover{background:#1b4d97;color:#ffffff}
+.g-pin[aria-current="page"]{background:#1b4d97;color:#ffffff;font-weight:700;box-shadow:inset 0 -3px 0 #f6ad00;border-radius:6px 6px 0 0}
+.g-icon{width:40px;height:40px;border:0;border-radius:6px;background:transparent;color:#e6edf7;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.g-icon:hover{background:#1b4d97;color:#ffffff}
+.g-btn-y{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 14px 0 12px;border-radius:6px;border:1px solid #f6ad00;background:#f6ad00;color:#143462;font:700 14px 'Nunito Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.g-btn-y:hover{background:#ffc200}
+.g-dia{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#f6ad00;color:#143462;font-size:11px;font-weight:800;line-height:1;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);flex:none}
+</style>
+</helmet>
+<header data-sc-header="app" style="font-family: 'Nunito Sans', system-ui, sans-serif; color: #ffffff; width: 100%; box-sizing: border-box; background: #143462">
+  <div class="g-seam" aria-hidden="true"><span></span><span></span></div>
+  <div style="min-height: 64px; padding: 0 20px 0 24px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 14px">
+      <a href="LpWorkspace.dc.html" aria-label="DAWO, {{ app }}" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #ffffff; text-decoration: none">
+        <img src="/_blob/cg-emblem-wit" alt="" style="height: 30px; width: 34px; flex: none">
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org style="font-size: 11px; color: #a9bad6; white-space: nowrap">Gemeente Noorderwaard</span><strong style="font-size: 16px; font-weight: 700; white-space: nowrap">{{ app }}</strong></span>
+      </a>
+      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: #1b4d97"></span>
+      <button type="button" class="g-icon" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="{{ menuOpen }}" style="background: {{ menuBg }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,4h4v4H4V4z M10,4h4v4h-4V4z M16,4h4v4h-4V4z M4,10h4v4H4V10z M10,10h4v4h-4V10z M16,10h4v4h-4V10z M4,16h4v4H4V16z M10,16h4v4h-4V16z M16,16h4v4h-4V16z"></path></svg>
+      </button>
+      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 2px">
+        <sc-for list="{{ pins }}" as="p" hint-placeholder-count="5">
+          <a href="{{ p.href }}" class="g-pin" aria-current="{{ p.current }}">{{ p.name }}</a>
+        </sc-for>
+      </nav>
+    </div>
+    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 420px; position: relative">
+      <label for="cg-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#a9bad6" style="position: absolute; left: 14px; top: 11px" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="cg-zoek" type="search" placeholder="{{ placeholder }}" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 14px 0 42px; border: 1px solid #1b4d97; border-radius: 6px; background: #1b4d97; font: 400 14px 'Nunito Sans', system-ui, sans-serif; color: #ffffff">
+    </form>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      <sc-if value="{{ createBar }}" hint-placeholder-val="{{ true }}">
+        <button type="button" class="g-btn-y" aria-haspopup="menu" style="margin-right: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>{{ create }}</button>
+      </sc-if>
+      <button type="button" class="g-icon" aria-label="Meldingen, {{ notifications }} nieuw" style="position: relative; width: 44px; height: 44px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span class="g-dia" style="position: absolute; top: 2px; right: 0">{{ notifications }}</span>
+      </button>
+      <button type="button" class="g-icon" aria-label="Contacten"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: #1b4d97; margin: 0 6px"></span>
+      <button type="button" aria-label="Menu van {{ user }}" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 14px 'Nunito Sans', system-ui, sans-serif; color: #ffffff; cursor: pointer">
+        <span style="width: 36px; height: 36px; background: #f6ad00; color: #143462; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%)">{{ initials }}</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 14px; font-weight: 700">{{ user }}</strong><span style="font-size: 12px; color: #a9bad6">{{ role }}</span></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#a9bad6" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"dossiq"},"placeholder":{"editor":"text","default":"Zoek een zaak, bestand of collega"},"role":{"editor":"text","default":"Burgerzaken"},"user":{"editor":"text","default":"Mohammed el Idrissi"},"initials":{"editor":"text","default":"MI"},"create":{"editor":"text","default":"uit"},"active":{"editor":"text","default":""},"menu":{"editor":"text","default":""},"notifications":{"editor":"text","default":"3"},"$preview":{"width":1440,"height":68}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? '';
+    const LABEL = { dossiq: 'Zaken', launchpad: 'Start', files: 'Bestanden', Start: 'Start' };
+    const names = [['Start', 'LpWorkspace.dc.html'], ['Bestanden', '#'], ['Mail', '#'], ['Agenda', '#'], ['Zaken', 'DqCases.dc.html']];
+    const pins = names.map(([name, href]) => ({ name, href, current: name.toLowerCase() === String(active).toLowerCase() ? 'page' : 'false' }));
+    const create = this.props.create ?? 'uit';
+    const menuOpen = String(this.props.menu ?? '') === 'open';
+    return {
+      app: LABEL[this.props.app ?? 'dossiq'] ?? (this.props.app ?? 'dossiq'), placeholder: this.props.placeholder ?? 'Zoek een zaak, bestand of collega',
+      role: this.props.role ?? 'Burgerzaken', user: this.props.user ?? 'Mohammed el Idrissi', initials: this.props.initials ?? 'MI',
+      notifications: this.props.notifications ?? '3',
+      pins, createBar: create !== 'uit', create,
+      menuOpen: menuOpen ? 'true' : 'false', menuBg: menuOpen ? '#1b4d97' : 'transparent'
+    };
+  }
+}
+</script>
+</body>
+</html>

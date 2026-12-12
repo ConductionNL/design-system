@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Mijn commonground.nu: overzicht</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;family=Nunito:wght@800&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#006b99}a:hover{color:#143462}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #143462;outline-offset:2px}
+.g-h{font-family:'Nunito Sans',system-ui,sans-serif;color:#143462;font-weight:700;margin:0;line-height:1.2}
+.g-eyebrow{font-family:'Nunito','Nunito Sans',system-ui,sans-serif;font-weight:800;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;color:#006b99}
+.g-card{background:#ffffff;border:1px solid #e3e3e3;border-radius:12px;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:14px}
+.g-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.g-card-head a{font-size:14px;font-weight:700;text-decoration:none}
+.g-btn,.g-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;font:700 14px 'Nunito Sans',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.g-btn{border:1px solid #143462;background:#143462;color:#ffffff}.g-btn:hover{background:#1b4d97}
+.g-btn-2{border:1px solid #6f787d;background:#ffffff;color:#143462}.g-btn-2:hover{border-color:#143462}
+.g-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#f5f5f5;color:#262d30;font-size:12px;font-weight:600;white-space:nowrap;line-height:18px}
+.g-chip-blue{background:#ebf8fd;color:#006b99}.g-chip-ok{background:#e8f5ec;color:#1a7f37}.g-chip-warn{background:#fff4e5;color:#9a3412}.g-chip-cream{background:#ffefcd;color:#262d30}
+.g-dia{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:#143462;color:#ffffff;font-size:11px;font-weight:800;line-height:1;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);flex:none}
+.g-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.g-status::before{content:"";width:8px;height:8px;background:currentColor;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.g-kpi strong{font-size:30px;font-weight:800;color:#143462;line-height:1;font-variant-numeric:tabular-nums}
+.g-kpi span{font-size:13px;color:#5a6469}
+.g-row{display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-top:1px solid #e3e3e3;text-decoration:none;color:#262d30;font-size:14px}
+.g-row:hover .t{text-decoration:underline}
+.g-row .t{font-weight:700;color:#143462}
+.g-meta{font-size:13px;color:#5a6469}
+.g-bar{height:8px;border-radius:4px;background:#eef1f5;overflow:hidden}
+.g-bar span{display:block;height:8px;background:#00a1e5}
+.g-sq{width:40px;height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#ffffff;flex:none}
+</style>
+</helmet>
+<div style="font-family: 'Nunito Sans', system-ui, sans-serif; color: #262d30; background: #f5f7fa; min-height: 1700px; display: flex; flex-direction: column">
+  <dc-import name="PtHeader" signed-in="{{ true }}" active="Overzicht" hint-size="100%,128px"></dc-import>
+  <main id="inhoud" style="flex: 1">
+    <div style="max-width: 1212px; margin: 0 auto; padding: 32px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="g-eyebrow">Overzicht</span>
+          <h1 class="g-h" style="font-size: 32px">Goedemorgen Sanne, alles werkt</h1>
+          <span style="font-size: 15px; color: #5a6469">DAWO van Gemeente Noorderwaard · noorderwaard.commonground.nu · pakket Gemeente · laatste controle 09.12 uur</span>
+        </div>
+        <div style="display: flex; gap: 10px"><a href="PtUsers.dc.html" class="g-btn-2">Gebruiker uitnodigen</a><a href="PtTickets.dc.html" class="g-btn">Ticket aanmaken</a></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+          <a href="{{ k.href }}" class="g-card g-kpi" style="gap: 8px; text-decoration: none"><span style="display: flex; justify-content: space-between; align-items: center"><span class="g-status" style="color: {{ k.color }}">{{ k.state }}</span></span><strong>{{ k.n }}</strong><span>{{ k.label }}</span></a>
+        </sc-for>
+      </div>
+
+      <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 24px; align-items: start">
+        <div style="display: flex; flex-direction: column; gap: 24px">
+          <div class="g-card">
+            <div class="g-card-head"><h2 class="g-h" style="font-size: 20px">Gezondheid van je omgeving</h2><a href="PtEnvironment.dc.html">Naar de omgeving</a></div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+              <sc-for list="{{ health }}" as="h" hint-placeholder-count="6">
+                <div style="display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid #e3e3e3; border-radius: 6px"><span class="g-status" style="color: {{ h.color }}; margin-top: 2px"></span><span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong>{{ h.name }}</strong><span class="g-meta">{{ h.text }}</span></span></div>
+              </sc-for>
+            </div>
+          </div>
+          <div class="g-card">
+            <div class="g-card-head"><h2 class="g-h" style="font-size: 20px">Opslag en gebruikers</h2><a href="PtOrder.dc.html">Uitbreiden</a></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+              <div style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; justify-content: space-between; font-size: 14px"><strong>Opslag</strong><span class="g-meta">1,84 van 2 TB (92%)</span></span><div class="g-bar"><span style="width: 92%; background: #9a3412"></span></div><span class="g-meta">Bijna vol. Breid uit met 2 TB voor € 80 per maand, of ruim oude versies op.</span></div>
+              <div style="display: flex; flex-direction: column; gap: 8px"><span style="display: flex; justify-content: space-between; font-size: 14px"><strong>Gebruikers</strong><span class="g-meta">412 van 420 licenties</span></span><div class="g-bar"><span style="width: 98%"></span></div><span class="g-meta">8 licenties vrij. Het aantal mag elke maand anders zijn.</span></div>
+            </div>
+          </div>
+          <div class="g-card">
+            <div class="g-card-head"><h2 class="g-h" style="font-size: 20px">Open tickets</h2><a href="PtTickets.dc.html">Alle tickets</a></div>
+            <div style="display: flex; flex-direction: column">
+              <sc-for list="{{ tickets }}" as="t" hint-placeholder-count="3">
+                <a href="PtTickets.dc.html" class="g-row"><span class="g-dia" style="background: {{ t.diaBg }}; color: {{ t.diaInk }}">{{ t.n }}</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="t">{{ t.title }}</span><span class="g-meta">{{ t.meta }}</span></span><span class="g-chip {{ t.cls }}">{{ t.status }}</span></a>
+              </sc-for>
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 24px">
+          <div class="g-card" style="background: #143462; border-color: #143462; color: #ffffff">
+            <span class="g-eyebrow" style="color: #f6ad00">Volgende update</span>
+            <strong style="font-size: 20px; font-weight: 700; line-height: 1.3">Nextcloud 33.0.2, zaterdag 20 december, 02.00 uur</strong>
+            <span style="font-size: 14px; line-height: 1.5; color: #e6edf7">Je omgeving is 10 minuten niet bereikbaar. Je testomgeving kreeg de update al: kijk of je koppelingen nog werken.</span>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap"><a href="PtEnvironment.dc.html" class="g-btn" style="background: #f6ad00; border-color: #f6ad00; color: #143462">Wat verandert er</a><a href="#" class="g-btn-2" style="background: transparent; color: #ffffff; border-color: #a9bad6">Verplaatsen</a></div>
+          </div>
+          <div class="g-card">
+            <div class="g-card-head"><h2 class="g-h" style="font-size: 20px">Apps</h2><a href="PtEnvironment.dc.html">Beheren</a></div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{ apps }}" as="a" hint-placeholder-count="8">
+                <span style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-align: center"><span class="g-sq" style="background: {{ a.color }}"></span>{{ a.name }}</span>
+              </sc-for>
+            </div>
+            <span class="g-meta">8 apps aan, 4 beschikbaar. Vergaderen krijgt zaterdag een nieuwe versie.</span>
+          </div>
+          <div class="g-card">
+            <div class="g-card-head"><h2 class="g-h" style="font-size: 20px">Contract en facturen</h2><a href="PtInvoices.dc.html">Bekijken</a></div>
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+              <span style="display: flex; justify-content: space-between"><span class="g-meta">Pakket</span><strong>Gemeente, 420 licenties</strong></span>
+              <span style="display: flex; justify-content: space-between"><span class="g-meta">Per maand</span><strong>€ 1.340,00 zonder btw</strong></span>
+              <span style="display: flex; justify-content: space-between"><span class="g-meta">Laatste factuur</span><span style="display: inline-flex; gap: 8px; align-items: center"><strong>december 2026</strong><span class="g-chip g-chip-ok">Betaald</span></span></span>
+              <span style="display: flex; justify-content: space-between"><span class="g-meta">Verwerkersovereenkomst</span><strong>getekend 3 mrt 2026</strong></span>
+            </div>
+          </div>
+          <div class="g-card" style="flex-direction: row; align-items: center; gap: 14px"><span aria-hidden="true" style="width: 44px; height: 44px; background: #ebf8fd; color: #143462; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; clip-path: polygon(50% 0,100% 50%,50% 100%,0 50%); flex: none">JB</span><span style="display: flex; flex-direction: column; gap: 2px; font-size: 14px"><strong>Joris Bakker is je aanspreekpunt</strong><span class="g-meta">Werkdagen 8 tot 18 uur, 020 000 0000 (voorbeeldnummer). Storingen: dag en nacht via een ticket.</span></span></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <dc-import name="PtFooter" hint-size="100%,380px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kpis = [
+      ['Alles werkt', '#1a7f37', '99,98%', 'beschikbaar deze maand', 'PtEnvironment.dc.html'],
+      ['412 actief', '#1a7f37', '412', 'gebruikers, 8 licenties vrij', 'PtUsers.dc.html'],
+      ['Bijna vol', '#9a3412', '92%', 'van 2 TB opslag in gebruik', 'PtOrder.dc.html'],
+      ['8 aan', '#006b99', '8', 'apps aan, 4 beschikbaar', 'PtEnvironment.dc.html'],
+      ['1 gepland', '#006b99', '4', 'open tickets, 1 wacht op jou', 'PtTickets.dc.html']
+    ].map(([state, color, n, label, href]) => ({ state, color, n, label, href }));
+    const health = [
+      ['Werkplek', '#1a7f37', 'noorderwaard.commonground.nu, 212 ms'],
+      ['Inloggen (SSO)', '#1a7f37', 'Entra ID, laatste login 1 min geleden'],
+      ['Mail', '#1a7f37', 'in en uit, geen wachtrij'],
+      ['Back-up', '#1a7f37', 'vannacht 02.14 uur, 1,84 TB'],
+      ['Testomgeving', '#006b99', 'op 33.0.2, update geslaagd'],
+      ['Certificaat', '#1a7f37', 'geldig tot 4 feb 2027, vernieuwt vanzelf']
+    ].map(([name, color, text]) => ({ name, color, text }));
+    const tickets = [
+      ['1', '#f6ad00', '#143462', 'Opslag uitbreiden naar 4 TB', 'T-2026-0418 · wacht op jouw akkoord sinds gisteren', 'Wacht op jou', 'g-chip-warn'],
+      ['2', '#143462', '#ffffff', 'SSO-koppeling: groepen uit Entra ID', 'T-2026-0412 · Joris werkt eraan · vandaag antwoord', 'In behandeling', 'g-chip-blue'],
+      ['3', '#143462', '#ffffff', 'App Vergaderen: opnames bewaren', 'T-2026-0420 · vraag van team Communicatie', 'In behandeling', 'g-chip-blue']
+    ].map(([n, diaBg, diaInk, title, meta, status, cls]) => ({ n, diaBg, diaInk, title, meta, status, cls }));
+    const apps = [['Bestanden', '#143462'], ['Documenten', '#006b99'], ['Mail', '#1b4d97'], ['Agenda', '#1b4d97'], ['Vergaderen', '#1a7f37'], ['Chat', '#1a7f37'], ['Zaken', '#f6ad00'], ['Formulieren', '#9a3412']].map(([name, color]) => ({ name, color }));
+    return { kpis, health, tickets, apps };
+  }
+}
+</script>
+</body>
+</html>

@@ -12,6 +12,15 @@ Conduction's own house style as boards: the flagship behind `?ds=conduction`, th
 | `Hero` | `<dc-import name="Hero" title="..." title2="..." lede="..." primary="..." secondary="..." eyebrow="..." hint-size="100%,620px"></dc-import>` | every text is a prop; the ring of six app hexes around the white emblem is fixed | the cobalt hero: mesh on the right half, orange hex bullet eyebrow, two-line title, orange primary CTA (the sanctioned exception on cobalt), white ghost CTA, three key figures |
 | `SiteFooter` | `<dc-import name="SiteFooter" hint-size="100%,420px"></dc-import>` | none | the footer as a `<div role="contentinfo">` (theme.js replaces every `<footer>`): cobalt-900 ground, mesh at the right, white emblem and wordmark, four columns, social buttons, two ISO hexes, the legal line in mono |
 
+Lane B (12 Dec 2026) added two portal parts on the same rules:
+
+| part | `dc-import` | props | what it is |
+|---|---|---|---|
+| `PtHeader` | `<dc-import name="PtHeader" active="Tickets" hint-size="100%,73px"></dc-import>` | `active` (Overzicht, Tickets, Documenten, Berichten, Omgeving, Team), `user`, `initials`, `org`, `notifications` | the white 72 px head of Mijn Conduction: emblem, mono organisation line (`data-sc-org`), the portal name, six menu items with kobalt counters, notifications with a hex counter, Help, the customer's account with a kobalt hex avatar |
+| `PtFooter` | `<dc-import name="PtFooter" hint-size="100%,73px"></dc-import>` | none | the white portal foot as a `<div role="contentinfo">`: grey emblem, five links, the system status with a forest hex, the legal line in mono |
+
+A portal page is `PtHeader`, a white title bar (`cn-wrap` of 1280 px, eyebrow with hex bullet, 32 px h1, one-line lede, the actions at the right, tabs when the page has views), the content on cobalt-50 as a grid of `1fr` plus a 340 to 380 px column of cards, then `PtFooter`. `PtHome.dc.html` is the one page with a kobalt head band (mesh at the right, the orange CTA) and key figures hanging over its edge. Block 11 of `Components.dc.html` holds the parts these boards added: key figure, step bar, agreement bar, timeline, conversation bubble, availability per day and the app tile. An internal board imports `Header` and `Sidebar` like `Shell`; `LpToday.dc.html` is the dashboard without a sidebar, `PqCustomer.dc.html` the Pipelinq customer page, `FirstRun.dc.html` the empty workspace.
+
 `Shell.dc.html` shows Header and Sidebar around a page (eyebrow with hex bullet, title, actions, tabs, table with hex status and hex avatars, the selected row with rail, a team card, an empty state). Copy its `<main>` skeleton and its `<style>` block for an internal board. `Landing.dc.html` shows SiteHeader, Hero and SiteFooter around the public page; copy its section rhythm (80 px sections, `cn-wrap` of 1280 px, eyebrow + 40 px h2) for a portal board. `Components.dc.html` is the sheet to copy any single element from.
 
 ## The rules, short

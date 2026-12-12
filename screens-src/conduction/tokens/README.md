@@ -57,6 +57,8 @@ Status colours stay literal on every board, because they are meaning, not brand:
 
 The portal and internal boards (lane B) add no colour; the pairs they lean on are above, plus two shapes: the day block of the availability strip (forest-500 on white, 4.4 : 1; coral-600 for the one bad day) and the disabled app tile's icon (cobalt-400 on cobalt-100, 4.21 : 1, a shape at 3 : 1; its label is cobalt-400 on white, 5.42 : 1).
 
+`TodayFirst` (the dashboard hero, 12 Dec 2026) adds no colour either. Its pairs are above: white and cobalt-100 on cobalt (9.08 and 7.04 : 1) for the greeting and the summary, white on coral-600 for the primary button and the urgent hex number (4.67 : 1, bold 12 px), white on cobalt for the other hex numbers (9.08 : 1), cobalt-600 on cobalt-100 for a low one (8.53 : 1), cobalt-900 and cobalt-400 on the white card (17.85 and 5.42 : 1), the ghost button's white edge on cobalt (9.08 : 1) and the KNVB hex bullet on cobalt (3.02 : 1, a shape).
+
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
 ## Sources and licences

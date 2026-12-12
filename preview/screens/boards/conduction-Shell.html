@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appschil: bovenbalk, zijbalk, tabel, team en lege staat</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);margin:0}
+.cn-card{background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box}
+.cn-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--sc-primary, #21468b);background:var(--sc-primary, #21468b);color:#ffffff;font:600 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:var(--sc-primary-deep, #1b3a75);border-color:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--sc-work-field, #8095bd);background:#ffffff;color:var(--sc-primary, #21468b);font:600 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn-2:hover{border-color:var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px;margin-right:24px;font-size:15px;font-weight:500;color:var(--sc-work-text, #152d5c);text-decoration:none;box-shadow:inset 0 -2px 0 transparent}
+.cn-tab[aria-selected="true"]{color:var(--sc-primary, #21468b);font-weight:700;box-shadow:inset 0 -3px 0 var(--sc-primary, #21468b)}
+.cn-count{min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-text, #152d5c);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cn-th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);text-align:left;padding:12px 16px;border-bottom:1px solid var(--sc-work-line, #b6c2dd);white-space:nowrap}
+.cn-td{font-size:15px;padding:14px 16px;border-bottom:1px solid var(--sc-work-line, #b6c2dd);color:var(--sc-work-text, #152d5c);vertical-align:middle}
+tbody tr:hover>.cn-td{background:var(--sc-work-ground, #eef2f8)}
+tbody tr[aria-selected="true"]>.cn-td{background:var(--sc-primary-light, #dce3f0)}
+tbody tr[aria-selected="true"]>.cn-td:first-child{box-shadow:inset 3px 0 0 var(--sc-primary, #21468b)}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-link{color:var(--sc-work-ink, #0a172f);text-decoration:none;font-weight:600}
+tr:hover .cn-link{color:var(--sc-primary, #21468b);text-decoration:underline}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-hb{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:6px;font-size:15px;font-weight:500;color:#ffffff;text-decoration:none;white-space:nowrap}
+.cn-hb[aria-current="page"]{font-weight:700;box-shadow:inset 0 -3px 0 #ffffff}
+.cn-hb:hover{color:#ffffff;background:var(--sc-primary-deep, #1b3a75)}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.cn-ib:hover{background:var(--sc-primary-deep, #1b3a75)}
+.cn-hfield{height:40px;width:100%;box-sizing:border-box;padding:0 14px 0 42px;border:1px solid var(--sc-primary-deep, #1b3a75);border-radius:6px;background:#ffffff;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f)}
+.cn-hfield::placeholder{color:var(--sc-work-muted, #4d69a4)}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-eyebrow{display:flex;align-items:center;gap:8px;padding:0 12px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4)}
+.cn-side{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:var(--sc-work-text, #152d5c);text-decoration:none;font-size:15px;font-weight:500}
+.cn-side:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-work-text, #152d5c)}
+.cn-side[aria-current="page"]{background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-ink, #0a172f);font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 var(--sc-primary, #21468b)}
+.cn-count{min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-text, #152d5c);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cn-side[aria-current="page"] .cn-count{background:var(--sc-primary, #21468b);color:#ffffff}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="Shell">
+
+<div style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); background: var(--sc-work-ground, #eef2f8); min-height: 900px; display: flex; flex-direction: column">
+  
+
+<header data-sc-header="app" style="position: relative; overflow: hidden; font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: #ffffff; width: 100%; box-sizing: border-box; background: var(--sc-primary, #21468b)">
+  <svg aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 520px; height: 100%" viewbox="0 0 520 64" preserveaspectratio="none">
+    <defs>
+      <pattern id="cn-mesh-header" x="0" y="-8" width="27.71" height="48" patternunits="userSpaceOnUse">
+        <g fill="none" stroke="#1b3a75" stroke-width="1.2" style="stroke:var(--sc-primary-deep, #1b3a75)">
+          <polygon points="0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8"></polygon>
+          <polygon points="27.71,-16 41.57,-8 41.57,8 27.71,16 13.86,8 13.86,-8"></polygon>
+          <polygon points="13.86,8 27.71,16 27.71,32 13.86,40 0,32 0,16"></polygon>
+          <polygon points="0,32 13.86,40 13.86,56 0,64 -13.86,56 -13.86,40"></polygon>
+          <polygon points="27.71,32 41.57,40 41.57,56 27.71,64 13.86,56 13.86,40"></polygon>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="520" height="64" fill="url(#cn-mesh-header)"></rect>
+  </svg>
+  <div style="position: relative; min-height: 64px; padding: 0 16px 0 20px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px">
+      <a href="conduction-Shell.html" aria-label="Conduction, Dossiq" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #ffffff; text-decoration: none">
+        <img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" style="height: 34px; width: 30px; flex: none; display: block" data-sc-logo="emblem-wit">
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-primary-light, #dce3f0); white-space: nowrap">Conduction</span><strong style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap">Dossiq</strong></span>
+      </a>
+      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: var(--sc-primary-deep, #1b3a75)"></span>
+      <button type="button" class="cn-ib" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="false" style="width: 40px; height: 40px; background: transparent">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4ZM5 5.5 8.5 7.5v4L5 13.5l-3.5-2v-4Zm14 0 3.5 2v4L19 13.5l-3.5-2v-4ZM12 9.5l3.5 2v4L12 17.5l-3.5-2v-4Zm-7 8 3.5 2v4L5 21.5l-3.5-2v-4Zm14 0 3.5 2v4L19 21.5l-3.5-2v-4Z"></path></svg>
+      </button>
+      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 2px">
+        
+          <a href="conduction-Shell.html" class="cn-hb" aria-current="false">Vandaag</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Bestanden</a>
+        
+          <a href="conduction-Shell.html" class="cn-hb" aria-current="page">Dossiq</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Pipelinq</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Agenda</a>
+        
+      </nav>
+    </div>
+    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 400px; position: relative; margin-left: auto">
+      <label for="cn-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="#4d69a4" style="position: absolute; left: 14px; top: 11px;fill:var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="cn-zoek" type="search" class="cn-hfield" placeholder="Zoek in de werkplek">
+    </form>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      
+        <button type="button" aria-haspopup="menu" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; margin-right: 8px; border: 1px solid var(--sc-accent, #c64e0b); border-radius: 6px; background: var(--sc-accent, #c64e0b); color: #ffffff; font: 600 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; cursor: pointer; white-space: nowrap"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuw</button>
+      
+      <button type="button" class="cn-ib" aria-label="Meldingen, 3 nieuw">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: var(--sc-primary, #21468b); font-size: 11px; font-weight: 700">3</span>
+      </button>
+      <button type="button" class="cn-ib" aria-label="Contacten"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-primary-deep, #1b3a75); margin: 0 8px"></span>
+      <button type="button" aria-label="Menu van Noor de Vries" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; color: #ffffff; cursor: pointer">
+        <span class="cn-hex" style="width: 36px; height: 41px; background: #ffffff; color: var(--sc-primary, #21468b); font-weight: 700; font-size: 13px">NV</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 600">Noor de Vries</strong><span style="font-size: 12px; color: var(--sc-primary-light, #dce3f0)">Consultant</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#dce3f0" aria-hidden="true" style="fill:var(--sc-primary-light, #dce3f0)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <div style="flex: 1 1 auto; display: flex; align-items: stretch">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch">
+
+<nav aria-label="Dossiq" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); width: 100%; min-height: 100%; box-sizing: border-box; background: #ffffff; border-right: 1px solid var(--sc-work-line, #b6c2dd); padding: 20px 12px 16px; display: flex; flex-direction: column; gap: 24px">
+  <a href="conduction-Shell.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin: 0 4px; border-radius: 6px; background: var(--sc-primary, #21468b); color: #ffffff; font: 600 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; text-decoration: none">
+    <svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuwe zaak
+  </a>
+  
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      
+      
+        <a href="conduction-Shell.html" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z"></path></svg>
+          <span style="flex: 1">Dashboard</span>
+          
+        </a>
+      
+        <a href="conduction-Shell.html" class="cn-side" aria-current="page">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-primary, #21468b)" aria-hidden="true"><path d="M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z"></path></svg>
+          <span style="flex: 1">Mijn zaken</span>
+          <span class="cn-count">5</span>
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z"></path></svg>
+          <span style="flex: 1">Werkvoorraad team</span>
+          <span class="cn-count">23</span>
+        </a>
+      
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="cn-eyebrow">Dienstverlening</span>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M20,6C20.58,6 21.05,6.2 21.42,6.59C21.8,7 22,7.45 22,8V19C22,19.55 21.8,20 21.42,20.41C21.05,20.8 20.58,21 20,21H4C3.42,21 2.95,20.8 2.58,20.41C2.2,20 2,19.55 2,19V8C2,7.45 2.2,7 2.58,6.59C2.95,6.2 3.42,6 4,6H8V4C8,3.42 8.2,2.95 8.58,2.58C8.95,2.2 9.42,2 10,2H14C14.58,2 15.05,2.2 15.42,2.58C15.8,2.95 16,3.42 16,4V6H20M4,8V19H20V8H4M14,6V4H10V6H14Z"></path></svg>
+          <span style="flex: 1">Alle zaken</span>
+          
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M4 5V18H21V5H4M14 7V16H11V7H14M6 7H9V16H6V7M19 16H16V7H19V16Z"></path></svg>
+          <span style="flex: 1">Werkbord</span>
+          
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M19,19H5V5H15V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V11H19M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z"></path></svg>
+          <span style="flex: 1">Taken</span>
+          
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z"></path></svg>
+          <span style="flex: 1">Zaaktypen</span>
+          
+        </a>
+      
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="cn-eyebrow">Relaties</span>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M18,15H16V17H18M18,11H16V13H18M20,19H12V17H14V15H12V13H14V11H12V9H20M10,7H8V5H10M10,11H8V9H10M10,15H8V13H10M10,19H8V17H10M6,7H4V5H6M6,11H4V9H6M6,15H4V13H6M6,19H4V17H6M12,7V3H2V21H22V7H12Z"></path></svg>
+          <span style="flex: 1">Organisaties</span>
+          
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg>
+          <span style="flex: 1">Personen</span>
+          
+        </a>
+      
+    </div>
+  
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 2px">
+    <span class="cn-eyebrow">Mijn weergaven</span>
+    
+      <a href="#" class="cn-side" aria-current="false"><span class="cn-hex" style="clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); width: 10px; height: 12px; margin: 0 5px; background: var(--sc-work-field, #8095bd); flex: none; display: inline-block"></span><span style="flex: 1">Woo-verzoeken deze maand</span></a>
+    
+      <a href="#" class="cn-side" aria-current="false"><span class="cn-hex" style="clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); width: 10px; height: 12px; margin: 0 5px; background: var(--sc-work-field, #8095bd); flex: none; display: inline-block"></span><span style="flex: 1">Wacht op de aanvrager</span></a>
+    
+    <div aria-hidden="true" style="display: flex; align-items: center; gap: 6px; margin: 14px 12px">
+      <span style="flex: 1; height: 1px; background: var(--sc-work-line, #b6c2dd)"></span>
+      <span style="clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); width: 8px; height: 9px; background: var(--sc-primary, #21468b); display: inline-block"></span>
+      <span style="flex: 1; height: 1px; background: var(--sc-work-line, #b6c2dd)"></span>
+    </div>
+    <a href="#" class="cn-side" style="font-weight: 400"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"></path></svg>Hulp</a>
+    <a href="#" class="cn-side" style="font-weight: 400" aria-current="false"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10Z"></path></svg>Instellingen</a>
+  </div>
+</nav>
+</div>
+    <main id="inhoud" style="flex: 1 1 auto; min-width: 0; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-highlight, #f36c21)"></span>Dossiq · Dienstverlening</p>
+          <h1 class="cn-h" style="font-size: 30px">Mijn zaken</h1>
+          <p style="margin: 0; font-size: 15px; color: var(--sc-work-muted, #4d69a4)">5 open zaken. 1 met een termijn vandaag, 1 wacht op de aanvrager.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <button type="button" class="cn-btn-2"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v2H3zm2 5h14v2H5zm2 5h10v2H7z"></path></svg>Filters</button>
+          <button type="button" class="cn-btn-2"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 20h14v-2H5v2zm7-18L5.33 9h4.17v6h5V9h4.17L12 2z"></path></svg>Exporteren</button>
+          <a href="#" class="cn-btn"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuwe zaak</a>
+        </div>
+      </div>
+      <div role="tablist" aria-label="Weergaven" style="display: flex; border-bottom: 1px solid var(--sc-work-line, #b6c2dd)">
+        
+          <a href="#" role="tab" class="cn-tab" aria-selected="true">Open<span class="cn-count">5</span></a>
+        
+          <a href="#" role="tab" class="cn-tab" aria-selected="false">Wacht op aanvrager<span class="cn-count">1</span></a>
+        
+          <a href="#" role="tab" class="cn-tab" aria-selected="false">Afgerond<span class="cn-count">23</span></a>
+        
+          <a href="#" role="tab" class="cn-tab" aria-selected="false">Alles<span class="cn-count">29</span></a>
+        
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start">
+        <div class="cn-card" style="overflow: hidden">
+          <table style="width: 100%; border-collapse: collapse">
+            <thead><tr><th class="cn-th">Zaak</th><th class="cn-th">Aanvrager</th><th class="cn-th">Status</th><th class="cn-th">Termijn</th><th class="cn-th">Behandelaar</th></tr></thead>
+            <tbody>
+              
+                <tr aria-selected="true">
+                  <td class="cn-td"><a href="#" class="cn-link">Woo-verzoek over het parkeerbeleid</a><br><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--sc-work-muted, #4d69a4)">Z-2026-0412</span></td>
+                  <td class="cn-td">M. Jansen</td>
+                  <td class="cn-td"><span class="cn-status" style="color: var(--sc-primary-deep, #1b3a75)"><span class="cn-hex" style="background: var(--sc-primary, #21468b)"></span>In behandeling</span></td>
+                  <td class="cn-td" style="color: var(--sc-accent-deep, #833307); font-weight: 700">Vandaag</td>
+                  <td class="cn-td"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 28px; height: 32px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 11px; font-weight: 700">NV</span>Noor de Vries</span></td>
+                </tr>
+              
+                <tr aria-selected="false">
+                  <td class="cn-td"><a href="#" class="cn-link">Verzoek om inzage persoonsgegevens</a><br><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--sc-work-muted, #4d69a4)">Z-2026-0398</span></td>
+                  <td class="cn-td">Stichting Buurthuis</td>
+                  <td class="cn-td"><span class="cn-status" style="color: var(--sc-accent-deep, #833307)"><span class="cn-hex" style="background: var(--sc-accent, #c64e0b)"></span>Wacht op aanvrager</span></td>
+                  <td class="cn-td" style="color: var(--sc-work-text, #152d5c); font-weight: 400">18 december</td>
+                  <td class="cn-td"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 28px; height: 32px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 11px; font-weight: 700">NV</span>Noor de Vries</span></td>
+                </tr>
+              
+                <tr aria-selected="false">
+                  <td class="cn-td"><a href="#" class="cn-link">Melding openbare ruimte, Lauriergracht</a><br><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--sc-work-muted, #4d69a4)">Z-2026-0391</span></td>
+                  <td class="cn-td">A. el Amrani</td>
+                  <td class="cn-td"><span class="cn-status" style="color: var(--sc-primary-deep, #1b3a75)"><span class="cn-hex" style="background: var(--sc-primary, #21468b)"></span>In behandeling</span></td>
+                  <td class="cn-td" style="color: var(--sc-work-text, #152d5c); font-weight: 400">22 december</td>
+                  <td class="cn-td"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 28px; height: 32px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 11px; font-weight: 700">JB</span>Jules Bakker</span></td>
+                </tr>
+              
+                <tr aria-selected="false">
+                  <td class="cn-td"><a href="#" class="cn-link">Bezwaar tegen de WOZ-beschikking</a><br><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--sc-work-muted, #4d69a4)">Z-2026-0377</span></td>
+                  <td class="cn-td">K. Visser</td>
+                  <td class="cn-td"><span class="cn-status" style="color: var(--sc-work-text, #152d5c)"><span class="cn-hex" style="background: var(--sc-work-field, #8095bd)"></span>Nieuw</span></td>
+                  <td class="cn-td" style="color: var(--sc-work-text, #152d5c); font-weight: 400">8 januari</td>
+                  <td class="cn-td"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 28px; height: 32px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 11px; font-weight: 700">SP</span>Sam Pieters</span></td>
+                </tr>
+              
+                <tr aria-selected="false">
+                  <td class="cn-td"><a href="#" class="cn-link">Subsidie buurtinitiatief 2027</a><br><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--sc-work-muted, #4d69a4)">Z-2026-0364</span></td>
+                  <td class="cn-td">Buurtvereniging Oost</td>
+                  <td class="cn-td"><span class="cn-status" style="color: #2c5a2a"><span class="cn-hex" style="background: #3d7c3a"></span>Besloten</span></td>
+                  <td class="cn-td" style="color: var(--sc-work-text, #152d5c); font-weight: 400">Afgerond</td>
+                  <td class="cn-td"><span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 28px; height: 32px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 11px; font-weight: 700">NV</span>Noor de Vries</span></td>
+                </tr>
+              
+            </tbody>
+          </table>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <div class="cn-card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+            <p class="cn-eyebrow">Team Dienstverlening</p>
+            <ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 10px">
+              
+                <li style="display: flex; align-items: center; gap: 12px"><span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary, #21468b); color: #ffffff; font-size: 13px; font-weight: 700">NV</span><span style="display: flex; flex-direction: column; line-height: 1.25"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f)">Noor de Vries</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Consultant</span></span><span class="cn-count" style="margin-left: auto">5</span></li>
+              
+                <li style="display: flex; align-items: center; gap: 12px"><span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 13px; font-weight: 700">JB</span><span style="display: flex; flex-direction: column; line-height: 1.25"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f)">Jules Bakker</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Behandelaar</span></span><span class="cn-count" style="margin-left: auto">8</span></li>
+              
+                <li style="display: flex; align-items: center; gap: 12px"><span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 13px; font-weight: 700">SP</span><span style="display: flex; flex-direction: column; line-height: 1.25"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f)">Sam Pieters</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Behandelaar</span></span><span class="cn-count" style="margin-left: auto">3</span></li>
+              
+                <li style="display: flex; align-items: center; gap: 12px"><span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 13px; font-weight: 700">FS</span><span style="display: flex; flex-direction: column; line-height: 1.25"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f)">Fenna Smit</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Teamleider</span></span><span class="cn-count" style="margin-left: auto">2</span></li>
+              
+            </ul>
+          </div>
+          <div class="cn-card" style="padding: 28px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px">
+            <svg width="112" height="72" viewbox="0 0 112 72" aria-hidden="true">
+              <polygon points="30,8 48,18.4 48,39.2 30,49.6 12,39.2 12,18.4" fill="none" stroke="#b6c2dd" stroke-width="2" style="stroke:var(--sc-work-line, #b6c2dd)"></polygon>
+              <polygon points="82,8 100,18.4 100,39.2 82,49.6 64,39.2 64,18.4" fill="none" stroke="#b6c2dd" stroke-width="2" style="stroke:var(--sc-work-line, #b6c2dd)"></polygon>
+              <polygon points="56,22 74,32.4 74,53.2 56,63.6 38,53.2 38,32.4" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></polygon>
+              <path d="M50 43.5l4 4 8-8" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <h2 class="cn-h" style="font-size: 17px">Geen taken voor vandaag</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--sc-work-muted, #4d69a4)">Alles wat een termijn had, is afgerond. Nieuwe taken verschijnen hier.</p>
+            <a href="#" class="cn-btn-2" style="margin-top: 4px">Bekijk het werkbord</a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+</body>
+</html>

@@ -38,15 +38,16 @@ SCHOOLS = [
     ('esdoornveen', 'Esdoornveen, mbo college'),
     ('warmtepompacademie', 'Warmtepompacademie'),
 ]
-DESIGN_SYSTEMS = ['conduction', 'zuiddrecht', 'openproject', 'rijkshuisstijl', 'kvk', 'zuidwaard', 'frankendesk', 'officeeu'] + [s for s, _ in SCHOOLS]
+DESIGN_SYSTEMS = ['conduction', 'zuiddrecht', 'openproject', 'rijkshuisstijl', 'kvk', 'zuidwaard', 'frankendesk', 'officeeu', 'vng'] + [s for s, _ in SCHOOLS]
 # An organisation set: its own source dir screens-src/<id>/ with a canvas.json that carries `rows`
 # ([key, title, [names]]), `boards` and `notes`, drawn in its own token palette (flatten.PALETTES)
 # so the boards show that organisation with no theme loaded and still follow ?ds=. Every key is
 # prefixed with the set id, so a board name may repeat a Zuiddrecht one. `gallery` is its own page.
-ORG_SETS = {'kvk': {'title': 'KVK'}, 'frankendesk': {'title': 'La Frankendesk'},
+ORG_SETS = {'conduction': {'title': 'Conduction'}, 'kvk': {'title': 'KVK'}, 'frankendesk': {'title': 'La Frankendesk'},
             'rijkshuisstijl': {'title': 'Rijkshuisstijl (voorbeeld)'},
             'zuidwaard': {'title': 'Zuidwaard Installatietechniek'},
-            'officeeu': {'title': 'Office EU'}}
+            'officeeu': {'title': 'Office EU'},
+            'vng': {'title': 'VNG'}}
 # app id -> a set of its own with its own gallery page; its boards are drawn and tokenized
 # like Zuiddrecht (same source dir, same theme) but listed apart from the Zuiddrecht set.
 # `gallery` is the page relative to preview/screens/; the /screens gallery hides these sets

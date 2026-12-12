@@ -55,6 +55,8 @@ Status colours stay literal on every board, because they are meaning, not brand:
 | KNVB `#f36c21` hex bullet on white / on cobalt (shape, 3:1) | 3.01 / 3.02 : 1 |
 | focus ring: KNVB ring plus cobalt-900 halo, worst case on the orange button | 5.93 : 1 |
 
+The portal and internal boards (lane B) add no colour; the pairs they lean on are above, plus two shapes: the day block of the availability strip (forest-500 on white, 4.4 : 1; coral-600 for the one bad day) and the disabled app tile's icon (cobalt-400 on cobalt-100, 4.21 : 1, a shape at 3 : 1; its label is cobalt-400 on white, 5.42 : 1).
+
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
 ## Sources and licences

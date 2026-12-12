@@ -122,8 +122,28 @@ ZUIDWAARD_ROLES = {
     '#828a95': 'work-field',     # a field's edge (3.5:1 on white)
     '#c64e0b': 'buildiq',
 }
+# Conduction literal -> theme role, for the boards under screens-src/conduction/. The literals are the
+# brand kit's own tokens (tokens.css, theme-conduction-2026): cobalt-500 for every action, the cobalt ramp
+# for every neutral, coral-600 as the text-safe orange and KNVB orange as a fill only. The set is the
+# flagship of the "conduction" design system, so with that system chosen the roles resolve to the same
+# ramp; drawn in another system the hex motif keeps its shape and takes that system's colours.
+CONDUCTION_ROLES = {
+    '#21468b': 'primary',        # cobalt-500: buttons, links, headings on white, the hero and header ground
+    '#1b3a75': 'primary-deep',   # cobalt-600: hover, the hex mesh on a cobalt surface
+    '#dce3f0': 'primary-light',  # cobalt-100 (surface-sunken): the selected row, the open app, a hex avatar
+    '#c64e0b': 'accent',         # coral-600: the text-safe orange, the one accent per component (4.67:1 on white)
+    '#833307': 'accent-deep',    # coral-700: orange as ink on the warning tint
+    '#f36c21': 'highlight',      # KNVB orange: the hex bullet, a fill only, never text
+    '#0a172f': 'work-ink',       # cobalt-900: titles, the footer ground
+    '#152d5c': 'work-text',      # cobalt-700: body text
+    '#4d69a4': 'work-muted',     # cobalt-400: secondary text and eyebrows (5.4:1 on white)
+    '#b6c2dd': 'work-line',      # cobalt-200: hairlines and card edges (the system renders cobalt-100)
+    '#eef2f8': 'work-ground',    # cobalt-50 (surface-subtle): the page ground, a tinted card on white
+    '#8095bd': 'work-field',     # cobalt-300: a field's edge (3.0:1 on white, the kit's border-default)
+}
 PALETTES = {
     'zuiddrecht': {'roles': ROLES, 'font': 'Fira Sans'},
+    'conduction': {'roles': CONDUCTION_ROLES, 'font': 'Figtree'},
     'kvk': {'roles': KVK_ROLES, 'font': 'Roboto'},
     'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
     'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},

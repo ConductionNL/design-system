@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Mijn Proxy: overzicht</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1e1e1e}a:hover{color:#0e2431}
+.p-h{font-family:'Poppins',system-ui,sans-serif;color:#232323;font-weight:600;margin:0;line-height:1.15}
+.p-btn,.p-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:2px solid #1e1e1e;font:600 14px 'Poppins',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.p-btn{background:#fa3200;border-color:#fa3200;color:#000000}.p-btn:hover{background:#ffffff;color:#b82500}
+.p-btn-3{background:#ffffff;color:#1e1e1e}.p-btn-3:hover{background:#efefef}
+.p-card{background:#ffffff;border:1px solid #dcdcdc;box-sizing:border-box;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.p-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.p-card-head a{font-size:14px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.p-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #dcdcdc;color:#232323;text-decoration:none}
+.p-row-title{font-size:15px;font-weight:500}
+.p-meta{font-size:13px;color:#62717a}
+.p-st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-st::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.p-st-run{background:#e3eef7;color:#185a8a}.p-st-you{background:#fff4de;color:#7a4f00}.p-st-done{background:#e7f3ea;color:#1e6b2a}.p-st-late{background:#fcedec;color:#a30000}.p-st-new{background:#fff1ec;color:#b82500}
+.p-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;border:1px solid #fa3200;color:#b82500;background:#ffffff}
+.p-env{display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:#ffffff;border:1px solid #dcdcdc;color:#232323;text-decoration:none}
+.p-env:hover{border-color:#1e1e1e}
+.p-dot{display:inline-block;width:10px;height:10px;border-radius:5px}
+.p-bar{height:6px;background:#efefef;position:relative;overflow:hidden}
+.p-bar span{position:absolute;left:0;top:0;height:6px;background:#0e2431}
+.p-kpi{display:flex;flex-direction:column;gap:2px;min-width:150px;padding:12px 16px;background:#ffffff;border:1px solid #dcdcdc;text-decoration:none;color:#232323}
+.p-count{min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:#fa3200;color:#000000;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;vertical-align:3px}
+</style>
+</helmet>
+<div style="font-family: 'Poppins', system-ui, sans-serif; color: #232323; background: #f5f5f5; min-height: 1600px; display: flex; flex-direction: column">
+  <dc-import name="PtHeader" signed-in="{{ true }}" active="Overzicht" hint-size="100%,168px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; max-width: 1260px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #62717a">vrijdag 12 december 2026 · Zorggroep Linde · contract Managed Nextcloud Zeker</span>
+        <h1 class="p-h" style="font-size: 36px">Goedemorgen, Fleur</h1>
+        <span style="font-size: 16px; color: #333333">Je twee omgevingen draaien. Vanavond is er een onderhoudsvenster voor Nextcloud 32, en één wijziging wacht op jouw akkoord.</span>
+      </div>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap">
+        <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+          <a href="{{ k.href }}" class="p-kpi">
+            <strong class="p-h" style="font-size: 26px; color: {{ k.color }}">{{ k.value }}</strong>
+            <span style="font-size: 13px; color: #62717a">{{ k.label }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+    <div style="display: flex; gap: 16px; padding: 16px 20px; background: #fff4de; border-left: 3px solid #7a4f00; align-items: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="#7a4f00" style="flex: none" aria-hidden="true"><path d="M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z"></path></svg>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <strong style="font-size: 15px; color: #7a4f00">Vanavond 22.00 tot 23.30: Nextcloud 32 op cloud.zorggroeplinde.nl</strong>
+        <span style="font-size: 14px; line-height: 1.5; color: #232323">Je gebruikers zien ongeveer 20 minuten een onderhoudspagina. Engineer Sander Vos voert de wijziging uit en stuurt je een bericht als alles weer draait.</span>
+      </div>
+      <a href="PtCase.dc.html" style="font-size: 14px; font-weight: 600; white-space: nowrap">Naar de wijziging</a>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <a href="#" class="p-env">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><strong style="font-size: 17px">cloud.zorggroeplinde.nl</strong><span class="p-tag">Managed Nextcloud</span></div>
+        <span class="p-meta">productie · 1.240 gebruikers · 4,2 TB van 6 TB · Talk, Office, Agenda</span>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span class="p-dot" style="background: #1e6b2a"></span>Gezond · Nextcloud 31.0.6 · back-up vannacht 02.10 gelukt</div>
+        <div class="p-bar" aria-hidden="true"><span style="width: 99.98%"></span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #62717a"><span>Beschikbaarheid december 99,98%</span><span>SLA Zeker 99,9%</span></div>
+      </a>
+      <a href="#" class="p-env">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><strong style="font-size: 17px">test.zorggroeplinde.nl</strong><span class="p-tag">Managed Nextcloud</span></div>
+        <span class="p-meta">acceptatie · 40 gebruikers · 120 GB · kopie van productie, 1 december</span>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span class="p-dot" style="background: #1e6b2a"></span>Gezond · Nextcloud 32.0.1, sinds 8 december ter controle</div>
+        <div class="p-bar" aria-hidden="true"><span style="width: 100%"></span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #62717a"><span>Beschikbaarheid december 100%</span><span>geen SLA, acceptatie</span></div>
+      </a>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="p-card">
+        <div class="p-card-head"><h2 class="p-h" style="font-size: 20px">Meldingen en wijzigingen <span class="p-count">2</span></h2><a href="PtCases.dc.html">Alles<svg width="16" height="16" viewBox="0 0 24 24" fill="#1e1e1e" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></div>
+        <sc-for list="{{ cases }}" as="c" hint-placeholder-count="4">
+          <a href="PtCase.dc.html" class="p-row">
+            <span style="flex: none; width: 118px; font-size: 13px; color: #62717a; font-variant-numeric: tabular-nums">{{ c.id }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="p-row-title">{{ c.title }}</span><span class="p-meta">{{ c.meta }}</span></span>
+            <span class="p-st {{ c.cls }}">{{ c.status }}</span>
+          </a>
+        </sc-for>
+        <a href="PtForm.dc.html" class="p-btn" style="align-self: flex-start">Melding doen</a>
+      </section>
+      <section class="p-card">
+        <div class="p-card-head"><h2 class="p-h" style="font-size: 20px">Onderhoud en afspraken</h2><a href="#">Agenda</a></div>
+        <sc-for list="{{ dates }}" as="d" hint-placeholder-count="3">
+          <a href="PtCase.dc.html" class="p-row">
+            <span style="flex: none; width: 54px; display: flex; flex-direction: column; align-items: center; padding: 6px 0; background: {{ d.bg }}; color: {{ d.fg }}"><strong style="font-size: 20px; line-height: 1">{{ d.day }}</strong><span style="font-size: 12px">{{ d.month }}</span></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="p-row-title">{{ d.title }}</span><span class="p-meta">{{ d.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start">
+      <section class="p-card">
+        <div class="p-card-head"><h2 class="p-h" style="font-size: 18px">Berichten <span class="p-count">1</span></h2><a href="PtMessages.dc.html">Alle berichten</a></div>
+        <sc-for list="{{ messages }}" as="m" hint-placeholder-count="3">
+          <a href="PtMessages.dc.html" class="p-row">
+            <span style="flex: none; width: 34px; height: 34px; border-radius: 17px; background: {{ m.bg }}; color: {{ m.fg }}; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600">{{ m.ini }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span class="p-row-title" style="font-weight: {{ m.weight }}">{{ m.title }}</span><span class="p-meta">{{ m.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="p-card">
+        <div class="p-card-head"><h2 class="p-h" style="font-size: 18px">Documenten</h2><a href="PtDocuments.dc.html">Alle documenten</a></div>
+        <sc-for list="{{ docs }}" as="d" hint-placeholder-count="3">
+          <a href="PtDocuments.dc.html" class="p-row">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#1e1e1e" style="flex: none" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"></path></svg>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span class="p-row-title">{{ d.title }}</span><span class="p-meta">{{ d.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="p-card">
+        <div class="p-card-head"><h2 class="p-h" style="font-size: 18px">Je contract</h2><a href="PtAccount.dc.html">Mijn gegevens</a></div>
+        <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px">
+          <dt style="color: #62717a">Dienst</dt><dd style="margin: 0">Managed Nextcloud Zeker</dd>
+          <dt style="color: #62717a">SLA</dt><dd style="margin: 0">99,9%, storing binnen 30 min</dd>
+          <dt style="color: #62717a">Engineer</dt><dd style="margin: 0">Sander Vos (vast), team servicedesk</dd>
+          <dt style="color: #62717a">Accountmanager</dt><dd style="margin: 0">Jeroen Bakker</dd>
+          <dt style="color: #62717a">Looptijd</dt><dd style="margin: 0">tot 31 maart 2028</dd>
+        </dl>
+        <a href="#" style="font-size: 14px; font-weight: 600">Verwerkersovereenkomst en voorwaarden</a>
+      </section>
+    </div>
+  </main>
+  <dc-import name="PtFooter" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const kpis = [
+      ['2', 'omgevingen, beide gezond', '#1e6b2a', '#'],
+      ['99,98%', 'beschikbaarheid december', '#232323', '#'],
+      ['1', 'wacht op jouw akkoord', '#b82500', 'PtCases.dc.html'],
+      ['0', 'buiten de SLA dit jaar', '#232323', 'PtDocuments.dc.html']
+    ].map(([value, label, color, href]) => ({ value, label, color, href }));
+    const cases = [
+      ['CHG-2026-0412', 'Nextcloud 32 op productie', 'wijziging · onderhoudsvenster vanavond 22.00 · Sander Vos', 'Gepland', 'p-st-run'],
+      ['CHG-2026-0419', 'Opslag uitbreiden van 6 naar 10 TB', 'wijziging · offerte van 8 december · wacht op jouw akkoord', 'Wacht op jou', 'p-st-you'],
+      ['INC-2026-1187', 'Talk-gesprek valt weg na 40 minuten', 'melding · prioriteit beperking · reactie binnen 4 uur, gereageerd na 25 min', 'In behandeling', 'p-st-run'],
+      ['INC-2026-1180', 'Trage synchronisatie op de desktop-app', 'melding · afgerond 9 december · oorzaak: oude client op 12 werkplekken', 'Afgerond', 'p-st-done']
+    ].map(([id, title, meta, status, cls]) => ({ id, title, meta, status, cls }));
+    const dates = [
+      ['12', 'dec', 'Onderhoudsvenster: Nextcloud 32', 'vanavond 22.00 tot 23.30 · ongeveer 20 minuten niet bereikbaar', '#fa3200', '#000000'],
+      ['16', 'dec', 'Kwartaalgesprek met Jeroen Bakker', '10.00 uur, via Talk · opslag, licenties en de planning voor 2027', '#efefef', '#232323'],
+      ['5', 'jan', 'SLA-rapport december', 'staat de eerste werkdag van de maand bij je documenten', '#efefef', '#232323']
+    ].map(([day, month, title, meta, bg, fg]) => ({ day, month, title, meta, bg, fg }));
+    const messages = [
+      ['SV', 'Sander Vos: vanavond om 22.00 beginnen we', 'vandaag 08.52 · bij CHG-2026-0412', '#1e1e1e', '#ffffff', '600'],
+      ['JB', 'Jeroen Bakker: offerte opslag 10 TB', '8 december · bij CHG-2026-0419', '#efefef', '#232323', '500'],
+      ['FJ', 'Jij: de test op acceptatie is goed gegaan', '9 december · bij CHG-2026-0412', '#efefef', '#232323', '500']
+    ].map(([ini, title, meta, bg, fg, weight]) => ({ ini, title, meta, bg, fg, weight }));
+    const docs = [
+      ['SLA-rapport november 2026', 'pdf · 1 december · beschikbaarheid 99,97%'],
+      ['Verwerkersovereenkomst 2026', 'pdf · getekend 14 maart 2026'],
+      ['Certificaat NEN 7510 Proxy', 'pdf · geldig tot 11 juni 2027']
+    ].map(([title, meta]) => ({ title, meta }));
+    return { kpis, cases, dates, messages, docs };
+  }
+}
+</script>
+</body>
+</html>

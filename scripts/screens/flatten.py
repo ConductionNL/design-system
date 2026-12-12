@@ -105,6 +105,28 @@ RIJKSHUISSTIJL_ROLES = {
 # literals are Conduction's own design for the fictitious installation company of the workspace-demo business
 # setup (the `zuidwaard` thematiq set): navy for every action, sun orange as the one accent (never a button),
 # the Zuiddrecht workplace neutrals for text, lines and grounds.
+# VNG literal -> theme role, for the boards under screens-src/vng/. The literals are read from the live
+# stylesheets of vng.nl (screens-src/vng/tokens/vng.css, 12 Dec 2026): congress blue for every action and
+# the footer, navy for the kader, orange as the one call to action, light blue as the marker, vng.nl's
+# own greys for text, lines and grounds. Cyan #009fe4 (the logo's rings) and cerulean stay as drawn.
+VNG_ROLES = {
+    '#004488': 'primary',        # congress blue: buttons, links, the active tab, the footer
+    '#002a54': 'primary-deep',   # navy: the kader, the sign-in panel, the footer's note strip
+    '#e1f5fe': 'primary-light',  # light blue: Mijn VNG, the selected row, the "Online sessie" pill
+    '#e7f7fe': 'primary-soft',   # lighter blue: chips, the hover wash
+    '#ef6c00': 'accent',         # orange: the call to action, the focus ring (ink on it, never white)
+    '#b85300': 'accent-deep',    # orange as text (4.9:1 on white)
+    '#1a1a1a': 'work-ink',       # titles, body text, the ink on orange
+    '#495057': 'work-text',      # secondary text, tag text
+    '#6a6a6a': 'work-muted',     # muted text (5.4:1 on white, 5.1:1 on the ground)
+    '#dee2e6': 'work-line',      # hairlines, card edges, table rules
+    '#e9ecef': 'work-soft',      # row hover, a disabled control
+    '#f8f9fa': 'work-ground',    # the page ground, the tag fill
+    '#75757c': 'work-field',     # the grey button, a field's edge (4.6:1 on white)
+    '#0277bd': 'highlight',      # cerulean: the timeline, the hero's side panel
+    '#c64e0b': 'buildiq',
+}
+# Zuidwaard Installatietechniek literal -> theme role, for the boards under screens-src/zuidwaard/. The
 ZUIDWAARD_ROLES = {
     '#243b6b': 'primary',        # navy: buttons, links, headings, the selected row, the band's long part
     '#182a4f': 'primary-deep',   # hover, text on the light tint
@@ -128,6 +150,7 @@ PALETTES = {
     'frankendesk': {'roles': FRANKENDESK_ROLES, 'font': 'Public Sans'},
     'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},
     'zuidwaard': {'roles': ZUIDWAARD_ROLES, 'font': 'Source Sans 3'},
+    'vng': {'roles': VNG_ROLES, 'font': 'Nunito Sans'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud

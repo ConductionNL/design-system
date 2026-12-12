@@ -20,6 +20,8 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-lang[aria-current="true"]{background:#dce3f0;color:#0a172f}
 .cn-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
 .cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-login{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 8px;margin:0 4px 0 12px;font-size:15px;font-weight:600;color:#21468b;text-decoration:none;white-space:nowrap}
+.cn-login:hover{color:#c64e0b}
 </style>
 </helmet>
 <header data-sc-header="site" style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid #b6c2dd">
@@ -38,18 +40,20 @@ a{color:#21468b}a:hover{color:#c64e0b}
       <a href="#" class="cn-lang" hreflang="nl" lang="nl" aria-current="true">NL</a>
       <a href="#" class="cn-lang" hreflang="en" lang="en">EN</a>
     </nav>
+    <a href="PtSignIn.dc.html" class="cn-login" aria-label="{{ login }}, naar Mijn Conduction"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg>{{ login }}</a>
     <a href="#" class="cn-btn">{{ cta }}<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></a>
   </div>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":""},"cta":{"editor":"text","default":"Installeer"},"$preview":{"width":1440,"height":81}}'>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":""},"cta":{"editor":"text","default":"Installeer"},"login":{"editor":"text","default":"Inloggen"},"$preview":{"width":1440,"height":81}}'>
 class Component extends DCLogic {
   renderVals() {
     const active = this.props.active ?? '';
     const nav = [['Apps', '#'], ['Oplossingen', '#'], ['Academy', '#'], ['Support', '#'], ['Over ons', '#']];
     return {
       items: nav.map(([label, href]) => ({ label, href, current: label === active ? 'page' : 'false' })),
-      cta: this.props.cta ?? 'Installeer'
+      cta: this.props.cta ?? 'Installeer',
+      login: this.props.login ?? 'Inloggen'
     };
   }
 }

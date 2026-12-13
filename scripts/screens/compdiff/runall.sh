@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # runall.sh <outdir> <specs.tsv | boards.json>
 # Runs compdiff.mjs for every row of specs.tsv: board<TAB>route[<TAB>--flag<TAB>value]...
+# Lines that start with # are skipped.
 # A row with a flag this compdiff does not read (compdiff.mjs --list-flags) is refused, never run without it.
 # Given a REVIEW boards.json, it writes <outdir>/specs.tsv from it (specs-from-boards.mjs) and runs that.
 # Optional environment:
@@ -55,6 +56,8 @@ measure() {
 }
 while IFS=$'\t' read -r b u rest; do
 	[ -z "$b" ] && continue
+	# A line that starts with # is a comment, or a row parked with its reason (specs/README.md).
+	[[ "$b" == \#* ]] && continue
 	extra=(); [ -n "$rest" ] && IFS=$'\t' read -r -a extra <<< "$rest"
 	skip=(); [ -n "${COMPDIFF_SKIP_FIRST_RUN:-}" ] && skip=(--skip-first-run "$COMPDIFF_SKIP_FIRST_RUN")
 	case "$u" in /settings/*) skip=();; esac

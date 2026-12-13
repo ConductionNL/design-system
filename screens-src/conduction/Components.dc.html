@@ -81,6 +81,30 @@ tbody tr[aria-selected="true"]>.cn-td:first-child{box-shadow:inset 3px 0 0 #2146
 .cn-mv-in:nth-child(2){animation-delay:50ms}.cn-mv-in:nth-child(3){animation-delay:100ms}.cn-mv-in:nth-child(4){animation-delay:150ms}
 @keyframes cn-mv-enter{from{opacity:0;transform:translateY(8px)}}
 @media (prefers-reduced-motion:reduce){.cn-mv-solid,.cn-mv-in{animation:none}.cn-mv-tile,.cn-mv-item .n{transition:none}.cn-mv-tile:hover,.cn-mv-item:hover .n{transform:none}}
+.cn-x{width:36px;height:36px;padding:0;border:0;border-radius:6px;background:transparent;color:#152d5c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.cn-x:hover,.cn-x.hover{background:#eef2f8;color:#21468b}
+.cn-x:active,.cn-x.active{background:#dce3f0;color:#21468b}
+.cn-x.focus{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-dim{position:absolute;inset:0;background:#0a172f;opacity:0.6}
+.cn-dlg{width:480px;max-width:100%;background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column;color:#152d5c;position:relative}
+.cn-dlg-head{display:grid;grid-template-columns:minmax(0,1fr) 36px;column-gap:16px;align-items:start;padding:24px 28px 0}
+.cn-dlg-head .t{display:flex;flex-direction:column;gap:6px}
+.cn-dlg-body{padding:20px 28px 24px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.55}
+.cn-dlg-body p{margin:0}
+.cn-dlg-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 28px 20px;border-top:1px solid #b6c2dd}
+.cn-dlg-foot .r{margin-left:auto;display:flex;gap:8px}
+.cn-shell{width:400px;height:240px;box-sizing:border-box;background:#21468b;border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.cn-shell .bar{height:28px;background:#21468b;flex:none;display:flex;align-items:center;padding:0 10px;gap:6px}
+.cn-shell .bar i{display:block;width:34px;height:8px;border-radius:2px;background:#dce3f0}
+.cn-shell .box{flex:1 1 auto;display:flex;min-height:0;background:#eef2f8}
+.cn-shell .nav{flex:0 0 96px;background:#ffffff;border-right:1px solid #b6c2dd;padding:10px 8px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.cn-shell .nav i{display:block;height:8px;border-radius:2px;background:#dce3f0}
+.cn-shell .nav i.p{height:14px;background:#21468b;border-radius:3px;margin-bottom:4px}
+.cn-shell .nav i.on{background:#dce3f0;box-shadow:inset 2px 0 0 #21468b;border-radius:0 2px 2px 0}
+.cn-shell .page{flex:1 1 auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cn-shell .page i{display:block;height:8px;border-radius:2px;background:#b6c2dd}
+.cn-shell .page .card{flex:1 1 auto;background:#ffffff;border:1px solid #b6c2dd;border-radius:4px}
+.cn-shell.well .box{margin:6px;border-radius:8px;overflow:hidden}
 .cn-sw{display:flex;flex-direction:column;gap:8px}
 .cn-sw .c{height:64px;border-radius:6px;display:flex;align-items:flex-end;padding:8px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;box-sizing:border-box}
 .cn-sw .n{font-size:13px;font-weight:600;color:#0a172f}
@@ -406,10 +430,59 @@ tbody tr[aria-selected="true"]>.cn-td:first-child{box-shadow:inset 3px 0 0 #2146
         <span class="cn-mono">tokens · motion-fast 160 ms · motion-enter 320 ms · motion-stagger 50 ms (rijen in de kaart Vandaag eerst 70 ms) · motion-ambient 9 s · easing cubic-bezier(0.2, 0, 0, 1), omgeving ease-in-out · prefers-reduced-motion: animation none, transition none</span>
       </div>
     </section>
+
+    <section class="cn-sec" aria-labelledby="h-dialogen">
+      <aside><p class="cn-eyebrow">14</p><h2 id="h-dialogen" class="cn-h" style="font-size: 24px">Dialogen</h2><p>Een witte kaart met radius 10 op een vlak cobalt-900 dat op 60% staat. De kop draagt een mono-eyebrow met hex-bullet, de titel en één regel uitleg. De sluitknop is een vierkant van 36 px met radius 6, zoals elke knop in de kit: hover cobalt-50, actief cobalt-100, focus de ring van de kit op dezelfde hoeken. De voet: de primaire knop rechts, de tertiaire links, een hairline erboven.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div class="cn-spec"><span class="l">Sluitknop · 36 px, radius 6, kruis van 20 px met lijn 2 · rust, hover, actief, focus</span>
+          <div class="cn-row" style="gap: 28px">
+            <sc-for list="{{ closes }}" as="c" hint-placeholder-count="4">
+              <span style="display: inline-flex; flex-direction: column; align-items: center; gap: 10px"><button type="button" class="cn-x {{ c.cls }}" aria-label="Sluiten"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button><span class="cn-mono">{{ c.label }}</span></span>
+            </sc-for>
+          </div>
+        </div>
+        <div class="cn-spec"><span class="l">Bevestiging · 480 px · kop, één zin, voet met Annuleren en de primaire knop</span>
+          <div style="position: relative; height: 360px; background: #eef2f8; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center">
+            <div style="position: absolute; inset: 0; padding: 24px 32px; display: flex; flex-direction: column; gap: 14px" aria-hidden="true">
+              <span style="display: block; width: 220px; height: 22px; border-radius: 4px; background: #dce3f0"></span>
+              <span style="display: block; width: 100%; flex: 1 1 auto; border-radius: 10px; background: #ffffff; border: 1px solid #b6c2dd"></span>
+            </div>
+            <div class="cn-dim" aria-hidden="true"></div>
+            <div class="cn-dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-archive">
+              <div class="cn-dlg-head">
+                <div class="t">
+                  <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Pipelinq · Organisaties</p>
+                  <h3 id="dlg-archive" class="cn-h" style="font-size: 22px">Organisatie archiveren</h3>
+                </div>
+                <button type="button" class="cn-x" aria-label="Sluiten"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>
+              </div>
+              <div class="cn-dlg-body"><p>Stichting Buurthuis verdwijnt uit de lijsten. De contactmomenten blijven bewaard en je kunt de organisatie later terughalen.</p></div>
+              <div class="cn-dlg-foot"><span class="r"><a href="#" class="cn-btn-2">Annuleren</a><a href="#" class="cn-btn">Archiveren</a></span></div>
+            </div>
+          </div>
+        </div>
+        <span class="cn-mono">dialoog · breedte 480 (bevestiging), 640 (formulier, zie bord Dialog), 960 (breed) · kop 24/28/0 · tekst 20/28/24 · voet 16/28/20 met hairline · achtergrond cobalt-900 als laag op opacity 0,6, nooit rgba · onder 720 px: volle breedte, inzet 12, knoppen gestapeld, de primaire bovenaan · de tekst scrolt in de kaart, de pagina nooit</span>
+      </div>
+    </section>
+
+    <section class="cn-sec" aria-labelledby="h-schil">
+      <aside><p class="cn-eyebrow">15</p><h2 id="h-schil" class="cn-h" style="font-size: 24px">Schil op volle breedte</h2><p>Geen put. De zijbalk en de inhoud sluiten aan op het venster onder de kobalt balk: geen buitenmarge, geen afgeronde container. De zijbalk is 264 px wit met een hairline rechts, de inhoud staat op cobalt-50 met 28 px boven en 32 px opzij. Rasters en tabellen nemen de volle breedte; de pagina scrolt, nooit een binnenvak.</p></aside>
+      <div style="display: flex; flex-direction: column; gap: 24px">
+        <div class="cn-row" style="gap: 32px; align-items: flex-start">
+          <div class="cn-spec"><span class="l">Nextcloud standaard · de put: marge 8, radius 16</span>
+            <div class="cn-shell well" aria-hidden="true"><div class="bar"><i></i><i style="width: 18px"></i></div><div class="box"><div class="nav"><i class="p"></i><i></i><i class="on"></i><i></i><i></i></div><div class="page"><i style="width: 40%"></i><i style="width: 60%; background: #dce3f0"></i><div class="card"></div></div></div></div>
+          </div>
+          <div class="cn-spec"><span class="l">Conduction · volle breedte: marge 0, radius 0</span>
+            <div class="cn-shell" aria-hidden="true"><div class="bar"><i></i><i style="width: 18px"></i></div><div class="box"><div class="nav"><i class="p"></i><i></i><i class="on"></i><i></i><i></i></div><div class="page"><i style="width: 40%"></i><i style="width: 60%; background: #dce3f0"></i><div class="card"></div></div></div></div>
+          </div>
+        </div>
+        <span class="cn-mono">schil · --body-container-margin 0 · --body-container-radius 0 · zijbalk 264, hairline cobalt-100 rechts, 16 px boven de primaire knop, de knop even breed als de rijen · inhoud 28/32/40 · kaarten houden radius 10 · zie bord Shell</span>
+      </div>
+    </section>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4300}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5200}}'>
 class Component extends DCLogic {
   renderVals() {
     const sw = ([name, hex, role, ink, edge]) => ({ name, hex, role, ink: ink ?? '#ffffff', edge: edge ?? hex });
@@ -432,6 +505,7 @@ class Component extends DCLogic {
         ['Subsidie buurtinitiatief 2027', 'Z-2026-0364', 'Buurtvereniging Oost', 'done', 'Afgerond', 'Jules Bakker', 'JB']
       ].map(row),
       days: Array.from({ length: 30 }, (_, i) => (i === 13 ? '#c64e0b' : '#3d7c3a')),
+      closes: [['', 'rust'], ['hover', 'hover · cobalt-50'], ['active', 'actief · cobalt-100'], ['focus', 'focus · ring van de kit']].map(([cls, label]) => ({ cls, label })),
       tl: [
         ['Ontvangen', '9 dec, 11:20', '#3d7c3a', '#0a172f', '600', '#dce3f0'], ['Oorzaak gevonden', '9 dec, 12:05', '#3d7c3a', '#0a172f', '600', '#dce3f0'],
         ['Wacht op jouw antwoord', 'Gisteren, 16:12', '#c64e0b', '#833307', '700', '#dce3f0'], ['Oplossing', 'nog niet', '#dce3f0', '#4d69a4', '500', 'transparent']

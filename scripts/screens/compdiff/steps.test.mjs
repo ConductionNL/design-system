@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { normaliseStep, parseClock, parseSteps, parseWidth, playSteps } from './steps.mjs'
+import { normaliseStep, parseClock, parseSteps, parseWidth, playSteps, stepValue } from './steps.mjs'
 import { routeOf, specRows } from './specs-from-boards.mjs'
 
 /**
@@ -219,4 +219,12 @@ test('clickIf clicks a shown element and passes over a missing one', async () =>
 	await playSteps(page, [{ kind: 'clickIf', selector: '.shown' }, { kind: 'clickIf', selector: '.gone' }], (m) => warned.push(m))
 	assert.deepEqual(clicked, ['.shown'])
 	assert.equal(warned.length, 1)
+})
+
+test('a fill value env:<NAME> is read from the environment, so a spec row never holds a password', () => {
+	const env = { COMPDIFF_FATIMA_USER: 'fatima.elidrissi' }
+	assert.equal(stepValue('env:COMPDIFF_FATIMA_USER', env), 'fatima.elidrissi')
+	assert.equal(stepValue('plain text', env), 'plain text')
+	assert.equal(stepValue('env: not a name', env), 'env: not a name')
+	assert.throws(() => stepValue('env:COMPDIFF_FATIMA_PASSWORD', env), /COMPDIFF_FATIMA_PASSWORD is not set/)
 })

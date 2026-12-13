@@ -72,6 +72,22 @@ The credential boards (`CnKq*`, `PtCredential*`, 12 Dec 2026) add no colour eith
 | eye hex in the banner: `#ffffff` on `#c64e0b` | 4.67 : 1 |
 | muted text on the ready row: `#4d69a4` on `#eef2f8` | 4.83 : 1 |
 
+The notifications panel (`Notifications`, 13 Dec 2026) adds no colour. Its unread marker is coral-600, not the KNVB bullet, because the marker also sits on the cobalt-50 "voor jou" row and the cobalt-100 hover row, where KNVB orange reaches only 2.68 : 1. Measured:
+
+| pair | ratio |
+|---|---|
+| unread hex, shape: `#c64e0b` on `#ffffff` / on cobalt-50 `#eef2f8` / on cobalt-100 `#dce3f0` | 4.67 / 4.16 / 3.62 : 1 |
+| KNVB `#f36c21` on cobalt-50, rejected for the marker | 2.68 : 1 |
+| title on the hover row: `#0a172f` on `#dce3f0` | 13.85 : 1 |
+| meta and time on the hover row: `#152d5c` on `#dce3f0` (cobalt-400 would be 4.21) | 10.43 : 1 |
+| meta on the "voor jou" row: `#4d69a4` on `#eef2f8` | 4.83 : 1 |
+| rail, shape: `#21468b` on `#eef2f8` / on `#dce3f0` | 8.08 / 7.04 : 1 |
+| quote bar, shape: `#4d69a4` on `#ffffff` / on `#eef2f8` / on `#dce3f0` | 5.42 / 4.83 / 4.21 : 1 |
+| count in the selected chip: `#dce3f0` on `#21468b` | 7.04 : 1 |
+| chip edge, shape: `#8095bd` on `#ffffff` | 3.02 : 1 |
+| the pressed bell: `#ffffff` on cobalt-600 `#1b3a75` | 11.0 : 1 |
+| the hex counter on the bell: `#21468b` on `#ffffff` | 9.08 : 1 |
+
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
 ## Sources and licences

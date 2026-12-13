@@ -37,6 +37,22 @@ node scripts/screens/compdiff/summarize.mjs /tmp/compdiff-conduction
 
 Every row carries its own `--base`. When the demo runs on another port or host, change it in the file.
 
+### Signing in to the portal
+
+`--login` signs in to Nextcloud, not to a portal: a portal row measured with `--login` alone measures the portal's sign-in page. So every signed-in portal row (`Pt*` with `--login fatima`, `bram` or `sanne`) starts its `--steps` with the portal's own sign-in form: it fills `site-signin-password-user` and `site-signin-password-password`, submits with `site-account-signin-route`, waits for `site-signout` (the signed-in header), then opens the measured route again (`goto`) before any steps of its own. The values are `env:COMPDIFF_<ROLE>_USER` and `env:COMPDIFF_<ROLE>_PASSWORD`: compdiff reads them from the environment when the step plays (steps.mjs `stepValue`), so no password sits in a spec file, and an unset variable stops the row instead of typing its name. The form posts to Nextcloud's `/login`, the one write compdiff lets through.
+
+### The FirstRun account
+
+`conduction-FirstRun` needs an account that never opened the workplace, and that account must NOT be a member of `conduction-dienstverlening`: the board draws a newcomer's Team widget, and a member of that group sees the service team in it, so the Team widget then differs from the board. Make a fresh account outside that group for each run.
+
+### Dialogs that cover a page
+
+`conduction-Shell` carries `--skip-first-run pipelinq`, so pipelinq's first-run dialog ("Steun Pipelinq") does not cover the page. `COMPDIFF_SKIP_FIRST_RUN` does the same for a whole run.
+
+### Used by workspace-demo
+
+`./demo measure conduction ../design-system` in ConductionNL/workspace-demo measures with these files: the workspace-demo lane copies `conduction.tsv` into its `.github/compdiff/conduction.tsv`, and the account variables above (`COMPDIFF_USER`, `COMPDIFF_FATIMA_*`, `COMPDIFF_BRAM_*`, `COMPDIFF_SANNE_*`, `COMPDIFF_FIRSTRUN_*`) into `.github/compdiff/conduction.env`. Change a row here and copy it there; the copy is not generated.
+
 ## Parked rows
 
 - keepiq's credential handover is off in the demo, so the keepiq staff boards (`CnKq*`) and the portal's credentials boards (`PtCredential*`) are commented out. Uncomment them when the gate opens, and check their routes against keepiq's manifest then.

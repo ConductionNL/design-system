@@ -8,6 +8,10 @@
 //                                                    first-run card that a fresh instance shows and a used one does
 //                                                    not (the app menu's walkthrough, closed by its close button)
 //   { "fill": "<selector>", "value": "<text>" }      replaces the field's value at once
+//                                                    (a value "env:<NAME>" is read from that environment variable
+//                                                    when the step plays, so a spec row names an account's
+//                                                    COMPDIFF_<ROLE>_USER / _PASSWORD and never holds them; the
+//                                                    same for "type")
 //   { "type": "<selector>", "value": "<text>" }      types key by key, for a field that searches as you type
 //   { "press": "<selector>", "key": "<key>" }        one key, such as Enter or ArrowDown
 //   { "wait": <milliseconds> }
@@ -117,6 +121,22 @@ export function parseClock(arg, now = new Date()) {
 }
 
 /**
+ * The text a fill or type step enters: its value, or for "env:<NAME>" that environment variable, so a credential
+ * stays out of the spec file. An unset variable is an error: the step would otherwise enter the name itself.
+ *
+ * @param {string} value The step's value.
+ * @param {object} [env] The environment.
+ * @return {string} The text to enter.
+ */
+export function stepValue(value, env = process.env) {
+	const match = /^env:([A-Za-z_][A-Za-z0-9_]*)$/.exec(value)
+	if (!match) return value
+	const text = env[match[1]]
+	if (typeof text !== 'string' || text === '') throw new Error(`step value ${value}: ${match[1]} is not set`)
+	return text
+}
+
+/**
  * Read a --steps argument: a JSON array, or `@<file>` holding one.
  *
  * @param {string} arg The argument.
@@ -155,14 +175,16 @@ export async function playSteps(page, steps, warn = (m) => console.error(m)) {
 			await page.click(step.selector, { timeout: 60000 })
 			await page.waitForTimeout(1500)
 		} else if (step.kind === 'fill') {
+			// An unset env: value stops the run; only a field that is not there is skipped.
+			const value = stepValue(step.value)
 			try {
-				await page.fill(step.selector, step.value, { timeout: 15000 })
+				await page.fill(step.selector, value, { timeout: 15000 })
 			} catch (e) {
 				warn(`fill skipped: ${step.selector} ${String(e.message).split('\n')[0]}`)
 			}
 			await page.waitForTimeout(500)
 		} else if (step.kind === 'type') {
-			await page.locator(step.selector).pressSequentially(step.value, { delay: 40, timeout: 30000 })
+			await page.locator(step.selector).pressSequentially(stepValue(step.value), { delay: 40, timeout: 30000 })
 			await page.waitForTimeout(1500)
 		} else if (step.kind === 'press') {
 			await page.press(step.selector, step.key, { timeout: 15000 })

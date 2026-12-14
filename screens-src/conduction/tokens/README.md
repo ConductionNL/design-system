@@ -88,6 +88,15 @@ The notifications panel (`Notifications`, 13 Dec 2026) adds no colour. Its unrea
 | the pressed bell: `#ffffff` on cobalt-600 `#1b3a75` | 11.0 : 1 |
 | the hex counter on the bell: `#21468b` on `#ffffff` | 9.08 : 1 |
 
+The workplace sign-in (`SignIn`, 13 Dec 2026) adds one pair: red-700 `#8d1720` on white for the field hint and the 2 px edge of an invalid field. The rest is above: white on cobalt-600 for the app hex labels in the ring, cobalt on white for the sign-in button's label and the emblem hex, cobalt-100 on cobalt for the eyebrow and lede, red-700 on red-50 for the error banner. Measured:
+
+| pair | ratio |
+|---|---|
+| red-700 `#8d1720` on white (field hint, invalid edge) | 9.23 : 1 |
+| white on cobalt-600 `#1b3a75` (app hex label, 11 px bold) | 11.0 : 1 |
+| red-700 on red-50 `#fce8ea` (error banner) | 7.85 : 1 |
+| cobalt-400 `#4d69a4` on white (eyebrow, footer line) | 5.42 : 1 |
+
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
 ## Sources and licences

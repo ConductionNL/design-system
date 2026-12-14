@@ -32,19 +32,30 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-dim{position:absolute;inset:0;background:#0a172f;opacity:0.6}
 .cn-dlg-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;box-sizing:border-box}
 .cn-dlg{width:640px;max-width:100%;max-height:100%;background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column;color:#152d5c}
-.cn-dlg-head{display:grid;grid-template-columns:minmax(0,1fr) 36px;column-gap:16px;align-items:start;padding:24px 28px 0}
+.cn-dlg-head{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:12px;align-items:start;padding:24px 24px 0 28px}
+.cn-dlg-head .cn-x{margin-top:-1px}
 .cn-dlg-head .t{display:flex;flex-direction:column;gap:6px}
 .cn-dlg-body{padding:20px 28px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.55}
 .cn-dlg-body p{margin:0}
 .cn-dlg-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 28px 20px;border-top:1px solid #b6c2dd}
 .cn-dlg-foot .r{margin-left:auto;display:flex;gap:8px}
-.cn-x{width:36px;height:36px;padding:0;border:0;border-radius:6px;background:transparent;color:#152d5c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-.cn-x:hover{background:#eef2f8;color:#21468b}
-.cn-x:active{background:#dce3f0;color:#21468b}
+.cn-x{--hex:36px;--b:2px;--ic:20px;position:relative;isolation:isolate;width:44px;height:44px;padding:0;border:0;background:transparent;color:#152d5c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.cn-x .i{width:var(--hex);height:calc(var(--hex) / 0.866);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;background:transparent;transition:background-color 160ms cubic-bezier(0.2,0,0,1),color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-x svg{width:var(--ic);height:var(--ic)}
+.cn-x:hover{color:#21468b}.cn-x:hover .i{background:#eef2f8}
+.cn-x:active .i{background:#dce3f0}
+.cn-x::before,.cn-x::after{content:none;position:absolute;inset:0;margin:auto;z-index:-1;pointer-events:none;clip-path:polygon(evenodd,50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% calc(1.155 * var(--b)),calc(100% - var(--b)) calc(25% + 0.577 * var(--b)),calc(100% - var(--b)) calc(75% - 0.577 * var(--b)),50% calc(100% - 1.155 * var(--b)),var(--b) calc(75% - 0.577 * var(--b)),var(--b) calc(25% + 0.577 * var(--b)),50% calc(1.155 * var(--b)))}
+.cn-x::before{width:calc(var(--hex) + 2 * var(--b));height:calc((var(--hex) + 2 * var(--b)) / 0.866);background:#0a172f}
+.cn-x::after{width:calc(var(--hex) + 4 * var(--b));height:calc((var(--hex) + 4 * var(--b)) / 0.866);background:#f36c21}
+.cn-x:focus-visible{outline:none;box-shadow:none}
+.cn-x:focus-visible::before,.cn-x:focus-visible::after{content:""}
+.cn-x[disabled]{color:#8095bd;cursor:default}.cn-x[disabled] .i{background:transparent}
+@media (prefers-reduced-motion:reduce){.cn-x .i{transition:none}}
+@media (forced-colors:active){.cn-x::before,.cn-x::after{background:Highlight;forced-color-adjust:none}}
 @media (max-width:720px){
   .cn-dlg-side{display:none!important}
   .cn-dlg-layer{padding:12px}
-  .cn-dlg-head{padding:20px 20px 0}
+  .cn-dlg-head{padding:20px 16px 0 20px}
   .cn-dlg-body{padding:16px 20px 20px}
   .cn-dlg-foot{padding:12px 20px 16px}
   .cn-dlg-foot .r{margin-left:0;width:100%;flex-direction:column-reverse}
@@ -100,7 +111,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
           <h2 id="dlg-title" class="cn-h" style="font-size: 24px">Steun Pipelinq</h2>
           <p style="margin: 0; font-size: 15px; color: #4d69a4">Een persoonlijk woord van de oprichter.</p>
         </div>
-        <button type="button" class="cn-x" aria-label="Sluiten"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></button>
+        <button type="button" class="cn-x" aria-label="Sluiten"><span class="i"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span></button>
       </div>
       <div class="cn-dlg-body">
         <p>Hoi,</p>

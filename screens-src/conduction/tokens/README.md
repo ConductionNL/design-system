@@ -97,16 +97,19 @@ The workplace sign-in (`SignIn`, 13 Dec 2026) adds one pair: red-700 `#8d1720` o
 | red-700 on red-50 `#fce8ea` (error banner) | 7.85 : 1 |
 | cobalt-400 `#4d69a4` on white (eyebrow, footer line) | 5.42 : 1 |
 
-The dialog (`Dialog`, block 14 of `Components`, 13 Dec 2026) adds no colour. Its backdrop is cobalt-900 as a layer at `opacity: 0.6`, never an rgba fill. Measured:
+The dialog (`Dialog`, block 15 of `Components`, 13 Dec 2026; hex close button 14 Dec 2026) adds no colour. Its backdrop is cobalt-900 as a layer at `opacity: 0.6`, never an rgba fill. The close button is a hex with a hex focus ring of two bands: cobalt-900 against the hex, KNVB orange outside it. The cobalt-900 band is the one that clears 3 : 1 on every ground; the orange band is the brand mark and clears it on white and against the inner band. Measured:
 
 | pair | ratio |
 |---|---|
-| close cross `#152d5c` on white (rest) / on cobalt-50 (hover) | 13.45 / 11.97 : 1 |
-| close cross `#21468b` on cobalt-100 (active) | 7.04 : 1 |
+| close cross `#152d5c` on white (rest) | 13.45 : 1 |
+| close cross `#21468b` on cobalt-50 (hover) / on cobalt-100 (active) | 8.08 / 7.04 : 1 |
+| close cross `#8095bd` on white (disabled, a shape) | 3.02 : 1 |
+| focus halo band cobalt-900 `#0a172f` on white / on cobalt-50 / on the dimmed ground `#656f7f` (UI, 3:1) | 17.85 / 15.89 / 3.51 : 1 |
+| focus ring band KNVB `#f36c21` on white (UI, 3:1) / against the cobalt-900 band | 3.01 / 5.93 : 1 |
+| focus ring band KNVB `#f36c21` on cobalt-50 (the inner band carries the 3:1 here) | 2.68 : 1 |
 | white card on the dimmed ground over cobalt-50 `#656f7f` / over white `#6c7482` (UI, 3:1) | 5.08 / 4.71 : 1 |
 | subtitle `#4d69a4` on white | 5.42 : 1 |
 | founder hex initials: cobalt-600 on cobalt-100 | 8.53 : 1 |
-| the kit's focus ring on the white card: KNVB `#f36c21` outline next to the cobalt-900 halo | 5.93 : 1 |
 
 The widget Omgevingen met storing on `LpToday` (14 Dec 2026) adds no colour. Its status chips use the status pairs above, the coral dot by the label and the green check hex are shapes. Measured:
 

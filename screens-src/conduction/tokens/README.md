@@ -108,6 +108,17 @@ The dialog (`Dialog`, block 14 of `Components`, 13 Dec 2026) adds no colour. Its
 | founder hex initials: cobalt-600 on cobalt-100 | 8.53 : 1 |
 | the kit's focus ring on the white card: KNVB `#f36c21` outline next to the cobalt-900 halo | 5.93 : 1 |
 
+The widget Omgevingen met storing on `LpToday` (14 Dec 2026) adds no colour. Its status chips use the status pairs above, the coral dot by the label and the green check hex are shapes. Measured:
+
+| pair | ratio |
+|---|---|
+| red-700 `#8d1720` on red-50 `#fce8ea` (chip Storing) | 7.85 : 1 |
+| coral-700 `#833307` on coral-50 `#fff3ea` (chip Waarschuwing) | 7.89 : 1 |
+| vermilion `#ae1c28` dot on red-50, shape | 5.96 : 1 |
+| coral-600 `#c64e0b` dot on white / on coral-50, shape | 4.67 / 4.28 : 1 |
+| white check on forest-500 `#3d7c3a`, shape | 5.07 : 1 |
+| cobalt-400 `#4d69a4` on white (host, since) | 5.42 : 1 |
+
 The link handover (`CnKqShareMail`, `CnKqLink*`, `CnKqShare*`, block 17 of `Components`, 14 Dec 2026) adds no colour. The public band is cobalt with the header's mesh; the passphrase field, the error, the countdown banner and the status chain reuse the pairs above. New combinations, measured:
 
 | pair | ratio |

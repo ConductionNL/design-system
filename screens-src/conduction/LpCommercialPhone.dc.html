@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: het commerciële dashboard op de telefoon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column}
+.cn-wh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 10px}
+.cn-wh h2{font-size:15px;font-weight:700;color:#0a172f;margin:0;display:flex;align-items:center;gap:10px}
+.cn-wh h2 .cn-hex{width:12px;height:14px;background:#f36c21}
+.cn-more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;text-decoration:none;white-space:nowrap}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:11px;font-weight:600;white-space:nowrap}
+.cn-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-kpi{padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:#152d5c}
+.cn-kpi .v{font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1}
+.cn-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-row strong{color:#0a172f;font-weight:600;display:block}
+.cn-foot{padding:10px 16px;border-top:1px solid #b6c2dd;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#4d69a4}
+.cn-leg{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#152d5c}
+.cn-leg li{display:inline-flex;align-items:center;gap:6px}
+.cn-leg .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cn-leg .ln{width:18px;height:0;border-top:2px solid #0a172f;display:inline-block}
+.cn-seg{display:flex;gap:2px;padding:3px;border-radius:6px;background:#1b3a75}
+.cn-seg button{flex:1 1 0;height:36px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:#dce3f0;font:600 13px 'Figtree',system-ui,sans-serif}
+.cn-seg button[aria-pressed="true"]{background:#ffffff;color:#21468b}
+.cn-stage{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:6px 12px;padding:8px 16px;font-size:13px;color:#152d5c}
+.cn-stage .bar{position:relative;height:16px;background:#eef2f8;border-radius:0 4px 4px 0;grid-column:1 / -1}
+.cn-stage .bar .all{position:absolute;left:0;top:0;height:16px;background:#8095bd;border-radius:0 4px 4px 0}
+.cn-stage .bar .w{position:absolute;left:0;top:0;height:16px;background:#21468b;border-radius:0 4px 4px 0}
+.cn-hero{position:relative;overflow:hidden;box-sizing:border-box;background:#21468b;color:#ffffff;border-radius:10px;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.cn-hero h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
+.cn-hero .lede{margin:0;font-size:15px;line-height:1.5;color:#dce3f0}
+.cn-hero .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#dce3f0}
+.cn-hero-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;flex:1 1 0}
+.cn-hero-btn.orange{background:#c64e0b;border-color:#c64e0b;color:#ffffff}
+.cn-hero-btn.ghost{background:transparent;border-color:#ffffff;color:#ffffff}
+.cn-meter{position:relative;height:14px;background:#dce3f0;border-radius:4px}
+.cn-meter .a{position:absolute;left:0;top:0;height:14px;background:#21468b;border-radius:4px 0 0 4px}
+.cn-meter .b{position:absolute;top:0;height:14px;background:#8095bd}
+.cn-meter .goal{position:absolute;top:-5px;width:2px;height:24px;background:#0a172f}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+</style>
+</helmet>
+<div style="position: relative; font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 2440px; width: 390px; box-sizing: border-box; overflow: hidden">
+  <header data-sc-header="app" style="position: relative; overflow: hidden; height: 56px; box-sizing: border-box; background: #21468b; color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px">
+    <a href="Shell.dc.html" aria-label="Conduction, Commercieel" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
+      <img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 28px; width: 25px; display: block">
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #dce3f0">Conduction</span><strong style="font-size: 15px">Commercieel</strong></span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 2px">
+      <button type="button" class="cn-ib" aria-label="Meldingen, 3 nieuw">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: #21468b; font-size: 11px; font-weight: 700">3</span>
+      </button>
+      <button type="button" aria-label="Menu van Noor de Vries" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+        <span class="cn-hex" style="width: 32px; height: 37px; background: #ffffff; color: #21468b; font-weight: 700; font-size: 12px">NV</span>
+      </button>
+    </div>
+  </header>
+  <main id="inhoud" style="padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+
+    <section class="cn-hero" aria-labelledby="cn-comp-title">
+      <svg aria-hidden="true" viewBox="0 0 390 120" preserveAspectRatio="xMaxYMin slice" style="position: absolute; right: 0; top: 0; width: 100%; height: 120px">
+        <defs>
+          <pattern id="cn-mesh-comp" x="20" y="6" width="55.43" height="96" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#1b3a75" stroke-width="1.5">
+              <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+              <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+              <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+            </g>
+          </pattern>
+        </defs>
+        <rect x="200" width="190" height="120" fill="url(#cn-mesh-comp)"></rect>
+        <polygon points="334.57,6 390,38 390,102 334.57,134 279.14,102 279.14,38" fill="#1b3a75"></polygon>
+      </svg>
+      <p class="eyebrow" style="position: relative"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>{{ period }}</p>
+      <h1 id="cn-comp-title" style="position: relative">Commercieel</h1>
+      <p class="lede" style="position: relative">{{ summary }}</p>
+      <div class="cn-seg" role="group" aria-label="Periode" style="position: relative">
+        <sc-for list="{{ periods }}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{ s.on }}">{{ s.label }}</button></sc-for>
+      </div>
+      <div style="display: flex; gap: 10px; position: relative"><a href="#" class="cn-hero-btn orange">Naar de pijplijn</a><a href="#" class="cn-hero-btn ghost">Facturen</a></div>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-goal" style="padding: 14px 16px 16px; gap: 10px">
+      <h2 id="w-goal" class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b"></span>Prognose Q4 tegenover doel</h2>
+      <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span class="cn-h" style="font-size: 32px">{{ goal.forecast }}</span><span style="font-size: 13px; color: #4d69a4">van {{ goal.target }} · {{ goal.pct }}</span></div>
+      <div class="cn-meter" role="img" aria-label="{{ goal.aria }}"><span class="a" style="width: {{ goal.aPct }}%"></span><span class="b" style="left: {{ goal.aPct }}%; width: {{ goal.bPct }}%"></span><span class="goal" style="left: {{ goal.goalPct }}%"></span></div>
+      <ul class="cn-leg" aria-label="Legenda van de prognose"><li><span class="sw" style="background: #21468b"></span>Gefactureerd {{ goal.invoiced }}</li><li><span class="sw" style="background: #8095bd"></span>Gewogen {{ goal.weighted }}</li><li><span class="ln"></span>Nog {{ goal.gap }}</li></ul>
+    </section>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+        <a href="#" class="cn-card cn-kpi" style="{{ k.style }}">
+          <span class="cn-eyebrow">{{ k.label }}</span>
+          <span class="v">{{ k.value }}</span>
+          <span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span>
+          <span style="font-size: 12px; color: #4d69a4">{{ k.note }}</span>
+        </a>
+      </sc-for>
+    </div>
+
+    <section class="cn-card" aria-labelledby="w-omzet">
+      <div class="cn-wh"><h2 id="w-omzet"><span class="cn-hex"></span>Omzet per maand</h2><a href="#" class="cn-more">Tabel</a></div>
+      <div style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px">
+        <svg viewBox="0 0 {{ turn.w }} {{ turn.h }}" width="100%" height="{{ turn.h }}" role="img" aria-label="{{ turn.caption }}" style="display: block; max-width: 100%">
+          <sc-for list="{{ turn.grid }}" as="g" hint-placeholder-count="4"><line x1="{{ turn.left }}" x2="{{ turn.right }}" y1="{{ g.y }}" y2="{{ g.y }}" stroke="#dce3f0"></line><text x="{{ turn.left }}" y="{{ g.y }}" dx="-6" dy="4" font-size="10" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4">{{ g.label }}</text></sc-for>
+          <sc-for list="{{ turn.cols }}" as="c" hint-placeholder-count="6">
+            <rect x="{{ c.x }}" y="{{ c.yOpen }}" width="{{ turn.bw }}" height="{{ c.hOpen }}" fill="#8095bd" rx="4"></rect>
+            <rect x="{{ c.x }}" y="{{ c.yOpenSq }}" width="{{ turn.bw }}" height="{{ c.hOpenSq }}" fill="#8095bd"></rect>
+            <rect x="{{ c.x }}" y="{{ c.yPaidGap }}" width="{{ turn.bw }}" height="{{ c.hGap }}" fill="#ffffff"></rect>
+            <rect x="{{ c.x }}" y="{{ c.yPaid }}" width="{{ turn.bw }}" height="{{ c.hPaid }}" fill="#21468b" rx="{{ c.rxPaid }}"></rect>
+            <rect x="{{ c.x }}" y="{{ c.yPaidSq }}" width="{{ turn.bw }}" height="{{ c.hPaidSq }}" fill="#21468b"></rect>
+            <text x="{{ c.cx }}" y="{{ turn.labelY }}" font-size="10" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4">{{ c.m }}</text>
+          </sc-for>
+          <polyline points="{{ turn.lastLine }}" fill="none" stroke="#0a172f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+          <sc-for list="{{ turn.lastPts }}" as="p" hint-placeholder-count="6"><circle cx="{{ p.x }}" cy="{{ p.y }}" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2"></circle></sc-for>
+          <text x="{{ turn.decX }}" y="{{ turn.decY }}" dy="-8" font-size="11" font-weight="600" font-family="Figtree, sans-serif" text-anchor="middle" fill="#0a172f">{{ turn.decLabel }}</text>
+        </svg>
+        <ul class="cn-leg" aria-label="Legenda"><li><span class="sw" style="background: #21468b"></span>Betaald 2026</li><li><span class="sw" style="background: #8095bd"></span>Nog open</li><li><span class="ln"></span>2025</li></ul>
+      </div>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-fase">
+      <div class="cn-wh"><h2 id="w-fase"><span class="cn-hex"></span>Pijplijn per fase</h2><a href="#" class="cn-more">17 leads</a></div>
+      <sc-for list="{{ stages }}" as="s" hint-placeholder-count="4">
+        <div class="cn-stage" role="group" aria-label="{{ s.aria }}">
+          <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: #0a172f; font-weight: 600; font-size: 13px">{{ s.name }}</strong><span class="cn-num" style="font-size: 12px; color: #4d69a4">{{ s.value }}</span></span>
+          <span class="cn-num" style="font-size: 12px; text-align: right; align-self: center">{{ s.count }} · {{ s.prob }}</span>
+          <span class="bar"><span class="all" style="width: {{ s.allPct }}%"></span><span class="w" style="width: {{ s.wPct }}%"></span></span>
+        </div>
+      </sc-for>
+      <div class="cn-foot"><span>Open <span class="cn-num" style="color: #0a172f">€ 248.700</span> · gewogen <span class="cn-num" style="color: #0a172f">€ 97.100</span></span></div>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-leads">
+      <div class="cn-wh"><h2 id="w-leads"><span class="cn-hex"></span>Grootste open leads</h2><a href="#" class="cn-more">Alle leads</a></div>
+      <sc-for list="{{ leads }}" as="l" hint-placeholder-count="5">
+        <a href="#" class="cn-row" style="grid-template-columns: 1fr auto"><span style="display: flex; flex-direction: column; gap: 4px"><strong>{{ l.title }}</strong><span class="cn-mono">{{ l.client }} · sluit {{ l.close }}</span><span style="display: flex; gap: 8px; align-items: center"><span class="cn-chip">{{ l.stage }}</span><span class="cn-status" style="color: {{ l.ink }}"><span class="cn-hex" style="background: {{ l.hex }}"></span>{{ l.next }}</span></span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span class="cn-num" style="color: #0a172f; font-size: 13px">{{ l.value }}</span><span class="cn-hex" aria-label="{{ l.owner }}" style="width: 28px; height: 32px; background: #dce3f0; color: #1b3a75; font-size: 11px; font-weight: 700">{{ l.initials }}</span></span></a>
+      </sc-for>
+      <div class="cn-foot"><span>Vijf van 17 open leads</span><a href="#" class="cn-more">Pijplijn</a></div>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-telaat">
+      <div class="cn-wh"><h2 id="w-telaat"><span class="cn-hex"></span>Facturen te laat</h2><span class="cn-status" style="color: #833307"><span class="cn-hex" style="background: #c64e0b"></span>3 · € 21.900</span></div>
+      <sc-for list="{{ overdue }}" as="o" hint-placeholder-count="3">
+        <a href="#" class="cn-row"><span><strong>{{ o.client }}</strong><span class="cn-mono">{{ o.number }} · vervallen {{ o.due }}</span><span class="cn-chip" style="margin-top: 4px; background: {{ o.tint }}; color: {{ o.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ o.hex }}"></span>{{ o.late }}</span></span><span class="cn-num" style="color: #0a172f; font-size: 13px">{{ o.amount }}</span></a>
+      </sc-for>
+      <div class="cn-foot"><span>Alle openstaande: <span class="cn-num" style="color: #0a172f">€ 86.300</span> · 14 facturen</span><a href="#" class="cn-more">Debiteuren</a></div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const eur = (k) => '€ ' + Math.round(k * 1000).toLocaleString('nl-NL');
+    const months = ['jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+    const inv26 = [88.6, 94.1, 126.8, 134.2, 117.8, 128.4];
+    const paid26 = [88.6, 94.1, 122.3, 118.6, 84.2, 42.1];
+    const inv25 = [79.4, 86.7, 108.3, 115.9, 104.6, 119.2];
+    const w = 326, h = 190, left = 36, right = w - 8, top = 20, bottom = h - 22, plotH = bottom - top, max = 150;
+    const slot = (right - left) / 6, bw = 24, y = (v) => bottom - (v / max) * plotH;
+    const grid = [0, 50, 100, 150].map((v) => ({ y: y(v), label: v === 0 ? '0' : v + 'K' }));
+    const cols = inv26.map((v, i) => {
+      const x = left + slot * i + (slot - bw) / 2, cx = x + bw / 2, yB = y(paid26[i]), yT = y(v), hB = bottom - yB, hT = yB - yT, hasTop = hT > 2.5;
+      return { x, cx, m: months[i], yPaid: yB, hPaid: hB, rxPaid: hasTop ? 0 : 4, yPaidSq: hasTop ? yB : yB + 4, hPaidSq: hasTop ? 0 : Math.max(0, hB - 4), yOpen: hasTop ? yT : yB, hOpen: hasTop ? hT : 0, yOpenSq: hasTop ? yT + 4 : yB, hOpenSq: hasTop ? Math.max(0, hT - 4) : 0, yPaidGap: hasTop ? yB - 2 : yB, hGap: hasTop ? 2 : 0, yTop: yT };
+    });
+    const lastPts = inv25.map((v, i) => ({ x: cols[i].cx, y: y(v) }));
+    const turn = { w, h, left, right, bw, grid, cols, lastPts, lastLine: lastPts.map((p) => p.x + ',' + p.y.toFixed(1)).join(' '), labelY: h - 6, decX: cols[5].cx, decY: cols[5].yTop, decLabel: eur(inv26[5]), caption: 'Omzet per maand van juli tot december 2026, betaald en nog open, met 2025 als lijn. December: ' + eur(inv26[5]) + ' gefactureerd, ' + eur(paid26[5]) + ' betaald.' };
+    const kpis = [
+      { label: 'Omzet deze maand', value: '€ 128.400', note: '+9% op november', state: 'Hoger', hex: '#3d7c3a', ink: '#2c5a2a', style: 'grid-column: span 2' },
+      { label: 'Openstaand', value: '€ 86.300', note: '14 facturen', state: '3 te laat', hex: '#c64e0b', ink: '#833307', style: '' },
+      { label: 'Pijplijn', value: '€ 248.700', note: '17 open leads', state: 'Open', hex: '#21468b', ink: '#1b3a75', style: '' },
+      { label: 'Prognose Q4', value: '€ 400.000', note: 'doel € 420.000', state: '95%', hex: '#21468b', ink: '#1b3a75', style: '' },
+      { label: 'Gewonnen', value: '3', note: '€ 41.200, 1 verloren', state: 'Op koers', hex: '#3d7c3a', ink: '#2c5a2a', style: '' }
+    ];
+    const stageDefs = [['Aanvraag ontvangen', 6, 61.4, 10], ['Intake', 5, 74.3, 30], ['Offerte', 4, 82.6, 50], ['Akkoord en inrichting', 2, 30.4, 90]];
+    const stages = stageDefs.map(([name, count, value, prob]) => ({ name, count: count + ' leads', prob: prob + '%', value: eur(value), allPct: Math.round((value / 82.6) * 100), wPct: Math.round(((value * prob) / 100 / 82.6) * 100), aria: name + ': ' + count + ' leads, ' + eur(value) + ', kans ' + prob + ' procent' }));
+    const N = ['#21468b', '#1b3a75'], U = ['#c64e0b', '#833307'], G = ['#3d7c3a', '#2c5a2a'];
+    const leads = [
+      ['OpenCatalogi voor Woo', 'Provincie Flevoland', 32.0, 'Offerte', 'Nabellen di 16 dec', 'Jules Bakker', 'JB', '22 jan', U],
+      ['Dossiq zaakgericht werken', 'Waterschap Rivierenland', 27.5, 'Offerte', 'Demo di 16 dec', 'Sam Pieters', 'SP', '29 jan', N],
+      ['Uitbreiding met Decidiq', 'Gemeente Zuiddrecht', 24.0, 'Offerte', 'Offerte ma 15 dec', 'Noor de Vries', 'NV', '3 feb', U],
+      ['Learniq voor 640 medewerkers', 'Gemeente Delft', 18.5, 'Intake', 'Intake do 18 dec', 'Noor de Vries', 'NV', '4 mrt', N],
+      ['Dossiq naar 120 gebruikers', 'Veldhuis Engineering', 6.4, 'Akkoord', 'Inrichting januari', 'Fenna Smit', 'FS', '23 jan', G]
+    ].map(([title, client, v, stage, next, owner, initials, close, c]) => ({ title, client, value: eur(v), stage, next, owner, initials, close, hex: c[0], ink: c[1] }));
+    const overdue = [
+      ['Gemeente Almere', 'F-2026-0412', 9.68, '21 nov', 23, 'herinnering 2'],
+      ['Hoeksche Waard', 'F-2026-0398', 7.26, '2 dec', 12, 'herinnering 1'],
+      ['Veldhuis Engineering', 'F-2026-0421', 4.96, '9 dec', 5, 'nog niet herinnerd']
+    ].map(([client, number, v, due, days, rem]) => ({ client, number, amount: eur(v), due, late: days + ' dagen te laat · ' + rem, hex: days > 14 ? '#ae1c28' : '#c64e0b', ink: days > 14 ? '#8d1720' : '#833307', tint: days > 14 ? '#fce8ea' : '#fff3ea' }));
+    return {
+      period: 'December 2026 · Q4',
+      periods: [{ label: 'Maand', on: 'true' }, { label: 'Kwartaal', on: 'false' }, { label: 'Jaar', on: 'false' }],
+      summary: 'In december staat € 128.400 op factuur, je won 3 deals en Q4 komt op € 400.000 van € 420.000. Drie facturen zijn te laat.',
+      goal: { forecast: '€ 400.000', target: '€ 420.000', pct: '95%', invoiced: '€ 380.400', weighted: '€ 19.600', gap: '€ 20.000', aPct: 90.6, bPct: 4.7, goalPct: 100, aria: 'Prognose Q4 400.000 euro van een doel van 420.000: 380.400 gefactureerd, 19.600 gewogen pijplijn, nog 20.000 te halen' },
+      kpis, turn, stages, leads, overdue
+    };
+  }
+}
+</script>
+</body>
+</html>

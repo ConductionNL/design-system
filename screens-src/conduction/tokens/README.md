@@ -72,6 +72,15 @@ The credential boards (`CnKq*`, `PtCredential*`, 12 Dec 2026) add no colour eith
 | eye hex in the banner: `#ffffff` on `#c64e0b` | 4.67 : 1 |
 | muted text on the ready row: `#4d69a4` on `#eef2f8` | 4.83 : 1 |
 
+The workplace sign-in (`SignIn`, 13 Dec 2026) adds one pair: red-700 `#8d1720` on white for the field hint and the 2 px edge of an invalid field. The rest is above: white on cobalt-600 for the app hex labels in the ring, cobalt on white for the sign-in button's label and the emblem hex, cobalt-100 on cobalt for the eyebrow and lede, red-700 on red-50 for the error banner. Measured:
+
+| pair | ratio |
+|---|---|
+| red-700 `#8d1720` on white (field hint, invalid edge) | 9.23 : 1 |
+| white on cobalt-600 `#1b3a75` (app hex label, 11 px bold) | 11.0 : 1 |
+| red-700 on red-50 `#fce8ea` (error banner) | 7.85 : 1 |
+| cobalt-400 `#4d69a4` on white (eyebrow, footer line) | 5.42 : 1 |
+
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
 ## Sources and licences

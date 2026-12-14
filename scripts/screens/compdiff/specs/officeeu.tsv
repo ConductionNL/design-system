@@ -1,0 +1,32 @@
+# compdiff specs: the Office EU boards against the local workspace-demo setup `officeeu`
+# (ConductionNL/workspace-demo, demos/officeeu, built by lane env-demo-officeeu; ./demo up officeeu).
+# UNVERIFIED: written without a running demo (cloud worker, no Docker). Check the port, the account and the
+# selectors against the first measured run, then correct this file. The port 8820 is a placeholder for the
+# demo's published port; every row carries --base, so change it in one pass.
+# Row: board<TAB>route[<TAB>--flag<TAB>value]... ; runall.sh skips lines that start with #.
+# Users (password Conduction-demo-2026!):
+#   rows without --login: COMPDIFF_USER=lena COMPDIFF_PASSWORD=...   (Lena Bakker, customer success, the boards' user)
+#   --login none:         a visitor, not signed in
+# Data the boards draw and the demo must seed: folder Klanten/Architectenbureau Lindt (4 folders, 6 files, 318 MB)
+# with Migratieplan Lindt.docx; an empty folder Klanten/Bakkerij Meelmans; a search term 'migratie'.
+#
+# EU Drive (Nextcloud Files in the officeeu skin)
+officeeu-FilesList	/apps/files/files?dir=/Klanten/Architectenbureau%20Lindt	--base	http://localhost:8820
+officeeu-FilesGrid	/apps/files/files?dir=/Klanten/Architectenbureau%20Lindt	--base	http://localhost:8820	--steps	[{"click":"[data-cy-files-list-view-toggle], button[aria-label*='raster' i], button[aria-label*='grid' i]"},{"wait":800}]
+officeeu-FilesDetails	/apps/files/files?dir=/Klanten/Architectenbureau%20Lindt	--base	http://localhost:8820	--steps	[{"click":"[data-cy-files-list-row-name=\"Migratieplan Lindt.docx\"] [data-cy-files-list-row-name-link]"},{"waitFor":"#app-sidebar-vue"},{"click":"#app-sidebar-vue [role=tab]:has-text('Details')"},{"wait":800}]
+officeeu-FilesSharing	/apps/files/files?dir=/Klanten/Architectenbureau%20Lindt	--base	http://localhost:8820	--steps	[{"click":"[data-cy-files-list-row-name=\"Migratieplan Lindt.docx\"] [data-cy-files-list-row-name-link]"},{"waitFor":"#app-sidebar-vue"},{"click":"#app-sidebar-vue [role=tab]:has-text('Delen')"},{"wait":800}]
+officeeu-FilesNew	/apps/files/files?dir=/Klanten/Architectenbureau%20Lindt	--base	http://localhost:8820	--steps	[{"click":"[data-cy-upload-picker] button, button:has-text('Nieuw')"},{"waitFor":"[role=menu]"}]
+officeeu-FilesSearch	/apps/files/files	--base	http://localhost:8820	--steps	[{"click":"button[aria-label*='Zoek' i], [data-cy-files-navigation-search]"},{"fill":"input[type=search]","value":"migratie"},{"press":"input[type=search]","key":"Enter"},{"wait":1500}]
+officeeu-FilesEmpty	/apps/files/files?dir=/Klanten/Bakkerij%20Meelmans	--base	http://localhost:8820
+# Document open in EU Docs (Euro-Office, connector app eurooffice): the editor is an iframe on the document server,
+# which needs the demo's optional office part (OFFICE_TAG v9.3.8, as in demos kvk and ministry).
+officeeu-FilesViewer	/apps/files/files?dir=/Klanten/Architectenbureau%20Lindt	--base	http://localhost:8820	--steps	[{"click":"[data-cy-files-list-row-name=\"Migratieplan Lindt.docx\"] [data-cy-files-list-row-name-link]"},{"waitFor":"iframe[src*='eurooffice' i], iframe[name='frameEditor']"},{"wait":5000}]
+# Sign-in and the signed-in start page
+officeeu-SignIn	/login	--base	http://localhost:8820	none	--steps	"--login"
+officeeu-LpWorkspace	/apps/launchpad/	--base	http://localhost:8820
+#
+# Parked, no live counterpart or measured inside the pages above:
+#   officeeu-Header, Sidebar, AppMenu: parts sheets, measured inside the pages above
+#   officeeu-Main: the brand sheet; officeeu-Landing: the static site office.eu
+#   officeeu-DqCases: customer cases, Klantzaken (a Nextcloud app route not yet confirmed in the demo); uncomment and add the route once it is
+#   officeeu-Pt*: Mijn Office EU portal boards, needs a portaliq site in the demo; add rows like commonground.tsv once the demo has one

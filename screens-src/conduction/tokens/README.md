@@ -97,6 +97,17 @@ The workplace sign-in (`SignIn`, 13 Dec 2026) adds one pair: red-700 `#8d1720` o
 | red-700 on red-50 `#fce8ea` (error banner) | 7.85 : 1 |
 | cobalt-400 `#4d69a4` on white (eyebrow, footer line) | 5.42 : 1 |
 
+The dialog (`Dialog`, block 14 of `Components`, 13 Dec 2026) adds no colour. Its backdrop is cobalt-900 as a layer at `opacity: 0.6`, never an rgba fill. Measured:
+
+| pair | ratio |
+|---|---|
+| close cross `#152d5c` on white (rest) / on cobalt-50 (hover) | 13.45 / 11.97 : 1 |
+| close cross `#21468b` on cobalt-100 (active) | 7.04 : 1 |
+| white card on the dimmed ground over cobalt-50 `#656f7f` / over white `#6c7482` (UI, 3:1) | 5.08 / 4.71 : 1 |
+| subtitle `#4d69a4` on white | 5.42 : 1 |
+| founder hex initials: cobalt-600 on cobalt-100 | 8.53 : 1 |
+| the kit's focus ring on the white card: KNVB `#f36c21` outline next to the cobalt-900 halo | 5.93 : 1 |
+
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
 ## Sources and licences

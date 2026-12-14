@@ -81,6 +81,28 @@ The notifications panel uses the same tokens: it enters in `motion-enter` from `
 
 Not animated: the `Header` mesh (text sits on it), the Sidebar, tables, anything with a counter. A widget card (`section.cn-card`) only darkens its hairline on hover; it does not lift, because its rows are what the user reads.
 
+## Overdracht via link (14 Dec 2026)
+
+Ruben: "sending users their password is often our first visiting card, so that page should feel very professional." The row `rowCnLink` draws the keepiq handover for a client **without** a portal account, on the same parts and in the same language as the portal row above it, so link and portal are one product. The states are the ones keepiq has or can have without a new security model: one server-mediated release (ADR-008 exception), an optional passphrase, expiry, a view count of one, revoke and the audit log. No end-to-end claims.
+
+| board | what it is |
+|---|---|
+| `CnKqShareMail` | the mail in a mail client frame: verified sender, cobalt head with the white emblem, who sends what for which environment, never the value, one button, until when and how often, that the passphrase comes by phone, three lines to check it is really Conduction, the signature, the cobalt-900 foot with KVK |
+| `CnKqLinkOpen` | the public page before the reveal: the band, the title bar with sender, secret, type, recipient and the steps lezen, tonen, bevestigen; the note; the card Eén keer tonen with the passphrase field and Toon; at the right Zo blijft het veilig, Zo weet je dat dit van Conduction is and Hulp nodig |
+| `CnKqLinkPassphraseWrong` | the same page with the field in error and the attempts left |
+| `CnKqLinkReveal` | the reveal, identical to `PtCredentialReveal`: the cobalt-900 banner, the countdown, the fields in mono with a copy button, Verberg nu, the confirmation |
+| `CnKqLinkDone`, `CnKqLinkExpired` | confirmed; and the link that is already shown, expired or revoked, with the three reasons, how to ask for a new one and the log as Conduction sees it |
+| `CnKqLinkOpenPhone`, `CnKqLinkRevealPhone` | the two recipient boards at 390 px |
+| `CnKqShareCreate`, `CnKqShareSent` | the staff side in the shell: the 1040 px dialog over the keepiq secret page with the Pipelinq contact, the fields that go along, expiry, the passphrase and how it is passed, the note and a live preview of mail and page; then the page with the status chain verstuurd, geopend, getoond, bevestigd, remind, send again and revoke, and the log |
+
+All seven recipient boards are one part:
+
+| part | `dc-import` | props | what it is |
+|---|---|---|---|
+| `KqLinkPage` | `<dc-import name="KqLinkPage" state="open" hint-size="100%,1180px"></dc-import>` in a flex column with `min-height` | `state` (`open`, `wrong`, `reveal`, `done`, `gone`), `phone="ja"` (390 px: the band 56 px without mesh, title and steps stacked, one column, full-width buttons) | the whole public page: the cobalt band (`data-sc-header="app"`, emblem, `data-sc-org`, Toegangsgegeven voor jou, the lock, one white ghost button to Mijn Conduction, mesh at the right only), the white title bar, the content grid of `1fr` plus 380 px on cobalt-50 in a 1200 px wrap, the foot as a `<div role="contentinfo">` with the grey emblem, four links, the status and the KVK line |
+
+Rules this row adds, all on the tokens above: the passphrase field is IBM Plex Mono 500 at 17 px with 0.04 em so a read-out phrase is easy to check; the one-time marker is a cobalt-900 hex with a mono 1; the status chain reuses the step bar's hexes (done forest, now cobalt, later cobalt-100); the mail is 600 px, Figtree with Helvetica as fallback, needs no image but the emblem, and its button is a link. Block 17 of `Components.dc.html` has the parts. The public page lives on `mijn.conduction.nl`, the same host as the portal, so the trust line "the address starts with https://mijn.conduction.nl/" holds for both channels. The passphrase never appears in the mail or on the page; staff read it out by phone and log that they did.
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

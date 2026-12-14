@@ -119,6 +119,25 @@ The widget Omgevingen met storing on `LpToday` (14 Dec 2026) adds no colour. Its
 | white check on forest-500 `#3d7c3a`, shape | 5.07 : 1 |
 | cobalt-400 `#4d69a4` on white (host, since) | 5.42 : 1 |
 
+The link handover (`CnKqShareMail`, `CnKqLink*`, `CnKqShare*`, block 17 of `Components`, 14 Dec 2026) adds no colour. The public band is cobalt with the header's mesh; the passphrase field, the error, the countdown banner and the status chain reuse the pairs above. New combinations, measured:
+
+| pair | ratio |
+|---|---|
+| passphrase in mono: `#0a172f` on white / placeholder `#4d69a4` on white | 17.85 / 5.42 : 1 |
+| error line red-700 `#8d1720` on white; invalid edge `#ae1c28` on white (shape) | 9.23 / 7.01 : 1 |
+| band label cobalt-100 `#dce3f0` on cobalt; white ghost button edge on cobalt (shape) | 7.04 / 9.08 : 1 |
+| the lock hex in the band: white on cobalt (shape) | 9.08 : 1 |
+| verified sender forest-700 `#2c5a2a` on white; forest hex on white / on cobalt-50 (shape) | 8.07; 5.07 / 4.51 : 1 |
+| selected inbox row: `#0a172f` and `#152d5c` on cobalt-100 | 13.85 / 10.43 : 1 |
+| sent banner: forest-700 on forest-50 `#eef7ee`; the passphrase `#0a172f` on forest-50; forest edge on forest-50 (shape) | 7.37 / 16.30 / 4.63 : 1 |
+| the green button Gebeld: white on forest-500 | 5.07 : 1 |
+| revoke as a tertiary button: red-700 on white, hover on red-50 | 9.23 / 7.85 : 1 |
+| status chain, later step: cobalt-600 on cobalt-100 (hex), cobalt-400 label on white | 8.53 / 5.42 : 1 |
+| link gone hex: white on cobalt-900; the orange last log line as a hex on cobalt-50 (shape) | 17.85 / 4.16 : 1 |
+| mail: cobalt link on white, cobalt-700 mono on the cobalt-50 card, cobalt-200 on the cobalt-900 foot | 9.08 / 11.97 / 9.99 : 1 |
+
+The cobalt-100 hairline of a card on cobalt-50 measures 1.59 : 1; it is decoration the kit already uses on every portal card, not a control boundary, and every control keeps its cobalt-300 edge (3.02 : 1).
+
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
 ## Sources and licences

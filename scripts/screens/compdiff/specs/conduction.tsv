@@ -15,7 +15,9 @@
 # Staff workplace
 conduction-LpToday	/apps/launchpad/	--base	http://localhost:8810
 conduction-Shell	/apps/pipelinq/clients	--base	http://localhost:8810	--chrome	header,nav	--skip-first-run	pipelinq
-conduction-PqCustomer	/apps/pipelinq/clients	--base	http://localhost:8810	--steps	[{"click":"text=Gemeente Zuiddrecht"},{"wait":1500}]
+# PqCustomer: a list row's link (cn-row-link, aria-label the client's name) is stretched over the row,
+# so a click on the row's text lands on the link and Playwright waits for the text forever; click the link.
+conduction-PqCustomer	/apps/pipelinq/clients	--base	http://localhost:8810	--steps	[{"click":"[data-testid=cn-row-link][aria-label='Gemeente Zuiddrecht']"},{"wait":1500}]
 conduction-FirstRun	/apps/launchpad/	--base	http://localhost:8810	--login	firstrun
 # keepiq credential handover is OFF in the demo (Ruben, 13 Dec): no hardening gate, no demo flag, so these
 # pages are not there yet. Uncomment when the gate opens; check the routes against keepiq's manifest then.

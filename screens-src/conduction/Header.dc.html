@@ -63,9 +63,11 @@ a{color:#21468b}a:hover{color:#c64e0b}
       <sc-if value="{{ createBar }}" hint-placeholder-val="{{ true }}">
         <button type="button" aria-haspopup="menu" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; margin-right: 8px; border: 1px solid #c64e0b; border-radius: 6px; background: #c64e0b; color: #ffffff; font: 600 15px 'Figtree', system-ui, sans-serif; cursor: pointer; white-space: nowrap"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>{{ create }}</button>
       </sc-if>
-      <button type="button" class="cn-ib" aria-label="Meldingen, {{ notifications }} nieuw">
+      <button type="button" class="cn-ib" aria-label="{{ bellLabel }}" aria-haspopup="dialog" aria-expanded="{{ bellOpen }}" style="background: {{ bellBg }}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
-        <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: #21468b; font-size: 11px; font-weight: 700">{{ notifications }}</span>
+        <sc-if value="{{ hasNew }}" hint-placeholder-val="{{ true }}">
+          <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: #21468b; font-size: 11px; font-weight: 700">{{ notifications }}</span>
+        </sc-if>
       </button>
       <button type="button" class="cn-ib" aria-label="Contacten"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></button>
       <span aria-hidden="true" style="width: 1px; height: 28px; background: #1b3a75; margin: 0 8px"></span>
@@ -78,7 +80,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
   </div>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"dossiq"},"placeholder":{"editor":"text","default":"Zoek in de werkplek"},"role":{"editor":"text","default":"Consultant"},"user":{"editor":"text","default":"Noor de Vries"},"initials":{"editor":"text","default":"NV"},"create":{"editor":"text","default":"Nieuw"},"active":{"editor":"text","default":""},"menu":{"editor":"text","default":""},"notifications":{"editor":"text","default":"3"},"$preview":{"width":1440,"height":64}}'>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"dossiq"},"placeholder":{"editor":"text","default":"Zoek in de werkplek"},"role":{"editor":"text","default":"Consultant"},"user":{"editor":"text","default":"Noor de Vries"},"initials":{"editor":"text","default":"NV"},"create":{"editor":"text","default":"Nieuw"},"active":{"editor":"text","default":""},"menu":{"editor":"text","default":""},"bell":{"editor":"text","default":""},"notifications":{"editor":"text","default":"3"},"$preview":{"width":1440,"height":64}}'>
 class Component extends DCLogic {
   renderVals() {
     const active = this.props.active ?? '';
@@ -90,10 +92,15 @@ class Component extends DCLogic {
     });
     const create = this.props.create ?? 'Nieuw';
     const menuOpen = String(this.props.menu ?? '') === 'open';
+    const bellOpen = String(this.props.bell ?? '') === 'open';
+    const notifications = String(this.props.notifications ?? '3');
+    const hasNew = notifications !== '0' && notifications !== '';
     return {
       app: LABEL[this.props.app ?? 'dossiq'] ?? (this.props.app ?? 'dossiq'), placeholder: this.props.placeholder ?? 'Zoek in de werkplek',
       role: this.props.role ?? 'Consultant', user: this.props.user ?? 'Noor de Vries', initials: this.props.initials ?? 'NV',
-      notifications: this.props.notifications ?? '3',
+      notifications, hasNew,
+      bellLabel: hasNew ? `Meldingen, ${notifications} nieuw` : 'Meldingen',
+      bellOpen: bellOpen ? 'true' : 'false', bellBg: bellOpen ? '#1b3a75' : 'transparent',
       pins, createBar: create !== 'uit', create,
       menuOpen: menuOpen ? 'true' : 'false', menuBg: menuOpen ? '#1b3a75' : 'transparent'
     };

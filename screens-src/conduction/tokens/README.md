@@ -139,6 +139,23 @@ The link handover (`CnKqShareMail`, `CnKqLink*`, `CnKqShare*`, block 17 of `Comp
 | link gone hex: white on cobalt-900; the orange last log line as a hex on cobalt-50 (shape) | 17.85 / 4.16 : 1 |
 | mail: cobalt link on white, cobalt-700 mono on the cobalt-50 card, cobalt-200 on the cobalt-900 foot | 9.08 / 11.97 / 9.99 : 1 |
 
+The commercial dashboard (`LpCommercial`, `LpCommercialPhone`, 14 Dec 2026) adds no colour. Its charts draw one measure in the cobalt ramp, the way the dataviz method asks for a part-to-whole: paid or invoiced in cobalt, the open or weighted part in cobalt-300, last year and the target as a 2 px cobalt-900 line with white-ringed markers. The ramp fails the categorical lightness band on purpose (the brand has one hue), so identity never rests on colour alone: every chart carries a legend, direct end labels, a table view and an aria caption with the numbers. The one orange is the hex bullet of each card title; the coral chips and dots are status (overdue), not series. A bar track is white with a cobalt-200 hairline, because cobalt-300 on cobalt-50 (2.69 : 1) and on cobalt-100 (2.34 : 1) both fail the 3 : 1 for a shape. Measured:
+
+| pair | ratio |
+|---|---|
+| paid column, weighted part, meter: cobalt `#21468b` on white (shape) | 9.08 : 1 |
+| open column, value bar, weighted segment: cobalt-300 `#8095bd` on white (shape) | 3.02 : 1 |
+| the weighted part against the value bar: `#21468b` on `#8095bd` (shape) | 3.00 : 1 |
+| 2025 line, target line, meter goal mark: cobalt-900 `#0a172f` on white / on the cobalt-50 future band | 17.85 / 15.89 : 1 |
+| axis ticks and month labels `#4d69a4` on white; verwacht vanaf hier on cobalt-50 | 5.42 / 4.83 : 1 |
+| direct value labels `#0a172f` on white / on cobalt-50 | 17.85 / 15.89 : 1 |
+| delta text: forest-700 `#2c5a2a`, coral-700 `#833307`, cobalt-600 `#1b3a75` on white | 8.07 / 8.60 / 11.0 : 1 |
+| period control: cobalt-100 `#dce3f0` label on cobalt-600; pressed label cobalt on white | 8.53 / 9.08 : 1 |
+| stage chip text `#152d5c` and owner initials `#1b3a75` on cobalt-100 | 10.43 / 8.53 : 1 |
+| won hex: white check on forest-500; lost hex: white cross on cobalt-300 (shape) | 5.07 / 3.02 : 1 |
+| overdue chips: red-700 on red-50, coral-700 on coral-50 (as above) | 7.85 / 7.89 : 1 |
+| loading bones: cobalt-100 on white, decoration under `aria-busy`, not a control | 1.27 : 1 |
+
 The cobalt-100 hairline of a card on cobalt-50 measures 1.59 : 1; it is decoration the kit already uses on every portal card, not a control boundary, and every control keeps its cobalt-300 edge (3.02 : 1).
 
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).

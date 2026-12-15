@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: het dashboard Strategie op de telefoon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column}
+.cn-wh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 10px}
+.cn-wh h2{font-size:15px;font-weight:700;color:#0a172f;margin:0;display:flex;align-items:center;gap:10px}
+.cn-wh h2 .cn-hex{width:12px;height:14px;background:#f36c21}
+.cn-more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;text-decoration:none;white-space:nowrap}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:11px;font-weight:600;white-space:nowrap}
+.cn-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-kpi{padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:#152d5c}
+.cn-kpi .v{font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cn-kpi .v2{font-size:16px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:4px}
+.cn-kpi .v2 small{font-size:12px;font-weight:600;color:#8d1720}
+.cn-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-row strong{color:#0a172f;font-weight:600;display:block}
+.cn-foot{padding:10px 16px;border-top:1px solid #b6c2dd;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#4d69a4}
+.cn-meter{position:relative;height:8px;box-sizing:border-box;background:#ffffff;border:1px solid #b6c2dd;border-radius:4px}
+.cn-meter .a{position:absolute;left:-1px;top:-1px;height:8px;background:#21468b;border-radius:4px 0 0 4px}
+.cn-meter .a.full{border-radius:4px}
+.cn-meter .goal{position:absolute;top:-4px;width:2px;height:16px;background:#0a172f}
+.cn-goal{display:flex;flex-direction:column;gap:6px;padding:12px 16px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c}
+.cn-goal .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cn-goal strong{color:#0a172f;font-weight:600;font-size:14px}
+.cn-goal .n{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:12px;color:#0a172f}
+.cn-goal .n span{color:#4d69a4}
+.cn-strat{padding:12px 16px 4px;border-top:1px solid #b6c2dd}
+.cn-strat h3{margin:0 0 2px;font-size:14px;font-weight:700;color:#0a172f;display:flex;align-items:center;gap:8px}
+.cn-strat h3 .code{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;font-weight:500;color:#4d69a4}
+.cn-crit{display:flex;flex-direction:column;gap:5px;padding:8px 0;border-top:1px solid #eef2f8;font-size:13px}
+.cn-crit .n{display:flex;justify-content:space-between;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:12px;color:#0a172f}
+.cn-crit .n span{color:#4d69a4}
+.cn-hero{position:relative;overflow:hidden;box-sizing:border-box;background:#21468b;color:#ffffff;border-radius:10px;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.cn-hero h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
+.cn-hero .lede{margin:0;font-size:15px;line-height:1.5;color:#dce3f0}
+.cn-hero .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#dce3f0}
+.cn-hero-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;flex:1 1 0}
+.cn-hero-btn.orange{background:#c64e0b;border-color:#c64e0b;color:#ffffff}
+.cn-hero-btn.ghost{background:transparent;border-color:#ffffff;color:#ffffff}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+</style>
+</helmet>
+<div style="position: relative; font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 2200px; width: 390px; box-sizing: border-box; overflow: hidden">
+  <header data-sc-header="app" style="position: relative; overflow: hidden; height: 56px; box-sizing: border-box; background: #21468b; color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px">
+    <a href="Shell.dc.html" aria-label="Conduction, Strategie" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
+      <img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 28px; width: 25px; display: block">
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #dce3f0">Conduction</span><strong style="font-size: 15px">Strategie</strong></span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 2px">
+      <button type="button" class="cn-ib" aria-label="Meldingen, 3 nieuw">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: #21468b; font-size: 11px; font-weight: 700">3</span>
+      </button>
+      <button type="button" aria-label="Menu van Noor de Vries" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+        <span class="cn-hex" style="width: 32px; height: 37px; background: #ffffff; color: #21468b; font-weight: 700; font-size: 12px">NV</span>
+      </button>
+    </div>
+  </header>
+  <main id="inhoud" style="padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+
+    <section class="cn-hero" aria-labelledby="cn-strp-title">
+      <svg aria-hidden="true" viewBox="0 0 390 120" preserveAspectRatio="xMaxYMin slice" style="position: absolute; right: 0; top: 0; width: 100%; height: 120px">
+        <defs>
+          <pattern id="cn-mesh-strp" x="20" y="6" width="55.43" height="96" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#1b3a75" stroke-width="1.5">
+              <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+              <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+              <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+            </g>
+          </pattern>
+        </defs>
+        <rect x="200" width="190" height="120" fill="url(#cn-mesh-strp)"></rect>
+        <polygon points="334.57,6 390,38 390,102 334.57,134 279.14,102 279.14,38" fill="#1b3a75"></polygon>
+      </svg>
+      <p class="eyebrow" style="position: relative"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>{{ period }}</p>
+      <h1 id="cn-strp-title" style="position: relative">Strategie</h1>
+      <p class="lede" style="position: relative">{{ summary }}</p>
+      <div style="display: flex; gap: 10px; position: relative"><a href="#" class="cn-hero-btn orange">Open in Decidiq</a><a href="#" class="cn-hero-btn ghost">Maatregelen</a></div>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-amb" style="padding: 14px 16px 16px; gap: 10px">
+      <h2 id="w-amb" class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b"></span>Ambitie 2025 tot 2027</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600; color: #0a172f">{{ amb.text }}</p>
+      <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span class="cn-h" style="font-size: 32px">{{ amb.current }}</span><span style="font-size: 13px; color: #4d69a4">van {{ amb.target }} organisaties · {{ amb.pct }}</span></div>
+      <div class="cn-meter" style="height: 12px" role="img" aria-label="{{ amb.aria }}"><span class="a" style="width: {{ amb.aPct }}%; height: 12px"></span><span class="goal" style="left: 100%; height: 20px"></span></div>
+      <span class="cn-mono">beheerd in Decidiq · bijgewerkt 12 december</span>
+    </section>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+        <a href="#" class="cn-card cn-kpi">
+          <span class="cn-eyebrow">{{ k.label }}</span>
+          <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2">{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
+          <span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span>
+          <span style="font-size: 12px; color: #4d69a4">{{ k.note }}</span>
+        </a>
+      </sc-for>
+    </div>
+
+    <section class="cn-card" aria-labelledby="w-doelen">
+      <div class="cn-wh"><h2 id="w-doelen"><span class="cn-hex"></span>Doelen 2026</h2><a href="#" class="cn-more">Decidiq</a></div>
+      <sc-for list="{{ goals }}" as="g" hint-placeholder-count="4">
+        <a href="#" class="cn-goal"><span class="t"><strong><span class="cn-mono" style="color: #0a172f">{{ g.code }}</span> {{ g.title }}</strong><span class="cn-chip" style="background: {{ g.tint }}; color: {{ g.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ g.hex }}"></span>{{ g.state }}</span></span><span class="n">{{ g.current }}<span>van {{ g.target }} · {{ g.deadline }} · {{ g.owner }}</span></span><span class="cn-meter" role="img" aria-label="{{ g.aria }}"><span class="a {{ g.full }}" style="width: {{ g.pct }}%"></span></span></a>
+      </sc-for>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-strat">
+      <div class="cn-wh"><h2 id="w-strat"><span class="cn-hex"></span>Strategieën en criteria</h2><span class="cn-mono">6 van 14 gehaald</span></div>
+      <sc-for list="{{ strategies }}" as="s" hint-placeholder-count="3">
+        <div class="cn-strat">
+          <h3><span class="code">{{ s.code }}</span>{{ s.title }}<span class="cn-chip" style="margin-left: auto; background: {{ s.tint }}; color: {{ s.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ s.hex }}"></span>{{ s.state }}</span></h3>
+          <sc-for list="{{ s.criteria }}" as="c" hint-placeholder-count="3">
+            <div class="cn-crit"><span>{{ c.text }}</span><span class="n">{{ c.current }}<span>{{ c.target }}</span></span><span class="cn-meter" role="img" aria-label="{{ c.aria }}"><span class="a {{ c.full }}" style="width: {{ c.pct }}%; background: {{ c.fill }}"></span></span></div>
+          </sc-for>
+        </div>
+      </sc-for>
+      <div class="cn-foot"><span>Drie van zes strategieën</span><a href="#" class="cn-more">Alle strategieën</a></div>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-maatregelen">
+      <div class="cn-wh"><h2 id="w-maatregelen"><span class="cn-hex"></span>Maatregelen</h2><span class="cn-chip">Open eerst</span></div>
+      <sc-for list="{{ actions }}" as="a" hint-placeholder-count="5">
+        <a href="#" class="cn-row" style="align-items: start"><span><strong>{{ a.title }}</strong><span class="cn-mono">{{ a.code }} · {{ a.strategy }} · {{ a.owner }}</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="cn-chip" style="background: {{ a.tint }}; color: {{ a.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ a.hex }}"></span>{{ a.state }}</span><span class="cn-num" style="font-size: 12px; color: {{ a.dlInk }}">{{ a.due }}</span></span></a>
+      </sc-for>
+      <div class="cn-foot"><span>14 maatregelen: 9 afgerond, 2 te laat</span><a href="#" class="cn-more">Alle 14</a></div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const OK = ['#3d7c3a', '#2c5a2a', '#eef7ee'], WARN = ['#c64e0b', '#833307', '#fff3ea'], BAD = ['#ae1c28', '#8d1720', '#fce8ea'], NEU = ['#8095bd', '#152d5c', '#dce3f0'], INFO = ['#21468b', '#1b3a75', '#dce3f0'];
+    const GS = { active: ['Op koers', INFO], 'at-risk': ['Loopt risico', WARN], achieved: ['Gehaald', OK] };
+    const pct = (c, t) => Math.min(100, Math.round((c / t) * 100));
+    const amb = { text: 'In 2027 draaien 60 gemeenten en waterschappen hun werkplek op Conduction.', current: '31', target: '60', pct: '52%', aPct: 52, aria: 'Ambitie: 31 van 60 organisaties, 52 procent' };
+    const goals = [
+      ['D-01', 'Omzet € 1,5 miljoen', 'Ruben', 1370.6, 1500, '€ 1.370.600', '€ 1.500.000', 'active', '31 dec'],
+      ['D-02', 'Buffer van € 100.000', 'Fenna', 86, 100, '€ 86.000', '€ 100.000', 'at-risk', '31 dec'],
+      ['D-03', '40 organisaties op de werkplek', 'Noor', 31, 40, '31', '40', 'active', '31 dec'],
+      ['D-04', 'Twaalf apps in de app store', 'Sam', 12, 12, '12', '12', 'achieved', '30 sep']
+    ].map(([code, title, owner, c, t, current, target, st, deadline]) => ({ code, title, owner, current, target, deadline, pct: pct(c, t), full: c >= t ? 'full' : '', state: GS[st][0], hex: GS[st][1][0], ink: GS[st][1][1], tint: GS[st][1][2], aria: title + ': ' + current + ' van ' + target }));
+    const SS = { ok: ['Op koers', INFO], risk: ['Loopt achter', WARN], done: ['Gehaald', OK] };
+    const crit = (text, c, t, current, target, max) => ({ text, current, target: target ? 'van ' + target : '', pct: pct(c, t), full: c >= t ? 'full' : '', fill: max && c > t ? '#c64e0b' : '#21468b', aria: text + ': ' + current + (target ? ' van ' + target : '') });
+    const strategies = [
+      ['S-01', 'Uitbreiden bij bestaande klanten', 'ok', [crit('In Q4 boeken we € 420.000 omzet', 400, 420, '€ 400.000', '€ 420.000'), crit('In Q4 verkopen we 12 abonnementen', 9, 12, '9', '12'), crit('Elke klant heeft een vaste consultant', 31, 31, '31', '31')]],
+      ['S-02', 'Een buffer opbouwen uit de marge', 'risk', [crit('Eind Q4 een buffer van € 100.000', 86, 100, '€ 86.000', '€ 100.000'), crit('Niet meer dan € 15.000 facturen te laat', 21.9, 15, '€ 21.900', 'max € 15.000', true)]],
+      ['S-06', 'Een team dat blijft', 'risk', [crit('eNPS boven de 20 in het najaar', 18, 20, '+18', '+20'), crit('Verloop onder de 10% per jaar', 8, 10, '8%', 'max 10%', true)]]
+    ].map(([code, title, st, criteria]) => ({ code, title, criteria, state: SS[st][0], hex: SS[st][1][0], ink: SS[st][1][1], tint: SS[st][1][2] }));
+    const AS = { 'in-progress': ['In uitvoering', INFO], completed: ['Afgerond', OK], overdue: ['Te laat', BAD] };
+    const actions = [
+      ['M-12', 'Offertes voor alle klanten zonder Decidiq', 'S-01', 'Noor', 'overdue', '12 dec'],
+      ['M-09', 'Herinneringsbeleid facturen aanscherpen', 'S-02', 'Fenna', 'overdue', '1 dec'],
+      ['M-14', 'Partnertraining januari voorbereiden', 'S-04', 'Ruben', 'in-progress', '19 dec'],
+      ['M-13', 'Medewerkersonderzoek najaar bespreken', 'S-06', 'Noor', 'in-progress', '18 dec'],
+      ['M-11', 'Interne audit Q4 voorbereiden', 'S-05', 'Fenna', 'in-progress', '17 dec']
+    ].map(([code, title, strategy, owner, st, due]) => ({ code, title, strategy, owner, due, state: AS[st][0], hex: AS[st][1][0], ink: AS[st][1][1], tint: AS[st][1][2], dlInk: st === 'overdue' ? '#8d1720' : '#4d69a4' }));
+    const kpis = [
+      { label: 'Doelen', value: '4', value2: '1', label2: 'risico', vInk: '#2c5a2a', note: '2 op koers, 1 gehaald', state: 'Jaardoelen', hex: '#21468b', ink: '#1b3a75' },
+      { label: 'Criteria', value: '6 van 14', value2: '', label2: '', vInk: '#0a172f', note: '3 lopen achter', state: '5 op koers', hex: '#21468b', ink: '#1b3a75' },
+      { label: 'Maatregelen', value: '5', value2: '2', label2: 'te laat', vInk: '#2c5a2a', note: '9 van 14 afgerond', state: 'Open', hex: '#ae1c28', ink: '#8d1720' },
+      { label: 'Toezeggingen', value: '3', value2: '', label2: '', vInk: '#0a172f', note: 'eerste op 18 dec', state: 'Open', hex: '#3d7c3a', ink: '#2c5a2a' }
+    ];
+    return {
+      period: 'OGSM 2026 · Q4',
+      summary: 'Eén doel gehaald, twee op koers, de buffer loopt risico. Twee maatregelen zijn te laat.',
+      amb, kpis, goals, strategies, actions
+    };
+  }
+}
+</script>
+</body>
+</html>

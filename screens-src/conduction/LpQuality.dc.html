@@ -86,7 +86,7 @@ section.cn-card:hover{border-color:#8095bd}
 @media (prefers-reduced-motion:reduce){.cn-kpi,.cn-card,.cn-hero,.cn-solid{animation:none}.cn-kpi,.cn-card,.cn-row,.cn-tr,.cn-theme{transition:none}.cn-kpi:hover{transform:none}}
 </style>
 </helmet>
-<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 2060px; display: flex; flex-direction: column">
+<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 2440px; display: flex; flex-direction: column">
   <dc-import name="Header" app="launchpad" active="Vandaag" placeholder="Zoek in de werkplek" hint-size="100%,64px"></dc-import>
   <main id="inhoud" style="flex: 1 1 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
 
@@ -196,6 +196,15 @@ section.cn-card:hover{border-color:#8095bd}
         <div class="cn-foot"><span>1 onderzoek · 1 maatregel · 2 gesloten</span><a href="#" class="cn-more">Incident melden</a></div>
       </section>
 
+      <section class="cn-card" aria-labelledby="w-issues" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-issues"><span class="cn-hex"></span>Issues van klanten</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">Dossiq · zaaktype Issue · open, hoogste prioriteit eerst</span><a href="#" class="cn-more">Alle 12 open issues</a></span></div>
+        <div class="cn-th" style="grid-template-columns: 100px 100px minmax(0,1.4fr) 120px minmax(0,0.8fr) 130px; padding-top: 0"><span>Code</span><span>Prioriteit</span><span>Issue</span><span>App</span><span>Klant</span><span>Status</span></div>
+        <sc-for list="{{ issues }}" as="i" hint-placeholder-count="5">
+          <a href="#" class="cn-tr" style="grid-template-columns: 100px 100px minmax(0,1.4fr) 120px minmax(0,0.8fr) 130px"><span class="cn-mono" style="color: #0a172f">{{ i.code }}</span><span><span class="cn-chip" style="background: {{ i.pTint }}; color: {{ i.pInk }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ i.pHex }}"></span>{{ i.priority }}</span></span><span><strong>{{ i.title }}</strong><span class="cn-mono">{{ i.kind }} · {{ i.owner }}</span></span><span style="font-size: 13px">{{ i.app }}</span><span style="font-size: 13px; color: #4d69a4">{{ i.client }}</span><span class="cn-status" style="color: {{ i.ink }}"><span class="cn-hex" style="background: {{ i.hex }}"></span>{{ i.state }}</span></a>
+        </sc-for>
+        <div class="cn-foot"><span class="cn-counts">Per status: <b>2</b> nieuw · <b>7</b> in behandeling · <b>3</b> wacht op klant · <b>41</b> gesloten dit kwartaal</span><span class="cn-counts">Per prioriteit: <b>3</b> hoog · <b>7</b> normaal · <b>2</b> laag</span></div>
+      </section>
+
       <section class="cn-card" aria-labelledby="w-audits">
         <div class="cn-wh"><h2 id="w-audits"><span class="cn-hex"></span>Interne audits 2026</h2><a href="#" class="cn-more">Auditplan</a></div>
         <sc-for list="{{ audits }}" as="a" hint-placeholder-count="4">
@@ -204,7 +213,7 @@ section.cn-card:hover{border-color:#8095bd}
         <div class="cn-foot"><span class="cn-counts"><b>3</b> gedaan · <b>1</b> gepland · <b>0</b> te laat</span><a href="#" class="cn-more">Verslagen</a></div>
       </section>
 
-      <section class="cn-card" aria-labelledby="w-afw" style="grid-column: span 2">
+      <section class="cn-card" aria-labelledby="w-afw" style="grid-column: span 3">
         <div class="cn-wh"><h2 id="w-afw"><span class="cn-hex"></span>Tekortkomingen en afwijkingen</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">uit audits, incidenten en klachten</span><a href="#" class="cn-more">Alle afwijkingen</a></span></div>
         <div class="cn-th" style="grid-template-columns: 90px 130px minmax(0,1.4fr) minmax(0,1fr) 44px 100px; padding-top: 0"><span>Code</span><span>Status</span><span>Afwijking</span><span>Maatregel</span><span>Wie</span><span style="text-align: right">Termijn</span></div>
         <sc-for list="{{ ncs }}" as="n" hint-placeholder-count="5">
@@ -216,7 +225,7 @@ section.cn-card:hover{border-color:#8095bd}
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2060}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2440}}'>
 class Component extends DCLogic {
   renderVals() {
     const OK = ['#3d7c3a', '#2c5a2a', '#eef7ee'], WARN = ['#c64e0b', '#833307', '#fff3ea'], BAD = ['#ae1c28', '#8d1720', '#fce8ea'], NEU = ['#8095bd', '#152d5c', '#dce3f0'], INFO = ['#21468b', '#1b3a75', '#dce3f0'];
@@ -251,6 +260,15 @@ class Component extends DCLogic {
       ['K-0214', 'awaiting_customer', 'Rechten na SSO-koppeling niet goed', 'Gemeente Delft', 'Klacht · dienst', 'Noor de Vries', 'NV', '22 dec', false],
       ['K-0212', 'resolved', 'Antwoord op ticket liet acht dagen op zich wachten', 'Gemeente Almere', 'Klacht · communicatie', 'Noor de Vries', 'NV', '9 dec', false]
     ].map(([code, st, title, client, kind, owner, initials, due, late]) => ({ code, title, client, kind, owner, initials, due, state: TS[st][0], hex: TS[st][1][0], ink: TS[st][1][1], tint: TS[st][1][2], dlInk: late ? '#8d1720' : '#0a172f' }));
+    // dossiq cases of the case type Issue (Ruben, 15 Dec 2026): status, priority, app, client
+    const P = { high: ['Hoog', BAD], normal: ['Normaal', INFO], low: ['Laag', NEU] };
+    const issues = [
+      ['I-2026-0871', 'high', 'Woo-publicatie blijft hangen op indexeren', 'Bug', 'Noor de Vries', 'OpenCatalogi', 'Gemeente Zuiddrecht', 'in_progress'],
+      ['I-2026-0866', 'high', 'Koppeling met het zaaksysteem geeft 502', 'Bug', 'Sam Pieters', 'Integriq', 'Gemeente Zuiddrecht', 'in_progress'],
+      ['I-2026-0874', 'high', 'Inloggen met eHerkenning faalt in het portaal', 'Bug', 'Jules Bakker', 'Portaliq', 'Provincie Flevoland', 'new'],
+      ['I-2026-0863', 'normal', 'SSO-koppeling voor nieuwe afdeling', 'Wijziging', 'Noor de Vries', 'Launchpad', 'Gemeente Delft', 'awaiting_customer'],
+      ['I-2026-0860', 'low', 'Export van registers naar Excel', 'Vraag', 'Noor de Vries', 'OpenRegister', 'Hoeksche Waard', 'in_progress']
+    ].map(([code, pr, title, kind, owner, app, client, st]) => ({ code, title, kind, owner, app, client, priority: P[pr][0], pHex: P[pr][1][0], pInk: P[pr][1][1], pTint: P[pr][1][2], state: TS[st][0], hex: TS[st][1][0], ink: TS[st][1][1] }));
     const IS = { investigating: ['In onderzoek', WARN], measure: ['Maatregel loopt', INFO], closed: ['Gesloten', OK] };
     const security = [
       ['Phishingmail aan drie collega\'s, één klik', 'B-2026-07', '11 dec', 'Sam Pieters', 'investigating'],
@@ -275,7 +293,7 @@ class Component extends DCLogic {
     return {
       period: 'ISO 9001 en 27001 · december 2026',
       summary: 'Drie klachten staan open en één beveiligingsincident is in onderzoek. Twee afwijkingen wachten op een maatregel. De interne audit van Q4 is op 18 december.',
-      nps, enps, kpis, themes, hr, complaints, security, audits, ncs
+      nps, enps, kpis, themes, hr, complaints, security, issues, audits, ncs
     };
   }
 }

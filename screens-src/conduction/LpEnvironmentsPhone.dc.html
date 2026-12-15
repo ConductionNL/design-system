@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: het dashboard Omgevingen op de telefoon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column}
+.cn-wh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 10px}
+.cn-wh h2{font-size:15px;font-weight:700;color:#0a172f;margin:0;display:flex;align-items:center;gap:10px}
+.cn-wh h2 .cn-hex{width:12px;height:14px;background:#f36c21}
+.cn-more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;text-decoration:none;white-space:nowrap}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:11px;font-weight:600;white-space:nowrap}
+.cn-status{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-kpi{padding:14px 16px;display:flex;flex-direction:column;gap:4px;text-decoration:none;color:#152d5c}
+.cn-kpi .v{font-size:22px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.cn-kpi .v2{font-size:16px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:4px}
+.cn-kpi .v2 small{font-size:12px;font-weight:600;color:#8d1720}
+.cn-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 16px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-row strong{color:#0a172f;font-weight:600;display:block}
+.cn-row.trouble{background:#fff8f3}
+.cn-foot{padding:10px 16px;border-top:1px solid #b6c2dd;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:#4d69a4}
+.cn-leg{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#152d5c}
+.cn-leg li{display:inline-flex;align-items:center;gap:6px}
+.cn-leg .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cn-leg .ln{width:18px;height:0;border-top:2px solid #0a172f;display:inline-block}
+.cn-seg{display:flex;gap:2px;padding:3px;border-radius:6px;background:#1b3a75}
+.cn-seg button{flex:1 1 0;height:36px;padding:0 10px;border:0;border-radius:4px;background:transparent;color:#dce3f0;font:600 13px 'Figtree',system-ui,sans-serif}
+.cn-seg button[aria-pressed="true"]{background:#ffffff;color:#21468b}
+.cn-hero{position:relative;overflow:hidden;box-sizing:border-box;background:#21468b;color:#ffffff;border-radius:10px;padding:20px 16px;display:flex;flex-direction:column;gap:12px}
+.cn-hero h1{margin:0;font-size:26px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
+.cn-hero .lede{margin:0;font-size:15px;line-height:1.5;color:#dce3f0}
+.cn-hero .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#dce3f0}
+.cn-hero-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;flex:1 1 0}
+.cn-hero-btn.orange{background:#c64e0b;border-color:#c64e0b;color:#ffffff}
+.cn-hero-btn.ghost{background:transparent;border-color:#ffffff;color:#ffffff}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.cn-env{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 16px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-env.trouble{background:#fff8f3}
+.cn-env strong{color:#0a172f;font-weight:600;display:block}
+.cn-env .meta{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cn-env svg{display:block;width:100%}
+</style>
+</helmet>
+<div style="position: relative; font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 2200px; width: 390px; box-sizing: border-box; overflow: hidden">
+  <header data-sc-header="app" style="position: relative; overflow: hidden; height: 56px; box-sizing: border-box; background: #21468b; color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px">
+    <a href="Shell.dc.html" aria-label="Conduction, Omgevingen" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
+      <img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 28px; width: 25px; display: block">
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #dce3f0">Conduction</span><strong style="font-size: 15px">Omgevingen</strong></span>
+    </a>
+    <div style="display: flex; align-items: center; gap: 2px">
+      <button type="button" class="cn-ib" aria-label="Meldingen, 3 nieuw">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: #21468b; font-size: 11px; font-weight: 700">3</span>
+      </button>
+      <button type="button" aria-label="Menu van Noor de Vries" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+        <span class="cn-hex" style="width: 32px; height: 37px; background: #ffffff; color: #21468b; font-weight: 700; font-size: 12px">NV</span>
+      </button>
+    </div>
+  </header>
+  <main id="inhoud" style="padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+
+    <section class="cn-hero" aria-labelledby="cn-envp-title">
+      <svg aria-hidden="true" viewBox="0 0 390 120" preserveAspectRatio="xMaxYMin slice" style="position: absolute; right: 0; top: 0; width: 100%; height: 120px">
+        <defs>
+          <pattern id="cn-mesh-envp" x="20" y="6" width="55.43" height="96" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#1b3a75" stroke-width="1.5">
+              <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+              <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+              <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+            </g>
+          </pattern>
+        </defs>
+        <rect x="200" width="190" height="120" fill="url(#cn-mesh-envp)"></rect>
+        <polygon points="334.57,6 390,38 390,102 334.57,134 279.14,102 279.14,38" fill="#1b3a75"></polygon>
+      </svg>
+      <p class="eyebrow" style="position: relative"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>{{ period }}</p>
+      <h1 id="cn-envp-title" style="position: relative">Omgevingen</h1>
+      <p class="lede" style="position: relative">{{ summary }}</p>
+      <div class="cn-seg" role="group" aria-label="Soort omgeving" style="position: relative">
+        <sc-for list="{{ kinds }}" as="s" hint-placeholder-count="3"><button type="button" aria-pressed="{{ s.on }}">{{ s.label }}</button></sc-for>
+      </div>
+      <div style="display: flex; gap: 10px; position: relative"><a href="#" class="cn-hero-btn orange">Storing oppakken</a><a href="#" class="cn-hero-btn ghost">Stackiq</a></div>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-up" style="padding: 14px 16px 16px; gap: 10px">
+      <h2 id="w-up" class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b"></span>Beschikbaarheid, 30 dagen</h2>
+      <div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span class="cn-h" style="font-size: 32px">{{ up.pct }}</span><span style="font-size: 13px; color: #4d69a4">van {{ up.target }} uit de SLA</span></div>
+      <svg viewBox="0 0 {{ up.w }} 16" width="100%" height="16" role="img" aria-label="{{ up.aria }}" style="display: block"><path d="{{ up.okPath }}" fill="#3d7c3a"></path><path d="{{ up.warnPath }}" fill="#c64e0b"></path><path d="{{ up.badPath }}" fill="#ae1c28"></path></svg>
+      <ul class="cn-leg" aria-label="Legenda"><li><span class="sw" style="background: #3d7c3a"></span>Zonder uitval {{ up.okDays }}</li><li><span class="sw" style="background: #c64e0b"></span>Binnen afspraak {{ up.warnDays }}</li><li><span class="sw" style="background: #ae1c28"></span>Erbuiten {{ up.badDays }}</li></ul>
+    </section>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+        <a href="#" class="cn-card cn-kpi">
+          <span class="cn-eyebrow">{{ k.label }}</span>
+          <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2">{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
+          <span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span>
+          <span style="font-size: 12px; color: #4d69a4">{{ k.note }}</span>
+        </a>
+      </sc-for>
+    </div>
+
+    <section class="cn-card" aria-labelledby="w-envs">
+      <div class="cn-wh"><h2 id="w-envs"><span class="cn-hex"></span>Alle omgevingen</h2><span class="cn-mono">storingen eerst</span></div>
+      <sc-for list="{{ envs }}" as="v" hint-placeholder-count="7">
+        <a href="#" class="cn-env {{ v.cls }}"><span><strong>{{ v.client }}</strong><span class="cn-mono">{{ v.host }} · {{ v.version }}</span></span><span><span class="cn-chip" style="background: {{ v.tint }}; color: {{ v.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ v.hex }}"></span>{{ v.state }}</span></span><span class="meta"><span class="cn-num" style="font-size: 12px; color: #0a172f">{{ v.uptime }} · {{ v.down }}</span><span class="cn-mono">check {{ v.check }} · back-up {{ v.backup }}</span></span><svg viewBox="0 0 150 5" height="5" aria-hidden="true" style="grid-column: 1 / -1; margin-top: 2px"><path d="{{ v.okPath }}" fill="#3d7c3a"></path><path d="{{ v.warnPath }}" fill="#c64e0b"></path><path d="{{ v.badPath }}" fill="#ae1c28"></path></svg></a>
+      </sc-for>
+      <div class="cn-foot"><span>Zeven van 31 actieve omgevingen</span><a href="#" class="cn-more">Alle 34</a></div>
+    </section>
+
+    <section class="cn-card" aria-labelledby="w-onderhoud">
+      <div class="cn-wh"><h2 id="w-onderhoud"><span class="cn-hex"></span>Onderhoud gepland</h2><span class="cn-mono">14 dagen</span></div>
+      <sc-for list="{{ windows }}" as="w" hint-placeholder-count="4">
+        <a href="#" class="cn-row" style="align-items: start"><span><strong>{{ w.client }}</strong><span class="cn-mono">{{ w.when }}, {{ w.time }} · {{ w.downtime }}</span><span style="font-size: 13px; color: #4d69a4; display: block; margin-top: 2px">{{ w.what }}</span></span><span class="cn-chip" style="background: {{ w.tint }}; color: {{ w.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ w.hex }}"></span>{{ w.agree }}</span></a>
+      </sc-for>
+      <div class="cn-foot"><span>Release 2026.12: 12 van 31 gepland</span><a href="#" class="cn-more">Planning</a></div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const OK = ['#3d7c3a', '#2c5a2a', '#eef7ee'], WARN = ['#c64e0b', '#833307', '#fff3ea'], BAD = ['#ae1c28', '#8d1720', '#fce8ea'], UNK = ['#8095bd', '#152d5c', '#dce3f0'];
+    const strip = (days, w, h, gap = 1) => {
+      const bw = (w - gap * (days.length - 1)) / days.length;
+      const seg = (k) => days.map((d, i) => d === k ? 'M' + (i * (bw + gap)).toFixed(2) + ' 0h' + bw.toFixed(2) + 'v' + h + 'h-' + bw.toFixed(2) + 'z' : '').join('');
+      return { okPath: seg(0), warnPath: seg(1), badPath: seg(2), okDays: days.filter((d) => d === 0).length, warnDays: days.filter((d) => d === 1).length, badDays: days.filter((d) => d === 2).length };
+    };
+    const fleetDays = Array(30).fill(0); fleetDays[9] = 1; fleetDays[22] = 1; fleetDays[29] = 2;
+    const up = { ...strip(fleetDays, 326, 16, 2), w: 326, pct: '99,88%', target: '99,9%', aria: 'Beschikbaarheid in de laatste 30 dagen: 99,88 procent tegen 99,9 in de SLA. 27 dagen zonder uitval, 2 met uitval binnen de afspraak, 1 erbuiten.' };
+    const CHK = { ok: ['Werkt', OK], warning: ['Waarschuwing', WARN], failed: ['Storing', BAD], unknown: ['Onbekend', UNK] };
+    const dayRow = (bad, warn) => { const d = Array(30).fill(0); warn.forEach((i) => (d[i] = 1)); bad.forEach((i) => (d[i] = 2)); return d; };
+    const envs = [
+      ['Gemeente Zuiddrecht', 'zuiddrecht.commonground.nu', '31.0.4', '99,62%', '164 min', dayRow([29], [9]), '09:41', 'gemist', 'failed'],
+      ['Hoeksche Waard', 'hoekschewaard.commonground.nu', '31.0.4', '99,91%', '38 min', dayRow([], [22]), '09:40', 'ok', 'warning'],
+      ['Veldhuis Engineering', 'cloud.veldhuis.nl', '30.0.11', '99,97%', '13 min', dayRow([], [4]), '3 dagen', 'eigen', 'unknown'],
+      ['Gemeente Delft', 'delft.commonground.nu', '31.0.3', '99,97%', '12 min', dayRow([], [9]), '09:42', 'ok', 'ok'],
+      ['Gemeente Almere', 'almere.commonground.nu', '31.0.4', '100%', '0 min', dayRow([], []), '09:42', 'ok', 'ok'],
+      ['Provincie Flevoland', 'flevoland.commonground.nu', '31.0.4', '100%', '0 min', dayRow([], []), '09:41', 'ok', 'ok'],
+      ['Waterschap Rivierenland', 'rivierenland.commonground.nu', '31.0.4', '99,99%', '4 min', dayRow([], [22]), '09:40', 'ok', 'ok']
+    ].map(([client, host, version, uptime, down, days, check, backup, st]) => ({ client, host, version, uptime, down, check, backup, ...strip(days, 150, 5), cls: st === 'failed' || st === 'warning' ? 'trouble' : '', state: CHK[st][0], hex: CHK[st][1][0], ink: CHK[st][1][1], tint: CHK[st][1][2] }));
+    const kpis = [
+      { label: 'Actief', value: '31', value2: '2', label2: 'storing', vInk: '#2c5a2a', note: '26 gehost, 5 zelf', state: 'Van 34', hex: '#21468b', ink: '#1b3a75' },
+      { label: 'Met storing', value: '2', value2: '', label2: '', vInk: '#0a172f', note: 'Zuiddrecht sinds 09:41', state: '1 storing, 1 waarschuwing', hex: '#ae1c28', ink: '#8d1720' },
+      { label: 'Back-ups', value: '30', value2: '1', label2: 'gemist', vInk: '#2c5a2a', note: 'hersteltest 3 dec', state: 'Vannacht', hex: '#c64e0b', ink: '#833307' },
+      { label: 'Onderhoud', value: '4', value2: '', label2: '', vInk: '#0a172f', note: '1 wacht op akkoord', state: 'Komende 14 dagen', hex: '#21468b', ink: '#1b3a75' }
+    ];
+    const AGR = { agreed: ['Afgestemd', OK], awaiting: ['Wacht op akkoord', WARN] };
+    const windows = [
+      ['Wo 17 dec', '20:00', 'Gemeente Delft', 'Release 2026.12', '15 min', 'agreed'],
+      ['Do 18 dec', '20:00', 'Gemeente Zuiddrecht', 'Release 2026.12 plus herstel koppeling', '45 min', 'agreed'],
+      ['Vr 19 dec', '20:00', 'Hoeksche Waard', 'Release 2026.12, zoekindex opnieuw', '20 min', 'awaiting'],
+      ['Ma 22 dec', '20:00', 'Waterschap Rivierenland', 'Release 2026.12', '15 min', 'agreed']
+    ].map(([when, time, client, what, downtime, a]) => ({ when, time, client, what, downtime, agree: AGR[a][0], hex: AGR[a][1][0], ink: AGR[a][1][1], tint: AGR[a][1][2] }));
+    return {
+      period: 'Maandag 15 december · 09:12',
+      kinds: [{ label: 'Alle', on: true }, { label: 'Gehost', on: false }, { label: 'Zelf gehost', on: false }],
+      summary: '29 van 31 omgevingen werken. Zuiddrecht heeft een storing in de koppeling en miste de back-up.',
+      up, kpis, envs, windows
+    };
+  }
+}
+</script>
+</body>
+</html>

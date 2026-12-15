@@ -97,16 +97,19 @@ The workplace sign-in (`SignIn`, 13 Dec 2026) adds one pair: red-700 `#8d1720` o
 | red-700 on red-50 `#fce8ea` (error banner) | 7.85 : 1 |
 | cobalt-400 `#4d69a4` on white (eyebrow, footer line) | 5.42 : 1 |
 
-The dialog (`Dialog`, block 14 of `Components`, 13 Dec 2026) adds no colour. Its backdrop is cobalt-900 as a layer at `opacity: 0.6`, never an rgba fill. Measured:
+The dialog (`Dialog`, block 15 of `Components`, 13 Dec 2026; hex close button 14 Dec 2026) adds no colour. Its backdrop is cobalt-900 as a layer at `opacity: 0.6`, never an rgba fill. The close button is a hex with a hex focus ring of two bands: cobalt-900 against the hex, KNVB orange outside it. The cobalt-900 band is the one that clears 3 : 1 on every ground; the orange band is the brand mark and clears it on white and against the inner band. Measured:
 
 | pair | ratio |
 |---|---|
-| close cross `#152d5c` on white (rest) / on cobalt-50 (hover) | 13.45 / 11.97 : 1 |
-| close cross `#21468b` on cobalt-100 (active) | 7.04 : 1 |
+| close cross `#152d5c` on white (rest) | 13.45 : 1 |
+| close cross `#21468b` on cobalt-50 (hover) / on cobalt-100 (active) | 8.08 / 7.04 : 1 |
+| close cross `#8095bd` on white (disabled, a shape) | 3.02 : 1 |
+| focus halo band cobalt-900 `#0a172f` on white / on cobalt-50 / on the dimmed ground `#656f7f` (UI, 3:1) | 17.85 / 15.89 / 3.51 : 1 |
+| focus ring band KNVB `#f36c21` on white (UI, 3:1) / against the cobalt-900 band | 3.01 / 5.93 : 1 |
+| focus ring band KNVB `#f36c21` on cobalt-50 (the inner band carries the 3:1 here) | 2.68 : 1 |
 | white card on the dimmed ground over cobalt-50 `#656f7f` / over white `#6c7482` (UI, 3:1) | 5.08 / 4.71 : 1 |
 | subtitle `#4d69a4` on white | 5.42 : 1 |
 | founder hex initials: cobalt-600 on cobalt-100 | 8.53 : 1 |
-| the kit's focus ring on the white card: KNVB `#f36c21` outline next to the cobalt-900 halo | 5.93 : 1 |
 
 The widget Omgevingen met storing on `LpToday` (14 Dec 2026) adds no colour. Its status chips use the status pairs above, the coral dot by the label and the green check hex are shapes. Measured:
 
@@ -136,9 +139,45 @@ The link handover (`CnKqShareMail`, `CnKqLink*`, `CnKqShare*`, block 17 of `Comp
 | link gone hex: white on cobalt-900; the orange last log line as a hex on cobalt-50 (shape) | 17.85 / 4.16 : 1 |
 | mail: cobalt link on white, cobalt-700 mono on the cobalt-50 card, cobalt-200 on the cobalt-900 foot | 9.08 / 11.97 / 9.99 : 1 |
 
+The commercial dashboard (`LpCommercial`, `LpCommercialPhone`, 14 Dec 2026) adds no colour. Its charts draw one measure in the cobalt ramp, the way the dataviz method asks for a part-to-whole: paid or invoiced in cobalt, the open or weighted part in cobalt-300, last year and the target as a 2 px cobalt-900 line with white-ringed markers. The ramp fails the categorical lightness band on purpose (the brand has one hue), so identity never rests on colour alone: every chart carries a legend, direct end labels, a table view and an aria caption with the numbers. The one orange is the hex bullet of each card title; the coral chips and dots are status (overdue), not series. A bar track is white with a cobalt-200 hairline, because cobalt-300 on cobalt-50 (2.69 : 1) and on cobalt-100 (2.34 : 1) both fail the 3 : 1 for a shape. Measured:
+
+| pair | ratio |
+|---|---|
+| paid column, weighted part, meter: cobalt `#21468b` on white (shape) | 9.08 : 1 |
+| open column, value bar, weighted segment: cobalt-300 `#8095bd` on white (shape) | 3.02 : 1 |
+| the weighted part against the value bar: `#21468b` on `#8095bd` (shape) | 3.00 : 1 |
+| 2025 line, target line, meter goal mark: cobalt-900 `#0a172f` on white / on the cobalt-50 future band | 17.85 / 15.89 : 1 |
+| axis ticks and month labels `#4d69a4` on white; verwacht vanaf hier on cobalt-50 | 5.42 / 4.83 : 1 |
+| direct value labels `#0a172f` on white / on cobalt-50 | 17.85 / 15.89 : 1 |
+| delta text: forest-700 `#2c5a2a`, coral-700 `#833307`, cobalt-600 `#1b3a75` on white | 8.07 / 8.60 / 11.0 : 1 |
+| period control: cobalt-100 `#dce3f0` label on cobalt-600; pressed label cobalt on white | 8.53 / 9.08 : 1 |
+| stage chip text `#152d5c` and owner initials `#1b3a75` on cobalt-100 | 10.43 / 8.53 : 1 |
+| won hex: white check on forest-500; lost hex: white cross on cobalt-300 (shape) | 5.07 / 3.02 : 1 |
+| overdue chips: red-700 on red-50, coral-700 on coral-50 (as above) | 7.85 / 7.89 : 1 |
+| loading bones: cobalt-100 on white, decoration under `aria-busy`, not a control | 1.27 : 1 |
+
 The cobalt-100 hairline of a card on cobalt-50 measures 1.59 : 1; it is decoration the kit already uses on every portal card, not a control boundary, and every control keeps its cobalt-300 edge (3.02 : 1).
 
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
+
+The setup wizard (`CnSetup*`, 14 Dec 2026) adds no colour. A ticked set card is cobalt-50 with a 2 px cobalt edge; inside it an unticked box or radio takes a cobalt-400 edge, because cobalt-300 reaches only 2.69 : 1 on cobalt-50. The step bar, the progress rows, the chips and the warning reuse the pairs above. Measured:
+
+| pair | ratio |
+|---|---|
+| ticked card edge, shape: `#21468b` on cobalt-50 `#eef2f8` | 8.08 : 1 |
+| box or radio edge inside a ticked card, shape: `#4d69a4` on `#eef2f8` (cobalt-300 `#8095bd` rejected: 2.69) | 4.83 : 1 |
+| box or radio edge on a white card, shape: `#8095bd` on `#ffffff` | 3.02 : 1 |
+| text and muted mono on a ticked card: `#152d5c` / `#4d69a4` on `#eef2f8` | 11.97 / 4.83 : 1 |
+| progress bar, shape: `#21468b` on cobalt-100 `#dce3f0` | 7.04 : 1 |
+| refused hex: white `!` on coral-600 `#c64e0b`; the hex on white, shape | 4.67 / 4.67 : 1 |
+| waiting hex: cobalt-600 `#1b3a75` number on cobalt-100 | 8.53 : 1 |
+| loaded hex: white check on forest-500 `#3d7c3a`, shape | 5.07 : 1 |
+| chip Geladen: forest-700 `#2c5a2a` on forest-50 `#eef7ee`; its hex, shape | 7.37 / 4.63 : 1 |
+| chip Niet geladen: coral-700 `#833307` on coral-50 `#fff3ea`; its hex, shape | 7.89 / 4.28 : 1 |
+| production warning: coral-700 on coral-50; its coral-600 edge, shape | 7.89 / 4.28 : 1 |
+| the plan card: `#0a172f` title and `#152d5c` text on cobalt-50; its cobalt hexes, shape | 15.89 / 11.97 / 8.08 : 1 |
+| the loader's lines in mono: `#152d5c` on cobalt-50 | 11.97 : 1 |
+| a password in mono: `#0a172f` on white | 17.85 : 1 |
 
 ## Sources and licences
 

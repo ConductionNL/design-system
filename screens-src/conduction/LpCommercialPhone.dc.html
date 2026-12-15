@@ -56,7 +56,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
 </style>
 </helmet>
-<div style="position: relative; font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 2440px; width: 390px; box-sizing: border-box; overflow: hidden">
+<div style="position: relative; font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 2800px; width: 390px; box-sizing: border-box; overflow: hidden">
   <header data-sc-header="app" style="position: relative; overflow: hidden; height: 56px; box-sizing: border-box; background: #21468b; color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px">
     <a href="Shell.dc.html" aria-label="Conduction, Commercieel" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
       <img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 28px; width: 25px; display: block">
@@ -147,6 +147,23 @@ a{color:#21468b}a:hover{color:#c64e0b}
       <div class="cn-foot"><span>Vijf van 17 open leads</span><a href="#" class="cn-more">Pijplijn</a></div>
     </section>
 
+    <section class="cn-card" aria-labelledby="w-wbso">
+      <div class="cn-wh"><h2 id="w-wbso"><span class="cn-hex"></span>WBSO-uren 2026</h2><a href="#" class="cn-more">Shillinq</a></div>
+      <div style="padding: 0 16px 10px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap"><span class="cn-h" style="font-size: 26px">{{ wbso.booked }}</span><span style="font-size: 13px; color: #4d69a4">van {{ wbso.granted }} uur · {{ wbso.pct }}</span></div>
+        <div class="cn-meter" role="img" aria-label="{{ wbso.aria }}"><span class="a" style="width: {{ wbso.aPct }}%"></span><span class="goal" style="left: {{ wbso.paceAt }}%"></span></div>
+        <span class="cn-status" style="color: #833307"><span class="cn-hex" style="background: #c64e0b"></span>nog {{ wbso.left }} uur in 2 weken</span>
+      </div>
+      <sc-for list="{{ wbso.projects }}" as="p" hint-placeholder-count="4">
+        <div class="cn-stage" role="group" aria-label="{{ p.aria }}">
+          <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: #0a172f; font-weight: 600; font-size: 13px">{{ p.name }}</strong><span class="cn-mono">{{ p.number }}</span></span>
+          <span class="cn-num" style="font-size: 12px; text-align: right; align-self: center">{{ p.booked }} van {{ p.granted }}</span>
+          <span class="bar"><span class="w" style="width: {{ p.pct }}%"></span></span>
+        </div>
+      </sc-for>
+      <div class="cn-foot"><span>Mededeling aan RVO uiterlijk 31 maart 2027</span><a href="#" class="cn-more">Urenstaten</a></div>
+    </section>
+
     <section class="cn-card" aria-labelledby="w-telaat">
       <div class="cn-wh"><h2 id="w-telaat"><span class="cn-hex"></span>Facturen te laat</h2><span class="cn-status" style="color: #833307"><span class="cn-hex" style="background: #c64e0b"></span>3 · € 21.900</span></div>
       <sc-for list="{{ overdue }}" as="o" hint-placeholder-count="3">
@@ -157,7 +174,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
   </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2440}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2800}}'>
 class Component extends DCLogic {
   renderVals() {
     const eur = (k) => '€ ' + Math.round(k * 1000).toLocaleString('nl-NL');
@@ -196,12 +213,16 @@ class Component extends DCLogic {
       ['Hoeksche Waard', 'F-2026-0398', 7.26, '2 dec', 12, 'herinnering 1'],
       ['Veldhuis Engineering', 'F-2026-0421', 4.96, '9 dec', 5, 'nog niet herinnerd']
     ].map(([client, number, v, due, days, rem]) => ({ client, number, amount: eur(v), due, late: days + ' dagen te laat · ' + rem, hex: days > 14 ? '#ae1c28' : '#c64e0b', ink: days > 14 ? '#8d1720' : '#833307', tint: days > 14 ? '#fce8ea' : '#fff3ea' }));
+    const nl = (n) => Math.round(n).toLocaleString('nl-NL');
+    const wbsoDefs = [['Generieke registerlaag', 'RVO 14283/127/01', 2812, 3200], ['Zaakgericht werken', 'RVO 14283/127/02', 2105, 2600], ['Semantische zoekindex', 'RVO 14283/127/03', 1104, 1500], ['Agentische workflows', 'RVO 14283/127/04', 770, 1200]];
+    const wB = wbsoDefs.reduce((a, p) => a + p[2], 0), wG = wbsoDefs.reduce((a, p) => a + p[3], 0);
+    const wbso = { booked: nl(wB) + ' uur', granted: nl(wG), pct: Math.round((wB / wG) * 100) + '%', left: nl(wG - wB), aPct: (wB / wG) * 100, paceAt: (50 / 52) * 100, aria: 'WBSO 2026: ' + nl(wB) + ' van ' + nl(wG) + ' uur geboekt', projects: wbsoDefs.map(([name, number, b, g]) => ({ name, number, booked: nl(b), granted: nl(g), pct: Math.round((b / g) * 100), aria: name + ': ' + nl(b) + ' van ' + nl(g) + ' uur' })) };
     return {
       period: 'December 2026 · Q4',
       periods: [{ label: 'Maand', on: 'true' }, { label: 'Kwartaal', on: 'false' }, { label: 'Jaar', on: 'false' }],
       summary: 'In december staat € 128.400 op factuur, je won 3 deals en Q4 komt op € 400.000 van € 420.000. Drie facturen zijn te laat.',
       goal: { forecast: '€ 400.000', target: '€ 420.000', pct: '95%', invoiced: '€ 380.400', weighted: '€ 19.600', gap: '€ 20.000', aPct: 90.6, bPct: 4.7, goalPct: 100, aria: 'Prognose Q4 400.000 euro van een doel van 420.000: 380.400 gefactureerd, 19.600 gewogen pijplijn, nog 20.000 te halen' },
-      kpis, turn, stages, leads, overdue
+      kpis, turn, stages, leads, overdue, wbso
     };
   }
 }

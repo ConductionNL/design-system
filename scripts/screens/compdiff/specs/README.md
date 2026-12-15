@@ -6,6 +6,7 @@ Each file here lists boards and the live pages to measure them against, one row 
 |---|---|---|
 | `conduction.tsv` | `screens-src/conduction/` | the workplace and Mijn Conduction of the workspace-demo setup `conduction`, on `http://localhost:8810` |
 | `commonground.tsv` | `screens-src/commonground/` | Mijn commonground.nu of the same setup, on `http://127.0.0.1:8810` |
+| `officeeu.tsv` | `screens-src/officeeu/` | EU Drive, sign-in and the workplace of the workspace-demo setup `officeeu`, on `http://localhost:8820` (placeholder port, unverified) |
 
 The two portals use two host names because a client's session belongs to one origin.
 

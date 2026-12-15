@@ -160,6 +160,25 @@ The cobalt-100 hairline of a card on cobalt-50 measures 1.59 : 1; it is decorati
 
 Two pairs that fail and are therefore not drawn: coral-600 text on cobalt-50 (4.16 : 1, orange text sits on white only; on a tint it is coral-700) and cobalt-400 on cobalt-100 (4.21 : 1, muted text never sits on the selected row).
 
+The setup wizard (`CnSetup*`, 14 Dec 2026) adds no colour. A ticked set card is cobalt-50 with a 2 px cobalt edge; inside it an unticked box or radio takes a cobalt-400 edge, because cobalt-300 reaches only 2.69 : 1 on cobalt-50. The step bar, the progress rows, the chips and the warning reuse the pairs above. Measured:
+
+| pair | ratio |
+|---|---|
+| ticked card edge, shape: `#21468b` on cobalt-50 `#eef2f8` | 8.08 : 1 |
+| box or radio edge inside a ticked card, shape: `#4d69a4` on `#eef2f8` (cobalt-300 `#8095bd` rejected: 2.69) | 4.83 : 1 |
+| box or radio edge on a white card, shape: `#8095bd` on `#ffffff` | 3.02 : 1 |
+| text and muted mono on a ticked card: `#152d5c` / `#4d69a4` on `#eef2f8` | 11.97 / 4.83 : 1 |
+| progress bar, shape: `#21468b` on cobalt-100 `#dce3f0` | 7.04 : 1 |
+| refused hex: white `!` on coral-600 `#c64e0b`; the hex on white, shape | 4.67 / 4.67 : 1 |
+| waiting hex: cobalt-600 `#1b3a75` number on cobalt-100 | 8.53 : 1 |
+| loaded hex: white check on forest-500 `#3d7c3a`, shape | 5.07 : 1 |
+| chip Geladen: forest-700 `#2c5a2a` on forest-50 `#eef7ee`; its hex, shape | 7.37 / 4.63 : 1 |
+| chip Niet geladen: coral-700 `#833307` on coral-50 `#fff3ea`; its hex, shape | 7.89 / 4.28 : 1 |
+| production warning: coral-700 on coral-50; its coral-600 edge, shape | 7.89 / 4.28 : 1 |
+| the plan card: `#0a172f` title and `#152d5c` text on cobalt-50; its cobalt hexes, shape | 15.89 / 11.97 / 8.08 : 1 |
+| the loader's lines in mono: `#152d5c` on cobalt-50 | 11.97 : 1 |
+| a password in mono: `#0a172f` on white | 17.85 : 1 |
+
 ## Sources and licences
 
 The four dashboards (`LpEnvironments`, `LpStrategy`, `LpQuality`, the WBSO row on `LpCommercial`, the eight cards on `LpToday`, and their 390 px versions, 15 Dec 2026) add one surface: the warm row tint `#fff8f3` (coral-25, between white and coral-50) behind an environment with a fault in the status table, so the trouble rows read as a group without a chip per row. The two-figure KPI card draws the total in forest-700 and the problem in red-700, both on white. Chart fills stay the kit's: cobalt for the measured series, cobalt-300 for the open or secondary part, cobalt-900 for a reference line, forest-500, coral-600 and vermilion only where a day, a bar or a segment means ok, warning or failure. Adjacent fills in a stacked bar are separated by a 2 px gap of the surface, never by a border. Measured:

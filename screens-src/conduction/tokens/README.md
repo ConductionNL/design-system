@@ -181,6 +181,21 @@ The setup wizard (`CnSetup*`, 14 Dec 2026) adds no colour. A ticked set card is 
 
 ## Sources and licences
 
+The four dashboards (`LpEnvironments`, `LpStrategy`, `LpQuality`, the WBSO row on `LpCommercial`, the eight cards on `LpToday`, and their 390 px versions, 15 Dec 2026) add one surface: the warm row tint `#fff8f3` (coral-25, between white and coral-50) behind an environment with a fault in the status table, so the trouble rows read as a group without a chip per row. The two-figure KPI card draws the total in forest-700 and the problem in red-700, both on white. Chart fills stay the kit's: cobalt for the measured series, cobalt-300 for the open or secondary part, cobalt-900 for a reference line, forest-500, coral-600 and vermilion only where a day, a bar or a segment means ok, warning or failure. Adjacent fills in a stacked bar are separated by a 2 px gap of the surface, never by a border. Measured:
+
+| pair | ratio |
+|---|---|
+| forest-700 `#2c5a2a` on white (the green total of a two-figure card) | 8.07 : 1 |
+| red-700 `#8d1720` on white (the red problem figure and its label) | 9.23 : 1 |
+| cobalt-900 `#0a172f` / cobalt-700 `#152d5c` / cobalt-400 `#4d69a4` on the warm row `#fff8f3` | 16.98 / 12.79 / 5.16 : 1 |
+| red-700 on red-50 and coral-700 on coral-50 chips, over the warm row (the chip carries its own tint) | 7.85 / 7.89 : 1 |
+| vermilion `#ae1c28` and coral-600 `#c64e0b` status hexes on the warm row, shapes | 6.67 / 4.44 : 1 |
+| cobalt-300 `#8095bd` bar segment on white, shape | 3.02 : 1 |
+| cobalt-600 `#1b3a75` initials on cobalt-100 hex avatars in the tables | 8.53 : 1 |
+| white on forest-500 / on vermilion (the audit quarter hex, the backup check and cross hexes) | 5.07 / 7.01 : 1 |
+| cobalt-900 reference line on cobalt-50 (the forecast's future area) and on white | 15.89 / 17.85 : 1 |
+| day strip: forest-500, coral-600 and vermilion cells on white, shapes, each separated by a 1 px gap | 5.07 / 4.67 / 7.01 : 1 |
+
 - Colours, radii, hex geometry: this repo, `tokens.css` and `brand/tokens.json` (EUPL-1.2, Conduction's own brand). Kit rules applied: `CLAUDE.md` of this repo (pointy-top hexes only, one orange per component, orange on a cobalt surface, logos on white).
 - Copy and structure: www.conduction.nl (hero, stats strip, most installed, two doors, partners, clients, closing call, footer columns and legal line), rewritten to the Conduction voice (`je`, sentence case, no em-dashes, under 16 words).
 - Typefaces: Figtree (SIL OFL 1.1) and IBM Plex Mono (SIL OFL 1.1), via Google Fonts as `typography.css` declares.

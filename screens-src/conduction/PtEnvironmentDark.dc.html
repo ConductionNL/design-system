@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Conduction: omgeving en apps in het klantportaal</title>
+<title>Conduction: omgeving en apps in het klantportaal in donkere modus</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -48,10 +48,45 @@ tbody tr:hover>.cn-td{background:#eef2f8}
 .cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
 /* WCAG 2.5.8: a link outside running text is a 24px target */
 :where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200, status in the -300 step */
+body{background:#0a172f}
+.cn-d{color:#dce3f0}
+.cn-d a{color:#b6c2dd}.cn-d a:hover{color:#ffffff}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+.cn-d .cn-h,.cn-d .cn-head{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-th,.cn-d .cn-dl dt{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border-color:#1b3a75}
+.cn-d .cn-card-t{background:#152d5c;border-color:#1b3a75}
+.cn-d .cn-btn{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-btn:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-2{background:transparent;color:#dce3f0;border-color:#8095bd}.cn-d .cn-btn-2:hover{background:#152d5c;color:#ffffff;border-color:#b6c2dd}
+.cn-d .cn-tab{color:#dce3f0}
+.cn-d .cn-tab[aria-selected="true"]{color:#ffffff;box-shadow:inset 0 -3px 0 #8095bd}
+.cn-d .cn-count{background:#8095bd;color:#0a172f}
+.cn-d .cn-badge{background:transparent;border-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-th,.cn-d .cn-td{border-bottom-color:#1b3a75}
+.cn-d .cn-td{color:#dce3f0}
+.cn-d tbody tr:hover>.cn-td{background:#152d5c}
+.cn-d .cn-dl div{border-left-color:#8095bd}
+.cn-d .cn-dl dd{color:#ffffff}
+.cn-d .cn-day{background:#7daa7c}
+.cn-d .cn-tl li::before{background:#1b3a75}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: #dce3f0"]{background:#1b3a75!important}
+.cn-d [style*="border-bottom: 1px solid #b6c2dd"],.cn-d [style*="border-top: 1px solid #b6c2dd"]{border-color:#1b3a75!important}
+.cn-d [style*="border-color: #c64e0b"]{border-color:#f36c21!important}
+.cn-d [style*="color: #4d69a4"],.cn-d [style*="color: #152d5c"]{color:#b6c2dd!important}
+.cn-d [style*="color: #0a172f"]{color:#ffffff!important}
+.cn-d [style*="color: #21468b"]{color:#ffffff!important}
+.cn-d [style*="color: #833307"]{color:#fab29c!important}
+.cn-d span[style*="background: #21468b"]{background:#8095bd!important}
+.cn-d .cn-hex[style*="background: #21468b"],.cn-d .cn-hex[style*="background: #0a172f"]{background:#8095bd!important;color:#0a172f!important}
+.cn-d .cn-hex[style*="background: #c64e0b"]{background:#f36c21!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important}
 </style>
 </helmet>
-<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; display: flex; flex-direction: column; min-height: 1600px">
-  <dc-import name="PtHeader" active="Omgeving" hint-size="100%,73px"></dc-import>
+<div class="cn-d" style="font-family: 'Figtree', system-ui, sans-serif; color: #dce3f0; background: #0a172f; display: flex; flex-direction: column; min-height: 1600px">
+  <dc-import name="PtHeader" active="Omgeving" dark="ja" hint-size="100%,73px"></dc-import>
   <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
     <div style="background: #ffffff; border-bottom: 1px solid #b6c2dd">
       <div class="cn-wrap" style="padding-top: 32px; display: flex; flex-direction: column; gap: 20px">
@@ -163,7 +198,7 @@ tbody tr:hover>.cn-td{background:#eef2f8}
       </div>
     </div>
   </main>
-  <dc-import name="PtFooter" hint-size="100%,73px"></dc-import>
+  <dc-import name="PtFooter" dark="ja" hint-size="100%,73px"></dc-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
@@ -178,12 +213,12 @@ class Component extends DCLogic {
       integriq: '<path d="M8.4,18.2c.4.5.6,1.1.6,1.8,0,1.7-1.3,3-3,3s-3-1.3-3-3,1.3-3,3-3,.8.1,1.2.3l1.4-1.8c-.9-1-1.3-2.4-1.1-3.7l-2-.7c-.5.8-1.4,1.4-2.5,1.4-1.7,0-3-1.3-3-3s1.3-3,3-3,3,1.3,3,3v.2l2,.7c.6-1.2,1.8-2.1,3.2-2.3v-2.2c-1.2-.3-2.2-1.5-2.2-2.9s1.3-3,3-3,3,1.3,3,3-1,2.6-2.2,2.9v2.2c1.4.2,2.6,1.1,3.2,2.3l2-.7v-.2c0-1.7,1.3-3,3-3s3,1.3,3,3-1.3,3-3,3-2-.6-2.5-1.4l-2,.7c.2,1.3-.2,2.7-1.1,3.7l1.4,1.8c.4-.2.8-.3,1.2-.3,1.7,0,3,1.3,3,3s-1.3,3-3,3-3-1.3-3-3,.2-1.3.6-1.8l-1.4-1.8c-1.4.8-3,.8-4.4,0l-1.4,1.8Z"></path>',
       thematiq: '<path d="M2 2h9v9H2V2zm11 0h9v9h-9V2zM2 13h9v9H2v-9zm13 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"></path>'
     };
-    const S = { ok: ['Actueel', '#3d7c3a', '#2c5a2a'], update: ['Update klaar', '#21468b', '#1b3a75'], planned: ['Gepland 18 dec', '#8095bd', '#152d5c'], beta: ['Proef', '#c64e0b', '#833307'] };
+    const S = { ok: ['Actueel', '#7daa7c', '#7daa7c'], update: ['Update klaar', '#8095bd', '#b6c2dd'], planned: ['Gepland 18 dec', '#b6c2dd', '#dce3f0'], beta: ['Proef', '#f36c21', '#fab29c'] };
     const app = ([name, text, version, next, st, use, action, icon]) => ({
-      name, text, version, next: next || 'geen', nextInk: next ? '#21468b' : '#4d69a4', nextWeight: next ? '700' : '400',
+      name, text, version, next: next || 'geen', nextInk: next ? '#ffffff' : '#b6c2dd', nextWeight: next ? '700' : '400',
       state: S[st][0], hex: S[st][1], ink: S[st][2], use, action, icon
     });
-    const days = Array.from({ length: 30 }, (_, i) => (i === 13 ? '#c64e0b' : '#3d7c3a'));
+    const days = Array.from({ length: 30 }, (_, i) => (i === 13 ? '#f36c21' : '#7daa7c'));
     return {
       tabs: [['Overzicht', '#', 0, true], ['Apps', '#'], ['Koppelingen', '#'], ['Gebruikers', '#'], ['Toegangsgegevens', 'PtCredentials.dc.html', 2], ['Logboek', '#']].map(([label, href, count, on]) => ({ label, href, count: count || '', hasCount: !!count, on: on ? 'true' : 'false' })),
       facts: [{ k: 'Nextcloud', v: '31.0.4 Enterprise' }, { k: 'Host', v: 'Procolix, Ede (NL)' }, { k: 'Pakket', v: 'Common Ground+ met SLA Plus' }, { k: 'Klant sinds', v: '14 maart 2024' }],
@@ -199,8 +234,8 @@ class Component extends DCLogic {
       ].map(app),
       backups: [{ label: 'Dagelijkse back-up', when: 'vannacht 02:10' }, { label: 'Database', when: 'vannacht 02:14' }, { label: 'Kopie naar tweede datacenter', when: 'vannacht 03:00' }],
       changes: [
-        ['Twee toegangsgegevens klaargezet door Noor de Vries', 'vandaag 09:12', '#c64e0b'], ['Filinq 1.8.2 geïnstalleerd', '5 december', '#3d7c3a'], ['Zoekserver: drempel schijfruimte verlaagd', '27 november', '#3d7c3a'],
-        ['Storing zoekserver, 50 minuten', '26 november', '#c64e0b'], ['Portaliq 1.3.0 als proef aangezet', '14 november', '#3d7c3a']
+        ['Twee toegangsgegevens klaargezet door Noor de Vries', 'vandaag 09:12', '#f36c21'], ['Filinq 1.8.2 geïnstalleerd', '5 december', '#7daa7c'], ['Zoekserver: drempel schijfruimte verlaagd', '27 november', '#7daa7c'],
+        ['Storing zoekserver, 50 minuten', '26 november', '#f36c21'], ['Portaliq 1.3.0 als proef aangezet', '14 november', '#7daa7c']
       ].map(([label, when, hex]) => ({ label, when, hex }))
     };
   }

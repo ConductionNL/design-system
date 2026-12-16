@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Conduction: account en team in het klantportaal</title>
+<title>Conduction: account en team in het klantportaal in donkere modus</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -46,10 +46,38 @@ tbody tr:hover>.cn-td{background:#eef2f8}
 .cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
 /* WCAG 2.5.8: a link outside running text is a 24px target */
 :where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200, status in the -300 step */
+body{background:#0a172f}
+.cn-d{color:#dce3f0}
+.cn-d a{color:#b6c2dd}.cn-d a:hover{color:#ffffff}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+.cn-d .cn-h,.cn-d .cn-head,.cn-d .cn-label{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-th,.cn-d .cn-help{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border-color:#1b3a75}
+.cn-d .cn-btn{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-btn:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-2{background:transparent;color:#dce3f0;border-color:#8095bd}.cn-d .cn-btn-2:hover{background:#152d5c;color:#ffffff;border-color:#b6c2dd}
+.cn-d .cn-field,.cn-d .cn-sel{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-field[readonly]{background:#152d5c;color:#dce3f0}
+.cn-d .cn-side{color:#dce3f0}.cn-d .cn-side:hover{background:#152d5c;color:#ffffff}
+.cn-d .cn-side[aria-current="page"]{background:#152d5c;color:#ffffff;box-shadow:inset 3px 0 0 #8095bd}
+.cn-d .cn-chip{background:#152d5c;color:#dce3f0}
+.cn-d .cn-th,.cn-d .cn-td,.cn-d .cn-pref{border-bottom-color:#1b3a75}
+.cn-d .cn-td{color:#dce3f0}
+.cn-d tbody tr:hover>.cn-td{background:#152d5c}
+.cn-d .cn-switch{background:#4d69a4}.cn-d .cn-switch::after{background:#0a172f}
+.cn-d .cn-switch.on{background:#8095bd}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="border-bottom: 1px solid #b6c2dd"],.cn-d [style*="border-top: 1px solid #b6c2dd"]{border-color:#1b3a75!important}
+.cn-d [style*="color: #4d69a4"],.cn-d [style*="color: #152d5c"]{color:#b6c2dd!important}
+.cn-d [style*="color: #0a172f"]{color:#ffffff!important}
+.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-d .cn-hex[style*="#3d7c3a"]{background:#7daa7c!important}
+.cn-d .cn-hex[style*="#21468b"],.cn-d .cn-hex[style*="#8095bd"]{background:#8095bd!important;color:#0a172f!important}
 </style>
 </helmet>
-<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; display: flex; flex-direction: column; min-height: 1700px">
-  <dc-import name="PtHeader" active="Team" hint-size="100%,73px"></dc-import>
+<div class="cn-d" style="font-family: 'Figtree', system-ui, sans-serif; color: #dce3f0; background: #0a172f; display: flex; flex-direction: column; min-height: 1700px">
+  <dc-import name="PtHeader" active="Team" dark="ja" hint-size="100%,73px"></dc-import>
   <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
     <div style="background: #ffffff; border-bottom: 1px solid #b6c2dd">
       <div class="cn-wrap" style="padding-top: 32px; padding-bottom: 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
@@ -122,7 +150,7 @@ tbody tr:hover>.cn-td{background:#eef2f8}
       </div>
     </div>
   </main>
-  <dc-import name="PtFooter" hint-size="100%,73px"></dc-import>
+  <dc-import name="PtFooter" dark="ja" hint-size="100%,73px"></dc-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
@@ -131,13 +159,13 @@ class Component extends DCLogic {
     return {
       menu: [['Mijn account'], ['Team', true], ['Meldingen'], ['Organisatie'], ['Beveiliging']].map(([label, on]) => ({ label, current: on ? 'page' : 'false' })),
       team: [
-        ['Fatima el Idrissi', 'FI', 'f.elidrissi@zuiddrecht.nl', 'Beheerder', 'Alles, ook team en contract', 'Nu online', 'Dat ben jij', '#4d69a4', true],
-        ['Bram Kok', 'BK', 'b.kok@zuiddrecht.nl', 'Technisch', 'Tickets, omgeving, koppelingen', 'Vandaag', 'Bewerk', '#21468b'],
-        ['Lotte Hendriks', 'LH', 'l.hendriks@zuiddrecht.nl', 'Financieel', 'Facturen en contract', 'Gisteren', 'Bewerk', '#21468b'],
-        ['Daan Mulder', 'DM', 'd.mulder@zuiddrecht.nl', 'Melder', 'Tickets melden en volgen', '8 december', 'Bewerk', '#21468b'],
-        ['Sanne de Boer', 'SB', 's.deboer@zuiddrecht.nl', 'Melder', 'Tickets melden en volgen', '28 november', 'Bewerk', '#21468b'],
-        ['Youssef Amrani', 'YA', 'y.amrani@zuiddrecht.nl', 'Melder', 'Uitnodiging verstuurd', 'Nog niet ingelogd', 'Stuur opnieuw', '#21468b']
-      ].map(([name, initials, email, role, can, active, action, actionInk, me]) => ({ name, initials, email, role, can, active, action, actionInk, bg: me ? '#21468b' : '#dce3f0', ink: me ? '#ffffff' : '#1b3a75' })),
+        ['Fatima el Idrissi', 'FI', 'f.elidrissi@zuiddrecht.nl', 'Beheerder', 'Alles, ook team en contract', 'Nu online', 'Dat ben jij', '#b6c2dd', true],
+        ['Bram Kok', 'BK', 'b.kok@zuiddrecht.nl', 'Technisch', 'Tickets, omgeving, koppelingen', 'Vandaag', 'Bewerk', '#b6c2dd'],
+        ['Lotte Hendriks', 'LH', 'l.hendriks@zuiddrecht.nl', 'Financieel', 'Facturen en contract', 'Gisteren', 'Bewerk', '#b6c2dd'],
+        ['Daan Mulder', 'DM', 'd.mulder@zuiddrecht.nl', 'Melder', 'Tickets melden en volgen', '8 december', 'Bewerk', '#b6c2dd'],
+        ['Sanne de Boer', 'SB', 's.deboer@zuiddrecht.nl', 'Melder', 'Tickets melden en volgen', '28 november', 'Bewerk', '#b6c2dd'],
+        ['Youssef Amrani', 'YA', 'y.amrani@zuiddrecht.nl', 'Melder', 'Uitnodiging verstuurd', 'Nog niet ingelogd', 'Stuur opnieuw', '#b6c2dd']
+      ].map(([name, initials, email, role, can, active, action, actionInk, me]) => ({ name, initials, email, role, can, active, action, actionInk, bg: me ? '#8095bd' : '#152d5c', ink: me ? '#0a172f' : '#dce3f0' })),
       prefs: [
         ['Antwoord op een ticket', 'Direct per e-mail, ook buiten kantoortijd', true], ['Storing of onderhoud', 'E-mail en sms naar je storingsnummer', true],
         ['Nieuwe factuur', 'E-mail naar financieel en jou', true], ['Weekoverzicht', 'Elke maandag: tickets, gebruik en wat eraan komt', false],

@@ -378,6 +378,20 @@ Nextcloud Agenda (`calendar`) in the Conduction shell, the row `rowCnCalendar`: 
 | the event editor in the sidebar: title as a field, calendar picker with hex, rows with an icon for time (two fields and the All day switch), repeat, location, description, participants (invite field, rows with hex avatar and status hex), reminder, visibility, the foot with Delete, More and Save | `EditSidebar` (`NcAppSidebar`) with `PropertyTitle`, `CalendarPicker`, `PropertyTitleTimePicker`, `Repeat`, `PropertyText`, `InviteesList` with `InviteesListItem`, `AlarmList`, `PropertySelect`; Save and More are 44 px because they are the editor's primary actions | fields with a cobalt-300 edge on white, status hexes forest-500 and cobalt-300 | fields on cobalt-800, status hexes forest-300 and cobalt-300 |
 | the phone: the day view with a 44 px time column, the toolbar with the calendar icon, a short title, Day, Week, Month and the cobalt plus; the editor as a screen of its own | `timeGridDay` and `EditSidebar` under `max-width: 1024px` | | |
 
+## Taken (16 Dec 2026)
+
+Nextcloud Taken (`tasks`) in the Conduction shell, the row `rowCnTasks`: five boards on the part `TasksApp` (`side="open"`, `view="list|week|task"`, `dark="ja"`, `phone="ja"`). `TaList` is a list, `TaTask` the task open in the sidebar, `TaWeek` the collection This week grouped by day, `TaTaskDark` the list and the task in the dark tokens, `TaPhone` the list and the task at 390 px. The Zuiddrecht Tasks row drew OpenProject work packages on a kanban; this row draws the Tasks app itself: lists, collections and a task with its properties.
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the navigation: the collections Important, Today, This week, All, Completed with counters; the lists with a hex in their colour; New list; the settings | `NcAppNavigation` with `NcAppNavigationItem` for the collections and `NcAppNavigationItem` per calendar (list); the hex replaces the colour bullet | open row cobalt-100 with the rail, counters cobalt-700 on cobalt-100 (white on cobalt when open) | cobalt-800, open row cobalt-700 |
+| the head: list name with its hex, the count in mono, the compact sort button, more | `AppContent` header with `SortorderDropdown` as `NcActions` (`NcButton size="small"`) | white | cobalt-800 |
+| the input field Add a task with the plus | `TaskCreateDialog` inline input; its edge is cobalt-400 because it sits on the cobalt-50 ground | | cobalt-300 on cobalt-900 |
+| the tasks as rows: round checkbox, title, subtask count, priority hex, due date chip, actions | `TaskBody` with `TaskCheckbox`, the priority as a hex with an exclamation mark (coral-600 high, cobalt medium) instead of the coloured left border, the due date as `NcChip` in mono (cobalt when today, coral-600 when late) | rows white, chosen row cobalt-100 with the rail | cobalt-800, chosen cobalt-700, priority KNVB orange with cobalt-900 |
+| the collection This week: a mono day head (Today in cobalt), the list under each task as hex and name | `TaskDragContainer` grouped per day; the list name is `TaskBody` `calendarName` | | |
+| the task in the sidebar: checkbox, title as a field, list; rows with an icon for start, due, priority, progress, tags, notes, subtasks; the foot with the last change and Delete | `AppSidebar` with `TaskStatusDisplay`, `DatetimePickerItem`, `MultiselectItem` (priority), `SliderItem` (progress), `TagsItem`, `NotesItem`, `TaskBody` for subtasks and `TaskCreateDialog` inline; the slider knob is cobalt with a white ring | fields with a cobalt-300 edge on white | on cobalt-800 |
+| the phone: the list at full width without the action menu, the head without the count; the task as a screen of its own | the same under `max-width: 1024px` | | |
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

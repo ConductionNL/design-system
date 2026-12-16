@@ -1,0 +1,1627 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkplek: Vandaag eerst op een hexraster dat klopt als een hart (voorstel)</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+body{background:var(--sc-work-ground, #eef2f8)}
+.sc-board{width:100%}
+.cn-lpa{font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-text, #152d5c);background:var(--sc-work-ground, #eef2f8);padding:24px 32px 40px;box-sizing:border-box}
+@media (max-width:720px){.cn-lpa{padding:16px 16px 24px}}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+/* Vandaag eerst on the heartbeat grid: the emblem cell leads the greeting and is the origin of the waves,
+   which run behind the greeting and the card across the whole banner. */
+.cn-tfa{position:relative;overflow:hidden;box-sizing:border-box;width:100%;container-type:inline-size;background:var(--sc-primary, #21468b);color:#ffffff;border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr);gap:32px;align-items:center;font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;--hw-ox:62px;--hw-oy:50%}
+.cn-tfa-text{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;padding-left:84px}
+.cn-tfa-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-primary-light, #dce3f0)}
+.cn-tfa h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
+.cn-tfa-sum{margin:0;font-size:16px;line-height:1.55;color:var(--sc-primary-light, #dce3f0);max-width:56ch}
+.cn-tfa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:6px;border:1px solid transparent;font:600 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.cn-tfa-btn.orange{background:var(--sc-accent, #c64e0b);border-color:var(--sc-accent, #c64e0b);color:#ffffff}
+.cn-tfa-btn.orange:hover{background:var(--sc-accent-deep, #833307);border-color:var(--sc-accent-deep, #833307);color:#ffffff}
+.cn-tfa-btn.ghost{background:transparent;border-color:#ffffff;color:#ffffff}
+.cn-tfa-btn.ghost:hover{background:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-tfa-card{position:relative;background:#ffffff;color:var(--sc-work-text, #152d5c);border-radius:10px;padding:16px 20px 6px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;box-shadow:0 1px 2px rgba(10,23,47,0.18),0 16px 32px -16px rgba(10,23,47,0.4)}
+.cn-tfa-card h2{margin:0;display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4)}
+.cn-tfa-card ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.cn-tfa-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--sc-primary-light, #dce3f0);text-decoration:none;color:var(--sc-work-text, #152d5c)}
+.cn-tfa-card li:first-child .cn-tfa-item{border-top:0}
+.cn-tfa-item .n{width:28px;height:32px;font-size:12px;font-weight:700;font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif}
+.cn-tfa-item .t{font-size:14px;font-weight:600;color:var(--sc-work-ink, #0a172f);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-tfa-item .r{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--sc-work-muted, #4d69a4);white-space:nowrap;text-align:right}
+.cn-tfa-item:hover .t{color:var(--sc-primary, #21468b)}
+.cn-tfa-item:hover .r{color:var(--sc-work-text, #152d5c)}
+@container (max-width:1200px){.cn-tfa-item{grid-template-columns:28px minmax(0,1fr);gap:4px 14px;align-items:start}.cn-tfa-item .n{grid-row:span 2;margin-top:2px}.cn-tfa-item .r{grid-column:2;text-align:left;white-space:normal}.cn-tfa-item .t{white-space:normal}}
+@media (max-width:720px){.cn-tfa{grid-template-columns:1fr;gap:20px;padding:20px;--hw-ox:50px;--hw-oy:54px}.cn-tfa-text{padding-left:0;padding-top:76px}.cn-tfa h1{font-size:26px}.cn-tfa-card{padding:14px 16px 4px}}
+.cn-tfa-item{animation:cn-tfa-in 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-tfa-card li:nth-child(2) .cn-tfa-item{animation-delay:70ms}.cn-tfa-card li:nth-child(3) .cn-tfa-item{animation-delay:140ms}
+@keyframes cn-tfa-in{from{opacity:0;transform:translateY(6px)}}
+.cn-tfa-item .n{transition:transform 160ms cubic-bezier(0.2,0,0,1)}.cn-tfa-item .t,.cn-tfa-item .r{transition:color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-tfa-item:hover .n{transform:translateY(-2px)}
+@media (prefers-reduced-motion:reduce){.cn-tfa-item{animation:none}.cn-tfa-item .n,.cn-tfa-item .t,.cn-tfa-item .r{transition:none}.cn-tfa-item:hover .n{transform:none}}
+</style>
+<style>
+/* Hexraster met hartslag: één herbruikbaar stuk, de achtergrond van een vlak.
+   De ouder zet position:relative en overflow:hidden en kiest de oorsprong met --hw-ox en --hw-oy (px,
+   vanaf linksboven). De oorsprongscel is het witte embleem van Conduction zelf, op de maat van één cel en op het raster uitgelijnd; elke hartslag stuurt een cirkelvormig
+   front van licht van die cel naar buiten. Elke cel wacht haar afstand tot de oorsprong gedeeld door
+   --hw-speed (px per seconde), dus het front is een cirkel, nooit een zeshoekige ring.
+   Hartslag: een sterke slag, 0,25 s later een zachtere, dan rust; één cyclus per --hw-period (1 s, 60 bpm).
+   Hoogste stand: var(--sc-primary-light, #dce3f0) op 14 % over kobalt wordt ongeveer #3b5c99, wit houdt daar 6,6:1 en var(--sc-primary-light, #dce3f0) 5,1:1,
+   dus elk frame haalt AA. Alleen CSS, geen script. */
+.cn-hw{position:absolute;inset:0;overflow:hidden;pointer-events:none;--hw-speed:700;--hw-period:1s;--hw-gap:1.5px}
+.cn-hw svg{position:absolute;display:block}
+.cn-hw use{fill:var(--sc-primary-light, #dce3f0);fill-opacity:0;stroke:var(--sc-primary-deep, #1b3a75);stroke-width:var(--hw-gap);animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
+@keyframes cn-hw-beat{0%{fill-opacity:0}7%{fill-opacity:0.14}20%{fill-opacity:0.02}26%{fill-opacity:0.02}33%{fill-opacity:0.08}48%{fill-opacity:0}100%{fill-opacity:0}}
+/* The emblem is one cell, inset by the grid's gap on all six sides: a hex inset by g shrinks its width by 2g and its height by 2g * 2/sqrt(3). */
+.cn-hw-logo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);display:block;width:calc(var(--hw-cell-w) - 2 * var(--hw-gap));height:calc(var(--hw-cell-h) - 2.3094 * var(--hw-gap))}
+.cn-hw-logo img{display:block;width:100%;height:100%}
+.cn-hw-glow{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--sc-primary-light, #dce3f0);opacity:0.1;display:none;width:calc(var(--hw-cell-w) - 2 * var(--hw-gap));height:calc(var(--hw-cell-h) - 2.3094 * var(--hw-gap))}
+@media (prefers-reduced-motion:reduce){.cn-hw use{animation:none}.cn-hw-glow{display:block}}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="LpTodayAnimated">
+
+<div class="cn-lpa">
+  
+
+<section class="cn-tfa" aria-labelledby="cn-tfa-title">
+  
+
+<div class="cn-hw" aria-hidden="true" style="--hw-cell-w: 58.89px; --hw-cell-h: 68px">
+  <svg style="left: calc(var(--hw-ox) - 120px); top: calc(var(--hw-oy) - 320px)" width="1920" height="940" viewbox="0 0 1920 940">
+    <defs><polygon id="cn-hw-cell-today" points="0,-34 29.44,-17 29.44,17 0,34 -29.44,17 -29.44,-17"></polygon></defs>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="-88" style="--hw-d:471.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="-88" style="--hw-d:444.61"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="-88" style="--hw-d:424.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="-88" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="-88" style="--hw-d:408"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="-88" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="-88" style="--hw-d:424.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="-88" style="--hw-d:444.61"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="-88" style="--hw-d:471.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="-88" style="--hw-d:503.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="-88" style="--hw-d:539.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="-88" style="--hw-d:580"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="-88" style="--hw-d:623.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="-88" style="--hw-d:668.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="-88" style="--hw-d:716.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="-88" style="--hw-d:765.57"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="-88" style="--hw-d:816"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="-88" style="--hw-d:867.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="-88" style="--hw-d:919.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="-88" style="--hw-d:973.02"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="-88" style="--hw-d:1026.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="-88" style="--hw-d:1081.07"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="-88" style="--hw-d:1135.82"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="-88" style="--hw-d:1190.97"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="-88" style="--hw-d:1246.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="-88" style="--hw-d:1302.25"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="-88" style="--hw-d:1358.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="-88" style="--hw-d:1414.58"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="-88" style="--hw-d:1471.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="-88" style="--hw-d:1527.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="-88" style="--hw-d:1584.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="-88" style="--hw-d:1641.53"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="-88" style="--hw-d:1698.64"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="-88" style="--hw-d:1755.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="-88" style="--hw-d:1813.19"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="-88" style="--hw-d:1870.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="-37" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="-37" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="-37" style="--hw-d:367.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="-37" style="--hw-d:358.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="-37" style="--hw-d:358.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="-37" style="--hw-d:367.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="-37" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="-37" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="-37" style="--hw-d:444.61"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="-37" style="--hw-d:482.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="-37" style="--hw-d:523.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="-37" style="--hw-d:567.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="-37" style="--hw-d:614.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="-37" style="--hw-d:663.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="-37" style="--hw-d:714"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="-37" style="--hw-d:765.57"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="-37" style="--hw-d:818.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="-37" style="--hw-d:871.49"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="-37" style="--hw-d:925.52"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="-37" style="--hw-d:980.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="-37" style="--hw-d:1035.19"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="-37" style="--hw-d:1090.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="-37" style="--hw-d:1146.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="-37" style="--hw-d:1202.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="-37" style="--hw-d:1258.92"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="-37" style="--hw-d:1315.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="-37" style="--hw-d:1372.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="-37" style="--hw-d:1429.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="-37" style="--hw-d:1486.31"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="-37" style="--hw-d:1543.54"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="-37" style="--hw-d:1600.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="-37" style="--hw-d:1658.35"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="-37" style="--hw-d:1715.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="-37" style="--hw-d:1773.55"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="-37" style="--hw-d:1831.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="-37" style="--hw-d:1889.07"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="14" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="14" style="--hw-d:353.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="14" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="14" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="14" style="--hw-d:306"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="14" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="14" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="14" style="--hw-d:353.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="14" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="14" style="--hw-d:424.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="14" style="--hw-d:467.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="14" style="--hw-d:513.39"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="14" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="14" style="--hw-d:612"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="14" style="--hw-d:663.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="14" style="--hw-d:716.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="14" style="--hw-d:770.08"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="14" style="--hw-d:824.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="14" style="--hw-d:879.41"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="14" style="--hw-d:934.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="14" style="--hw-d:990.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="14" style="--hw-d:1046.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="14" style="--hw-d:1103.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="14" style="--hw-d:1159.99"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="14" style="--hw-d:1216.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="14" style="--hw-d:1273.98"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="14" style="--hw-d:1331.22"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="14" style="--hw-d:1388.6"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="14" style="--hw-d:1446.1"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="14" style="--hw-d:1503.71"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="14" style="--hw-d:1561.41"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="14" style="--hw-d:1619.2"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="14" style="--hw-d:1677.07"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="14" style="--hw-d:1735"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="14" style="--hw-d:1793"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="14" style="--hw-d:1851.05"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="65" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="65" style="--hw-d:294.45"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="65" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="65" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="65" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="65" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="65" style="--hw-d:294.45"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="65" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="65" style="--hw-d:367.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="65" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="65" style="--hw-d:459.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="65" style="--hw-d:510"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="65" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="65" style="--hw-d:614.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="65" style="--hw-d:668.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="65" style="--hw-d:723.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="65" style="--hw-d:779.04"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="65" style="--hw-d:834.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="65" style="--hw-d:891.16"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="65" style="--hw-d:947.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="65" style="--hw-d:1004.58"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="65" style="--hw-d:1061.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="65" style="--hw-d:1118.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="65" style="--hw-d:1176.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="65" style="--hw-d:1233.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="65" style="--hw-d:1291.55"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="65" style="--hw-d:1349.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="65" style="--hw-d:1407.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="65" style="--hw-d:1465.16"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="65" style="--hw-d:1523.18"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="65" style="--hw-d:1581.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="65" style="--hw-d:1639.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="65" style="--hw-d:1697.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="65" style="--hw-d:1755.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="65" style="--hw-d:1814.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="65" style="--hw-d:1872.47"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="116" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="116" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="116" style="--hw-d:235.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="116" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="116" style="--hw-d:204"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="116" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="116" style="--hw-d:235.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="116" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="116" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="116" style="--hw-d:358.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="116" style="--hw-d:408"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="116" style="--hw-d:459.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="116" style="--hw-d:513.39"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="116" style="--hw-d:567.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="116" style="--hw-d:623.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="116" style="--hw-d:679.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="116" style="--hw-d:735.53"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="116" style="--hw-d:792.28"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="116" style="--hw-d:849.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="116" style="--hw-d:906.6"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="116" style="--hw-d:964.07"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="116" style="--hw-d:1021.7"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="116" style="--hw-d:1079.47"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="116" style="--hw-d:1137.35"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="116" style="--hw-d:1195.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="116" style="--hw-d:1253.4"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="116" style="--hw-d:1311.54"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="116" style="--hw-d:1369.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="116" style="--hw-d:1428"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="116" style="--hw-d:1486.31"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="116" style="--hw-d:1544.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="116" style="--hw-d:1603.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="116" style="--hw-d:1661.48"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="116" style="--hw-d:1719.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="116" style="--hw-d:1778.43"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="116" style="--hw-d:1836.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="167" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="167" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="167" style="--hw-d:176.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="167" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="167" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="167" style="--hw-d:176.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="167" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="167" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="167" style="--hw-d:306"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="167" style="--hw-d:358.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="167" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="167" style="--hw-d:467.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="167" style="--hw-d:523.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="167" style="--hw-d:580"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="167" style="--hw-d:636.99"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="167" style="--hw-d:694.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="167" style="--hw-d:751.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="167" style="--hw-d:809.6"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="167" style="--hw-d:867.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="167" style="--hw-d:925.52"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="167" style="--hw-d:983.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="167" style="--hw-d:1041.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="167" style="--hw-d:1100.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="167" style="--hw-d:1158.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="167" style="--hw-d:1216.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="167" style="--hw-d:1275.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="167" style="--hw-d:1333.82"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="167" style="--hw-d:1392.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="167" style="--hw-d:1450.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="167" style="--hw-d:1509.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="167" style="--hw-d:1568.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="167" style="--hw-d:1626.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="167" style="--hw-d:1685.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="167" style="--hw-d:1743.97"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="167" style="--hw-d:1802.64"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="167" style="--hw-d:1861.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="218" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="218" style="--hw-d:204"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="218" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="218" style="--hw-d:117.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="218" style="--hw-d:102"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="218" style="--hw-d:117.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="218" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="218" style="--hw-d:204"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="218" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="218" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="218" style="--hw-d:367.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="218" style="--hw-d:424.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="218" style="--hw-d:482.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="218" style="--hw-d:539.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="218" style="--hw-d:597.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="218" style="--hw-d:655.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="218" style="--hw-d:714"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="218" style="--hw-d:772.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="218" style="--hw-d:830.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="218" style="--hw-d:889.22"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="218" style="--hw-d:947.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="218" style="--hw-d:1006.31"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="218" style="--hw-d:1064.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="218" style="--hw-d:1123.54"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="218" style="--hw-d:1182.2"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="218" style="--hw-d:1240.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="218" style="--hw-d:1299.58"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="218" style="--hw-d:1358.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="218" style="--hw-d:1417.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="218" style="--hw-d:1475.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="218" style="--hw-d:1534.53"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="218" style="--hw-d:1593.29"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="218" style="--hw-d:1652.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="218" style="--hw-d:1710.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="218" style="--hw-d:1769.63"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="218" style="--hw-d:1828.43"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="269" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="269" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="269" style="--hw-d:102"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="269" style="--hw-d:58.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="269" style="--hw-d:58.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="269" style="--hw-d:102"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="269" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="269" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="269" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="269" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="269" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="269" style="--hw-d:444.61"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="269" style="--hw-d:503.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="269" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="269" style="--hw-d:620.44"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="269" style="--hw-d:679.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="269" style="--hw-d:737.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="269" style="--hw-d:796.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="269" style="--hw-d:855.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="269" style="--hw-d:914.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="269" style="--hw-d:973.02"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="269" style="--hw-d:1031.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="269" style="--hw-d:1090.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="269" style="--hw-d:1149.48"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="269" style="--hw-d:1208.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="269" style="--hw-d:1267.16"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="269" style="--hw-d:1326"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="269" style="--hw-d:1384.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="269" style="--hw-d:1443.7"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="269" style="--hw-d:1502.55"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="269" style="--hw-d:1561.41"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="269" style="--hw-d:1620.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="269" style="--hw-d:1679.13"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="269" style="--hw-d:1738"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="269" style="--hw-d:1796.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="269" style="--hw-d:1855.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="320" style="--hw-d:235.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="320" style="--hw-d:176.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="320" style="--hw-d:117.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="320" style="--hw-d:58.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="320" style="--hw-d:58.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="320" style="--hw-d:117.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="320" style="--hw-d:176.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="320" style="--hw-d:235.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="320" style="--hw-d:294.45"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="320" style="--hw-d:353.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="320" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="320" style="--hw-d:471.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="320" style="--hw-d:530.01"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="320" style="--hw-d:588.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="320" style="--hw-d:647.79"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="320" style="--hw-d:706.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="320" style="--hw-d:765.57"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="320" style="--hw-d:824.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="320" style="--hw-d:883.35"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="320" style="--hw-d:942.24"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="320" style="--hw-d:1001.13"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="320" style="--hw-d:1060.02"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="320" style="--hw-d:1118.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="320" style="--hw-d:1177.79"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="320" style="--hw-d:1236.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="320" style="--hw-d:1295.57"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="320" style="--hw-d:1354.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="320" style="--hw-d:1413.35"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="320" style="--hw-d:1472.24"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="320" style="--hw-d:1531.13"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="320" style="--hw-d:1590.02"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="320" style="--hw-d:1648.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="320" style="--hw-d:1707.8"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="320" style="--hw-d:1766.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="320" style="--hw-d:1825.58"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="371" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="371" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="371" style="--hw-d:102"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="371" style="--hw-d:58.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="371" style="--hw-d:58.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="371" style="--hw-d:102"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="371" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="371" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="371" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="371" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="371" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="371" style="--hw-d:444.61"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="371" style="--hw-d:503.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="371" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="371" style="--hw-d:620.44"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="371" style="--hw-d:679.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="371" style="--hw-d:737.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="371" style="--hw-d:796.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="371" style="--hw-d:855.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="371" style="--hw-d:914.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="371" style="--hw-d:973.02"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="371" style="--hw-d:1031.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="371" style="--hw-d:1090.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="371" style="--hw-d:1149.48"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="371" style="--hw-d:1208.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="371" style="--hw-d:1267.16"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="371" style="--hw-d:1326"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="371" style="--hw-d:1384.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="371" style="--hw-d:1443.7"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="371" style="--hw-d:1502.55"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="371" style="--hw-d:1561.41"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="371" style="--hw-d:1620.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="371" style="--hw-d:1679.13"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="371" style="--hw-d:1738"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="371" style="--hw-d:1796.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="371" style="--hw-d:1855.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="422" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="422" style="--hw-d:204"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="422" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="422" style="--hw-d:117.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="422" style="--hw-d:102"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="422" style="--hw-d:117.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="422" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="422" style="--hw-d:204"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="422" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="422" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="422" style="--hw-d:367.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="422" style="--hw-d:424.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="422" style="--hw-d:482.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="422" style="--hw-d:539.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="422" style="--hw-d:597.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="422" style="--hw-d:655.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="422" style="--hw-d:714"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="422" style="--hw-d:772.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="422" style="--hw-d:830.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="422" style="--hw-d:889.22"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="422" style="--hw-d:947.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="422" style="--hw-d:1006.31"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="422" style="--hw-d:1064.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="422" style="--hw-d:1123.54"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="422" style="--hw-d:1182.2"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="422" style="--hw-d:1240.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="422" style="--hw-d:1299.58"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="422" style="--hw-d:1358.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="422" style="--hw-d:1417.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="422" style="--hw-d:1475.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="422" style="--hw-d:1534.53"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="422" style="--hw-d:1593.29"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="422" style="--hw-d:1652.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="422" style="--hw-d:1710.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="422" style="--hw-d:1769.63"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="422" style="--hw-d:1828.43"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="473" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="473" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="473" style="--hw-d:176.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="473" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="473" style="--hw-d:155.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="473" style="--hw-d:176.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="473" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="473" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="473" style="--hw-d:306"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="473" style="--hw-d:358.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="473" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="473" style="--hw-d:467.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="473" style="--hw-d:523.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="473" style="--hw-d:580"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="473" style="--hw-d:636.99"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="473" style="--hw-d:694.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="473" style="--hw-d:751.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="473" style="--hw-d:809.6"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="473" style="--hw-d:867.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="473" style="--hw-d:925.52"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="473" style="--hw-d:983.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="473" style="--hw-d:1041.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="473" style="--hw-d:1100.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="473" style="--hw-d:1158.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="473" style="--hw-d:1216.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="473" style="--hw-d:1275.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="473" style="--hw-d:1333.82"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="473" style="--hw-d:1392.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="473" style="--hw-d:1450.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="473" style="--hw-d:1509.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="473" style="--hw-d:1568.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="473" style="--hw-d:1626.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="473" style="--hw-d:1685.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="473" style="--hw-d:1743.97"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="473" style="--hw-d:1802.64"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="473" style="--hw-d:1861.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="524" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="524" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="524" style="--hw-d:235.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="524" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="524" style="--hw-d:204"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="524" style="--hw-d:212.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="524" style="--hw-d:235.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="524" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="524" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="524" style="--hw-d:358.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="524" style="--hw-d:408"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="524" style="--hw-d:459.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="524" style="--hw-d:513.39"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="524" style="--hw-d:567.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="524" style="--hw-d:623.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="524" style="--hw-d:679.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="524" style="--hw-d:735.53"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="524" style="--hw-d:792.28"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="524" style="--hw-d:849.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="524" style="--hw-d:906.6"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="524" style="--hw-d:964.07"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="524" style="--hw-d:1021.7"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="524" style="--hw-d:1079.47"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="524" style="--hw-d:1137.35"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="524" style="--hw-d:1195.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="524" style="--hw-d:1253.4"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="524" style="--hw-d:1311.54"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="524" style="--hw-d:1369.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="524" style="--hw-d:1428"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="524" style="--hw-d:1486.31"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="524" style="--hw-d:1544.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="524" style="--hw-d:1603.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="524" style="--hw-d:1661.48"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="524" style="--hw-d:1719.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="524" style="--hw-d:1778.43"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="524" style="--hw-d:1836.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="575" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="575" style="--hw-d:294.45"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="575" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="575" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="575" style="--hw-d:256.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="575" style="--hw-d:269.87"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="575" style="--hw-d:294.45"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="575" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="575" style="--hw-d:367.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="575" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="575" style="--hw-d:459.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="575" style="--hw-d:510"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="575" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="575" style="--hw-d:614.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="575" style="--hw-d:668.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="575" style="--hw-d:723.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="575" style="--hw-d:779.04"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="575" style="--hw-d:834.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="575" style="--hw-d:891.16"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="575" style="--hw-d:947.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="575" style="--hw-d:1004.58"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="575" style="--hw-d:1061.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="575" style="--hw-d:1118.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="575" style="--hw-d:1176.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="575" style="--hw-d:1233.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="575" style="--hw-d:1291.55"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="575" style="--hw-d:1349.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="575" style="--hw-d:1407.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="575" style="--hw-d:1465.16"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="575" style="--hw-d:1523.18"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="575" style="--hw-d:1581.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="575" style="--hw-d:1639.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="575" style="--hw-d:1697.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="575" style="--hw-d:1755.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="575" style="--hw-d:1814.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="575" style="--hw-d:1872.47"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="626" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="626" style="--hw-d:353.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="626" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="626" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="626" style="--hw-d:306"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="626" style="--hw-d:311.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="626" style="--hw-d:327.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="626" style="--hw-d:353.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="626" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="626" style="--hw-d:424.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="626" style="--hw-d:467.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="626" style="--hw-d:513.39"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="626" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="626" style="--hw-d:612"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="626" style="--hw-d:663.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="626" style="--hw-d:716.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="626" style="--hw-d:770.08"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="626" style="--hw-d:824.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="626" style="--hw-d:879.41"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="626" style="--hw-d:934.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="626" style="--hw-d:990.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="626" style="--hw-d:1046.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="626" style="--hw-d:1103.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="626" style="--hw-d:1159.99"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="626" style="--hw-d:1216.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="626" style="--hw-d:1273.98"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="626" style="--hw-d:1331.22"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="626" style="--hw-d:1388.6"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="626" style="--hw-d:1446.1"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="626" style="--hw-d:1503.71"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="626" style="--hw-d:1561.41"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="626" style="--hw-d:1619.2"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="626" style="--hw-d:1677.07"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="626" style="--hw-d:1735"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="626" style="--hw-d:1793"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="626" style="--hw-d:1851.05"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="677" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="677" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="677" style="--hw-d:367.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="677" style="--hw-d:358.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="677" style="--hw-d:358.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="677" style="--hw-d:367.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="677" style="--hw-d:386.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="677" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="677" style="--hw-d:444.61"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="677" style="--hw-d:482.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="677" style="--hw-d:523.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="677" style="--hw-d:567.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="677" style="--hw-d:614.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="677" style="--hw-d:663.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="677" style="--hw-d:714"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="677" style="--hw-d:765.57"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="677" style="--hw-d:818.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="677" style="--hw-d:871.49"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="677" style="--hw-d:925.52"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="677" style="--hw-d:980.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="677" style="--hw-d:1035.19"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="677" style="--hw-d:1090.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="677" style="--hw-d:1146.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="677" style="--hw-d:1202.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="677" style="--hw-d:1258.92"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="677" style="--hw-d:1315.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="677" style="--hw-d:1372.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="677" style="--hw-d:1429.21"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="677" style="--hw-d:1486.31"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="677" style="--hw-d:1543.54"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="677" style="--hw-d:1600.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="677" style="--hw-d:1658.35"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="677" style="--hw-d:1715.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="677" style="--hw-d:1773.55"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="677" style="--hw-d:1831.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="677" style="--hw-d:1889.07"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="728" style="--hw-d:471.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="728" style="--hw-d:444.61"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="728" style="--hw-d:424.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="728" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="728" style="--hw-d:408"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="728" style="--hw-d:412.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="728" style="--hw-d:424.66"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="728" style="--hw-d:444.61"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="728" style="--hw-d:471.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="728" style="--hw-d:503.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="728" style="--hw-d:539.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="728" style="--hw-d:580"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="728" style="--hw-d:623.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="728" style="--hw-d:668.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="728" style="--hw-d:716.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="728" style="--hw-d:765.57"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="728" style="--hw-d:816"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="728" style="--hw-d:867.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="728" style="--hw-d:919.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="728" style="--hw-d:973.02"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="728" style="--hw-d:1026.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="728" style="--hw-d:1081.07"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="728" style="--hw-d:1135.82"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="728" style="--hw-d:1190.97"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="728" style="--hw-d:1246.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="728" style="--hw-d:1302.25"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="728" style="--hw-d:1358.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="728" style="--hw-d:1414.58"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="728" style="--hw-d:1471.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="728" style="--hw-d:1527.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="728" style="--hw-d:1584.56"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="728" style="--hw-d:1641.53"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="728" style="--hw-d:1698.64"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="728" style="--hw-d:1755.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="728" style="--hw-d:1813.19"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="728" style="--hw-d:1870.62"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="779" style="--hw-d:503.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="779" style="--hw-d:482.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="779" style="--hw-d:467.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="779" style="--hw-d:459.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="779" style="--hw-d:459.94"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="779" style="--hw-d:467.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="779" style="--hw-d:482.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="779" style="--hw-d:503.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="779" style="--hw-d:530.01"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="779" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="779" style="--hw-d:597.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="779" style="--hw-d:636.99"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="779" style="--hw-d:679.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="779" style="--hw-d:723.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="779" style="--hw-d:770.08"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="779" style="--hw-d:818.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="779" style="--hw-d:867.5"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="779" style="--hw-d:918"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="779" style="--hw-d:969.45"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="779" style="--hw-d:1021.7"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="779" style="--hw-d:1074.64"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="779" style="--hw-d:1128.16"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="779" style="--hw-d:1182.2"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="779" style="--hw-d:1236.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="779" style="--hw-d:1291.55"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="779" style="--hw-d:1346.76"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="779" style="--hw-d:1402.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="779" style="--hw-d:1458.04"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="779" style="--hw-d:1514.05"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="779" style="--hw-d:1570.27"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="779" style="--hw-d:1626.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="779" style="--hw-d:1683.26"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="779" style="--hw-d:1739.99"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="779" style="--hw-d:1796.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="779" style="--hw-d:1853.86"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="779" style="--hw-d:1910.97"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="830" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="830" style="--hw-d:539.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="830" style="--hw-d:523.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="830" style="--hw-d:513.39"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="830" style="--hw-d:510"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="830" style="--hw-d:513.39"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="830" style="--hw-d:523.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="830" style="--hw-d:539.73"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="830" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="830" style="--hw-d:588.9"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="830" style="--hw-d:620.44"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="830" style="--hw-d:655.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="830" style="--hw-d:694.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="830" style="--hw-d:735.53"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="830" style="--hw-d:779.04"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="830" style="--hw-d:824.46"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="830" style="--hw-d:871.49"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="830" style="--hw-d:919.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="830" style="--hw-d:969.45"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="830" style="--hw-d:1020"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="830" style="--hw-d:1071.4"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="830" style="--hw-d:1123.54"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="830" style="--hw-d:1176.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="830" style="--hw-d:1229.65"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="830" style="--hw-d:1283.47"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="830" style="--hw-d:1337.72"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="830" style="--hw-d:1392.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="830" style="--hw-d:1447.3"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="830" style="--hw-d:1502.55"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="830" style="--hw-d:1558.08"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="830" style="--hw-d:1613.84"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="830" style="--hw-d:1669.81"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="830" style="--hw-d:1725.98"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="830" style="--hw-d:1782.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="830" style="--hw-d:1838.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="830" style="--hw-d:1895.48"></use>
+    
+      <use href="#cn-hw-cell-today" x="-86.11" y="881" style="--hw-d:597.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="-27.22" y="881" style="--hw-d:580"></use>
+    
+      <use href="#cn-hw-cell-today" x="31.67" y="881" style="--hw-d:567.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="90.56" y="881" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="149.44" y="881" style="--hw-d:561.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="208.33" y="881" style="--hw-d:567.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="267.22" y="881" style="--hw-d:580"></use>
+    
+      <use href="#cn-hw-cell-today" x="326.11" y="881" style="--hw-d:597.67"></use>
+    
+      <use href="#cn-hw-cell-today" x="385" y="881" style="--hw-d:620.44"></use>
+    
+      <use href="#cn-hw-cell-today" x="443.89" y="881" style="--hw-d:647.79"></use>
+    
+      <use href="#cn-hw-cell-today" x="502.78" y="881" style="--hw-d:679.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="561.67" y="881" style="--hw-d:714"></use>
+    
+      <use href="#cn-hw-cell-today" x="620.56" y="881" style="--hw-d:751.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="679.45" y="881" style="--hw-d:792.28"></use>
+    
+      <use href="#cn-hw-cell-today" x="738.34" y="881" style="--hw-d:834.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="797.23" y="881" style="--hw-d:879.41"></use>
+    
+      <use href="#cn-hw-cell-today" x="856.12" y="881" style="--hw-d:925.52"></use>
+    
+      <use href="#cn-hw-cell-today" x="915.01" y="881" style="--hw-d:973.02"></use>
+    
+      <use href="#cn-hw-cell-today" x="973.9" y="881" style="--hw-d:1021.7"></use>
+    
+      <use href="#cn-hw-cell-today" x="1032.79" y="881" style="--hw-d:1071.4"></use>
+    
+      <use href="#cn-hw-cell-today" x="1091.68" y="881" style="--hw-d:1122"></use>
+    
+      <use href="#cn-hw-cell-today" x="1150.57" y="881" style="--hw-d:1173.37"></use>
+    
+      <use href="#cn-hw-cell-today" x="1209.46" y="881" style="--hw-d:1225.42"></use>
+    
+      <use href="#cn-hw-cell-today" x="1268.35" y="881" style="--hw-d:1278.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1327.24" y="881" style="--hw-d:1331.22"></use>
+    
+      <use href="#cn-hw-cell-today" x="1386.13" y="881" style="--hw-d:1384.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1445.02" y="881" style="--hw-d:1438.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="1503.91" y="881" style="--hw-d:1493.29"></use>
+    
+      <use href="#cn-hw-cell-today" x="1562.8" y="881" style="--hw-d:1548.03"></use>
+    
+      <use href="#cn-hw-cell-today" x="1621.69" y="881" style="--hw-d:1603.06"></use>
+    
+      <use href="#cn-hw-cell-today" x="1680.58" y="881" style="--hw-d:1658.35"></use>
+    
+      <use href="#cn-hw-cell-today" x="1739.47" y="881" style="--hw-d:1713.88"></use>
+    
+      <use href="#cn-hw-cell-today" x="1798.36" y="881" style="--hw-d:1769.63"></use>
+    
+      <use href="#cn-hw-cell-today" x="1857.25" y="881" style="--hw-d:1825.58"></use>
+    
+      <use href="#cn-hw-cell-today" x="1916.14" y="881" style="--hw-d:1881.71"></use>
+    
+      <use href="#cn-hw-cell-today" x="1975.03" y="881" style="--hw-d:1938"></use>
+    
+      <use href="#cn-hw-cell-today" x="-115.56" y="932" style="--hw-d:655.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="-56.67" y="932" style="--hw-d:636.99"></use>
+    
+      <use href="#cn-hw-cell-today" x="2.22" y="932" style="--hw-d:623.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="61.11" y="932" style="--hw-d:614.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="120" y="932" style="--hw-d:612"></use>
+    
+      <use href="#cn-hw-cell-today" x="178.89" y="932" style="--hw-d:614.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="237.78" y="932" style="--hw-d:623.23"></use>
+    
+      <use href="#cn-hw-cell-today" x="296.67" y="932" style="--hw-d:636.99"></use>
+    
+      <use href="#cn-hw-cell-today" x="355.56" y="932" style="--hw-d:655.77"></use>
+    
+      <use href="#cn-hw-cell-today" x="414.45" y="932" style="--hw-d:679.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="473.34" y="932" style="--hw-d:706.68"></use>
+    
+      <use href="#cn-hw-cell-today" x="532.23" y="932" style="--hw-d:737.89"></use>
+    
+      <use href="#cn-hw-cell-today" x="591.12" y="932" style="--hw-d:772.33"></use>
+    
+      <use href="#cn-hw-cell-today" x="650.01" y="932" style="--hw-d:809.6"></use>
+    
+      <use href="#cn-hw-cell-today" x="708.9" y="932" style="--hw-d:849.32"></use>
+    
+      <use href="#cn-hw-cell-today" x="767.79" y="932" style="--hw-d:891.16"></use>
+    
+      <use href="#cn-hw-cell-today" x="826.68" y="932" style="--hw-d:934.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="885.57" y="932" style="--hw-d:980.12"></use>
+    
+      <use href="#cn-hw-cell-today" x="944.46" y="932" style="--hw-d:1026.78"></use>
+    
+      <use href="#cn-hw-cell-today" x="1003.35" y="932" style="--hw-d:1074.64"></use>
+    
+      <use href="#cn-hw-cell-today" x="1062.24" y="932" style="--hw-d:1123.54"></use>
+    
+      <use href="#cn-hw-cell-today" x="1121.13" y="932" style="--hw-d:1173.37"></use>
+    
+      <use href="#cn-hw-cell-today" x="1180.02" y="932" style="--hw-d:1224"></use>
+    
+      <use href="#cn-hw-cell-today" x="1238.9" y="932" style="--hw-d:1275.34"></use>
+    
+      <use href="#cn-hw-cell-today" x="1297.79" y="932" style="--hw-d:1327.31"></use>
+    
+      <use href="#cn-hw-cell-today" x="1356.68" y="932" style="--hw-d:1379.83"></use>
+    
+      <use href="#cn-hw-cell-today" x="1415.57" y="932" style="--hw-d:1432.85"></use>
+    
+      <use href="#cn-hw-cell-today" x="1474.46" y="932" style="--hw-d:1486.31"></use>
+    
+      <use href="#cn-hw-cell-today" x="1533.35" y="932" style="--hw-d:1540.17"></use>
+    
+      <use href="#cn-hw-cell-today" x="1592.24" y="932" style="--hw-d:1594.38"></use>
+    
+      <use href="#cn-hw-cell-today" x="1651.13" y="932" style="--hw-d:1648.91"></use>
+    
+      <use href="#cn-hw-cell-today" x="1710.02" y="932" style="--hw-d:1703.74"></use>
+    
+      <use href="#cn-hw-cell-today" x="1768.91" y="932" style="--hw-d:1758.82"></use>
+    
+      <use href="#cn-hw-cell-today" x="1827.8" y="932" style="--hw-d:1814.15"></use>
+    
+      <use href="#cn-hw-cell-today" x="1886.69" y="932" style="--hw-d:1869.69"></use>
+    
+      <use href="#cn-hw-cell-today" x="1945.58" y="932" style="--hw-d:1925.43"></use>
+    
+  </svg>
+  <span class="cn-hw-glow"></span>
+  <span class="cn-hw-logo"><img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" data-sc-logo="emblem-wit"></span>
+</div>
+
+  <div class="cn-tfa-text">
+    <p class="cn-tfa-eyebrow"><span class="cn-hex" style="width: 12px; height: 14px; background: #ffffff"></span>Vrijdag 12 december · week 50</p>
+    <h1 id="cn-tfa-title">Goedemorgen, Noor</h1>
+    <p class="cn-tfa-sum">Je hebt vandaag 2 klantgesprekken, 3 issues die op jou wachten en een installatie bij Gemeente Zuiddrecht.</p>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px">
+      <a href="conduction-Shell.html" class="cn-tfa-btn orange">Naar mijn issues</a>
+      <a href="#" class="cn-tfa-btn ghost">Mijn agenda</a>
+    </div>
+  </div>
+  <div class="cn-tfa-card">
+    <h2 id="cn-tfa-first"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-primary, #21468b)"></span>Vandaag eerst</h2>
+    <ol aria-labelledby="cn-tfa-first">
+      
+        <li><a href="conduction-Shell.html" class="cn-tfa-item" aria-label=""><span class="cn-hex n" aria-hidden="true" style="background: var(--sc-accent, #c64e0b); color: #ffffff">1</span><span class="t">Woo-publicatie blijft hangen op indexeren</span><span class="r">I-2026-0871 · issue, hoog · wacht op jou</span></a></li>
+      
+        <li><a href="#" class="cn-tfa-item" aria-label=""><span class="cn-hex n" aria-hidden="true" style="background: var(--sc-primary, #21468b); color: #ffffff">2</span><span class="t">Belafspraak Gemeente Delft: SSO-koppeling</span><span class="r">10:30 · Talk</span></a></li>
+      
+        <li><a href="conduction-PqCustomer.html" class="cn-tfa-item" aria-label=""><span class="cn-hex n" aria-hidden="true" style="background: var(--sc-primary, #21468b); color: #ffffff">3</span><span class="t">Installatie Dossiq bij Gemeente Zuiddrecht</span><span class="r">14:00 tot 16:00</span></a></li>
+      
+    </ol>
+  </div>
+</section>
+
+</div>
+</div>
+</body>
+</html>

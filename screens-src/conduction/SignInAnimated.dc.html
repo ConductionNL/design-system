@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Conduction: inloggen op de werkplek, met bewegend hexraster</title>
+<title>Conduction: inloggen op de werkplek, met een hexraster dat klopt als een hart</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
 <style>
 body{margin:0}
+.sc-board{width:100%}
 a{color:#21468b}a:hover{color:#c64e0b}
 :is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
 .cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
@@ -20,7 +21,6 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
 .cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
 .cn-field{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 16px 'Figtree',system-ui,sans-serif;color:#0a172f;width:100%}
-.cn-field[aria-invalid="true"]{border:2px solid #8d1720}
 .cn-pw{position:relative;display:block}
 .cn-pw .cn-field{padding-right:52px}
 .cn-eye{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:6px;background:#ffffff;color:#4d69a4;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
@@ -29,252 +29,65 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-check{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:#152d5c}
 .cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid #21468b;border-radius:4px;background:#21468b;color:#ffffff;display:inline-flex;align-items:center;justify-content:center}
 .cn-or{display:flex;align-items:center;gap:10px;font-size:13px;color:#4d69a4}
-.cn-or .ln{flex:1;height:1px;background:#b6c2dd}
-.cn-cell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#ffffff;text-align:center;font-size:12px;font-weight:600}
-.cn-err{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:6px;background:#fce8ea;color:#8d1720;font-size:14px;line-height:1.45;box-shadow:inset 3px 0 0 #8d1720;border-top-left-radius:0;border-bottom-left-radius:0}
-.cn-err strong{display:block;font-weight:700}
-.cn-hint{margin:0;font-size:13px;color:#8d1720;font-weight:500}
-.cn-note{margin:0;font-size:14px;line-height:1.55;color:#152d5c}
+.cn-or .ln{flex:1;height:1px;background:#dce3f0}
 .cn-foot{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:13px;color:#4d69a4}
 .cn-foot nav{display:flex;gap:16px}
 .cn-foot a{text-decoration:none;font-weight:500}
 .cn-mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500}
-@media (max-width:720px){
-  .cn-split{grid-template-columns:1fr !important;min-height:0 !important}
-  .cn-brand{padding:28px 20px 32px !important;min-height:0 !important}
-  .cn-brand .cn-ring,.cn-brand .cn-trust{display:none !important}
-  .cn-brand .cn-pitch{margin-top:28px !important;width:auto !important;flex:1 1 auto !important;min-width:0}
-  .cn-brand .cn-pitch p:last-child{font-size:16px !important}
-  .cn-brand h1{font-size:30px !important}
-  .cn-formside{padding:28px 20px 32px !important}
-  .cn-states{padding:40px 20px 48px !important}
-  .cn-states form{padding:24px 20px !important}
+/* The page: the grid is the ground of the whole page; the origin cell sits at --hw-ox/--hw-oy and the
+   wordmark hangs next to it. The sign-in form sits in a well: one light panel over the grid. */
+.cn-login{position:relative;overflow:hidden;background:#21468b;color:#ffffff;min-height:max(900px,100svh);display:flex;flex-direction:column;box-sizing:border-box;--hw-ox:100px;--hw-oy:84px}
+.cn-lockup{position:absolute;left:calc(var(--hw-ox) + 50px);top:var(--hw-oy);transform:translateY(-50%);display:flex;align-items:center}
+.cn-lockup img{height:28px;width:auto;display:block}
+.cn-split{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;padding:160px 64px 40px;box-sizing:border-box;align-items:stretch}
+.cn-brand{display:flex;flex-direction:column;justify-content:center;gap:40px;min-width:0}
+.cn-pitch{display:flex;flex-direction:column;gap:20px;max-width:480px}
+.cn-trust{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;color:#dce3f0}
+.cn-trust span{display:inline-flex;align-items:center;gap:8px}
+.cn-wellside{display:flex;align-items:center;justify-content:center}
+.cn-well{position:relative;width:100%;max-width:440px;box-sizing:border-box;background:#ffffff;color:#152d5c;border-radius:10px;padding:40px 40px 24px;box-shadow:0 1px 2px rgba(10,23,47,0.18),0 24px 48px -16px rgba(10,23,47,0.45);display:flex;flex-direction:column;gap:20px}
+.cn-well form{display:flex;flex-direction:column;gap:20px}
+.cn-well .cn-foot{padding-top:16px;border-top:1px solid #dce3f0}
+@media (max-width:760px){
+  .cn-login{--hw-ox:48px;--hw-oy:52px;min-height:max(844px,100svh)}
+  .cn-lockup{left:calc(var(--hw-ox) + 44px)}
+  .cn-lockup img{height:22px}
+  .cn-split{grid-template-columns:1fr;gap:24px;padding:112px 16px 24px;align-items:start}
+  .cn-brand{justify-content:flex-start;gap:20px}
+  .cn-pitch{gap:12px}
+  .cn-pitch h1{font-size:30px !important}
+  .cn-pitch p:last-child{font-size:16px !important}
+  .cn-brand .cn-trust{display:none}
+  .cn-well{max-width:none;padding:28px 20px 16px;gap:16px}
+  .cn-well form{gap:16px}
+  .cn-trust-bottom{display:flex !important}
 }
-/* hex wave: a soft front of light runs from the workspace hex outward, one wave per motion-ambient (9 s).
-   Each cell waits its distance from the origin (110 px/s), so the front is a circle, never a hex ring.
-   Peak cell #2a52a0 keeps white at 7.5:1 and #dce3f0 at 5.8:1 on every frame. Reduced motion: static grid. */
-.cn-hexwave use{fill:#2a52a0;fill-opacity:0;stroke:#1b3a75;stroke-width:1.5;animation:cn-hexwave 9s ease-in-out infinite both}
-@keyframes cn-hexwave{0%{fill-opacity:0;stroke:#1b3a75}5%{fill-opacity:1;stroke:#4d73b8}18%{fill-opacity:0;stroke:#1b3a75}100%{fill-opacity:0;stroke:#1b3a75}}
-@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
-/* WCAG 2.5.8: a link outside running text is a 24px target */
-:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
 </style>
 </helmet>
-<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #ffffff">
-  <div class="cn-split" style="min-height: 900px; display: grid; grid-template-columns: 7fr 5fr">
-    <section class="cn-brand" aria-label="Over de werkplek van Conduction" style="position: relative; overflow: hidden; background: #21468b; color: #ffffff; padding: 48px 64px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 900px">
-      <svg class="cn-hexwave" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%" viewBox="0 0 840 900" preserveAspectRatio="xMaxYMid slice">
-        <defs>
-          <polygon id="cn-hexwave-cell" points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
-          <clipPath id="cn-hexwave-clip"><rect x="420" y="0" width="420" height="900"></rect></clipPath>
-        </defs>
-        <g clip-path="url(#cn-hexwave-clip)">
-          <use href="#cn-hexwave-cell" x="408.01" y="10" style="animation-delay:4.41s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="10" style="animation-delay:4.22s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="10" style="animation-delay:4.09s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="10" style="animation-delay:4.01s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="10" style="animation-delay:4.00s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="10" style="animation-delay:4.05s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="10" style="animation-delay:4.17s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="10" style="animation-delay:4.34s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="10" style="animation-delay:4.55s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="58" style="animation-delay:3.91s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="58" style="animation-delay:3.73s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="58" style="animation-delay:3.61s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="58" style="animation-delay:3.56s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="58" style="animation-delay:3.59s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="58" style="animation-delay:3.68s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="58" style="animation-delay:3.84s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="58" style="animation-delay:4.05s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="106" style="animation-delay:3.64s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="106" style="animation-delay:3.41s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="106" style="animation-delay:3.24s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="106" style="animation-delay:3.15s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="106" style="animation-delay:3.13s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="106" style="animation-delay:3.20s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="106" style="animation-delay:3.34s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="106" style="animation-delay:3.55s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="106" style="animation-delay:3.81s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="154" style="animation-delay:3.13s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="154" style="animation-delay:2.91s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="154" style="animation-delay:2.76s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="154" style="animation-delay:2.69s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="154" style="animation-delay:2.72s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="154" style="animation-delay:2.84s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="154" style="animation-delay:3.04s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="154" style="animation-delay:3.31s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="202" style="animation-delay:2.92s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="202" style="animation-delay:2.63s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="202" style="animation-delay:2.41s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="202" style="animation-delay:2.28s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="202" style="animation-delay:2.26s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="202" style="animation-delay:2.35s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="202" style="animation-delay:2.54s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="202" style="animation-delay:2.81s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="202" style="animation-delay:3.13s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="250" style="animation-delay:2.42s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="250" style="animation-delay:2.12s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="250" style="animation-delay:1.91s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="250" style="animation-delay:1.82s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="250" style="animation-delay:1.86s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="250" style="animation-delay:2.04s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="250" style="animation-delay:2.31s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="250" style="animation-delay:2.65s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="298" style="animation-delay:2.31s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="298" style="animation-delay:1.93s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="298" style="animation-delay:1.62s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="298" style="animation-delay:1.42s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="298" style="animation-delay:1.39s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="298" style="animation-delay:1.53s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="298" style="animation-delay:1.81s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="298" style="animation-delay:2.17s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="298" style="animation-delay:2.58s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="346" style="animation-delay:1.86s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="346" style="animation-delay:1.45s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="346" style="animation-delay:1.12s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="346" style="animation-delay:0.95s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="346" style="animation-delay:1.03s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="346" style="animation-delay:1.32s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="346" style="animation-delay:1.71s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="346" style="animation-delay:2.14s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="394" style="animation-delay:1.92s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="394" style="animation-delay:1.44s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="394" style="animation-delay:0.99s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="394" style="animation-delay:0.61s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="394" style="animation-delay:0.53s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="394" style="animation-delay:0.84s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="394" style="animation-delay:1.28s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="394" style="animation-delay:1.75s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="394" style="animation-delay:2.24s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="442" style="animation-delay:1.60s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="442" style="animation-delay:1.10s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="442" style="animation-delay:0.60s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="442" style="animation-delay:0.12s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="442" style="animation-delay:0.42s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="442" style="animation-delay:0.92s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="442" style="animation-delay:1.42s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="442" style="animation-delay:1.93s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="490" style="animation-delay:1.89s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="490" style="animation-delay:1.40s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="490" style="animation-delay:0.92s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="490" style="animation-delay:0.50s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="490" style="animation-delay:0.40s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="490" style="animation-delay:0.76s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="490" style="animation-delay:1.22s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="490" style="animation-delay:1.71s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="490" style="animation-delay:2.21s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="538" style="animation-delay:1.79s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="538" style="animation-delay:1.36s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="538" style="animation-delay:1.00s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="538" style="animation-delay:0.81s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="538" style="animation-delay:0.90s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="538" style="animation-delay:1.22s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="538" style="animation-delay:1.63s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="538" style="animation-delay:2.08s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="586" style="animation-delay:2.23s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="586" style="animation-delay:1.83s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="586" style="animation-delay:1.50s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="586" style="animation-delay:1.28s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="586" style="animation-delay:1.25s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="586" style="animation-delay:1.40s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="586" style="animation-delay:1.70s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="586" style="animation-delay:2.08s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="586" style="animation-delay:2.50s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="634" style="animation-delay:2.32s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="634" style="animation-delay:2.00s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="634" style="animation-delay:1.78s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="634" style="animation-delay:1.68s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="634" style="animation-delay:1.72s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="634" style="animation-delay:1.91s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="634" style="animation-delay:2.19s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="634" style="animation-delay:2.55s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="682" style="animation-delay:2.81s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="682" style="animation-delay:2.50s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="682" style="animation-delay:2.27s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="682" style="animation-delay:2.14s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="682" style="animation-delay:2.12s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="682" style="animation-delay:2.21s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="682" style="animation-delay:2.41s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="682" style="animation-delay:2.69s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="682" style="animation-delay:3.03s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="730" style="animation-delay:3.01s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="730" style="animation-delay:2.77s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="730" style="animation-delay:2.61s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="730" style="animation-delay:2.55s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="730" style="animation-delay:2.58s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="730" style="animation-delay:2.71s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="730" style="animation-delay:2.92s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="730" style="animation-delay:3.19s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="778" style="animation-delay:3.51s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="778" style="animation-delay:3.27s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="778" style="animation-delay:3.10s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="778" style="animation-delay:3.00s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="778" style="animation-delay:2.99s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="778" style="animation-delay:3.06s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="778" style="animation-delay:3.20s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="778" style="animation-delay:3.42s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="778" style="animation-delay:3.69s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="826" style="animation-delay:3.78s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="826" style="animation-delay:3.59s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="826" style="animation-delay:3.47s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="826" style="animation-delay:3.42s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="826" style="animation-delay:3.44s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="826" style="animation-delay:3.54s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="826" style="animation-delay:3.70s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="826" style="animation-delay:3.92s"></use>
-          <use href="#cn-hexwave-cell" x="408.01" y="874" style="animation-delay:4.28s"></use>
-          <use href="#cn-hexwave-cell" x="463.44" y="874" style="animation-delay:4.08s"></use>
-          <use href="#cn-hexwave-cell" x="518.87" y="874" style="animation-delay:3.95s"></use>
-          <use href="#cn-hexwave-cell" x="574.30" y="874" style="animation-delay:3.87s"></use>
-          <use href="#cn-hexwave-cell" x="629.73" y="874" style="animation-delay:3.86s"></use>
-          <use href="#cn-hexwave-cell" x="685.16" y="874" style="animation-delay:3.91s"></use>
-          <use href="#cn-hexwave-cell" x="740.59" y="874" style="animation-delay:4.03s"></use>
-          <use href="#cn-hexwave-cell" x="796.02" y="874" style="animation-delay:4.20s"></use>
-          <use href="#cn-hexwave-cell" x="851.45" y="874" style="animation-delay:4.43s"></use>
-          <use href="#cn-hexwave-cell" x="435.72" y="922" style="animation-delay:4.58s"></use>
-          <use href="#cn-hexwave-cell" x="491.15" y="922" style="animation-delay:4.43s"></use>
-          <use href="#cn-hexwave-cell" x="546.58" y="922" style="animation-delay:4.33s"></use>
-          <use href="#cn-hexwave-cell" x="602.01" y="922" style="animation-delay:4.29s"></use>
-          <use href="#cn-hexwave-cell" x="657.44" y="922" style="animation-delay:4.31s"></use>
-          <use href="#cn-hexwave-cell" x="712.87" y="922" style="animation-delay:4.39s"></use>
-          <use href="#cn-hexwave-cell" x="768.30" y="922" style="animation-delay:4.52s"></use>
-          <use href="#cn-hexwave-cell" x="823.73" y="922" style="animation-delay:4.70s"></use>
-        </g>
-      </svg>
-      <div style="position: relative; display: flex; align-items: center; gap: 12px">
-        <img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 40px; width: 35px; display: block">
-        <img src="/_blob/cn-logo-wit" data-sc-logo="logo-wit" alt="Conduction" style="height: 28px; width: auto; display: block">
+<div class="cn-login" style="font-family: 'Figtree', system-ui, sans-serif">
+  <dc-import name="HexWave" right="2000" uid="login" hint-size="100%,900px"></dc-import>
+  <div class="cn-lockup">
+    <img src="/_blob/cn-logo-wit" data-sc-logo="logo-wit" alt="Conduction">
+  </div>
+  <div class="cn-split">
+    <section class="cn-brand" aria-label="Over de werkplek van Conduction">
+      <div class="cn-pitch">
+        <p class="cn-eyebrow" style="color: #dce3f0"><span class="cn-hex" style="width: 12px; height: 14px; background: #ffffff"></span>Werkplek · Conduction</p>
+        <h1 class="cn-h" style="font-size: 44px; color: #ffffff">Welkom terug op je werkplek.</h1>
+        <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #dce3f0">Zaken, documenten en klanten in één workspace. Onze eigen apps, op onze eigen Nextcloud.</p>
       </div>
-      <div style="position: relative; display: flex; align-items: center; gap: 32px; flex: 1">
-        <div class="cn-pitch" style="display: flex; flex-direction: column; gap: 20px; width: 360px; flex: none">
-          <p class="cn-eyebrow" style="color: #dce3f0"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>Werkplek · Conduction</p>
-          <h1 class="cn-h" style="font-size: 44px; color: #ffffff">Welkom terug op je werkplek.</h1>
-          <p style="margin: 0; font-size: 18px; line-height: 1.55; color: #dce3f0">Zaken, documenten en klanten in één workspace. Onze eigen apps, op onze eigen Nextcloud.</p>
-        </div>
-        <div class="cn-ring" aria-label="Zes apps rond één workspace" role="img" style="position: relative; width: 312px; height: 300px; flex: none">
-          <div class="cn-cell" style="left: 96px; top: 81px; width: 120px; height: 139px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: #ffffff; color: #21468b">
-            <img src="/_blob/cn-emblem" data-sc-logo="emblem" alt="" style="width: 46px; height: 53px; display: block">
-          </div>
-          <sc-for list="{{ cells }}" as="c" hint-placeholder-count="6">
-            <div class="cn-cell" style="left: {{ c.x }}px; top: {{ c.y }}px; width: 84px; height: 97px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: #1b3a75; font-size: 11px">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{{ c.icon }}</svg>
-              <span>{{ c.name }}</span>
-            </div>
-          </sc-for>
-        </div>
-      </div>
-      <div class="cn-trust cn-mono" style="position: relative; display: flex; align-items: center; gap: 24px; color: #dce3f0">
-        <span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Nextcloud</span>
-        <span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Open source, EUPL-1.2</span>
-        <span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Gehost in Nederland</span>
+      <div class="cn-trust cn-mono">
+        <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Nextcloud</span>
+        <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Open source, EUPL-1.2</span>
+        <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Gehost in Nederland</span>
       </div>
     </section>
-    <main id="inhoud" class="cn-formside" style="display: flex; flex-direction: column; padding: 48px 72px 32px; box-sizing: border-box; background: #ffffff">
-      <div style="flex: 1; display: flex; align-items: center">
-        <form style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px">
+    <main id="inhoud" class="cn-wellside">
+      <div class="cn-well">
+        <form>
           <div style="display: flex; flex-direction: column; gap: 10px">
             <p class="cn-eyebrow">Inloggen</p>
-            <h2 class="cn-h" style="font-size: 32px">Log in op je werkplek</h2>
+            <h2 class="cn-h" style="font-size: 28px">Log in op je werkplek</h2>
             <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4d69a4">Voor medewerkers van Conduction.</p>
           </div>
           <label class="cn-label">Gebruikersnaam of e-mailadres<input type="text" name="user" autocomplete="username" class="cn-field" value="noor.devries"></label>
@@ -285,125 +98,24 @@ a{color:#21468b}a:hover{color:#c64e0b}
           <button type="button" class="cn-btn-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"></path></svg>Inloggen met een apparaat</button>
           <button type="button" class="cn-btn-2"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.1 14.8,9.5V11C15.4,11 16,11.6 16,12.3V15.8C16,16.4 15.4,17 14.7,17H9.2C8.6,17 8,16.4 8,15.7V12.2C8,11.6 8.6,11 9.2,11V9.5C9.2,8.1 10.6,7 12,7M12,8.2C11.2,8.2 10.5,8.7 10.5,9.5V11H13.5V9.5C13.5,8.7 12.8,8.2 12,8.2Z"></path></svg>Inloggen met Conduction SSO</button>
         </form>
-      </div>
-      <div role="contentinfo" class="cn-foot" style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #b6c2dd">
-        <span>Conduction · werkplek op Nextcloud</span>
-        <nav aria-label="Voet"><a href="#">Privacy</a><a href="#">Hulp</a></nav>
+        <div role="contentinfo" class="cn-foot">
+          <span>Conduction · werkplek op Nextcloud</span>
+          <nav aria-label="Voet"><a href="#">Privacy</a><a href="#">Hulp</a></nav>
+        </div>
       </div>
     </main>
   </div>
-
-  <section class="cn-states" aria-label="Staten en smalle weergave" style="background: #eef2f8; border-top: 1px solid #b6c2dd; padding: 56px 72px 64px; box-sizing: border-box">
-    <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px">
-      <p class="cn-eyebrow"><span class="cn-hex" style="width: 12px; height: 14px; background: #21468b"></span>Staten</p>
-      <h2 class="cn-h" style="font-size: 28px">Foutmelding, telefoon en donkere modus</h2>
-    </div>
-    <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
-      <div style="display: flex; flex-direction: column; gap: 12px; flex: 0 1 480px; min-width: 0">
-        <p class="cn-eyebrow">Fout wachtwoord</p>
-        <form style="background: #ffffff; border: 1px solid #b6c2dd; border-radius: 10px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
-          <h3 class="cn-h" style="font-size: 24px">Log in op je werkplek</h3>
-          <div class="cn-err" role="alert"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg><span><strong>Dat klopt niet.</strong>Je gebruikersnaam of wachtwoord is onjuist. Probeer het opnieuw.</span></div>
-          <label class="cn-label">Gebruikersnaam of e-mailadres<input type="text" class="cn-field" value="noor.devries"></label>
-          <label class="cn-label"><span style="display: flex; justify-content: space-between"><span>Wachtwoord</span><a href="#" style="font-weight: 500; font-size: 14px; text-decoration: none">Wachtwoord vergeten?</a></span><span class="cn-pw"><input type="password" class="cn-field" aria-invalid="true" aria-describedby="pw-fout" value=""><button type="button" class="cn-eye" aria-label="Toon wachtwoord"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"></path></svg></button></span><span id="pw-fout" class="cn-hint">Vul je wachtwoord opnieuw in.</span></label>
-          <button type="submit" class="cn-btn">Inloggen</button>
-        </form>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 12px; flex: 0 1 390px; min-width: 0">
-        <p class="cn-eyebrow">Telefoon, 390 breed</p>
-        <div style="max-width: 390px; border: 1px solid #b6c2dd; border-radius: 10px; overflow: hidden; background: #ffffff">
-          <div style="position: relative; overflow: hidden; background: #21468b; color: #ffffff; padding: 24px 20px 28px">
-            <svg class="cn-hexwave" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%" viewBox="0 0 390 170" preserveAspectRatio="xMaxYMid slice">
-              <defs><clipPath id="cn-hexwave-clip-phone"><rect x="210" y="0" width="180" height="170"></rect></clipPath></defs>
-              <g clip-path="url(#cn-hexwave-clip-phone)">
-                <use href="#cn-hexwave-cell" x="214.00" y="-38" style="animation-delay:1.36s"></use>
-                <use href="#cn-hexwave-cell" x="269.43" y="-38" style="animation-delay:1.15s"></use>
-                <use href="#cn-hexwave-cell" x="324.86" y="-38" style="animation-delay:1.14s"></use>
-                <use href="#cn-hexwave-cell" x="380.29" y="-38" style="animation-delay:1.34s"></use>
-                <use href="#cn-hexwave-cell" x="186.29" y="10" style="animation-delay:1.24s"></use>
-                <use href="#cn-hexwave-cell" x="241.72" y="10" style="animation-delay:0.86s"></use>
-                <use href="#cn-hexwave-cell" x="297.15" y="10" style="animation-delay:0.68s"></use>
-                <use href="#cn-hexwave-cell" x="352.58" y="10" style="animation-delay:0.83s"></use>
-                <use href="#cn-hexwave-cell" x="408.01" y="10" style="animation-delay:1.20s"></use>
-                <use href="#cn-hexwave-cell" x="214.00" y="58" style="animation-delay:0.82s"></use>
-                <use href="#cn-hexwave-cell" x="269.43" y="58" style="animation-delay:0.37s"></use>
-                <use href="#cn-hexwave-cell" x="324.86" y="58" style="animation-delay:0.33s"></use>
-                <use href="#cn-hexwave-cell" x="380.29" y="58" style="animation-delay:0.77s"></use>
-                <use href="#cn-hexwave-cell" x="186.29" y="106" style="animation-delay:1.05s"></use>
-                <use href="#cn-hexwave-cell" x="241.72" y="106" style="animation-delay:0.56s"></use>
-                <use href="#cn-hexwave-cell" x="297.15" y="106" style="animation-delay:0.19s"></use>
-                <use href="#cn-hexwave-cell" x="352.58" y="106" style="animation-delay:0.51s"></use>
-                <use href="#cn-hexwave-cell" x="408.01" y="106" style="animation-delay:1.00s"></use>
-                <use href="#cn-hexwave-cell" x="214.00" y="154" style="animation-delay:1.00s"></use>
-                <use href="#cn-hexwave-cell" x="269.43" y="154" style="animation-delay:0.69s"></use>
-                <use href="#cn-hexwave-cell" x="324.86" y="154" style="animation-delay:0.67s"></use>
-                <use href="#cn-hexwave-cell" x="380.29" y="154" style="animation-delay:0.96s"></use>
-                <use href="#cn-hexwave-cell" x="186.29" y="202" style="animation-delay:1.48s"></use>
-                <use href="#cn-hexwave-cell" x="241.72" y="202" style="animation-delay:1.19s"></use>
-                <use href="#cn-hexwave-cell" x="297.15" y="202" style="animation-delay:1.06s"></use>
-                <use href="#cn-hexwave-cell" x="352.58" y="202" style="animation-delay:1.17s"></use>
-                <use href="#cn-hexwave-cell" x="408.01" y="202" style="animation-delay:1.45s"></use>
-                <use href="#cn-hexwave-cell" x="214.00" y="250" style="animation-delay:1.69s"></use>
-                <use href="#cn-hexwave-cell" x="269.43" y="250" style="animation-delay:1.53s"></use>
-                <use href="#cn-hexwave-cell" x="324.86" y="250" style="animation-delay:1.52s"></use>
-                <use href="#cn-hexwave-cell" x="380.29" y="250" style="animation-delay:1.67s"></use>
-              </g>
-            </svg>
-            <div style="position: relative; display: flex; align-items: center; gap: 10px">
-              <img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 32px; width: 28px; display: block">
-              <img src="/_blob/cn-logo-wit" data-sc-logo="logo-wit" alt="Conduction" style="height: 22px; width: auto; display: block">
-            </div>
-            <p class="cn-eyebrow" style="position: relative; color: #dce3f0; margin-top: 28px"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>Werkplek · Conduction</p>
-            <p class="cn-h" style="position: relative; font-size: 26px; color: #ffffff; margin-top: 10px">Welkom terug op je werkplek.</p>
-          </div>
-          <div style="padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 16px">
-            <p class="cn-h" style="font-size: 22px">Log in op je werkplek</p>
-            <label class="cn-label">Gebruikersnaam of e-mailadres<input type="text" class="cn-field" value="noor.devries"></label>
-            <label class="cn-label"><span style="display: flex; justify-content: space-between"><span>Wachtwoord</span><a href="#" style="font-weight: 500; font-size: 14px; text-decoration: none">Vergeten?</a></span><input type="password" class="cn-field" value="••••••••••••"></label>
-            <label class="cn-check"><span class="cn-box"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Onthoud mij</label>
-            <button type="submit" class="cn-btn">Inloggen</button>
-            <button type="button" class="cn-btn-2">Inloggen met een apparaat</button>
-            <div class="cn-foot" style="padding-top: 14px; border-top: 1px solid #b6c2dd"><span>Conduction · werkplek op Nextcloud</span></div>
-          </div>
-        </div>
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 12px; flex: 1 1 300px; min-width: 0">
-        <p class="cn-eyebrow">Donkere modus</p>
-        <div style="background: #ffffff; border: 1px solid #b6c2dd; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
-          <p class="cn-note"><strong style="color: #0a172f">De kit heeft geen donkere modus.</strong> Het inlogscherm blijft licht, ook als Nextcloud donker staat.</p>
-          <p class="cn-note">Het kobalt vlak is al het donkere deel. Het formulier blijft wit, zodat elk paar AA haalt.</p>
-          <p class="cn-note">Thematiq zet daarom <code>color-scheme: light</code> op <code>#body-login</code>.</p>
-        </div>
-        <p class="cn-eyebrow" style="margin-top: 12px">Wanneer welke knop</p>
-        <div style="background: #ffffff; border: 1px solid #b6c2dd; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
-          <p class="cn-note">Inloggen staat op wit, dus kobalt. Oranje is alleen de hex-bullet in het kobalt vlak.</p>
-          <p class="cn-note">De SSO-knop verschijnt alleen als er een alternatieve login is ingesteld.</p>
-          <p class="cn-note">Onder 720 px valt de appring weg en komt het kobalt vlak boven het formulier.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="cn-trust cn-trust-bottom cn-mono" style="position: relative; display: none; justify-content: center; padding: 0 16px 24px; text-align: center">
+    <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Nextcloud</span>
+    <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Open source, EUPL-1.2</span>
+    <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Gehost in Nederland</span>
+  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
-    const G = {
-      openregister: '<path d="M12,3c4.4,0,8,1.8,8,4s-3.6,4-8,4-8-1.8-8-4S7.6,3,12,3M4,9c0,2.2,3.6,4,8,4s8-1.8,8-4v3c0,2.2-3.6,4-8,4s-8-1.8-8-4v-3M4,14c0,2.2,3.6,4,8,4s8-1.8,8-4v3c0,2.2-3.6,4-8,4s-8-1.8-8-4v-3Z"></path>',
-      dossiq: '<path d="M5,3H19A2,2,0,0,1,21,5V19A2,2,0,0,1,19,21H5A2,2,0,0,1,3,19V5A2,2,0,0,1,5,3M5,5V9H19V5H5M5,11V19H9V11H5M11,11V19H19V11H11"></path>',
-      filinq: '<path d="M6,2c-1.1,0-2,.9-2,2v16c0,1.1.9,2,2,2h12c1.1,0,2-.9,2-2v-12l-6-6H6M6,4h7v5h5v11H6V4M8,12v2h8v-2h-8M8,16v2h5v-2h-5Z"></path>',
-      integriq: '<circle cx="12" cy="12" r="3"></circle><circle cx="5" cy="5" r="2.5"></circle><circle cx="19" cy="5" r="2.5"></circle><circle cx="5" cy="19" r="2.5"></circle><circle cx="19" cy="19" r="2.5"></circle><path d="M6.5,6.5L10,10M17.5,6.5L14,10M6.5,17.5L10,14M17.5,17.5L14,14" stroke="currentColor" stroke-width="1.6"></path>',
-      pipelinq: '<circle cx="9" cy="7.5" r="3.5"></circle><path d="M2,20V17.5C2,15.01,6.03,13,9,13S16,15.01,16,17.5V20Z"></path><rect x="18" y="5" width="4" height="2" rx="0.5"></rect><rect x="18" y="10" width="4" height="2" rx="0.5"></rect><rect x="18" y="15" width="3" height="2" rx="0.5"></rect>',
-      opencatalogi: '<path d="M4,6H2V20A2,2 0 0,0 4,22H18V20H4V6M20,2H8A2,2 0 0,0 6,4V16A2,2 0 0,0 8,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H8V4H20V16M10,6H18V8H10V6M10,10H18V12H10V10M10,14H14V16H10V14Z"></path>'
-    };
-    // Centre hex 120x139 at (96,81), centre (156,150). Six hexes 84x97 face it flat side to flat side at 60 + 42 + 10 = 112, angles -60, 0 ... 240.
-    const r = 112, cx = 156, cy = 150, w = 84, h = 97;
-    const apps = [['Dossiq', G.dossiq], ['Filinq', G.filinq], ['Pipelinq', G.pipelinq], ['Open Register', G.openregister], ['Integriq', G.integriq], ['Open Catalogi', G.opencatalogi]];
-    const cells = apps.map(([name, icon], i) => {
-      const a = (-60 + i * 60) * Math.PI / 180;
-      return { name, icon, x: Math.round(cx + r * Math.cos(a) - w / 2), y: Math.round(cy + r * Math.sin(a) - h / 2) };
-    });
-    return { cells };
+    return {};
   }
 }
 </script>

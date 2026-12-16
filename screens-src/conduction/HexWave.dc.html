@@ -11,7 +11,7 @@
 <style>
 /* Hexraster met hartslag: één herbruikbaar stuk, de achtergrond van een vlak.
    De ouder zet position:relative en overflow:hidden en kiest de oorsprong met --hw-ox en --hw-oy (px,
-   vanaf linksboven). De oorsprongscel is het embleem van Conduction; elke hartslag stuurt een cirkelvormig
+   vanaf linksboven). De oorsprongscel is het witte embleem van Conduction zelf, op de maat van één cel en op het raster uitgelijnd; elke hartslag stuurt een cirkelvormig
    front van licht van die cel naar buiten. Elke cel wacht haar afstand tot de oorsprong gedeeld door
    --hw-speed (px per seconde), dus het front is een cirkel, nooit een zeshoekige ring.
    Hartslag: een sterke slag, 0,25 s later een zachtere, dan rust; één cyclus per --hw-period (1 s, 60 bpm).
@@ -21,10 +21,10 @@
 .cn-hw svg{position:absolute;display:block}
 .cn-hw use{fill:#dce3f0;fill-opacity:0;stroke:#1b3a75;stroke-width:1.5;animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
 @keyframes cn-hw-beat{0%{fill-opacity:0}7%{fill-opacity:0.14}20%{fill-opacity:0.02}26%{fill-opacity:0.02}33%{fill-opacity:0.08}48%{fill-opacity:0}100%{fill-opacity:0}}
-.cn-hw-logo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ffffff;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.cn-hw-logo img{display:block;width:46%;height:auto}
-.cn-hw-halo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#dce3f0;opacity:0.22}
-@media (prefers-reduced-motion:reduce){.cn-hw use{animation:none}}
+.cn-hw-logo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);display:block}
+.cn-hw-logo img{display:block;width:100%;height:100%}
+.cn-hw-glow{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#dce3f0;opacity:0.1;display:none}
+@media (prefers-reduced-motion:reduce){.cn-hw use{animation:none}.cn-hw-glow{display:block}}
 </style>
 </helmet>
 <div class="cn-hw" aria-hidden="true">
@@ -34,8 +34,8 @@
       <use href="#cn-hw-cell-{{ uid }}" x="{{ c.x }}" y="{{ c.y }}" style="--hw-d:{{ c.d }}"></use>
     </sc-for>
   </svg>
-  <span class="cn-hw-halo" style="width: {{ haloW }}px; height: {{ haloH }}px"></span>
-  <span class="cn-hw-logo" style="width: {{ cellW }}px; height: {{ cellH }}px"><img src="/_blob/cn-emblem" data-sc-logo="emblem" alt=""></span>
+  <span class="cn-hw-glow" style="width: {{ cellW }}px; height: {{ cellH }}px"></span>
+  <span class="cn-hw-logo" style="width: {{ cellW }}px; height: {{ cellH }}px"><img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt=""></span>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"cell":{"editor":"text","default":"38"},"left":{"editor":"text","default":"600"},"right":{"editor":"text","default":"1400"},"up":{"editor":"text","default":"500"},"down":{"editor":"text","default":"900"},"uid":{"editor":"text","default":"a"},"$preview":{"width":1440,"height":900}}'>
@@ -60,7 +60,7 @@ class Component extends DCLogic {
       }
     }
     return { cells, points, width: f(width), height: f(height), left: f(left), up: f(up), uid: p.uid ?? 'a',
-      cellW: f(w), cellH: f(2 * r), haloW: f(w + 16), haloH: f(2 * r * (w + 16) / w) };
+      cellW: f(w), cellH: f(2 * r) };
   }
 }
 </script>

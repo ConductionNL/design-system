@@ -239,19 +239,79 @@ The Talk boards (`Tk*`, `TalkApp`, 16 Dec 2026) add no colour in light; the dark
 
 Bestanden (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| folder hex cobalt on white (shape); file hex cobalt-100 with its glyph cobalt-600 | 9.08 / 8.53 : 1 |
+| file name cobalt-900 on white / on the selected row cobalt-100; extension cobalt-400 on white | 17.85 / 13.85 / 5.42 : 1 |
+| size in mono cobalt-400 on white; on the selected row cobalt-700 on cobalt-100 | 5.42 / 10.43 : 1 |
+| filter chip: pressed white on cobalt; edge cobalt-400 on the cobalt-50 ground (shape, cobalt-300 there is 2.69) | 9.08 / 4.83 : 1 |
+| checkbox edge cobalt-300 on white (shape); ticked white check on cobalt | 3.02 / 9.08 : 1 |
+| compact New button white on cobalt; path crumb cobalt-700 on white, current cobalt-900 | 9.08 / 13.45 / 17.85 : 1 |
+| quota bar cobalt on cobalt-100 (shape); quota text cobalt-400 on white | 7.04 / 5.42 : 1 |
+| favourite star KNVB orange on white (shape) | 3.01 : 1 |
+| permission button cobalt-700 on white, edge cobalt-300 (shape) | 13.45 / 3.02 : 1 |
+| share name cobalt-900 on white; share meta cobalt-400 on white | 17.85 / 5.42 : 1 |
+| dialog: chosen folder cobalt-900 on cobalt-100; large buttons white on cobalt, ghost cobalt on white | 13.85 / 9.08 / 9.08 : 1 |
+| dark: name white on cobalt-800 / on the selected row cobalt-700; size cobalt-200 on cobalt-800 | 15.68 / 13.45 / 8.77 : 1 |
+| dark: folder hex cobalt-300 on cobalt-800 (shape); file glyph white on cobalt-700 | 5.19 / 13.45 : 1 |
+| dark: chip pressed cobalt-900 on cobalt-300; chip edge cobalt-300 on cobalt-900 (shape) | 5.91 / 5.91 : 1 |
+| dark: star KNVB orange on cobalt-800 (shape); quota bar cobalt-300 on cobalt-700 (shape) | 5.21 / 4.45 : 1 |
 
 Mail (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| large New message button white on cobalt; account address mono cobalt-400 on white | 9.08 / 5.42 : 1 |
+| folder counter cobalt-700 on cobalt-100; the open folder's counter white on cobalt | 10.43 / 9.08 : 1 |
+| label hexes cobalt / forest-500 / coral-600 on white (shape) | 9.08 / 5.07 / 4.67 : 1 |
+| list: sender cobalt-900 on white / on the open row cobalt-100; subject cobalt-700; first line cobalt-400 on white, cobalt-700 on the open row | 17.85 / 13.85 / 13.45 / 5.42 / 10.43 : 1 |
+| unread hex cobalt on white / on cobalt-100 (shape); lead chip white on coral-600; label chip cobalt-700 on cobalt-100 | 9.08 / 7.04 / 4.67 / 10.43 : 1 |
+| conversation title cobalt-900 on white; chips cobalt-700 on cobalt-100; count cobalt-400 on white | 17.85 / 10.43 / 5.42 : 1 |
+| message body cobalt-700 on white; signature cobalt-400; link cobalt; attachment extension cobalt-600 on cobalt-100 | 13.45 / 5.42 / 9.08 / 8.53 : 1 |
+| reply bar: white on cobalt; ghost cobalt on white with a cobalt-400 edge on the cobalt-50 ground (shape; cobalt-300 there is 2.69) | 9.08 / 9.08 / 4.83 : 1 |
+| compose: recipient pill cobalt-900 on cobalt-100; placeholder cobalt-400 on white; Cc and Bcc links cobalt on white | 13.85 / 5.42 / 9.08 : 1 |
+| compose: draft saved mono cobalt-400 on white; Send white on cobalt; Send later cobalt on white | 5.42 / 9.08 / 9.08 : 1 |
+| settings: field edge cobalt-300 on white (shape); switch white knob on cobalt; radio checked white dot on cobalt | 3.02 / 9.08 / 9.08 : 1 |
+| dark: sender white on cobalt-800 / on cobalt-700; first line cobalt-200 on cobalt-800 / cobalt-100 on cobalt-700 | 15.68 / 13.45 / 8.77 / 10.43 : 1 |
+| dark: unread hex cobalt-300 on cobalt-800 (shape); lead chip cobalt-900 on KNVB orange; label chip cobalt-100 on cobalt-700 | 5.19 / 5.93 / 10.43 : 1 |
+| dark: New message cobalt-900 on cobalt-300; ghost reply cobalt-300 on cobalt-900; attachment extension white on cobalt-700 | 5.91 / 5.91 / 13.45 : 1 |
+| dark: label hexes forest-300 / coral-300 / cobalt-300 on cobalt-800 (shape) | 5.91 / 8.90 / 5.19 : 1 |
 
 Agenda (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| large New event button white on cobalt; mini month numbers cobalt-700 on white, this week cobalt-900 on cobalt-100, today white on cobalt | 9.08 / 13.45 / 13.85 / 9.08 : 1 |
+| calendar hexes cobalt / forest-500 / coral-600 / cobalt-400 on white (shape) | 9.08 / 5.07 / 4.67 / 5.42 : 1 |
+| toolbar: Today cobalt on white with a cobalt-300 edge (shape); segment pressed white on cobalt; title cobalt-900; week in mono cobalt-400 | 9.08 / 3.02 / 9.08 / 17.85 / 5.42 : 1 |
+| day head number cobalt-900 on white, today white on cobalt; day name mono cobalt-400 on white | 17.85 / 9.08 / 5.42 : 1 |
+| event title cobalt-900 on cobalt-100; event time cobalt-700 on cobalt-100; chosen event white on cobalt | 13.85 / 10.43 / 9.08 : 1 |
+| event rails on cobalt-100 (shape): cobalt / forest-500 / coral-600 / cobalt-400 | 7.04 / 3.93 / 3.62 / 4.21 : 1 |
+| hour labels mono cobalt-400 on white; now line coral-600 on white / on today's cobalt-50 (shape) | 5.42 / 4.67 / 4.16 : 1 |
+| month: + 1 more cobalt on white; days outside the month cobalt-400 on white | 9.08 / 5.42 : 1 |
+| editor: field text cobalt-900 on white, edge cobalt-300 (shape); labels cobalt-400; placeholder cobalt-400 | 17.85 / 3.02 / 5.42 : 1 |
+| editor: participant status hexes forest-500 / cobalt-300 on white (shape); Save white on cobalt; Delete ghost cobalt on white | 5.07 / 3.02 / 9.08 / 9.08 : 1 |
+| dark: event title cobalt-100 on cobalt-700; chosen event cobalt-900 on cobalt-300; hour labels cobalt-200 on cobalt-800 | 10.43 / 5.91 / 8.77 : 1 |
+| dark: rails on cobalt-700 (shape): cobalt-300 / forest-300 / coral-300 / cobalt-200 | 4.45 / 5.07 / 7.63 / 7.52 : 1 |
+| dark: now line KNVB orange on cobalt-800 / on today's column #0d1d3c (shape); today's hex cobalt-900 on cobalt-300 | 5.21 / 5.55 / 5.91 : 1 |
+| dark: calendar hexes cobalt-300 / forest-300 / coral-300 / cobalt-200 on cobalt-800 (shape) | 5.19 / 5.91 / 8.90 / 8.77 : 1 |
 
 Taken (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| collection counters cobalt-700 on cobalt-100; open list counter white on cobalt; list hexes cobalt / forest-500 / cobalt-400 / coral-600 on white (shape) | 10.43 / 9.08 / 9.08 / 5.07 / 5.42 / 4.67 : 1 |
+| head title cobalt-900 on white; count mono cobalt-400; sort button cobalt on white with cobalt-300 edge (shape) | 17.85 / 5.42 / 9.08 / 3.02 : 1 |
+| add field: placeholder cobalt-400 on white; edge cobalt-400 on the cobalt-50 ground (shape); plus cobalt on white | 5.42 / 4.83 / 9.08 : 1 |
+| task title cobalt-900 on white / on the chosen row cobalt-100; subtask count cobalt-400 on white; checkbox edge cobalt-300 (shape); done check white on cobalt | 17.85 / 13.85 / 5.42 / 3.02 / 9.08 : 1 |
+| priority hex: white ! on coral-600 (11 px bold) / white on cobalt; coral-600 hex on white and on cobalt-100 (shape) | 4.67 / 9.08 / 4.67 / 3.62 : 1 |
+| due chip cobalt-700 on cobalt-100; today white on cobalt; late white on coral-600 | 10.43 / 9.08 / 4.67 : 1 |
+| week heads: mono cobalt-400 on white, today cobalt on white; list name under a task cobalt-400 on white | 5.42 / 9.08 / 5.42 : 1 |
+| sidebar: labels cobalt-400 on white; field text cobalt-900; progress bar cobalt on cobalt-100 (shape); tag chip cobalt-900 on cobalt-100; last change mono cobalt-400 | 5.42 / 17.85 / 7.04 / 13.85 / 5.42 : 1 |
+| done subtask struck through cobalt-400 on white | 5.42 : 1 |
+| dark: title white on cobalt-800 / on cobalt-700; subtask count cobalt-200 on cobalt-800; checkbox edge cobalt-300 on cobalt-800 (shape) | 15.68 / 13.45 / 8.77 / 5.19 : 1 |
+| dark: priority hex cobalt-900 on KNVB orange / on cobalt-300; today chip cobalt-900 on cobalt-300; due chip cobalt-100 on cobalt-700 | 5.93 / 5.91 / 5.91 / 10.43 : 1 |
+| dark: list hexes cobalt-300 / forest-300 / cobalt-200 / coral-300 on cobalt-800 (shape); progress bar cobalt-300 on cobalt-700 (shape) | 5.19 / 5.91 / 8.77 / 8.90 / 4.45 : 1 |
 
 Notities (16 Dec 2026): the pairs this row adds, measured.
 
@@ -273,24 +333,85 @@ Notities follows the real markup (16 Dec 2026): the pairs of the redrawn row are
 
 Tabellen (16 Dec 2026): the pairs this row adds, measured.
 
+| pair | ratio |
+|---|---|
+| navigation: entry text cobalt-700 on white, open row cobalt-900 on cobalt-100, counters cobalt-700 on cobalt-100 (cobalt-900 counter white on cobalt when open); caption mono cobalt-400 on white | 13.45 / 13.85 / 10.43 / 9.08 / 5.42 : 1 |
+| options bar: Rij maken cobalt on white with a cobalt-400 edge (shape); page input and select cobalt-900 on white; disabled pager icons cobalt-400 (shape) | 9.08 / 5.42 / 17.85 : 1 |
+| grid: head mono cobalt-700 on cobalt-100; title cobalt-900 on white / on the selected row cobalt-100; chips cobalt-900 on cobalt-100; date mono cobalt-400 on white; progress cobalt on cobalt-100 (shape) | 10.43 / 17.85 / 13.85 / 5.42 / 7.04 : 1 |
+| dialog: labels cobalt-900 on white; required star KNVB orange on white (shape); hint cobalt-400; field edge cobalt-400 (shape); Verwijderen #8d1720 on white; Opslaan white on cobalt | 17.85 / 3.01 / 5.42 / 9.23 / 9.08 : 1 |
+| sidebar: description cobalt-400 / cobalt-700 on white; tabs cobalt-700, open tab cobalt; share names cobalt-900, meta cobalt-400; internal-link hex cobalt (shape); user bubble cobalt-900 on cobalt-100 | 5.42 / 13.45 / 9.08 / 17.85 / 13.85 : 1 |
+| dark: head mono cobalt-100 on cobalt-700; title white on cobalt-800 / on cobalt-700; chips white on cobalt-700; date cobalt-200 on cobalt-800; Verwijderen #f2b8a2 on cobalt-800; Opslaan cobalt-900 on cobalt-300 | 10.43 / 15.68 / 13.45 / 8.77 / 9.07 / 5.91 : 1 |
 
+Tabellen follows the real markup (16 Dec 2026): the pairs of the redrawn row are the Tabellen table above, measured again.
 
 Deck (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| large New board button white on cobalt; board hexes cobalt / forest-500 / coral-600 / cobalt-400 on white (shape) | 9.08 / 9.08 / 5.07 / 4.67 / 5.42 : 1 |
+| overview: initials white on forest-500 / on coral-600 / on cobalt-400 (13 px bold); name cobalt-900; meta cobalt-400; activity mono cobalt-400 | 5.07 / 4.67 / 5.42 / 17.85 / 5.42 : 1 |
+| board: list names cobalt-900 on cobalt-50; count mono cobalt-400 on cobalt-50; Add a card cobalt on cobalt-50 with a dashed cobalt-400 edge (shape) | 15.89 / 4.83 / 8.08 / 4.83 : 1 |
+| card: title cobalt-900 on white; label chip cobalt-900 on cobalt-100 with hexes coral-600 / cobalt / forest-500 / cobalt-400 (shape); counts mono cobalt-400 | 17.85 / 13.85 / 3.62 / 7.04 / 3.93 / 4.21 / 5.42 : 1 |
+| card: due date cobalt-700 on white; today cobalt; late coral-600; chosen card edge cobalt on white (shape); avatar initials cobalt-600 on cobalt-100 (9 px bold) and white on cobalt | 13.45 / 9.08 / 4.67 / 9.08 / 8.53 / 9.08 : 1 |
+| sidebar: labels cobalt-400 on white; assigned chip cobalt-900 on cobalt-100; progress bar cobalt on cobalt-100 (shape); checklist box edge cobalt-300 (shape); tick white on cobalt; comment cobalt-700 | 5.42 / 13.85 / 7.04 / 3.02 / 9.08 / 13.45 : 1 |
+| foot: Move to Done white on cobalt; Archive cobalt on white with cobalt-300 edge (shape) | 9.08 / 9.08 / 3.02 : 1 |
+| dark: card title white on cobalt-800; counts cobalt-200; label hexes coral-300 / cobalt-300 / forest-300 / cobalt-200 on cobalt-700 (shape); chosen edge cobalt-300 on cobalt-900 (shape) | 15.68 / 8.77 / 7.63 / 4.45 / 5.07 / 7.52 / 5.91 : 1 |
+| dark: late due KNVB orange on cobalt-800; today cobalt-300 on cobalt-800; overview initials cobalt-900 on forest-300 / on coral-300 / on cobalt-200; Add a card cobalt-300 on cobalt-900 with a cobalt-300 dashed edge (shape) | 5.21 / 5.19 / 6.73 / 10.13 / 9.99 / 5.91 : 1 |
 
 Contacten (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| large New contact button white on cobalt; counters cobalt-700 on cobalt-100, open white on cobalt; team hex white on cobalt (9 px bold) | 9.08 / 10.43 / 9.08 / 9.08 : 1 |
+| list: letter heads mono cobalt-400 on white; name cobalt-900 on white / on cobalt-100; organisation cobalt-400 on white, cobalt-700 on the open row; avatar initials cobalt-600 on cobalt-100 and white on cobalt | 5.42 / 17.85 / 13.85 / 5.42 / 10.43 / 8.53 / 9.08 : 1 |
+| head: name cobalt-900 on white; job title cobalt-400; Mail white on cobalt; Talk and Edit cobalt on white with a cobalt-300 edge (shape) | 17.85 / 5.42 / 9.08 / 9.08 / 3.02 : 1 |
+| fields: label cobalt-400 on white; kind mono cobalt-400; value cobalt-900; link cobalt; action icon cobalt-700; field edge cobalt-300 (shape) | 5.42 / 5.42 / 17.85 / 9.08 / 13.45 / 3.02 : 1 |
+| side cards: group chip cobalt-900 on cobalt-100 with a cobalt hex (shape); related meta cobalt-400; address book mono cobalt-400 | 13.85 / 7.04 / 5.42 / 5.42 : 1 |
+| edit bar and dialog: Save white on cobalt; Cancel cobalt on white; drop zone dashed edge cobalt-300 on white (shape); drop text cobalt-400; file extension cobalt-600 on cobalt-100 | 9.08 / 9.08 / 3.02 / 5.42 / 8.53 : 1 |
+| dark: name white on cobalt-800 / on cobalt-700; organisation cobalt-200 on cobalt-800 / cobalt-100 on cobalt-700; link cobalt-200 on cobalt-800; Mail cobalt-900 on cobalt-300 | 15.68 / 13.45 / 8.77 / 10.43 / 8.77 / 5.91 : 1 |
+| dark: avatar initials white on cobalt-700; colleagues cobalt-900 on cobalt-300; field edge cobalt-300 on cobalt-800 (shape); group chip cobalt-100 on cobalt-700 with a cobalt-300 hex (shape) | 13.45 / 5.91 / 5.19 / 10.43 / 4.45 : 1 |
 
 Talk follows the real markup (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| day label mono cobalt-400 on cobalt-50 (the chip ground is gone, the hairlines are cobalt-200, decorative) | 4.83 : 1 |
+| system message cobalt-400 on cobalt-50; mention chip cobalt-900 on cobalt-100 | 4.83 / 13.85 : 1 |
+| author name cobalt-900 on cobalt-50; time and check in the bubble cobalt-400 on white / on the own bubble cobalt-100 | 15.89 / 5.42 / 4.21 : 1 |
+| top-bar description cobalt-400 on white; the settings edit field text cobalt-900 on white, edge cobalt-300 (shape) | 5.42 / 17.85 / 3.02 : 1 |
+| dark: day label cobalt-200 on cobalt-900; time cobalt-200 on cobalt-800 / on cobalt-700; author white on cobalt-900 | 9.99 / 8.77 / 7.52 / 17.85 : 1 |
 
 Bestanden follows the real markup (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| folder hex cobalt on white (shape); file hex cobalt-100 with its glyph cobalt-600 | 9.08 / 8.53 : 1 |
+| file name cobalt-900 on white / on the selected row cobalt-100; extension cobalt-400 on white | 17.85 / 13.85 / 5.42 : 1 |
+| size in mono cobalt-400 on white; on the selected row cobalt-700 on cobalt-100 | 5.42 / 10.43 : 1 |
+| filter chip: pressed white on cobalt; edge cobalt-400 on the cobalt-50 ground (shape, cobalt-300 there is 2.69) | 9.08 / 4.83 : 1 |
+| checkbox edge cobalt-300 on white (shape); ticked white check on cobalt | 3.02 / 9.08 : 1 |
+| compact New button white on cobalt; path crumb cobalt-700 on white, current cobalt-900 | 9.08 / 13.45 / 17.85 : 1 |
+| quota bar cobalt on cobalt-100 (shape); quota text cobalt-400 on white | 7.04 / 5.42 : 1 |
+| favourite star KNVB orange on white (shape) | 3.01 : 1 |
+| permission button cobalt-700 on white, edge cobalt-300 (shape) | 13.45 / 3.02 : 1 |
+| share name cobalt-900 on white; share meta cobalt-400 on white | 17.85 / 5.42 : 1 |
+| dialog: chosen folder cobalt-900 on cobalt-100; large buttons white on cobalt, ghost cobalt on white | 13.85 / 9.08 / 9.08 : 1 |
+| dark: name white on cobalt-800 / on the selected row cobalt-700; size cobalt-200 on cobalt-800 | 15.68 / 13.45 / 8.77 : 1 |
+| dark: folder hex cobalt-300 on cobalt-800 (shape); file glyph white on cobalt-700 | 5.19 / 13.45 : 1 |
+| dark: chip pressed cobalt-900 on cobalt-300; chip edge cobalt-300 on cobalt-900 (shape) | 5.91 / 5.91 : 1 |
+| dark: star KNVB orange on cobalt-800 (shape); quota bar cobalt-300 on cobalt-700 (shape) | 5.21 / 4.45 : 1 |
+| filter buttons: cobalt-700 on white with a cobalt-400 edge on cobalt-50 (shape); active white on cobalt; navigation search edge cobalt-300 on white (shape) | 13.45 / 4.83 / 9.08 / 3.02 : 1 |
+| sidebar subname mono cobalt-400 on white; sharing section head cobalt-900; entry description cobalt-400 | 5.42 / 17.85 / 5.42 : 1 |
 
 Agenda follows the real markup (16 Dec 2026): the pairs this row adds, measured.
 
+| pair | ratio |
+|---|---|
+| axis labels cobalt-700 on cobalt-100 (hour and all-day; cobalt-400 there is 4.2) | 10.43 : 1 |
+| calendar entry name cobalt-700 on white; caption mono cobalt-400; entry hexes cobalt / forest-500 / coral-600 / cobalt-400 on white (shape) | 13.45 / 5.42 / 9.08 / 5.07 / 4.67 / 5.42 : 1 |
+| title cobalt-900 on white, year cobalt-400, week mono cobalt-400; Vandaag cobalt on white with cobalt-300 edge (shape); view button focus ring KNVB on white (shape) | 17.85 / 5.42 / 5.42 / 9.08 / 3.02 / 3.01 : 1 |
+| event title cobalt-900 on cobalt-100; time cobalt-700 on cobalt-100; rails cobalt / forest-500 / coral-600 / cobalt-400 on cobalt-100 (shape); selected white on cobalt | 13.85 / 10.43 / 7.04 / 3.93 / 3.62 / 4.21 / 9.08 : 1 |
+| now line coral-600 on white / on today's cobalt-50 (shape); day name mono cobalt-400 on white / on the weekend cobalt-50 | 4.67 / 4.16 / 5.42 / 4.83 : 1 |
+| popover and editor: labels cobalt-400 on white; field text cobalt-900; edges cobalt-300 (shape); title field cobalt-900; participant status hexes forest-500 / cobalt-300 (shape); Opslaan white on cobalt; Meer cobalt on white | 5.42 / 17.85 / 3.02 / 17.85 / 5.07 / 3.02 / 9.08 / 9.08 : 1 |
+| dark: event title cobalt-100 on cobalt-700; time cobalt-100; axis labels cobalt-100 on cobalt-700; rails cobalt-300 / forest-300 / coral-300 / cobalt-200 on cobalt-700 (shape); selected cobalt-900 on cobalt-300; now line KNVB on cobalt-800 (shape) | 10.43 / 10.43 / 10.43 / 4.45 / 5.07 / 7.63 / 7.52 / 5.91 / 5.21 : 1 |
 

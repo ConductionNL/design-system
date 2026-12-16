@@ -449,3 +449,14 @@ Contacten follows the real markup (16 Dec 2026): the pairs this row adds, measur
 | details: name cobalt-900 on white; subtitle and labels cobalt-400; values cobalt-900; links cobalt; icon buttons cobalt; field edge cobalt-400 (shape); the photo button white on cobalt | 17.85 / 5.42 / 9.08 / 9.08 : 1 |
 | settings: nav current cobalt-900 on cobalt-100; counts mono cobalt-400 on white; description cobalt-700; version cobalt-400; switch track edge cobalt-300 (shape) | 13.85 / 5.42 / 13.45 / 3.02 : 1 |
 | dark: names white on cobalt-800 / on cobalt-700; subtitles and labels cobalt-200 on cobalt-800; links cobalt-200; star KNVB orange on cobalt-800 (shape); ghost edges cobalt-300 on cobalt-800 (shape) | 15.68 / 13.45 / 8.77 / 5.21 / 5.19 : 1 |
+
+Mail follows the real markup (16 Dec 2026): the pairs this row adds, measured.
+
+| pair | ratio |
+|---|---|
+| navigation: entry text cobalt-700 on white, open row cobalt-900 on cobalt-100, counters cobalt-700 on cobalt-100 (white on cobalt when open); account header mono cobalt-400 on white; New message ghost cobalt on white with a cobalt-400 edge (shape) | 13.45 / 13.85 / 10.43 / 9.08 / 5.42 / 9.08 : 1 |
+| list: sender cobalt-900 on white / on cobalt-100; subject cobalt-700; preview and time cobalt-400 on white, cobalt-700 on the open row; unread hex cobalt (shape); star coral-600 (shape); tags cobalt-900 on cobalt-100 | 17.85 / 13.85 / 13.45 / 5.42 / 10.43 / 9.08 / 4.67 : 1 |
+| thread: subject cobalt-900 on white; sender cobalt-900; address, preview, time and labels cobalt-400; body cobalt-700; link cobalt; bubbles cobalt-900 on cobalt-100; icon buttons cobalt | 17.85 / 5.42 / 13.45 / 9.08 / 13.85 : 1 |
+| composer: title cobalt-900 on cobalt-100; labels cobalt-400 on white; chips cobalt-900 on cobalt-100; draft status cobalt-400; Cc/Bcc cobalt; Send white on cobalt | 13.85 / 5.42 / 13.85 / 9.08 / 9.08 : 1 |
+| settings: nav current cobalt-900 on cobalt-100; button group cobalt on white, chosen white on cobalt, edge cobalt-400 (shape); form box edge cobalt-400 (shape) | 13.85 / 9.08 / 9.08 / 5.42 : 1 |
+| dark: sender white on cobalt-800 / on cobalt-700; subject cobalt-100; preview and time cobalt-200; star KNVB orange (shape); composer header white on cobalt-700; Send cobalt-900 on cobalt-300 | 15.68 / 13.45 / 12.16 / 8.77 / 5.21 / 5.91 : 1 |

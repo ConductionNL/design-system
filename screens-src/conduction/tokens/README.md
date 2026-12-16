@@ -240,3 +240,7 @@ The Talk boards (`Tk*`, `TalkApp`, 16 Dec 2026) add no colour in light; the dark
 Bestanden (16 Dec 2026): the pairs this row adds, measured.
 
 
+
+Mail (16 Dec 2026): the pairs this row adds, measured.
+
+

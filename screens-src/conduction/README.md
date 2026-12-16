@@ -350,6 +350,21 @@ Nextcloud Bestanden (`files`) in the Conduction shell, the row `rowCnFiles`: fiv
 | the file picker: title, subtitle, the path, folder rows with hex icons, the chosen folder on cobalt-100, New folder at the left and Copy to and Move to as 44 px buttons | `FilePicker` of `@nextcloud/dialogs` in `NcDialog`; the two 44 px buttons are the dialog's page-level primary actions, so they are not compact | white card over the cobalt-900 backdrop at 60 % | cobalt-800 card |
 | the phone: the list at full width without columns (size and date under the name in mono), the share and checkbox columns gone, more stays; the sidebar as a screen of its own with a back arrow | the same components under `max-width: 1024px` | as above | as above |
 
+## Mail (16 Dec 2026)
+
+Nextcloud Mail in the Conduction shell, the row `rowCnMail`: five boards on the part `MailApp` (`compose="ja"`, `settings="ja"`, `dark="ja"`, `phone="ja"` with `view="list"` or `view="thread"`). `MlInbox` is the inbox with an open conversation, `MlCompose` the reply as a dialog, `MlSettings` the account settings, `MlInboxDark` the inbox in the dark tokens, `MlPhone` the list and a conversation at 390 px. Compared with the Zuiddrecht Mail row (OpenProject work packages in every board) this keeps the mail client itself: the OpenProject link is a chip on the conversation (here a Dossiq case), nothing more.
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the navigation: the large New message button, the account with hex avatar and address in mono, the folders with counters, the labels with a coloured hex, the settings | `NcAppNavigation` with `NcAppNavigationNew` (44 px, the page's primary action), `NavigationAccount`, `NavigationMailbox`, the labels as `NcAppNavigationItem` with a hex | white, open folder cobalt-100 with the rail, counters cobalt-700 on cobalt-100 | cobalt-800, open row cobalt-700, New cobalt-900 on cobalt-300 |
+| the list of 400 px: head with search and filter, rows with hex avatar, sender, subject, first line, time in mono, an unread hex and a label chip | `MailboxThread` with `EnvelopeList` and `Envelope`; the unread hex replaces the dot, the chips are `NcChip` | open row cobalt-100 with the rail, unread sender cobalt-900 bold with a cobalt hex, lead chip white on coral-600 | lead chip cobalt-900 on KNVB orange, unread hex cobalt-300 |
+| the conversation head: title, chips, count, archive, delete and more as 44 px icon buttons | `Thread` head with `ThreadSubject`, actions as `NcActions` | white with a cobalt-200 hairline | cobalt-800 |
+| folded messages of one line, the open mail as a card with sender, to and cc, time, body, signature, attachment chip | `ThreadEnvelope` folded and open, `MessagePlainText`, `AttachmentsList` with the hex extension | white cards, body cobalt-700, signature cobalt-400, attachment edge cobalt-200 | cobalt-800 cards, body cobalt-100 |
+| the reply bar: Reply (primary), All and Forward (ghost) as compact 36 px buttons | `ThreadEnvelope` reply buttons as `NcButton size="small"` | white on cobalt, cobalt on white | cobalt-900 on cobalt-300 |
+| the compose dialog: title and sender line, To and Cc with recipient pills, Subject, the editor, the toolbar, the foot with Discard, Draft saved, Send later and Send | `NewMessageModal` with `Composer`: `RecipientBubble` pills, the editor as `TextEditor`, the toolbar as `NcActions`, Send as `NcButton primary` of 44 px (the dialog's primary action) | pills cobalt-900 on cobalt-100, field hairlines cobalt-200 | pills white on cobalt-700 |
+| the settings dialog: one head across both columns, the nav column and the content on one ground | `NcAppSettingsDialog` with `NcAppSettingsSection`, `NcInputField`, `NcTextArea`, `NcCheckboxRadioSwitch` | as Talk | as Talk |
+| the phone: the list at full width with the New button as an icon in the head; the conversation with back arrow, the message head without to and cc | the same under `max-width: 1024px` | | |
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

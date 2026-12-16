@@ -428,3 +428,14 @@ Agenda follows the real markup (16 Dec 2026): the pairs this row adds, measured.
 | popover and editor: labels cobalt-400 on white; field text cobalt-900; edges cobalt-300 (shape); title field cobalt-900; participant status hexes forest-500 / cobalt-300 (shape); Opslaan white on cobalt; Meer cobalt on white | 5.42 / 17.85 / 3.02 / 17.85 / 5.07 / 3.02 / 9.08 / 9.08 : 1 |
 | dark: event title cobalt-100 on cobalt-700; time cobalt-100; axis labels cobalt-100 on cobalt-700; rails cobalt-300 / forest-300 / coral-300 / cobalt-200 on cobalt-700 (shape); selected cobalt-900 on cobalt-300; now line KNVB on cobalt-800 (shape) | 10.43 / 10.43 / 10.43 / 4.45 / 5.07 / 7.63 / 7.52 / 5.91 / 5.21 : 1 |
 
+
+Deck follows the real markup (16 Dec 2026): the pairs this row adds, measured.
+
+| pair | ratio |
+|---|---|
+| navigation: entry text cobalt-700 on white, open row cobalt-900 on cobalt-100; board hexes cobalt / forest-500 / coral-600 / cobalt-400 on white (shape); icons cobalt-400 (shape) | 13.45 / 13.85 / 9.08 / 5.07 / 4.67 / 5.42 : 1 |
+| controls: title cobalt-900 on white; icon buttons cobalt on white; search edge cobalt-400 (shape) | 17.85 / 9.08 / 5.42 : 1 |
+| stack: title mono cobalt-700 on cobalt-100; count cobalt-700 on white; cards: title cobalt-900 on white, label chips cobalt-900 on cobalt-100, badges mono cobalt-400 on white, due today cobalt, overdue coral-600, done forest-500 | 10.43 / 13.45 / 17.85 / 13.85 / 5.42 / 9.08 / 4.67 / 5.07 : 1 |
+| board list: head mono cobalt-400 on white; names cobalt-900; avatars white on cobalt / cobalt-900 on cobalt-100 | 5.42 / 17.85 / 9.08 / 13.85 : 1 |
+| card dialog: subname cobalt-400 on white; tabs cobalt-700, open tab cobalt on cobalt-100; selected chips cobalt-900 on cobalt-100; tertiary buttons cobalt on white; field edge cobalt-400 (shape); done dependency icon forest-500 (shape); description text cobalt-700 | 5.42 / 13.45 / 7.04 / 13.85 / 9.08 / 5.07 / 13.45 : 1 |
+| dark: stack title cobalt-100 on cobalt-700; card title white on cobalt-800; chips white on cobalt-700; badges cobalt-200 on cobalt-800; overdue KNVB orange, done forest-300; open tab cobalt-200 on cobalt-700 | 10.43 / 15.68 / 13.45 / 8.77 / 5.21 / 5.91 / 7.52 : 1 |

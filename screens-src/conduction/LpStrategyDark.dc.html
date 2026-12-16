@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: het dashboard Strategie van de werkplek in donkere modus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column}
+.cn-wh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px}
+.cn-wh h2{font-size:16px;font-weight:700;color:#0a172f;margin:0;display:flex;align-items:center;gap:10px}
+.cn-wh h2 .cn-hex{width:12px;height:14px;background:#f36c21}
+.cn-more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;text-decoration:none;white-space:nowrap}
+.cn-more:hover{color:#c64e0b}
+.cn-btn,.cn-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 14px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:12px;font-weight:600;white-space:nowrap}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-kpi{padding:18px 20px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#152d5c}
+.cn-kpi .v{font-size:30px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cn-kpi .v2{font-size:20px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:5px}
+.cn-kpi .v2 small{font-size:13px;font-weight:600;color:#8d1720}
+.cn-kpi .d{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.cn-th{display:grid;gap:16px;align-items:center;padding:8px 20px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4}
+.cn-tr{display:grid;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px;min-height:56px;box-sizing:border-box}
+.cn-tr:hover{background:#eef2f8;color:#152d5c}
+.cn-tr strong{color:#0a172f;font-weight:600;display:block}
+.cn-tr .v{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:13px;color:#0a172f;white-space:nowrap}
+.cn-tr .cn-status{min-width:0}.cn-tr .cn-status .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-row:hover{background:#eef2f8;color:#152d5c}
+.cn-row strong{color:#0a172f;font-weight:600;display:block}
+.cn-foot{padding:12px 20px;border-top:1px solid #b6c2dd;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#4d69a4}
+.cn-leg{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#152d5c}
+.cn-leg li{display:inline-flex;align-items:center;gap:8px}
+.cn-leg .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cn-leg .ln{width:20px;height:0;border-top:2px solid #0a172f;display:inline-block}
+.cn-meter{position:relative;height:10px;box-sizing:border-box;background:#ffffff;border:1px solid #b6c2dd;border-radius:4px;overflow:visible}
+.cn-meter .a{position:absolute;left:-1px;top:-1px;height:10px;background:#21468b;border-radius:4px 0 0 4px}
+.cn-meter .a.full{border-radius:4px}
+.cn-meter .goal{position:absolute;top:-4px;width:2px;height:18px;background:#0a172f}
+.cn-strat{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;padding:0 20px 8px}
+.cn-strat>div{display:flex;flex-direction:column;border-top:1px solid #b6c2dd;padding:14px 0 12px}
+.cn-strat h3{margin:0 0 8px;font-size:15px;font-weight:700;color:#0a172f;display:flex;align-items:center;gap:10px}
+.cn-strat h3 .code{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;font-weight:500;color:#4d69a4}
+.cn-crit{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:4px 16px;align-items:center;padding:8px 0;border-top:1px solid #eef2f8;font-size:14px}
+.cn-crit .t{color:#152d5c}
+.cn-crit .r{display:flex;flex-direction:column;gap:4px}
+.cn-crit .r .n{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:12px;color:#0a172f;white-space:nowrap}
+.cn-crit .r .n span{color:#4d69a4}
+.cn-bone{display:block;background:#dce3f0;border-radius:4px}
+.cn-kpi,.cn-card,.cn-hero{animation:cn-in 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-kpis>:nth-child(2){animation-delay:50ms}.cn-kpis>:nth-child(3){animation-delay:100ms}.cn-kpis>:nth-child(4){animation-delay:150ms}
+.cn-grid>:nth-child(1){animation-delay:200ms}.cn-grid>:nth-child(2){animation-delay:250ms}.cn-grid>:nth-child(3){animation-delay:300ms}.cn-grid>:nth-child(4){animation-delay:350ms}.cn-grid>:nth-child(5){animation-delay:400ms}
+@keyframes cn-in{from{opacity:0;transform:translateY(8px)}}
+.cn-kpi{transition:transform 160ms cubic-bezier(0.2,0,0,1),border-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-kpi:hover{transform:translateY(-2px);border-color:#8095bd}
+section.cn-card{transition:border-color 160ms cubic-bezier(0.2,0,0,1)}
+section.cn-card:hover{border-color:#8095bd}
+.cn-row,.cn-tr{transition:background-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-hero{position:relative;overflow:hidden;box-sizing:border-box;width:100%;background:#21468b;color:#ffffff;border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(380px,1fr);gap:32px;align-items:center}
+.cn-hero-mesh{position:absolute;right:0;top:0;width:720px;height:100%}
+.cn-hero h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
+.cn-hero .lede{margin:0;font-size:16px;line-height:1.55;color:#dce3f0;max-width:60ch}
+.cn-hero .eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#dce3f0}
+.cn-hero-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:6px;border:1px solid transparent;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.cn-hero-btn.orange{background:#c64e0b;border-color:#c64e0b;color:#ffffff}.cn-hero-btn.orange:hover{background:#833307;border-color:#833307;color:#ffffff}
+.cn-hero-btn.ghost{background:transparent;border-color:#ffffff;color:#ffffff}.cn-hero-btn.ghost:hover{background:#1b3a75;color:#ffffff}
+.cn-hero-card{position:relative;background:#ffffff;color:#152d5c;border-radius:10px;padding:16px 20px 18px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.cn-hero-card h2{margin:0;display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4}
+.cn-solid{transform-box:fill-box;transform-origin:center;animation:cn-drift 9s ease-in-out infinite}
+.cn-solid.b{animation-delay:-3s}.cn-solid.c{animation-delay:-6s}
+@keyframes cn-drift{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:0.45;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.cn-kpi,.cn-card,.cn-hero,.cn-solid,.cn-bone{animation:none}.cn-kpi,.cn-card,.cn-row,.cn-tr{transition:none}.cn-kpi:hover{transform:none}}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* Generated from this board's light rules: each colour mapped to its dark token by role */
+.cn-d a{color:#dce3f0}
+.cn-d a:hover{color:#fab29c}
+.cn-d .cn-h{color:#ffffff}
+.cn-d .cn-eyebrow{color:#b6c2dd}
+.cn-d .cn-mono{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border:1px solid #1b3a75}
+.cn-d .cn-wh h2{color:#ffffff}
+.cn-d .cn-more{color:#dce3f0}
+.cn-d .cn-more:hover{color:#fab29c}
+.cn-d .cn-btn,.cn-d .cn-btn-2{border:1px solid #8095bd;background:#152d5c}
+.cn-d .cn-btn:hover{background:#152d5c;border-color:#b6c2dd}
+.cn-d .cn-btn-2{background:#102246;color:#dce3f0}
+.cn-d .cn-btn-2:hover{border-color:#8095bd;background:#152d5c;color:#dce3f0}
+.cn-d .cn-chip{background:#1b3a75;color:#dce3f0}
+.cn-d .cn-kpi{color:#dce3f0}
+.cn-d .cn-kpi .v{color:#ffffff}
+.cn-d .cn-kpi .v2{color:#fab29c}
+.cn-d .cn-kpi .v2 small{color:#fab29c}
+.cn-d .cn-th{color:#b6c2dd}
+.cn-d .cn-tr{border-top:1px solid #1b3a75;color:#dce3f0}
+.cn-d .cn-tr:hover{background:#152d5c;color:#dce3f0}
+.cn-d .cn-tr strong{color:#ffffff}
+.cn-d .cn-tr .v{color:#ffffff}
+.cn-d .cn-row{border-top:1px solid #1b3a75;color:#dce3f0}
+.cn-d .cn-row:hover{background:#152d5c;color:#dce3f0}
+.cn-d .cn-row strong{color:#ffffff}
+.cn-d .cn-foot{border-top:1px solid #1b3a75;color:#b6c2dd}
+.cn-d .cn-leg{color:#dce3f0}
+.cn-d .cn-leg .ln{border-top:2px solid #dce3f0}
+.cn-d .cn-meter{background:#102246;border:1px solid #1b3a75}
+.cn-d .cn-meter .a{background:#8095bd}
+.cn-d .cn-strat>div{border-top:1px solid #1b3a75}
+.cn-d .cn-strat h3{color:#ffffff}
+.cn-d .cn-strat h3 .code{color:#b6c2dd}
+.cn-d .cn-crit{border-top:1px solid #152d5c}
+.cn-d .cn-crit .t{color:#dce3f0}
+.cn-d .cn-crit .r .n{color:#ffffff}
+.cn-d .cn-crit .r .n span{color:#b6c2dd}
+.cn-d .cn-bone{background:#1b3a75}
+.cn-d .cn-hero{background:#152d5c}
+.cn-d .cn-hero-btn.orange{background:#f36c21;border-color:#f36c21}
+.cn-d .cn-hero-btn.orange:hover{background:#fab29c}
+.cn-d .cn-hero-btn.ghost{border-color:#102246}
+.cn-d .cn-hero-btn.ghost:hover{background:#152d5c}
+.cn-d .cn-hero-card{background:#102246;color:#dce3f0}
+.cn-d .cn-hero-card h2{color:#b6c2dd}
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200, status in the -300 step. The workplace header stays cobalt, as on the other dark workplace boards. */
+body{background:#0a172f}
+.cn-d{color:#dce3f0}
+.cn-d main a,.cn-d main a:hover{color:inherit}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+.cn-d .cn-h,.cn-d .cn-wh h2,.cn-d .cn-row strong,.cn-d .cn-issue strong,.cn-d .cn-lead strong,.cn-d .cn-env strong,.cn-d .cn-lead .v{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-ev .t,.cn-d .cn-env .v{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border-color:#1b3a75}
+.cn-d .cn-card-t{background:#152d5c;border-color:#1b3a75}
+.cn-d section.cn-card:hover,.cn-d .cn-card-t:hover,.cn-d .cn-kpi:hover{border-color:#8095bd}
+.cn-d .cn-more,.cn-d .cn-kpi .go{color:#dce3f0}.cn-d .cn-more:hover,.cn-d .cn-kpi:hover .go{color:#ffffff}
+.cn-d .cn-btn{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-btn:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-2{background:transparent;color:#dce3f0;border-color:#8095bd}.cn-d .cn-btn-2:hover{background:#152d5c;color:#ffffff;border-color:#b6c2dd}
+.cn-d .cn-chip{background:#152d5c;color:#dce3f0}
+.cn-d .cn-row,.cn-d .cn-task,.cn-d .cn-ev,.cn-d .cn-issue,.cn-d .cn-lead,.cn-d .cn-env{border-top-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-row:hover,.cn-d .cn-issue:hover,.cn-d .cn-lead:hover,.cn-d .cn-env:hover{background:#152d5c;color:#dce3f0}
+.cn-d .cn-box{background:#102246;border-color:#8095bd}
+.cn-d .cn-box.on{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-ev .b{box-shadow:inset 3px 0 0 #8095bd}.cn-d .cn-ev .b.now{box-shadow:inset 3px 0 0 #f36c21}
+.cn-d .cn-kpi{color:#dce3f0}
+.cn-d .cn-kpi .v{color:#ffffff}
+.cn-d .cn-kpi .v2,.cn-d .cn-kpi .v2 small{color:#fab29c}
+.cn-d .cn-bar span{background:#1b3a75}
+.cn-d .cn-tf{background:#152d5c;border:1px solid #1b3a75}
+.cn-d .cn-tf-btn.orange{background:#f36c21;border-color:#f36c21;color:#0a172f}
+.cn-d .cn-tf-btn.orange:hover{background:#fab29c;border-color:#fab29c;color:#0a172f}
+.cn-d .cn-tf-card{background:#102246;color:#dce3f0;border:1px solid #1b3a75}
+.cn-d .cn-tf-card h2,.cn-d .cn-tf-item .r{color:#b6c2dd}
+.cn-d .cn-tf-item{border-top-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-tf-item .t,.cn-d .cn-tf-item:hover .t,.cn-d .cn-tf-item:hover .r{color:#ffffff}
+.cn-d .cn-tf-item .n[style*="#21468b"]{background:#8095bd!important;color:#0a172f!important}
+.cn-d .cn-tf-item .n[style*="#c64e0b"]{background:#f36c21!important;color:#0a172f!important}
+.cn-d .cn-tf-item .n[style*="#dce3f0"]{background:#152d5c!important;color:#dce3f0!important}
+.cn-d [style*="color: #4d69a4"],.cn-d [style*="color: #152d5c"]{color:#b6c2dd!important}
+.cn-d [style*="color: #0a172f"]{color:#ffffff!important}
+.cn-d .cn-hex[style*="background: #21468b"],.cn-d .cn-hex[style*="background: #0a172f"]{background:#8095bd!important;color:#0a172f!important}
+.cn-d .cn-hex[style*="#8095bd"]{color:#0a172f!important}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: #eef2f8"]{background:#152d5c!important}
+.cn-d [style*="background: #fff3ea"],.cn-d [style*="background: #fce8ea"],.cn-d [style*="background: #eef7ee"]{background:#152d5c!important}
+.cn-d [style*="border-top: 1px solid #b6c2dd"],.cn-d [style*="border-bottom: 1px solid #b6c2dd"],.cn-d [style*="border: 1px solid #b6c2dd"]{border-color:#1b3a75!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important}
+.cn-d .cn-hex[style*="background: #c64e0b"]{background:#f36c21!important}
+.cn-d .cn-hex[style*="background: #ae1c28"],.cn-d [style*="background: #ae1c28"]{background:#fab29c!important}
+.cn-d [style*="background: #fff8f3"],.cn-d [style*="background: var(--sc-accent-soft"]{background:#152d5c!important}
+.cn-d [style*="color: #21468b"],.cn-d [style*="color: var(--sc-primary, #21468b)"],.cn-d [style*="color: #1b3a75"],.cn-d [style*="color: var(--sc-primary-deep"]{color:#dce3f0!important}
+.cn-d [style*="color: #833307"],.cn-d [style*="color: var(--sc-accent-deep"]{color:#fab29c!important}
+.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-d .cn-hex[style*="#7daa7c"],.cn-d .cn-hex[style*="#fab29c"],.cn-d .cn-hex[style*="#f36c21"]{color:#0a172f!important}
+.cn-d .cn-hex[style*="background: #ffffff"]{background:#8095bd!important;color:#0a172f!important}
+.cn-d .cn-hero-btn.orange{background:#f36c21;border-color:#f36c21;color:#0a172f}.cn-d .cn-hero-btn.orange:hover{background:#fab29c;border-color:#fab29c;color:#0a172f}
+.cn-d .cn-seg{background:#0a172f}
+.cn-d .cn-seg button{color:#dce3f0}.cn-d .cn-seg button:hover{color:#ffffff}
+.cn-d .cn-seg button[aria-pressed="true"],.cn-d .cn-seg button[aria-pressed="true"]:hover{background:#8095bd;color:#0a172f}
+.cn-d .cn-hex[style*="#dce3f0"]{background:#152d5c!important;color:#dce3f0!important}
+.cn-d svg [fill$="ffffff"]{fill:#102246!important}.cn-d svg [fill$="eef2f8"]{fill:#152d5c!important}.cn-d svg [fill$="dce3f0"]{fill:#1b3a75!important}
+.cn-d svg [fill$="0a172f"],.cn-d svg [fill$="152d5c"]{fill:#ffffff!important}.cn-d svg [fill$="4d69a4"]{fill:#b6c2dd!important}
+.cn-d svg [fill$="21468b"]{fill:#8095bd!important}.cn-d svg [fill$="8095bd"]{fill:#b6c2dd!important}
+.cn-d svg [fill$="3d7c3a"]{fill:#7daa7c!important}.cn-d svg [fill$="c64e0b"]{fill:#f36c21!important}.cn-d svg [fill$="ae1c28"]{fill:#fab29c!important}
+.cn-d svg [stroke$="0a172f"]{stroke:#dce3f0!important}.cn-d svg [stroke$="b6c2dd"],.cn-d svg [stroke$="dce3f0"]{stroke:#1b3a75!important}.cn-d svg [stroke$="ffffff"]{stroke:#102246!important}
+</style>
+</helmet>
+<div class="cn-d" style="font-family: 'Figtree', system-ui, sans-serif; color: #dce3f0; background: #0a172f; min-height: 2120px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="launchpad" active="Vandaag" placeholder="Zoek in de werkplek" hint-size="100%,64px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+    <section class="cn-hero" aria-labelledby="cn-str-title">
+      <svg class="cn-hero-mesh" aria-hidden="true" viewBox="0 0 720 300" preserveAspectRatio="xMaxYMin slice">
+        <defs>
+          <pattern id="cn-mesh-str" x="20" y="6" width="55.43" height="96" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#1b3a75" stroke-width="1.5">
+              <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+              <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+              <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+              <polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80"></polygon>
+              <polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80"></polygon>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="720" height="300" fill="url(#cn-mesh-str)"></rect>
+        <polygon class="cn-solid a" points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" fill="#1b3a75"></polygon>
+        <polygon class="cn-solid b" points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" fill="#1b3a75"></polygon>
+        <polygon class="cn-solid c" points="47.71,246 75.42,262 75.42,294 47.71,310 20,294 20,262" fill="#1b3a75"></polygon>
+      </svg>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+        <p class="eyebrow"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>{{ period }}</p>
+        <h1 id="cn-str-title">Strategie</h1>
+        <p class="lede">{{ summary }}</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px">
+          <a href="#" class="cn-hero-btn orange">Open de OGSM in Decidiq</a>
+          <a href="#" class="cn-hero-btn ghost">Maatregelen van deze week</a>
+          <span class="eyebrow" style="margin-left: 4px">Beheerd in Decidiq · bijgewerkt 12 december</span>
+        </div>
+      </div>
+      <div class="cn-hero-card">
+        <h2 id="cn-str-amb"><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b"></span>Ambitie 2025 tot 2027</h2>
+        <p style="margin: 0; font-size: 17px; line-height: 1.4; font-weight: 600; color: #0a172f">{{ amb.text }}</p>
+        <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+          <span class="cn-h" style="font-size: 40px; color: #0a172f">{{ amb.current }}</span>
+          <span style="font-size: 14px; color: #4d69a4">van {{ amb.target }} {{ amb.unit }}</span>
+          <span class="cn-status" style="color: #1b3a75; margin-left: auto"><span class="cn-hex" style="background: #21468b"></span>{{ amb.pct }} · {{ amb.left }}</span>
+        </div>
+        <div class="cn-meter" style="height: 14px" role="img" aria-label="{{ amb.aria }}">
+          <span class="a" style="width: {{ amb.aPct }}%; height: 14px"></span>
+          <span class="goal" style="left: {{ amb.goalPct }}%; height: 22px; top: -5px"></span>
+        </div>
+        <span class="cn-mono">meerjarendoel in Decidiq · directie · tot 31 december 2027</span>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <h2 class="cn-h" style="font-size: 18px">Kengetallen</h2>
+      <span class="cn-mono">bron: Decidiq (doelen, maatregelen, toezeggingen, besluiten) · omzet uit Commercieel</span>
+    </div>
+
+    <div class="cn-kpis" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px">
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
+        <a href="#" class="cn-card cn-kpi">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">{{ k.label }}</span><span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span></span>
+          <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2">{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
+          <span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="d" style="color: {{ k.dInk }}">{{ k.delta }}</span><span style="font-size: 13px; color: #4d69a4">{{ k.note }}</span></span>
+        </a>
+      </sc-for>
+    </div>
+
+    <div class="cn-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start">
+
+      <section class="cn-card" aria-labelledby="w-doelen" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-doelen"><span class="cn-hex"></span>Doelen 2026</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">jaardoelen onder de ambitie</span><a href="#" class="cn-more">Doelen in Decidiq</a></span></div>
+        <div class="cn-th" style="grid-template-columns: 60px minmax(0,1.4fr) 44px 200px 130px 100px; padding-top: 0"><span>Code</span><span>Doel</span><span>Wie</span><span>Voortgang</span><span>Status</span><span style="text-align: right">Deadline</span></div>
+        <sc-for list="{{ goals }}" as="g" hint-placeholder-count="4">
+          <a href="#" class="cn-tr" style="grid-template-columns: 60px minmax(0,1.4fr) 44px 200px 130px 100px"><span class="cn-mono" style="color: #0a172f">{{ g.code }}</span><span><strong>{{ g.title }}</strong><span class="cn-mono">{{ g.sub }}</span></span><span class="cn-hex" aria-label="{{ g.owner }}" title="{{ g.owner }}" style="width: 32px; height: 37px; background: #dce3f0; color: #1b3a75; font-size: 12px; font-weight: 700">{{ g.initials }}</span><span style="display: flex; flex-direction: column; gap: 5px"><span style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px" class="cn-num"><span style="font-size: 12px; color: #0a172f">{{ g.current }}</span><span style="font-size: 12px; color: #4d69a4">van {{ g.target }}</span></span><span class="cn-meter" role="img" aria-label="{{ g.aria }}"><span class="a {{ g.full }}" style="width: {{ g.pct }}%"></span></span></span><span><span class="cn-chip" style="background: {{ g.tint }}; color: {{ g.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ g.hex }}"></span>{{ g.state }}</span></span><span class="v" style="text-align: right; color: {{ g.dlInk }}">{{ g.deadline }}</span></a>
+        </sc-for>
+        <div class="cn-foot"><span>Vier doelen: 1 gehaald, 2 op koers, 1 loopt risico · elk doel telt zijn maatregelen en toezeggingen in Decidiq</span><a href="#" class="cn-more">Doel toevoegen</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-besluiten">
+        <div class="cn-wh"><h2 id="w-besluiten"><span class="cn-hex"></span>Strategische besluiten</h2><a href="#" class="cn-more">Besluiten</a></div>
+        <sc-for list="{{ decisions }}" as="d" hint-placeholder-count="4">
+          <a href="#" class="cn-row" style="grid-template-columns: 1fr auto; align-items: start"><span><strong>{{ d.title }}</strong><span class="cn-mono">{{ d.code }} · {{ d.body }} · {{ d.date }}</span></span><span class="cn-status" style="color: {{ d.ink }}; padding-top: 2px"><span class="cn-hex" style="background: {{ d.hex }}"></span>{{ d.state }}</span></a>
+        </sc-for>
+        <div class="cn-foot"><span>Besluiten van het type strategie, met hun uitvoering</span><a href="#" class="cn-more">Uitvoering bijwerken</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-strat" style="grid-column: span 3">
+        <div class="cn-wh"><h2 id="w-strat"><span class="cn-hex"></span>Strategieën en acceptatiecriteria</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">meetbare criteria tonen het getal tegen het doel · de omzet komt uit Commercieel</span><a href="#" class="cn-more">Strategieën in Decidiq</a></span></div>
+        <div class="cn-strat">
+          <sc-for list="{{ strategies }}" as="s" hint-placeholder-count="4">
+            <div>
+              <h3><span class="code">{{ s.code }}</span>{{ s.title }}<span class="cn-chip" style="margin-left: auto; background: {{ s.tint }}; color: {{ s.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ s.hex }}"></span>{{ s.state }}</span></h3>
+              <span class="cn-mono" style="margin-bottom: 4px">{{ s.meta }}</span>
+              <sc-for list="{{ s.criteria }}" as="c" hint-placeholder-count="3">
+                <div class="cn-crit"><span class="t">{{ c.text }}</span><span class="r"><span class="n">{{ c.current }}<span>{{ c.target }}</span></span><span class="cn-meter" style="height: 8px" role="img" aria-label="{{ c.aria }}"><span class="a {{ c.full }}" style="width: {{ c.pct }}%; height: 8px; background: {{ c.fill }}"></span></span></span></div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+        <div class="cn-foot"><span>Zes strategieën, 14 criteria: 6 gehaald, 5 op koers, 3 lopen achter</span><ul class="cn-leg" aria-label="Legenda"><li><span class="sw" style="background: #21468b"></span>Gehaald deel, het doel is het eind van de balk</li><li><span class="sw" style="background: #c64e0b"></span>Over de grens van een bovengrens</li></ul></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-maatregelen" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-maatregelen"><span class="cn-hex"></span>Maatregelen</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-chip">Open eerst</span><a href="#" class="cn-more">Alle 14 maatregelen</a></span></div>
+        <div class="cn-th" style="grid-template-columns: 60px minmax(0,1.4fr) minmax(0,0.8fr) 44px 130px 100px; padding-top: 0"><span>Code</span><span>Maatregel</span><span>Bij strategie</span><span>Wie</span><span>Status</span><span style="text-align: right">Termijn</span></div>
+        <sc-for list="{{ actions }}" as="a" hint-placeholder-count="6">
+          <a href="#" class="cn-tr" style="grid-template-columns: 60px minmax(0,1.4fr) minmax(0,0.8fr) 44px 130px 100px"><span class="cn-mono" style="color: #0a172f">{{ a.code }}</span><span><strong>{{ a.title }}</strong></span><span style="font-size: 13px; color: #4d69a4">{{ a.strategy }}</span><span class="cn-hex" aria-label="{{ a.owner }}" title="{{ a.owner }}" style="width: 32px; height: 37px; background: #dce3f0; color: #1b3a75; font-size: 12px; font-weight: 700">{{ a.initials }}</span><span><span class="cn-chip" style="background: {{ a.tint }}; color: {{ a.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ a.hex }}"></span>{{ a.state }}</span></span><span class="v" style="text-align: right; color: {{ a.dlInk }}">{{ a.due }}</span></a>
+        </sc-for>
+        <div class="cn-foot"><span>14 maatregelen: 9 afgerond, 3 in uitvoering, 2 te laat</span><a href="#" class="cn-more">Maatregel toevoegen in Decidiq</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-toez">
+        <div class="cn-wh"><h2 id="w-toez"><span class="cn-hex"></span>Toezeggingen</h2><span class="cn-mono">uit de directievergadering</span></div>
+        <sc-for list="{{ commitments }}" as="c" hint-placeholder-count="3">
+          <a href="#" class="cn-row" style="grid-template-columns: 36px 1fr auto"><span class="cn-hex" style="width: 36px; height: 41px; background: #dce3f0; color: #1b3a75; font-size: 12px; font-weight: 700">{{ c.initials }}</span><span><strong>{{ c.text }}</strong><span class="cn-mono">{{ c.by }} · {{ c.meeting }}</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span class="cn-status" style="color: {{ c.ink }}"><span class="cn-hex" style="background: {{ c.hex }}"></span>{{ c.state }}</span><span class="cn-mono">{{ c.deadline }}</span></span></a>
+        </sc-for>
+        <div class="cn-foot"><span>3 open, 11 afgehandeld dit jaar</span><a href="#" class="cn-more">Alle toezeggingen</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2120}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const OK = ['#7daa7c', '#7daa7c', '#152d5c'], WARN = ['#f36c21', '#fab29c', '#152d5c'], BAD = ['#fab29c', '#fab29c', '#152d5c'], NEU = ['#b6c2dd', '#dce3f0', '#152d5c'], INFO = ['#8095bd', '#dce3f0', '#152d5c'];
+    // decidiq Goal.status: draft, active, at-risk, achieved, abandoned
+    const GS = { active: ['Op koers', INFO], 'at-risk': ['Loopt risico', WARN], achieved: ['Gehaald', OK], draft: ['Concept', NEU], abandoned: ['Losgelaten', NEU] };
+    const pct = (c, t) => Math.min(100, Math.round((c / t) * 100));
+    const amb = { text: 'In 2027 draaien 60 gemeenten en waterschappen hun werkplek op Conduction.', current: '31', target: '60', unit: 'organisaties', pct: '52%', left: 'nog 29', aPct: 52, goalPct: 100, aria: 'Ambitie: 31 van 60 organisaties, 52 procent, nog 29 te gaan voor eind 2027' };
+    const goals = [
+      ['D-01', 'Omzet € 1,5 miljoen in 2026', 'annual · directie', 'Ruben van der Linde', 'RL', 1370.6, 1500, '€ 1.370.600', '€ 1.500.000', 'active', '31 dec 2026'],
+      ['D-02', 'Buffer van € 100.000 aan het eind van Q4', 'annual · financiën', 'Fenna Smit', 'FS', 86, 100, '€ 86.000', '€ 100.000', 'at-risk', '31 dec 2026'],
+      ['D-03', '40 organisaties op de werkplek', 'annual · dienstverlening', 'Noor de Vries', 'NV', 31, 40, '31', '40', 'active', '31 dec 2026'],
+      ['D-04', 'Twaalf apps in de Nextcloud app store', 'annual · product', 'Sam Pieters', 'SP', 12, 12, '12', '12', 'achieved', '30 sep 2026']
+    ].map(([code, title, sub, owner, initials, c, t, current, target, st, deadline]) => ({ code, title, sub, owner, initials, current, target, pct: pct(c, t), full: c >= t ? 'full' : '', state: GS[st][0], hex: GS[st][1][0], ink: GS[st][1][1], tint: GS[st][1][2], deadline, dlInk: st === 'at-risk' ? '#fab29c' : '#ffffff', aria: title + ': ' + current + ' van ' + target + ', ' + pct(c, t) + ' procent' }));
+    const SS = { ok: ['Op koers', INFO], risk: ['Loopt achter', WARN], done: ['Gehaald', OK] };
+    // a criterion with a ceiling (max) that is crossed fills in coral: the bar is full, but that is the wrong way round
+    const crit = (text, c, t, current, target, max) => ({ text, current, target: target ? 'van ' + target : '', pct: pct(c, t), full: c >= t ? 'full' : '', fill: max && c > t ? '#f36c21' : '#8095bd', aria: text + ': ' + current + (target ? ' van ' + target : '') + (max && c > t ? ', over de grens' : '') });
+    const strategies = [
+      ['S-01', 'Uitbreiden bij bestaande klanten', 'bij D-01 en D-03 · eigenaar Noor de Vries', 'ok', [
+        crit('In Q4 boeken we € 420.000 omzet (prognose uit Commercieel)', 400, 420, '€ 400.000', '€ 420.000'),
+        crit('In Q4 verkopen we 12 abonnementen', 9, 12, '9', '12'),
+        crit('Elke klant heeft een vaste consultant', 31, 31, '31', '31')
+      ]],
+      ['S-02', 'Een buffer opbouwen uit de marge', 'bij D-02 · eigenaar Fenna Smit', 'risk', [
+        crit('Aan het einde van Q4 een buffer van € 100.000', 86, 100, '€ 86.000', '€ 100.000'),
+        crit('Facturen gemiddeld binnen 21 dagen betaald', 19, 21, '19 dagen', 'max 21', true),
+        crit('Niet meer dan € 15.000 facturen te laat', 21.9, 15, '€ 21.900', 'max € 15.000', true)
+      ]],
+      ['S-03', 'Apps in de app store als tweede deur', 'bij D-04 · eigenaar Sam Pieters', 'done', [
+        crit('Twaalf apps in de app store voor 1 oktober', 12, 12, '12', '12'),
+        crit('2.000 installaties uit de app store dit jaar', 2140, 2000, '2.140', '2.000')
+      ]],
+      ['S-04', 'Partners leveren de implementatie', 'bij D-03 · eigenaar Ruben van der Linde', 'ok', [
+        crit('Vijf gecertificeerde partners aan het eind van 2026', 4, 5, '4', '5'),
+        crit('Een derde van de nieuwe klanten komt via een partner', 28, 33, '28%', '33%')
+      ]],
+      ['S-05', 'Kwaliteit aantoonbaar met ISO 9001 en 27001', 'bij de ambitie · eigenaar Fenna Smit', 'ok', [
+        crit('Certificering 27001 behaald voor 1 juli 2026', 1, 1, 'Behaald op 12 juni', ''),
+        crit('Elke interne audit sluit binnen 30 dagen', 3, 4, '3 audits', '4')
+      ]],
+      ['S-06', 'Een team dat blijft', 'bij de ambitie · eigenaar Noor de Vries', 'risk', [
+        crit('eNPS boven de 20 in het najaar', 18, 20, '+18', '+20'),
+        crit('Verloop onder de 10% per jaar', 8, 10, '8%', 'max 10%', true)
+      ]]
+    ].map(([code, title, meta, st, criteria]) => ({ code, title, meta, criteria, state: SS[st][0], hex: SS[st][1][0], ink: SS[st][1][1], tint: SS[st][1][2] }));
+    // decidiq ActionItem.taskStatus: open, in-progress, completed, overdue
+    const AS = { open: ['Open', NEU], 'in-progress': ['In uitvoering', INFO], completed: ['Afgerond', OK], overdue: ['Te laat', BAD] };
+    const actions = [
+      ['M-12', 'Offertes voor alle klanten zonder Decidiq', 'S-01', 'Noor de Vries', 'NV', 'overdue', '12 dec'],
+      ['M-09', 'Herinneringsbeleid facturen aanscherpen', 'S-02', 'Fenna Smit', 'FS', 'overdue', '1 dec'],
+      ['M-14', 'Partnertraining januari voorbereiden', 'S-04', 'Ruben van der Linde', 'RL', 'in-progress', '19 dec'],
+      ['M-13', 'Medewerkersonderzoek najaar bespreken', 'S-06', 'Noor de Vries', 'NV', 'in-progress', '18 dec'],
+      ['M-11', 'Interne audit Q4 voorbereiden', 'S-05', 'Fenna Smit', 'FS', 'in-progress', '17 dec'],
+      ['M-10', 'Release 2026.12 bij alle klanten plannen', 'S-01', 'Sam Pieters', 'SP', 'completed', '10 dec']
+    ].map(([code, title, strategy, owner, initials, st, due]) => ({ code, title, strategy, owner, initials, due, state: AS[st][0], hex: AS[st][1][0], ink: AS[st][1][1], tint: AS[st][1][2], dlInk: st === 'overdue' ? '#fab29c' : '#ffffff' }));
+    // decidiq Decision.implementationStatus: not-started, on-track, delayed, completed
+    const DS = { 'on-track': ['Op schema', INFO], delayed: ['Vertraagd', WARN], completed: ['Uitgevoerd', OK], 'not-started': ['Nog niet gestart', NEU] };
+    const decisions = [
+      ['Alle apps naar main met stabiele versietakken', 'B-2026-41', 'directie', '12 dec', 'on-track'],
+      ['Partnerprogramma met certificering', 'B-2026-37', 'directie', '20 nov', 'on-track'],
+      ['Eigen hosting op het Argo-platform', 'B-2026-29', 'directie', '2 okt', 'delayed'],
+      ['ISO 27001 certificeren in 2026', 'B-2026-08', 'directie', '15 feb', 'completed']
+    ].map(([title, code, body, date, st]) => ({ title, code, body, date, state: DS[st][0], hex: DS[st][1][0], ink: DS[st][1][1] }));
+    // decidiq Commitment.lifecycle: open, in-execution, disposed, lapsed
+    const CS = { open: ['Open', NEU], 'in-execution': ['In uitvoering', INFO], disposed: ['Afgehandeld', OK], lapsed: ['Verlopen', BAD] };
+    const commitments = [
+      ['Voorstel buffer per kwartaal aan de aandeelhouders', 'Fenna Smit', 'FS', 'directie 1 dec', 'in-execution', '19 dec'],
+      ['Partnervoorwaarden naar de drie kandidaten', 'Ruben van der Linde', 'RL', 'directie 1 dec', 'open', '22 dec'],
+      ['Antwoord op het medewerkersonderzoek aan het team', 'Noor de Vries', 'NV', 'directie 17 nov', 'open', '18 dec']
+    ].map(([text, by, initials, meeting, st, deadline]) => ({ text, by, initials, meeting, deadline, state: CS[st][0], hex: CS[st][1][0], ink: CS[st][1][1] }));
+    // a card with a total and a part that is a problem draws the total in green and the problem after it in red (Ruben, 15 Dec 2026)
+    const kpis = [
+      { label: 'Doelen', value: '4', value2: '1', label2: 'loopt risico', vInk: '#7daa7c', delta: '2 op koers, 1 gehaald', dInk: '#dce3f0', note: 'de buffer loopt risico', state: 'Jaardoelen', hex: '#8095bd', ink: '#dce3f0' },
+      { label: 'Criteria gehaald', value: '6 van 14', value2: '', label2: '', vInk: '#ffffff', delta: '5 op koers', dInk: '#dce3f0', note: '3 lopen achter, alle in S-02 en S-06', state: 'Q4', hex: '#8095bd', ink: '#dce3f0' },
+      { label: 'Maatregelen open', value: '5', value2: '2', label2: 'te laat', vInk: '#7daa7c', delta: '3 in uitvoering', dInk: '#dce3f0', note: '9 van 14 afgerond dit jaar', state: 'Actie', hex: '#fab29c', ink: '#fab29c' },
+      { label: 'Toezeggingen open', value: '3', value2: '', label2: '', vInk: '#ffffff', delta: 'eerste op 18 dec', dInk: '#dce3f0', note: '11 afgehandeld dit jaar', state: 'Op schema', hex: '#7daa7c', ink: '#7daa7c' }
+    ];
+    return {
+      period: 'OGSM 2026 · Q4 · week 51',
+      summary: 'Van de vier doelen is er één gehaald en lopen er twee op koers; de buffer loopt risico. Zes van 14 acceptatiecriteria zijn gehaald. Twee maatregelen zijn te laat.',
+      amb, kpis, goals, strategies, actions, decisions, commitments
+    };
+  }
+}
+</script>
+</body>
+</html>

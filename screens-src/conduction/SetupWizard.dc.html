@@ -206,7 +206,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
               <sc-for list="{{ sets }}" as="s" hint-placeholder-count="5">
                 <li>
                   <label class="cn-set {{ s.cls }}">
-                    <input type="checkbox" aria-describedby="{{ s.descId }}" aria-checked="{{ s.checkedAttr }}">
+                    <sc-if value="{{ s.on }}" hint-placeholder-val="{{ true }}"><input type="checkbox" aria-describedby="{{ s.descId }}" checked></sc-if><sc-if value="{{ s.off }}" hint-placeholder-val="{{ false }}"><input type="checkbox" aria-describedby="{{ s.descId }}"></sc-if>
                     <span class="top">
                       <span class="cn-box {{ s.boxCls }}" aria-hidden="true"><sc-if value="{{ s.on }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span>
                       <span class="cn-hex ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ s.icon }}"></path></svg></span>
@@ -307,7 +307,7 @@ niet geschreven: 8 widgets van dashboard "Management" (dashboard ontbreekt)</pre
               </div>
               <dl class="cn-card" style="margin: 0; overflow: hidden">
                 <sc-for list="{{ users }}" as="u" hint-placeholder-count="6">
-                  <div class="cn-secret"><dt>{{ u.name }}</dt><dd>{{ u.pass }}</dd><span><a href="#" class="cn-btn-2 sm" aria-label="{{ u.copyLabel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"></path></svg>Kopieer</a></span></div>
+                  <div class="cn-secret"><dt>{{ u.name }}</dt><dd>{{ u.pass }}</dd><dd style="margin: 0"><a href="#" class="cn-btn-2 sm" aria-label="{{ u.copyLabel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"></path></svg>Kopieer</a></dd></div>
                 </sc-for>
               </dl>
               <label style="display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: #0a172f; cursor: pointer"><input type="checkbox" checked style="position: absolute; opacity: 0; width: 1px; height: 1px"><span class="cn-box on" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Ik heb de wachtwoorden bewaard</label>
@@ -414,7 +414,7 @@ class Component extends DCLogic {
       const active = isRerun ? (rerun === 'again' || rerun === 'drop') : picked;
       return {
         id, name, text, meta, descId: 'set-' + id + '-desc', icon: ICON[id],
-        on, checkedAttr: b(on), boxCls: on ? 'on' : '', cls: active ? 'on' : '',
+        on, off: !on, checkedAttr: b(on), boxCls: on ? 'on' : '', cls: active ? 'on' : '',
         hasAcc: acc !== '', acc, hasNeed: need !== '', need,
         hasChip: loaded || failed,
         chip: loaded ? 'Geladen op 3 december' : 'Niet geladen op 3 december',

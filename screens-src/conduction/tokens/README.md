@@ -236,3 +236,7 @@ The Talk boards (`Tk*`, `TalkApp`, 16 Dec 2026) add no colour in light; the dark
 | dark: status hex forest-300 / coral-300 / cobalt-300 on cobalt-800 (shape) | 5.91 / 8.90 / 5.19 : 1 |
 | dark: quote rail, field edge and active tab line cobalt-300 on cobalt-800 (shape) | 5.19 : 1 |
 | dark: hairline cobalt-600 on cobalt-800 (decorative, no requirement) | 1.43 : 1 |
+
+Bestanden (16 Dec 2026): the pairs this row adds, measured.
+
+

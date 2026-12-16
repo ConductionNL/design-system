@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkplek: meldingen open onder de bel, met ongelezen, voor jou, een groep en één knop per melding, in donkere modus</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+<style>
+/* DarkThemeWork: the dark rules the workplace chrome twins share (Shell, Dialog, FirstRun, PqCustomer, Notifications*, TodayFirst).
+   A twin sets class="cn-d" on its root and imports this part after its base styles; a fix here reaches every twin. */
+.cn-d{color:var(--sc-primary-light, #dce3f0)}
+.cn-d a{color:var(--sc-primary-light, #dce3f0)}.cn-d a:hover{color:#fab29c}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: var(--sc-work-ground, #eef2f8)"]{background:var(--sc-work-ink, #0a172f)!important}
+.cn-d [style*="background: #e8edf6"],.cn-d [style*="background: var(--sc-primary-light, #dce3f0)"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d .cn-shell-tabs,.cn-d .cn-shell-table{border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d [style*="background: var(--sc-work-line, #b6c2dd)"]{background:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d [style*="color: var(--sc-work-ink, #0a172f)"]{color:#ffffff!important}
+.cn-d [style*="color: var(--sc-work-text, #152d5c)"],.cn-d [style*="color: var(--sc-work-muted, #4d69a4)"]{color:var(--sc-work-line, #b6c2dd)!important}
+.cn-d [style*="color: var(--sc-primary, #21468b)"],.cn-d [style*="color: var(--sc-primary-deep, #1b3a75)"]{color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d [style*="color: var(--sc-accent, #c64e0b)"],.cn-d [style*="color: var(--sc-accent-deep, #833307)"]{color:#fab29c!important}
+.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-d [style*="border: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border: 1px solid var(--sc-primary-light, #dce3f0)"],.cn-d [style*="border-top: 1px solid var(--sc-primary-light, #dce3f0)"],.cn-d [style*="border-bottom: 1px solid var(--sc-primary-light, #dce3f0)"],.cn-d [style*="border-top: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border-bottom: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border-right: 1px solid var(--sc-primary-light, #dce3f0)"],.cn-d [style*="border-left: 1px solid var(--sc-primary-light, #dce3f0)"]{border-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d .cn-hex[style*="background: var(--sc-primary, #21468b)"],.cn-d .cn-hex[style*="background: var(--sc-work-ink, #0a172f)"]{background:var(--sc-work-field, #8095bd)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-hex[style*="background: var(--sc-primary-light, #dce3f0)"],.cn-d .cn-hex[style*="background: var(--sc-work-ground, #eef2f8)"]{background:var(--sc-work-text, #152d5c)!important;color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-hex[style*="background: var(--sc-accent, #c64e0b)"]{background:var(--sc-highlight, #f36c21)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-h,.cn-d .cn-head,.cn-d .cn-wh h2{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-status{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-card,.cn-d .cn-card-t,.cn-d .cn-stepcard,.cn-d .cn-empty{background:#102246;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-th{color:var(--sc-work-line, #b6c2dd);border-bottom-color:var(--sc-primary-deep, #1b3a75);background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-td{color:var(--sc-primary-light, #dce3f0);border-bottom-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d tbody tr:hover>.cn-td{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-tab{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-tab[aria-selected="true"]{color:#ffffff;box-shadow:inset 0 -3px 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-count{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-chip{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-link{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-more{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-btn{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-btn:hover{background:var(--sc-work-line, #b6c2dd);border-color:var(--sc-work-line, #b6c2dd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-btn-2{background:transparent;color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-work-field, #8095bd)}.cn-d .cn-btn-2:hover{background:var(--sc-work-text, #152d5c);color:#ffffff;border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-btn-3{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-side{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-side:hover{background:var(--sc-work-text, #152d5c);color:#ffffff}.cn-d .cn-side[aria-current="page"]{background:var(--sc-work-text, #152d5c);color:#ffffff;box-shadow:inset 3px 0 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-primary{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-dl dd{color:#ffffff}.cn-d .cn-dl dt{color:var(--sc-work-line, #b6c2dd)}.cn-d .cn-dl div{border-left-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-tl li::before{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-person{border-bottom-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-crumb,.cn-d .cn-crumb a{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-dim{background:#000000;opacity:0.6}
+.cn-d .cn-dlg{background:#102246;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-dlg-head,.cn-d .cn-dlg-foot{border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-dlg-body p,.cn-d .cn-dlg-body span{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-x{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-nt,.cn-d.cn-nt{background:#102246;color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-primary-deep, #1b3a75);box-shadow:0 8px 24px var(--sc-work-ink, #0a172f)}
+.cn-d .cn-nt-notch{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-nt-head h2,.cn-d .cn-nt-row[data-unread="true"] .cn-nt-t{color:#ffffff}
+.cn-d .cn-nt-sub,.cn-d .cn-nt-day,.cn-d .cn-nt-app-name,.cn-d .cn-nt-time,.cn-d .cn-nt-m,.cn-d .cn-nt-q,.cn-d .cn-nt-chip .c{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-t{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-nt-tb{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-nt-tb:hover{background:var(--sc-work-text, #152d5c);color:#ffffff}
+.cn-d .cn-nt-filters{border-bottom-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-nt-chip{background:transparent;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-nt-chip:hover{background:var(--sc-work-text, #152d5c);border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-chip[aria-selected="true"]{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-nt-chip[aria-selected="true"] .c{color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-nt-day>span.ln{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-nt-row[data-you="true"]{background:var(--sc-work-text, #152d5c);box-shadow:inset 3px 0 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-nt-row:hover,.cn-d .cn-nt-row[data-hover="true"],.cn-d .cn-nt-row:focus-within,.cn-d .cn-nt-row[data-focus="true"]{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-nt-row:focus-within,.cn-d .cn-nt-row[data-focus="true"]{box-shadow:inset 0 0 0 2px #ffffff}
+.cn-d .cn-nt-app .cn-hex{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-nt-app .cn-hex.st{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-nt-mark .cn-hex{background:var(--sc-highlight, #f36c21)}
+.cn-d .cn-nt-link,.cn-d .cn-nt-x{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-nt-sk{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-nt-empty{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-act{border-top-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d tbody tr[aria-selected="true"]>.cn-td{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-nt-row .cn-nt-t,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-t{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-nt-row .cn-nt-t b,.cn-d .cn-nt-row[data-unread="true"] .cn-nt-t,.cn-d .cn-nt-row[data-you="true"] .cn-nt-t{color:#ffffff}
+.cn-d .cn-nt-row .cn-nt-m,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-m,.cn-d .cn-nt-row .cn-nt-time,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-time{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-row .cn-nt-q,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-q{color:var(--sc-primary-light, #dce3f0);border-left-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-nt-act{background:#102246;color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-work-field, #8095bd)}.cn-d .cn-nt-act:hover{background:var(--sc-work-text, #152d5c);color:#ffffff;border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-side time,.cn-d .cn-nt time{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-empty h3{color:#ffffff}.cn-d .cn-nt-empty p{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-row[data-focus="true"] .cn-nt-m,.cn-d .cn-nt-row:focus-within .cn-nt-m,.cn-d .cn-nt-row[data-focus="true"] .cn-nt-time{color:var(--sc-work-line, #b6c2dd)}
+</style>
+<style>
+/* board-specific dark rules, after the shared DarkThemeWork part */
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-hb{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:6px;font-size:15px;font-weight:500;color:#ffffff;text-decoration:none;white-space:nowrap}
+.cn-hb[aria-current="page"]{font-weight:700;border-radius:6px 6px 0 0;box-shadow:inset 0 -3px 0 #ffffff}
+.cn-hb:hover{color:#ffffff;background:var(--sc-primary-deep, #1b3a75)}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.cn-ib:hover{background:var(--sc-primary-deep, #1b3a75)}
+.cn-hfield{height:40px;width:100%;box-sizing:border-box;padding:0 14px 0 42px;border:1px solid var(--sc-primary-deep, #1b3a75);border-radius:6px;background:#ffffff;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f)}
+.cn-hfield::placeholder{color:var(--sc-work-muted, #4d69a4)}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-nt{position:relative;box-sizing:border-box;display:flex;flex-direction:column;background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-shadow:0 8px 24px var(--sc-primary-light, #dce3f0);font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-text, #152d5c);animation:cn-nt-open 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-nt[data-sheet="true"]{width:100%;border-width:0 0 1px;border-radius:0 0 12px 12px;box-shadow:0 12px 32px var(--sc-primary-light, #dce3f0)}
+.cn-nt[data-sheet="true"] .cn-nt-side{display:none}
+.cn-nt[data-sheet="true"] .cn-nt-x{opacity:1}
+.cn-nt[data-sheet="true"] .cn-nt-row{grid-template-columns:14px 36px minmax(0,1fr) 28px;padding-right:12px}
+.cn-nt[data-sheet="true"] .cn-nt-filters{overflow-x:auto}
+.cn-nt-notch{position:absolute;top:-8px;width:14px;height:16px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ffffff;border-top:1px solid var(--sc-work-line, #b6c2dd)}
+.cn-nt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 20px 0}
+.cn-nt-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;color:var(--sc-work-ink, #0a172f)}
+.cn-nt-sub{display:block;margin-top:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4)}
+.cn-nt-tb{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--sc-primary, #21468b);font:600 13px var(--sc-font, 'Figtree'),system-ui,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none}
+.cn-nt-tb:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-nt-filters{display:flex;gap:6px;padding:14px 20px 12px;border-bottom:1px solid var(--sc-work-line, #b6c2dd)}
+.cn-nt-chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;box-sizing:border-box;border:1px solid var(--sc-work-field, #8095bd);border-radius:999px;background:#ffffff;color:var(--sc-work-text, #152d5c);font:600 13px var(--sc-font, 'Figtree'),system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background 160ms cubic-bezier(0.2,0,0,1),border-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-nt-chip:hover{background:var(--sc-work-ground, #eef2f8);border-color:var(--sc-primary, #21468b)}
+.cn-nt-chip[aria-selected="true"]{background:var(--sc-primary, #21468b);border-color:var(--sc-primary, #21468b);color:#ffffff}
+.cn-nt-chip .c{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;color:var(--sc-work-muted, #4d69a4)}
+.cn-nt-chip[aria-selected="true"] .c{color:var(--sc-primary-light, #dce3f0)}
+.cn-nt-body{display:flex;flex-direction:column;padding:4px 0 6px}
+.cn-nt-day{display:flex;align-items:center;gap:10px;margin:0;padding:12px 20px 6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4)}
+.cn-nt-day>span.ln{flex:1;height:1px;background:var(--sc-work-line, #b6c2dd)}
+.cn-nt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.cn-nt-row{position:relative;display:grid;grid-template-columns:14px 36px minmax(0,1fr) auto;column-gap:12px;align-items:start;padding:12px 16px 12px 20px;transition:background 160ms cubic-bezier(0.2,0,0,1);animation:cn-nt-in 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-nt-row:nth-child(2){animation-delay:50ms}.cn-nt-row:nth-child(3){animation-delay:100ms}.cn-nt-row:nth-child(4){animation-delay:150ms}.cn-nt-row:nth-child(5){animation-delay:200ms}.cn-nt-row:nth-child(6){animation-delay:250ms}
+.cn-nt-row[data-you="true"]{background:var(--sc-work-ground, #eef2f8);box-shadow:inset 3px 0 0 var(--sc-primary, #21468b)}
+.cn-nt-row:hover,.cn-nt-row[data-hover="true"],.cn-nt-row:focus-within,.cn-nt-row[data-focus="true"]{background:var(--sc-primary-light, #dce3f0)}
+.cn-nt-mark{display:flex;align-items:center;justify-content:center;width:14px;height:22px}
+.cn-nt-mark .cn-hex{width:10px;height:12px;background:var(--sc-accent, #c64e0b);animation:cn-nt-land 160ms cubic-bezier(0.2,0,0,1) 320ms both}
+.cn-nt-app{position:relative;width:36px;height:41px}
+.cn-nt-app .cn-hex{width:36px;height:41px;background:var(--sc-primary, #21468b);color:#ffffff}
+.cn-nt-app .cn-hex.st{position:absolute;left:7px;top:5px;background:var(--sc-primary-light, #dce3f0)}
+.cn-nt-app .cn-hex.fg{position:relative}
+.cn-nt-text{display:flex;flex-direction:column;gap:4px;min-width:0;padding-top:1px}
+.cn-nt-link{color:inherit;text-decoration:none;display:block}
+.cn-nt-link::after{content:"";position:absolute;inset:0}
+.cn-nt-link:focus-visible{outline:none;box-shadow:none}
+.cn-nt-row:focus-within,.cn-nt-row[data-focus="true"]{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:-4px;box-shadow:inset 0 0 0 2px var(--sc-work-ink, #0a172f)}
+.cn-nt-row[data-you="true"][data-focus="true"]{box-shadow:inset 0 0 0 2px var(--sc-work-ink, #0a172f),inset 3px 0 0 var(--sc-primary, #21468b)}
+.cn-nt-t{font-size:14px;line-height:1.4;color:var(--sc-work-text, #152d5c);font-weight:500}
+.cn-nt-row[data-unread="true"] .cn-nt-t{color:var(--sc-work-ink, #0a172f);font-weight:600}
+.cn-nt-row[data-you="true"] .cn-nt-t{font-weight:700}
+.cn-nt-t b{font-weight:700;color:var(--sc-work-ink, #0a172f)}
+.cn-nt-q{font-size:13px;line-height:1.45;color:var(--sc-work-text, #152d5c);padding:2px 0 2px 10px;border-left:2px solid var(--sc-work-muted, #4d69a4)}
+.cn-nt-m{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.02em;color:var(--sc-work-muted, #4d69a4);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-nt-act{position:relative;z-index:1;margin-top:6px;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--sc-work-field, #8095bd);background:#ffffff;color:var(--sc-primary, #21468b);font:600 13px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;align-self:flex-start}
+.cn-nt-act:hover{border-color:var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-nt-side{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:44px;height:28px;justify-content:center}
+.cn-nt-time{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:500;color:var(--sc-work-muted, #4d69a4);white-space:nowrap;line-height:28px}
+.cn-nt-row[data-unread="true"] .cn-nt-time{color:var(--sc-work-text, #152d5c)}
+.cn-nt-x{position:absolute;right:12px;top:10px;z-index:1;width:28px;height:28px;border:0;border-radius:6px;background:transparent;color:var(--sc-work-text, #152d5c);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transition:opacity 160ms cubic-bezier(0.2,0,0,1),background 160ms cubic-bezier(0.2,0,0,1)}
+.cn-nt-x:hover{background:#ffffff;color:var(--sc-work-ink, #0a172f)}
+.cn-nt-row:hover .cn-nt-x,.cn-nt-row[data-hover="true"] .cn-nt-x,.cn-nt-row:focus-within .cn-nt-x,.cn-nt-row[data-focus="true"] .cn-nt-x{opacity:1}
+.cn-nt-row:hover .cn-nt-time,.cn-nt-row[data-hover="true"] .cn-nt-time,.cn-nt-row:focus-within .cn-nt-time,.cn-nt-row[data-focus="true"] .cn-nt-time{visibility:hidden}
+.cn-nt-row:hover .cn-nt-m,.cn-nt-row[data-hover="true"] .cn-nt-m,.cn-nt-row:focus-within .cn-nt-m,.cn-nt-row[data-focus="true"] .cn-nt-m{color:var(--sc-work-text, #152d5c)}
+.cn-nt-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 14px;border-top:1px solid var(--sc-work-line, #b6c2dd)}
+.cn-nt-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:36px 28px 32px}
+.cn-nt-empty h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em;color:var(--sc-work-ink, #0a172f)}
+.cn-nt-empty p{margin:0;font-size:14px;line-height:1.5;color:var(--sc-work-muted, #4d69a4);max-width:30ch}
+.cn-nt-sk{display:grid;grid-template-columns:14px 36px minmax(0,1fr) 36px;column-gap:12px;align-items:start;padding:12px 16px 12px 20px;animation:cn-nt-pulse 1.4s ease-in-out infinite}
+.cn-nt-sk:nth-child(2){animation-delay:140ms}.cn-nt-sk:nth-child(3){animation-delay:280ms}.cn-nt-sk:nth-child(4){animation-delay:420ms}
+.cn-nt-sk .b{height:12px;border-radius:6px;background:var(--sc-primary-light, #dce3f0)}
+.cn-nt-sk .cn-hex{width:36px;height:41px;background:var(--sc-primary-light, #dce3f0)}
+@keyframes cn-nt-open{from{opacity:0;transform:translateY(-8px)}}
+@keyframes cn-nt-in{from{opacity:0;transform:translateY(-6px)}}
+@keyframes cn-nt-land{from{transform:scale(0)}}
+@keyframes cn-nt-pulse{0%,100%{opacity:1}50%{opacity:0.55}}
+@media (prefers-reduced-motion:reduce){.cn-nt,.cn-nt-row,.cn-nt-mark .cn-hex,.cn-nt-sk{animation:none}.cn-nt-row,.cn-nt-chip,.cn-nt-x{transition:none}}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="NotificationsOpenDark">
+
+
+
+
+
+<div class="cn-d" style="position: relative; font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-primary-light, #dce3f0); background: var(--sc-work-ink, #0a172f); min-height: 1170px; display: flex; flex-direction: column">
+  
+
+<header data-sc-header="app" style="position: relative; overflow: hidden; font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: #ffffff; width: 100%; box-sizing: border-box; background: var(--sc-primary, #21468b)">
+  <svg aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 520px; height: 100%" viewbox="0 0 520 64" preserveaspectratio="none">
+    <defs>
+      <pattern id="cn-mesh-header" x="0" y="-8" width="27.71" height="48" patternunits="userSpaceOnUse">
+        <g fill="none" stroke="#1b3a75" stroke-width="1.2" style="stroke:var(--sc-primary-deep, #1b3a75)">
+          <polygon points="0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8"></polygon>
+          <polygon points="27.71,-16 41.57,-8 41.57,8 27.71,16 13.86,8 13.86,-8"></polygon>
+          <polygon points="13.86,8 27.71,16 27.71,32 13.86,40 0,32 0,16"></polygon>
+          <polygon points="0,32 13.86,40 13.86,56 0,64 -13.86,56 -13.86,40"></polygon>
+          <polygon points="27.71,32 41.57,40 41.57,56 27.71,64 13.86,56 13.86,40"></polygon>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="520" height="64" fill="url(#cn-mesh-header)"></rect>
+  </svg>
+  <div style="position: relative; min-height: 64px; padding: 0 16px 0 20px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px">
+      <a href="conduction-Shell.html" aria-label="Conduction Launchpad, naar Vandaag" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #ffffff; text-decoration: none">
+        <img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" style="height: 34px; width: 30px; flex: none; display: block" data-sc-logo="emblem-wit">
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-primary-light, #dce3f0); white-space: nowrap">Conduction</span> <strong style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap">Launchpad</strong></span>
+      </a>
+      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: var(--sc-primary-deep, #1b3a75)"></span>
+      <button type="button" class="cn-ib" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="false" style="width: 40px; height: 40px; background: transparent">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4ZM5 5.5 8.5 7.5v4L5 13.5l-3.5-2v-4Zm14 0 3.5 2v4L19 13.5l-3.5-2v-4ZM12 9.5l3.5 2v4L12 17.5l-3.5-2v-4Zm-7 8 3.5 2v4L5 21.5l-3.5-2v-4Zm14 0 3.5 2v4L19 21.5l-3.5-2v-4Z"></path></svg>
+      </button>
+      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 2px">
+        
+          <a href="conduction-Shell.html" class="cn-hb" aria-current="page">Vandaag</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Bestanden</a>
+        
+          <a href="conduction-Shell.html" class="cn-hb" aria-current="false">Dossiq</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Pipelinq</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Agenda</a>
+        
+      </nav>
+    </div>
+    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 400px; position: relative; margin-left: auto">
+      <label for="cn-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="#4d69a4" style="position: absolute; left: 14px; top: 11px;fill:var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="cn-zoek" type="search" class="cn-hfield" placeholder="Zoek in de werkplek">
+    </form>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      
+        <button type="button" aria-haspopup="menu" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; margin-right: 8px; border: 1px solid var(--sc-accent, #c64e0b); border-radius: 6px; background: var(--sc-accent, #c64e0b); color: #ffffff; font: 600 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; cursor: pointer; white-space: nowrap"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuw</button>
+      
+      <button type="button" class="cn-ib" aria-label="Meldingen, 5 nieuw" aria-haspopup="dialog" aria-expanded="true" style="background: var(--sc-primary-deep, #1b3a75)">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        
+          <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: var(--sc-primary, #21468b); font-size: 11px; font-weight: 700">5</span>
+        
+      </button>
+      <button type="button" class="cn-ib" aria-label="Contacten"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-primary-deep, #1b3a75); margin: 0 8px"></span>
+      <button type="button" aria-label="NV Noor de Vries Consultant, accountmenu" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; color: #ffffff; cursor: pointer">
+        <span class="cn-hex" style="width: 36px; height: 41px; background: #ffffff; color: var(--sc-primary, #21468b); font-weight: 700; font-size: 13px">NV</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 600">Noor de Vries</strong> <span style="font-size: 12px; color: var(--sc-primary-light, #dce3f0)">Consultant</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#dce3f0" aria-hidden="true" style="fill:var(--sc-primary-light, #dce3f0)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <div aria-hidden="true" style="flex: 1 1 auto; display: flex; align-items: stretch">
+    <div style="flex: 0 0 264px; background: #ffffff; border-right: 1px solid var(--sc-work-line, #b6c2dd)"></div>
+    <div style="flex: 1 1 auto; padding: 28px 32px; display: flex; flex-direction: column; gap: 16px">
+      <div style="width: 220px; height: 14px; border-radius: 6px; background: var(--sc-primary-light, #dce3f0)"></div>
+      <div style="width: 360px; height: 28px; border-radius: 6px; background: var(--sc-primary-light, #dce3f0)"></div>
+      <div style="margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px"><div style="height: 96px; border-radius: 10px; background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd)"></div><div style="height: 96px; border-radius: 10px; background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd)"></div><div style="height: 96px; border-radius: 10px; background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd)"></div><div style="height: 96px; border-radius: 10px; background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd)"></div></div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px"><div style="height: 320px; border-radius: 10px; background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd)"></div><div style="height: 320px; border-radius: 10px; background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd)"></div></div>
+    </div>
+  </div>
+  <div style="position: absolute; right: 120px; top: 72px">
+    
+
+<div class="cn-nt" role="dialog" aria-label="Meldingen" data-sheet="false" style="width: 408px">
+  <span class="cn-nt-notch" aria-hidden="true" style="right: 160px"></span>
+  <div class="cn-nt-head">
+    <div><h2>Meldingen</h2><span class="cn-nt-sub">5 ongelezen</span></div>
+    
+      <button type="button" class="cn-nt-tb"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0.41,13.41L6,19L7.41,17.58L1.83,12M22.24,5.58L11.66,16.17L7.5,12L6.07,13.41L11.66,19L23.66,7M18,7L16.59,5.58L10.24,11.93L11.66,13.34L18,7Z"></path></svg>Alles gelezen</button>
+    
+  </div>
+  <div class="cn-nt-filters" role="tablist" aria-label="Filter meldingen">
+    
+      <button type="button" role="tab" class="cn-nt-chip" aria-selected="true">Alles</button>
+    
+      <button type="button" role="tab" class="cn-nt-chip" aria-selected="false">Ongelezen<span class="c">5</span></button>
+    
+      <button type="button" role="tab" class="cn-nt-chip" aria-selected="false">Voor jou<span class="c">3</span></button>
+    
+  </div>
+  
+    <div class="cn-nt-body">
+      
+        <p class="cn-nt-day">Vandaag<span class="ln" aria-hidden="true"></span><span>4</span></p>
+        <ul class="cn-nt-list">
+          
+            <li class="cn-nt-row" data-unread="true" data-you="true" data-hover="false" data-focus="false">
+              <span class="cn-nt-mark" aria-hidden="true"><span class="cn-hex"></span></span>
+              <span class="cn-nt-app" aria-hidden="true"><span class="cn-hex fg"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M5,3H19A2,2,0,0,1,21,5V19A2,2,0,0,1,19,21H5A2,2,0,0,1,3,19V5A2,2,0,0,1,5,3M5,5V9H19V5H5M5,11V19H9V11H5M11,11V19H19V11H11"></path><circle cx="7" cy="14" r="1.5"></circle><circle cx="7" cy="18" r="1.5"></circle><rect x="13" y="13" width="4.5" height="1.5" rx="0.5"></rect><rect x="13" y="17" width="3" height="1.5" rx="0.5"></rect></svg></span></span>
+              <span class="cn-nt-text">
+                <a href="conduction-Shell.html" class="cn-nt-link"><span class="cn-nt-t"><b>Jules Bakker</b> noemde je in Woo-verzoek over het parkeerbeleid</span></a>
+                <span class="cn-nt-q">@noor kun jij de termijn voor vrijdag checken?</span>
+                <span class="cn-nt-m">Dossiq · Z-2026-0412</span>
+                <a href="#" class="cn-nt-act">Antwoorden</a>
+              </span>
+              <span class="cn-nt-side"><time class="cn-nt-time" datetime="2026-12-13T09:48">12 min</time></span>
+              <button type="button" class="cn-nt-x" aria-label="Verwijder melding: Jules Bakker noemde je in Woo-verzoek over het parkeerbeleid"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+            </li>
+          
+            <li class="cn-nt-row" data-unread="true" data-you="true" data-hover="true" data-focus="false">
+              <span class="cn-nt-mark" aria-hidden="true"><span class="cn-hex"></span></span>
+              <span class="cn-nt-app" aria-hidden="true"><span class="cn-hex fg"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7.5" r="3.5"></circle><path d="M2,20V17.5C2,15.01,6.03,13,9,13S16,15.01,16,17.5V20Z"></path><rect x="18" y="5" width="4" height="2" rx="0.5"></rect><rect x="18" y="10" width="4" height="2" rx="0.5"></rect><rect x="18" y="15" width="3" height="2" rx="0.5"></rect></svg></span></span>
+              <span class="cn-nt-text">
+                <a href="conduction-Shell.html" class="cn-nt-link"><span class="cn-nt-t"><b>Fenna Smit</b> wees je het ticket Inloggen met Entra ID lukt niet toe</span></a>
+                
+                <span class="cn-nt-m">Pipelinq · Gemeente Zuiddrecht · T-2026-0871</span>
+                
+              </span>
+              <span class="cn-nt-side"><time class="cn-nt-time" datetime="2026-12-13T08:00">2 u</time></span>
+              <button type="button" class="cn-nt-x" aria-label="Verwijder melding: Fenna Smit wees je het ticket Inloggen met Entra ID lukt niet toe"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+            </li>
+          
+            <li class="cn-nt-row" data-unread="true" data-you="false" data-hover="false" data-focus="false">
+              <span class="cn-nt-mark" aria-hidden="true"><span class="cn-hex"></span></span>
+              <span class="cn-nt-app" aria-hidden="true"><span class="cn-hex st"></span><span class="cn-hex fg"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><circle cx="9" cy="7.5" r="3.5"></circle><path d="M2,20V17.5C2,15.01,6.03,13,9,13S16,15.01,16,17.5V20Z"></path><rect x="18" y="5" width="4" height="2" rx="0.5"></rect><rect x="18" y="10" width="4" height="2" rx="0.5"></rect><rect x="18" y="15" width="3" height="2" rx="0.5"></rect></svg></span></span>
+              <span class="cn-nt-text">
+                <a href="conduction-Shell.html" class="cn-nt-link"><span class="cn-nt-t"><b></b>3 klanten gewijzigd in Pipelinq</span></a>
+                
+                <span class="cn-nt-m">Hoeksche Waard, Gemeente Zuiddrecht en Veldhuis Engineering</span>
+                
+              </span>
+              <span class="cn-nt-side"><time class="cn-nt-time" datetime="2026-12-13T07:00">3 u</time></span>
+              <button type="button" class="cn-nt-x" aria-label="Verwijder melding: 3 klanten gewijzigd in Pipelinq"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+            </li>
+          
+            <li class="cn-nt-row" data-unread="true" data-you="false" data-hover="false" data-focus="false">
+              <span class="cn-nt-mark" aria-hidden="true"><span class="cn-hex"></span></span>
+              <span class="cn-nt-app" aria-hidden="true"><span class="cn-hex fg"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg></span></span>
+              <span class="cn-nt-text">
+                <a href="conduction-Shell.html" class="cn-nt-link"><span class="cn-nt-t"><b></b>Over 30 min: afstemming Zuiddrecht met Fatima el Idrissi</span></a>
+                
+                <span class="cn-nt-m">Agenda · 14:00 tot 14:45 · Talk</span>
+                <a href="#" class="cn-nt-act">Deelnemen</a>
+              </span>
+              <span class="cn-nt-side"><time class="cn-nt-time" datetime="2026-12-13T14:00">30 min</time></span>
+              <button type="button" class="cn-nt-x" aria-label="Verwijder melding: Over 30 min: afstemming Zuiddrecht met Fatima el Idrissi"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+            </li>
+          
+        </ul>
+      
+        <p class="cn-nt-day">Eerder<span class="ln" aria-hidden="true"></span><span>4</span></p>
+        <ul class="cn-nt-list">
+          
+            <li class="cn-nt-row" data-unread="true" data-you="false" data-hover="false" data-focus="false">
+              <span class="cn-nt-mark" aria-hidden="true"><span class="cn-hex"></span></span>
+              <span class="cn-nt-app" aria-hidden="true"><span class="cn-hex fg"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path fill-rule="evenodd" d="M12 2.25A4.75 4.75 0 0 0 7.25 7v4h1.5V7a3.25 3.25 0 0 1 6.5 0v4h1.5V7A4.75 4.75 0 0 0 12 2.25Z"></path></svg></span></span>
+              <span class="cn-nt-text">
+                <a href="conduction-Shell.html" class="cn-nt-link"><span class="cn-nt-t"><b>Gemeente Zuiddrecht</b> bevestigde de ontvangst van de API-sleutel</span></a>
+                
+                <span class="cn-nt-m">Keepiq · overdracht KQ-2026-031</span>
+                
+              </span>
+              <span class="cn-nt-side"><time class="cn-nt-time" datetime="2026-12-12T16:12">gisteren</time></span>
+              <button type="button" class="cn-nt-x" aria-label="Verwijder melding: Gemeente Zuiddrecht bevestigde de ontvangst van de API-sleutel"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+            </li>
+          
+            <li class="cn-nt-row" data-unread="false" data-you="false" data-hover="false" data-focus="false">
+              <span class="cn-nt-mark" aria-hidden="true"></span>
+              <span class="cn-nt-app" aria-hidden="true"><span class="cn-hex fg"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg></span></span>
+              <span class="cn-nt-text">
+                <a href="conduction-Shell.html" class="cn-nt-link"><span class="cn-nt-t"><b>Sam Pieters</b> deelde Offerte Zuiddrecht 2027.pdf met je</span></a>
+                
+                <span class="cn-nt-m">Bestanden · Klanten/Zuiddrecht</span>
+                
+              </span>
+              <span class="cn-nt-side"><time class="cn-nt-time" datetime="2026-12-12T11:05">gisteren</time></span>
+              <button type="button" class="cn-nt-x" aria-label="Verwijder melding: Sam Pieters deelde Offerte Zuiddrecht 2027.pdf met je"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+            </li>
+          
+            <li class="cn-nt-row" data-unread="false" data-you="true" data-hover="false" data-focus="false">
+              <span class="cn-nt-mark" aria-hidden="true"></span>
+              <span class="cn-nt-app" aria-hidden="true"><span class="cn-hex fg"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><path d="M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2Z"></path></svg></span></span>
+              <span class="cn-nt-text">
+                <a href="conduction-Shell.html" class="cn-nt-link"><span class="cn-nt-t"><b>Fatima el Idrissi</b> noemde je in Team Dienstverlening</span></a>
+                <span class="cn-nt-q">Fijn dat @noor dit heeft opgepakt. Dank!</span>
+                <span class="cn-nt-m">Talk · Team Dienstverlening</span>
+                
+              </span>
+              <span class="cn-nt-side"><time class="cn-nt-time" datetime="2026-12-11T15:40">2 d</time></span>
+              <button type="button" class="cn-nt-x" aria-label="Verwijder melding: Fatima el Idrissi noemde je in Team Dienstverlening"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+            </li>
+          
+            <li class="cn-nt-row" data-unread="false" data-you="false" data-hover="false" data-focus="false">
+              <span class="cn-nt-mark" aria-hidden="true"></span>
+              <span class="cn-nt-app" aria-hidden="true"><span class="cn-hex fg"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1"></rect><rect x="3" y="13" width="8" height="8" rx="1"></rect><rect x="13" y="3" width="8" height="8" rx="1"></rect><rect x="13" y="13" width="8" height="8" rx="1"></rect></svg></span></span>
+              <span class="cn-nt-text">
+                <a href="conduction-Shell.html" class="cn-nt-link"><span class="cn-nt-t"><b></b>Nextcloud 34.0.2 staat klaar voor 2 omgevingen</span></a>
+                
+                <span class="cn-nt-m">Launchpad · Hoeksche Waard, Veldhuis Engineering</span>
+                
+              </span>
+              <span class="cn-nt-side"><time class="cn-nt-time" datetime="2026-12-10T09:00">3 d</time></span>
+              <button type="button" class="cn-nt-x" aria-label="Verwijder melding: Nextcloud 34.0.2 staat klaar voor 2 omgevingen"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
+            </li>
+          
+        </ul>
+      
+    </div>
+  
+  
+  
+  <div class="cn-nt-foot">
+    <a href="#" class="cn-nt-tb"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"></path></svg>Meldingen instellen</a>
+    <button type="button" class="cn-nt-tb" style="color: var(--sc-work-text, #152d5c)">Wis gelezen</button>
+  </div>
+</div>
+
+  </div>
+</div>
+</div>
+</body>
+</html>

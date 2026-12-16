@@ -19,6 +19,8 @@ body{margin:0}
   position:relative;display:flex;align-items:stretch;font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--text);background:var(--g);width:100%;box-sizing:border-box;min-height:836px;flex:1 1 auto}
 .nc[data-dark="true"]{--g:var(--sc-work-ink, #0a172f);--s:#102246;--s2:var(--sc-work-text, #152d5c);--line:var(--sc-primary-deep, #1b3a75);--field:var(--sc-work-field, #8095bd);--ink:#ffffff;--text:var(--sc-primary-light, #dce3f0);--muted:var(--sc-work-line, #b6c2dd);--p:var(--sc-work-field, #8095bd);--p-deep:var(--sc-work-line, #b6c2dd);--on-p:var(--sc-work-ink, #0a172f);--acc:var(--sc-highlight, #f36c21);--hover:var(--sc-work-text, #152d5c);--bub:#102246;--bub-me:var(--sc-work-text, #152d5c);--av:var(--sc-work-text, #152d5c);--av-ink:#ffffff;--link:var(--sc-work-line, #b6c2dd);--quote:var(--sc-work-field, #8095bd);--code:var(--sc-work-ink, #0a172f);--code-ink:var(--sc-primary-light, #dce3f0);--code-line:var(--sc-primary-deep, #1b3a75);--ok:#7daa7c;--away:#fab29c;--off:var(--sc-work-field, #8095bd);--sel:var(--sc-work-text, #152d5c);--field-g:var(--sc-work-field, #8095bd)}
 .nc a{color:var(--link)}
+.nc .is-focus{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.nc[data-dark="true"] .is-focus{box-shadow:0 0 0 4px #ffffff}
 .nc :is(a,button,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
 .nc[data-dark="true"] :is(a,button,input,textarea,[tabindex]):focus-visible{box-shadow:0 0 0 4px #ffffff}
 .nc .cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
@@ -192,6 +194,66 @@ body{margin:0}
 
 <style>
 
+.nt-note{display:flex;align-items:center;min-height:44px;margin:0 8px;border-bottom:1px solid var(--line);color:var(--text)}
+.nt-note .list-item__anchor{flex:1 1 auto;min-width:0;display:flex;align-items:center;min-height:44px;padding:0 4px 0 12px;text-decoration:none;color:inherit}
+.nt-note .list-item-content{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 auto}
+.nt-note .list-item-content__main{min-width:0;flex:1 1 auto;display:flex}
+.note-info__value.mono,.form-box-button__description{text-transform:none;letter-spacing:0}
+.nc-check+.nc-check{margin-top:-10px}
+.nt-note .fav{display:none;width:18px;height:18px;flex:none;color:var(--acc)}
+.nt-note .fav svg{width:18px;height:18px;fill:currentColor}
+.nt-note[data-fav="true"] .fav{display:inline-flex}
+.nt-note .list-item-content__actions{display:none;flex:none}
+.nt-note[data-current="page"] .list-item-content__actions{display:inline-flex}
+.nt-note:hover{background:var(--hover);color:var(--text)}
+.nt-note[data-current="page"]{background:var(--sel);color:var(--ink);box-shadow:inset 3px 0 0 var(--p);border-radius:0 6px 6px 0}
+.nt-note .n{font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nt-note[data-current="page"] .n{font-weight:700}
+.nt-top .st .cn-hex{--hex:12px;background:var(--ok)}
+.nt-tabs{display:flex;align-items:stretch;gap:4px;padding:0 16px;border-bottom:1px solid var(--line)}
+.nt-tab{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;padding:6px 10px 8px;font:500 13px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--text);background:transparent;border:0;border-radius:0;cursor:pointer;white-space:nowrap}
+.nt-tab svg{width:20px;height:20px;fill:currentColor;flex:none}
+.nt-tab:hover{color:var(--p)}
+.nt-tab[aria-selected="true"]{color:var(--p);font-weight:700;box-shadow:inset 0 -3px 0 var(--p)}
+.note-info__value{font-size:15px;color:var(--ink)}
+.nt-dlrow{display:grid!important;grid-template-columns:20px minmax(0,1fr);column-gap:12px;align-items:start}
+.nt-dlrow>svg{grid-row:1 / span 2}
+.nt-dlrow dt{grid-column:2}
+.nt-dlrow dd{grid-column:2}
+.nt-dlg{position:relative;width:900px;max-width:100%;height:872px;max-height:100%;background:var(--s);border:1px solid var(--line);border-radius:10px;box-sizing:border-box;display:grid;grid-template-columns:232px minmax(0,1fr);color:var(--text);overflow:hidden}
+.navigation-list__link{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:6px;color:var(--text);text-decoration:none;font-size:15px;font-weight:500}
+.navigation-list__link:hover{background:var(--hover);color:var(--text)}
+.navigation-list__link[aria-current="true"]{background:var(--sel);color:var(--ink);font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 var(--p)}
+.app-settings-section__name{margin:0;font:700 17px/1.25 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);letter-spacing:-0.01em}
+.app-settings-section__content{display:flex;flex-direction:column;gap:14px;margin-top:10px}
+.nt-rg{margin:0;padding:0;border:0;min-width:0;display:flex;flex-direction:column;gap:6px;max-width:560px}
+.nt-rg legend{padding:0;font-size:14px;font-weight:600;color:var(--ink)}
+.radio-group__buttons{display:inline-flex;align-self:flex-start;border:1px solid var(--field-g);border-radius:6px;overflow:hidden}
+.radio-group-button{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;font:600 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--p);background:transparent;cursor:pointer;border-right:1px solid var(--field-g)}
+.radio-group-button:last-child{border-right:0}
+.radio-group-button svg{width:18px;height:18px;fill:currentColor}
+.radio-group-button[aria-checked="true"]{background:var(--p);color:var(--on-p)}
+.nt-fg{display:flex;flex-direction:column;gap:6px;max-width:560px}
+.form-box{border:1px solid var(--field-g);border-radius:6px;overflow:hidden}
+.nt-fbb{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 12px;border:0;background:transparent;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.nt-fbb:hover{background:var(--hover)}
+.nt-fbb>svg{width:20px;height:20px;fill:var(--p);flex:none}
+.nt-fbb>svg:last-child{fill:var(--muted)}
+.form-box-button__text{flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+.form-box-button__label{font-size:15px;font-weight:600;color:var(--ink)}
+.form-box-button__description{font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace}
+.nc-check{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;color:var(--text);cursor:pointer;max-width:560px}
+.nc-check .b{width:20px;height:20px;border-radius:4px;border:2px solid var(--field);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--s);color:var(--on-p)}
+.nc-check[aria-checked="true"] .b{background:var(--p);border-color:var(--p)}
+.nc-check .b svg{width:14px;height:14px;fill:currentColor}
+.nt-link{color:var(--link);text-decoration:underline;text-underline-offset:3px;font-weight:600;display:inline-block;min-height:24px}
+.nt-hk{display:flex;flex-direction:column;max-width:560px}
+.nt-hk .hotkey{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;border-bottom:1px solid var(--line);font-size:15px;color:var(--text)}
+.nt-hk dt{flex:1 1 auto}
+.nt-hk dd{margin:0;display:inline-flex;gap:4px}
+.nt-hk kbd{display:inline-flex;align-items:center;height:26px;padding:0 8px;border:1px solid var(--field-g);border-bottom-width:2px;border-radius:4px;font:500 12px 'IBM Plex Mono',monospace;color:var(--ink);background:var(--s2)}
+.nc[data-phone="true"] .nt-list{flex:1 1 auto;width:100%;border-right:0}
+.nc[data-phone="true"] .content-list__search{padding-left:52px}
 .nt-nav{padding-top:16px}
 .nt-nav .grp{display:flex;align-items:center;justify-content:space-between;padding:0 12px 6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--muted)}
 .nt-nav .cat{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:var(--text);text-decoration:none;font-size:15px;font-weight:500}
@@ -277,16 +339,16 @@ body{margin:0}
 <div style="width: 390px; display: flex; flex-direction: column; gap: 24px; background: var(--sc-primary-light, #dce3f0); padding: 0">
   <section class="ph" aria-label="De notities op de telefoon">
     <header data-sc-header="app" class="ph-bar">
-      <a href="conduction-Shell.html" aria-label="Conduction, Notities" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
+      <a href="conduction-Shell.html" aria-label="Conduction Notities, naar Vandaag" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
         <img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" style="height: 28px; width: 25px; display: block" data-sc-logo="emblem-wit">
-        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-primary-light, #dce3f0)">Conduction</span><strong style="font-size: 16px; font-weight: 700; letter-spacing: -0.01em">Notities</strong></span>
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-primary-light, #dce3f0)">Conduction</span> <strong style="font-size: 16px; font-weight: 700; letter-spacing: -0.01em">Notities</strong></span>
       </a>
       <div style="display: flex; align-items: center; gap: 2px">
         <button type="button" class="cn-ib" aria-label="Meldingen, 3 nieuw" aria-haspopup="dialog">
           <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
           <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: var(--sc-primary, #21468b); font-size: 11px; font-weight: 700">3</span>
         </button>
-        <button type="button" aria-label="Menu van Noor de Vries" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+        <button type="button" aria-label="NV, accountmenu van Noor de Vries" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
           <span class="cn-hex" style="width: 32px; height: 37px; background: #ffffff; color: var(--sc-primary, #21468b); font-weight: 700; font-size: 12px">NV</span>
         </button>
       </div>
@@ -295,62 +357,36 @@ body{margin:0}
 
 <div class="nc" data-dark="false" data-phone="true" data-side="false">
   
-  <nav class="nc-nav nt-nav" aria-label="Notities" style="flex-basis: 320px; width: 320px">
-    <div style="padding: 0 12px 12px"><button type="button" class="nc-cbtn big" style="width: 100%; justify-content: center"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuwe notitie</button></div>
-    <div style="padding: 0 12px 12px"><label class="nc-search" style="height: 40px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoek in notities</span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><input type="search" placeholder="Zoek in notities"></label></div>
-    <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 12px">
-      <a href="#" class="cat" aria-current="page"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M14,10H19.5L14,4.5V10M5,3H15L21,9V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3M5,12V14H19V12H5M5,16V18H14V16H5Z"></path></svg><span style="flex: 1">Alle notities</span><span class="nc-count">14</span></a>
-      <a href="#" class="cat"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg><span style="flex: 1">Favorieten</span><span class="nc-count">3</span></a>
-      <a href="#" class="cat"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg><span style="flex: 1">Zuiddrecht</span><span class="nc-count">5</span></a>
-      <a href="#" class="cat"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg><span style="flex: 1">Team</span><span class="nc-count">6</span></a>
-      <a href="#" class="cat"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg><span style="flex: 1">Persoonlijk</span><span class="nc-count">3</span></a>
-    </div>
-    <div style="display: flex; flex-direction: column; gap: 2px; padding: 20px 0 0; overflow: hidden">
-      <span class="grp" style="padding: 0 24px 6px">Notities<span>op datum</span></span>
-      
-        <a href="#" class="nt-note" aria-current="page">
-          <span style="display: flex; flex-direction: column; min-width: 0"><span class="n"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg>Draaiboek upgrade Zuiddrecht</span><span class="m">Zuiddrecht · Donderdag 18 december, 20:00 tot 22:00</span></span>
-          <span class="time">09:41</span>
-        </a>
-      
-        <a href="#" class="nt-note" aria-current="false">
-          <span style="display: flex; flex-direction: column; min-width: 0"><span class="n">Kwartaalgesprek Waterschap Rijnland</span><span class="m">Team · Besproken: hosting voor 60 werkplekken, SLA Plus</span></span>
-          <span class="time">gisteren</span>
-        </a>
-      
-        <a href="#" class="nt-note" aria-current="false">
-          <span style="display: flex; flex-direction: column; min-width: 0"><span class="n">Meetup januari</span><span class="m">Team · Slot voor Dossiq om 14:00, Joris regelt de zaal</span></span>
-          <span class="time">gisteren</span>
-        </a>
-      
-        <a href="#" class="nt-note" aria-current="false">
-          <span style="display: flex; flex-direction: column; min-width: 0"><span class="n"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg>Nazorg storing 26 november</span><span class="m">Zuiddrecht · Oorzaak: volle schijf op de zoekserver</span></span>
-          <span class="time">9 dec</span>
-        </a>
-      
-        <a href="#" class="nt-note" aria-current="false">
-          <span style="display: flex; flex-direction: column; min-width: 0"><span class="n">Ideeën Portaliq fase 3</span><span class="m">Persoonlijk · Widgets slepen, thema per gemeente</span></span>
-          <span class="time">4 dec</span>
-        </a>
-      
-        <a href="#" class="nt-note" aria-current="false">
-          <span style="display: flex; flex-direction: column; min-width: 0"><span class="n">Retro november</span><span class="m">Team · Wat ging goed: de release van Dossiq 2.4</span></span>
-          <span class="time">28 nov</span>
-        </a>
-      
-        <a href="#" class="nt-note" aria-current="false">
-          <span style="display: flex; flex-direction: column; min-width: 0"><span class="n"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg>Boekenlijst</span><span class="m">Persoonlijk · Team Topologies, Accelerate</span></span>
-          <span class="time">12 nov</span>
-        </a>
-      
-    </div>
-    <div class="nc-nav-foot">
-      <a href="#" class="nc-side-link"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"></path></svg>Instellingen van Notities</a>
-    </div>
-  </nav>
-  
 
-  
+  <main id="inhoud" class="nc-main app-content app-content--has-list" aria-label="Notities" style="flex-direction: row; background: var(--s)">
+    
+    <section class="nt-list app-content-list content-list" aria-label="Notitielijst">
+      <div class="content-list__search">
+        <button type="button" class="nc-ib app-navigation-toggle" aria-label="Navigatie tonen" style="position: absolute; left: 4px; top: 10px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"></path></svg></button>
+        <div class="content-list__actions"><button type="button" class="nc-cbtn big is-focus" style="width: 100%; justify-content: center"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuwe notitie</button></div>
+        <label class="nc-search" style="height: 40px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Notities zoeken</span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><input type="search" placeholder="Notities zoeken"></label>
+      </div>
+      <ul class="notes-list" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+        
+          <li class="list-item__wrapper"><div class="nt-note list-item list-item--one-line" data-current="page" data-fav="True"><a href="#" class="list-item__anchor" aria-current="page"><span class="list-item-content"><span class="fav" aria-hidden="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></span><span class="list-item-content__main"><span class="n list-item-content__name">Draaiboek upgrade Zuiddrecht</span></span></span></a><span class="list-item-content__actions"><button type="button" class="nc-ib" aria-label="Acties voor Draaiboek upgrade Zuiddrecht" aria-haspopup="menu" aria-expanded="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></div></li>
+        
+          <li class="list-item__wrapper"><div class="nt-note list-item list-item--one-line" data-current="false" data-fav="False"><a href="#" class="list-item__anchor" aria-current="false"><span class="list-item-content"><span class="fav" aria-hidden="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></span><span class="list-item-content__main"><span class="n list-item-content__name">Kwartaalgesprek Waterschap Rijnland</span></span></span></a><span class="list-item-content__actions"><button type="button" class="nc-ib" aria-label="Acties voor Kwartaalgesprek Waterschap Rijnland" aria-haspopup="menu" aria-expanded="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></div></li>
+        
+          <li class="list-item__wrapper"><div class="nt-note list-item list-item--one-line" data-current="false" data-fav="False"><a href="#" class="list-item__anchor" aria-current="false"><span class="list-item-content"><span class="fav" aria-hidden="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></span><span class="list-item-content__main"><span class="n list-item-content__name">Meetup januari</span></span></span></a><span class="list-item-content__actions"><button type="button" class="nc-ib" aria-label="Acties voor Meetup januari" aria-haspopup="menu" aria-expanded="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></div></li>
+        
+          <li class="list-item__wrapper"><div class="nt-note list-item list-item--one-line" data-current="false" data-fav="True"><a href="#" class="list-item__anchor" aria-current="false"><span class="list-item-content"><span class="fav" aria-hidden="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></span><span class="list-item-content__main"><span class="n list-item-content__name">Nazorg storing 26 november</span></span></span></a><span class="list-item-content__actions"><button type="button" class="nc-ib" aria-label="Acties voor Nazorg storing 26 november" aria-haspopup="menu" aria-expanded="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></div></li>
+        
+          <li class="list-item__wrapper"><div class="nt-note list-item list-item--one-line" data-current="false" data-fav="False"><a href="#" class="list-item__anchor" aria-current="false"><span class="list-item-content"><span class="fav" aria-hidden="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></span><span class="list-item-content__main"><span class="n list-item-content__name">Ideeën Portaliq fase 3</span></span></span></a><span class="list-item-content__actions"><button type="button" class="nc-ib" aria-label="Acties voor Ideeën Portaliq fase 3" aria-haspopup="menu" aria-expanded="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></div></li>
+        
+          <li class="list-item__wrapper"><div class="nt-note list-item list-item--one-line" data-current="false" data-fav="False"><a href="#" class="list-item__anchor" aria-current="false"><span class="list-item-content"><span class="fav" aria-hidden="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></span><span class="list-item-content__main"><span class="n list-item-content__name">Retro november</span></span></span></a><span class="list-item-content__actions"><button type="button" class="nc-ib" aria-label="Acties voor Retro november" aria-haspopup="menu" aria-expanded="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></div></li>
+        
+          <li class="list-item__wrapper"><div class="nt-note list-item list-item--one-line" data-current="false" data-fav="True"><a href="#" class="list-item__anchor" aria-current="false"><span class="list-item-content"><span class="fav" aria-hidden="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></span><span class="list-item-content__main"><span class="n list-item-content__name">Boekenlijst</span></span></span></a><span class="list-item-content__actions"><button type="button" class="nc-ib" aria-label="Acties voor Boekenlijst" aria-haspopup="menu" aria-expanded="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></div></li>
+        
+      </ul>
+    </section>
+    
+    
+  </main>
 
   
 
@@ -360,16 +396,16 @@ body{margin:0}
   </section>
   <section class="ph" aria-label="Een notitie op de telefoon">
     <header data-sc-header="app" class="ph-bar">
-      <a href="conduction-Shell.html" aria-label="Conduction, Notities" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
+      <a href="conduction-Shell.html" aria-label="Conduction Notities, naar Vandaag" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
         <img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" style="height: 28px; width: 25px; display: block" data-sc-logo="emblem-wit">
-        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-primary-light, #dce3f0)">Conduction</span><strong style="font-size: 16px; font-weight: 700; letter-spacing: -0.01em">Notities</strong></span>
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-primary-light, #dce3f0)">Conduction</span> <strong style="font-size: 16px; font-weight: 700; letter-spacing: -0.01em">Notities</strong></span>
       </a>
       <div style="display: flex; align-items: center; gap: 2px">
         <button type="button" class="cn-ib" aria-label="Meldingen, 3 nieuw" aria-haspopup="dialog">
           <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
           <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: var(--sc-primary, #21468b); font-size: 11px; font-weight: 700">3</span>
         </button>
-        <button type="button" aria-label="Menu van Noor de Vries" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+        <button type="button" aria-label="NV, accountmenu van Noor de Vries" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
           <span class="cn-hex" style="width: 32px; height: 37px; background: #ffffff; color: var(--sc-primary, #21468b); font-weight: 700; font-size: 12px">NV</span>
         </button>
       </div>
@@ -379,31 +415,33 @@ body{margin:0}
 <div class="nc" data-dark="false" data-phone="true" data-side="false">
   
 
-  
-  <main id="inhoud" class="nc-main" aria-label="Notitie Draaiboek upgrade Zuiddrecht">
-    <div class="nt-top" role="toolbar" aria-label="Opmaak">
-      <a href="#" class="nc-ib" aria-label="Terug naar de notities"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></a>
-      <button type="button" class="nc-ib" aria-label="Kop" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,4H5V10H9V4H11V18H9V12H5V18H3V4M13,8H15.31L15.63,5H17.63L17.31,8H19.31L19.63,5H21.63L21.31,8H23V10H21.1L20.9,12H23V14H20.69L20.37,17H18.37L18.69,14H16.69L16.37,17H14.37L14.69,14H13V12H14.9L15.1,10H13V8M17.1,10L16.9,12H18.9L19.1,10H17.1Z"></path></svg></button>
-      <button type="button" class="nc-ib" aria-label="Vet"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13.5,15.5H10V12.5H13.5A1.5,1.5 0 0,1 15,14A1.5,1.5 0 0,1 13.5,15.5M10,6.5H13A1.5,1.5 0 0,1 14.5,8A1.5,1.5 0 0,1 13,9.5H10M15.6,10.79C16.57,10.11 17.25,9 17.25,8C17.25,5.74 15.5,4 13.25,4H7V18H14.04C16.14,18 17.75,16.3 17.75,14.21C17.75,12.69 16.89,11.39 15.6,10.79Z"></path></svg></button>
-      <button type="button" class="nc-ib" aria-label="Cursief"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4V7H12.21L8.79,15H6V18H14V15H11.79L15.21,7H18V4H10Z"></path></svg></button>
-      
-      <span class="st"><span class="cn-hex"></span><span>Opgeslagen 09:41</span></span>
-      <span class="sep" aria-hidden="true"></span>
-      <button type="button" class="nc-ib" aria-label="Alleen lezen" aria-pressed="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"></path></svg></button>
-      <button type="button" class="nc-ib" aria-label="Favoriet" aria-pressed="true" style="color: var(--acc)"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></button>
-      <button type="button" class="nc-ib" aria-label="Details" aria-pressed="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg></button>
-      <button type="button" class="nc-ib" aria-label="Meer" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button>
-    </div>
-    <div class="nt-doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Tekst van de notitie">
-      <div class="in">
+  <main id="inhoud" class="nc-main app-content app-content--has-list" aria-label="Notities" style="flex-direction: row; background: var(--s)">
+    
+    
+    <section class="app-content-details" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; background: var(--s); position: relative" aria-label="Notitie Draaiboek upgrade Zuiddrecht">
+      <div class="nt-top text-menubar" role="region" aria-label="Editor acties">
+        <button type="button" class="nc-ib app-details-toggle" aria-label="Terug naar de notities"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></button>
+        <div class="text-menubar__entries" role="toolbar" aria-label="Vormgeven menubalk" style="display: flex; align-items: center; gap: 2px">
+        <button type="button" class="nc-ib entry-action" aria-label="Kop" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,4H5V10H9V4H11V18H9V12H5V18H3V4M13,8H15.31L15.63,5H17.63L17.31,8H19.31L19.63,5H21.63L21.31,8H23V10H21.1L20.9,12H23V14H20.69L20.37,17H18.37L18.69,14H16.69L16.37,17H14.37L14.69,14H13V12H14.9L15.1,10H13V8M17.1,10L16.9,12H18.9L19.1,10H17.1Z"></path></svg></button>
+        <button type="button" class="nc-ib entry-action" aria-label="Vet"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13.5,15.5H10V12.5H13.5A1.5,1.5 0 0,1 15,14A1.5,1.5 0 0,1 13.5,15.5M10,6.5H13A1.5,1.5 0 0,1 14.5,8A1.5,1.5 0 0,1 13,9.5H10M15.6,10.79C16.57,10.11 17.25,9 17.25,8C17.25,5.74 15.5,4 13.25,4H7V18H14.04C16.14,18 17.75,16.3 17.75,14.21C17.75,12.69 16.89,11.39 15.6,10.79Z"></path></svg></button>
+        <button type="button" class="nc-ib entry-action" aria-label="Cursief"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4V7H12.21L8.79,15H6V18H14V15H11.79L15.21,7H18V4H10Z"></path></svg></button>
+        
+        </div>
+        <div class="text-menubar__slot" style="margin-left: auto"><div class="text-editor__session-list" style="display: flex; align-items: center; gap: 2px">
+        <div class="save-status saved"><button type="button" class="nc-ib st" aria-label="Opgeslagen om 09:41"><span class="cn-hex" aria-hidden="true"></span></button></div>
+        <div class="session-list"><button type="button" class="nc-ib avatar-list" aria-label="NV, actieve mensen: Noor de Vries"><span class="nc-av" aria-hidden="true" style="--hex: 24px; font-size: 10px">NV</span></button></div>
+        </div></div>
+      </div>
+      <div class="nt-doc editor__content text-editor__content" role="document">
+        <div class="tiptap ProseMirror in" role="textbox" aria-multiline="true" aria-label="Tekst van de notitie" contenteditable="true">
         <h1>Draaiboek upgrade Zuiddrecht</h1>
-        <p>Donderdag 18 december, 20:00 tot 22:00. Nextcloud 33.0.4 naar <strong>34.0.2</strong>, Dossiq 2.4.1 naar 2.5.0 en Open Register 3.1.0 naar 3.2.0. Contact bij de gemeente: Fatima el Idrissi, zie <a href="#">de mail van vanochtend</a>.</p>
+        <p>Donderdag 18 december, 20:00 tot 22:00. Nextcloud 34.0.2 naar <strong>35.0.3</strong>, Dossiq 2.4.1 naar 2.5.0 en Open Register 3.1.0 naar 3.2.0. Contact bij de gemeente: Fatima el Idrissi, zie <a href="#">de mail van vanochtend</a>.</p>
         <h2>Vooraf</h2>
-        <ul class="todo">
-          <li class="done"><span class="box"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span><span class="t">Melding aan de medewerkers, woensdag 12:00</span></li>
-          <li class="done"><span class="box"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span><span class="t">Back-up van de database en de bestanden</span></li>
-          <li><span class="box"></span><span class="t">Onderhoudsmodus testen op de testomgeving</span></li>
-          <li><span class="box"></span><span class="t">Zoekserver: 20 GB vrije ruimte</span></li>
+        <ul class="todo" data-type="taskList">
+          <li class="done" data-checked="true"><span class="box" role="checkbox" aria-checked="true" aria-label="Afgerond"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span><span class="t">Melding aan de medewerkers, woensdag 12:00</span></li>
+          <li class="done" data-checked="true"><span class="box" role="checkbox" aria-checked="true" aria-label="Afgerond"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span><span class="t">Back-up van de database en de bestanden</span></li>
+          <li data-checked="false"><span class="box" role="checkbox" aria-checked="false" aria-label="Open"></span><span class="t">Onderhoudsmodus testen op de testomgeving</span></li>
+          <li data-checked="false"><span class="box" role="checkbox" aria-checked="false" aria-label="Open"></span><span class="t">Zoekserver: 20 GB vrije ruimte</span></li>
         </ul>
         <h2>De avond zelf</h2>
         <table><thead><tr><th>Tijd</th><th>Stap</th><th>Wie</th></tr></thead><tbody>
@@ -413,19 +451,20 @@ body{margin:0}
           <tr><td class="mono">21:30</td><td>Eigen controle, onderhoudsmodus uit</td><td>Noor</td></tr>
         </tbody></table>
         <p>De controle na de upgrade:</p>
-        <pre>occ upgrade
+        <pre><code>occ upgrade
 occ app:update --all
-occ maintenance:mode --off</pre>
+occ maintenance:mode --off</code></pre>
         <h2>Terugdraaien</h2>
         <blockquote>Als de upgrade om 21:30 niet klaar is, zetten we de back-up terug en plannen we opnieuw. Geen halve upgrade in productie.</blockquote>
         <ul>
           <li><span class="cn-hex"></span><span>Back-up terugzetten, 20 minuten</span></li>
           <li><span class="cn-hex"></span><span>Fatima bellen, de melding aanpassen</span></li>
         </ul>
+        </div>
       </div>
-    </div>
+    </section>
+    
   </main>
-  
 
   
 

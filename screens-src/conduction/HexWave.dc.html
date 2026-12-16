@@ -15,12 +15,16 @@
    front van licht van die cel naar buiten. Elke cel wacht haar afstand tot de oorsprong gedeeld door
    --hw-speed (px per seconde), dus het front is een cirkel, nooit een zeshoekige ring.
    Hartslag: een sterke slag, 0,25 s later een zachtere, dan rust; één cyclus per --hw-period (1 s, 60 bpm).
+   De slag is het sterkst bij het embleem en dooft met de afstand: elke cel krijgt een factor --hw-f, een smoothstep
+   van 1 bij de oorsprong naar 0 op --hw-fade-radius (px, unitless), die alle standen van de hartslag schaalt.
+   Vlak bij het embleem slaan de cellen dus voluit, halverwege de straal op de helft, en voorbij de straal
+   blijven alleen de rasterlijnen staan. De ouder zet --hw-fade-radius per formaat (1000 zonder opgave; kleiner op een telefoon of in een banner).
    Hoogste stand: #dce3f0 op 14 % over kobalt wordt ongeveer #3b5c99, wit houdt daar 6,6:1 en #dce3f0 5,1:1,
    dus elk frame haalt AA. Alleen CSS, geen script. */
 .cn-hw{position:absolute;inset:0;overflow:hidden;pointer-events:none;--hw-speed:700;--hw-period:1s;--hw-gap:1.5px}
 .cn-hw svg{position:absolute;display:block}
-.cn-hw use{fill:#dce3f0;fill-opacity:0;stroke:#1b3a75;stroke-width:var(--hw-gap);animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
-@keyframes cn-hw-beat{0%{fill-opacity:0}7%{fill-opacity:0.14}20%{fill-opacity:0.02}26%{fill-opacity:0.02}33%{fill-opacity:0.08}48%{fill-opacity:0}100%{fill-opacity:0}}
+.cn-hw use{--hw-t:clamp(0, var(--hw-d) / var(--hw-fade-radius, 1000), 1);--hw-f:calc(1 - var(--hw-t) * var(--hw-t) * (3 - 2 * var(--hw-t)));fill:#dce3f0;fill-opacity:0;stroke:#1b3a75;stroke-width:var(--hw-gap);animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
+@keyframes cn-hw-beat{0%{fill-opacity:0}7%{fill-opacity:calc(0.14 * var(--hw-f))}20%{fill-opacity:calc(0.02 * var(--hw-f))}26%{fill-opacity:calc(0.02 * var(--hw-f))}33%{fill-opacity:calc(0.08 * var(--hw-f))}48%{fill-opacity:0}100%{fill-opacity:0}}
 /* The emblem is one cell, inset by the grid's gap on all six sides: a hex inset by g shrinks its width by 2g and its height by 2g * 2/sqrt(3). */
 .cn-hw-logo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);display:block;width:calc(var(--hw-cell-w) - 2 * var(--hw-gap));height:calc(var(--hw-cell-h) - 2.3094 * var(--hw-gap))}
 .cn-hw-logo img{display:block;width:100%;height:100%}

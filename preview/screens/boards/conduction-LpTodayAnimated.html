@@ -21,7 +21,7 @@ a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
 .cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
 /* Vandaag eerst on the heartbeat grid: the emblem cell leads the greeting and is the origin of the waves,
    which run behind the greeting and the card across the whole banner. */
-.cn-tfa{position:relative;overflow:hidden;box-sizing:border-box;width:100%;container-type:inline-size;background:var(--sc-primary, #21468b);color:#ffffff;border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr);gap:32px;align-items:center;font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;--hw-ox:62px;--hw-oy:50%}
+.cn-tfa{position:relative;overflow:hidden;box-sizing:border-box;width:100%;container-type:inline-size;background:var(--sc-primary, #21468b);color:#ffffff;border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(360px,1fr);gap:32px;align-items:center;font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;--hw-ox:62px;--hw-oy:50%;--hw-fade-radius:900}
 .cn-tfa-text{position:relative;display:flex;flex-direction:column;gap:12px;min-width:0;padding-left:84px}
 .cn-tfa-eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-primary-light, #dce3f0)}
 .cn-tfa h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
@@ -42,7 +42,7 @@ a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
 .cn-tfa-item:hover .t{color:var(--sc-primary, #21468b)}
 .cn-tfa-item:hover .r{color:var(--sc-work-text, #152d5c)}
 @container (max-width:1200px){.cn-tfa-item{grid-template-columns:28px minmax(0,1fr);gap:4px 14px;align-items:start}.cn-tfa-item .n{grid-row:span 2;margin-top:2px}.cn-tfa-item .r{grid-column:2;text-align:left;white-space:normal}.cn-tfa-item .t{white-space:normal}}
-@media (max-width:720px){.cn-tfa{grid-template-columns:1fr;gap:20px;padding:20px;--hw-ox:50px;--hw-oy:54px}.cn-tfa-text{padding-left:0;padding-top:76px}.cn-tfa h1{font-size:26px}.cn-tfa-card{padding:14px 16px 4px}}
+@media (max-width:720px){.cn-tfa{grid-template-columns:1fr;gap:20px;padding:20px;--hw-ox:50px;--hw-oy:54px;--hw-fade-radius:480}.cn-tfa-text{padding-left:0;padding-top:76px}.cn-tfa h1{font-size:26px}.cn-tfa-card{padding:14px 16px 4px}}
 .cn-tfa-item{animation:cn-tfa-in 320ms cubic-bezier(0.2,0,0,1) both}
 .cn-tfa-card li:nth-child(2) .cn-tfa-item{animation-delay:70ms}.cn-tfa-card li:nth-child(3) .cn-tfa-item{animation-delay:140ms}
 @keyframes cn-tfa-in{from{opacity:0;transform:translateY(6px)}}
@@ -57,12 +57,16 @@ a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
    front van licht van die cel naar buiten. Elke cel wacht haar afstand tot de oorsprong gedeeld door
    --hw-speed (px per seconde), dus het front is een cirkel, nooit een zeshoekige ring.
    Hartslag: een sterke slag, 0,25 s later een zachtere, dan rust; één cyclus per --hw-period (1 s, 60 bpm).
+   De slag is het sterkst bij het embleem en dooft met de afstand: elke cel krijgt een factor --hw-f, een smoothstep
+   van 1 bij de oorsprong naar 0 op --hw-fade-radius (px, unitless), die alle standen van de hartslag schaalt.
+   Vlak bij het embleem slaan de cellen dus voluit, halverwege de straal op de helft, en voorbij de straal
+   blijven alleen de rasterlijnen staan. De ouder zet --hw-fade-radius per formaat (1000 zonder opgave; kleiner op een telefoon of in een banner).
    Hoogste stand: var(--sc-primary-light, #dce3f0) op 14 % over kobalt wordt ongeveer #3b5c99, wit houdt daar 6,6:1 en var(--sc-primary-light, #dce3f0) 5,1:1,
    dus elk frame haalt AA. Alleen CSS, geen script. */
 .cn-hw{position:absolute;inset:0;overflow:hidden;pointer-events:none;--hw-speed:700;--hw-period:1s;--hw-gap:1.5px}
 .cn-hw svg{position:absolute;display:block}
-.cn-hw use{fill:var(--sc-primary-light, #dce3f0);fill-opacity:0;stroke:var(--sc-primary-deep, #1b3a75);stroke-width:var(--hw-gap);animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
-@keyframes cn-hw-beat{0%{fill-opacity:0}7%{fill-opacity:0.14}20%{fill-opacity:0.02}26%{fill-opacity:0.02}33%{fill-opacity:0.08}48%{fill-opacity:0}100%{fill-opacity:0}}
+.cn-hw use{--hw-t:clamp(0, var(--hw-d) / var(--hw-fade-radius, 1000), 1);--hw-f:calc(1 - var(--hw-t) * var(--hw-t) * (3 - 2 * var(--hw-t)));fill:var(--sc-primary-light, #dce3f0);fill-opacity:0;stroke:var(--sc-primary-deep, #1b3a75);stroke-width:var(--hw-gap);animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
+@keyframes cn-hw-beat{0%{fill-opacity:0}7%{fill-opacity:calc(0.14 * var(--hw-f))}20%{fill-opacity:calc(0.02 * var(--hw-f))}26%{fill-opacity:calc(0.02 * var(--hw-f))}33%{fill-opacity:calc(0.08 * var(--hw-f))}48%{fill-opacity:0}100%{fill-opacity:0}}
 /* The emblem is one cell, inset by the grid's gap on all six sides: a hex inset by g shrinks its width by 2g and its height by 2g * 2/sqrt(3). */
 .cn-hw-logo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);display:block;width:calc(var(--hw-cell-w) - 2 * var(--hw-gap));height:calc(var(--hw-cell-h) - 2.3094 * var(--hw-gap))}
 .cn-hw-logo img{display:block;width:100%;height:100%}

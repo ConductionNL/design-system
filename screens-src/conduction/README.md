@@ -405,6 +405,20 @@ Nextcloud Notities (`notes`) in the Conduction shell, the row `rowCnNotes`: five
 | the settings dialog: one head, nav column and content on one ground, Storage with folder and extension, Editor with three radios and a switch | `NcAppSettingsDialog` with Notes' `AppSettings`: `NcInputField`, `NcSelect`, `NcCheckboxRadioSwitch` | as Talk | as Talk |
 | the phone: the list as a screen, the note with a shorter toolbar (back, heading, bold, italic, the state hex, read only, favourite, details, more) | the same under `max-width: 1024px` | | |
 
+## Tabellen (16 Dec 2026)
+
+Nextcloud Tabellen (`tables`) in the Conduction shell, the row `rowCnTables`: five boards on the part `TablesApp` (`side="open"`, `dialog="ja"`, `view="table|side"`, `dark="ja"`, `phone="ja"`). `TlTable` is the table Issues, `TlRow` a row as a dialog, `TlSidebar` the sharing and views sidebar, `TlTableDark` the table and the sidebar in the dark tokens, `TlPhone` the table as a list and the sidebar at 390 px. No Zuiddrecht board existed for Tables; the structure is Tables 0.9 on Nextcloud 34, with Conduction's issue table as the content (the Dossiq issue case type is the planned home, Tables is where it lives today).
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the navigation: the large New table button, applications, tables with their views indented and counters, shared with me, import | `NcAppNavigation` with `NcAppNavigationNew` (44 px), `NavigationContextItem`, `NavigationTableItem` with `NavigationViewItem` children, `NcAppNavigationCaption`; the emoji sits in a hex instead of the round icon | open row cobalt-100 with the rail | cobalt-800, open row cobalt-700 |
+| the head: emoji hex, name, count in mono, New row compact, share and more as 44 px icons; the views as tabs with counters | `MainWrapper` header with `TableTitle`, the views as `NcAppSidebarTab`-style tabs with the 3 px line | New row white on cobalt | cobalt-900 on cobalt-300 |
+| search, Filter, Sort as compact ghosts, the selection count in mono | `Options` toolbar: `NcTextField`, `NcActions` for filter and sort as `NcButton size="small"` | edges cobalt-300 on white | cobalt-300 on cobalt-800 |
+| the grid: column heads in mono, the selection checkbox, number in mono, title bold, select columns as chips, user column as a hex avatar, date in mono (orange when late) | `CustomTable` (`NcTable`) with `TableCellSelection`, `TableCellUsergroup`, `TableCellDatetime`; chips are `NcChip` on cobalt-100 (cobalt for the active status, coral-600 for high, forest-500 for closed) | selected row cobalt-100 with the rail | chips cobalt-700 with white, high KNVB orange with cobalt-900, closed forest-300 with cobalt-900 |
+| the row dialog: title and last change, two columns of fields, description at full width, Delete row, Cancel and Save as 44 px | `EditRow` in `NcDialog` with `ColumnFormComponent` per column (`NcInputField`, `NcSelect` with chips, `NcDateTimePicker`, `NcTextArea`) | white card over the dimmed table | cobalt-800 card |
+| the sidebar: emoji hex, name, description, tabs Share, Views, Applications, the share field, shares with a permission select, the views with counters, New view | `NcAppSidebar` with `SidebarSharing` (`ShareForm`, `ShareList`), the views list from `NavigationViewItem`, `SidebarIntegration` for applications | | |
+| the phone: the grid folds into a list (number, title, priority and status chips, due date in mono); the sidebar as a screen of its own | `CustomTable` under `max-width: 1024px` folds this way by design: no horizontal scroll on a phone | | |
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

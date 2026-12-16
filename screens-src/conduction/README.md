@@ -334,6 +334,22 @@ What each part maps to in Nextcloud, and which tokens it takes (the values are i
 
 Rules this row adds, all on the tokens above: a toolbar button is compact (36 px drawn, a 44 px hit area through `::before`), the large 44 px button is for a page-level primary action only; the sidebar is 360 px; a counter is a pill, a mention counter is the one orange of the list; the dark tokens are the `:root[data-theme="dark"]` block of `tokens.css` (ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200, link cobalt-200, accent KNVB orange, status in the -300 step); the top bar stays cobalt in dark, as the header does in Nextcloud.
 
+## Bestanden (16 Dec 2026)
+
+Nextcloud Bestanden (`files`) in the Conduction shell, the row `rowCnFiles`: five boards on the part `FilesApp` (`side="open"`, `dialog="ja"`, `dark="ja"`, `phone="ja"` with `view="list"` or `view="side"`), the same pattern as `TalkApp`. `FlList` is the list of a client folder, `FlSidebar` the Share sidebar on a file, `FlMove` the file picker Move or copy as a dialog, `FlSidebarDark` the sidebar in the dark tokens, `FlPhone` the list and the sidebar at 390 px.
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the navigation: All files, Personal files, Recent, Favourites and Shared with counters, Tags, the group Clients, the quota bar, the settings | `NcAppNavigation` with `NcAppNavigationItem`, `NcAppNavigationCaption` for Klanten, `NcAppNavigationSettings` | white, the open row cobalt-100 with the rail, counters cobalt-700 on cobalt-100, quota bar cobalt on cobalt-100 | cobalt-800, open row cobalt-700, quota bar cobalt-300 on cobalt-700 |
+| the path bar: home, folder crumbs, the compact New button of 36 px, grid and more as 44 px icon buttons | `BreadCrumbs` with `NcBreadcrumb`, the New button is `NcActions` with a `primary` trigger, `size="small"` | white, crumbs cobalt-700, the current one cobalt-900, New white on cobalt | cobalt-800, New cobalt-900 on cobalt-300 |
+| the filter chips Type, Modified, People and the count in mono | `FileListFilters` with `NcChip`; a pressed chip is cobalt | edge cobalt-400 on the cobalt-50 ground (cobalt-300 there fails 3 : 1), pressed white on cobalt | edge cobalt-300 on cobalt-900, pressed cobalt-900 on cobalt-300 |
+| the list in a white card: checkbox, name with a 32 px hex icon, share and more as 40 px icon buttons in the row, size in mono, modified | `FileList` with `FileEntry`; the hex icon replaces the square mime icon (folder cobalt with a white glyph, file cobalt-100 with a cobalt-600 glyph) | selected row cobalt-100 with the rail and a ticked cobalt checkbox, size cobalt-400 (cobalt-700 on the selected row) | card cobalt-800, selected row cobalt-700, folder hex cobalt-300 |
+| the sidebar head: 48 px hex icon, name, size and date in mono, the star, the compact hex close | `NcAppSidebar` with `name`, `subname` and the star as `NcButton` in `secondary-actions` | star KNVB orange when set | the same |
+| the tabs Share, Activity, Versions | `NcAppSidebarTab` with the 3 px line under the label | as Talk | as Talk |
+| the Share tab: the search field, the internal link row, the shares with a hex avatar and a compact permission select, the ghost Create a public link | `SharingTab` with `SharingInput`, `SharingEntryInternal`, `SharingEntry` (`NcActions` for the permission), `SharingLinkList` | edge cobalt-300 on white | edge cobalt-300 on cobalt-800 |
+| the file picker: title, subtitle, the path, folder rows with hex icons, the chosen folder on cobalt-100, New folder at the left and Copy to and Move to as 44 px buttons | `FilePicker` of `@nextcloud/dialogs` in `NcDialog`; the two 44 px buttons are the dialog's page-level primary actions, so they are not compact | white card over the cobalt-900 backdrop at 60 % | cobalt-800 card |
+| the phone: the list at full width without columns (size and date under the name in mono), the share and checkbox columns gone, more stays; the sidebar as a screen of its own with a back arrow | the same components under `max-width: 1024px` | as above | as above |
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

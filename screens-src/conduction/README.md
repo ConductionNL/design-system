@@ -432,6 +432,21 @@ Nextcloud Deck in the Conduction shell, the row `rowCnDeck`: five boards on the 
 | the card sidebar: title field, list and author line, tabs Details, Attachments, Comments, Timeline; labels, assigned, due, project, description, checklist with bar, last comment; Archive and Move to Done | `CardSidebar` (`NcAppSidebar`) with `CardSidebarTabDetails` (`TagSelect`, `AssignmentSelect`, `DueDateSelect`, `ProjectPicker`, `Description` with a checklist), `CardSidebarTabAttachments`, `CardSidebarTabComments`, `CardSidebarTabActivity` | fields with a cobalt-300 edge | on cobalt-800 |
 | the phone: the board as lists of 300 px side by side (swipe), the card as a screen of its own | the same under `max-width: 1024px` | | |
 
+## Contacten (16 Dec 2026)
+
+Nextcloud Contacten (`contacts`) in the Conduction shell, the row `rowCnContacts`: five boards on the part `ContactsApp` (`edit="ja"`, `dialog="ja"`, `view="list|detail"`, `dark="ja"`, `phone="ja"`). `CtContact` is the list with a client's contact, `CtEdit` the contact being edited, `CtImport` the vCard import as a dialog, `CtContactDark` the list and the contact in the dark tokens, `CtPhone` the list and a contact at 390 px. No board existed for Contacts anywhere; the structure is Contacts 7 on Nextcloud 34.
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the navigation: the large New contact button, All contacts, Recent, Not grouped, the groups, the teams, Import and Address books | `NcAppNavigation` with `NcAppNavigationNew` (44 px), `RootNavigation` with `GroupNavigationItem`, `CircleNavigationItem` (a team shows its hex), `SettingsSection` | open row cobalt-100 with the rail | cobalt-800, open row cobalt-700 |
+| the list of 340 px: search, sort, letter heads in mono, rows with hex avatar, name, organisation and job title | `ContactsList` with `ContactsListItem` (`NcListItem`); the letter heads are the virtual list's group labels | open row cobalt-100 with the rail, colleagues on cobalt | cobalt-700, colleagues cobalt-300 |
+| the contact head: 72 px hex avatar, name, job title and organisation, Mail (primary), Talk and Edit (ghost) compact, more | `ContactDetails` header with `ContactDetailsAvatar`, the actions as `NcButton size="small"` and `NcActions` | white | cobalt-800 |
+| the fields as rows: icon, label with the kind in mono, value, action icon; in edit mode a field with a delete button and the row Add field | `ContactDetailsProperty` with `PropertyText`, `PropertyMultipleText`, `PropertyDateTime`, `PropertySelect`; the add row is `AddNewProp` | links cobalt, labels cobalt-400, field edge cobalt-300 | links cobalt-200 |
+| the cards Groups (chips), At Conduction (related contacts), Address book (mono) | `ContactDetails` side column: `NcSelect` groups as chips, `PropertyRelated`, addressbook meta | | |
+| the edit bar: Delete contact, Cancel and Save as 44 px | `ContactDetails` edit footer with `NcButton` | | |
+| the import dialog: drop zone, chosen file with hex extension, address book select, update switch, Cancel and Import as 44 px | `ImportScreen` in `NcDialog` with `NcSelect` and `NcCheckboxRadioSwitch` | dashed cobalt-300 edge on white (shape) | on cobalt-800 |
+| the phone: the list as a screen, the contact with a 56 px avatar, the two buttons across the width, the fields without a label | the same under `max-width: 1024px` | | |
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

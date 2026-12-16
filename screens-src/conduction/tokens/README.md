@@ -268,3 +268,7 @@ Deck (16 Dec 2026): the pairs this row adds, measured.
 Contacten (16 Dec 2026): the pairs this row adds, measured.
 
 
+
+Talk follows the real markup (16 Dec 2026): the pairs this row adds, measured.
+
+

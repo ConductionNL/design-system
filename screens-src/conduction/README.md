@@ -290,6 +290,50 @@ What exists on `development` today: `CnSetupWizard` has a `choice` step whose ca
 
 What this replaces in Launchpad's manifest: the `demo-data` choice step with `loadAction` becomes `{ "id": "examples", "type": "example-sets", "loadAction": "load-example-set", "removeAction": "remove-example-set" }`, and the `done` step gets `summaryEditable: true`.
 
+## Talk (16 Dec 2026)
+
+Ruben, 16 Dec: the demo on Nextcloud 34 with thematiq `conduction-new` showed Talk patched where it was visibly broken and nothing else, because no board said what Talk should look like. The row `rowCnTalk` is that canon: Nextcloud Talk (`spreed`) in the Conduction shell, the real Nextcloud 34 structure (app navigation at the left, the conversation in the middle, `NcAppSidebar` at the right), six boards on one part.
+
+| board | what it is |
+|---|---|
+| `TkConversation` | the open conversation at 1440: the list at the left, the head, the message stream with every markdown form Talk renders, the composer |
+| `TkSidebar` | the same with the sidebar open on Deelnemers |
+| `TkSettings` | the conversation settings dialog over the dimmed conversation |
+| `TkConversationDark`, `TkSidebarDark` | the first two in the dark tokens of `tokens.css` (`:root[data-theme="dark"]`) |
+| `TkConversationPhone` | the list and an open conversation at 390 px, two screens of 844 under each other |
+
+All six are one part:
+
+| part | `dc-import` | props | what it is |
+|---|---|---|---|
+| `TalkApp` | `<dc-import name="TalkApp" side="open" hint-size="100%,936px"></dc-import>` under a `Header` with `app="Talk"` and `create="uit"`, in a flex column of 1000 px | `side="open"` (the sidebar), `settings="ja"` (the dialog, drawn over the header too), `dark="ja"`, `phone="ja"` with `view="list"` or `view="chat"` | the whole Talk body: the navigation of 300 px, the conversation, the sidebar of 360 px, the dialog |
+
+What each part maps to in Nextcloud, and which tokens it takes (the values are in `tokens/README.md`; the dark values in the block below):
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the list head: search, filter, new conversation on one centre line, 16 px under the bar | `NcAppNavigation` with Talk's `SearchBox`, the filter `NcActions` and the `NcButton` New conversation, all 44 px tall and centred in one 44 px row | field edge cobalt-300 on white, icons cobalt-700 | field edge cobalt-300 on cobalt-800, icons cobalt-100 |
+| a conversation row: 40 px hex avatar, name, last message, time in mono, counter | `NcListItem` with `NcAvatar` and `NcCounterBubble`; the open row is `active` | the open row cobalt-100 with the 3 px cobalt rail, its meta cobalt-700 (cobalt-400 fails there); counter white on cobalt, a mention white on coral-600 | the open row cobalt-700, counter cobalt-900 on cobalt-300, a mention cobalt-900 on KNVB orange |
+| the head: avatar, name, one line of description with markdown | Talk's `TopBar` with `ConversationIcon` and the description through `NcRichText` | name cobalt-900, description cobalt-400 with bold in cobalt-700 and the link in cobalt | name white, description cobalt-200, link cobalt-200 |
+| Start gesprek and the calendar: compact buttons of 36 px in a 44 px hit area | `NcButton size="small"` (`variant="primary"` for the call, `secondary` icon-only for the schedule), then `NcActions` for search, settings and the sidebar toggle | white on cobalt; the ghost one cobalt on white with a cobalt-300 edge | cobalt-900 on cobalt-300; the ghost one cobalt-300 on cobalt-800 |
+| a message of someone else: 36 px hex avatar, name and time, the bubble at the left | `MessagesGroup` with `Message`; the body through `NcRichText` with `useMarkdown` | white bubble with a cobalt-200 hairline, text cobalt-700 | cobalt-800 bubble with a cobalt-600 hairline, text cobalt-100 |
+| an own message: no avatar, at the right, the bubble on cobalt-100 | the same, `isOwnMessage` | cobalt-100, text cobalt-700, bold cobalt-900 | cobalt-700, text cobalt-100, bold white |
+| a numbered list: pointy-top hex numbers | `NcRichText` `ol`; the hex number is CSS (`::before` with `clip-path`) | white on cobalt, 11 px mono bold | cobalt-900 on cobalt-300 |
+| a bulleted list: 10 x 12 hex bullets | `NcRichText` `ul`; a `::marker` cannot be a hex, so it is a `::before` | cobalt on white / on cobalt-100 | cobalt-300 on cobalt-800 / on cobalt-700 |
+| a code block | `NcRichText` `pre` | cobalt-100 on cobalt-900 (the kit's code block) | the same, with a cobalt-600 edge so it separates from cobalt-800 |
+| a quote: 3 px rail, the quoted name bold, the text muted | Talk's `Quote` | rail cobalt-400, text cobalt-400 | rail cobalt-300, text cobalt-200 |
+| reactions: 28 px pills, your own with a cobalt edge | `Reactions` with `NcButton` pills | text cobalt-700 on white; own pill on cobalt-100 with a cobalt edge | cobalt-100 on cobalt-800; own pill on cobalt-700 with a cobalt-300 edge |
+| the read marker: the check and a mono line | `MessageButtonsBar` read status (`check`, `check-all`) | cobalt-400 mono, the check-all icon cobalt | cobalt-200, the icon cobalt-300 |
+| a day separator | `MessagesList` date separator | mono cobalt-400 between cobalt-200 hairlines | cobalt-200 between cobalt-600 hairlines |
+| the composer: attachment, then the field with the emoji button inside it at the left, voice at the right, then the send button | `NewMessage` with `NcEmojiPicker` and `NcActions` for the attachment; the emoji button is `position: static` inside the field, not absolute over the placeholder | field white with a cobalt-400 edge (it sits on cobalt-50, where cobalt-300 reaches 2.69 : 1), send white on cobalt | field cobalt-800 with a cobalt-300 edge, send cobalt-900 on cobalt-300 |
+| the sidebar head: 48 px avatar, name, description, the compact hex close | `NcAppSidebar` header; the close is the compact hex of the dialog section (28 x 32.3 in 44) | as the dialog | the ring's inner band white instead of cobalt-900 |
+| the tabs Deelnemers and Gedeelde objecten: icon and label, 44 px, the active line under the label | `NcAppSidebarTab`; the tab row is `align-items: stretch`, the line is `box-shadow: inset 0 -3px 0` on the tab itself, so it sits at the bottom edge and never through the label | cobalt-700 label, active cobalt with the cobalt line, counter cobalt-700 on cobalt-100 (active white on cobalt) | cobalt-100 label, active cobalt-300 |
+| the participant: 40 px hex avatar with readable initials, a status hex at its corner, name, status line, Moderator in mono | `ParticipantsTab` with `Participant`; the status hex replaces the round `NcUserStatusIcon` | initials cobalt-600 on cobalt-100 at 13 px bold (8.53 : 1, never cobalt-300); online forest-500, busy coral-600, offline cobalt-300, each with a white ring hex behind it | initials white on cobalt-700; forest-300, coral-300, cobalt-300 with a cobalt-800 ring |
+| the settings dialog: 960 x 720, the title full width in its own head, the nav column and the content on one ground with a hairline between them | `NcAppSettingsDialog` with `NcAppSettingsSection`; the head is a grid row across both columns so the title is never clipped by the nav column, and nav and content share `surface-card` | white, title cobalt-900, nav current row cobalt-100 with the rail | cobalt-800 for both columns, never cobalt-900 for one of them |
+| radios and switches | `NcCheckboxRadioSwitch` (`type="radio"`, `type="switch"`) | edge cobalt-300, checked cobalt with a white dot, the switch cobalt with a white knob | edge cobalt-300, checked cobalt-300 with a cobalt-900 dot |
+
+Rules this row adds, all on the tokens above: a toolbar button is compact (36 px drawn, a 44 px hit area through `::before`), the large 44 px button is for a page-level primary action only; the sidebar is 360 px; a counter is a pill, a mention counter is the one orange of the list; the dark tokens are the `:root[data-theme="dark"]` block of `tokens.css` (ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200, link cobalt-200, accent KNVB orange, status in the -300 step); the top bar stays cobalt in dark, as the header does in Nextcloud.
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

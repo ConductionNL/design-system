@@ -101,6 +101,26 @@ RIJKSHUISSTIJL_ROLES = {
     '#01689b': 'link',           # donkerblauw-500: links
     '#c64e0b': 'buildiq',
 }
+# Provincie Zeeland literal -> theme role, for the boards under screens-src/zeeland/. The values are the six
+# colours of the province's Beknopte huisstijlwijzer (May 2025): zee, meekrap and land, each light and dark,
+# plus the greys zeeland.nl draws its grounds and lines with. Every pair measured AA, see ZeelandSet.buildnote.md.
+ZEELAND_ROLES = {
+    '#c2004b': 'primary',        # meekrap licht: the primary button, the badge, the active rail
+    '#9d0318': 'primary-deep',   # meekrap donker: hover, meekrap as text on a tint
+    '#fbe9ef': 'primary-light',  # meekrap tint: the selected row, a soft badge ground
+    '#6d6152': 'accent',         # land donker: secondary chips, the "land" half of a motif
+    '#82755a': 'accent-deep',    # land licht: a chip edge, never small text
+    '#4f5f7a': 'link',           # zee licht (the guide's value): links, eyebrows, secondary buttons, the tide lines
+    '#3d4853': 'work-ink',       # zee donker: headings, body text, the dark panel
+    '#2b333c': 'work-text',      # deeper zee for small bold text on the light ground
+    '#53606e': 'work-muted',     # muted text (6.2:1 on white, 5.5:1 on the ground)
+    '#ced5dd': 'work-line',      # hairlines, card edges
+    '#eff1f4': 'work-soft',      # zee-grijs: the top bar, row hover, the sign-in ground
+    '#f5f6f8': 'work-ground',    # the page ground of the workplace
+    '#e3e7ec': 'work-chip',      # chips, the disabled control
+    '#6b7a8a': 'work-field',     # a field's edge (4.3:1 on white)
+    '#c64e0b': 'buildiq',
+}
 # Zuidwaard Installatietechniek literal -> theme role, for the boards under screens-src/zuidwaard/. The
 # literals are Conduction's own design for the fictitious installation company of the workspace-demo business
 # setup (the `zuidwaard` thematiq set): navy for every action, sun orange as the one accent (never a button),
@@ -236,6 +256,7 @@ PALETTES = {
     'rijkshuisstijl': {'roles': RIJKSHUISSTIJL_ROLES, 'font': 'Fira Sans'},
     'zuidwaard': {'roles': ZUIDWAARD_ROLES, 'font': 'Source Sans 3'},
     'vng': {'roles': VNG_ROLES, 'font': 'Nunito Sans'},
+    'zeeland': {'roles': ZEELAND_ROLES, 'font': 'Barlow'},
 }
 SVG_PAINT = ('fill', 'stroke', 'stop-color')
 AI_CHAT_BUTTON = 'AiChatButton'  # the shared part document() adds to every board inside Nextcloud

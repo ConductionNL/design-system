@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Provincie Zeeland: het getij, vijf lijnen die ademen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* Het getij: vijf eigen golflijnen, getekend naar het lijnenspel van de provincie (het getij, het samenspel
+   van land en water). Eén herbruikbaar stuk, de achtergrond van een vlak. De ouder zet position:relative en
+   overflow:hidden. Elke lijn stijgt 8 px en zakt weer in twaalf seconden, elk met een eigen vertraging, dus de
+   lijnen lopen nooit gelijk: vloed en eb. Alleen transform en opacity, geen script. Met prefers-reduced-motion
+   staan de lijnen stil op halftij en het beeld is af. */
+.zl-tide{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.zl-tide svg{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;overflow:visible}
+.zl-tide path{fill:none;stroke:var(--zl-tide-ink,#4f5f7a);stroke-width:var(--zl-tide-w,2);stroke-linecap:round;opacity:var(--zl-tide-o,0.75);animation:zl-tide 12s ease-in-out infinite both;transform-box:fill-box;transform-origin:center}
+.zl-tide path:nth-child(1){animation-delay:0s}
+.zl-tide path:nth-child(2){animation-delay:-2.4s}
+.zl-tide path:nth-child(3){animation-delay:-4.8s}
+.zl-tide path:nth-child(4){animation-delay:-7.2s}
+.zl-tide path:nth-child(5){animation-delay:-9.6s}
+@keyframes zl-tide{0%{transform:translateY(4px);opacity:var(--zl-tide-o,0.75)}50%{transform:translateY(-4px);opacity:calc(var(--zl-tide-o,0.75) + 0.15)}100%{transform:translateY(4px);opacity:var(--zl-tide-o,0.75)}}
+@media (prefers-reduced-motion:reduce){.zl-tide path{animation:none;transform:none}}
+</style>
+</helmet>
+<div class="zl-tide" aria-hidden="true">
+  <svg viewBox="0 0 {{ width }} {{ height }}" preserveAspectRatio="none">
+    <sc-for list="{{ lines }}" as="l" hint-placeholder-count="5">
+      <path d="{{ l.d }}"></path>
+    </sc-for>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"width":{"editor":"text","default":"1000"},"height":{"editor":"text","default":"260"},"lines":{"editor":"text","default":"5"},"gap":{"editor":"text","default":"28"},"$preview":{"width":1000,"height":260}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+    const width = num(p.width, 1000), height = num(p.height, 260), count = num(p.lines, 5), gap = num(p.gap, 28);
+    const f = (n) => n.toFixed(1).replace(/\.0$/, '');
+    // One wave per line: a run of cubic curves, each line a little flatter and lower than the one above it,
+    // so the set reads as the tide drawing back over the flats, not as a ruled pattern.
+    const lines = [];
+    const seg = width / 4;
+    for (let i = 0; i < count; i++) {
+      const base = height - 20 - (count - 1 - i) * gap;
+      const amp = 18 - i * 2.2;
+      const shift = i * seg * 0.18;
+      let d = `M${f(-shift)} ${f(base)}`;
+      for (let k = 0; k < 6; k++) {
+        const x0 = -shift + k * seg;
+        d += ` C${f(x0 + seg * 0.3)} ${f(base - amp)}, ${f(x0 + seg * 0.7)} ${f(base + amp)}, ${f(x0 + seg)} ${f(base)}`;
+      }
+      lines.push({ d });
+    }
+    return { lines, width: f(width), height: f(height) };
+  }
+}
+</script>
+</body>
+</html>

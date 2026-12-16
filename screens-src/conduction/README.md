@@ -462,6 +462,10 @@ The personal settings of Nextcloud (`settings`) in the Conduction shell, the row
 | Appearance: three theme radio cards with a miniature, high contrast and less motion switches, the accent hexes, font and background | `theming` personal settings: `ItemPreview` per theme as a radio card, `UserThemes` switches, `UserPrimaryColor` as hex swatches, `BackgroundSettings`, the dyslexia font switch | chosen card 2 px cobalt edge on cobalt-50 | 2 px cobalt-300 edge on cobalt-900 |
 | the phone: the sections as a list, the page in one column with the scope button beside each field | the same under `max-width: 1024px` | | |
 
+## Talk follows the real markup (16 Dec 2026)
+
+Ruben, 16 Dec: the boards must be buildable pixel perfect with CSS alone, so each part has to map to an element the real app renders. The Talk boards were redrawn on the DOM of Talk 24.0.8 on the conduction demo (dumps in the lane's `scratchpad/real/dom/talk-*.json`), with the look unchanged. What moved: the rows Startpagina and Lijnen under the search (they exist), no timestamp in a conversation row (none exists), the top bar in the app's order (navigation toggle, avatar, name and plain-text description, calendar, Start oproep, more; the header itself opens the sidebar), own messages carry their avatar at the right, the time and the read check sit inside the bubble bottom right, the code block has its copy button, the sidebar head is compact (name, search, close), the tabs carry their count in the label, the settings title lives in the navigation column of 232 px, and the phone list is the navigation drawer over the chat. The exact selectors and CSS per part are in `TalkApp.buildmap.md`, with the five parts that need markup.
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

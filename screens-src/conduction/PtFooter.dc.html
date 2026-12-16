@@ -16,9 +16,20 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
 .cn-pf a{font-size:14px;font-weight:500;color:#152d5c;text-decoration:none}
 .cn-pf a:hover{color:#c64e0b}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* dark="ja": cobalt-800 ground, cobalt-100 links, cobalt-200 mono, forest-300 status */
+.cn-pf[data-dark="true"]{background:#102246!important;color:#dce3f0!important;border-top-color:#1b3a75!important}
+.cn-pf[data-dark="true"] a{color:#dce3f0}
+.cn-pf[data-dark="true"] a:hover{color:#ffffff}
+.cn-pf[data-dark="true"] img{filter:brightness(0) invert(1);opacity:.8}
+.cn-pf[data-dark="true"] :is(a):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+.cn-pf[data-dark="true"] span[style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-pf[data-dark="true"] span[style*="color: #2c5a2a"] .cn-hex{background:#7daa7c!important}
+.cn-pf[data-dark="true"] span[style*="IBM Plex Mono"]{color:#b6c2dd!important}
 </style>
 </helmet>
-<div role="contentinfo" class="cn-pf" style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; width: 100%; box-sizing: border-box; background: #ffffff; border-top: 1px solid #b6c2dd">
+<div role="contentinfo" class="cn-pf" data-dark="{{ dark }}" style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; width: 100%; box-sizing: border-box; background: #ffffff; border-top: 1px solid #b6c2dd">
   <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
     <a href="#" aria-label="Conduction" style="display: inline-flex"><img src="/_blob/cn-emblem-grijs" data-sc-logo="emblem-grijs" alt="" style="height: 28px; width: 24px; display: block"></a>
     <nav aria-label="Portaalvoet" style="display: flex; gap: 24px">
@@ -29,10 +40,13 @@ a{color:#21468b}a:hover{color:#c64e0b}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":73}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"text","default":""},"$preview":{"width":1440,"height":73}}'>
 class Component extends DCLogic {
   renderVals() {
-    return { links: ['Status', 'Support', 'Documentatie', 'Privacy', 'Voorwaarden'] };
+    return {
+      links: ['Status', 'Support', 'Documentatie', 'Privacy', 'Voorwaarden'],
+      dark: ['ja', 'true', 'yes'].includes(String(this.props.dark ?? '').toLowerCase()) ? 'true' : 'false'
+    };
   }
 }
 </script>

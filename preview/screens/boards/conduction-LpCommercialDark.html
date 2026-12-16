@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkplek: dashboard Commercieel in donkere modus</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--sc-work-muted, #4d69a4)}
+.cn-num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cn-card{background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column}
+.cn-wh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px}
+.cn-wh h2{font-size:16px;font-weight:700;color:var(--sc-work-ink, #0a172f);margin:0;display:flex;align-items:center;gap:10px}
+.cn-wh h2 .cn-hex{width:12px;height:14px;background:var(--sc-highlight, #f36c21)}
+.cn-more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--sc-primary, #21468b);text-decoration:none;white-space:nowrap}
+.cn-more:hover{color:var(--sc-accent, #c64e0b)}
+.cn-btn,.cn-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid var(--sc-primary, #21468b);background:var(--sc-primary, #21468b);color:#ffffff;font:600 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:var(--sc-primary-deep, #1b3a75);border-color:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary, #21468b)}.cn-btn-2:hover{border-color:var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-text, #152d5c);font-size:12px;font-weight:600;white-space:nowrap}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-kpi{padding:18px 20px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--sc-work-text, #152d5c)}
+.cn-kpi .v{font-size:30px;font-weight:700;letter-spacing:-0.02em;color:var(--sc-work-ink, #0a172f);line-height:1.1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cn-kpi .v2{font-size:20px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:5px}
+.cn-kpi .v2 small{font-size:13px;font-weight:600;color:#8d1720}
+.cn-kpi .d{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.cn-th{display:grid;gap:16px;align-items:center;padding:8px 20px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4)}
+.cn-lead{display:grid;grid-template-columns:minmax(0,1.4fr) 110px 170px minmax(0,1fr) 44px 110px;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid var(--sc-work-line, #b6c2dd);text-decoration:none;color:var(--sc-work-text, #152d5c);font-size:14px;min-height:56px;box-sizing:border-box}
+.cn-lead:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-work-text, #152d5c)}
+.cn-lead .cn-status{min-width:0}.cn-lead .cn-status .tx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-lead strong{color:var(--sc-work-ink, #0a172f);font-weight:600;display:block}
+.cn-lead .v{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:13px;color:var(--sc-work-ink, #0a172f);text-align:right;white-space:nowrap}
+.cn-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 20px;border-top:1px solid var(--sc-work-line, #b6c2dd);text-decoration:none;color:var(--sc-work-text, #152d5c);font-size:14px}
+.cn-row:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-work-text, #152d5c)}
+.cn-row strong{color:var(--sc-work-ink, #0a172f);font-weight:600;display:block}
+.cn-foot{padding:12px 20px;border-top:1px solid var(--sc-work-line, #b6c2dd);display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--sc-work-muted, #4d69a4)}
+.cn-leg{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--sc-work-text, #152d5c)}
+.cn-leg li{display:inline-flex;align-items:center;gap:8px}
+.cn-leg .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cn-leg .ln{width:20px;height:0;border-top:2px solid var(--sc-work-ink, #0a172f);display:inline-block}
+.cn-seg{display:inline-flex;gap:2px;padding:3px;border-radius:6px;background:var(--sc-primary-deep, #1b3a75)}
+.cn-seg button{height:32px;padding:0 14px;border:0;border-radius:4px;background:transparent;color:var(--sc-primary-light, #dce3f0);font:600 13px var(--sc-font, 'Figtree'),system-ui,sans-serif;cursor:pointer}
+.cn-seg button[aria-pressed="true"]{background:#ffffff;color:var(--sc-primary, #21468b)}
+.cn-seg button:hover{color:#ffffff}.cn-seg button[aria-pressed="true"]:hover{color:var(--sc-primary, #21468b)}
+.cn-stage{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:14px;align-items:center;padding:9px 20px;font-size:13px;color:var(--sc-work-text, #152d5c)}
+.cn-stage .bar{position:relative;height:18px;box-sizing:border-box;background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-left:0;border-radius:0 4px 4px 0}
+.cn-stage .bar .all{position:absolute;left:0;top:0;height:16px;background:var(--sc-work-field, #8095bd);border-radius:0 4px 4px 0}
+.cn-stage .bar .w{position:absolute;left:0;top:0;height:16px;background:var(--sc-primary, #21468b);border-radius:0 4px 4px 0}
+.cn-stage .n{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:12px;color:var(--sc-work-text, #152d5c);text-align:right;white-space:nowrap}
+.cn-bone{display:block;background:var(--sc-primary-light, #dce3f0);border-radius:4px}
+.cn-kpi,.cn-card,.cn-hero{animation:cn-in 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-kpis>:nth-child(2){animation-delay:50ms}.cn-kpis>:nth-child(3){animation-delay:100ms}.cn-kpis>:nth-child(4){animation-delay:150ms}.cn-kpis>:nth-child(5){animation-delay:200ms}
+.cn-grid>:nth-child(1){animation-delay:250ms}.cn-grid>:nth-child(2){animation-delay:300ms}.cn-grid>:nth-child(3){animation-delay:350ms}.cn-grid>:nth-child(4){animation-delay:400ms}.cn-grid>:nth-child(5){animation-delay:450ms}.cn-grid>:nth-child(6){animation-delay:500ms}.cn-grid>:nth-child(7){animation-delay:550ms}.cn-grid>:nth-child(8){animation-delay:600ms}
+@keyframes cn-in{from{opacity:0;transform:translateY(8px)}}
+.cn-kpi{transition:transform 160ms cubic-bezier(0.2,0,0,1),border-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-kpi:hover{transform:translateY(-2px);border-color:var(--sc-work-field, #8095bd)}
+section.cn-card{transition:border-color 160ms cubic-bezier(0.2,0,0,1)}
+section.cn-card:hover{border-color:var(--sc-work-field, #8095bd)}
+.cn-row,.cn-lead{transition:background-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-bone{animation:cn-breathe 1.4s ease-in-out infinite}
+@keyframes cn-breathe{0%,100%{opacity:1}50%{opacity:0.55}}
+.cn-hero{position:relative;overflow:hidden;box-sizing:border-box;width:100%;background:var(--sc-primary, #21468b);color:#ffffff;border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(380px,1fr);gap:32px;align-items:center}
+.cn-hero-mesh{position:absolute;right:0;top:0;width:720px;height:100%}
+.cn-hero h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
+.cn-hero .lede{margin:0;font-size:16px;line-height:1.55;color:var(--sc-primary-light, #dce3f0);max-width:60ch}
+.cn-hero .eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-primary-light, #dce3f0)}
+.cn-hero-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:6px;border:1px solid transparent;font:600 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.cn-hero-btn.orange{background:var(--sc-accent, #c64e0b);border-color:var(--sc-accent, #c64e0b);color:#ffffff}.cn-hero-btn.orange:hover{background:var(--sc-accent-deep, #833307);border-color:var(--sc-accent-deep, #833307);color:#ffffff}
+.cn-hero-btn.ghost{background:transparent;border-color:#ffffff;color:#ffffff}.cn-hero-btn.ghost:hover{background:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-hero-card{position:relative;background:#ffffff;color:var(--sc-work-text, #152d5c);border-radius:10px;padding:16px 20px 18px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.cn-hero-card h2{margin:0;display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4)}
+.cn-meter{position:relative;height:14px;box-sizing:border-box;background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:4px;overflow:visible}
+.cn-meter .a{position:absolute;left:-1px;top:-1px;height:14px;background:var(--sc-primary, #21468b);border-radius:4px 0 0 4px}
+.cn-meter .b{position:absolute;top:-1px;height:14px;background:var(--sc-work-field, #8095bd)}
+.cn-meter .goal{position:absolute;top:-5px;width:2px;height:24px;background:var(--sc-work-ink, #0a172f)}
+.cn-solid{transform-box:fill-box;transform-origin:center;animation:cn-drift 9s ease-in-out infinite}
+.cn-solid.b{animation-delay:-3s}.cn-solid.c{animation-delay:-6s}
+@keyframes cn-drift{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:0.45;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.cn-kpi,.cn-card,.cn-hero,.cn-solid,.cn-bone{animation:none}.cn-kpi,.cn-card,.cn-row,.cn-lead{transition:none}.cn-kpi:hover{transform:none}}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* Generated from this board's light rules: each colour mapped to its dark token by role */
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200, status in the -300 step. The workplace header stays cobalt, as on the other dark workplace boards. */
+body{background:var(--sc-work-ink, #0a172f)}
+</style>
+<style>
+/* DarkThemeLp: the dark rules every Lp*Dark twin shares, on top of DarkTheme. */
+.cn-d .cn-kpi{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-kpi .v{color:#ffffff}
+.cn-d{color:var(--sc-primary-light, #dce3f0)}
+.cn-d main a,.cn-d main a:hover{color:inherit}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-d .cn-h,.cn-d .cn-wh h2,.cn-d .cn-row strong,.cn-d .cn-issue strong,.cn-d .cn-lead strong,.cn-d .cn-env strong,.cn-d .cn-lead .v{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-ev .t,.cn-d .cn-env .v{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-card-t{background:var(--sc-work-text, #152d5c);border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d section.cn-card:hover,.cn-d .cn-card-t:hover,.cn-d .cn-kpi:hover{border-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-more,.cn-d .cn-kpi .go{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-more:hover,.cn-d .cn-kpi:hover .go{color:#ffffff}
+.cn-d .cn-btn{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-row,.cn-d .cn-task,.cn-d .cn-ev,.cn-d .cn-issue,.cn-d .cn-lead,.cn-d .cn-env{border-top-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-row:hover,.cn-d .cn-issue:hover,.cn-d .cn-lead:hover,.cn-d .cn-env:hover{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-box{background:#102246;border-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-box.on{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-ev .b{box-shadow:inset 3px 0 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-ev .b.now{box-shadow:inset 3px 0 0 var(--sc-highlight, #f36c21)}
+.cn-d .cn-kpi .v2,.cn-d .cn-kpi .v2 small{color:#fab29c}
+.cn-d .cn-bar span{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-tf{background:var(--sc-work-text, #152d5c);border:1px solid var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-tf-btn.orange{background:var(--sc-highlight, #f36c21);border-color:var(--sc-highlight, #f36c21);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-tf-btn.orange:hover{background:#fab29c;border-color:#fab29c;color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-tf-card{background:#102246;color:var(--sc-primary-light, #dce3f0);border:1px solid var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-tf-card h2,.cn-d .cn-tf-item .r{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-tf-item{border-top-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-tf-item .t,.cn-d .cn-tf-item:hover .t,.cn-d .cn-tf-item:hover .r{color:#ffffff}
+.cn-d .cn-tf-item .n[style*="var(--sc-primary, #21468b)"]{background:var(--sc-work-field, #8095bd)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-tf-item .n[style*="var(--sc-accent, #c64e0b)"]{background:var(--sc-highlight, #f36c21)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-tf-item .n[style*="var(--sc-primary-light, #dce3f0)"]{background:var(--sc-work-text, #152d5c)!important;color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d [style*="color: var(--sc-work-muted, #4d69a4)"],.cn-d [style*="color: var(--sc-work-text, #152d5c)"]{color:var(--sc-work-line, #b6c2dd)!important}
+.cn-d [style*="color: var(--sc-work-ink, #0a172f)"]{color:#ffffff!important}
+.cn-d .cn-hex[style*="background: var(--sc-primary, #21468b)"],.cn-d .cn-hex[style*="background: var(--sc-work-ink, #0a172f)"]{background:var(--sc-work-field, #8095bd)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-hex[style*="var(--sc-work-field, #8095bd)"]{color:var(--sc-work-ink, #0a172f)!important}
+.cn-d [style*="#8d1720"]{color:#ff9aa2!important}.cn-d .cn-chip[style*="#8d1720"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d .cn-goal{border-top-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-goal .n,.cn-d .cn-goal strong{color:#ffffff}.cn-d .cn-goal .n span{color:var(--sc-work-line, #b6c2dd)}
+</style>
+<style>
+/* board-specific dark rules, after the shared DarkTheme parts */
+.cn-d a{color:var(--sc-primary-light, #dce3f0)}
+.cn-d a:hover{color:#fab29c}
+.cn-d .cn-h{color:#ffffff}
+.cn-d .cn-eyebrow{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-mono{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-card{background:#102246;border:1px solid var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-wh h2{color:#ffffff}
+.cn-d .cn-more{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-more:hover{color:#fab29c}
+.cn-d .cn-btn,.cn-d .cn-btn-2{border:1px solid var(--sc-work-field, #8095bd);background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-btn:hover{background:var(--sc-work-text, #152d5c);border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-btn-2{background:#102246;color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-btn-2:hover{border-color:var(--sc-work-field, #8095bd);background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-chip{background:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-kpi .v2{color:#fab29c}
+.cn-d .cn-kpi .v2 small{color:#fab29c}
+.cn-d .cn-th{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-lead{border-top:1px solid var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-lead:hover{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-lead strong{color:#ffffff}
+.cn-d .cn-lead .v{color:#ffffff}
+.cn-d .cn-row{border-top:1px solid var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-row:hover{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-row strong{color:#ffffff}
+.cn-d .cn-foot{border-top:1px solid var(--sc-primary-deep, #1b3a75);color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-leg{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-leg .ln{border-top:2px solid var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-seg{background:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-seg button[aria-pressed="true"]{background:#102246;color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-seg button[aria-pressed="true"]:hover{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-stage{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-stage .bar{background:#102246;border:1px solid var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-stage .bar .all{background:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-stage .bar .w{background:var(--sc-work-field, #8095bd)}
+.cn-d .cn-stage .n{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-bone{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-hero{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-hero-btn.orange{background:var(--sc-highlight, #f36c21);border-color:var(--sc-highlight, #f36c21)}
+.cn-d .cn-hero-btn.orange:hover{background:#fab29c}
+.cn-d .cn-hero-btn.ghost{border-color:#102246}
+.cn-d .cn-hero-btn.ghost:hover{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-hero-card{background:#102246;color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-hero-card h2{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-meter{background:#102246;border:1px solid var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-meter .a{background:var(--sc-work-field, #8095bd)}
+.cn-d .cn-meter .b{background:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-card{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-btn:hover{background:var(--sc-work-line, #b6c2dd);border-color:var(--sc-work-line, #b6c2dd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-btn-2{background:transparent;color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-btn-2:hover{background:var(--sc-work-text, #152d5c);color:#ffffff;border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-chip{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: var(--sc-work-ground, #eef2f8)"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d [style*="background: #fff3ea"],.cn-d [style*="background: #fce8ea"],.cn-d [style*="background: #eef7ee"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d [style*="border-top: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border-bottom: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border: 1px solid var(--sc-work-line, #b6c2dd)"]{border-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important}
+.cn-d .cn-hex[style*="background: var(--sc-accent, #c64e0b)"]{background:var(--sc-highlight, #f36c21)!important}
+.cn-d .cn-hex[style*="background: #ae1c28"],.cn-d [style*="background: #ae1c28"]{background:#fab29c!important}
+.cn-d [style*="background: #fff8f3"],.cn-d [style*="background: var(--sc-accent-soft"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d [style*="color: var(--sc-primary, #21468b)"],.cn-d [style*="color: var(--sc-primary, var(--sc-primary, #21468b))"],.cn-d [style*="color: var(--sc-primary-deep, #1b3a75)"],.cn-d [style*="color: var(--sc-primary-deep"]{color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d [style*="color: var(--sc-accent-deep, #833307)"],.cn-d [style*="color: var(--sc-accent-deep"]{color:#fab29c!important}
+.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-d .cn-hex[style*="#7daa7c"],.cn-d .cn-hex[style*="#fab29c"],.cn-d .cn-hex[style*="var(--sc-highlight, #f36c21)"]{color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-hex[style*="background: #ffffff"]{background:var(--sc-work-field, #8095bd)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-hero-btn.orange{background:var(--sc-highlight, #f36c21);border-color:var(--sc-highlight, #f36c21);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-hero-btn.orange:hover{background:#fab29c;border-color:#fab29c;color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-seg{background:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-seg button{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-seg button:hover{color:#ffffff}
+.cn-d .cn-seg button[aria-pressed="true"],.cn-d .cn-seg button[aria-pressed="true"]:hover{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-hex[style*="var(--sc-primary-light, #dce3f0)"]{background:var(--sc-work-text, #152d5c)!important;color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d svg [fill$="ffffff"]{fill:#102246!important}
+.cn-d svg [fill$="eef2f8"]{fill:var(--sc-work-text, #152d5c)!important}
+.cn-d svg [fill$="dce3f0"]{fill:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d svg [fill$="0a172f"],.cn-d svg [fill$="152d5c"]{fill:#ffffff!important}
+.cn-d svg [fill$="4d69a4"]{fill:var(--sc-work-line, #b6c2dd)!important}
+.cn-d svg [fill$="21468b"]{fill:var(--sc-work-field, #8095bd)!important}
+.cn-d svg [fill$="8095bd"]{fill:var(--sc-work-line, #b6c2dd)!important}
+.cn-d svg [fill$="3d7c3a"]{fill:#7daa7c!important}
+.cn-d svg [fill$="c64e0b"]{fill:var(--sc-highlight, #f36c21)!important}
+.cn-d svg [fill$="ae1c28"]{fill:#fab29c!important}
+.cn-d svg [stroke$="0a172f"]{stroke:var(--sc-primary-light, #dce3f0)!important}
+.cn-d svg [stroke$="b6c2dd"],.cn-d svg [stroke$="dce3f0"]{stroke:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d svg [stroke$="ffffff"]{stroke:#102246!important}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-hb{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:6px;font-size:15px;font-weight:500;color:#ffffff;text-decoration:none;white-space:nowrap}
+.cn-hb[aria-current="page"]{font-weight:700;border-radius:6px 6px 0 0;box-shadow:inset 0 -3px 0 #ffffff}
+.cn-hb:hover{color:#ffffff;background:var(--sc-primary-deep, #1b3a75)}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.cn-ib:hover{background:var(--sc-primary-deep, #1b3a75)}
+.cn-hfield{height:40px;width:100%;box-sizing:border-box;padding:0 14px 0 42px;border:1px solid var(--sc-primary-deep, #1b3a75);border-radius:6px;background:#ffffff;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f)}
+.cn-hfield::placeholder{color:var(--sc-work-muted, #4d69a4)}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="LpCommercialDark">
+
+
+
+
+
+<div class="cn-d" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-primary-light, #dce3f0); background: var(--sc-work-ink, #0a172f); min-height: 2960px; display: flex; flex-direction: column">
+  
+
+<header data-sc-header="app" style="position: relative; overflow: hidden; font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: #ffffff; width: 100%; box-sizing: border-box; background: var(--sc-primary, #21468b)">
+  <svg aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 520px; height: 100%" viewbox="0 0 520 64" preserveaspectratio="none">
+    <defs>
+      <pattern id="cn-mesh-header" x="0" y="-8" width="27.71" height="48" patternunits="userSpaceOnUse">
+        <g fill="none" stroke="#1b3a75" stroke-width="1.2" style="stroke:var(--sc-primary-deep, #1b3a75)">
+          <polygon points="0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8"></polygon>
+          <polygon points="27.71,-16 41.57,-8 41.57,8 27.71,16 13.86,8 13.86,-8"></polygon>
+          <polygon points="13.86,8 27.71,16 27.71,32 13.86,40 0,32 0,16"></polygon>
+          <polygon points="0,32 13.86,40 13.86,56 0,64 -13.86,56 -13.86,40"></polygon>
+          <polygon points="27.71,32 41.57,40 41.57,56 27.71,64 13.86,56 13.86,40"></polygon>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="520" height="64" fill="url(#cn-mesh-header)"></rect>
+  </svg>
+  <div style="position: relative; min-height: 64px; padding: 0 16px 0 20px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px">
+      <a href="conduction-Shell.html" aria-label="Conduction Launchpad, naar Vandaag" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #ffffff; text-decoration: none">
+        <img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" style="height: 34px; width: 30px; flex: none; display: block" data-sc-logo="emblem-wit">
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-primary-light, #dce3f0); white-space: nowrap">Conduction</span> <strong style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap">Launchpad</strong></span>
+      </a>
+      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: var(--sc-primary-deep, #1b3a75)"></span>
+      <button type="button" class="cn-ib" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="false" style="width: 40px; height: 40px; background: transparent">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4ZM5 5.5 8.5 7.5v4L5 13.5l-3.5-2v-4Zm14 0 3.5 2v4L19 13.5l-3.5-2v-4ZM12 9.5l3.5 2v4L12 17.5l-3.5-2v-4Zm-7 8 3.5 2v4L5 21.5l-3.5-2v-4Zm14 0 3.5 2v4L19 21.5l-3.5-2v-4Z"></path></svg>
+      </button>
+      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 2px">
+        
+          <a href="conduction-Shell.html" class="cn-hb" aria-current="page">Vandaag</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Bestanden</a>
+        
+          <a href="conduction-Shell.html" class="cn-hb" aria-current="false">Dossiq</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Pipelinq</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Agenda</a>
+        
+      </nav>
+    </div>
+    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 400px; position: relative; margin-left: auto">
+      <label for="cn-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="#4d69a4" style="position: absolute; left: 14px; top: 11px;fill:var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="cn-zoek" type="search" class="cn-hfield" placeholder="Zoek in de werkplek">
+    </form>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      
+        <button type="button" aria-haspopup="menu" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; margin-right: 8px; border: 1px solid var(--sc-accent, #c64e0b); border-radius: 6px; background: var(--sc-accent, #c64e0b); color: #ffffff; font: 600 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; cursor: pointer; white-space: nowrap"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuw</button>
+      
+      <button type="button" class="cn-ib" aria-label="Meldingen, 3 nieuw" aria-haspopup="dialog" aria-expanded="false" style="background: transparent">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        
+          <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: var(--sc-primary, #21468b); font-size: 11px; font-weight: 700">3</span>
+        
+      </button>
+      <button type="button" class="cn-ib" aria-label="Contacten"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-primary-deep, #1b3a75); margin: 0 8px"></span>
+      <button type="button" aria-label="NV Noor de Vries Consultant, accountmenu" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; color: #ffffff; cursor: pointer">
+        <span class="cn-hex" style="width: 36px; height: 41px; background: #ffffff; color: var(--sc-primary, #21468b); font-weight: 700; font-size: 13px">NV</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 600">Noor de Vries</strong> <span style="font-size: 12px; color: var(--sc-primary-light, #dce3f0)">Consultant</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#dce3f0" aria-hidden="true" style="fill:var(--sc-primary-light, #dce3f0)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <main id="inhoud" style="flex: 1 1 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+    <section class="cn-hero" aria-labelledby="cn-com-title">
+      <svg class="cn-hero-mesh" aria-hidden="true" viewbox="0 0 720 300" preserveaspectratio="xMaxYMin slice">
+        <path d="M75.43,-26L103.14,-10L103.14,22L75.43,38L47.71,22L47.71,-10ZM297.13,-26L324.84,-10L324.84,22L297.13,38L269.42,22L269.42,-10ZM463.41,-26L491.12,-10L491.12,22L463.41,38L435.69,22L435.69,-10ZM518.83,-26L546.54,-10L546.54,22L518.83,38L491.12,22L491.12,-10ZM574.26,-26L601.97,-10L601.97,22L574.26,38L546.54,22L546.54,-10ZM629.68,-26L657.39,-10L657.39,22L629.68,38L601.97,22L601.97,-10ZM685.11,-26L712.82,-10L712.82,22L685.11,38L657.39,22L657.39,-10ZM740.53,-26L768.25,-10L768.25,22L740.53,38L712.82,22L712.82,-10ZM324.84,22L352.55,38L352.55,70L324.84,86L297.13,70L297.13,38ZM380.27,22L407.98,38L407.98,70L380.27,86L352.55,70L352.55,38ZM491.12,22L518.83,38L518.83,70L491.12,86L463.41,70L463.41,38ZM546.54,22L574.26,38L574.26,70L546.54,86L518.83,70L518.83,38ZM601.97,22L629.68,38L629.68,70L601.97,86L574.26,70L574.26,38ZM657.39,22L685.11,38L685.11,70L657.39,86L629.68,70L629.68,38ZM712.82,22L740.53,38L740.53,70L712.82,86L685.11,70L685.11,38ZM241.7,70L269.42,86L269.42,118L241.7,134L213.99,118L213.99,86ZM297.13,70L324.84,86L324.84,118L297.13,134L269.42,118L269.42,86ZM352.55,70L380.27,86L380.27,118L352.55,134L324.84,118L324.84,86ZM463.41,70L491.12,86L491.12,118L463.41,134L435.69,118L435.69,86ZM518.83,70L546.54,86L546.54,118L518.83,134L491.12,118L491.12,86ZM574.26,70L601.97,86L601.97,118L574.26,134L546.54,118L546.54,86ZM629.68,70L657.39,86L657.39,118L629.68,134L601.97,118L601.97,86ZM685.11,70L712.82,86L712.82,118L685.11,134L657.39,118L657.39,86ZM740.53,70L768.25,86L768.25,118L740.53,134L712.82,118L712.82,86ZM324.84,118L352.55,134L352.55,166L324.84,182L297.13,166L297.13,134ZM435.69,118L463.41,134L463.41,166L435.69,182L407.98,166L407.98,134ZM491.12,118L518.83,134L518.83,166L491.12,182L463.41,166L463.41,134ZM546.54,118L574.26,134L574.26,166L546.54,182L518.83,166L518.83,134ZM601.97,118L629.68,134L629.68,166L601.97,182L574.26,166L574.26,134ZM657.39,118L685.11,134L685.11,166L657.39,182L629.68,166L629.68,134ZM712.82,118L740.53,134L740.53,166L712.82,182L685.11,166L685.11,134ZM186.28,166L213.99,182L213.99,214L186.28,230L158.56,214L158.56,182ZM352.55,166L380.27,182L380.27,214L352.55,230L324.84,214L324.84,182ZM407.98,166L435.69,182L435.69,214L407.98,230L380.27,214L380.27,182ZM463.41,166L491.12,182L491.12,214L463.41,230L435.69,214L435.69,182ZM518.83,166L546.54,182L546.54,214L518.83,230L491.12,214L491.12,182ZM574.26,166L601.97,182L601.97,214L574.26,230L546.54,214L546.54,182ZM629.68,166L657.39,182L657.39,214L629.68,230L601.97,214L601.97,182ZM685.11,166L712.82,182L712.82,214L685.11,230L657.39,214L657.39,182ZM740.53,166L768.25,182L768.25,214L740.53,230L712.82,214L712.82,182ZM213.99,214L241.7,230L241.7,262L213.99,278L186.28,262L186.28,230ZM324.84,214L352.55,230L352.55,262L324.84,278L297.13,262L297.13,230ZM435.69,214L463.41,230L463.41,262L435.69,278L407.98,262L407.98,230ZM491.12,214L518.83,230L518.83,262L491.12,278L463.41,262L463.41,230ZM546.54,214L574.26,230L574.26,262L546.54,278L518.83,262L518.83,230ZM601.97,214L629.68,230L629.68,262L601.97,278L574.26,262L574.26,230ZM657.39,214L685.11,230L685.11,262L657.39,278L629.68,262L629.68,230ZM712.82,214L740.53,230L740.53,262L712.82,278L685.11,262L685.11,230ZM241.7,262L269.42,278L269.42,310L241.7,326L213.99,310L213.99,278ZM352.55,262L380.27,278L380.27,310L352.55,326L324.84,310L324.84,278ZM407.98,262L435.69,278L435.69,310L407.98,326L380.27,310L380.27,278ZM463.41,262L491.12,278L491.12,310L463.41,326L435.69,310L435.69,278ZM518.83,262L546.54,278L546.54,310L518.83,326L491.12,310L491.12,278ZM574.26,262L601.97,278L601.97,310L574.26,326L546.54,310L546.54,278ZM629.68,262L657.39,278L657.39,310L629.68,326L601.97,310L601.97,278ZM685.11,262L712.82,278L712.82,310L685.11,326L657.39,310L657.39,278ZM740.53,262L768.25,278L768.25,310L740.53,326L712.82,310L712.82,278Z" fill="none" stroke="#1b3a75" stroke-width="1.5" style="stroke:var(--sc-primary-deep, #1b3a75)"></path>
+        <polygon class="cn-solid a" points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" fill="#1b3a75" style="fill:var(--sc-primary-deep, #1b3a75)"></polygon>
+        <polygon class="cn-solid b" points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" fill="#1b3a75" style="fill:var(--sc-primary-deep, #1b3a75)"></polygon>
+        <polygon class="cn-solid c" points="47.71,246 75.42,262 75.42,294 47.71,310 20,294 20,262" fill="#1b3a75" style="fill:var(--sc-primary-deep, #1b3a75)"></polygon>
+      </svg>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+        <p class="eyebrow"><span class="cn-hex" style="width: 12px; height: 14px; background: var(--sc-highlight, #f36c21)"></span>December 2026 · Q4 · week 51</p>
+        <h1 id="cn-com-title">Commercieel</h1>
+        <p class="lede">In december staat € 128.400 op factuur, je won 3 deals voor € 41.200 en Q4 komt met de gewogen pijplijn op € 400.000 tegenover een doel van € 420.000. Drie facturen zijn te laat.</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px">
+          <div class="cn-seg" role="group" aria-label="Periode">
+            <button type="button" aria-pressed="true">Maand</button><button type="button" aria-pressed="false">Kwartaal</button><button type="button" aria-pressed="false">Jaar</button>
+          </div>
+          <a href="#" class="cn-hero-btn orange">Naar de pijplijn</a>
+          <a href="#" class="cn-hero-btn ghost">Facturen</a>
+        </div>
+      </div>
+      <div class="cn-hero-card">
+        <h2 id="cn-com-goal"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-primary, #21468b)"></span>Prognose Q4 tegenover doel</h2>
+        <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+          <span class="cn-h" style="font-size: 40px; color: var(--sc-work-ink, #0a172f)">€ 400.000</span>
+          <span style="font-size: 14px; color: var(--sc-work-muted, #4d69a4)">van € 420.000</span>
+          <span class="cn-status" style="color: var(--sc-primary-deep, #1b3a75); margin-left: auto"><span class="cn-hex" style="background: var(--sc-primary, #21468b)"></span>95% van het doel</span>
+        </div>
+        <div class="cn-meter" role="img" aria-label="Prognose Q4 400.000 euro van een doel van 420.000: 380.400 gefactureerd, 19.600 gewogen pijplijn, nog 20.000 te halen">
+          <span class="a" style="width: 90.6%"></span>
+          <span class="b" style="left: 90.6%; width: 4.7%"></span>
+          <span class="goal" style="left: 100%"></span>
+        </div>
+        <ul class="cn-leg" aria-label="Legenda van de prognose">
+          <li><span class="sw" style="background: var(--sc-primary, #21468b)"></span>Gefactureerd <span class="cn-num" style="color: var(--sc-work-ink, #0a172f)">€ 380.400</span></li>
+          <li><span class="sw" style="background: var(--sc-work-field, #8095bd)"></span>Gewogen pijplijn <span class="cn-num" style="color: var(--sc-work-ink, #0a172f)">€ 19.600</span></li>
+          <li><span class="ln"></span>Nog te halen <span class="cn-num" style="color: var(--sc-work-ink, #0a172f)">€ 20.000</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <h2 class="cn-h" style="font-size: 18px">Kengetallen</h2>
+      <span class="cn-mono">Bijgewerkt 14 december, 09:12 · bron: Pipelinq en Shillinq</span>
+    </div>
+
+    <div class="cn-kpis" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px">
+      
+        <a href="#" class="cn-card cn-kpi">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">Omzet deze maand</span><span class="cn-status" style="color: #7daa7c"><span class="cn-hex" style="background: #7daa7c"></span>Hoger</span></span>
+          <span class="v" style="color: #ffffff">€ 128.400<span class="v2"><small></small></span></span>
+          <span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="d" style="color: #7daa7c">+9%</span><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">november € 117.800</span></span>
+        </a>
+      
+        <a href="#" class="cn-card cn-kpi">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">Openstaande facturen</span><span class="cn-status" style="color: #fab29c"><span class="cn-hex" style="background: var(--sc-highlight, #f36c21)"></span>Herinnerd</span></span>
+          <span class="v" style="color: #7daa7c">14<span class="v2">3<small>te laat</small></span></span>
+          <span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="d" style="color: var(--sc-primary-light, #dce3f0)">€ 86.300 open</span><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">€ 21.900 vervallen</span></span>
+        </a>
+      
+        <a href="#" class="cn-card cn-kpi">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">Pijplijnwaarde</span><span class="cn-status" style="color: var(--sc-primary-light, #dce3f0)"><span class="cn-hex" style="background: var(--sc-work-field, #8095bd)"></span>Open</span></span>
+          <span class="v" style="color: #ffffff">€ 248.700<span class="v2"><small></small></span></span>
+          <span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="d" style="color: var(--sc-primary-light, #dce3f0)">17 open leads</span><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">gewogen € 97.100</span></span>
+        </a>
+      
+        <a href="#" class="cn-card cn-kpi">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">Gewogen prognose Q4</span><span class="cn-status" style="color: var(--sc-primary-light, #dce3f0)"><span class="cn-hex" style="background: var(--sc-work-field, #8095bd)"></span>Nog € 20.000</span></span>
+          <span class="v" style="color: #ffffff">€ 400.000<span class="v2"><small></small></span></span>
+          <span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="d" style="color: var(--sc-primary-light, #dce3f0)">95% van doel</span><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">doel € 420.000</span></span>
+        </a>
+      
+        <a href="#" class="cn-card cn-kpi">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">Gewonnen deze maand</span><span class="cn-status" style="color: #7daa7c"><span class="cn-hex" style="background: #7daa7c"></span>Op koers</span></span>
+          <span class="v" style="color: #ffffff">3 · € 41.200<span class="v2"><small></small></span></span>
+          <span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="d" style="color: #fab29c">1 verloren</span><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">€ 9.800, winrate 75%</span></span>
+        </a>
+      
+    </div>
+
+    <div class="cn-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start">
+
+      <section class="cn-card" aria-labelledby="w-omzet" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-omzet"><span class="cn-hex"></span>Omzet per maand</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">2026 tegenover 2025 · exclusief btw</span><a href="#" class="cn-more">Bekijk als tabel</a></span></div>
+        <div style="padding: 4px 20px 18px; display: flex; flex-direction: column; gap: 12px">
+          <svg viewbox="0 0 880 250" width="100%" height="250" role="img" aria-label="Omzet per maand in 2026, gefactureerd en betaald, naast gefactureerd in 2025. December 2026: € 128.400 gefactureerd, waarvan € 42.100 betaald; december 2025: € 119.200." style="display: block; max-width: 100%">
+            <line x1="52" x2="784" y1="224" y2="224" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="224" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">0</text><line x1="52" x2="784" y1="156.66666666666669" y2="156.66666666666669" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="156.66666666666669" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">50K</text><line x1="52" x2="784" y1="89.33333333333334" y2="89.33333333333334" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="89.33333333333334" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">100K</text><line x1="52" x2="784" y1="22" y2="22" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="22" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">150K</text>
+            
+              <rect x="70.5" y="94.45066666666668" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="70.5" y="94.45066666666668" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="70.5" y="94.45066666666668" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="70.5" y="94.45066666666668" width="24" height="129.54933333333332" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="70.5" y="98.45066666666668" width="24" height="125.54933333333332" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="82.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">jan</text>
+            
+              <rect x="131.5" y="85.96666666666667" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="131.5" y="85.96666666666667" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="131.5" y="85.96666666666667" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="131.5" y="85.96666666666667" width="24" height="138.03333333333333" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="131.5" y="89.96666666666667" width="24" height="134.03333333333333" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="143.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">feb</text>
+            
+              <rect x="192.5" y="63.881333333333316" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="192.5" y="63.881333333333316" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="192.5" y="63.881333333333316" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="192.5" y="63.881333333333316" width="24" height="160.11866666666668" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="192.5" y="67.88133333333332" width="24" height="156.11866666666668" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="204.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">mrt</text>
+            
+              <rect x="253.5" y="76.80933333333334" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="253.5" y="76.80933333333334" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="253.5" y="76.80933333333334" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="253.5" y="76.80933333333334" width="24" height="147.19066666666666" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="253.5" y="80.80933333333334" width="24" height="143.19066666666666" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="265.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">apr</text>
+            
+              <rect x="314.5" y="60.110666666666674" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="314.5" y="60.110666666666674" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="314.5" y="60.110666666666674" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="314.5" y="60.110666666666674" width="24" height="163.88933333333333" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="314.5" y="64.11066666666667" width="24" height="159.88933333333333" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="326.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">mei</text>
+            
+              <rect x="375.5" y="49.06800000000001" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="375.5" y="49.06800000000001" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="375.5" y="49.06800000000001" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="375.5" y="49.06800000000001" width="24" height="174.932" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="375.5" y="53.06800000000001" width="24" height="170.932" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="387.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">jun</text>
+            
+              <rect x="436.5" y="104.68533333333333" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="436.5" y="104.68533333333333" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="436.5" y="104.68533333333333" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="436.5" y="104.68533333333333" width="24" height="119.31466666666667" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="436.5" y="108.68533333333333" width="24" height="115.31466666666667" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="448.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">jul</text>
+            
+              <rect x="497.5" y="97.27866666666668" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="497.5" y="97.27866666666668" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="497.5" y="97.27866666666668" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="497.5" y="97.27866666666668" width="24" height="126.72133333333332" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="497.5" y="101.27866666666668" width="24" height="122.72133333333332" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="509.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">aug</text>
+            
+              <rect x="558.5" y="53.24266666666668" width="24" height="6.059999999999974" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="558.5" y="57.24266666666668" width="24" height="2.059999999999974" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="558.5" y="57.30266666666665" width="24" height="2" fill="#ffffff"></rect>
+              <rect x="558.5" y="59.30266666666665" width="24" height="164.69733333333335" fill="#21468b" rx="0" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="558.5" y="59.30266666666665" width="24" height="0" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="570.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">sep</text>
+            
+              <rect x="619.5" y="43.27733333333333" width="24" height="21.00800000000001" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="619.5" y="47.27733333333333" width="24" height="17.00800000000001" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="619.5" y="62.28533333333334" width="24" height="2" fill="#ffffff"></rect>
+              <rect x="619.5" y="64.28533333333334" width="24" height="159.71466666666666" fill="#21468b" rx="0" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="619.5" y="64.28533333333334" width="24" height="0" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="631.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">okt</text>
+            
+              <rect x="680.5" y="65.36266666666666" width="24" height="45.248000000000005" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="680.5" y="69.36266666666666" width="24" height="41.248000000000005" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="680.5" y="108.61066666666666" width="24" height="2" fill="#ffffff"></rect>
+              <rect x="680.5" y="110.61066666666666" width="24" height="113.38933333333334" fill="#21468b" rx="0" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="680.5" y="110.61066666666666" width="24" height="0" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="692.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">nov</text>
+            
+              <rect x="741.5" y="51.087999999999994" width="24" height="116.21733333333333" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="741.5" y="55.087999999999994" width="24" height="112.21733333333333" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="741.5" y="165.30533333333332" width="24" height="2" fill="#ffffff"></rect>
+              <rect x="741.5" y="167.30533333333332" width="24" height="56.69466666666668" fill="#21468b" rx="0" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="741.5" y="167.30533333333332" width="24" height="0" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="753.5" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">dec</text>
+            
+            <polyline points="82.5,110.7 143.5,102.4 204.5,87.7 265.5,92.3 326.5,81.9 387.5,73.2 448.5,117.1 509.5,107.2 570.5,78.2 631.5,67.9 692.5,83.1 753.5,63.5" fill="none" stroke="#0a172f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--sc-work-ink, #0a172f)"></polyline>
+            <circle cx="82.5" cy="110.74533333333333" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 jan: € 84.100</title></circle><circle cx="143.5" cy="102.396" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 feb: € 90.300</title></circle><circle cx="204.5" cy="87.71733333333333" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 mrt: € 101.200</title></circle><circle cx="265.5" cy="92.29599999999999" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 apr: € 97.800</title></circle><circle cx="326.5" cy="81.92666666666665" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 mei: € 105.500</title></circle><circle cx="387.5" cy="73.17333333333332" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 jun: € 112.000</title></circle><circle cx="448.5" cy="117.07466666666667" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 jul: € 79.400</title></circle><circle cx="509.5" cy="107.24399999999999" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 aug: € 86.700</title></circle><circle cx="570.5" cy="78.156" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 sep: € 108.300</title></circle><circle cx="631.5" cy="67.92133333333331" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 okt: € 115.900</title></circle><circle cx="692.5" cy="83.1386666666667" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 nov: € 104.600</title></circle><circle cx="753.5" cy="63.47733333333335" r="4" fill="#0a172f" stroke="#ffffff" stroke-width="2" style="fill:var(--sc-work-ink, #0a172f)"><title>2025 dec: € 119.200</title></circle>
+            <text x="753.5" y="63.47733333333335" dx="10" dy="4" font-size="12" font-weight="600" font-family="Figtree, sans-serif" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">€ 119.200</text>
+            <text x="753.5" y="51.087999999999994" dy="-8" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="middle" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">€ 128.400</text>
+          </svg>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+            <ul class="cn-leg" aria-label="Legenda">
+              <li><span class="sw" style="background: var(--sc-primary, #21468b)"></span>Gefactureerd en betaald 2026</li>
+              <li><span class="sw" style="background: var(--sc-work-field, #8095bd)"></span>Gefactureerd, nog open</li>
+              <li><span class="ln"></span>Gefactureerd 2025</li>
+            </ul>
+            <span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Jaar tot nu toe € 1.369.900, 13% boven 2025</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-fase">
+        <div class="cn-wh"><h2 id="w-fase"><span class="cn-hex"></span>Pijplijn per fase</h2><a href="#" class="cn-more">Pijplijn</a></div>
+        <div class="cn-th" style="grid-template-columns: 150px minmax(0,1fr) 150px; padding-top: 0"><span>Fase</span><span>Waarde en gewogen</span><span style="text-align: right">Leads · kans</span></div>
+        
+          <div class="cn-stage" role="group" aria-label="Aanvraag ontvangen: 6 leads, € 61.400, kans 10 procent, gewogen € 6.140">
+            <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: var(--sc-work-ink, #0a172f); font-weight: 600; font-size: 13px">Aanvraag ontvangen</strong><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4)">€ 61.400</span></span>
+            <span class="bar"><span class="all" style="width: 74%"></span><span class="w" style="width: 7%"></span></span>
+            <span class="n">6 leads · 10%</span>
+          </div>
+        
+          <div class="cn-stage" role="group" aria-label="Intake: 5 leads, € 74.300, kans 30 procent, gewogen € 22.290">
+            <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: var(--sc-work-ink, #0a172f); font-weight: 600; font-size: 13px">Intake</strong><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4)">€ 74.300</span></span>
+            <span class="bar"><span class="all" style="width: 90%"></span><span class="w" style="width: 27%"></span></span>
+            <span class="n">5 leads · 30%</span>
+          </div>
+        
+          <div class="cn-stage" role="group" aria-label="Offerte: 4 leads, € 82.600, kans 50 procent, gewogen € 41.300">
+            <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: var(--sc-work-ink, #0a172f); font-weight: 600; font-size: 13px">Offerte</strong><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4)">€ 82.600</span></span>
+            <span class="bar"><span class="all" style="width: 100%"></span><span class="w" style="width: 50%"></span></span>
+            <span class="n">4 leads · 50%</span>
+          </div>
+        
+          <div class="cn-stage" role="group" aria-label="Akkoord en inrichting: 2 leads, € 30.400, kans 90 procent, gewogen € 27.360">
+            <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: var(--sc-work-ink, #0a172f); font-weight: 600; font-size: 13px">Akkoord en inrichting</strong><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4)">€ 30.400</span></span>
+            <span class="bar"><span class="all" style="width: 37%"></span><span class="w" style="width: 33%"></span></span>
+            <span class="n">2 leads · 90%</span>
+          </div>
+        
+        <div style="padding: 8px 20px 4px"><ul class="cn-leg" aria-label="Legenda"><li><span class="sw" style="background: var(--sc-work-field, #8095bd)"></span>Waarde</li><li><span class="sw" style="background: var(--sc-primary, #21468b)"></span>Gewogen met de kans van de fase</li></ul></div>
+        <div class="cn-foot"><span>Open <span class="cn-num" style="color: var(--sc-work-ink, #0a172f)">€ 248.700</span> · gewogen <span class="cn-num" style="color: var(--sc-work-ink, #0a172f)">€ 97.100</span></span><a href="#" class="cn-more">17 leads</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-prog" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-prog"><span class="cn-hex"></span>Prognose per maand</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">gefactureerd plus gewogen pijplijn op verwachte sluitdatum</span><a href="#" class="cn-more">Bekijk als tabel</a></span></div>
+        <div style="padding: 4px 20px 18px; display: flex; flex-direction: column; gap: 12px">
+          <svg viewbox="0 0 880 250" width="100%" height="250" role="img" aria-label="Prognose per maand van oktober 2026 tot maart 2027: gefactureerd plus gewogen pijplijn, tegen een doel van 140.000 per maand in Q4 en 135.000 in Q1. Oktober 134.200, november 117.800, december 148.000, januari 38.200, februari 24.100, maart 15.200." style="display: block; max-width: 100%">
+            <line x1="52" x2="864" y1="224" y2="224" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="224" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">0</text><line x1="52" x2="864" y1="173.5" y2="173.5" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="173.5" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">50K</text><line x1="52" x2="864" y1="123" y2="123" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="123" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">100K</text><line x1="52" x2="864" y1="72.5" y2="72.5" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="72.5" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">150K</text><line x1="52" x2="864" y1="22" y2="22" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="22" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">200K</text>
+            <rect x="390.33333333333337" y="22" width="473.66666666666663" height="202" fill="#eef2f8" style="fill:var(--sc-work-ground, #eef2f8)"></rect>
+            <text x="390.33333333333337" y="22" dx="8" dy="12" font-size="11" font-family="IBM Plex Mono, monospace" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">verwacht vanaf hier</text>
+            
+              <rect x="107.66666666666667" y="88.45800000000003" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="107.66666666666667" y="88.45800000000003" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="107.66666666666667" y="88.45800000000003" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="107.66666666666667" y="88.45800000000003" width="24" height="135.54199999999997" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="107.66666666666667" y="92.45800000000003" width="24" height="131.54199999999997" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="119.66666666666667" y="88.45800000000003" dy="-8" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="middle" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">€ 134.200</text>
+              <text x="119.66666666666667" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">okt</text>
+            
+              <rect x="243" y="105.022" width="24" height="0" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="243" y="105.022" width="24" height="0" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="243" y="105.022" width="24" height="0" fill="#ffffff"></rect>
+              <rect x="243" y="105.022" width="24" height="118.978" fill="#21468b" rx="4" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="243" y="109.022" width="24" height="114.978" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="255" y="105.022" dy="-8" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="middle" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">€ 117.800</text>
+              <text x="255" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">nov</text>
+            
+              <rect x="378.33333333333337" y="74.52000000000001" width="24" height="19.795999999999992" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="378.33333333333337" y="78.52000000000001" width="24" height="15.795999999999992" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="378.33333333333337" y="92.316" width="24" height="2" fill="#ffffff"></rect>
+              <rect x="378.33333333333337" y="94.316" width="24" height="129.684" fill="#21468b" rx="0" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="378.33333333333337" y="94.316" width="24" height="0" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="390.33333333333337" y="74.52000000000001" dy="-8" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="middle" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">€ 148.000</text>
+              <text x="390.33333333333337" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">dec</text>
+            
+              <rect x="513.6666666666666" y="185.418" width="24" height="38.581999999999994" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="513.6666666666666" y="189.418" width="24" height="34.581999999999994" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="513.6666666666666" y="222" width="24" height="2" fill="#ffffff"></rect>
+              <rect x="513.6666666666666" y="224" width="24" height="0" fill="#21468b" rx="0" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="513.6666666666666" y="224" width="24" height="0" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="525.6666666666666" y="185.418" dy="-8" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="middle" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">€ 38.200</text>
+              <text x="525.6666666666666" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">jan</text>
+            
+              <rect x="649" y="199.659" width="24" height="24.341000000000008" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="649" y="203.659" width="24" height="20.341000000000008" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="649" y="222" width="24" height="2" fill="#ffffff"></rect>
+              <rect x="649" y="224" width="24" height="0" fill="#21468b" rx="0" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="649" y="224" width="24" height="0" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="661" y="199.659" dy="-8" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="middle" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">€ 24.100</text>
+              <text x="661" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">feb</text>
+            
+              <rect x="784.3333333333334" y="208.648" width="24" height="15.352000000000004" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="784.3333333333334" y="212.648" width="24" height="11.352000000000004" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="784.3333333333334" y="222" width="24" height="2" fill="#ffffff"></rect>
+              <rect x="784.3333333333334" y="224" width="24" height="0" fill="#21468b" rx="0" style="fill:var(--sc-primary, #21468b)"></rect>
+              <rect x="784.3333333333334" y="224" width="24" height="0" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></rect>
+              <text x="796.3333333333334" y="208.648" dy="-8" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="middle" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">€ 15.200</text>
+              <text x="796.3333333333334" y="242" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">mrt</text>
+            
+            <polyline points="52,82.6 187.33333333333334,82.6 187.33333333333334,82.6 322.6666666666667,82.6 322.6666666666667,82.6 458,82.6 458,87.6 593.3333333333334,87.6 593.3333333333334,87.6 728.6666666666667,87.6 728.6666666666667,87.6 864,87.6" fill="none" stroke="#0a172f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="stroke:var(--sc-work-ink, #0a172f)"></polyline>
+            <text x="864" y="87.64999999999998" dx="-2" dy="-6" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="end" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">Doel € 135.000 tot 140.000 per maand</text>
+          </svg>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap">
+            <ul class="cn-leg" aria-label="Legenda">
+              <li><span class="sw" style="background: var(--sc-primary, #21468b)"></span>Gefactureerd</li>
+              <li><span class="sw" style="background: var(--sc-work-field, #8095bd)"></span>Gewogen pijplijn</li>
+              <li><span class="ln"></span>Doel uit het verkoopquotum</li>
+            </ul>
+            <span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Q4 komt op € 400.000 van € 420.000; Q1 heeft nog € 327.500 te vullen</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-telaat">
+        <div class="cn-wh"><h2 id="w-telaat"><span class="cn-hex"></span>Facturen te laat</h2><span class="cn-status" style="color: var(--sc-accent-deep, #833307)"><span class="cn-hex" style="background: var(--sc-accent, #c64e0b)"></span>3 facturen · € 21.900</span></div>
+        
+          <a href="#" class="cn-row" style="grid-template-columns: 1fr auto; align-items: start"><span style="display: flex; flex-direction: column; gap: 4px"><strong>Gemeente Almere</strong><span class="cn-mono" style="white-space: nowrap">F-2026-0412 · vervallen 21 nov</span><span class="cn-chip" style="align-self: flex-start; background: var(--sc-work-text, #152d5c); color: #fab29c"><span class="cn-hex" style="width: 10px; height: 12px; background: #fab29c"></span>23 dagen te laat · herinnering 2</span></span><span class="cn-num" style="color: var(--sc-work-ink, #0a172f); font-size: 13px; padding-top: 2px">€ 9.680</span></a>
+        
+          <a href="#" class="cn-row" style="grid-template-columns: 1fr auto; align-items: start"><span style="display: flex; flex-direction: column; gap: 4px"><strong>Hoeksche Waard</strong><span class="cn-mono" style="white-space: nowrap">F-2026-0398 · vervallen 2 dec</span><span class="cn-chip" style="align-self: flex-start; background: var(--sc-work-text, #152d5c); color: #fab29c"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-highlight, #f36c21)"></span>12 dagen te laat · herinnering 1</span></span><span class="cn-num" style="color: var(--sc-work-ink, #0a172f); font-size: 13px; padding-top: 2px">€ 7.260</span></a>
+        
+          <a href="#" class="cn-row" style="grid-template-columns: 1fr auto; align-items: start"><span style="display: flex; flex-direction: column; gap: 4px"><strong>Veldhuis Engineering</strong><span class="cn-mono" style="white-space: nowrap">F-2026-0421 · vervallen 9 dec</span><span class="cn-chip" style="align-self: flex-start; background: var(--sc-work-text, #152d5c); color: #fab29c"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-highlight, #f36c21)"></span>5 dagen te laat · nog niet herinnerd</span></span><span class="cn-num" style="color: var(--sc-work-ink, #0a172f); font-size: 13px; padding-top: 2px">€ 4.960</span></a>
+        
+        <div class="cn-row" style="grid-template-columns: 1fr auto; background: var(--sc-work-ground, #eef2f8); border-radius: 0 0 10px 10px"><span><strong>Alle openstaande facturen</strong><span class="cn-mono">14 facturen · gemiddeld 19 dagen open</span></span><span class="cn-num" style="color: var(--sc-work-ink, #0a172f); font-size: 13px">€ 86.300</span></div>
+        <div class="cn-foot"><span>Laatste herinnering: 11 december</span><a href="#" class="cn-more">Debiteuren</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-leads" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-leads"><span class="cn-hex"></span>Grootste open leads</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-chip">Op waarde</span><a href="#" class="cn-more">Alle leads</a></span></div>
+        <div class="cn-th" style="grid-template-columns: minmax(0,1.4fr) 110px 170px minmax(0,1fr) 44px 110px; padding-top: 0"><span>Lead en klant</span><span style="text-align: right">Waarde</span><span>Fase</span><span>Volgende stap</span><span>Wie</span><span style="text-align: right">Sluit</span></div>
+        
+          <a href="#" class="cn-lead"><span><strong>OpenCatalogi voor Woo</strong><span class="cn-mono">Provincie Flevoland</span></span><span class="v">€ 32.000</span><span><span class="cn-chip">Offerte</span></span><span class="cn-status" style="color: #fab29c"><span class="cn-hex" style="background: var(--sc-highlight, #f36c21)"></span><span class="tx">Nabellen · di 16 dec</span></span><span class="cn-hex" aria-label="Jules Bakker" title="Jules Bakker" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 12px; font-weight: 700">JB</span><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4); text-align: right">22 jan 2027</span></a>
+        
+          <a href="#" class="cn-lead"><span><strong>Dossiq zaakgericht werken</strong><span class="cn-mono">Waterschap Rivierenland</span></span><span class="v">€ 27.500</span><span><span class="cn-chip">Offerte</span></span><span class="cn-status" style="color: var(--sc-primary-light, #dce3f0)"><span class="cn-hex" style="background: var(--sc-work-field, #8095bd)"></span><span class="tx">Demo · di 16 dec</span></span><span class="cn-hex" aria-label="Sam Pieters" title="Sam Pieters" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 12px; font-weight: 700">SP</span><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4); text-align: right">29 jan 2027</span></a>
+        
+          <a href="conduction-PqCustomer.html" class="cn-lead"><span><strong>Uitbreiding met Decidiq</strong><span class="cn-mono">Gemeente Zuiddrecht</span></span><span class="v">€ 24.000</span><span><span class="cn-chip">Offerte</span></span><span class="cn-status" style="color: #fab29c"><span class="cn-hex" style="background: var(--sc-highlight, #f36c21)"></span><span class="tx">Offerte · ma 15 dec</span></span><span class="cn-hex" aria-label="Noor de Vries" title="Noor de Vries" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 12px; font-weight: 700">NV</span><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4); text-align: right">3 feb 2027</span></a>
+        
+          <a href="#" class="cn-lead"><span><strong>Learniq voor 640 medewerkers</strong><span class="cn-mono">Gemeente Delft</span></span><span class="v">€ 18.500</span><span><span class="cn-chip">Intake</span></span><span class="cn-status" style="color: var(--sc-primary-light, #dce3f0)"><span class="cn-hex" style="background: var(--sc-work-field, #8095bd)"></span><span class="tx">Intake · do 18 dec</span></span><span class="cn-hex" aria-label="Noor de Vries" title="Noor de Vries" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 12px; font-weight: 700">NV</span><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4); text-align: right">4 mrt 2027</span></a>
+        
+          <a href="#" class="cn-lead"><span><strong>Filinq naast OpenCatalogi</strong><span class="cn-mono">Hoeksche Waard</span></span><span class="v">€ 9.800</span><span><span class="cn-chip">Aanvraag ontvangen</span></span><span class="cn-status" style="color: var(--sc-primary-light, #dce3f0)"><span class="cn-hex" style="background: var(--sc-work-field, #8095bd)"></span><span class="tx">Terugbellen · deze week</span></span><span class="cn-hex" aria-label="Noor de Vries" title="Noor de Vries" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 12px; font-weight: 700">NV</span><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4); text-align: right">2 apr 2027</span></a>
+        
+          <a href="#" class="cn-lead"><span><strong>Dossiq naar 120 gebruikers</strong><span class="cn-mono">Veldhuis Engineering</span></span><span class="v">€ 6.400</span><span><span class="cn-chip">Akkoord en inrichting</span></span><span class="cn-status" style="color: #7daa7c"><span class="cn-hex" style="background: #7daa7c"></span><span class="tx">Inrichting · januari</span></span><span class="cn-hex" aria-label="Fenna Smit" title="Fenna Smit" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 12px; font-weight: 700">FS</span><span class="cn-num" style="font-size: 12px; color: var(--sc-work-muted, #4d69a4); text-align: right">23 jan 2027</span></a>
+        
+        <div class="cn-foot"><span>Zes van 17 open leads · samen <span class="cn-num" style="color: var(--sc-work-ink, #0a172f)">€ 118.200</span></span><a href="#" class="cn-more">Pijplijn Uitbreidingen bij klanten</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-won">
+        <div class="cn-wh"><h2 id="w-won"><span class="cn-hex"></span>Gewonnen en verloren</h2><span class="cn-mono">december</span></div>
+        
+          <a href="#" class="cn-row" style="grid-template-columns: 28px 1fr auto"><span class="cn-hex" style="width: 28px; height: 32px; background: #7daa7c; color: #ffffff"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span><strong>Keepiq voor 3 teams</strong><span class="cn-mono">Gemeente Noorderwaard · 11 dec</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span class="cn-num" style="color: var(--sc-work-ink, #0a172f); font-size: 13px">€ 14.600</span><span style="font-size: 12px; font-weight: 600; color: #7daa7c">Gewonnen</span></span></a>
+        
+          <a href="#" class="cn-row" style="grid-template-columns: 28px 1fr auto"><span class="cn-hex" style="width: 28px; height: 32px; background: #7daa7c; color: #ffffff"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span><strong>Integriq koppeling zaaksysteem</strong><span class="cn-mono">Gemeente Delft · 9 dec</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span class="cn-num" style="color: var(--sc-work-ink, #0a172f); font-size: 13px">€ 18.400</span><span style="font-size: 12px; font-weight: 600; color: #7daa7c">Gewonnen</span></span></a>
+        
+          <a href="#" class="cn-row" style="grid-template-columns: 28px 1fr auto"><span class="cn-hex" style="width: 28px; height: 32px; background: var(--sc-work-line, #b6c2dd); color: #ffffff"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></span><span><strong>Portaliq pilot</strong><span class="cn-mono">Gemeente Almere · 5 dec</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span class="cn-num" style="color: var(--sc-work-ink, #0a172f); font-size: 13px">€ 9.800</span><span style="font-size: 12px; font-weight: 600; color: var(--sc-primary-light, #dce3f0)">Verloren</span></span></a>
+        
+          <a href="#" class="cn-row" style="grid-template-columns: 28px 1fr auto"><span class="cn-hex" style="width: 28px; height: 32px; background: #7daa7c; color: #ffffff"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span><strong>Filinq voor de zorgadministratie</strong><span class="cn-mono">Stichting Zorgkern · 2 dec</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span class="cn-num" style="color: var(--sc-work-ink, #0a172f); font-size: 13px">€ 8.200</span><span style="font-size: 12px; font-weight: 600; color: #7daa7c">Gewonnen</span></span></a>
+        
+        <div class="cn-foot"><span>Winrate dit kwartaal: 71% van 14 gesloten</span><a href="#" class="cn-more">Gesloten leads</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-wbso" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-wbso"><span class="cn-hex"></span>WBSO-uren 2026 tegenover de beschikking</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">S&amp;O-uren uit Shillinq, per project van RVO</span><a href="#" class="cn-more">WBSO in Shillinq</a></span></div>
+        <div style="padding: 4px 20px 6px; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap"><span class="cn-h" style="font-size: 30px">6.791 uur</span><span style="font-size: 14px; color: var(--sc-work-muted, #4d69a4)">van 8.500 uur toegekend · 80%</span><span class="cn-status" style="color: var(--sc-accent-deep, #833307); margin-left: auto"><span class="cn-hex" style="background: var(--sc-accent, #c64e0b)"></span>nog 1.709 uur in 2 weken</span></div>
+          <div class="cn-meter" role="img" aria-label="WBSO 2026: 6.791 van 8.500 toegekende uren geboekt, 80 procent, in week 50 van 52"><span class="a" style="width: 79.89411764705882%"></span><span class="goal" style="left: 96.15384615384616%"></span></div>
+          <ul class="cn-leg" aria-label="Legenda"><li><span class="sw" style="background: var(--sc-primary, #21468b)"></span>Geboekt en goedgekeurd</li><li><span class="ln"></span>Waar je nu zou staan bij een gelijk tempo</li></ul>
+        </div>
+        <div class="cn-th" style="grid-template-columns: 220px minmax(0,1fr) 190px; padding-top: 10px"><span>Project</span><span>Geboekt tegenover toegekend</span><span style="text-align: right">Uren · rest</span></div>
+        
+          <div class="cn-stage" style="grid-template-columns: 220px minmax(0,1fr) 190px" role="group" aria-label="Generieke registerlaag: 2.812 van 3.200 uur, rest 388">
+            <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: var(--sc-work-ink, #0a172f); font-weight: 600; font-size: 13px">Generieke registerlaag</strong><span class="cn-mono">RVO 14283/127/01</span></span>
+            <span class="bar"><span class="w" style="width: 88%"></span></span>
+            <span class="n">2.812 van 3.200 · <span style="color: var(--sc-primary-light, #dce3f0)">rest 388</span></span>
+          </div>
+        
+          <div class="cn-stage" style="grid-template-columns: 220px minmax(0,1fr) 190px" role="group" aria-label="Zaakgericht werken op OpenRegister: 2.105 van 2.600 uur, rest 495">
+            <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: var(--sc-work-ink, #0a172f); font-weight: 600; font-size: 13px">Zaakgericht werken op OpenRegister</strong><span class="cn-mono">RVO 14283/127/02</span></span>
+            <span class="bar"><span class="w" style="width: 81%"></span></span>
+            <span class="n">2.105 van 2.600 · <span style="color: #fab29c">rest 495</span></span>
+          </div>
+        
+          <div class="cn-stage" style="grid-template-columns: 220px minmax(0,1fr) 190px" role="group" aria-label="Semantische zoekindex: 1.104 van 1.500 uur, rest 396">
+            <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: var(--sc-work-ink, #0a172f); font-weight: 600; font-size: 13px">Semantische zoekindex</strong><span class="cn-mono">RVO 14283/127/03</span></span>
+            <span class="bar"><span class="w" style="width: 74%"></span></span>
+            <span class="n">1.104 van 1.500 · <span style="color: var(--sc-primary-light, #dce3f0)">rest 396</span></span>
+          </div>
+        
+          <div class="cn-stage" style="grid-template-columns: 220px minmax(0,1fr) 190px" role="group" aria-label="Agentische workflows: 770 van 1.200 uur, rest 430">
+            <span style="display: flex; flex-direction: column; gap: 1px"><strong style="color: var(--sc-work-ink, #0a172f); font-weight: 600; font-size: 13px">Agentische workflows</strong><span class="cn-mono">RVO 14283/127/04</span></span>
+            <span class="bar"><span class="w" style="width: 64%"></span></span>
+            <span class="n">770 van 1.200 · <span style="color: #fab29c">rest 430</span></span>
+          </div>
+        
+        <div class="cn-foot"><span>Mededeling aan RVO over 2026 uiterlijk 31 maart 2027 · 7 medewerkers boeken S&amp;O-uren</span><a href="#" class="cn-more">Urenstaten per week</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-wbsomaand">
+        <div class="cn-wh"><h2 id="w-wbsomaand"><span class="cn-hex"></span>S&amp;O-uren per maand</h2><a href="#" class="cn-more">Bekijk als tabel</a></div>
+        <div style="padding: 4px 20px 18px; display: flex; flex-direction: column; gap: 12px">
+          <svg viewbox="0 0 400 220" width="100%" height="220" role="img" aria-label="S&amp;O-uren per maand in 2026 tegen de 708 per maand die het plafond van 8.500 vraagt. Januari 560, februari 590, maart 640, april 610, mei 630, juni 650, juli 400, augustus 480, september 640, oktober 660, november 620, december tot nu toe 311." style="display: block; max-width: 100%">
+            <line x1="52" x2="390" y1="194" y2="194" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="194" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">0</text><line x1="52" x2="390" y1="151" y2="151" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="151" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">200</text><line x1="52" x2="390" y1="108" y2="108" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="108" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">400</text><line x1="52" x2="390" y1="65" y2="65" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="65" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">600</text><line x1="52" x2="390" y1="22" y2="22" stroke="#dce3f0" style="stroke:var(--sc-primary-light, #dce3f0)"></line><text x="52" y="22" dx="-8" dy="4" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="end" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">800</text>
+            
+              <rect x="59.605000000000004" y="73.60000000000001" width="12.956666666666667" height="120.39999999999999" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="59.605000000000004" y="77.60000000000001" width="12.956666666666667" height="116.39999999999999" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="66.08333333333334" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">jan</text>
+            
+              <rect x="87.77166666666668" y="67.14999999999999" width="12.956666666666667" height="126.85000000000001" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="87.77166666666668" y="71.14999999999999" width="12.956666666666667" height="122.85000000000001" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="94.25000000000001" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">feb</text>
+            
+              <rect x="115.93833333333335" y="56.400000000000006" width="12.956666666666667" height="137.6" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="115.93833333333335" y="60.400000000000006" width="12.956666666666667" height="133.6" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="122.41666666666669" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">mrt</text>
+            
+              <rect x="144.105" y="62.849999999999994" width="12.956666666666667" height="131.15" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="144.105" y="66.85" width="12.956666666666667" height="127.15" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="150.58333333333331" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">apr</text>
+            
+              <rect x="172.27166666666668" y="58.55000000000001" width="12.956666666666667" height="135.45" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="172.27166666666668" y="62.55000000000001" width="12.956666666666667" height="131.45" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="178.75" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">mei</text>
+            
+              <rect x="200.43833333333333" y="54.25" width="12.956666666666667" height="139.75" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="200.43833333333333" y="58.25" width="12.956666666666667" height="135.75" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="206.91666666666666" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">jun</text>
+            
+              <rect x="228.605" y="108" width="12.956666666666667" height="86" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="228.605" y="112" width="12.956666666666667" height="82" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="235.08333333333331" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">jul</text>
+            
+              <rect x="256.7716666666667" y="90.8" width="12.956666666666667" height="103.2" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="256.7716666666667" y="94.8" width="12.956666666666667" height="99.2" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="263.25000000000006" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">aug</text>
+            
+              <rect x="284.9383333333334" y="56.400000000000006" width="12.956666666666667" height="137.6" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="284.9383333333334" y="60.400000000000006" width="12.956666666666667" height="133.6" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="291.41666666666674" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">sep</text>
+            
+              <rect x="313.105" y="52.099999999999994" width="12.956666666666667" height="141.9" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="313.105" y="56.099999999999994" width="12.956666666666667" height="137.9" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="319.58333333333337" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">okt</text>
+            
+              <rect x="341.2716666666667" y="60.69999999999999" width="12.956666666666667" height="133.3" fill="#8095bd" rx="4" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <rect x="341.2716666666667" y="64.69999999999999" width="12.956666666666667" height="129.3" fill="#8095bd" style="fill:var(--sc-work-field, #8095bd)"></rect>
+              <text x="347.75000000000006" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">nov</text>
+            
+              <rect x="369.4383333333334" y="127.135" width="12.956666666666667" height="66.865" fill="#b6c2dd" rx="4" style="fill:var(--sc-work-line, #b6c2dd)"></rect>
+              <rect x="369.4383333333334" y="131.135" width="12.956666666666667" height="62.864999999999995" fill="#b6c2dd" style="fill:var(--sc-work-line, #b6c2dd)"></rect>
+              <text x="375.91666666666674" y="212" font-size="11" font-family="IBM Plex Mono, monospace" text-anchor="middle" fill="#4d69a4" style="fill:var(--sc-work-muted, #4d69a4)">dec</text>
+            
+            <line x1="52" x2="390" y1="41.78" y2="41.78" stroke="#0a172f" stroke-width="2" style="stroke:var(--sc-work-ink, #0a172f)"></line>
+            <text x="390" y="41.78" dy="-6" font-size="12" font-weight="600" font-family="Figtree, sans-serif" text-anchor="end" fill="#0a172f" style="fill:var(--sc-work-ink, #0a172f)">708 per maand</text>
+          </svg>
+          <ul class="cn-leg" aria-label="Legenda"><li><span class="sw" style="background: var(--sc-primary, #21468b)"></span>Goedgekeurd</li><li><span class="sw" style="background: var(--sc-work-field, #8095bd)"></span>December tot nu toe</li><li><span class="ln"></span>Nodig per maand voor het plafond</li></ul>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 12px">
+      <h2 class="cn-h" style="font-size: 18px">Laden en leeg</h2>
+      <span class="cn-mono">elke kaart kent beide staten</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start">
+      <div class="cn-card cn-kpi" aria-busy="true" aria-label="Kengetal wordt geladen">
+        <span style="display: flex; align-items: center; justify-content: space-between"><span class="cn-eyebrow">Omzet deze maand</span><span class="cn-bone" style="width: 64px; height: 12px"></span></span>
+        <span class="cn-bone" style="width: 150px; height: 30px; margin-top: 4px"></span>
+        <span class="cn-bone" style="width: 200px; height: 12px"></span>
+      </div>
+      <section class="cn-card" aria-busy="true" aria-labelledby="w-ld-chart">
+        <div class="cn-wh"><h2 id="w-ld-chart"><span class="cn-hex"></span>Omzet per maand</h2><span class="cn-mono" role="status">Wordt geladen</span></div>
+        <div style="padding: 0 20px 18px; display: flex; align-items: flex-end; gap: 10px; height: 100px" aria-hidden="true">
+          <span class="cn-bone" style="flex: 1 1 0; height: 38%"></span><span class="cn-bone" style="flex: 1 1 0; height: 52%"></span><span class="cn-bone" style="flex: 1 1 0; height: 46%"></span><span class="cn-bone" style="flex: 1 1 0; height: 70%"></span><span class="cn-bone" style="flex: 1 1 0; height: 58%"></span><span class="cn-bone" style="flex: 1 1 0; height: 44%"></span><span class="cn-bone" style="flex: 1 1 0; height: 66%"></span><span class="cn-bone" style="flex: 1 1 0; height: 30%"></span>
+        </div>
+      </section>
+      <section class="cn-card" aria-busy="true" aria-labelledby="w-ld-list">
+        <div class="cn-wh"><h2 id="w-ld-list"><span class="cn-hex"></span>Grootste open leads</h2><span class="cn-mono" role="status">Wordt geladen</span></div>
+        <div style="display: flex; flex-direction: column" aria-hidden="true">
+          <div style="display: grid; grid-template-columns: 1fr 80px; gap: 16px; padding: 14px 20px; border-top: 1px solid var(--sc-work-line, #b6c2dd)"><span style="display: flex; flex-direction: column; gap: 6px"><span class="cn-bone" style="width: 62%; height: 12px"></span><span class="cn-bone" style="width: 40%; height: 10px"></span></span><span class="cn-bone" style="height: 12px; align-self: center"></span></div><div style="display: grid; grid-template-columns: 1fr 80px; gap: 16px; padding: 14px 20px; border-top: 1px solid var(--sc-work-line, #b6c2dd)"><span style="display: flex; flex-direction: column; gap: 6px"><span class="cn-bone" style="width: 48%; height: 12px"></span><span class="cn-bone" style="width: 40%; height: 10px"></span></span><span class="cn-bone" style="height: 12px; align-self: center"></span></div><div style="display: grid; grid-template-columns: 1fr 80px; gap: 16px; padding: 14px 20px; border-top: 1px solid var(--sc-work-line, #b6c2dd)"><span style="display: flex; flex-direction: column; gap: 6px"><span class="cn-bone" style="width: 70%; height: 12px"></span><span class="cn-bone" style="width: 40%; height: 10px"></span></span><span class="cn-bone" style="height: 12px; align-self: center"></span></div>
+        </div>
+      </section>
+
+      <a href="#" class="cn-card cn-kpi" style="color: var(--sc-work-text, #152d5c)">
+        <span style="display: flex; align-items: center; justify-content: space-between"><span class="cn-eyebrow">Gewonnen deze maand</span><span class="cn-status" style="color: var(--sc-work-muted, #4d69a4)"><span class="cn-hex" style="background: var(--sc-work-field, #8095bd)"></span>Nog niets</span></span>
+        <span class="v" style="color: var(--sc-work-muted, #4d69a4)">0</span>
+        <span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Nog geen lead gesloten in december. Open leads: 17.</span>
+      </a>
+      <section class="cn-card" aria-labelledby="w-em-chart">
+        <div class="cn-wh"><h2 id="w-em-chart"><span class="cn-hex"></span>Prognose per maand</h2></div>
+        <div style="padding: 4px 20px 22px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px">
+          <svg width="112" height="72" viewbox="0 0 112 72" aria-hidden="true"><polygon points="30,8 48,18.4 48,39.2 30,49.6 12,39.2 12,18.4" fill="none" stroke="#b6c2dd" stroke-width="2" style="stroke:var(--sc-work-line, #b6c2dd)"></polygon><polygon points="82,8 100,18.4 100,39.2 82,49.6 64,39.2 64,18.4" fill="none" stroke="#b6c2dd" stroke-width="2" style="stroke:var(--sc-work-line, #b6c2dd)"></polygon><polygon points="56,22 74,32.4 74,53.2 56,63.6 38,53.2 38,32.4" fill="#21468b" style="fill:var(--sc-primary, #21468b)"></polygon><g transform="translate(46 33)" fill="#ffffff"><path d="M22,21H2V3H4V19H6V10H10V19H12V6H16V19H18V14H22V21Z" transform="scale(0.83)"></path></g></svg>
+          <strong style="color: var(--sc-work-ink, #0a172f); font-size: 15px">Nog geen prognose</strong>
+          <span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); max-width: 30ch">Geef je open leads een verwachte sluitdatum, dan rekent de prognose vanzelf.</span>
+          <a href="#" class="cn-btn-2" style="height: 36px; font-size: 14px; margin-top: 4px">Naar de open leads</a>
+        </div>
+      </section>
+      <section class="cn-card" aria-labelledby="w-em-list">
+        <div class="cn-wh"><h2 id="w-em-list"><span class="cn-hex"></span>Facturen te laat</h2><span class="cn-status" style="color: #2c5a2a"><span class="cn-hex" style="background: #3d7c3a"></span>Niets te laat</span></div>
+        <div class="cn-row" style="grid-template-columns: 28px 1fr"><span class="cn-hex" style="width: 28px; height: 32px; background: #3d7c3a; color: #ffffff"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span><strong>Alle facturen zijn binnen de termijn betaald</strong><span class="cn-mono">14 open · geen vervallen</span></span></div>
+        <div class="cn-foot"><span>Volgende vervaldatum: 19 december</span><a href="#" class="cn-more">Debiteuren</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+</div>
+</body>
+</html>

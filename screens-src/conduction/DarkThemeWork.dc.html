@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: de donkere modus van de werkplekschil (Shell, dialogen, meldingen, FirstRun, klantpagina)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* DarkThemeWork: the dark rules the workplace chrome twins share (Shell, Dialog, FirstRun, PqCustomer, Notifications*, TodayFirst).
+   A twin sets class="cn-d" on its root and imports this part after its base styles; a fix here reaches every twin. */
+.cn-d{color:#dce3f0}
+.cn-d a{color:#dce3f0}.cn-d a:hover{color:#fab29c}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: #eef2f8"]{background:#0a172f!important}
+.cn-d [style*="background: #e8edf6"],.cn-d [style*="background: #dce3f0"]{background:#152d5c!important}
+.cn-d .cn-shell-tabs,.cn-d .cn-shell-table{border-color:#1b3a75}
+.cn-d [style*="background: #b6c2dd"]{background:#1b3a75!important}
+.cn-d [style*="color: #0a172f"]{color:#ffffff!important}
+.cn-d [style*="color: #152d5c"],.cn-d [style*="color: #4d69a4"]{color:#b6c2dd!important}
+.cn-d [style*="color: #21468b"],.cn-d [style*="color: #1b3a75"]{color:#dce3f0!important}
+.cn-d [style*="color: #c64e0b"],.cn-d [style*="color: #833307"]{color:#fab29c!important}
+.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-d [style*="border: 1px solid #b6c2dd"],.cn-d [style*="border: 1px solid #dce3f0"],.cn-d [style*="border-top: 1px solid #dce3f0"],.cn-d [style*="border-bottom: 1px solid #dce3f0"],.cn-d [style*="border-top: 1px solid #b6c2dd"],.cn-d [style*="border-bottom: 1px solid #b6c2dd"],.cn-d [style*="border-right: 1px solid #dce3f0"],.cn-d [style*="border-left: 1px solid #dce3f0"]{border-color:#1b3a75!important}
+.cn-d .cn-hex[style*="background: #21468b"],.cn-d .cn-hex[style*="background: #0a172f"]{background:#8095bd!important;color:#0a172f!important}
+.cn-d .cn-hex[style*="background: #dce3f0"],.cn-d .cn-hex[style*="background: #eef2f8"]{background:#152d5c!important;color:#dce3f0!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important;color:#0a172f!important}
+.cn-d .cn-hex[style*="background: #c64e0b"]{background:#f36c21!important;color:#0a172f!important}
+.cn-d .cn-h,.cn-d .cn-head,.cn-d .cn-wh h2{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-status{color:#b6c2dd}
+.cn-d .cn-card,.cn-d .cn-card-t,.cn-d .cn-stepcard,.cn-d .cn-empty{background:#102246;border-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-th{color:#b6c2dd;border-bottom-color:#1b3a75;background:#152d5c}
+.cn-d .cn-td{color:#dce3f0;border-bottom-color:#1b3a75}
+.cn-d tbody tr:hover>.cn-td{background:#152d5c}
+.cn-d .cn-tab{color:#dce3f0}.cn-d .cn-tab[aria-selected="true"]{color:#ffffff;box-shadow:inset 0 -3px 0 #8095bd}
+.cn-d .cn-count{background:#152d5c;color:#dce3f0}
+.cn-d .cn-chip{background:#152d5c;color:#dce3f0}
+.cn-d .cn-link{color:#dce3f0}
+.cn-d .cn-more{color:#dce3f0}
+.cn-d .cn-btn{background:#8095bd;border-color:#8095bd;color:#0a172f}.cn-d .cn-btn:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-2{background:transparent;color:#dce3f0;border-color:#8095bd}.cn-d .cn-btn-2:hover{background:#152d5c;color:#ffffff;border-color:#b6c2dd}
+.cn-d .cn-btn-3{color:#dce3f0}
+.cn-d .cn-side{color:#dce3f0}.cn-d .cn-side:hover{background:#152d5c;color:#ffffff}.cn-d .cn-side[aria-current="page"]{background:#152d5c;color:#ffffff;box-shadow:inset 3px 0 0 #8095bd}
+.cn-d .cn-primary{background:#8095bd;color:#0a172f}
+.cn-d .cn-dl dd{color:#ffffff}.cn-d .cn-dl dt{color:#b6c2dd}.cn-d .cn-dl div{border-left-color:#8095bd}
+.cn-d .cn-tl li::before{background:#1b3a75}
+.cn-d .cn-person{border-bottom-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-crumb,.cn-d .cn-crumb a{color:#b6c2dd}
+.cn-d .cn-dim{background:#000000;opacity:0.6}
+.cn-d .cn-dlg{background:#102246;border-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-dlg-head,.cn-d .cn-dlg-foot{border-color:#1b3a75}
+.cn-d .cn-dlg-body p,.cn-d .cn-dlg-body span{color:#dce3f0}
+.cn-d .cn-x{color:#dce3f0}
+.cn-d .cn-nt,.cn-d.cn-nt{background:#102246;color:#dce3f0;border-color:#1b3a75;box-shadow:0 8px 24px #0a172f}
+.cn-d .cn-nt-notch{background:#102246;border-color:#1b3a75}
+.cn-d .cn-nt-head h2,.cn-d .cn-nt-row[data-unread="true"] .cn-nt-t{color:#ffffff}
+.cn-d .cn-nt-sub,.cn-d .cn-nt-day,.cn-d .cn-nt-app-name,.cn-d .cn-nt-time,.cn-d .cn-nt-m,.cn-d .cn-nt-q,.cn-d .cn-nt-chip .c{color:#b6c2dd}
+.cn-d .cn-nt-t{color:#dce3f0}
+.cn-d .cn-nt-tb{color:#dce3f0}.cn-d .cn-nt-tb:hover{background:#152d5c;color:#ffffff}
+.cn-d .cn-nt-filters{border-bottom-color:#1b3a75}
+.cn-d .cn-nt-chip{background:transparent;border-color:#8095bd;color:#dce3f0}.cn-d .cn-nt-chip:hover{background:#152d5c;border-color:#b6c2dd}
+.cn-d .cn-nt-chip[aria-selected="true"]{background:#8095bd;border-color:#8095bd;color:#0a172f}.cn-d .cn-nt-chip[aria-selected="true"] .c{color:#0a172f}
+.cn-d .cn-nt-day>span.ln{background:#1b3a75}
+.cn-d .cn-nt-row[data-you="true"]{background:#152d5c;box-shadow:inset 3px 0 0 #8095bd}
+.cn-d .cn-nt-row:hover,.cn-d .cn-nt-row[data-hover="true"],.cn-d .cn-nt-row:focus-within,.cn-d .cn-nt-row[data-focus="true"]{background:#1b3a75}
+.cn-d .cn-nt-row:focus-within,.cn-d .cn-nt-row[data-focus="true"]{box-shadow:inset 0 0 0 2px #ffffff}
+.cn-d .cn-nt-app .cn-hex{background:#8095bd;color:#0a172f}.cn-d .cn-nt-app .cn-hex.st{background:#152d5c}
+.cn-d .cn-nt-mark .cn-hex{background:#f36c21}
+.cn-d .cn-nt-link,.cn-d .cn-nt-x{color:#dce3f0}
+.cn-d .cn-nt-sk{background:#152d5c}
+.cn-d .cn-nt-empty{color:#b6c2dd}
+.cn-d .cn-nt-act{border-top-color:#1b3a75}
+.cn-d tbody tr[aria-selected="true"]>.cn-td{background:#152d5c}
+.cn-d .cn-nt-row .cn-nt-t,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-t{color:#dce3f0}
+.cn-d .cn-nt-row .cn-nt-t b,.cn-d .cn-nt-row[data-unread="true"] .cn-nt-t,.cn-d .cn-nt-row[data-you="true"] .cn-nt-t{color:#ffffff}
+.cn-d .cn-nt-row .cn-nt-m,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-m,.cn-d .cn-nt-row .cn-nt-time,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-time{color:#b6c2dd}
+.cn-d .cn-nt-row .cn-nt-q,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-q{color:#dce3f0;border-left-color:#8095bd}
+.cn-d .cn-nt-act{background:#102246;color:#dce3f0;border-color:#8095bd}.cn-d .cn-nt-act:hover{background:#152d5c;color:#ffffff;border-color:#b6c2dd}
+.cn-d .cn-nt-side time,.cn-d .cn-nt time{color:#b6c2dd}
+.cn-d .cn-nt-empty h3{color:#ffffff}.cn-d .cn-nt-empty p{color:#b6c2dd}
+.cn-d .cn-nt-row[data-focus="true"] .cn-nt-m,.cn-d .cn-nt-row:focus-within .cn-nt-m,.cn-d .cn-nt-row[data-focus="true"] .cn-nt-time{color:#b6c2dd}
+.cn-d time,.cn-d .cn-nt-row[data-unread="true"] .cn-nt-time,.cn-d .cn-nt-open time,.cn-d .cn-nt-detail time{color:#b6c2dd}
+</style>
+</helmet>
+</x-dc>
+</body>
+</html>

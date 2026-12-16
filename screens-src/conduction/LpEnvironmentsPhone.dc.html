@@ -54,11 +54,13 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-env strong{color:#0a172f;font-weight:600;display:block}
 .cn-env .meta{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cn-env svg{display:block;width:100%}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
 </style>
 </helmet>
 <div style="position: relative; font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 2200px; width: 390px; box-sizing: border-box; overflow: hidden">
   <header data-sc-header="app" style="position: relative; overflow: hidden; height: 56px; box-sizing: border-box; background: #21468b; color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 8px 0 16px">
-    <a href="Shell.dc.html" aria-label="Conduction, Omgevingen" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
+    <a href="Shell.dc.html" style="display: flex; align-items: center; gap: 10px; color: #ffffff; text-decoration: none">
       <img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt="" style="height: 28px; width: 25px; display: block">
       <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #dce3f0">Conduction</span><strong style="font-size: 15px">Omgevingen</strong></span>
     </a>
@@ -67,8 +69,8 @@ a{color:#21468b}a:hover{color:#c64e0b}
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
         <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: #21468b; font-size: 11px; font-weight: 700">3</span>
       </button>
-      <button type="button" aria-label="Menu van Noor de Vries" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
-        <span class="cn-hex" style="width: 32px; height: 37px; background: #ffffff; color: #21468b; font-weight: 700; font-size: 12px">NV</span>
+      <button type="button" style="width: 44px; height: 44px; border: 0; border-radius: 6px; background: transparent; display: inline-flex; align-items: center; justify-content: center; cursor: pointer">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Menu van Noor de Vries</span><span class="cn-hex" aria-hidden="true" style="width: 32px; height: 37px; background: #ffffff; color: #21468b; font-weight: 700; font-size: 12px">NV</span>
       </button>
     </div>
   </header>
@@ -170,7 +172,7 @@ class Component extends DCLogic {
     ].map(([when, time, client, what, downtime, a]) => ({ when, time, client, what, downtime, agree: AGR[a][0], hex: AGR[a][1][0], ink: AGR[a][1][1], tint: AGR[a][1][2] }));
     return {
       period: 'Maandag 15 december · 09:12',
-      kinds: [{ label: 'Alle', on: true }, { label: 'Gehost', on: false }, { label: 'Zelf gehost', on: false }],
+      kinds: [{ label: 'Alle', on: 'true' }, { label: 'Gehost', on: 'false' }, { label: 'Zelf gehost', on: 'false' }],
       summary: '29 van 31 omgevingen werken. Zuiddrecht heeft een storing in de koppeling en miste de back-up.',
       up, kpis, envs, windows
     };

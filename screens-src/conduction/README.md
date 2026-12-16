@@ -392,6 +392,19 @@ Nextcloud Taken (`tasks`) in the Conduction shell, the row `rowCnTasks`: five bo
 | the task in the sidebar: checkbox, title as a field, list; rows with an icon for start, due, priority, progress, tags, notes, subtasks; the foot with the last change and Delete | `AppSidebar` with `TaskStatusDisplay`, `DatetimePickerItem`, `MultiselectItem` (priority), `SliderItem` (progress), `TagsItem`, `NotesItem`, `TaskBody` for subtasks and `TaskCreateDialog` inline; the slider knob is cobalt with a white ring | fields with a cobalt-300 edge on white | on cobalt-800 |
 | the phone: the list at full width without the action menu, the head without the count; the task as a screen of its own | the same under `max-width: 1024px` | | |
 
+## Notities (16 Dec 2026)
+
+Nextcloud Notities (`notes`) in the Conduction shell, the row `rowCnNotes`: five boards on the part `NotesApp` (`side="open"`, `settings="ja"`, `view="list|note|details"`, `dark="ja"`, `phone="ja"`). `NtEditor` is the list with the editor, `NtSidebar` the details sidebar, `NtSettings` the settings dialog, `NtEditorDark` the editor and the details in the dark tokens, `NtPhone` the list and a note at 390 px. No Zuiddrecht board existed for Notes; the structure is Notes 4 on Nextcloud 34: the navigation is the list of notes, the editor is Text.
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the navigation: the large New note button, the search field, All notes, Favourites and the categories with counters, the notes by date with a star for favourites | `NcAppNavigation` with `NcAppNavigationNew` (44 px), `NavigationCategoryItem`, `NavigationNoteItem`; the star is coral-600 | open row cobalt-100 with the rail | cobalt-800, open row cobalt-700, star KNVB orange |
+| the toolbar: heading, bold, italic, list, task list, code, link as 40 px icon buttons, the saved state in mono with a green hex, read only, favourite, details, more | Text's `MenuBar` (`NcActions`) and Notes' `EditorMenuBar`; the saved state is Text's `Status` | icons cobalt-700, pressed cobalt-100 | icons cobalt-100, pressed cobalt-700 |
+| the note as formatted text of 760 px: title, text, a task list, a table, a code block, a quote, a list | Text's rich editor (`Editor` with `ProseMirror`): `Heading`, `TaskList`, `Table`, `CodeBlock`, `Blockquote`, `BulletList` with hex bullets | ticks white on cobalt, code cobalt-100 on cobalt-900, quote rail cobalt-400 | ticks cobalt-900 on cobalt-300, quote rail cobalt-300 |
+| the details sidebar: hex icon, title, path in mono, category select, modified, created, size, favourite switch, shares, Share via Files | `NcAppSidebar` with Notes' `Sidebar`: `CategorySelect` (`NcSelect`), metadata rows, `NcCheckboxRadioSwitch type="switch"`, the shares from the Files sharing tab | fields with a cobalt-300 edge | on cobalt-800 |
+| the settings dialog: one head, nav column and content on one ground, Storage with folder and extension, Editor with three radios and a switch | `NcAppSettingsDialog` with Notes' `AppSettings`: `NcInputField`, `NcSelect`, `NcCheckboxRadioSwitch` | as Talk | as Talk |
+| the phone: the list as a screen, the note with a shorter toolbar (back, heading, bold, italic, the state hex, read only, favourite, details, more) | the same under `max-width: 1024px` | | |
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

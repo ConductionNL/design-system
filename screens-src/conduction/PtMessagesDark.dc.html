@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Conduction: berichten in het klantportaal</title>
+<title>Conduction: berichten in het klantportaal in donkere modus</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -40,10 +40,38 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
 /* WCAG 2.5.8: a link outside running text is a 24px target */
 :where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200 */
+body{background:#0a172f}
+.cn-d{color:#dce3f0}
+.cn-d a{color:#b6c2dd}.cn-d a:hover{color:#ffffff}
+.cn-d :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+.cn-d .cn-h,.cn-d .cn-head{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border-color:#1b3a75}
+.cn-d .cn-btn{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-btn:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-3{color:#dce3f0}.cn-d .cn-btn-3:hover{background:#152d5c;color:#ffffff}
+.cn-d .cn-field,.cn-d .cn-area{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-field::placeholder,.cn-d .cn-area::placeholder{color:#b6c2dd}
+.cn-d .cn-seg{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-seg[aria-pressed="true"]{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-conv{color:#dce3f0;border-bottom-color:#1b3a75}
+.cn-d .cn-conv:hover{background:#152d5c;color:#dce3f0}
+.cn-d .cn-conv[aria-current="true"]{background:#152d5c;box-shadow:inset 3px 0 0 #8095bd}
+.cn-d .cn-chip{background:#152d5c;color:#dce3f0}
+.cn-d .cn-bubble{background:#102246;border-color:#1b3a75}
+.cn-d .cn-bubble.us{background:#152d5c}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="border-bottom: 1px solid #b6c2dd"],.cn-d [style*="border: 1px solid #b6c2dd"]{border-color:#1b3a75!important}
+.cn-d [style*="color: #4d69a4"]{color:#b6c2dd!important}
+.cn-d [style*="color: #0a172f"]{color:#ffffff!important}
+.cn-d svg[fill="#4d69a4"]{fill:#b6c2dd}
+.cn-d .cn-hex[style*="background: #21468b"]{background:#8095bd!important}
+.cn-d .cn-hex[style*="#8095bd"]{color:#0a172f!important}
 </style>
 </helmet>
-<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; display: flex; flex-direction: column; min-height: 1230px">
-  <dc-import name="PtHeader" active="Berichten" hint-size="100%,73px"></dc-import>
+<div class="cn-d" style="font-family: 'Figtree', system-ui, sans-serif; color: #dce3f0; background: #0a172f; display: flex; flex-direction: column; min-height: 1230px">
+  <dc-import name="PtHeader" active="Berichten" dark="ja" hint-size="100%,73px"></dc-import>
   <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
     <div style="background: #ffffff; border-bottom: 1px solid #b6c2dd">
       <div class="cn-wrap" style="padding-top: 32px; padding-bottom: 28px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
@@ -114,14 +142,14 @@ a{color:#21468b}a:hover{color:#c64e0b}
       </section>
     </div>
   </main>
-  <dc-import name="PtFooter" hint-size="100%,73px"></dc-import>
+  <dc-import name="PtFooter" dark="ja" hint-size="100%,73px"></dc-import>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
 class Component extends DCLogic {
   renderVals() {
-    const conv = ([from, initials, when, subject, preview, unread, current]) => ({ from, initials, when, subject, preview, weight: unread ? '700' : '500', bg: unread ? '#21468b' : '#dce3f0', ink: unread ? '#ffffff' : '#1b3a75', current: current ? 'true' : 'false' });
-    const post = ([from, role, initials, who, when, text, items, file]) => ({ from, role, initials, when, text, items: items ?? [], hasList: !!items, file: file ?? '', hasFile: !!file, cls: who === 'us' ? 'us' : '', bg: who === 'us' ? '#dce3f0' : '#21468b', ink: who === 'us' ? '#1b3a75' : '#ffffff' });
+    const conv = ([from, initials, when, subject, preview, unread, current]) => ({ from, initials, when, subject, preview, weight: unread ? '700' : '500', bg: unread ? '#8095bd' : '#152d5c', ink: unread ? '#0a172f' : '#dce3f0', current: current ? 'true' : 'false' });
+    const post = ([from, role, initials, who, when, text, items, file]) => ({ from, role, initials, when, text, items: items ?? [], hasList: !!items, file: file ?? '', hasFile: !!file, cls: who === 'us' ? 'us' : '', bg: who === 'us' ? '#152d5c' : '#8095bd', ink: who === 'us' ? '#dce3f0' : '#0a172f' });
     return {
       convs: [
         ['Noor de Vries', 'NV', 'Vandaag', 'Plan voor de upgrade naar Nextcloud 32', 'Hoi Fatima, hierbij het draaiboek voor 18 december.', true, true],

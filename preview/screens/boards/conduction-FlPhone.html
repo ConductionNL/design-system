@@ -192,6 +192,36 @@ body{margin:0}
 
 <style>
 
+.fl-th .s{display:inline-flex;align-items:center;gap:6px}
+td.files-list__row-name{display:flex;align-items:center;gap:12px;min-width:0}
+td.files-list__row-name .fl-name{min-width:0}
+.fl-th .s svg{width:14px;height:14px;fill:var(--p)}
+.fl-filters{display:flex;align-items:center;gap:6px}
+.nc[data-phone="true"] td.files-list__row-name{display:flex;align-items:center;gap:12px;min-width:0}
+.nc[data-phone="true"] td.files-list__row-name .fl-name{flex:1 1 auto;min-width:0;display:block}
+.nc[data-phone="true"] .fl-name .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nc[data-phone="true"] .fl-name .t>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.nc[data-phone="true"] .files-list__header-upload-button{display:none}
+.app-navigation-search{display:flex;align-items:center;gap:4px;padding:12px 8px 8px}
+.fl-nav .app-navigation-entry__children{margin:0}
+.fl-nav li.fl-open{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center}
+.fl-nav li.fl-open>ul{grid-column:1 / -1}
+.fl-nav .icon-collapse{color:var(--muted)}
+.fl-h4{margin:0;font:700 15px/1.25 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink)}
+.fl-dlg-wrap{display:grid;grid-template-columns:200px minmax(0,1fr);flex:1 1 auto;min-height:0}
+.fl-dlg-nav{padding:0 12px 12px 0;border-right:1px solid var(--line);margin-right:20px}
+.fl-dlg .bd{padding:0}
+.file-picker__files .fl-pick{display:table-row}
+.file-picker__files td{height:48px;padding:0 10px;border-bottom:1px solid var(--line);font-size:15px;color:var(--text);vertical-align:middle}
+.file-picker__files td.row-name{padding-left:8px}
+.file-picker__files .file-picker__name-container{display:inline-flex;align-items:center;gap:12px;font-weight:600;color:var(--ink)}
+.file-picker__files .file-picker__file-extension{font-weight:400;color:var(--muted);margin-left:-10px}
+.file-picker__files .fl-pick[aria-selected="true"] td{background:var(--sel)}
+.file-picker__files .fl-pick[aria-selected="true"] td:first-child{box-shadow:inset 3px 0 0 var(--p)}
+.file-picker__files td.sz{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-align:right;white-space:nowrap}
+.file-picker__files .fl-pick .fl-ico{width:28px;height:32px}.file-picker__files .fl-pick .fl-ico svg{width:16px;height:16px}
+.fl-dlg{height:640px}
+.fl-dlg .ft{justify-content:flex-end}
 .fl-nav .nc-side-link[aria-current="page"]{background:var(--sel);color:var(--ink);font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 var(--p)}
 .fl-nav .nc-side-link[aria-current="page"] .nc-count{background:var(--p);color:var(--on-p)}
 .fl-nav .grp{padding:0 12px 6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--muted)}
@@ -246,7 +276,7 @@ tr:last-child>.fl-td{border-bottom:0}
 .fl-dlg .hd p{margin:4px 0 0;font-size:14px;color:var(--muted)}
 .fl-dlg .bd{flex:1 1 auto;min-height:0;overflow:hidden;padding:0 28px;display:flex;flex-direction:column;gap:8px}
 .fl-dlg .ft{display:flex;align-items:center;gap:8px;padding:16px 28px 20px;border-top:1px solid var(--line)}
-.fl-dlg .ft .r{margin-left:auto;display:flex;gap:8px}
+.fl-dlg .ft{gap:8px}
 .fl-pick{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 10px;border-radius:6px;color:var(--text);text-decoration:none;font-size:15px;font-weight:500}
 .fl-pick:hover{background:var(--hover);color:var(--text)}
 .fl-pick[aria-current="true"]{background:var(--sel);color:var(--ink);font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 var(--p)}
@@ -268,10 +298,10 @@ tr:last-child>.fl-td{border-bottom:0}
 .nc[data-phone="true"] .fl-name{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center}
 .nc[data-phone="true"] .fl-name .t{display:flex;flex-direction:column;gap:2px;min-width:0}
 .nc[data-phone="true"] .fl-name .sub{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);font-weight:400}
-.nc[data-phone="true"] .fl-chips{padding:0 12px 10px;overflow:hidden;flex-wrap:nowrap}
+.nc[data-phone="true"] .fl-chip{display:none}
 .nc[data-phone="true"] .fl-aside{flex:1 1 auto;width:100%;border-left:0}
 .nc .fl-name .sub{display:none}
-.nc[data-phone="true"] .fl-name .sub{display:block}
+.nc[data-phone="true"] .fl-name .sub{display:none}
 
 </style>
 <link rel="stylesheet" href="../screens.css">
@@ -299,89 +329,83 @@ tr:last-child>.fl-td{border-bottom:0}
     </header>
     
 
-<div class="nc" data-dark="false" data-phone="true">
+<div class="nc" data-dark="false" data-phone="true" data-side="false">
   
 
   
-  <main id="inhoud" class="nc-main" aria-label="Bestanden in Upgrade 18 december">
-    <div class="nc-top" style="gap: 8px; padding-left: 16px">
-      <a href="#" class="nc-ib" aria-label="Terug naar Zuiddrecht"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></a>
-      <nav class="fl-crumbs" aria-label="Pad">
+  <main id="inhoud" class="nc-main app-content" aria-label="Bestanden in Upgrade 18 december">
+    <div class="nc-top files-list__header" style="gap: 8px; padding-left: 8px; background: transparent; border-bottom: 0; min-height: 56px">
+      <button type="button" class="nc-ib app-navigation-toggle" aria-label="Navigatie tonen"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"></path></svg></button>
+      <button type="button" class="nc-cbtn files-list__header-upload-button" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></button>
+      <nav class="fl-crumbs files-list__breadcrumbs" aria-label="Huidig directory pad">
         
-        <a href="#" class="fl-crumb" aria-current="page">Upgrade 18 december</a>
+        <a href="#" class="fl-crumb vue-crumb" aria-current="page">Upgrade 18 december</a>
       </nav>
       <div class="acts">
-        <button type="button" class="nc-ib p" aria-label="Nieuw" aria-haspopup="menu" style="width: 40px; height: 40px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></button>
         
-        <button type="button" class="nc-ib" aria-label="Meer acties"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button>
+        <button type="button" class="nc-ib" id="file-list-filters-menu-trigger" aria-label="Filters" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z"></path></svg></button>
+        <button type="button" class="nc-ib files-list__header-grid-button" aria-label="Toon als raster"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,11H11V3H3M3,21H11V13H3M13,21H21V13H13M13,3V11H21V3"></path></svg></button>
       </div>
     </div>
-    <div style="height: 16px; flex: none"></div>
-    <div class="fl-chips" role="group" aria-label="Filters">
-      <button type="button" class="fl-chip" aria-pressed="false">Type<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></button>
-      <button type="button" class="fl-chip" aria-pressed="true">Gewijzigd: deze week</button>
-      <button type="button" class="fl-chip" aria-pressed="false">Personen<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></button>
-      <span style="margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted)">7 items, 48,2 MB</span>
-    </div>
-    <div class="fl-table">
-      <table>
-        <thead><tr><th class="fl-th cbc" style="width: 20px"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Alles selecteren"></span></th><th class="fl-th">Naam</th><th class="fl-th r">Acties</th><th class="fl-th r">Grootte</th><th class="fl-th r">Gewijzigd</th></tr></thead>
-        <tbody>
+    <div class="fl-table files-list">
+      <table class="files-list__table">
+        <thead class="files-list__thead"><tr class="files-list__row-head"><th class="fl-th cbc files-list__row-checkbox"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Alles selecteren"></span></th><th class="fl-th files-list__row-name"><span class="s">Naam<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span></th><th class="fl-th r files-list__row-size">Grootte</th><th class="fl-th r files-list__row-mtime">Gewijzigd</th></tr></thead>
+        <tbody class="files-list__tbody">
           
-            <tr class="fl-row" aria-selected="false">
-              <td class="fl-td cbc"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Logboek"></span></td>
-              <td class="fl-td" style="width: 100%"><a href="#" class="fl-name"><span class="fl-ico dir"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg></span><span class="t"><span>Logboek<span class="ext"></span></span><span class="sub">12 items · vandaag 09:14</span></span></a></td>
-              <td class="fl-td r"><span class="fl-acts"><button type="button" class="nc-ib" aria-label="Deel Logboek"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Logboek"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
-              <td class="fl-td sz r">12 items</td>
-              <td class="fl-td md r" style="color: var(--muted); font-size: 14px">vandaag 09:14</td>
+            <tr class="fl-row files-list__row" aria-selected="false">
+              <td class="fl-td cbc files-list__row-checkbox"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Logboek"></span></td>
+              <td class="fl-td files-list__row-name" style="width: 100%"><span class="fl-ico files-list__row-icon dir"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg></span><a href="#" class="fl-name files-list__row-name-link"><span class="t files-list__row-name-text"><span>Logboek<span class="ext files-list__row-name-ext"></span></span><span class="sub">12 items · vandaag 09:14</span></span></a></td>
+              <td class="fl-td r files-list__row-actions"><span class="fl-acts action-items"><button type="button" class="nc-ib" aria-label="Deel Logboek"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Logboek"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
+              <td class="fl-td sz r files-list__row-size">12 items</td>
+              <td class="fl-td md r files-list__row-mtime" style="color: var(--muted); font-size: 14px">vandaag 09:14</td>
             </tr>
           
-            <tr class="fl-row" aria-selected="false">
-              <td class="fl-td cbc"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Screenshots"></span></td>
-              <td class="fl-td" style="width: 100%"><a href="#" class="fl-name"><span class="fl-ico dir"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg></span><span class="t"><span>Screenshots<span class="ext"></span></span><span class="sub">28 items · gisteren</span></span></a></td>
-              <td class="fl-td r"><span class="fl-acts"><button type="button" class="nc-ib" aria-label="Deel Screenshots"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Screenshots"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
-              <td class="fl-td sz r">28 items</td>
-              <td class="fl-td md r" style="color: var(--muted); font-size: 14px">gisteren</td>
+            <tr class="fl-row files-list__row" aria-selected="false">
+              <td class="fl-td cbc files-list__row-checkbox"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Screenshots"></span></td>
+              <td class="fl-td files-list__row-name" style="width: 100%"><span class="fl-ico files-list__row-icon dir"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg></span><a href="#" class="fl-name files-list__row-name-link"><span class="t files-list__row-name-text"><span>Screenshots<span class="ext files-list__row-name-ext"></span></span><span class="sub">28 items · gisteren</span></span></a></td>
+              <td class="fl-td r files-list__row-actions"><span class="fl-acts action-items"><button type="button" class="nc-ib" aria-label="Deel Screenshots"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Screenshots"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
+              <td class="fl-td sz r files-list__row-size">28 items</td>
+              <td class="fl-td md r files-list__row-mtime" style="color: var(--muted); font-size: 14px">gisteren</td>
             </tr>
           
-            <tr class="fl-row" aria-selected="true">
-              <td class="fl-td cbc"><span class="fl-cb" role="checkbox" aria-checked="true" aria-label="Selecteer Draaiboek upgrade Zuiddrecht"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span></td>
-              <td class="fl-td" style="width: 100%"><a href="#" class="fl-name"><span class="fl-ico "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><span class="t"><span>Draaiboek upgrade Zuiddrecht<span class="ext">.md</span></span><span class="sub">24 KB · vandaag 08:50</span></span></a></td>
-              <td class="fl-td r"><span class="fl-acts"><button type="button" class="nc-ib" aria-label="Deel Draaiboek upgrade Zuiddrecht"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Draaiboek upgrade Zuiddrecht"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
-              <td class="fl-td sz r">24 KB</td>
-              <td class="fl-td md r" style="color: var(--muted); font-size: 14px">vandaag 08:50</td>
+            <tr class="fl-row files-list__row" aria-selected="true">
+              <td class="fl-td cbc files-list__row-checkbox"><span class="fl-cb" role="checkbox" aria-checked="true" aria-label="Selecteer Draaiboek upgrade Zuiddrecht"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span></td>
+              <td class="fl-td files-list__row-name" style="width: 100%"><span class="fl-ico files-list__row-icon "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><a href="#" class="fl-name files-list__row-name-link"><span class="t files-list__row-name-text"><span>Draaiboek upgrade Zuiddrecht<span class="ext files-list__row-name-ext">.md</span></span><span class="sub">24 KB · vandaag 08:50</span></span></a></td>
+              <td class="fl-td r files-list__row-actions"><span class="fl-acts action-items"><button type="button" class="nc-ib" aria-label="Deel Draaiboek upgrade Zuiddrecht"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Draaiboek upgrade Zuiddrecht"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
+              <td class="fl-td sz r files-list__row-size">24 KB</td>
+              <td class="fl-td md r files-list__row-mtime" style="color: var(--muted); font-size: 14px">vandaag 08:50</td>
             </tr>
           
-            <tr class="fl-row" aria-selected="false">
-              <td class="fl-td cbc"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Back-upplan"></span></td>
-              <td class="fl-td" style="width: 100%"><a href="#" class="fl-name"><span class="fl-ico "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><span class="t"><span>Back-upplan<span class="ext">.docx</span></span><span class="sub">186 KB · gisteren</span></span></a></td>
-              <td class="fl-td r"><span class="fl-acts"><button type="button" class="nc-ib" aria-label="Deel Back-upplan"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Back-upplan"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
-              <td class="fl-td sz r">186 KB</td>
-              <td class="fl-td md r" style="color: var(--muted); font-size: 14px">gisteren</td>
+            <tr class="fl-row files-list__row" aria-selected="false">
+              <td class="fl-td cbc files-list__row-checkbox"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Back-upplan"></span></td>
+              <td class="fl-td files-list__row-name" style="width: 100%"><span class="fl-ico files-list__row-icon "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><a href="#" class="fl-name files-list__row-name-link"><span class="t files-list__row-name-text"><span>Back-upplan<span class="ext files-list__row-name-ext">.docx</span></span><span class="sub">186 KB · gisteren</span></span></a></td>
+              <td class="fl-td r files-list__row-actions"><span class="fl-acts action-items"><button type="button" class="nc-ib" aria-label="Deel Back-upplan"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Back-upplan"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
+              <td class="fl-td sz r files-list__row-size">186 KB</td>
+              <td class="fl-td md r files-list__row-mtime" style="color: var(--muted); font-size: 14px">gisteren</td>
             </tr>
           
-            <tr class="fl-row" aria-selected="false">
-              <td class="fl-td cbc"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Checklist controle"></span></td>
-              <td class="fl-td" style="width: 100%"><a href="#" class="fl-name"><span class="fl-ico "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><span class="t"><span>Checklist controle<span class="ext">.xlsx</span></span><span class="sub">41 KB · gisteren</span></span></a></td>
-              <td class="fl-td r"><span class="fl-acts"><button type="button" class="nc-ib" aria-label="Deel Checklist controle"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Checklist controle"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
-              <td class="fl-td sz r">41 KB</td>
-              <td class="fl-td md r" style="color: var(--muted); font-size: 14px">gisteren</td>
+            <tr class="fl-row files-list__row" aria-selected="false">
+              <td class="fl-td cbc files-list__row-checkbox"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Checklist controle"></span></td>
+              <td class="fl-td files-list__row-name" style="width: 100%"><span class="fl-ico files-list__row-icon "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><a href="#" class="fl-name files-list__row-name-link"><span class="t files-list__row-name-text"><span>Checklist controle<span class="ext files-list__row-name-ext">.xlsx</span></span><span class="sub">41 KB · gisteren</span></span></a></td>
+              <td class="fl-td r files-list__row-actions"><span class="fl-acts action-items"><button type="button" class="nc-ib" aria-label="Deel Checklist controle"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Checklist controle"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
+              <td class="fl-td sz r files-list__row-size">41 KB</td>
+              <td class="fl-td md r files-list__row-mtime" style="color: var(--muted); font-size: 14px">gisteren</td>
             </tr>
           
-            <tr class="fl-row" aria-selected="false">
-              <td class="fl-td cbc"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Communicatie gemeente"></span></td>
-              <td class="fl-td" style="width: 100%"><a href="#" class="fl-name"><span class="fl-ico "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><span class="t"><span>Communicatie gemeente<span class="ext">.md</span></span><span class="sub">6 KB · 12 december</span></span></a></td>
-              <td class="fl-td r"><span class="fl-acts"><button type="button" class="nc-ib" aria-label="Deel Communicatie gemeente"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Communicatie gemeente"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
-              <td class="fl-td sz r">6 KB</td>
-              <td class="fl-td md r" style="color: var(--muted); font-size: 14px">12 december</td>
+            <tr class="fl-row files-list__row" aria-selected="false">
+              <td class="fl-td cbc files-list__row-checkbox"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Communicatie gemeente"></span></td>
+              <td class="fl-td files-list__row-name" style="width: 100%"><span class="fl-ico files-list__row-icon "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><a href="#" class="fl-name files-list__row-name-link"><span class="t files-list__row-name-text"><span>Communicatie gemeente<span class="ext files-list__row-name-ext">.md</span></span><span class="sub">6 KB · 12 december</span></span></a></td>
+              <td class="fl-td r files-list__row-actions"><span class="fl-acts action-items"><button type="button" class="nc-ib" aria-label="Deel Communicatie gemeente"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Communicatie gemeente"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
+              <td class="fl-td sz r files-list__row-size">6 KB</td>
+              <td class="fl-td md r files-list__row-mtime" style="color: var(--muted); font-size: 14px">12 december</td>
             </tr>
           
-            <tr class="fl-row" aria-selected="false">
-              <td class="fl-td cbc"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Release notes Nextcloud 34"></span></td>
-              <td class="fl-td" style="width: 100%"><a href="#" class="fl-name"><span class="fl-ico "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><span class="t"><span>Release notes Nextcloud 34<span class="ext">.pdf</span></span><span class="sub">2,1 MB · 9 december</span></span></a></td>
-              <td class="fl-td r"><span class="fl-acts"><button type="button" class="nc-ib" aria-label="Deel Release notes Nextcloud 34"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Release notes Nextcloud 34"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
-              <td class="fl-td sz r">2,1 MB</td>
-              <td class="fl-td md r" style="color: var(--muted); font-size: 14px">9 december</td>
+            <tr class="fl-row files-list__row" aria-selected="false">
+              <td class="fl-td cbc files-list__row-checkbox"><span class="fl-cb" role="checkbox" aria-checked="false" aria-label="Selecteer Release notes Nextcloud 34"></span></td>
+              <td class="fl-td files-list__row-name" style="width: 100%"><span class="fl-ico files-list__row-icon "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span><a href="#" class="fl-name files-list__row-name-link"><span class="t files-list__row-name-text"><span>Release notes Nextcloud 34<span class="ext files-list__row-name-ext">.pdf</span></span><span class="sub">2,1 MB · 9 december</span></span></a></td>
+              <td class="fl-td r files-list__row-actions"><span class="fl-acts action-items"><button type="button" class="nc-ib" aria-label="Deel Release notes Nextcloud 34"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Acties voor Release notes Nextcloud 34"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></td>
+              <td class="fl-td sz r files-list__row-size">2,1 MB</td>
+              <td class="fl-td md r files-list__row-mtime" style="color: var(--muted); font-size: 14px">9 december</td>
             </tr>
           
         </tbody>
@@ -414,58 +438,64 @@ tr:last-child>.fl-td{border-bottom:0}
     </header>
     
 
-<div class="nc" data-dark="false" data-phone="true">
+<div class="nc" data-dark="false" data-phone="true" data-side="false">
   
 
   
 
   
-  <aside class="nc-aside fl-aside" aria-label="Details van Draaiboek upgrade Zuiddrecht.md">
-    <div class="fl-fhead">
-      <span class="fl-ico" style="width: 48px; height: 55px"><svg viewbox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span>
-      <div style="min-width: 0"><h2>Draaiboek upgrade Zuiddrecht.md</h2><p class="m" style="margin: 2px 0 0">24 KB · vandaag 08:50</p></div>
-      <button type="button" class="nc-ib" aria-label="Favoriet" aria-pressed="true" style="color: var(--acc); background: transparent"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></button>
+  <aside class="nc-aside fl-aside app-sidebar" aria-label="Details van Draaiboek upgrade Zuiddrecht.md">
+    <div class="fl-fhead app-sidebar-header">
+      <span class="fl-ico app-sidebar-header__figure" style="width: 48px; height: 55px"><svg viewbox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg></span>
+      <div style="min-width: 0" class="app-sidebar-header__desc"><h2 class="app-sidebar-header__mainname">Draaiboek upgrade Zuiddrecht.md</h2><p class="m app-sidebar-header__subname" style="margin: 2px 0 0">24 KB <span aria-hidden="true">·</span> vandaag 08:50 <span aria-hidden="true">·</span> <span class="user-bubble__content">Noor de Vries</span></p></div>
+      <button type="button" class="nc-ib app-sidebar-header__menu" aria-label="Acties" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button>
       
-      <a href="#" class="nc-ib" aria-label="Terug"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></a>
+      <a href="#" class="nc-ib app-sidebar__close" aria-label="Terug"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg></a>
     </div>
-    <div class="nc-tabs" role="tablist" aria-label="Details">
-      <button type="button" role="tab" class="nc-tab" aria-selected="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg>Delen<span class="c">3</span></button>
-      <button type="button" role="tab" class="nc-tab" aria-selected="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,13H7L10,19L14,5L17,11H21V13H16L14,9L10,21L6,15H3V13Z"></path></svg>Activiteit</button>
-      <button type="button" role="tab" class="nc-tab" aria-selected="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3Z"></path></svg>Versies<span class="c">5</span></button>
+    <div class="nc-tabs app-sidebar-tabs__nav" role="tablist" aria-label="Details">
+      <button type="button" role="tab" class="nc-tab app-sidebar-tabs__tab" id="tab-button-sharing" aria-selected="true">Delen</button>
+      <button type="button" role="tab" class="nc-tab app-sidebar-tabs__tab" id="tab-button-activity" aria-selected="false">Activiteit</button>
+      <button type="button" role="tab" class="nc-tab app-sidebar-tabs__tab" id="tab-button-version_vue" aria-selected="false">Versies</button>
     </div>
-    <div class="nc-pane" role="tabpanel">
-      <label class="nc-search" style="height: 40px">
-        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Deel met een naam, e-mailadres of team</span>
+    <section class="nc-pane sharingTab" id="tab-sharing" role="tabpanel">
+      <div class="section-header" style="display: flex; align-items: center; gap: 4px"><h4 class="fl-h4">Intern delen</h4><button type="button" class="nc-ib hint-icon" aria-label="Uitleg" style="width: 32px; height: 32px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg></button></div>
+      <label class="nc-search sharing-search" style="height: 40px">
+        <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Interne ontvangers zoeken</span>
         <svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
         <input type="search" placeholder="Naam, e-mailadres of team">
       </label>
-      <div class="fl-shr" style="margin-top: 4px">
-        <span class="fl-ico" style="width: 40px; height: 46px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"></path></svg></span>
-        <span><span class="n" style="display: block">Interne link</span><span class="m">Alleen voor wie al toegang heeft</span></span>
-        <button type="button" class="nc-ib" aria-label="Kopieer de interne link"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"></path></svg></button>
-      </div>
-      <p class="mono" style="margin: 12px 0 0">Gedeeld met</p>
-      
-        <div class="fl-shr">
-          <span class="nc-avatar " style="width: 40px; height: 46px">FI</span>
-          <span style="min-width: 0"><span class="n" style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Fatima el Idrissi</span><span class="m">Gemeente Zuiddrecht</span></span>
-          <button type="button" class="perm" aria-haspopup="menu">Kan bewerken<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></button>
-        </div>
-      
-        <div class="fl-shr">
-          <span class="nc-avatar p" style="width: 40px; height: 46px">TD</span>
-          <span style="min-width: 0"><span class="n" style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Team dienstverlening</span><span class="m">Team, 4 personen</span></span>
-          <button type="button" class="perm" aria-haspopup="menu">Kan bewerken<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></button>
-        </div>
-      
-        <div class="fl-shr">
-          <span class="nc-avatar " style="width: 40px; height: 46px">JB</span>
-          <span style="min-width: 0"><span class="n" style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Jules Bakker</span><span class="m">Eigenaar van de map</span></span>
-          <button type="button" class="perm" aria-haspopup="menu">Beheert<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></button>
-        </div>
-      
-      <button type="button" class="nc-cbtn g" style="align-self: flex-start; margin-top: 8px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Openbare link maken</button>
-    </div>
+      <ul class="fl-shares" style="margin: 0; padding: 0; list-style: none">
+        
+          <li class="fl-shr sharing-entry">
+            <span class="nc-avatar " style="width: 40px; height: 46px">FI</span>
+            <span class="sharing-entry__summary" style="min-width: 0"><span class="n sharing-entry__title" style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Fatima el Idrissi</span><span class="m sharing-entry__desc">Gemeente Zuiddrecht</span></span>
+            <button type="button" class="perm sharing-entry__actions" aria-haspopup="menu">Kan bewerken<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+          </li>
+        
+          <li class="fl-shr sharing-entry">
+            <span class="nc-avatar p" style="width: 40px; height: 46px">TD</span>
+            <span class="sharing-entry__summary" style="min-width: 0"><span class="n sharing-entry__title" style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Team dienstverlening</span><span class="m sharing-entry__desc">Team, 4 personen</span></span>
+            <button type="button" class="perm sharing-entry__actions" aria-haspopup="menu">Kan bewerken<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+          </li>
+        
+          <li class="fl-shr sharing-entry">
+            <span class="nc-avatar " style="width: 40px; height: 46px">JB</span>
+            <span class="sharing-entry__summary" style="min-width: 0"><span class="n sharing-entry__title" style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Jules Bakker</span><span class="m sharing-entry__desc">Eigenaar van de map</span></span>
+            <button type="button" class="perm sharing-entry__actions" aria-haspopup="menu">Beheert<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+          </li>
+        
+        <li class="fl-shr sharing-entry sharing-entry__internal">
+          <span class="fl-ico" style="width: 40px; height: 46px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"></path></svg></span>
+          <span class="sharing-entry__summary"><span class="n sharing-entry__title" style="display: block">Interne link</span><span class="m sharing-entry__desc">Voor personen die al toegang hebben</span></span>
+          <button type="button" class="nc-ib" aria-label="Kopieer de interne link"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"></path></svg></button>
+        </li>
+      </ul>
+      <div class="section-header" style="display: flex; align-items: center; gap: 4px; margin-top: 12px"><h4 class="fl-h4">Extern delen</h4><button type="button" class="nc-ib hint-icon" aria-label="Uitleg" style="width: 32px; height: 32px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H11V7H13M13,17H11V11H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg></button></div>
+      <label class="nc-search sharing-search" style="height: 40px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Externe ontvangers invoeren</span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><input type="search" placeholder="E-mailadres of federatief adres"></label>
+      <ul class="fl-shares sharing-link-list" style="margin: 0; padding: 0; list-style: none">
+        <li class="fl-shr sharing-entry sharing-entry__link"><span class="fl-ico" style="width: 40px; height: 46px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"></path></svg></span><span class="sharing-entry__summary"><span class="n sharing-entry__title" style="display: block">Openbare link maken</span><span class="m sharing-entry__desc">Nog geen link voor dit bestand</span></span><button type="button" class="nc-ib new-share-link" aria-label="Openbare link maken"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></button></li>
+      </ul>
+    </section>
   </aside>
   
 

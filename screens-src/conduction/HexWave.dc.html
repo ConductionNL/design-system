@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: hexraster met hartslag</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* Hexraster met hartslag: één herbruikbaar stuk, de achtergrond van een vlak.
+   De ouder zet position:relative en overflow:hidden en kiest de oorsprong met --hw-ox en --hw-oy (px,
+   vanaf linksboven). De oorsprongscel is het embleem van Conduction; elke hartslag stuurt een cirkelvormig
+   front van licht van die cel naar buiten. Elke cel wacht haar afstand tot de oorsprong gedeeld door
+   --hw-speed (px per seconde), dus het front is een cirkel, nooit een zeshoekige ring.
+   Hartslag: een sterke slag, 0,25 s later een zachtere, dan rust; één cyclus per --hw-period (1 s, 60 bpm).
+   Hoogste stand: #dce3f0 op 14 % over kobalt wordt ongeveer #3b5c99, wit houdt daar 6,6:1 en #dce3f0 5,1:1,
+   dus elk frame haalt AA. Alleen CSS, geen script. */
+.cn-hw{position:absolute;inset:0;overflow:hidden;pointer-events:none;--hw-speed:700;--hw-period:1s}
+.cn-hw svg{position:absolute;display:block}
+.cn-hw use{fill:#dce3f0;fill-opacity:0;stroke:#1b3a75;stroke-width:1.5;animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
+@keyframes cn-hw-beat{0%{fill-opacity:0}7%{fill-opacity:0.14}20%{fill-opacity:0.02}26%{fill-opacity:0.02}33%{fill-opacity:0.08}48%{fill-opacity:0}100%{fill-opacity:0}}
+.cn-hw-logo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#ffffff;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.cn-hw-logo img{display:block;width:46%;height:auto}
+.cn-hw-halo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#dce3f0;opacity:0.22}
+@media (prefers-reduced-motion:reduce){.cn-hw use{animation:none}}
+</style>
+</helmet>
+<div class="cn-hw" aria-hidden="true">
+  <svg style="left: calc(var(--hw-ox) - {{ left }}px); top: calc(var(--hw-oy) - {{ up }}px)" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}">
+    <defs><polygon id="cn-hw-cell-{{ uid }}" points="{{ points }}"></polygon></defs>
+    <sc-for list="{{ cells }}" as="c" hint-placeholder-count="12">
+      <use href="#cn-hw-cell-{{ uid }}" x="{{ c.x }}" y="{{ c.y }}" style="--hw-d:{{ c.d }}"></use>
+    </sc-for>
+  </svg>
+  <span class="cn-hw-halo" style="width: {{ haloW }}px; height: {{ haloH }}px"></span>
+  <span class="cn-hw-logo" style="width: {{ cellW }}px; height: {{ cellH }}px"><img src="/_blob/cn-emblem" data-sc-logo="emblem" alt=""></span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cell":{"editor":"text","default":"38"},"left":{"editor":"text","default":"600"},"right":{"editor":"text","default":"1400"},"up":{"editor":"text","default":"500"},"down":{"editor":"text","default":"900"},"uid":{"editor":"text","default":"a"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props;
+    const num = (v, d) => { const n = parseFloat(v); return Number.isFinite(n) ? n : d; };
+    // Pointy-top hexes with circumradius r: a column is w = sqrt(3) r wide, a row 1.5 r high, odd rows shift half a column.
+    const r = num(p.cell, 38), w = Math.sqrt(3) * r, pitch = 1.5 * r;
+    const left = num(p.left, 600), right = num(p.right, 1400), up = num(p.up, 500), down = num(p.down, 900);
+    const ox = left, oy = up, width = left + right, height = up + down;
+    const f = (n) => n.toFixed(2).replace(/\.?0+$/, '');
+    const points = [[0, -r], [w / 2, -r / 2], [w / 2, r / 2], [0, r], [-w / 2, r / 2], [-w / 2, -r / 2]].map(([x, y]) => `${f(x)},${f(y)}`).join(' ');
+    const cells = [];
+    for (let i = Math.floor(-up / pitch) - 1; i * pitch <= down + r; i++) {
+      const y = oy + i * pitch, shift = (Math.abs(i) % 2) ? w / 2 : 0;
+      for (let j = Math.floor(-(left + shift) / w) - 1; j * w + shift <= right + w; j++) {
+        const x = ox + j * w + shift;
+        const d = Math.hypot(x - ox, y - oy);
+        if (d < 1) continue; // the origin cell is the emblem, drawn as HTML over the grid
+        cells.push({ x: f(x), y: f(y), d: f(d) });
+      }
+    }
+    return { cells, points, width: f(width), height: f(height), left: f(left), up: f(up), uid: p.uid ?? 'a',
+      cellW: f(w), cellH: f(2 * r), haloW: f(w + 16), haloH: f(2 * r * (w + 16) / w) };
+  }
+}
+</script>
+</body>
+</html>

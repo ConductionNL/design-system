@@ -26,6 +26,8 @@ a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
   position:relative;display:flex;align-items:stretch;font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--text);background:var(--g);width:100%;box-sizing:border-box;min-height:836px;flex:1 1 auto}
 .nc[data-dark="true"]{--g:var(--sc-work-ink, #0a172f);--s:#102246;--s2:var(--sc-work-text, #152d5c);--line:var(--sc-primary-deep, #1b3a75);--field:var(--sc-work-field, #8095bd);--ink:#ffffff;--text:var(--sc-primary-light, #dce3f0);--muted:var(--sc-work-line, #b6c2dd);--p:var(--sc-work-field, #8095bd);--p-deep:var(--sc-work-line, #b6c2dd);--on-p:var(--sc-work-ink, #0a172f);--acc:var(--sc-highlight, #f36c21);--hover:var(--sc-work-text, #152d5c);--bub:#102246;--bub-me:var(--sc-work-text, #152d5c);--av:var(--sc-work-text, #152d5c);--av-ink:#ffffff;--link:var(--sc-work-line, #b6c2dd);--quote:var(--sc-work-field, #8095bd);--code:var(--sc-work-ink, #0a172f);--code-ink:var(--sc-primary-light, #dce3f0);--code-line:var(--sc-primary-deep, #1b3a75);--ok:#7daa7c;--away:#fab29c;--off:var(--sc-work-field, #8095bd);--sel:var(--sc-work-text, #152d5c);--field-g:var(--sc-work-field, #8095bd)}
 .nc a{color:var(--link)}
+.nc .is-focus{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.nc[data-dark="true"] .is-focus{box-shadow:0 0 0 4px #ffffff}
 .nc :is(a,button,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
 .nc[data-dark="true"] :is(a,button,input,textarea,[tabindex]):focus-visible{box-shadow:0 0 0 4px #ffffff}
 .nc .cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
@@ -199,92 +201,145 @@ a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
 
 <style>
 
-.dk-nav{padding-top:16px}
-.dk-nav .grp{padding:0 12px 6px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--muted)}
-.dk-nav .nc-side-link[aria-current="page"]{background:var(--sel);color:var(--ink);font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 var(--p)}
-.dk-nav .sw{width:14px;height:16px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none;margin:0 3px}
+.dk-nav{padding-top:8px}
+.dk-nav .app-navigation-list{margin:0;padding:0 8px;list-style:none;display:flex;flex-direction:column;gap:2px}
+.dk-nav .app-navigation-entry{display:flex;align-items:center;min-height:44px;border-radius:6px}
+.dk-nav .app-navigation-entry-link{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:0;min-height:44px;padding:0 4px 0 0;color:var(--text);text-decoration:none;font-size:15px;font-weight:500}
+.dk-nav .app-navigation-entry-icon{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--muted)}
+.dk-nav .app-navigation-entry-icon svg{width:20px;height:20px;fill:currentColor}
+.dk-nav .app-navigation-entry-bullet{width:14px;height:16px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-block}
 .c-cob{background:var(--p)}.c-ok{background:var(--ok)}.c-cor{background:var(--away)}.c-mut{background:var(--muted)}
-.dk-head{display:flex;align-items:center;gap:8px;min-height:64px;padding:8px 16px 8px 24px;background:var(--s);border-bottom:1px solid var(--line);box-sizing:border-box}
-.dk-head h1{margin:0;font:700 20px/1.2 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);letter-spacing:-0.02em;display:flex;align-items:center;gap:10px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dk-head h1 .sw{width:16px;height:18px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}
-.dk-head .who{display:flex;margin-left:8px}
-.dk-head .who .nc-avatar{width:28px;height:32px;font-size:10px;margin-left:-6px;box-shadow:0 0 0 2px var(--s)}
-.dk-head .acts{margin-left:auto;display:flex;align-items:center;gap:4px}
-.dk-board{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;gap:16px;padding:20px 24px 24px;align-items:flex-start}
-.dk-stack{flex:0 0 280px;width:280px;display:flex;flex-direction:column;gap:10px;max-height:100%;min-height:0}
-.dk-stack .hd{display:flex;align-items:center;gap:8px;padding:0 4px 0 8px;min-height:36px}
-.dk-stack .hd h2{margin:0;font:700 15px/1.2 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);letter-spacing:-0.01em;flex:1 1 auto}
-.dk-stack .hd .n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
-.dk-stack .hd .nc-ib{width:36px;height:36px}
-.dk-cards{display:flex;flex-direction:column;gap:8px;overflow:hidden}
-.dk-card{display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:var(--s);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text)}
-.dk-card:hover{border-color:var(--field)}
-.dk-card[aria-current="true"]{border-color:var(--p);box-shadow:inset 3px 0 0 var(--p);border-radius:0 10px 10px 0}
-.dk-card .t{font-size:15px;font-weight:600;color:var(--ink);line-height:1.3}
-.dk-card .lbl{display:flex;flex-wrap:wrap;gap:4px}
-.dk-lab{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap}
-.dk-lab .cn-hex{width:8px;height:9px}
-.dk-card .ft{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
-.dk-card .ft span{display:inline-flex;align-items:center;gap:4px}
-.dk-card .ft svg{width:14px;height:14px;fill:var(--muted)}
-.dk-card .ft .due{color:var(--text);font-weight:500}
-.dk-card .ft .due.late{color:var(--acc)}
-.dk-card .ft .due.today{color:var(--p)}
-.dk-card .ft .who{margin-left:auto;display:flex}
-.dk-card .ft .who .nc-avatar{width:24px;height:28px;font-size:9px;margin-left:-5px;box-shadow:0 0 0 2px var(--s)}
-.dk-card[data-done="true"] .t{color:var(--muted);text-decoration:line-through}
-.dk-add{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 10px;border-radius:6px;border:1px dashed var(--field-g);color:var(--p);font:600 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;background:transparent;cursor:pointer;width:100%;box-sizing:border-box}
-.dk-add svg{width:18px;height:18px;fill:currentColor}
-.dk-newstack{flex:0 0 240px;width:240px}
-/* overview */
-.dk-over{flex:1 1 auto;min-height:0;overflow:hidden;padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px}
-.dk-tile{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;column-gap:14px;align-items:center;min-height:64px;padding:0 16px;background:var(--s);border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--text)}
-.dk-tile:hover{border-color:var(--field)}
-.dk-tile .sw{width:40px;height:46px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;color:#ffffff;font:700 13px var(--sc-font, 'Figtree'),system-ui,sans-serif}
-.nc[data-dark="true"] .dk-tile .sw{color:var(--sc-work-ink, #0a172f)}
-.dk-tile .n{font-size:15px;font-weight:700;color:var(--ink)}
-.dk-tile .m{font-size:13px;color:var(--muted)}
-.dk-tile .who{display:flex}
-.dk-tile .who .nc-avatar{width:28px;height:32px;font-size:10px;margin-left:-6px;box-shadow:0 0 0 2px var(--s)}
-.dk-tile .st{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap}
-/* card sidebar */
-.dk-aside .nc-aside-head{grid-template-columns:minmax(0,1fr) 44px;padding:16px 12px 8px 20px}
-.dk-aside .nc-aside-head input{width:100%;box-sizing:border-box;height:40px;padding:0 8px;margin-left:-8px;border:1px solid transparent;border-radius:6px;background:transparent;font:700 20px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);letter-spacing:-0.02em}
-.dk-aside .crumb{font-size:13px;color:var(--muted);margin-top:2px}
-.dk-aside .crumb strong{color:var(--text);font-weight:600}
-.dk-prop{display:grid;grid-template-columns:24px minmax(0,1fr);column-gap:12px;align-items:center;min-height:48px;padding:4px 0;border-bottom:1px solid var(--line)}
-.dk-prop>svg{width:20px;height:20px;fill:var(--muted)}
-.dk-prop .v{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;color:var(--ink);flex-wrap:wrap}
-.dk-prop .v .lbl{font-size:12px;font-weight:600;color:var(--muted);width:84px;flex:none}
-.dk-prop .sel{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;height:36px;padding:0 10px;border:1px solid var(--field);border-radius:6px;background:var(--s);font:500 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);cursor:pointer;flex:1 1 auto;min-width:0}
-.dk-prop .sel svg{width:16px;height:16px;fill:var(--muted);flex:none}
-.dk-prop .in{height:36px;box-sizing:border-box;padding:0 10px;border:1px solid var(--field);border-radius:6px;background:var(--s);font:400 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);flex:1 1 auto;min-width:0}
-.dk-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 4px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
-.dk-chip .nc-avatar{width:22px;height:25px;font-size:9px}
-.dk-desc{min-height:96px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--field);border-radius:6px;background:var(--s);font:400 14px/1.5 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);width:100%;resize:vertical}
-.dk-todo{display:flex;flex-direction:column;gap:2px}
-.dk-todo li{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;color:var(--text)}
-.dk-todo li .box{width:20px;height:20px;border:2px solid var(--field);border-radius:4px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--s)}
-.dk-todo li .box svg{width:14px;height:14px;fill:var(--on-p)}
-.dk-todo li.done .box{background:var(--p);border-color:var(--p)}
-.dk-todo li.done span{color:var(--muted);text-decoration:line-through}
-.dk-bar{height:6px;border-radius:3px;background:var(--s2);overflow:hidden;flex:1 1 auto}
-.dk-bar span{display:block;height:100%;background:var(--p);width:50%}
-.dk-cmt{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;padding:10px 0}
-.dk-cmt .by{display:flex;align-items:baseline;gap:8px;font-size:14px}
-.dk-cmt .by strong{color:var(--ink)}
-.dk-cmt p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--text)}
-.dk-foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding:12px 20px 20px;border-top:1px solid var(--line)}
-.nc-cbtn.big{height:44px;padding:0 18px;font-size:15px}
-.dk-aside .nc-tab{margin-right:14px}
+.dk-nav .app-navigation-entry__name{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-nav .app-navigation-entry.active{background:var(--sel);box-shadow:inset 3px 0 0 var(--p);border-radius:0 6px 6px 0}
+.dk-nav .app-navigation-entry.active .app-navigation-entry__name{color:var(--ink);font-weight:700}
+.dk-nav .app-navigation-entry__utils{display:flex;align-items:center;flex:none}
+.dk-nav .app-navigation-entry__utils svg{width:20px;height:20px;fill:var(--muted)}
+.dk-nav .app-navigation-entry__children{margin:0;padding:0 0 0 10px;list-style:none;display:flex;flex-direction:column;gap:2px}
+.dk-nav .nc-nav-foot{margin-top:auto;padding:8px 8px 12px;border-top:1px solid var(--line)}
+.dk-main{display:flex;flex-direction:column;min-height:0}
+.controls{display:flex;align-items:center;gap:8px;min-height:64px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--s);box-sizing:border-box;position:relative}
+.controls .board-title{display:flex;align-items:center;gap:10px;min-width:0}
+.controls .board-bullet{width:16px;height:18px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);flex:none}
+.controls h2{margin:0;font:700 20px/1.2 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls .board-actions{margin-left:auto;display:flex;align-items:center;gap:4px;min-width:0}
+.controls .board-search{flex:0 1 280px}
+.controls .board-search .nc-search{height:40px}
+.controls .board-search .nc-search svg{top:12px}
+.controls .board-search input{border-color:var(--field-g)}
+.controls .board-action-buttons{display:flex;align-items:center;gap:4px}
+.controls .nc-ib{color:var(--p)}
+.board{flex:1 1 auto;min-height:0;overflow:hidden;padding:16px 16px 0}
+.smooth-dnd-container.horizontal{display:flex;gap:12px;align-items:flex-start;height:100%}
+.stack{flex:0 0 280px;width:280px;display:flex;flex-direction:column;gap:0;max-height:100%;min-height:0;padding:0 6px 6px;border-radius:8px;background:var(--s2);box-sizing:border-box}
+.stack__header{display:flex;align-items:center;gap:6px;padding:0 2px 0 8px;margin:6px 0 4px;min-height:36px}
+.stack__title{margin:0;display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--text)}
+.stack__done-icon{width:16px;height:16px;fill:var(--ok)}
+.stack__card-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--s);color:var(--text);font:700 11px var(--sc-font, 'Figtree'),system-ui,sans-serif;letter-spacing:0;box-sizing:border-box}
+.stack__header .nc-ib{width:36px;height:36px;color:var(--text)}
+.smooth-dnd-container.vertical{display:flex;flex-direction:column;gap:8px;overflow:hidden;padding:0 0 2px}
+.card{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--s);border:1px solid var(--line);border-radius:8px;color:var(--text);box-sizing:border-box}
+.card:hover{border-color:var(--field)}
+.card.current{border-color:var(--p);box-shadow:inset 3px 0 0 var(--p);border-radius:0 8px 8px 0}
+.card-upper{display:flex;align-items:flex-start;gap:4px}
+.card-upper h4{margin:0;flex:1 1 auto;min-width:0;font:600 15px/1.3 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink)}
+.card-upper h4 a{color:inherit;text-decoration:none;display:inline-block;padding:3px 0;margin:-3px 0;min-height:24px;box-sizing:border-box}
+.card-menu .nc-ib{width:32px;height:32px;margin:-6px -6px -6px 0;color:var(--muted)}
+.card-labels .labels{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px}
+.card-labels .labels li{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border-radius:999px;background:var(--s2)!important;color:var(--ink)!important;font-size:11px;font-weight:700;white-space:nowrap}
+.card-labels .labels li::before{content:"";width:8px;height:9px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--lc,var(--p))}
+.card-controls .badges{display:flex;align-items:center;gap:8px;min-height:24px}
+.badge-left{display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);flex:1 1 auto;min-width:0}
+.badge-left .due{display:inline-flex;align-items:center;gap:4px;color:var(--text);font-weight:500}
+.badge-left .due svg{width:14px;height:14px;fill:currentColor}
+.duedate[data-due-state="overdue"] .due{color:var(--acc)}
+.duedate[data-due-state="now"] .due{color:var(--p)}
+.duedate[data-due-state="done"] .due{color:var(--ok)}
+.inline-badges{display:flex;align-items:center;gap:8px}
+.icon-badge{display:inline-flex;align-items:center;gap:3px}
+.icon-badge svg{width:14px;height:14px;fill:var(--muted)}
+.badge-right{margin-left:auto;display:flex;align-items:center;gap:4px}
+.badge-right .avatars .avatar-list{position:relative;display:flex;align-items:center;min-width:28px;min-height:28px;padding:0 2px;border:0;background:transparent;cursor:pointer}
+.badge-right .nc-avatar:first-child{margin-left:0}
+.badge-right .nc-avatar{width:24px;height:28px;font-size:9px;margin-left:-5px;box-shadow:0 0 0 2px var(--s)}
+.card.done .card-upper h4{color:var(--muted);text-decoration:line-through}
+.stack__card-add{padding:6px 0 0}
+.stack__card-add-button{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 10px;border-radius:6px;border:0;color:var(--p);font:600 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;background:transparent;cursor:pointer;box-sizing:border-box}
+.stack__card-add-button:hover{background:var(--s)}
+.stack__card-add-button svg{width:18px;height:18px;fill:currentColor}
+/* board list */
+.board-list{flex:1 1 auto;min-height:0;overflow:hidden;padding:12px 24px 24px;display:flex;flex-direction:column}
+.board-list-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto 44px;column-gap:12px;align-items:center;min-height:56px;padding:0 8px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text)}
+a.board-list-row:hover{background:var(--hover)}
+.board-list-header-row{min-height:44px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--muted)}
+.board-list-bullet-cell{display:flex;justify-content:center}
+.board-list-bullet{width:16px;height:18px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.board-list-header-row .board-list-bullet{visibility:hidden}
+.board-list-title-cell{font-size:15px;font-weight:600;color:var(--ink)}
+.board-list-header-row .board-list-title-cell{font:inherit;color:inherit}
+.board-list-avatars-cell{display:flex;align-items:center}
+.board-list-avatars-cell .nc-avatar{width:28px;height:32px;font-size:10px;margin-left:-6px;box-shadow:0 0 0 2px var(--s)}
+.board-list-avatars-cell .nc-avatar:first-child{margin-left:0}
+/* card dialog: NcModal with the NcAppSidebar inside */
+.dk-dlg{position:relative;width:900px;max-width:100%;height:744px;max-height:100%;background:var(--s);border:1px solid var(--line);border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column;color:var(--text);overflow:hidden;padding:0 14px}
+.dk-dlg .app-sidebar-header{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;column-gap:4px;align-items:start;padding:16px 8px 4px 8px}
+.dk-dlg .app-sidebar-header__mainname{margin:0;font:700 20px/1.2 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);padding-top:6px}
+.dk-dlg .app-sidebar-header__subname{margin:4px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--muted)}
+.user-bubble{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px 0 2px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:12px;font-weight:600}
+.user-bubble .nc-avatar{width:16px;height:18px;font-size:7px}
+.dk-dlg .nc-ib{color:var(--p)}
+.dk-tabs{display:flex;align-items:stretch;gap:4px;margin:10px 8px 0;padding:0 0 4px;border-bottom:1px solid var(--line)}
+.dk-tab{position:relative;flex:1 1 0;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 12px 10px;font:500 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--text);background:transparent;border:0;border-radius:6px;cursor:pointer;white-space:nowrap}
+.dk-tab svg{width:22px;height:22px;fill:currentColor;flex:none}
+.dk-tab:hover{background:var(--hover);color:var(--p)}
+.dk-tab[aria-selected="true"]{color:var(--p);font-weight:700;background:var(--s2);box-shadow:inset 0 -3px 0 var(--p)}
+.app-sidebar__tab{padding:10px 10px 16px;display:flex;flex-direction:column;overflow:hidden;flex:1 1 auto;min-height:0}
+.app-sidebar__tab>*{flex:none}
+.app-sidebar__tab>[data-test="description"]{flex:1 1 auto;min-height:0}
+.nc[data-dark="true"] .dk-tab[aria-selected="true"]{color:var(--p-deep)}
+.selector-wrapper{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:0;align-items:center;margin:10px 0 0;min-height:48px}
+.selector-wrapper--icon{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted)}
+.selector-wrapper--icon svg{width:20px;height:20px;fill:currentColor}
+.selector-wrapper--content{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.vs__dropdown-toggle{display:flex;align-items:center;gap:6px;min-height:44px;padding:4px 10px;border:1px solid var(--field-g);border-radius:6px;background:var(--s);box-sizing:border-box;cursor:text;flex-wrap:wrap}
+.vs__dropdown-toggle .vs__search{flex:1 1 120px;min-width:0;border:0;background:transparent;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);padding:0 4px;height:28px}
+.vs__dropdown-toggle .vs__search::placeholder{color:var(--muted)}
+.vs__dropdown-toggle .chev{width:18px;height:18px;fill:var(--muted);flex:none;margin-left:auto}
+.vs__selected{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;background:var(--s2);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap}
+.vs__selected.tag::before{content:"";width:9px;height:10px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--lc,var(--p))}
+.vs__selected .nc-avatar{width:22px;height:25px;font-size:9px}
+.dk-dlg .nc-cbtn.t{background:transparent;border-color:transparent;color:var(--p);height:44px;padding:0 12px 0 8px;font-size:15px}
+.dk-dlg .nc-cbtn.t:hover{background:var(--hover)}
+.dk-dlg .nc-cbtn.g{height:44px;font-size:15px}
+.dk-dlg .nc-in.mx-input{height:40px;width:auto;flex:0 1 260px;border-color:var(--field-g);font-family:'IBM Plex Mono',monospace;font-size:14px}
+.completed-button{margin-left:auto}
+.dependency-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;width:100%}
+.dependency-item{display:flex;align-items:center;gap:4px;min-height:40px}
+.dependency-item .nc-ib{width:36px;height:36px;color:var(--muted)}
+.dependency-item .nc-ib.done svg{fill:var(--ok)}
+.dependency-link{flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;min-height:28px;font-size:15px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dependency-title--done{color:var(--muted);text-decoration:line-through}
+[data-test="description"]{margin-top:12px;display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+[data-test="description"] h5{margin:12px 0 0;padding:0 0 6px;font:700 16px/1.3 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--ink);border-bottom:1px solid var(--line)}
+.description__text{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.description__text .text-menubar{display:flex;align-items:center;gap:2px;padding:4px 0;min-height:48px;border-bottom:1px solid var(--line)}
+.description__text .text-menubar .nc-ib{width:40px;height:40px;color:var(--text)}
+.description__text .ProseMirror{padding:12px 8px 8px;font:400 15px/1.55 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--text);outline:0}
+.description__text .ProseMirror p{margin:0 0 8px}
+.description__text ul[data-type="taskList"]{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px}
+.description__text ul[data-type="taskList"] li{display:flex;align-items:center;gap:10px;min-height:32px}
+.description__text .box{width:20px;height:20px;border:2px solid var(--field);border-radius:4px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--s)}
+.description__text .box svg{width:14px;height:14px;fill:var(--on-p)}
+.description__text li[data-checked="true"] .box{background:var(--p);border-color:var(--p)}
+.description__text li[data-checked="true"] .t{color:var(--muted);text-decoration:line-through}
+.dk-dlg .modal-container__close{position:absolute;top:8px;right:8px}
 /* phone */
-.nc[data-phone="true"] .dk-head{min-height:56px;padding:6px 8px 6px 12px}
-.nc[data-phone="true"] .dk-head h1{font-size:17px}
-.nc[data-phone="true"] .dk-head .who{display:none}
-.nc[data-phone="true"] .dk-board{padding:12px 12px 16px;gap:12px}
-.nc[data-phone="true"] .dk-stack{flex:0 0 300px;width:300px}
-.nc[data-phone="true"] .dk-aside{flex:1 1 auto;width:100%;border-left:0}
-.nc[data-phone="true"] .dk-newstack{display:none}
+.nc[data-phone="true"] .controls{min-height:56px;padding:6px 8px 6px 52px}
+.nc[data-phone="true"] .controls .app-navigation-toggle{position:absolute;left:6px;top:6px}
+.nc[data-phone="true"] .controls h2{font-size:17px}
+.nc[data-phone="true"] .board{padding:12px 12px 0}
+.nc[data-phone="true"] .stack{flex:0 0 300px;width:300px}
+.nc[data-phone="true"] .dk-dlg{width:100%;height:100%;border:0;border-radius:0;padding:0 8px}
+.nc[data-phone="true"] .dk-tab{padding:8px 4px 10px;font-size:12px}
 
 </style>
 <link rel="stylesheet" href="../screens.css">
@@ -363,184 +418,229 @@ a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
 
 <div class="nc" data-dark="false" data-phone="false" data-side="true">
   
-  <nav class="nc-nav dk-nav" aria-label="Deck" style="flex-basis: 280px; width: 280px">
-    <div style="padding: 0 12px 16px"><button type="button" class="nc-cbtn big" style="width: 100%; justify-content: center"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuw bord</button></div>
-    <div style="display: flex; flex-direction: column; gap: 2px; padding: 0 12px">
-      <a href="#" class="nc-side-link" aria-current="false" style="min-height: 40px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M4,3H20A1,1 0 0,1 21,4V20A1,1 0 0,1 20,21H4A1,1 0 0,1 3,20V4A1,1 0 0,1 4,3M5,5V19H9V5H5M10,5V19H14V5H10M15,5V19H19V5H15Z"></path></svg><span style="flex: 1">Alle borden</span></a>
-      <a href="#" class="nc-side-link" style="min-height: 40px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,3H21V7H3V3M4,8H20V21H4V8M9.5,11A0.5,0.5 0 0,0 9,11.5V13H15V11.5A0.5,0.5 0 0,0 14.5,11H9.5Z"></path></svg><span style="flex: 1">Gearchiveerd</span></a>
-      <a href="#" class="nc-side-link" style="min-height: 40px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg><span style="flex: 1">Met mij gedeeld</span></a>
-    </div>
-    <div style="display: flex; flex-direction: column; gap: 2px; padding: 20px 12px 0">
-      <span class="grp">Borden</span>
-      
-        <a href="#" class="nc-side-link" aria-current="page" style="min-height: 40px"><span class="sw c-ok"></span><span style="flex: 1">Upgrade Zuiddrecht</span></a>
-      
-        <a href="#" class="nc-side-link" aria-current="false" style="min-height: 40px"><span class="sw c-cob"></span><span style="flex: 1">Dossiq 2.5</span></a>
-      
-        <a href="#" class="nc-side-link" aria-current="false" style="min-height: 40px"><span class="sw c-cor"></span><span style="flex: 1">Meetup januari</span></a>
-      
-        <a href="#" class="nc-side-link" aria-current="false" style="min-height: 40px"><span class="sw c-mut"></span><span style="flex: 1">Team dienstverlening</span></a>
-      
-    </div>
-    <div class="nc-nav-foot">
-      <a href="#" class="nc-side-link"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"></path></svg>Instellingen van Deck</a>
-    </div>
+  <nav class="nc-nav dk-nav app-navigation__content" aria-label="Deck" style="flex-basis: 264px; width: 264px">
+    <ul class="app-navigation-list">
+      <li class="app-navigation-entry-wrapper"><div class="app-navigation-entry"><a href="#" class="app-navigation-entry-link"><span class="app-navigation-entry-icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg></span><span class="app-navigation-entry__name">Aanstaande kaarten</span></a></div></li>
+      <li class="app-navigation-entry-wrapper app-navigation-entry--opened" id="deck-navigation-all"><div class="app-navigation-entry "><a href="#" class="app-navigation-entry-link" aria-current="false"><span class="app-navigation-entry-icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M4,3H20A1,1 0 0,1 21,4V20A1,1 0 0,1 20,21H4A1,1 0 0,1 3,20V4A1,1 0 0,1 4,3M5,5V19H9V5H5M10,5V19H14V5H10M15,5V19H19V5H15Z"></path></svg></span><span class="app-navigation-entry__name">Alle borden</span></a><button type="button" class="nc-ib icon-collapse" aria-label="Alle borden inklappen" aria-expanded="true" style="width: 40px; height: 40px"><svg style="transform: rotate(180deg)" viewbox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></div>
+        <ul class="app-navigation-entry__children">
+          
+          <li class="app-navigation-entry-wrapper"><div class="app-navigation-entry active"><a href="#" class="app-navigation-entry-link" aria-current="page"><span class="app-navigation-entry-icon"><span class="app-navigation-entry-bullet c-ok" aria-hidden="true"></span></span><span class="app-navigation-entry__name">Upgrade Zuiddrecht</span></a><span class="app-navigation-entry__utils"><span role="img" aria-label="Gedeeld bord"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg></span><button type="button" class="nc-ib is-focus" aria-label="Acties voor Upgrade Zuiddrecht" aria-haspopup="menu" style="width: 40px; height: 40px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></span></div></li>
+          
+          <li class="app-navigation-entry-wrapper"><div class="app-navigation-entry "><a href="#" class="app-navigation-entry-link" aria-current="false"><span class="app-navigation-entry-icon"><span class="app-navigation-entry-bullet c-cob" aria-hidden="true"></span></span><span class="app-navigation-entry__name">Dossiq 2.5</span></a><span class="app-navigation-entry__utils"></span></div></li>
+          
+          <li class="app-navigation-entry-wrapper"><div class="app-navigation-entry "><a href="#" class="app-navigation-entry-link" aria-current="false"><span class="app-navigation-entry-icon"><span class="app-navigation-entry-bullet c-cor" aria-hidden="true"></span></span><span class="app-navigation-entry__name">Meetup januari</span></a><span class="app-navigation-entry__utils"><span role="img" aria-label="Gedeeld bord"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg></span></span></div></li>
+          
+          <li class="app-navigation-entry-wrapper"><div class="app-navigation-entry "><a href="#" class="app-navigation-entry-link" aria-current="false"><span class="app-navigation-entry-icon"><span class="app-navigation-entry-bullet c-mut" aria-hidden="true"></span></span><span class="app-navigation-entry__name">Team dienstverlening</span></a><span class="app-navigation-entry__utils"></span></div></li>
+          
+        </ul>
+      </li>
+      <li class="app-navigation-entry-wrapper" id="deck-navigation-archived"><div class="app-navigation-entry"><a href="#" class="app-navigation-entry-link"><span class="app-navigation-entry-icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,3H21V7H3V3M4,8H20V21H4V8M9.5,11A0.5,0.5 0 0,0 9,11.5V13H15V11.5A0.5,0.5 0 0,0 14.5,11H9.5Z"></path></svg></span><span class="app-navigation-entry__name">Gearchiveerde borden</span></a><button type="button" class="nc-ib icon-collapse" aria-label="Gearchiveerde borden uitklappen" aria-expanded="false" style="width: 40px; height: 40px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></div></li>
+      <li class="app-navigation-entry-wrapper" id="deck-navigation-shared"><div class="app-navigation-entry"><a href="#" class="app-navigation-entry-link"><span class="app-navigation-entry-icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></span><span class="app-navigation-entry__name">Gedeeld met jou</span></a><button type="button" class="nc-ib icon-collapse" aria-label="Gedeeld met jou uitklappen" aria-expanded="false" style="width: 40px; height: 40px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></div></li>
+      <li class="app-navigation-entry-wrapper"><div class="app-navigation-entry"><a href="#" class="app-navigation-entry-link"><span class="app-navigation-entry-icon icon-add"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></span><span class="app-navigation-entry__name">Bord toevoegen</span></a></div></li>
+      <li class="app-navigation-entry-wrapper"><div class="app-navigation-entry"><a href="#" class="app-navigation-entry-link"><span class="app-navigation-entry-icon icon-upload"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,16V10H5L12,3L19,10H15V16H9M5,20V18H19V20H5Z"></path></svg></span><span class="app-navigation-entry__name">Importeer bord</span></a></div></li>
+    </ul>
+    <ul class="nc-nav-foot app-navigation-entry__settings" style="margin: 0; list-style: none">
+      <li class="app-navigation-entry-wrapper"><div class="app-navigation-entry"><a href="#" class="app-navigation-entry-link"><span class="app-navigation-entry-icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"></path></svg></span><span class="app-navigation-entry__name">Deck-instellingen</span></a></div></li>
+    </ul>
   </nav>
   
 
   
 
   
-  <main id="inhoud" class="nc-main" aria-label="Bord Upgrade Zuiddrecht">
-    <div class="dk-head">
+  <main id="inhoud" class="nc-main dk-main app-content" aria-label="Bord Upgrade Zuiddrecht">
+    <div class="board-wrapper" style="display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto">
+    <div class="controls">
       
-      <h1><span class="sw c-ok"></span>Upgrade Zuiddrecht</h1>
-      <span class="who"><span class="nc-avatar p">NV</span><span class="nc-avatar">JB</span><span class="nc-avatar">SP</span><span class="nc-avatar">FI</span></span>
-      <div class="acts">
+      <div class="board-title"><div class="board-bullet c-ok" aria-hidden="true"></div><h2 dir="auto">Upgrade Zuiddrecht</h2></div>
+      <div class="board-actions">
         
-        <button type="button" class="nc-cbtn g"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z"></path></svg>Filter</button>
-        <button type="button" class="nc-cbtn g"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg>Delen</button>
-        <span aria-hidden="true" style="width: 1px; height: 24px; background: var(--line); margin: 0 6px"></span>
-        <button type="button" class="nc-ib" aria-label="Bordinstellingen" aria-pressed="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"></path></svg></button>
+        <div id="stack-add"><button type="button" class="nc-ib" aria-label="Lijst toevoegen"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M11,2A2,2 0 0,1 13,4V20A2,2 0 0,1 11,22H2V2H11M4,10V14H11V10H4M4,16V20H11V16H4M4,4V8H11V4H4M15,11H18V8H20V11H23V13H20V16H18V13H15V11Z"></path></svg></button></div>
+        <div class="board-search"><label class="nc-search"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Kaarten zoeken</span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg><input id="deck-search-input" type="text" placeholder="Kaarten zoeken"></label></div>
         
-        <button type="button" class="nc-ib" aria-label="Meer"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button>
+        <div class="board-action-buttons">
+          <div class="board-action-buttons__filter"><button type="button" class="nc-ib filter-button is-focus" aria-label="Filteren" aria-haspopup="dialog"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M14.73,20.83L17.58,18L14.73,15.17L16.15,13.76L19,16.57L21.8,13.76L23.22,15.17L20.41,18L23.22,20.83L21.8,22.24L19,19.4L16.15,22.24L14.73,20.83M13,19.88C13.04,20.18 12.94,20.5 12.71,20.71C12.32,21.1 11.69,21.1 11.3,20.71L7.29,16.7C7.06,16.47 6.96,16.16 7,15.87V10.75L2.21,4.62C1.87,4.19 1.95,3.56 2.38,3.22C2.57,3.08 2.78,3 3,3V3H17V3C17.22,3 17.43,3.08 17.62,3.22C18.05,3.56 18.13,4.19 17.79,4.62L13,10.75V19.88M5.04,5L9,10.07V15.58L11,17.58V10.05L14.96,5H5.04Z"></path></svg></button></div>
+          <button type="button" class="nc-ib" aria-label="Meer acties" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button>
+          <button type="button" class="nc-ib" aria-label="Borddetails tonen"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,5H21V7H3V5M3,9H15V11H3V9M3,13H21V15H3V13M3,17H15V19H3V17Z"></path></svg></button>
+        </div>
       </div>
     </div>
-    <div class="dk-board">
+    <div class="board"><div class="smooth-dnd-container horizontal">
       
-        <section class="dk-stack" aria-label="Te doen">
-          <div class="hd"><h2>Te doen</h2><span class="n">4 kaarten</span><button type="button" class="nc-ib" aria-label="Acties voor Te doen"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
-          <div class="dk-cards">
+        <div class="stack-draggable-wrapper smooth-dnd-draggable-wrapper"><section class="stack " aria-label="Te doen">
+          <div class="stack__header"><h3 class="stack__title"><span dir="auto">Te doen</span><span class="stack__card-count">4</span></h3><button type="button" class="nc-ib" aria-label="Acties voor Te doen" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Kaart toevoegen aan Te doen"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19M11,7H13V11H17V13H13V17H11V13H7V11H11V7Z"></path></svg></button></div>
+          <div class="smooth-dnd-container vertical dnd-container">
             
-            <a href="#" class="dk-card" aria-current="false" data-done="false">
-              <span class="lbl"><span class="dk-lab"><span class="cn-hex c-cob"></span>Techniek</span></span>
-              <span class="t">Zoekserver: 20 GB vrije ruimte</span>
-              <span class="ft"><span class="due "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg>do 17 dec</span><span class="who"><span class="nc-avatar ">SP</span></span></span>
-            </a>
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card ">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Zoekserver: 20 GB vrije ruimte</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Zoekserver: 20 GB vrije ruimte" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+              <div class="card-labels"><ul class="labels"><li style="--lc: var(--p)">Techniek</li></ul></div>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="next"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"></path></svg><span class="due--label">do 17 dec</span></div></div>
+                  <div class="inline-badges"></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar ">SP</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Sam Pieters</span></button></div></div>
+              </div></div>
+            </div></div></div>
             
-            <a href="#" class="dk-card" aria-current="false" data-done="false">
-              <span class="lbl"><span class="dk-lab"><span class="cn-hex c-ok"></span>Communicatie</span></span>
-              <span class="t">Melding gemeente 19:30 klaarzetten</span>
-              <span class="ft"><span class="due "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg>do 17 dec</span><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg>1</span><span class="who"><span class="nc-avatar p">NV</span></span></span>
-            </a>
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card ">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Melding gemeente 19:30 klaarzetten</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Melding gemeente 19:30 klaarzetten" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+              <div class="card-labels"><ul class="labels"><li style="--lc: var(--ok)">Communicatie</li></ul></div>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="next"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"></path></svg><span class="due--label">do 17 dec</span></div></div>
+                  <div class="inline-badges"><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z"></path></svg><span>1</span></div></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar p">NV</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Noor de Vries</span></button></div></div>
+              </div></div>
+            </div></div></div>
             
-            <a href="#" class="dk-card" aria-current="false" data-done="false">
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card ">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Release notes 35.0.3 doornemen</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Release notes 35.0.3 doornemen" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
               
-              <span class="t">Release notes 34.0.2 doornemen</span>
-              <span class="ft"><span class="who"><span class="nc-avatar ">JB</span></span></span>
-            </a>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left">
+                  <div class="inline-badges"></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar ">JB</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Jules Bakker</span></button></div></div>
+              </div></div>
+            </div></div></div>
             
-            <a href="#" class="dk-card" aria-current="false" data-done="false">
-              <span class="lbl"><span class="dk-lab"><span class="cn-hex c-mut"></span>Klant</span></span>
-              <span class="t">Nazorg: logboek bijwerken</span>
-              <span class="ft"><span class="due "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg>ma 21 dec</span><span class="who"><span class="nc-avatar p">NV</span></span></span>
-            </a>
-            
-          </div>
-          <button type="button" class="dk-add"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Kaart toevoegen</button>
-        </section>
-      
-        <section class="dk-stack" aria-label="Bezig">
-          <div class="hd"><h2>Bezig</h2><span class="n">2 kaarten</span><button type="button" class="nc-ib" aria-label="Acties voor Bezig"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
-          <div class="dk-cards">
-            
-            <a href="#" class="dk-card" aria-current="true" data-done="false">
-              <span class="lbl"><span class="dk-lab"><span class="cn-hex c-cor"></span>Risico</span><span class="dk-lab"><span class="cn-hex c-cob"></span>Techniek</span></span>
-              <span class="t">Onderhoudsmodus testen</span>
-              <span class="ft"><span class="due "><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg>do 17 dec</span><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"></path></svg>1/2</span><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg>2</span><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg>3</span><span class="who"><span class="nc-avatar ">JB</span><span class="nc-avatar ">SP</span></span></span>
-            </a>
-            
-            <a href="#" class="dk-card" aria-current="false" data-done="false">
-              <span class="lbl"><span class="dk-lab"><span class="cn-hex c-ok"></span>Communicatie</span></span>
-              <span class="t">Draaiboek definitief maken</span>
-              <span class="ft"><span class="due today"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg>vandaag</span><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"></path></svg>3/4</span><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg>1</span><span class="who"><span class="nc-avatar p">NV</span></span></span>
-            </a>
-            
-          </div>
-          <button type="button" class="dk-add"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Kaart toevoegen</button>
-        </section>
-      
-        <section class="dk-stack" aria-label="Wacht op klant">
-          <div class="hd"><h2>Wacht op klant</h2><span class="n">1 kaarten</span><button type="button" class="nc-ib" aria-label="Acties voor Wacht op klant"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
-          <div class="dk-cards">
-            
-            <a href="#" class="dk-card" aria-current="false" data-done="false">
-              <span class="lbl"><span class="dk-lab"><span class="cn-hex c-mut"></span>Klant</span></span>
-              <span class="t">Zaaksysteem in leesstand, bevestiging Bram</span>
-              <span class="ft"><span class="due late"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg>gisteren</span><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg>2</span><span class="who"><span class="nc-avatar ">FI</span></span></span>
-            </a>
-            
-          </div>
-          <button type="button" class="dk-add"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Kaart toevoegen</button>
-        </section>
-      
-        <section class="dk-stack" aria-label="Klaar">
-          <div class="hd"><h2>Klaar</h2><span class="n">3 kaarten</span><button type="button" class="nc-ib" aria-label="Acties voor Klaar"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
-          <div class="dk-cards">
-            
-            <a href="#" class="dk-card" aria-current="false" data-done="true">
-              <span class="lbl"><span class="dk-lab"><span class="cn-hex c-cob"></span>Techniek</span></span>
-              <span class="t">Back-up van database en bestanden</span>
-              <span class="ft"><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"></path></svg>2/2</span><span class="who"><span class="nc-avatar ">JB</span></span></span>
-            </a>
-            
-            <a href="#" class="dk-card" aria-current="false" data-done="true">
-              <span class="lbl"><span class="dk-lab"><span class="cn-hex c-ok"></span>Communicatie</span></span>
-              <span class="t">Melding medewerkers, woensdag 12:00</span>
-              <span class="ft"><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg>1</span><span class="who"><span class="nc-avatar ">FI</span></span></span>
-            </a>
-            
-            <a href="#" class="dk-card" aria-current="false" data-done="true">
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card ">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Nazorg: logboek bijwerken</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Nazorg: logboek bijwerken" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
               
-              <span class="t">Kick-off met de gemeente</span>
-              <span class="ft"><span><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg>4</span><span class="who"><span class="nc-avatar p">NV</span><span class="nc-avatar ">FI</span></span></span>
-            </a>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="next"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"></path></svg><span class="due--label">vr 18 dec</span></div></div>
+                  <div class="inline-badges"></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar ">JB</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Jules Bakker</span></button></div></div>
+              </div></div>
+            </div></div></div>
             
           </div>
-          <button type="button" class="dk-add"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Kaart toevoegen</button>
-        </section>
+        </section></div>
       
-      <section class="dk-stack dk-newstack" aria-label="Nieuwe lijst"><button type="button" class="dk-add" style="min-height: 44px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Lijst toevoegen</button></section>
+        <div class="stack-draggable-wrapper smooth-dnd-draggable-wrapper"><section class="stack " aria-label="Bezig">
+          <div class="stack__header"><h3 class="stack__title"><span dir="auto">Bezig</span><span class="stack__card-count">2</span></h3><button type="button" class="nc-ib" aria-label="Acties voor Bezig" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Kaart toevoegen aan Bezig"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19M11,7H13V11H17V13H13V17H11V13H7V11H11V7Z"></path></svg></button></div>
+          <div class="smooth-dnd-container vertical dnd-container">
+            
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card current ">
+              <div class="card-upper"><h4><a href="#" aria-current="true">Onderhoudsmodus testen</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Onderhoudsmodus testen" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+              <div class="card-labels"><ul class="labels"><li style="--lc: var(--away)">Risico</li><li style="--lc: var(--p)">Techniek</li></ul></div>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="next"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"></path></svg><span class="due--label">do 17 dec</span></div></div>
+                  <div class="inline-badges"><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg><span>3</span></div><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg><span>1/2</span></div><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z"></path></svg><span>2</span></div></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar ">JB</span><span class="nc-avatar ">SP</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Jules Bakker, Sam Pieters</span></button></div></div>
+              </div></div>
+            </div></div></div>
+            
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card ">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Draaiboek definitief maken</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Draaiboek definitief maken" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+              <div class="card-labels"><ul class="labels"><li style="--lc: var(--ok)">Communicatie</li></ul></div>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="now"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z"></path></svg><span class="due--label">vandaag</span></div></div>
+                  <div class="inline-badges"><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg><span>3/4</span></div><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z"></path></svg><span>1</span></div></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar p">NV</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Noor de Vries</span></button></div></div>
+              </div></div>
+            </div></div></div>
+            
+          </div>
+        </section></div>
+      
+        <div class="stack-draggable-wrapper smooth-dnd-draggable-wrapper"><section class="stack " aria-label="Wacht op klant">
+          <div class="stack__header"><h3 class="stack__title"><span dir="auto">Wacht op klant</span><span class="stack__card-count">1</span></h3><button type="button" class="nc-ib" aria-label="Acties voor Wacht op klant" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Kaart toevoegen aan Wacht op klant"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19M11,7H13V11H17V13H13V17H11V13H7V11H11V7Z"></path></svg></button></div>
+          <div class="smooth-dnd-container vertical dnd-container">
+            
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card ">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Zaaksysteem in leesstand, bevestiging Bram</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Zaaksysteem in leesstand, bevestiging Bram" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+              <div class="card-labels"><ul class="labels"><li style="--lc: var(--muted)">Klant</li></ul></div>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="overdue"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M16.2,16.2L11,13V7H12.5V12.2L17,14.9L16.2,16.2Z"></path></svg><span class="due--label">gisteren</span></div></div>
+                  <div class="inline-badges"><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg><span>2</span></div></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar ">FI</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Fatima el Idrissi</span></button></div></div>
+              </div></div>
+            </div></div></div>
+            
+          </div>
+        </section></div>
+      
+        <div class="stack-draggable-wrapper smooth-dnd-draggable-wrapper"><section class="stack stack--done-column" aria-label="Klaar">
+          <div class="stack__header"><h3 class="stack__title"><span dir="auto">Klaar</span><span role="img" aria-label="Kaarten hier zijn voltooid"><svg viewbox="0 0 24 24" aria-hidden="true" class="stack__done-icon"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"></path></svg></span><span class="stack__card-count">3</span></h3><button type="button" class="nc-ib" aria-label="Acties voor Klaar" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button><button type="button" class="nc-ib" aria-label="Kaart toevoegen aan Klaar"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,3H5C3.9,3 3,3.9 3,5V19C3,20.1 3.9,21 5,21H19C20.1,21 21,20.1 21,19V5C21,3.9 20.1,3 19,3M19,19H5V5H19V19M11,7H13V11H17V13H13V17H11V13H7V11H11V7Z"></path></svg></button></div>
+          <div class="smooth-dnd-container vertical dnd-container">
+            
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card done">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Back-up van database en bestanden</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Back-up van database en bestanden" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+              <div class="card-labels"><ul class="labels"><li style="--lc: var(--p)">Techniek</li></ul></div>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="done"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"></path></svg><span class="due--label">voltooid</span></div></div>
+                  <div class="inline-badges"><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg><span>2/2</span></div></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar ">JB</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Jules Bakker</span></button></div></div>
+              </div></div>
+            </div></div></div>
+            
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card done">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Melding medewerkers, woensdag 12:00</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Melding medewerkers, woensdag 12:00" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+              <div class="card-labels"><ul class="labels"><li style="--lc: var(--ok)">Communicatie</li></ul></div>
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="done"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"></path></svg><span class="due--label">voltooid</span></div></div>
+                  <div class="inline-badges"><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z"></path></svg><span>1</span></div></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar ">FI</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Fatima el Idrissi</span></button></div></div>
+              </div></div>
+            </div></div></div>
+            
+            <div class="smooth-dnd-draggable-wrapper"><div class="attachments-drag-zone drop-upload--card"><div class="card done">
+              <div class="card-upper"><h4><a href="#" aria-current="false">Kick-off met de gemeente</a></h4><div class="card-menu right"><button type="button" class="nc-ib" aria-label="Acties voor Kick-off met de gemeente" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+              
+              <div class="card-controls compact-item"><div class="badges">
+                <div class="badge-left"><div class="duedate" data-due-state="done"><div class="due"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"></path></svg><span class="due--label">voltooid</span></div></div>
+                  <div class="inline-badges"><div class="icon-badge"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg><span>4</span></div></div>
+                </div>
+                <div class="badge-right"><div class="avatars"><button type="button" class="avatar-list"><span class="nc-avatar p">NV</span><span class="nc-avatar ">FI</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">, toegewezen aan Noor de Vries, Fatima el Idrissi</span></button></div></div>
+              </div></div>
+            </div></div></div>
+            
+          </div>
+        </section></div>
+      
+    </div></div>
     </div>
   </main>
   
 
   
-  <aside class="nc-aside dk-aside" aria-label="Kaart Onderhoudsmodus testen" style="flex-basis: 400px; width: 400px">
-    <div class="nc-aside-head">
-      <div style="min-width: 0">
-        <label for="dk-titel" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Titel</label>
-        <input id="dk-titel" type="text" value="Onderhoudsmodus testen">
-        <p class="crumb" style="margin: 0">In <strong>Bezig</strong> op <strong>Upgrade Zuiddrecht</strong> · gemaakt door Jules, 9 december</p>
-      </div>
-      <button type="button" class="nc-x" aria-label="Sluiten"><span class="i"><svg viewbox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span></button>
-      
+  <div class="nc-dim" aria-hidden="true"></div>
+  <div class="nc-dlg-layer">
+    <div class="dk-dlg modal-container" role="dialog" aria-modal="true" aria-labelledby="dk-dlg-title">
+      <aside class="app-sidebar" aria-label="Kaart Onderhoudsmodus testen" style="display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto">
+        <header class="app-sidebar-header">
+          <div class="app-sidebar-header__name-container" style="min-width: 0"><h2 id="dk-dlg-title" class="app-sidebar-header__mainname">Onderhoudsmodus testen</h2><p class="app-sidebar-header__subname"><span>Aangepast: 2 uur geleden</span><span aria-hidden="true"> ⸱ </span><span>Gemaakt 9 december</span><span aria-hidden="true"> ⸱ </span><span class="user-bubble"><span class="nc-avatar" aria-hidden="true">JB</span>Jules Bakker</span></p></div>
+          <button type="button" class="nc-ib app-sidebar-header__menu" aria-label="Acties voor deze kaart" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button>
+          <button type="button" class="nc-x modal-container__close" aria-label="Sluiten" style="position: static"><span class="i"><svg viewbox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span></button>
+          
+        </header>
+        <div class="dk-tabs app-sidebar-tabs__nav" role="tablist" aria-label="Kaart">
+          <button type="button" role="tab" class="dk-tab app-sidebar-tabs__tab" id="tab-button-details" aria-selected="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"></path></svg>Details</button>
+          <button type="button" role="tab" class="dk-tab app-sidebar-tabs__tab" id="tab-button-attachments" aria-selected="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z"></path></svg>Bijlagen</button>
+          <button type="button" role="tab" class="dk-tab app-sidebar-tabs__tab is-focus" id="tab-button-comments" aria-selected="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg>Reacties</button>
+          <button type="button" role="tab" class="dk-tab app-sidebar-tabs__tab" id="tab-button-timeline" aria-selected="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M11,15H6L13,1V9H18L11,23V15Z"></path></svg>Activiteit</button>
+        </div>
+        <section id="tab-details" class="app-sidebar__tab app-sidebar__tab--active" role="tabpanel" aria-labelledby="tab-button-details">
+          <div class="selector-wrapper" data-test="tag-selector" aria-label="Wijs een label toe aan deze kaart"><div class="selector-wrapper--icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.89,2 2,2.89 2,4V11C2,11.55 2.22,12.05 2.59,12.41L11.58,21.41C11.95,21.77 12.45,22 13,22C13.55,22 14.05,21.77 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.44 21.77,11.94 21.41,11.58Z"></path></svg></div><div class="select selector-wrapper--selector vs--multiple"><div class="vs__dropdown-toggle"><span class="vs__selected tag" style="--lc: var(--away)">Risico</span><span class="vs__selected tag" style="--lc: var(--p)">Techniek</span><input class="vs__search" type="text" role="combobox" aria-expanded="false" aria-label="Wijs een label toe aan deze kaart" placeholder="Selecteer of maak een label"><svg viewbox="0 0 24 24" aria-hidden="true" class="chev"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></div></div></div>
+          <div class="selector-wrapper" data-test="assignment-selector" aria-label="Wijs toe aan gebruikers, groepen of team"><div class="selector-wrapper--icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></div><div class="select selector-wrapper--selector vs--multiple"><div class="vs__dropdown-toggle"><span class="vs__selected"><span class="nc-avatar" aria-hidden="true">JB</span>Jules Bakker</span><span class="vs__selected"><span class="nc-avatar" aria-hidden="true">SP</span>Sam Pieters</span><input class="vs__search" type="text" role="combobox" aria-expanded="false" aria-label="Wijs een gebruiker toe aan deze kaart" placeholder="Selecteer een gebruiker"><svg viewbox="0 0 24 24" aria-hidden="true" class="chev"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></div></div></div>
+          <div class="selector-wrapper" aria-label="Wijs een startdatum toe aan deze kaart"><div class="selector-wrapper--icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19V8H5V19H19M16,1H18V3H19A2,2 0 0,1 21,5V19A2,2 0 0,1 19,21H5C3.89,21 3,20.1 3,19V5C3,3.89 3.89,3 5,3H6V1H8V3H16V1M7,10H12V15H7V10Z"></path></svg></div><div class="selector-wrapper--content"><button type="button" class="nc-cbtn t"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Startdatum toevoegen</button></div></div>
+          <div class="selector-wrapper" data-test="due-date-selector" aria-label="Wijs een vervaldatum toe aan deze kaart"><div class="selector-wrapper--icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg></div><div class="selector-wrapper--content"><input id="card-duedate-picker" class="nc-in mx-input" type="text" value="17-12-2026 17:00" aria-label="Vervaldatum"><button type="button" class="nc-ib" aria-label="Opties voor de vervaldatum" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button><button type="button" class="nc-cbtn g completed-button"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg>Markeer als voltooid</button></div></div>
+          <div class="selector-wrapper" data-test="dependant-cards-selector" aria-label="Wijs afhankelijke kaarten toe"><div class="selector-wrapper--icon"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M19,19H5V5H19V19M7,7H9V9H7V7M7,11H9V13H7V11M7,15H9V17H7V15M11,7H17V9H11V7M11,11H17V13H11V11M11,15H17V17H11V15Z"></path></svg></div><div class="selector-wrapper--content"><div class="selector-wrapper--selector" style="width: 100%"><ul class="dependency-list"><li class="dependency-item"><button type="button" class="nc-ib done" aria-label="Voltooid, markeer als niet gedaan"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M11,16.5L18,9.5L16.59,8.09L11,13.67L7.91,10.59L6.5,12L11,16.5Z"></path></svg></button><a href="#" class="dependency-link"><span class="dependency-title--done">Back-up van database en bestanden</span></a><button type="button" class="nc-ib" aria-label="Afhankelijkheid verwijderen"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></li><li class="dependency-item"><button type="button" class="nc-ib" aria-label="Open, markeer als voltooid"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg></button><a href="#" class="dependency-link"><span>Zoekserver: 20 GB vrije ruimte</span></a><button type="button" class="nc-ib" aria-label="Afhankelijkheid verwijderen"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></li></ul><button type="button" class="nc-cbtn t add-dependency-button"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Afhankelijke kaart toevoegen</button></div></div></div>
+          <div data-test="description"><h5>Beschrijving</h5><div class="description__text">
+            <div class="text-menubar" role="region" aria-label="Editor acties"><div class="text-menubar__entries" role="toolbar" aria-label="Vormgeven menubalk" style="display: flex; gap: 2px"><button type="button" class="nc-ib entry-action" aria-label="Vet"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13.5,15.5H10V12.5H13.5A1.5,1.5 0 0,1 15,14A1.5,1.5 0 0,1 13.5,15.5M10,6.5H13A1.5,1.5 0 0,1 14.5,8A1.5,1.5 0 0,1 13,9.5H10M15.6,10.79C16.57,10.11 17.25,9 17.25,8C17.25,5.74 15.5,4 13.25,4H7V18H14.04C16.14,18 17.75,16.3 17.75,14.21C17.75,12.69 16.89,11.39 15.6,10.79Z"></path></svg></button><button type="button" class="nc-ib entry-action" aria-label="Cursief"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10,4V7H12.21L8.79,15H6V18H14V15H11.79L15.21,7H18V4H10Z"></path></svg></button><button type="button" class="nc-ib entry-action" aria-label="Lijst" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z"></path></svg></button><button type="button" class="nc-ib entry-action" aria-label="Takenlijst"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"></path></svg></button><button type="button" class="nc-ib entry-action" aria-label="Link"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z"></path></svg></button><button type="button" class="nc-ib entry-action" aria-label="Meer opmaak" aria-haspopup="menu"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div></div>
+            <div class="tiptap ProseMirror" role="textbox" aria-multiline="true" aria-label="Beschrijving van de kaart" contenteditable="true"><p>Onderhoudsmodus eerst op de testomgeving, daarna productie om 20:00. De melding voor medewerkers staat klaar.</p><ul data-type="taskList"><li data-checked="true"><span class="box" role="checkbox" aria-checked="true" aria-label="Afgerond"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span><span class="t">Testomgeving: onderhoudsmodus aan en uit</span></li><li data-checked="false"><span class="box" role="checkbox" aria-checked="false" aria-label="Open"></span><span class="t">Productie: melding controleren om 19:45</span></li></ul></div>
+          </div></div>
+        </section>
+      </aside>
     </div>
-    <div class="nc-tabs" role="tablist" aria-label="Kaart">
-      <button type="button" role="tab" class="nc-tab" aria-selected="true"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,6V8H3V6H21M3,18H12V16H3V18M3,13H21V11H3V13Z"></path></svg>Details</button>
-      <button type="button" role="tab" class="nc-tab" aria-selected="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z"></path></svg>Bijlagen<span class="c">2</span></button>
-      <button type="button" role="tab" class="nc-tab" aria-selected="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9,22A1,1 0 0,1 8,21V18H4A2,2 0 0,1 2,16V4C2,2.89 2.9,2 4,2H20A2,2 0 0,1 22,4V16A2,2 0 0,1 20,18H13.9L10.2,21.71C10,21.9 9.75,22 9.5,22V22H9Z"></path></svg>Reacties<span class="c">3</span></button>
-      <button type="button" role="tab" class="nc-tab" aria-selected="false"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M3,13H7L10,19L14,5L17,11H21V13H16L14,9L10,21L6,15H3V13Z"></path></svg>Tijdlijn</button>
-    </div>
-    <div class="nc-pane" style="gap: 0; padding-top: 4px">
-      <div class="dk-prop"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.89,2 2,2.89 2,4V11C2,11.55 2.22,12.05 2.59,12.41L11.58,21.41C11.95,21.77 12.45,22 13,22C13.55,22 14.05,21.77 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.44 21.77,11.94 21.41,11.58Z"></path></svg><div class="v" style="padding: 6px 0"><span class="lbl">Labels</span><span class="dk-lab" style="height: 26px; font-size: 12px"><span class="cn-hex c-cor"></span>Risico</span><span class="dk-lab" style="height: 26px; font-size: 12px"><span class="cn-hex c-cob"></span>Techniek</span><button type="button" class="nc-cbtn g" style="height: 26px; padding: 0 8px; font-size: 12px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Label</button></div></div>
-      <div class="dk-prop"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg><div class="v" style="padding: 6px 0"><span class="lbl">Toegewezen</span><span class="dk-chip"><span class="nc-avatar">JB</span>Jules Bakker</span><span class="dk-chip"><span class="nc-avatar">SP</span>Sam Pieters</span></div></div>
-      <div class="dk-prop"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg><div class="v"><span class="lbl">Deadline</span><input class="in" type="text" value="do 17 dec, 17:00" aria-label="Deadline"></div></div>
-      <div class="dk-prop"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M4,3H20A1,1 0 0,1 21,4V20A1,1 0 0,1 20,21H4A1,1 0 0,1 3,20V4A1,1 0 0,1 4,3M5,5V19H9V5H5M10,5V19H14V5H10M15,5V19H19V5H15Z"></path></svg><div class="v"><span class="lbl">Project</span><button type="button" class="sel" aria-haspopup="listbox">Zaak Z-2026-0412, Dossiq<svg viewbox="0 0 24 24" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></div></div>
-      <div class="dk-prop" style="align-items: start"><svg viewbox="0 0 24 24" aria-hidden="true" style="margin-top: 14px"><path d="M21,6V8H3V6H21M3,18H12V16H3V18M3,13H21V11H3V13Z"></path></svg><div class="v" style="padding: 8px 0"><textarea class="dk-desc" aria-label="Beschrijving">Eerst op de testomgeving, daarna op productie om 19:45. Controleer dat de melding aan de medewerkers staat en dat de API van het zaaksysteem een 503 teruggeeft. Draaiboek: Bestanden, Zuiddrecht, Upgrade 18 december.</textarea></div></div>
-      <div class="dk-prop" style="align-items: start; border-bottom: 0"><svg viewbox="0 0 24 24" aria-hidden="true" style="margin-top: 14px"><path d="M3,5H9V11H3V5M5,7V9H7V7H5M11,7H21V9H11V7M11,15H21V17H11V15M5,20L1.5,16.5L2.91,15.09L5,17.17L9.59,12.59L11,14L5,20Z"></path></svg><div class="v" style="flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 0">
-        <span style="display: flex; align-items: center; gap: 10px"><span class="lbl" style="width: auto">Checklist, 1 van 2</span><span class="dk-bar"><span></span></span></span>
-        <ul class="dk-todo" style="margin: 0; padding: 0; list-style: none">
-          <li class="done"><span class="box"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span><span>Testomgeving: onderhoudsmodus aan en uit</span></li>
-          <li><span class="box"></span><span>Productie: melding controleren om 19:45</span></li>
-        </ul>
-        <button type="button" class="nc-cbtn g" style="align-self: flex-start; height: 32px; font-size: 13px"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Punt toevoegen</button>
-      </div></div>
-      <p class="mono" style="margin: 12px 0 0">Laatste reactie</p>
-      <div class="dk-cmt"><span class="nc-avatar" style="width: 32px; height: 37px; font-size: 11px">SP</span><div><div class="by"><strong>Sam Pieters</strong><span class="time">vandaag 09:20</span></div><p>Testomgeving gedaan, de 503 van het zaaksysteem klopt. Productie doen we donderdag samen.</p></div></div>
-    </div>
-    <div class="dk-foot"><button type="button" class="nc-cbtn g">Archiveer</button><span style="margin-left: auto; display: flex; gap: 8px"><button type="button" class="nc-cbtn">Verplaats naar Klaar</button></span></div>
-  </aside>
+  </div>
   
 </div>
 

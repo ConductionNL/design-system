@@ -255,7 +255,21 @@ Taken (16 Dec 2026): the pairs this row adds, measured.
 
 Notities (16 Dec 2026): the pairs this row adds, measured.
 
+| pair | ratio |
+|---|---|
+| large New note button white on cobalt; counters cobalt-700 on cobalt-100 (white on cobalt when open); favourite star coral-600 on white (shape) / on the open row cobalt-100 (shape) | 9.08 / 10.43 / 9.08 / 4.67 / 3.62 : 1 |
+| note title cobalt-900 on white / on cobalt-100; sidebar subname and path mono cobalt-400 on white | 17.85 / 13.85 / 5.42 : 1 |
+| menu bar icons cobalt-700 on white; pressed cobalt-900 on cobalt-100; save-status hex forest-500 on white (shape); avatar white on cobalt | 13.45 / 13.85 / 5.07 / 9.08 : 1 |
+| document: title cobalt-900 on white; body cobalt-700; link cobalt; task tick white on cobalt; task box edge cobalt-300 (shape); done line cobalt-400 | 17.85 / 13.45 / 9.08 / 9.08 / 3.02 / 5.42 : 1 |
+| document: table head mono cobalt-400; code cobalt-100 on cobalt-900; quote cobalt-400 with a cobalt-400 rail (shape); hex bullet cobalt on white (shape) | 5.42 / 13.85 / 5.42 / 9.08 : 1 |
+| sidebar: tabs cobalt-700 on white, the open tab cobalt; labels cobalt-400; values cobalt-900; row icons cobalt-400 (shape) | 13.45 / 9.08 / 5.42 / 17.85 : 1 |
+| settings: button group cobalt on white, chosen white on cobalt, edge cobalt-400 (shape); description cobalt-400; kbd cobalt-900 on cobalt-50; nav current cobalt-900 on cobalt-100 | 9.08 / 9.08 / 5.42 / 15.89 / 13.85 : 1 |
+| dark: note title white on cobalt-800 / on cobalt-700; first line cobalt-200 on cobalt-800; star KNVB orange on cobalt-800 (shape) | 15.68 / 13.45 / 8.77 / 5.21 : 1 |
+| dark: body cobalt-100 on cobalt-800; link cobalt-200; task tick cobalt-900 on cobalt-300; box edge cobalt-300 on cobalt-800 (shape); done line cobalt-200 | 12.16 / 8.77 / 5.91 / 5.19 / 8.77 : 1 |
+| dark: toolbar pressed white on cobalt-700; saved hex forest-300 on cobalt-800 (shape); quote rail cobalt-300 on cobalt-800 (shape) | 13.45 / 5.91 / 5.19 : 1 |
+| dark: tabs cobalt-100 on cobalt-800, the open tab cobalt-300; chosen button cobalt-900 on cobalt-300; kbd white on cobalt-700 | 12.16 / 5.19 / 5.91 / 13.45 : 1 |
 
+Notities follows the real markup (16 Dec 2026): the pairs of the redrawn row are the Notities table above, measured again.
 
 Tabellen (16 Dec 2026): the pairs this row adds, measured.
 

@@ -460,3 +460,13 @@ Mail follows the real markup (16 Dec 2026): the pairs this row adds, measured.
 | composer: title cobalt-900 on cobalt-100; labels cobalt-400 on white; chips cobalt-900 on cobalt-100; draft status cobalt-400; Cc/Bcc cobalt; Send white on cobalt | 13.85 / 5.42 / 13.85 / 9.08 / 9.08 : 1 |
 | settings: nav current cobalt-900 on cobalt-100; button group cobalt on white, chosen white on cobalt, edge cobalt-400 (shape); form box edge cobalt-400 (shape) | 13.85 / 9.08 / 9.08 / 5.42 : 1 |
 | dark: sender white on cobalt-800 / on cobalt-700; subject cobalt-100; preview and time cobalt-200; star KNVB orange (shape); composer header white on cobalt-700; Send cobalt-900 on cobalt-300 | 15.68 / 13.45 / 12.16 / 8.77 / 5.21 / 5.91 : 1 |
+
+Taken follows the real markup (16 Dec 2026): the pairs this row adds, measured.
+
+| pair | ratio |
+|---|---|
+| navigation: entry text cobalt-700 on white, open row cobalt-900 on cobalt-100, counters cobalt-700 on cobalt-100 (white on cobalt when open); list hexes forest-500 / cobalt / cobalt-400 / coral-600 on white (shape); settings caption mono cobalt-400 | 13.45 / 13.85 / 10.43 / 9.08 / 5.07 / 5.42 : 1 |
+| header: field text cobalt-900 on white with a cobalt-400 edge (shape) on cobalt-100; icon buttons cobalt on cobalt-100 | 17.85 / 4.21 / 7.04 : 1 |
+| rows: summary cobalt-900 on white / on cobalt-100; date mono cobalt-700, overdue coral-600, completed cobalt-400; checkbox edge cobalt-300 (shape), high priority coral-600 (shape); tags cobalt-900 on cobalt-100; progress ring cobalt on cobalt-100 (shape); star coral-600 (shape) | 17.85 / 13.85 / 13.45 / 4.67 / 5.42 / 3.02 / 7.04 : 1 |
+| sidebar: values cobalt-900 on white; empty items cobalt-400; icons cobalt-400 (shape); tabs cobalt-700, open tab cobalt; chips cobalt-900 on cobalt-100; slider cobalt on cobalt-100 (shape) | 17.85 / 5.42 / 13.45 / 9.08 / 13.85 : 1 |
+| dark: summary white on cobalt-800 / on cobalt-700; date cobalt-100 on cobalt-800; overdue and star KNVB orange (shape); header field white on cobalt-800 in a cobalt-700 bar; open tab cobalt-300 on cobalt-800 | 15.68 / 13.45 / 12.16 / 5.21 / 5.19 : 1 |

@@ -419,6 +419,19 @@ Nextcloud Tabellen (`tables`) in the Conduction shell, the row `rowCnTables`: fi
 | the sidebar: emoji hex, name, description, tabs Share, Views, Applications, the share field, shares with a permission select, the views with counters, New view | `NcAppSidebar` with `SidebarSharing` (`ShareForm`, `ShareList`), the views list from `NavigationViewItem`, `SidebarIntegration` for applications | | |
 | the phone: the grid folds into a list (number, title, priority and status chips, due date in mono); the sidebar as a screen of its own | `CustomTable` under `max-width: 1024px` folds this way by design: no horizontal scroll on a phone | | |
 
+## Deck (16 Dec 2026)
+
+Nextcloud Deck in the Conduction shell, the row `rowCnDeck`: five boards on the part `DeckApp` (`side="open"`, `view="over|board|card"`, `dark="ja"`, `phone="ja"`). `DkBoards` is the overview of all boards, `DkBoard` the board Zuiddrecht upgrade, `DkCard` the card open in the sidebar, `DkBoardDark` the board and the card in the dark tokens, `DkPhone` the board and the card at 390 px. No board existed for Deck anywhere; the structure is Deck 1.14 on Nextcloud 34.
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the navigation: the large New board button, All boards, Archived, Shared with me, the boards with a hex in their colour | `NcAppNavigation` with `NcAppNavigationNew` (44 px), `AppNavigationBoardCategory`, `AppNavigationBoard`; the hex replaces the colour bullet | open row cobalt-100 with the rail | cobalt-800, open row cobalt-700 |
+| the overview: white rows with a 40 px hex with initials in the board colour, name, count and shares, the members' hex avatars, last activity | `Overview` with `BoardItem` as rows instead of tiles | hex colours cobalt, forest-500, coral-600, cobalt-400 with white initials | -300 steps with cobalt-900 initials |
+| the board head: hex, name, member avatars, Filter and Share compact, settings and more | `Controls` with `NcActions` and `NcButton size="small"` | white | cobalt-800 |
+| the lists of 280 px with name, count in mono and more; the cards with label chips, title, due date, checklist, attachment and comment counts, avatars; Add a card dashed; Add a list | `Stack` and `CardItem`: `CardBadges` for the counts, labels as `NcChip` with a hex; the dashed add button is `NcButton` tertiary with a dashed cobalt-400 edge on the cobalt-50 ground | chosen card cobalt edge with the 3 px rail, done cards struck through | cards cobalt-800, chosen edge cobalt-300 |
+| the card sidebar: title field, list and author line, tabs Details, Attachments, Comments, Timeline; labels, assigned, due, project, description, checklist with bar, last comment; Archive and Move to Done | `CardSidebar` (`NcAppSidebar`) with `CardSidebarTabDetails` (`TagSelect`, `AssignmentSelect`, `DueDateSelect`, `ProjectPicker`, `Description` with a checklist), `CardSidebarTabAttachments`, `CardSidebarTabComments`, `CardSidebarTabActivity` | fields with a cobalt-300 edge | on cobalt-800 |
+| the phone: the board as lists of 300 px side by side (swipe), the card as a screen of its own | the same under `max-width: 1024px` | | |
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

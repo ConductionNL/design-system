@@ -201,3 +201,38 @@ The four dashboards (`LpEnvironments`, `LpStrategy`, `LpQuality`, the WBSO row o
 - Typefaces: Figtree (SIL OFL 1.1) and IBM Plex Mono (SIL OFL 1.1), via Google Fonts as `typography.css` declares.
 - Logos: `logos/` are copies of `brand/assets/` (wordmark, avatar, white variants); `emblem-grijs.svg` is the avatar in cobalt-300. `illustrations/` holds the partner marks from `brand/assets/partners/` (Acato, Shift2, Centric, Procolix, BCT, Open Gemeenten, xxllnc, iO, Nextcloud) and the white Nextcloud logo, each the property of its owner, shown on white as the kit requires.
 - App glyphs: `brand/assets/apps/glyphs/` (Conduction's own), inlined as SVG so they follow the hex colour.
+
+The Talk boards (`Tk*`, `TalkApp`, 16 Dec 2026) add no colour in light; the dark boards use the `:root[data-theme="dark"]` block of `tokens.css` as it stands. Two pairs needed a step up: the meta on the open conversation row is cobalt-700 (cobalt-400 on cobalt-100 is 4.21 : 1) and the composer's edge on the cobalt-50 ground is cobalt-400 (cobalt-300 there is 2.69 : 1). Measured:
+
+| pair | ratio |
+|---|---|
+| conversation name `#0a172f` on white / on the open row cobalt-100 | 17.85 / 13.85 : 1 |
+| last message and time `#4d69a4` on white; on the open row it is `#152d5c` | 5.42; 10.43 : 1 |
+| unread counter white on cobalt; mention counter white on coral-600 | 9.08 / 4.67 : 1 |
+| compact button Start gesprek: white on cobalt; the ghost button cobalt on white, its edge cobalt-300 (shape) | 9.08; 9.08; 3.02 : 1 |
+| bubble text `#152d5c` on white / on the own bubble cobalt-100; bold `#0a172f` on cobalt-100 | 13.45 / 10.43; 13.85 : 1 |
+| link `#21468b` on white / on cobalt-100 | 9.08 / 7.04 : 1 |
+| hex list number white on cobalt (11 px bold); hex bullet cobalt on cobalt-100 (shape) | 9.08; 7.04 : 1 |
+| quote text and rail `#4d69a4` on white | 5.42 : 1 |
+| code block `#dce3f0` on `#0a172f` | 13.85 : 1 |
+| reaction pill text on white / own pill on cobalt-100 | 13.45 / 10.43 : 1 |
+| read marker `#4d69a4` on cobalt-50; its check `#21468b` on cobalt-50 (shape) | 4.83; 8.08 : 1 |
+| composer placeholder `#4d69a4` on white; composer edge `#4d69a4` on cobalt-50 (shape); the rejected cobalt-300 there | 5.42; 4.83; 2.69 : 1 |
+| tab label `#152d5c` on white; active tab and its line `#21468b` on white | 13.45; 9.08 : 1 |
+| participant initials cobalt-600 on cobalt-100 (13 px bold); group avatar white on cobalt | 8.53; 9.08 : 1 |
+| status hex online forest-500 / busy coral-600 / offline cobalt-300 on white (shape) | 5.07 / 4.67 / 3.02 : 1 |
+| Moderator label `#4d69a4` on white | 5.42 : 1 |
+| dialog title `#0a172f` on white; nav item `#152d5c` on white; the current one `#0a172f` on cobalt-100 | 17.85; 13.45; 13.85 : 1 |
+| radio and switch edge cobalt-300 on white (shape); the knob white on cobalt (shape) | 3.02; 9.08 : 1 |
+| the dialog card on the dimmed ground `#656f7f` (shape) | 5.08 : 1 |
+| dark: title white on cobalt-800 / on cobalt-900 | 15.68 / 17.85 : 1 |
+| dark: body cobalt-100 on cobalt-800 / on cobalt-700 | 12.16 / 10.43 : 1 |
+| dark: muted cobalt-200 on cobalt-800 / on cobalt-700 / on cobalt-900 | 8.77 / 7.52 / 9.99 : 1 |
+| dark: primary button and counter cobalt-900 on cobalt-300; the cobalt-300 button on cobalt-800 / on cobalt-900 (shape) | 5.91; 5.19 / 5.91 : 1 |
+| dark: link cobalt-200 on cobalt-800 / on cobalt-700 | 8.77 / 7.52 : 1 |
+| dark: mention counter cobalt-900 on KNVB orange; the orange hex on cobalt-800 (shape) | 5.93; 5.21 : 1 |
+| dark: code block cobalt-100 on cobalt-900 | 13.85 : 1 |
+| dark: avatar initials white on cobalt-700 | 13.45 : 1 |
+| dark: status hex forest-300 / coral-300 / cobalt-300 on cobalt-800 (shape) | 5.91 / 8.90 / 5.19 : 1 |
+| dark: quote rail, field edge and active tab line cobalt-300 on cobalt-800 (shape) | 5.19 : 1 |
+| dark: hairline cobalt-600 on cobalt-800 (decorative, no requirement) | 1.43 : 1 |

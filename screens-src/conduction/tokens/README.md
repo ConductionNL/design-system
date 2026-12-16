@@ -271,4 +271,13 @@ Contacten (16 Dec 2026): the pairs this row adds, measured.
 
 Instellingen (16 Dec 2026): the pairs this row adds, measured.
 
-
+| pair | ratio |
+|---|---|
+| navigation: section eyebrow mono cobalt-400 on white; open row cobalt-900 on cobalt-100; page title cobalt-900 on cobalt-50; lede cobalt-400 on cobalt-50 | 5.42 / 13.85 / 15.89 / 4.83 : 1 |
+| card title cobalt-900 on white with the KNVB hex bullet on white (shape); hint cobalt-400; labels cobalt-900; field text cobalt-900; field edge cobalt-300 (shape); placeholder cobalt-400 | 17.85 / 3.01 / 5.42 / 17.85 / 17.85 / 3.02 / 5.42 : 1 |
+| scope button cobalt-700 on white with cobalt-300 edge (shape); its lock cobalt-400; its globe cobalt; verified hex forest-500 on white (shape); verified mono cobalt-400 | 13.45 / 3.02 / 5.42 / 9.08 / 5.07 / 5.42 : 1 |
+| avatar initials white on cobalt (30 px bold); ghost buttons cobalt on white; quota bar cobalt on cobalt-100 (shape); switch knob white on cobalt | 9.08 / 9.08 / 7.04 / 9.08 : 1 |
+| security: Change password white on cobalt; 2FA status hex forest-500 on white (shape); device hex glyph cobalt-600 on cobalt-100, current white on cobalt; time mono cobalt-400; app password cobalt-100 on cobalt-900, bold white on cobalt-900 | 9.08 / 5.07 / 8.53 / 9.08 / 5.42 / 13.85 / 17.85 : 1 |
+| appearance: theme card name cobalt-900 on white / on the chosen card cobalt-50; description cobalt-400 on white / on cobalt-50; chosen edge cobalt on cobalt-50 (shape); accent hexes cobalt / forest-500 / coral-600 / cobalt-700 / vermilion on white (shape); the chosen ring KNVB orange on white (shape) | 17.85 / 15.89 / 5.42 / 4.83 / 8.08 / 9.08 / 5.07 / 4.67 / 13.45 / 7.01 / 3.01 : 1 |
+| dark: title white on cobalt-900; lede cobalt-200 on cobalt-900; card title white on cobalt-800; hint cobalt-200 on cobalt-800; field text white; field edge cobalt-300 on cobalt-800 (shape); KNVB bullet on cobalt-800 (shape) | 17.85 / 9.99 / 15.68 / 8.77 / 15.68 / 5.19 / 5.21 : 1 |
+| dark: chosen theme card edge cobalt-300 on cobalt-900 (shape); switch knob cobalt-900 on cobalt-300; accent hexes carry an inset cobalt-100 ring of 2 px on cobalt-800 (shape), so the ring and not the fill carries 3:1; the ring against vermilion | 5.91 / 5.91 / 12.16 / 5.44 : 1 |

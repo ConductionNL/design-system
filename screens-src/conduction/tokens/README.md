@@ -426,3 +426,13 @@ Deck follows the real markup (16 Dec 2026): the pairs this row adds, measured.
 | board list: head mono cobalt-400 on white; names cobalt-900; avatars white on cobalt / cobalt-900 on cobalt-100 | 5.42 / 17.85 / 9.08 / 13.85 : 1 |
 | card dialog: subname cobalt-400 on white; tabs cobalt-700, open tab cobalt on cobalt-100; selected chips cobalt-900 on cobalt-100; tertiary buttons cobalt on white; field edge cobalt-400 (shape); done dependency icon forest-500 (shape); description text cobalt-700 | 5.42 / 13.45 / 7.04 / 13.85 / 9.08 / 5.07 / 13.45 : 1 |
 | dark: stack title cobalt-100 on cobalt-700; card title white on cobalt-800; chips white on cobalt-700; badges cobalt-200 on cobalt-800; overdue KNVB orange, done forest-300; open tab cobalt-200 on cobalt-700 | 10.43 / 15.68 / 13.45 / 8.77 / 5.21 / 5.91 / 7.52 : 1 |
+
+Contacten follows the real markup (16 Dec 2026): the pairs this row adds, measured.
+
+| pair | ratio |
+|---|---|
+| navigation: entry text cobalt-700 on white, open row cobalt-900 on cobalt-100, counters cobalt-700 on cobalt-100 (white on cobalt when open); captions and the teams hint cobalt-400 on white; New contact ghost cobalt on white with a cobalt-400 edge (shape) | 13.45 / 13.85 / 10.43 / 9.08 / 5.42 / 9.08 : 1 |
+| list: names cobalt-900 on white / on cobalt-100; subtitles cobalt-400 on white, cobalt-700 on the open row; favourite star coral-600 (shape); avatars cobalt-900 on cobalt-100 and white on cobalt | 17.85 / 13.85 / 5.42 / 10.43 / 4.67 / 9.08 : 1 |
+| details: name cobalt-900 on white; subtitle and labels cobalt-400; values cobalt-900; links cobalt; icon buttons cobalt; field edge cobalt-400 (shape); the photo button white on cobalt | 17.85 / 5.42 / 9.08 / 9.08 : 1 |
+| settings: nav current cobalt-900 on cobalt-100; counts mono cobalt-400 on white; description cobalt-700; version cobalt-400; switch track edge cobalt-300 (shape) | 13.85 / 5.42 / 13.45 / 3.02 : 1 |
+| dark: names white on cobalt-800 / on cobalt-700; subtitles and labels cobalt-200 on cobalt-800; links cobalt-200; star KNVB orange on cobalt-800 (shape); ghost edges cobalt-300 on cobalt-800 (shape) | 15.68 / 13.45 / 8.77 / 5.21 / 5.19 : 1 |

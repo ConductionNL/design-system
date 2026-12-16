@@ -447,6 +447,21 @@ Nextcloud Contacten (`contacts`) in the Conduction shell, the row `rowCnContacts
 | the import dialog: drop zone, chosen file with hex extension, address book select, update switch, Cancel and Import as 44 px | `ImportScreen` in `NcDialog` with `NcSelect` and `NcCheckboxRadioSwitch` | dashed cobalt-300 edge on white (shape) | on cobalt-800 |
 | the phone: the list as a screen, the contact with a 56 px avatar, the two buttons across the width, the fields without a label | the same under `max-width: 1024px` | | |
 
+## Instellingen (16 Dec 2026)
+
+The personal settings of Nextcloud (`settings`) in the Conduction shell, the row `rowCnSettings`: five boards on the part `SettingsApp` (`view="list|personal|security|appearance"`, `dark="ja"`, `phone="ja"`). `StPersonal` is Personal information, `StSecurity` is Security, `StAppearance` is Appearance and accessibility, `StPersonalDark` is Appearance with Dark chosen in the dark tokens, `StPhone` the sections and Personal information at 390 px. No board existed for the settings anywhere; the structure is Nextcloud 34's personal settings. The settings pages have no app sidebar and no dialog of their own: the one-time app password is shown inline, as the server does.
+
+| on the board | Nextcloud component | light | dark |
+|---|---|---|---|
+| the navigation: Personal and Administration sections, the account at the bottom | `NcAppNavigation` as `settings` renders it (`#app-navigation` with the section list), the admin part only for admins | open row cobalt-100 with the rail | cobalt-800 |
+| the page: 30 px title with a lede, cards of 1040 px with an orange hex bullet in each title | `NcSettingsSection` per card; the bullet is the set's eyebrow mark | white cards on cobalt-50 | cobalt-800 on cobalt-900 |
+| Profile picture: 96 px hex avatar and three compact ghost buttons | `AvatarSection` with `NcButton size="small"`; the hex is thematiq's avatar shape | | |
+| the fields with a visibility button (lock or globe) and a verified hex | `DisplayNameSection`, `EmailSection`, `PhoneSection`, `LocationSection`, `WebsiteSection`, `FediverseSection`, `OrganisationSection`, `RoleSection`, `BiographySection`, each with `FederationControl` as the scope button and `NcInputField` | field edge cobalt-300, globe cobalt, verified hex forest-500 | on cobalt-800 |
+| Language and region, Storage with the quota bar and the profile switch | `LanguageSection`, `LocaleSection`, the quota from `#quota`, `ProfileSection` with `NcCheckboxRadioSwitch type="switch"` | bar cobalt on cobalt-100 | cobalt-300 on cobalt-700 |
+| Security: password fields, the second step rows with a hex icon and status, devices and sessions as rows, the app password with the one-time result in mono | `PasswordSection`, `TwoFactorAuth` providers, `AuthTokenSection` with `AuthToken` rows (the current session's hex cobalt), `AuthTokenSetupDialog` inline as the code block | code cobalt-100 on cobalt-900 | the same |
+| Appearance: three theme radio cards with a miniature, high contrast and less motion switches, the accent hexes, font and background | `theming` personal settings: `ItemPreview` per theme as a radio card, `UserThemes` switches, `UserPrimaryColor` as hex swatches, `BackgroundSettings`, the dyslexia font switch | chosen card 2 px cobalt edge on cobalt-50 | 2 px cobalt-300 edge on cobalt-900 |
+| the phone: the sections as a list, the page in one column with the scope button beside each field | the same under `max-width: 1024px` | | |
+
 ## Register a new board
 
 Add it to `canvas.json` (`rows`, `boards` with title and size, `notes.cap_<Board>`), build it with `python3 scripts/screens/build.py --only conduction-<Board>`, render it headless and look at it, then commit the source with `preview/screens/boards/conduction-<Board>.html`, the thumb, `screens.json` and `heights.json`.

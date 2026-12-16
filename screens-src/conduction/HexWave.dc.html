@@ -17,25 +17,26 @@
    Hartslag: een sterke slag, 0,25 s later een zachtere, dan rust; één cyclus per --hw-period (1 s, 60 bpm).
    Hoogste stand: #dce3f0 op 14 % over kobalt wordt ongeveer #3b5c99, wit houdt daar 6,6:1 en #dce3f0 5,1:1,
    dus elk frame haalt AA. Alleen CSS, geen script. */
-.cn-hw{position:absolute;inset:0;overflow:hidden;pointer-events:none;--hw-speed:700;--hw-period:1s}
+.cn-hw{position:absolute;inset:0;overflow:hidden;pointer-events:none;--hw-speed:700;--hw-period:1s;--hw-gap:1.5px}
 .cn-hw svg{position:absolute;display:block}
-.cn-hw use{fill:#dce3f0;fill-opacity:0;stroke:#1b3a75;stroke-width:1.5;animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
+.cn-hw use{fill:#dce3f0;fill-opacity:0;stroke:#1b3a75;stroke-width:var(--hw-gap);animation:cn-hw-beat var(--hw-period) ease-in-out infinite both;animation-delay:calc(var(--hw-d) * 1s / var(--hw-speed))}
 @keyframes cn-hw-beat{0%{fill-opacity:0}7%{fill-opacity:0.14}20%{fill-opacity:0.02}26%{fill-opacity:0.02}33%{fill-opacity:0.08}48%{fill-opacity:0}100%{fill-opacity:0}}
-.cn-hw-logo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);display:block}
+/* The emblem is one cell, inset by the grid's gap on all six sides: a hex inset by g shrinks its width by 2g and its height by 2g * 2/sqrt(3). */
+.cn-hw-logo{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);display:block;width:calc(var(--hw-cell-w) - 2 * var(--hw-gap));height:calc(var(--hw-cell-h) - 2.3094 * var(--hw-gap))}
 .cn-hw-logo img{display:block;width:100%;height:100%}
-.cn-hw-glow{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#dce3f0;opacity:0.1;display:none}
+.cn-hw-glow{position:absolute;left:var(--hw-ox);top:var(--hw-oy);transform:translate(-50%,-50%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#dce3f0;opacity:0.1;display:none;width:calc(var(--hw-cell-w) - 2 * var(--hw-gap));height:calc(var(--hw-cell-h) - 2.3094 * var(--hw-gap))}
 @media (prefers-reduced-motion:reduce){.cn-hw use{animation:none}.cn-hw-glow{display:block}}
 </style>
 </helmet>
-<div class="cn-hw" aria-hidden="true">
+<div class="cn-hw" aria-hidden="true" style="--hw-cell-w: {{ cellW }}px; --hw-cell-h: {{ cellH }}px">
   <svg style="left: calc(var(--hw-ox) - {{ left }}px); top: calc(var(--hw-oy) - {{ up }}px)" width="{{ width }}" height="{{ height }}" viewBox="0 0 {{ width }} {{ height }}">
     <defs><polygon id="cn-hw-cell-{{ uid }}" points="{{ points }}"></polygon></defs>
     <sc-for list="{{ cells }}" as="c" hint-placeholder-count="12">
       <use href="#cn-hw-cell-{{ uid }}" x="{{ c.x }}" y="{{ c.y }}" style="--hw-d:{{ c.d }}"></use>
     </sc-for>
   </svg>
-  <span class="cn-hw-glow" style="width: {{ cellW }}px; height: {{ cellH }}px"></span>
-  <span class="cn-hw-logo" style="width: {{ cellW }}px; height: {{ cellH }}px"><img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt=""></span>
+  <span class="cn-hw-glow"></span>
+  <span class="cn-hw-logo"><img src="/_blob/cn-emblem-wit" data-sc-logo="emblem-wit" alt=""></span>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"cell":{"editor":"text","default":"38"},"left":{"editor":"text","default":"600"},"right":{"editor":"text","default":"1400"},"up":{"editor":"text","default":"500"},"down":{"editor":"text","default":"900"},"uid":{"editor":"text","default":"a"},"$preview":{"width":1440,"height":900}}'>

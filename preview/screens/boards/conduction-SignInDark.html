@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkplek: inloggen voor medewerkers van Conduction, in donkere modus</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);margin:0}
+.cn-btn,.cn-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 20px;border-radius:6px;border:1px solid var(--sc-primary, #21468b);background:var(--sc-primary, #21468b);color:#ffffff;font:600 16px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;width:100%}
+.cn-btn:hover{background:var(--sc-primary-deep, #1b3a75);border-color:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary, #21468b)}.cn-btn-2:hover{border-color:var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-field{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 16px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);width:100%}
+.cn-field[aria-invalid="true"]{border:2px solid #8d1720}
+.cn-pw{position:relative;display:block}
+.cn-pw .cn-field{padding-right:52px}
+.cn-eye{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:6px;background:#ffffff;color:var(--sc-work-muted, #4d69a4);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.cn-eye:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--sc-work-ink, #0a172f)}
+.cn-check{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:var(--sc-work-text, #152d5c)}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid var(--sc-primary, #21468b);border-radius:4px;background:var(--sc-primary, #21468b);color:#ffffff;display:inline-flex;align-items:center;justify-content:center}
+.cn-or{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sc-work-muted, #4d69a4)}
+.cn-or .ln{flex:1;height:1px;background:var(--sc-work-line, #b6c2dd)}
+.cn-cell{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#ffffff;text-align:center;font-size:12px;font-weight:600}
+.cn-err{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:6px;background:#fce8ea;color:#8d1720;font-size:14px;line-height:1.45;box-shadow:inset 3px 0 0 #8d1720;border-top-left-radius:0;border-bottom-left-radius:0}
+.cn-err strong{display:block;font-weight:700}
+.cn-hint{margin:0;font-size:13px;color:#8d1720;font-weight:500}
+.cn-note{margin:0;font-size:14px;line-height:1.55;color:var(--sc-work-text, #152d5c)}
+.cn-foot{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:13px;color:var(--sc-work-muted, #4d69a4)}
+.cn-foot nav{display:flex;gap:16px}
+.cn-foot a{text-decoration:none;font-weight:500}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500}
+@media (max-width:720px){
+  .cn-split{grid-template-columns:1fr !important;min-height:0 !important}
+  .cn-brand{padding:28px 20px 32px !important;min-height:0 !important}
+  .cn-brand .cn-ring,.cn-brand .cn-trust{display:none !important}
+  .cn-brand .cn-pitch{margin-top:28px !important;width:auto !important;flex:1 1 auto !important;min-width:0}
+  .cn-brand .cn-pitch p:last-child{font-size:16px !important}
+  .cn-brand h1{font-size:30px !important}
+  .cn-formside{padding:28px 20px 32px !important}
+  .cn-states{padding:40px 20px 48px !important}
+  .cn-states form{padding:24px 20px !important}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+<style>
+/* DarkThemeSite: the dark rules every site board (SiteHeader, Hero, SiteFooter, Landing, SignIn) shares. Loaded after the board's own styles, before its residue. */
+.cn-d{color:var(--sc-primary-light, #dce3f0)}
+.cn-d [data-sc-header="site"]{background:#102246!important;color:var(--sc-primary-light, #dce3f0)!important;border-bottom-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d [data-sc-header="site"] img,.cn-d .cn-logo img{filter:brightness(0) invert(1)}
+.cn-d .cn-nav{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-nav:hover{color:#fab29c}.cn-d .cn-nav[aria-current="page"]{color:#ffffff;box-shadow:inset 0 -3px 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-login,.cn-d .cn-more{color:var(--sc-work-line, #b6c2dd)}.cn-d .cn-login:hover,.cn-d .cn-more:hover{color:#fab29c}
+.cn-d .cn-lang{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-lang[aria-current="true"]{background:var(--sc-work-text, #152d5c);color:#ffffff}
+.cn-d .cn-h,.cn-d h1,.cn-d h2,.cn-d h3{color:#ffffff}
+.cn-d a{color:var(--sc-work-line, #b6c2dd)}.cn-d a:hover{color:#ffffff}
+.cn-d .cn-eyebrow{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-card{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}.cn-d .cn-card-w{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-appcard,.cn-d .cn-pc,.cn-d .cn-pt{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-appcard:hover,.cn-d .cn-pc:hover{border-color:var(--sc-work-field, #8095bd);color:#ffffff}.cn-d .cn-pt{border-bottom-color:var(--sc-primary-deep, #1b3a75)}.cn-d .cn-pt:hover{background:var(--sc-work-text, #152d5c);color:#ffffff}
+.cn-d .cn-chip{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-badge{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-btn{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-btn:hover{background:var(--sc-work-line, #b6c2dd);border-color:var(--sc-work-line, #b6c2dd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-btn-2{background:transparent;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-btn-2:hover{background:var(--sc-work-text, #152d5c);border-color:var(--sc-work-line, #b6c2dd);color:#ffffff}
+.cn-d .cn-hero-btn.orange{background:var(--sc-highlight, #f36c21);border-color:var(--sc-highlight, #f36c21);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-hero-btn.orange:hover{background:#fab29c;border-color:#fab29c;color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-net{background:var(--sc-primary-light, #dce3f0)}
+.cn-d :is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #ffffff;outline-offset:2px;box-shadow:0 0 0 6px var(--sc-work-ink, #0a172f)}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: var(--sc-work-ground, #eef2f8)"]{background:var(--sc-work-ink, #0a172f)!important}
+.cn-d [style*="background: #e8edf6"],.cn-d [style*="background: var(--sc-primary-light, #dce3f0)"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d [style*="background: var(--sc-work-line, #b6c2dd)"]{background:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d [style*="color: var(--sc-work-ink, #0a172f)"]{color:#ffffff!important}
+.cn-d [style*="color: var(--sc-work-text, #152d5c)"],.cn-d [style*="color: var(--sc-work-muted, #4d69a4)"]{color:var(--sc-work-line, #b6c2dd)!important}
+.cn-d [style*="color: var(--sc-primary, #21468b)"],.cn-d [style*="color: var(--sc-primary-deep, #1b3a75)"]{color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d [style*="color: #8d1720"]{color:#ff9aa2!important}
+.cn-d [style*="color: var(--sc-accent, #c64e0b)"],.cn-d [style*="color: var(--sc-accent-deep, #833307)"]{color:#fab29c!important}
+.cn-d [style*="border: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border-top: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border-bottom: 1px solid var(--sc-work-line, #b6c2dd)"]{border-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-d .cn-btn[style*="background: var(--sc-accent, #c64e0b)"]{background:var(--sc-highlight, #f36c21)!important;border-color:var(--sc-highlight, #f36c21)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-label,.cn-d .cn-label span,.cn-d .cn-check{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-or span{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-note{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-foot span,.cn-d [role="contentinfo"] span{color:var(--sc-work-line, #b6c2dd)}
+</style>
+<style>
+/* board-specific dark rules, after the shared DarkThemeSite part */
+
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="SignInDark">
+
+
+
+
+
+<div class="cn-d" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-primary-light, #dce3f0); background: var(--sc-work-ink, #0a172f)">
+  <div class="cn-split" style="min-height: 900px; display: grid; grid-template-columns: 7fr 5fr">
+    <section class="cn-brand" aria-label="Over de werkplek van Conduction" style="position: relative; overflow: hidden; background: var(--sc-primary, #21468b); color: #ffffff; padding: 48px 64px; display: flex; flex-direction: column; box-sizing: border-box; min-height: 900px">
+      <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%" viewbox="0 0 840 900" preserveaspectratio="xMaxYMid slice">
+        <defs>
+          <pattern id="cn-mesh-werkplek" x="20" y="10" width="55.43" height="96" patternunits="userSpaceOnUse">
+            <g fill="none" stroke="#1b3a75" stroke-width="1.5" style="stroke:var(--sc-primary-deep, #1b3a75)">
+              <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+              <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+              <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+              <polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80"></polygon>
+              <polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80"></polygon>
+            </g>
+          </pattern>
+        </defs>
+        <rect x="420" y="0" width="420" height="900" fill="url(#cn-mesh-werkplek)"></rect>
+      </svg>
+      <div style="position: relative; display: flex; align-items: center; gap: 12px">
+        <img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" style="height: 40px; width: 35px; display: block" data-sc-logo="emblem-wit">
+        <img src="../assets/conduction/logo-wit.svg" data-sc-logo="logo-wit" alt="Conduction" style="height: 28px; width: auto; display: block" data-sc-logo="logo-wit">
+      </div>
+      <div style="position: relative; display: flex; align-items: center; gap: 32px; flex: 1">
+        <div class="cn-pitch" style="display: flex; flex-direction: column; gap: 20px; width: 360px; flex: none">
+          <p class="cn-eyebrow" style="color: var(--sc-primary-light, #dce3f0)"><span class="cn-hex" style="width: 12px; height: 14px; background: var(--sc-highlight, #f36c21)"></span>Werkplek · Conduction</p>
+          <h1 class="cn-h" style="font-size: 44px; color: #ffffff">Welkom terug op je werkplek.</h1>
+          <p style="margin: 0; font-size: 18px; line-height: 1.55; color: var(--sc-primary-light, #dce3f0)">Zaken, documenten en klanten in één workspace. Onze eigen apps, op onze eigen Nextcloud.</p>
+        </div>
+        <div class="cn-ring" aria-label="Zes apps rond één workspace" role="img" style="position: relative; width: 312px; height: 300px; flex: none">
+          <div class="cn-cell" style="left: 96px; top: 81px; width: 120px; height: 139px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: #ffffff; color: var(--sc-primary, #21468b)">
+            <img src="../assets/conduction/emblem.svg" data-sc-logo="emblem" alt="" style="width: 46px; height: 53px; display: block" data-sc-logo="emblem">
+          </div>
+          
+            <div class="cn-cell" style="left: 170px; top: 5px; width: 84px; height: 97px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: var(--sc-primary-deep, #1b3a75); font-size: 11px">
+              <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5,3H19A2,2,0,0,1,21,5V19A2,2,0,0,1,19,21H5A2,2,0,0,1,3,19V5A2,2,0,0,1,5,3M5,5V9H19V5H5M5,11V19H9V11H5M11,11V19H19V11H11"></path></svg>
+              <span>Dossiq</span>
+            </div>
+          
+            <div class="cn-cell" style="left: 226px; top: 102px; width: 84px; height: 97px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: var(--sc-primary-deep, #1b3a75); font-size: 11px">
+              <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6,2c-1.1,0-2,.9-2,2v16c0,1.1.9,2,2,2h12c1.1,0,2-.9,2-2v-12l-6-6H6M6,4h7v5h5v11H6V4M8,12v2h8v-2h-8M8,16v2h5v-2h-5Z"></path></svg>
+              <span>Filinq</span>
+            </div>
+          
+            <div class="cn-cell" style="left: 170px; top: 198px; width: 84px; height: 97px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: var(--sc-primary-deep, #1b3a75); font-size: 11px">
+              <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7.5" r="3.5"></circle><path d="M2,20V17.5C2,15.01,6.03,13,9,13S16,15.01,16,17.5V20Z"></path><rect x="18" y="5" width="4" height="2" rx="0.5"></rect><rect x="18" y="10" width="4" height="2" rx="0.5"></rect><rect x="18" y="15" width="3" height="2" rx="0.5"></rect></svg>
+              <span>Pipelinq</span>
+            </div>
+          
+            <div class="cn-cell" style="left: 58px; top: 198px; width: 84px; height: 97px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: var(--sc-primary-deep, #1b3a75); font-size: 11px">
+              <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,3c4.4,0,8,1.8,8,4s-3.6,4-8,4-8-1.8-8-4S7.6,3,12,3M4,9c0,2.2,3.6,4,8,4s8-1.8,8-4v3c0,2.2-3.6,4-8,4s-8-1.8-8-4v-3M4,14c0,2.2,3.6,4,8,4s8-1.8,8-4v3c0,2.2-3.6,4-8,4s-8-1.8-8-4v-3Z"></path></svg>
+              <span>Open Register</span>
+            </div>
+          
+            <div class="cn-cell" style="left: 2px; top: 102px; width: 84px; height: 97px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: var(--sc-primary-deep, #1b3a75); font-size: 11px">
+              <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><circle cx="5" cy="5" r="2.5"></circle><circle cx="19" cy="5" r="2.5"></circle><circle cx="5" cy="19" r="2.5"></circle><circle cx="19" cy="19" r="2.5"></circle><path d="M6.5,6.5L10,10M17.5,6.5L14,10M6.5,17.5L10,14M17.5,17.5L14,14" stroke="currentColor" stroke-width="1.6"></path></svg>
+              <span>Integriq</span>
+            </div>
+          
+            <div class="cn-cell" style="left: 58px; top: 5px; width: 84px; height: 97px; clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background: var(--sc-primary-deep, #1b3a75); font-size: 11px">
+              <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,6H2V20A2,2 0 0,0 4,22H18V20H4V6M20,2H8A2,2 0 0,0 6,4V16A2,2 0 0,0 8,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2M20,16H8V4H20V16M10,6H18V8H10V6M10,10H18V12H10V10M10,14H14V16H10V14Z"></path></svg>
+              <span>Open Catalogi</span>
+            </div>
+          
+        </div>
+      </div>
+      <div class="cn-trust cn-mono" style="position: relative; display: flex; align-items: center; gap: 24px; color: var(--sc-primary-light, #dce3f0)">
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Nextcloud</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Open source, EUPL-1.2</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Gehost in Nederland</span>
+      </div>
+    </section>
+    <main id="inhoud" class="cn-formside" style="display: flex; flex-direction: column; padding: 48px 72px 32px; box-sizing: border-box; background: #ffffff">
+      <div style="flex: 1; display: flex; align-items: center">
+        <form style="width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <p class="cn-eyebrow">Inloggen</p>
+            <h2 class="cn-h" style="font-size: 32px">Log in op je werkplek</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5; color: var(--sc-work-muted, #4d69a4)">Voor medewerkers van Conduction.</p>
+          </div>
+          <label class="cn-label">Gebruikersnaam of e-mailadres<input type="text" name="user" autocomplete="username" class="cn-field" value="noor.devries"></label>
+          <label class="cn-label"><span style="display: flex; justify-content: space-between"><span>Wachtwoord</span><a href="#" style="font-weight: 500; font-size: 14px; text-decoration: none">Wachtwoord vergeten?</a></span><span class="cn-pw"><input type="password" name="password" autocomplete="current-password" class="cn-field" value="••••••••••••"><button type="button" class="cn-eye" aria-label="Toon wachtwoord"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"></path></svg></button></span></label>
+          <label class="cn-check"><span class="cn-box"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Onthoud mij</label>
+          <button type="submit" class="cn-btn">Inloggen<svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></button>
+          <div class="cn-or" aria-hidden="true"><span class="ln"></span><span class="cn-hex" style="width: 8px; height: 9px; background: var(--sc-primary, #21468b)"></span><span>of</span><span class="cn-hex" style="width: 8px; height: 9px; background: var(--sc-primary, #21468b)"></span><span class="ln"></span></div>
+          <button type="button" class="cn-btn-2"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,14A2,2 0 0,1 5,12A2,2 0 0,1 7,10A2,2 0 0,1 9,12A2,2 0 0,1 7,14M12.65,10C11.83,7.67 9.61,6 7,6A6,6 0 0,0 1,12A6,6 0 0,0 7,18C9.61,18 11.83,16.33 12.65,14H17V18H21V14H23V10H12.65Z"></path></svg>Inloggen met een apparaat</button>
+          <button type="button" class="cn-btn-2"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.1 14.8,9.5V11C15.4,11 16,11.6 16,12.3V15.8C16,16.4 15.4,17 14.7,17H9.2C8.6,17 8,16.4 8,15.7V12.2C8,11.6 8.6,11 9.2,11V9.5C9.2,8.1 10.6,7 12,7M12,8.2C11.2,8.2 10.5,8.7 10.5,9.5V11H13.5V9.5C13.5,8.7 12.8,8.2 12,8.2Z"></path></svg>Inloggen met Conduction SSO</button>
+        </form>
+      </div>
+      <div role="contentinfo" class="cn-foot" style="margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--sc-work-line, #b6c2dd)">
+        <span>Conduction · werkplek op Nextcloud</span>
+        <nav aria-label="Voet"><a href="#">Privacy</a><a href="#">Hulp</a></nav>
+      </div>
+    </main>
+  </div>
+
+  <section class="cn-states" aria-label="Staten en smalle weergave" style="background: var(--sc-work-ground, #eef2f8); border-top: 1px solid var(--sc-work-line, #b6c2dd); padding: 56px 72px 64px; box-sizing: border-box">
+    <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 32px">
+      <p class="cn-eyebrow"><span class="cn-hex" style="width: 12px; height: 14px; background: var(--sc-primary, #21468b)"></span>Staten</p>
+      <h2 class="cn-h" style="font-size: 28px">Foutmelding, telefoon en donkere modus</h2>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 12px; flex: 0 1 480px; min-width: 0">
+        <p class="cn-eyebrow">Fout wachtwoord</p>
+        <form style="background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd); border-radius: 10px; padding: 32px; display: flex; flex-direction: column; gap: 18px">
+          <h3 class="cn-h" style="font-size: 24px">Log in op je werkplek</h3>
+          <div class="cn-err" role="alert"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg><span><strong>Dat klopt niet.</strong>Je gebruikersnaam of wachtwoord is onjuist. Probeer het opnieuw.</span></div>
+          <label class="cn-label">Gebruikersnaam of e-mailadres<input type="text" class="cn-field" value="noor.devries"></label>
+          <label class="cn-label"><span style="display: flex; justify-content: space-between"><span>Wachtwoord</span><a href="#" style="font-weight: 500; font-size: 14px; text-decoration: none">Wachtwoord vergeten?</a></span><span class="cn-pw"><input type="password" class="cn-field" aria-invalid="true" aria-describedby="pw-fout" value=""><button type="button" class="cn-eye" aria-label="Toon wachtwoord"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"></path></svg></button></span><span id="pw-fout" class="cn-hint">Vul je wachtwoord opnieuw in.</span></label>
+          <button type="submit" class="cn-btn">Inloggen</button>
+        </form>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; flex: 0 1 390px; min-width: 0">
+        <p class="cn-eyebrow">Telefoon, 390 breed</p>
+        <div style="max-width: 390px; border: 1px solid var(--sc-work-line, #b6c2dd); border-radius: 10px; overflow: hidden; background: #ffffff">
+          <div style="position: relative; overflow: hidden; background: var(--sc-primary, #21468b); color: #ffffff; padding: 24px 20px 28px">
+            <svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%" viewbox="0 0 390 170" preserveaspectratio="xMaxYMid slice">
+              <rect x="210" y="0" width="180" height="170" fill="url(#cn-mesh-werkplek)"></rect>
+            </svg>
+            <div style="position: relative; display: flex; align-items: center; gap: 10px">
+              <img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" style="height: 32px; width: 28px; display: block" data-sc-logo="emblem-wit">
+              <img src="../assets/conduction/logo-wit.svg" data-sc-logo="logo-wit" alt="Conduction" style="height: 22px; width: auto; display: block" data-sc-logo="logo-wit">
+            </div>
+            <p class="cn-eyebrow" style="position: relative; color: var(--sc-primary-light, #dce3f0); margin-top: 28px"><span class="cn-hex" style="width: 12px; height: 14px; background: var(--sc-highlight, #f36c21)"></span>Werkplek · Conduction</p>
+            <p class="cn-h" style="position: relative; font-size: 26px; color: #ffffff; margin-top: 10px">Welkom terug op je werkplek.</p>
+          </div>
+          <div style="padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+            <p class="cn-h" style="font-size: 22px">Log in op je werkplek</p>
+            <label class="cn-label">Gebruikersnaam of e-mailadres<input type="text" class="cn-field" value="noor.devries"></label>
+            <label class="cn-label"><span style="display: flex; justify-content: space-between"><span>Wachtwoord</span><a href="#" style="font-weight: 500; font-size: 14px; text-decoration: none">Vergeten?</a></span><input type="password" class="cn-field" value="••••••••••••"></label>
+            <label class="cn-check"><span class="cn-box"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>Onthoud mij</label>
+            <button type="submit" class="cn-btn">Inloggen</button>
+            <button type="button" class="cn-btn-2">Inloggen met een apparaat</button>
+            <div class="cn-foot" style="padding-top: 14px; border-top: 1px solid var(--sc-work-line, #b6c2dd)"><span>Conduction · werkplek op Nextcloud</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; flex: 1 1 300px; min-width: 0">
+        <p class="cn-eyebrow">Donkere modus</p>
+        <div style="background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <p class="cn-note"><strong style="color: var(--sc-work-ink, #0a172f)">De kit heeft geen donkere modus.</strong> Het inlogscherm blijft licht, ook als Nextcloud donker staat.</p>
+          <p class="cn-note">Het kobalt vlak is al het donkere deel. Het formulier blijft wit, zodat elk paar AA haalt.</p>
+          <p class="cn-note">Thematiq zet daarom <code>color-scheme: light</code> op <code>#body-login</code>.</p>
+        </div>
+        <p class="cn-eyebrow" style="margin-top: 12px">Wanneer welke knop</p>
+        <div style="background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd); border-radius: 10px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+          <p class="cn-note">Inloggen staat op wit, dus kobalt. Oranje is alleen de hex-bullet in het kobalt vlak.</p>
+          <p class="cn-note">De SSO-knop verschijnt alleen als er een alternatieve login is ingesteld.</p>
+          <p class="cn-note">Onder 720 px valt de appring weg en komt het kobalt vlak boven het formulier.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+</body>
+</html>

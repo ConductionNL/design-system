@@ -22,9 +22,25 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-ib:hover{background:#eef2f8}
 /* WCAG 2.5.8: a link outside running text is a 24px target */
 :where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* dark="ja": the dark tokens of tokens.css (ground cobalt-800, text cobalt-100, primary cobalt-300 with cobalt-900 on it) */
+header[data-dark="true"]{background:#102246!important;color:#dce3f0!important;border-bottom-color:#1b3a75!important}
+header[data-dark="true"] :is(a,button):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+header[data-dark="true"] img{filter:brightness(0) invert(1)}
+header[data-dark="true"] strong,header[data-dark="true"] a[href^="PtHome"]{color:#ffffff!important}
+header[data-dark="true"] [data-sc-org],header[data-dark="true"] button>span>span:last-child{color:#b6c2dd!important}
+header[data-dark="true"] .cn-pnav{color:#dce3f0}
+header[data-dark="true"] .cn-pnav:hover,header[data-dark="true"] .cn-pnav[aria-current="page"]{color:#ffffff}
+header[data-dark="true"] .cn-pnav[aria-current="page"]{box-shadow:inset 0 -3px 0 #8095bd}
+header[data-dark="true"] .cn-pnav .cn-count{background:#8095bd;color:#0a172f}
+header[data-dark="true"] .cn-ib{color:#dce3f0}
+header[data-dark="true"] .cn-ib:hover{background:#152d5c}
+header[data-dark="true"] .cn-ib .cn-hex,header[data-dark="true"] button>.cn-hex{background:#8095bd!important;color:#0a172f!important}
+header[data-dark="true"] button{color:#dce3f0!important}
+header[data-dark="true"] button svg[fill="#4d69a4"]{fill:#b6c2dd}
+header[data-dark="true"] span[aria-hidden="true"][style*="width: 1px"]{background:#1b3a75!important}
 </style>
 </helmet>
-<header data-sc-header="portal" style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid #b6c2dd">
+<header data-sc-header="portal" data-dark="{{ dark }}" style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid #b6c2dd">
   <a href="#inhoud" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Direct naar de inhoud</a>
   <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 72px; display: flex; align-items: center; gap: 32px">
     <a href="PtHome.dc.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #0a172f">
@@ -52,7 +68,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
   </div>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"Overzicht"},"user":{"editor":"text","default":"Fatima el Idrissi"},"initials":{"editor":"text","default":"FI"},"org":{"editor":"text","default":"Gemeente Zuiddrecht"},"notifications":{"editor":"text","default":"2"},"$preview":{"width":1440,"height":73}}'>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"Overzicht"},"user":{"editor":"text","default":"Fatima el Idrissi"},"initials":{"editor":"text","default":"FI"},"org":{"editor":"text","default":"Gemeente Zuiddrecht"},"notifications":{"editor":"text","default":"2"},"dark":{"editor":"text","default":""},"$preview":{"width":1440,"height":73}}'>
 class Component extends DCLogic {
   renderVals() {
     const active = this.props.active ?? 'Overzicht';
@@ -60,7 +76,8 @@ class Component extends DCLogic {
     return {
       items: nav.map(([label, href, count]) => ({ label, href, count: count ?? '', hasCount: !!count, current: label === active ? 'page' : 'false' })),
       user: this.props.user ?? 'Fatima el Idrissi', initials: this.props.initials ?? 'FI', org: this.props.org ?? 'Gemeente Zuiddrecht',
-      notifications: this.props.notifications ?? '2'
+      notifications: this.props.notifications ?? '2',
+      dark: ['ja', 'true', 'yes'].includes(String(this.props.dark ?? '').toLowerCase()) ? 'true' : 'false'
     };
   }
 }

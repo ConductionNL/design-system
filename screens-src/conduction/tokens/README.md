@@ -457,3 +457,13 @@ Taken follows the real markup (16 Dec 2026): the pairs this row adds, measured.
 | rows: summary cobalt-900 on white / on cobalt-100; date mono cobalt-700, overdue coral-600, completed cobalt-400; checkbox edge cobalt-300 (shape), high priority coral-600 (shape); tags cobalt-900 on cobalt-100; progress ring cobalt on cobalt-100 (shape); star coral-600 (shape) | 17.85 / 13.85 / 13.45 / 4.67 / 5.42 / 3.02 / 7.04 : 1 |
 | sidebar: values cobalt-900 on white; empty items cobalt-400; icons cobalt-400 (shape); tabs cobalt-700, open tab cobalt; chips cobalt-900 on cobalt-100; slider cobalt on cobalt-100 (shape) | 17.85 / 5.42 / 13.45 / 9.08 / 13.85 : 1 |
 | dark: summary white on cobalt-800 / on cobalt-700; date cobalt-100 on cobalt-800; overdue and star KNVB orange (shape); header field white on cobalt-800 in a cobalt-700 bar; open tab cobalt-300 on cobalt-800 | 15.68 / 13.45 / 12.16 / 5.21 / 5.19 : 1 |
+
+Instellingen follows the real markup (16 Dec 2026): the pairs this row adds, measured.
+
+| pair | ratio |
+|---|---|
+| navigation: heading mono cobalt-400 on white; entries cobalt-700, open row cobalt-900 on cobalt-100; icons cobalt-400 (shape) | 5.42 / 13.45 / 13.85 : 1 |
+| personal card on cobalt-50: labels cobalt-900 on white; field text cobalt-900 with a cobalt-400 edge (shape); hints cobalt-400; federation icons cobalt (shape); avatar white on cobalt; profile card white on cobalt, footer cobalt-400 on white | 17.85 / 5.42 / 9.08 / 9.08 : 1 |
+| security: section titles cobalt-900 on white; hints cobalt-400; table head mono cobalt-700 on cobalt-100; last activity mono cobalt-400 on white; notecard cobalt-900 on cobalt-100 with a cobalt rail (shape); primary buttons white on cobalt | 17.85 / 5.42 / 10.43 / 13.85 / 9.08 : 1 |
+| appearance: intro cobalt-900 on cobalt-50; links cobalt on cobalt-50; explanations cobalt-700; radio edge cobalt-300 (shape); background tiles cobalt-900 on cobalt-100; the chosen tile's outline cobalt (shape) | 15.89 / 8.08 / 11.97 / 2.69 / 13.85 : 1 |
+| dark: labels white on cobalt-800; hints cobalt-200; table head cobalt-100 on cobalt-700; primary cobalt-900 on cobalt-300; intro cobalt-100 on cobalt-900; links cobalt-200 on cobalt-900 | 15.68 / 8.77 / 10.43 / 5.91 / 13.85 / 9.99 : 1 |

@@ -58,7 +58,7 @@ import { cropToFrame } from './frame.mjs'
 import { collapseExempt, parseExempt } from './exempt.mjs'
 import { cutToRegion, findBoardRegion, liveViewportGrowth, parseRegion, regionExemptKinds, regionId } from './region.mjs'
 import { presenceWrite, presentAs } from './presence.mjs'
-import { accountFor, applyInjection, browserEnv, chunks, focusRingsOff, leaveClosedSelect, loadingIndicators, logIn, markIgnored, onLoginPage, parkPointer, readInjection, readMethods, readPosts, resetScroll, retryOnce, routeId, sessionEntries, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
+import { accountFor, applyInjection, browserEnv, chunks, focusRingsOff, leaveClosedSelect, loadingIndicators, logIn, markIgnored, onLoginPage, parkPointer, readInjection, readMethods, readPosts, refusedDavReads, resetScroll, retryOnce, routeId, sessionEntries, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 /** A setup error: reported in one line, exit 2. */
@@ -326,6 +326,8 @@ try {
 	if (steps.length) { await parkPointer(lpage); await leaveClosedSelect(lpage) }
 	await applyInjection(lpage, injection)
 	lap('steps')
+	const davHint = refusedDavReads(blocked)
+	if (davHint) console.error(davHint)
 	if (settleMode === 'fixed') await lpage.waitForTimeout(settle)
 	else await waitForQuiet(lpage, requests, { min: 1500, max: settle, quiet: 1500 })
 	lap('settle')

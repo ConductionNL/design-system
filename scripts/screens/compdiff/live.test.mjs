@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
-import { accountFor, applyInjection, browserEnv, focusRingsOff, markIgnored, parkPointer, readInjection, readMethods, readPosts, resetScroll, routeId, sessionEntries, tableShape, leaveClosedSelect, loadingIndicators, retryOnce, chunks, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
+import { accountFor, applyInjection, browserEnv, focusRingsOff, markIgnored, parkPointer, readInjection, readMethods, readPosts, refusedDavReads, resetScroll, routeId, sessionEntries, tableShape, leaveClosedSelect, loadingIndicators, retryOnce, chunks, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
 
 const require = createRequire(import.meta.url)
 const CHROME = process.env.CHROME || '/opt/google/chrome/chrome'
@@ -321,4 +321,22 @@ test('lays the injected script and style sheet over the page, and leaves it alon
 		await applyInjection(page, { js: "document.querySelector('.b').classList.add('x')", css: '.b.x { padding: 0 16px !important }' })
 		assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.b')).paddingLeft), '16px')
 	})
+})
+
+test('a refused PROPFIND under /remote.php/dav/ is named, since Files then shows "operation not allowed"', () => {
+	const hint = refusedDavReads(['PUT /remote.php/dav/files/x/a.txt', 'PROPFIND /remote.php/dav/files/youssef.achahbar/Architectenbureau%20Lindt', 'SEARCH /remote.php/dav/'])
+	assert.match(hint, /--read-methods PROPFIND\|SEARCH/)
+	assert.equal(refusedDavReads(['PUT /remote.php/dav/files/x/a.txt', 'PROPFIND /apps/dossiq/api/cases']), null)
+	assert.equal(refusedDavReads([]), null)
+})
+
+test('every officeeu Files row lets its folder listing through (PROPFIND)', () => {
+	const rows = fs.readFileSync(new URL('./specs/officeeu.tsv', import.meta.url), 'utf8').split('\n').filter((l) => /^officeeu-Files/.test(l) && l.split('\t')[1].startsWith('/apps/files'))
+	assert.ok(rows.length >= 6)
+	for (const row of rows) {
+		const cols = row.split('\t')
+		const at = cols.indexOf('--read-methods')
+		assert.ok(at > 0, `${cols[0]} has no --read-methods`)
+		assert.equal(readMethods(cols[at + 1])('PROPFIND', 'http://localhost:8820/remote.php/dav/files/u/Folder'), true, cols[0])
+	}
 })

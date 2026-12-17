@@ -124,6 +124,23 @@ export function readMethods(raw) {
 }
 
 /**
+ * The refused requests that were WebDAV reads. Nextcloud Files lists a folder with PROPFIND, so a board measured
+ * without --read-methods shows the not-allowed error instead of the folder; this names the cause in the run's output.
+ *
+ * @param {string[]} blocked The refused requests, each `METHOD /path`.
+ * @return {string|null} A hint naming the flag to add, or null when no DAV read was refused.
+ */
+export function refusedDavReads(blocked) {
+	const hits = (blocked || []).filter((b) => {
+		const [m, u] = String(b).split(' ')
+		return DAV_READ_METHODS.includes(m) && /^(\/index\.php)?\/remote\.php\/dav\//.test(u || '')
+	})
+	if (!hits.length) return null
+	const methods = [...new Set(hits.map((h) => h.split(' ')[0]))].join('|')
+	return `${hits.length} WebDAV read(s) were refused (${hits[0]}): the page may show an error instead of its data; add --read-methods ${methods} to this board's row`
+}
+
+/**
  * Scrolls the document and every scrolled container back to the top-left, so the capture starts where the board
  * does. A spec hash (`#section-kadaster`) or a step can scroll an app's inner scroll area (Nextcloud's settings
  * content, `#app-content`), and the page header and tabs above it then read as missing. `--keep-scroll` skips it for

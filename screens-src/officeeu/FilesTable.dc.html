@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Office EU: onderdeel bestandenlijst</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.oe-root{--oe-ground:#fafafa;--oe-surface:#ffffff;--oe-soft:#eff0f7;--oe-line:#e9eaeb;--oe-ink:#181d27;--oe-text:#2e2e39;--oe-muted:#535862;--oe-link:#175cd3;--oe-primary:#1570ef;--oe-tint:#eff8ff;--oe-tint-edge:#b2ddff;--oe-field:#717680;--oe-chip:#f5f5f5;--oe-bar:#020434;--oe-bar-raised:#1b1d49;--oe-bar-line:#2e2e39;--oe-bar-muted:#b8b9cc;--oe-navy:#020434;--oe-yellow:#ffe600;--oe-focus:#1570ef;--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:'Montserrat',system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:#e4e4ef;--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:rgb(27, 29, 73);--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.hidden-visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.oe-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:var(--oe-ground);font-family:'Montserrat',system-ui,sans-serif;color:var(--oe-ink)}
+.files-list__header{display:flex;align-items:center;gap:8px;min-height:56px;margin:8px 16px 8px 16px}
+.oe-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px 0 12px;border:1px solid var(--oe-primary);border-radius:8px;background:var(--oe-primary);color:#ffffff;font:600 14px 'Montserrat',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.oe-btn:hover,.oe-btn[aria-expanded="true"]{background:#175cd3;border-color:#175cd3}
+.oe-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--oe-field);border-radius:8px;background:var(--oe-surface);color:var(--oe-ink);font:600 13px 'Montserrat',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.oe-btn-2:hover{border-color:var(--oe-navy)}
+.oe-ib{width:44px;height:44px;flex:none;border:0;border-radius:8px;background:transparent;color:var(--oe-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.oe-ib:hover{background:var(--oe-soft)}
+.oe-ib[aria-pressed="true"]{background:var(--oe-tint);color:var(--oe-link)}
+.files-list__breadcrumbs{flex:1 1 auto;min-width:0}
+.breadcrumb__crumbs{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:2px}
+.oe-crumb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;font:500 15px 'Montserrat',system-ui,sans-serif;color:var(--oe-text);text-decoration:none;cursor:pointer;white-space:nowrap}
+.oe-crumb:hover{background:var(--oe-soft)}
+.oe-crumb--current{color:var(--oe-navy);font-weight:600}
+.vue-crumb+.vue-crumb::before{content:"";display:inline-block;width:16px;height:16px;margin:0 2px 0 0;vertical-align:middle;background:var(--oe-muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z'/%3E%3C/svg%3E") center/16px no-repeat}
+.vue-crumb{display:inline-flex;align-items:center}
+.oe-filters{display:flex;align-items:center;gap:6px;margin-right:4px}
+.oe-filter{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px 0 12px;border:1px solid var(--oe-field);border-radius:8px;background:var(--oe-surface);color:var(--oe-text);font:500 13px 'Montserrat',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.oe-filter:hover{border-color:var(--oe-navy)}
+.oe-filter[aria-pressed="true"]{border-color:var(--oe-primary);background:var(--oe-tint);color:var(--oe-link)}
+.files-list__filters{display:flex;align-items:center;gap:4px;padding:2px 16px 8px 60px}
+.files-list__filters ul{list-style:none;margin:0;padding:0;display:flex;gap:4px}
+.nc-chip{display:inline-flex;align-items:center;height:26px;padding:0 2px 0 10px;border-radius:13px;background:var(--oe-tint);color:var(--oe-link);font-size:13px;font-weight:500}
+.nc-chip__actions{width:24px;height:24px;border:0;border-radius:12px;background:transparent;color:var(--oe-link);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-left:2px}
+.nc-chip__actions:hover{background:var(--oe-tint-edge)}
+.files-list{flex:1 1 auto;margin:0 16px 16px;background:var(--oe-surface);border:1px solid var(--oe-line);border-radius:16px;overflow:hidden}
+.files-list__table{width:100%;border-collapse:collapse;table-layout:fixed}
+.files-list__thead{background:var(--oe-ground)}
+.files-list__thead th{height:44px;padding:0;text-align:left;font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--oe-muted);border-bottom:1px solid var(--oe-line);vertical-align:middle}
+.files-list__thead:has(.files-list__row-head--selected){background:var(--oe-tint)}
+.files-list__thead:has(.files-list__row-head--selected) th{border-bottom-color:var(--oe-tint-edge)}
+.files-list__column-sort-button{all:unset;display:inline-flex;align-items:center;gap:4px;height:44px;padding:0 8px;cursor:pointer;font:inherit;color:inherit;box-sizing:border-box}
+.files-list__column-sort-button:hover{color:var(--oe-ink)}
+.files-list__column-sort-button:focus-visible{outline:2px solid var(--oe-focus);outline-offset:-2px}
+.files-list__row-checkbox{width:52px;text-align:center}
+.files-list__row-checkbox input{width:24px;height:24px;margin:0;accent-color:var(--oe-primary);vertical-align:middle;display:inline-block}
+.files-list__row-checkbox .oe-chkbox{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px}
+.files-list__row-actions{width:116px}
+.files-list__row-size{width:110px;text-align:right}
+.files-list__row-mtime{width:160px;text-align:right}
+.files-list__row-size .files-list__column-sort-button,.files-list__row-mtime .files-list__column-sort-button{justify-content:flex-end;width:100%}
+.files-list__row-size,.files-list__row-mtime{padding-right:14px}
+.files-list__row{height:54px;border-bottom:1px solid var(--oe-line)}
+.files-list__row td{padding:0;vertical-align:middle;font-size:14px;color:var(--oe-text)}
+.files-list__row:hover td{background:var(--oe-soft)}
+.files-list__row:has(.checkbox-radio-switch__input:checked) td{background:var(--oe-tint)}
+.files-list__row:has(.checkbox-radio-switch__input:checked) td span,.files-list__row--active td span{color:var(--oe-text)}
+.files-list__row:has(.checkbox-radio-switch__input:checked) td:first-child{box-shadow:inset 4px 0 0 var(--oe-primary)}
+.files-list__row--active td{background:var(--oe-tint)}
+.files-list__row--active td:first-child{box-shadow:inset 4px 0 0 var(--oe-primary)}
+.files-list__row-name{display:flex;align-items:center;gap:12px;min-width:0;height:54px}
+.files-list__row-icon{width:32px;height:32px;flex:none;display:inline-flex;align-items:center;justify-content:center;position:relative;color:var(--oe-primary)}
+.files-list__row-icon-preview-container{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#ffffff}
+.files-list__row-icon-favorite{position:absolute;right:-6px;top:-6px;width:16px;height:16px;border-radius:50%;background:var(--oe-yellow);color:#020434;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--oe-surface)}
+.files-list__row-name-link{all:unset;display:inline-flex;align-items:center;min-height:44px;flex:1 1 auto;min-width:0;cursor:pointer;border-radius:8px}
+.files-list__row-name-link:focus-visible{outline:2px solid var(--oe-focus);outline-offset:-2px}
+.files-list__row-name-text{font-weight:600;color:var(--oe-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px 0 0}
+.files-list__row-name-ext{font-weight:400;color:var(--oe-muted)}
+.files-list__row-actions .action-items{display:flex;align-items:center;justify-content:flex-end;gap:4px;padding-right:8px}
+.oe-row-act{width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--oe-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.oe-row-act:hover{background:var(--oe-tint);color:var(--oe-link)}
+.files-list__row-size span,.files-list__row-mtime span{color:var(--oe-muted);font-size:13px}
+.files-list__tfoot td,.files-list__tfoot th{height:48px;padding:0;font-size:13px;color:var(--oe-muted);background:var(--oe-ground)}
+.files-list__tfoot .files-list__row-name{height:48px;font-size:13px;color:var(--oe-muted)}
+.files-list__tfoot .files-list__row-size{padding-right:14px}
+.files-list__empty{display:flex;align-items:center;justify-content:center;min-height:520px}
+.empty-content{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:460px;padding:24px}
+.empty-content__icon{width:64px;height:64px;margin-bottom:16px;color:var(--oe-primary)}
+.empty-content__name{margin:0 0 8px;font-size:20px;font-weight:600;color:var(--oe-navy)}
+.empty-content__description{margin:0 0 20px;font-size:15px;line-height:1.5;color:var(--oe-muted)}
+.empty-content__action{display:flex;gap:8px}
+/* The grid view: the same rows, laid out as tiles (Files sets .files-list--grid on the list). */
+.files-list--grid .files-list__table{display:block}
+.files-list--grid thead,.files-list--grid tbody,.files-list--grid tfoot,.files-list--grid tr{display:block}
+.files-list--grid thead tr,.files-list--grid tfoot tr{display:flex;align-items:center}
+.files-list--grid thead th{display:flex;align-items:center}
+.files-list--grid thead th.files-list__row-name{flex:1 1 auto}
+.files-list--grid thead th.files-list__row-size,.files-list--grid thead th.files-list__row-mtime,.files-list--grid thead th.files-list__row-actions{display:none}
+.files-list--grid tbody{display:grid;grid-template-columns:repeat(auto-fill,198px);gap:16px;padding:16px;justify-content:start}
+.files-list--grid .files-list__row{position:relative;height:auto;width:198px;padding:16px;box-sizing:border-box;border:1px solid var(--oe-line);border-radius:16px;display:flex;flex-direction:column;gap:0;background:var(--oe-surface)}
+.files-list--grid .files-list__row:hover,.files-list--grid .files-list__row:hover td{background:var(--oe-soft)}
+.files-list--grid .files-list__row:has(.checkbox-radio-switch__input:checked){border-color:var(--oe-primary);background:var(--oe-tint)}
+.files-list--grid .files-list__row:has(.checkbox-radio-switch__input:checked) td{background:transparent;box-shadow:none}
+.files-list--grid .files-list__row td{display:block;width:auto}
+.files-list--grid td.files-list__row-checkbox{position:absolute;left:8px;top:8px;width:44px;z-index:1}
+.files-list--grid td.files-list__row-name{display:flex;flex-direction:column;align-items:stretch;gap:0;height:auto}
+.files-list--grid .files-list__row-icon{width:166px;height:166px;border-radius:8px;overflow:hidden;background:var(--oe-soft)}
+.files-list--grid .files-list__row-icon-preview-container{width:166px;height:166px;border-radius:8px;align-items:flex-start;justify-content:flex-start;position:relative;background:var(--oe-tile,#eff0f7)}
+.files-list--grid .files-list__row-icon-preview-container::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--oe-kind,#535862)}
+.files-list--grid .files-list__row-icon-preview-container > svg{position:absolute;left:12px;top:18px;width:32px;height:32px;padding:7px;box-sizing:border-box;border-radius:8px;background:var(--oe-kind,#535862)}
+.files-list--grid .oe-page{position:absolute;left:52px;right:12px;top:18px;bottom:0;background:var(--oe-surface);border-radius:6px 6px 0 0;padding:14px 12px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:7px}
+.files-list--grid .oe-page span{display:block;height:6px;border-radius:2px;background:var(--oe-line)}
+.files-list--grid .oe-page span:first-child{height:10px;width:70%;background:var(--oe-kind,#535862)}
+.files-list--grid .oe-page span:nth-child(5){width:60%}
+.files-list--grid .files-list__row-icon .oe-folder-big{width:120px;height:120px;margin:23px}
+.files-list--grid .files-list__row-icon-favorite{right:6px;top:6px;width:24px;height:24px}
+.files-list--grid .files-list__row-name-link{min-height:34px;margin-top:4px}
+.files-list--grid .files-list__row-name-text{font-size:14px;padding:0 4px}
+.files-list--grid td.files-list__row-size{display:none}
+.files-list--grid td.files-list__row-mtime{text-align:left;padding:0 4px;width:auto}
+.files-list--grid td.files-list__row-mtime span{font-size:12px}
+.files-list--grid td.files-list__row-actions{position:absolute;right:8px;bottom:8px;width:auto}
+.files-list--grid .files-list__row-actions .action-items{padding:0}
+.files-list--grid .files-list__row-actions .oe-row-act:first-child{display:none}
+.files-list--grid .files-list__tfoot .files-list__row-name{flex:1 1 auto}
+/* The selection head: Files swaps the column heads for the batch actions. */
+.files-list__row-head--selected th{text-transform:none;letter-spacing:0;font-size:14px}
+.files-list__row-head--selected .files-list__row-checkbox{width:auto;text-align:left}
+.oe-sel-head{display:flex;align-items:center;gap:4px;height:44px;padding-right:8px}
+.oe-sel-head .oe-chkbox{display:inline-flex;align-items:center;justify-content:center;width:52px;height:44px}
+.files-list__selected{font-weight:600;color:var(--oe-navy);padding-right:12px;white-space:nowrap}
+.files-list__row-actions-batch{display:flex;align-items:center;gap:4px;flex:1 1 auto}
+.files-list__row-actions-batch .oe-btn-3{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--oe-link);font:600 13px 'Montserrat',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.files-list__row-actions-batch .oe-btn-3:hover{background:var(--oe-surface)}
+.files-list__row-actions-batch .oe-row-act{margin-left:auto}
+</style>
+</helmet>
+<main id="app-content-vue" class="app-content oe-main">
+  <h1 class="hidden-visually">{{ folder }} - Alle bestanden</h1>
+  <div class="files-list__header">
+    <div class="files-list__header-upload-button"><button type="button" class="oe-btn action-item__menutoggle" aria-haspopup="menu" aria-expanded="{{ newOpen }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuw</button></div>
+    <div class="files-list__breadcrumbs breadcrumb">
+      <nav aria-label="Pad van huidige map">
+        <ul class="breadcrumb__crumbs">
+          <li class="vue-crumb"><a href="FilesList.dc.html" class="oe-crumb" aria-label="Alle bestanden"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"></path></svg></a></li>
+          <li class="vue-crumb"><button type="button" class="oe-crumb oe-crumb--current" aria-haspopup="menu" aria-expanded="false" aria-current="page">{{ folder }}<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="oe-filters" data-real="div[class*=fileListFilters]">
+      <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
+        <button type="button" class="oe-filter" aria-expanded="false" aria-pressed="{{ f.on }}">{{ f.label }}<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+      </sc-for>
+    </div>
+    <button type="button" class="oe-ib files-list__header-grid-button" aria-label="{{ gridLabel }}" aria-pressed="{{ isGrid }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ gridIcon }}"></path></svg></button>
+  </div>
+  <sc-if value="{{ hasFilter }}" hint-placeholder-val="{{ false }}">
+    <div class="files-list__filters"><ul aria-label="Actieve filters"><li><div class="nc-chip nc-chip--secondary"><span class="nc-chip__text">{{ filter }}</span><button type="button" class="nc-chip__actions" aria-label="Filter verwijderen"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div></li></ul></div>
+  </sc-if>
+  <div class="files-list {{ gridCls }}">
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div class="files-list__empty">
+        <div class="empty-content" role="note">
+          <div class="empty-content__icon"><svg width="64" height="64" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20,18H4V8H20M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6Z"></path></svg></div>
+          <h2 class="empty-content__name">Geen bestanden hier</h2>
+          <p class="empty-content__description">Upload wat inhoud of synchroniseer met je apparaten!</p>
+          <div class="empty-content__action"><button type="button" class="oe-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,16V10H5L12,3L19,10H15V16H9M5,20V18H19V20H5Z"></path></svg>Upload bestanden</button><button type="button" class="oe-btn-2" style="height: 40px">Nieuwe map</button></div>
+        </div>
+      </div>
+    </sc-if>
+    <sc-if value="{{ hasRows }}" hint-placeholder-val="{{ true }}">
+    <table class="files-list__table">
+      <caption class="hidden-visually">Lijst van je bestanden en mappen. Kolomkoppen met knoppen zijn sorteerbaar.</caption>
+      <colgroup><col style="width: 52px"><col><col style="width: 116px"><col style="width: 110px"><col style="width: 160px"></colgroup>
+      <thead class="files-list__thead">
+        <sc-if value="{{ noSelection }}" hint-placeholder-val="{{ true }}">
+          <tr class="files-list__row-head">
+            <th class="files-list__column files-list__row-checkbox"><span class="oe-chkbox checkbox-radio-switch"><input type="checkbox" class="checkbox-radio-switch__input" aria-label="Alle bestanden en mappen selecteren of deselecteren"></span></th>
+            <th class="files-list__column files-list__row-name files-list__column--sortable" aria-sort="ascending"><button type="button" class="files-list__column-sort-button"><span class="files-list__column-sort-button-text">Naam</span><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7,15L12,10L17,15H7Z"></path></svg></button></th>
+            <th class="files-list__column files-list__row-actions"><span class="hidden-visually">Acties</span></th>
+            <th class="files-list__column files-list__row-size files-list__column--sortable"><button type="button" class="files-list__column-sort-button"><span class="files-list__column-sort-button-text">Grootte</span></button></th>
+            <th class="files-list__column files-list__row-mtime files-list__column--sortable"><button type="button" class="files-list__column-sort-button"><span class="files-list__column-sort-button-text">Aangepast</span></button></th>
+          </tr>
+        </sc-if>
+        <sc-if value="{{ hasSelection }}" hint-placeholder-val="{{ false }}">
+          <tr class="files-list__row-head files-list__row-head--selected">
+            <th class="files-list__column files-list__row-checkbox" colspan="5">
+              <div class="oe-sel-head">
+                <span class="oe-chkbox checkbox-radio-switch checkbox-radio-switch--indeterminate"><input type="checkbox" class="checkbox-radio-switch__input" aria-label="Alle bestanden en mappen selecteren of deselecteren" checked></span>
+                <span class="files-list__selected">{{ selectedCount }} geselecteerd</span>
+                <div class="files-list__column files-list__row-actions-batch">
+                  <button type="button" class="oe-btn-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg>Aan favorieten toevoegen</button>
+                  <button type="button" class="oe-btn-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.89,2 2,2.89 2,4V11C2,11.55 2.22,12.05 2.59,12.41L11.58,21.41C11.95,21.77 12.45,22 13,22C13.55,22 14.05,21.77 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.44 21.77,11.94 21.41,11.58Z"></path></svg>Labels beheren</button>
+                  <button type="button" class="oe-btn-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,18V15H10V11H14V8L19,13M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6Z"></path></svg>Verplaatsen of kopiëren</button>
+                  <button type="button" class="oe-btn-3"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"></path></svg>Downloaden</button>
+                  <button type="button" class="oe-row-act" aria-label="Acties voor de selectie" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button>
+                </div>
+              </div>
+            </th>
+          </tr>
+        </sc-if>
+      </thead>
+      <tbody class="files-list__tbody">
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+          <tr class="files-list__row {{ r.cls }}" data-cy-files-list-row-name="{{ r.full }}" style="--oe-kind: {{ r.color }}; --oe-tile: {{ r.tile }}">
+            <td class="files-list__row-checkbox"><span class="oe-chkbox checkbox-radio-switch"><sc-if value="{{ r.selected }}" hint-placeholder-val="{{ false }}"><input type="checkbox" class="checkbox-radio-switch__input" aria-label="{{ r.kindWord }} {{ r.full }} selecteren of deselecteren" checked></sc-if><sc-if value="{{ r.unselected }}" hint-placeholder-val="{{ true }}"><input type="checkbox" class="checkbox-radio-switch__input" aria-label="{{ r.kindWord }} {{ r.full }} selecteren of deselecteren"></sc-if></span></td>
+            <td class="files-list__row-name">
+              <span class="files-list__row-icon">
+                <sc-if value="{{ r.isFolder }}" hint-placeholder-val="{{ true }}"><svg class="oe-folder-big" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg></sc-if>
+                <sc-if value="{{ r.isFile }}" hint-placeholder-val="{{ false }}"><span class="files-list__row-icon-preview-container" style="background: {{ r.iconBg }}" role="img" aria-label="{{ r.kind }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.glyph }}"></path></svg><sc-if value="{{ r.isGrid }}" hint-placeholder-val="{{ false }}"><span class="oe-page" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span></sc-if></span></sc-if>
+                <sc-if value="{{ r.fav }}" hint-placeholder-val="{{ false }}"><span class="files-list__row-icon-favorite" role="img" aria-label="Favoriet"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z"></path></svg></span></sc-if>
+              </span>
+              <a href="{{ r.href }}" class="files-list__row-name-link" aria-label="{{ r.openLabel }}"><span class="files-list__row-name-text"><span class="files-list__row-name-">{{ r.name }}</span><span class="files-list__row-name-ext">{{ r.ext }}</span></span></a>
+            </td>
+            <td class="files-list__row-actions">
+              <div class="action-items">
+                <button type="button" class="oe-row-act" aria-label="Opties voor delen: {{ r.full }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z"></path></svg></button>
+                <div class="action-item"><button type="button" class="oe-row-act action-item__menutoggle" aria-label="Acties voor {{ r.full }}" aria-haspopup="menu" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z"></path></svg></button></div>
+              </div>
+            </td>
+            <td class="files-list__row-size"><span>{{ r.size }}</span></td>
+            <td class="files-list__row-mtime"><span class="nc-datetime">{{ r.when }}</span></td>
+          </tr>
+        </sc-for>
+      </tbody>
+      <tfoot class="files-list__tfoot">
+        <tr>
+          <th class="files-list__row-checkbox"></th>
+          <td class="files-list__row-name"><span>{{ summary }}</span></td>
+          <td class="files-list__row-actions"></td>
+          <td class="files-list__row-size"><span>{{ totalSize }}</span></td>
+          <td class="files-list__row-mtime"></td>
+        </tr>
+      </tfoot>
+    </table>
+    </sc-if>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"text","default":"list"},"selected":{"editor":"text","default":""},"active":{"editor":"text","default":""},"filter":{"editor":"text","default":""},"empty":{"editor":"text","default":""},"newOpen":{"editor":"text","default":""},"folder":{"editor":"text","default":"Architectenbureau Lindt"},"$preview":{"width":1160,"height":800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.mode ?? 'list';
+    const isGrid = mode === 'grid';
+    const selectedNames = String(this.props.selected ?? '').split(',').map(s => s.trim()).filter(Boolean);
+    const active = this.props.active ?? '';
+    const filter = (this.props.filter ?? '').trim();
+    const empty = String(this.props.empty ?? '') === 'true';
+    const KIND = {
+      folder: ['#1570ef', '', 'Map', '', ''],
+      docs: ['#491c84', '#f4effa', 'EU Docs document', 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5', 'Openen in EU Docs'],
+      sheet: ['#7d4e24', '#f7f1ec', 'EU Spreadsheet rekenblad', 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14', 'Openen in EU Spreadsheet'],
+      slides: ['#00979e', '#e9f6f6', 'EU Presentation presentatie', 'M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4', 'Openen in EU Presentation'],
+      pdf: ['#535862', '#eff0f7', 'PDF', 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 15h8M8 11h2', 'Bekijken'],
+      image: ['#aa0059', '#f9eef4', 'Afbeelding', 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9h.01', 'Bekijken'],
+      text: ['#535862', '#eff0f7', 'Tekst', 'M4 6h16M4 12h16M4 18h10', 'Bekijken']
+    };
+    // [name, ext, kind, size, when, favourite]
+    let data = [
+      ['Tekeningen', '', 'folder', '58 MB', 'gisteren', true],
+      ['01 Offerte', '', 'folder', '12 MB', '3 weken geleden', false],
+      ['02 Contract', '', 'folder', '4,1 MB', '2 weken geleden', false],
+      ['03 Migratie', '', 'folder', '241 MB', '5 uur geleden', false],
+      ['Gebruikersoverzicht', '.xlsx', 'sheet', '340 KB', 'gisteren', false],
+      ['Kick-off presentatie', '.pptx', 'slides', '8,7 MB', '2 weken geleden', false],
+      ['Logo Lindt', '.png', 'image', '1,8 MB', 'een maand geleden', false],
+      ['Migratieplan Lindt', '.docx', 'docs', '1,2 MB', '5 uur geleden', false],
+      ['Notities kick-off', '.md', 'text', '12 KB', '2 weken geleden', false],
+      ['Verwerkersovereenkomst', '.pdf', 'pdf', '620 KB', '2 weken geleden', true]
+    ];
+    if (filter) data = data.filter(([name, ext]) => (name + ext).toLowerCase().includes(filter.toLowerCase()));
+    const rows = data.map(([name, ext, kind, size, when, fav]) => {
+      const [color, tile, label, glyph, open] = KIND[kind];
+      const full = name + ext;
+      const isFolder = kind === 'folder';
+      const selected = selectedNames.includes(full) || selectedNames.includes(name);
+      const isActive = active === full || active === name;
+      return { name, ext, full, size, when, fav, color, tile: tile || '#eff8ff', glyph, kind: label, iconBg: isFolder ? 'transparent' : color,
+        kindWord: isFolder ? 'Map' : 'Bestand', openLabel: isFolder ? `Map ${name} openen: ${name}` : `${open}: ${full}`,
+        isFolder, isFile: !isFolder, isGrid, href: isFolder ? '#' : (kind === 'docs' ? 'FilesViewer.dc.html' : '#'),
+        selected, unselected: !selected, cls: isActive ? 'files-list__row--active' : '' };
+    });
+    const folders = rows.filter(r => r.isFolder).length, files = rows.length - folders;
+    const filters = [['Type', false], ['Aangepast', false], ['Labels', false], ['Mensen', false]].map(([label, on]) => ({ label, on: on ? 'true' : 'false' }));
+    return {
+      folder: this.props.folder ?? 'Architectenbureau Lindt', rows, filters, filter, hasFilter: !!filter,
+      isGrid: isGrid ? 'true' : 'false', gridCls: isGrid ? 'files-list--grid' : '',
+      gridLabel: isGrid ? 'Overschakelen naar lijstweergave' : 'Overschakelen naar rasterweergave',
+      gridIcon: isGrid ? 'M3,5H21V7H3V5M3,11H21V13H3V11M3,17H21V19H3V17Z' : 'M3,11H11V3H3M3,21H11V13H3M13,21H21V13H13M13,3V11H21V3',
+      newOpen: String(this.props.newOpen ?? '') === 'true' ? 'true' : 'false',
+      isEmpty: empty, hasRows: !empty,
+      hasSelection: selectedNames.length > 0, noSelection: selectedNames.length === 0, selectedCount: String(selectedNames.length),
+      summary: `${files} bestanden · ${folders} mappen`, totalSize: filter ? '' : '318 MB'
+    };
+  }
+}
+</script>
+</body>
+</html>

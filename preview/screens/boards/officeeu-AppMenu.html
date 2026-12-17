@@ -3,32 +3,59 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Appmenu</title>
+<title>Nextcloud: het appmenu</title>
 <style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
 <style>
 body{margin:0}
-a{color:var(--sc-primary-deep, #175cd3)}a:hover{color:var(--sc-primary, #1570ef)}
-.o-h{font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--sc-site-ink, #020434);font-weight:600;margin:0;line-height:1.2}
-.o-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border-radius:12px;text-decoration:none;box-sizing:border-box;background:#ffffff;border:1px solid var(--sc-work-line, #e9eaeb)}
-.o-tile:hover{border-color:var(--sc-primary, #1570ef)}
-.o-tile[aria-current="page"]{background:var(--sc-primary-light, #eff8ff);border-color:var(--sc-primary, #1570ef)}
-.o-tile:focus-visible{outline:2px solid var(--sc-primary, #1570ef);outline-offset:2px}
-.o-sq{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#ffffff}
+.oe-root{--oe-ground:var(--sc-work-ground, #fafafa);--oe-surface:#ffffff;--oe-soft:var(--sc-work-soft, #eff0f7);--oe-line:var(--sc-work-line, #e9eaeb);--oe-ink:var(--sc-work-ink, #181d27);--oe-text:var(--sc-work-text, #2e2e39);--oe-muted:var(--sc-work-muted, #535862);--oe-link:var(--sc-primary-deep, #175cd3);--oe-primary:var(--sc-primary, #1570ef);--oe-tint:var(--sc-primary-light, #eff8ff);--oe-tint-edge:var(--sc-primary-soft, #b2ddff);--oe-field:var(--sc-work-field, #717680);--oe-chip:var(--sc-work-chip, #f5f5f5);--oe-bar:var(--sc-site-ink, #020434);--oe-bar-raised:var(--sc-accent-deep, #1b1d49);--oe-bar-line:var(--sc-work-text, #2e2e39);--oe-bar-muted:#b8b9cc;--oe-navy:var(--sc-site-ink, #020434);--oe-yellow:var(--sc-highlight, #ffe600);--oe-focus:var(--sc-primary, #1570ef);--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:var(--sc-site-border, #e4e4ef);--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:rgb(27, 29, 73);--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.app-menu__popover{position:absolute;left:126px;top:72px;width:428px;box-sizing:border-box;background:var(--oe-surface);border:1px solid var(--oe-line);border-radius:16px;box-shadow:var(--oe-shadow);padding:8px}
+.app-menu__popover::before{content:"";position:absolute;left:40px;top:-7px;width:12px;height:12px;background:var(--oe-surface);border-left:1px solid var(--oe-line);border-top:1px solid var(--oe-line);transform:rotate(45deg)}
+.app-menu__grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.app-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 8px;border-radius:10px;text-decoration:none;color:var(--oe-ink);border:0;background:transparent;font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;cursor:pointer;box-sizing:border-box;min-width:0}
+.app-item:hover{background:var(--oe-soft)}
+.app-item--active{background:var(--oe-tint)}
+.app-icon{width:48px;height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:#ffffff;background:var(--oe-primary)}
+.app-icon--outlined{background:transparent;box-shadow:inset 0 0 0 2px var(--oe-line);color:var(--oe-muted)}
+.app-item__label{font-size:12px;font-weight:600;line-height:1.25;text-align:center;color:var(--oe-ink);padding:0 2px;max-width:100%;overflow-wrap:anywhere}
+.app-item--outlined .app-item__label{color:var(--oe-muted);font-weight:500}
+.app-menu-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--oe-line)}
+.app-action-icon{width:48px;height:48px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--oe-soft);color:var(--oe-navy);position:relative}
+.app-action-icon__indicator{position:absolute;right:-4px;bottom:-4px;width:16px;height:16px;border-radius:50%;background:var(--oe-yellow);border:2px solid var(--oe-surface);box-sizing:border-box}
 </style>
 <style>
-a{color:var(--sc-primary-deep, #175cd3)}a:hover{color:var(--sc-primary, #1570ef)}
-:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #ffe600);outline-offset:2px;box-shadow:none}
-.o-h{font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--sc-site-ink, #020434);font-weight:600;margin:0;line-height:1.2}
-.o-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--sc-primary, #1570ef);background:var(--sc-primary, #1570ef);color:#ffffff;font:600 14px var(--sc-font, 'Montserrat'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
-.o-btn:hover{background:var(--sc-primary-deep, #175cd3);border-color:var(--sc-primary-deep, #175cd3)}
-.o-tag{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px 0 10px;box-sizing:border-box;border-radius:5px;background:var(--sc-highlight, #ffe600);color:var(--sc-site-ink, #020434);font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
-.o-tag::before{content:"";position:absolute;left:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--n,#ffffff)}
-.o-pin{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;color:var(--sc-site-border, #e4e4ef)}
-.o-pin:hover{background:var(--sc-accent-deep, #1b1d49);color:#ffffff}
-.o-pin[aria-current="page"]{background:var(--sc-accent-deep, #1b1d49);color:#ffffff;font-weight:600;box-shadow:inset 0 -3px 0 var(--sc-highlight, #ffe600);border-radius:8px 8px 0 0}
-.o-icon{width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--sc-site-border, #e4e4ef);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.o-icon:hover{background:var(--sc-accent-deep, #1b1d49);color:#ffffff}
+.oe-root{--oe-ground:var(--sc-work-ground, #fafafa);--oe-surface:#ffffff;--oe-soft:var(--sc-work-soft, #eff0f7);--oe-line:var(--sc-work-line, #e9eaeb);--oe-ink:var(--sc-work-ink, #181d27);--oe-text:var(--sc-work-text, #2e2e39);--oe-muted:var(--sc-work-muted, #535862);--oe-link:var(--sc-primary-deep, #175cd3);--oe-primary:var(--sc-primary, #1570ef);--oe-tint:var(--sc-primary-light, #eff8ff);--oe-tint-edge:var(--sc-primary-soft, #b2ddff);--oe-field:var(--sc-work-field, #717680);--oe-chip:var(--sc-work-chip, #f5f5f5);--oe-bar:var(--sc-site-ink, #020434);--oe-bar-raised:var(--sc-accent-deep, #1b1d49);--oe-bar-line:var(--sc-work-text, #2e2e39);--oe-bar-muted:#b8b9cc;--oe-navy:var(--sc-site-ink, #020434);--oe-yellow:var(--sc-highlight, #ffe600);--oe-focus:var(--sc-primary, #1570ef);--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:var(--sc-site-border, #e4e4ef);--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:rgb(27, 29, 73);--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+.oe-hd :is(a,button,input):focus-visible{outline-color:var(--oe-yellow)}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.oe-hd{position:relative;display:flex;align-items:center;gap:0;height:68px;padding:4px 20px 0 8px;box-sizing:border-box;background:var(--oe-bar);color:#ffffff;font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif}
+.oe-hd::after{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--oe-bar) 0 calc(100% - 96px),var(--oe-yellow) calc(100% - 96px))}
+.oe-hd .header-start{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.oe-hd #nextcloud{display:flex;align-items:center;height:48px;padding:0 10px;border-radius:8px;color:#ffffff;text-decoration:none}
+.oe-hd #nextcloud:hover{background:var(--oe-bar-raised)}
+.oe-hd .logo{height:30px;width:100px;display:block}
+.oe-hd .app-menu__trigger{display:flex;align-items:center;gap:2px}
+.oe-hb{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;min-width:44px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:#ffffff;font:500 15px var(--sc-font, 'Montserrat'),system-ui,sans-serif;cursor:pointer}
+.oe-hb:hover,.oe-hb[aria-expanded="true"]{background:var(--oe-bar-raised)}
+.oe-hb .app-menu__current-app-icon{width:20px;height:20px;display:inline-flex}
+.oe-hd .header-center{flex:1 1 auto;display:flex;justify-content:center;padding:0 16px}
+.oe-search{position:relative;width:100%;max-width:504px;height:40px}
+.oe-search svg{position:absolute;left:14px;top:11px;pointer-events:none}
+.oe-search input{width:100%;height:40px;box-sizing:border-box;padding:0 80px 0 42px;border:1px solid var(--oe-bar-line);border-radius:8px;background:var(--oe-bar-raised);font:400 14px var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:#ffffff}
+.oe-search input::placeholder{color:#b8b9cc}
+.oe-search .unified-search-input__shortcut{position:absolute;right:10px;top:9px;display:flex;gap:4px}
+.oe-search kbd{display:inline-flex;align-items:center;height:22px;padding:0 6px;border-radius:6px;border:1px solid var(--oe-bar-line);border-bottom-width:2px;font:500 12px var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:#b8b9cc}
+.oe-hd .header-end{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.oe-hd .notifications-button .oe-hb{position:relative}
+.oe-hd .notifications-button .oe-hb::after{content:"";position:absolute;right:10px;top:10px;width:9px;height:9px;border-radius:50%;background:var(--oe-yellow);border:2px solid var(--oe-bar)}
+.oe-av{width:32px;height:32px;border-radius:50%;background:var(--oe-primary);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;position:relative}
+.oe-av .user-status-icon{position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:#008138;border:2px solid var(--oe-bar);box-sizing:border-box}
 </style>
 <link rel="stylesheet" href="../screens.css">
 <script src="../theme.js" defer></script>
@@ -36,148 +63,101 @@ a{color:var(--sc-primary-deep, #175cd3)}a:hover{color:var(--sc-primary, #1570ef)
 <body>
 <div class="sc-board" data-board="AppMenu">
 
-<div style="font-family: var(--sc-font, 'Montserrat'), system-ui, sans-serif; color: var(--sc-work-ink, #181d27); background: var(--sc-work-ground, #fafafa); width: 1440px; height: 760px; position: relative; overflow: hidden">
+<div class="oe-root" data-theme="light" style="width: 1440px; height: 460px; position: relative; overflow: hidden">
   
 
-<header data-sc-header="app" data-sc-band="officeeu" style="font-family: var(--sc-font, 'Montserrat'), system-ui, sans-serif; color: #ffffff; width: 100%; box-sizing: border-box; background: var(--sc-site-ink, #020434)">
-  <div aria-hidden="true" style="height: 4px; background: linear-gradient(90deg, var(--sc-site-ink, #020434) 0 calc(100% - 96px), var(--sc-highlight, #ffe600) calc(100% - 96px))"></div>
-  <div style="min-height: 64px; padding: 0 20px 0 24px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
-    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 14px">
-      <a href="officeeu-LpWorkspace.html" aria-label="Office EU, Start" style="display: flex; align-items: center; gap: 14px; min-height: 48px; color: #ffffff; text-decoration: none">
-        <img src="../assets/officeeu/logo-wit.svg" alt="" style="height: 30px; width: 100px; flex: none" data-sc-logo="logo-wit">
-        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org style="font-size: 11px; color: #b8b9cc; white-space: nowrap">Office EU</span><strong style="font-size: 16px; font-weight: 600; white-space: nowrap">Start</strong></span>
-      </a>
-      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: var(--sc-work-text, #2e2e39)"></span>
-      <button type="button" class="o-icon" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="true" style="background: var(--sc-accent-deep, #1b1d49)">
-        <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor"><path d="M4,4h4v4H4V4z M10,4h4v4h-4V4z M16,4h4v4h-4V4z M4,10h4v4H4V10z M10,10h4v4h-4V10z M16,10h4v4h-4V10z M4,16h4v4H4V16z M10,16h4v4h-4V16z M16,16h4v4h-4V16z"></path></svg>
-      </button>
-      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 2px">
-        
-          <a href="officeeu-LpWorkspace.html" class="o-pin" aria-current="page">Start</a>
-        
-          <a href="officeeu-FilesList.html" class="o-pin" aria-current="false">EU Drive</a>
-        
-          <a href="#" class="o-pin" aria-current="false">EU Email</a>
-        
-          <a href="officeeu-DqCases.html" class="o-pin" aria-current="false">Klantzaken</a>
-        
-          <a href="#" class="o-pin" aria-current="false">Partners</a>
-        
-      </nav>
-    </div>
-    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 420px; position: relative">
-      <label for="oe-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
-      <svg width="18" height="18" viewbox="0 0 24 24" fill="#b8b9cc" style="position: absolute; left: 14px; top: 11px" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
-      <input id="oe-zoek" type="search" placeholder="Zoek een klant, zaak of partner" value="" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 14px 0 42px; border: 1px solid var(--sc-work-text, #2e2e39); border-radius: 8px; background: var(--sc-accent-deep, #1b1d49); font: 400 14px var(--sc-font, 'Montserrat'), system-ui, sans-serif; color: #ffffff">
+<div class="oe-root" data-theme="light">
+<header id="header" class="oe-hd" data-sc-header="app" data-sc-band="officeeu">
+  <div class="header-start">
+    <a id="nextcloud" href="officeeu-LpWorkspace.html" aria-label="Naar Bestanden gaan"><img class="logo" src="../assets/officeeu/logo-wit.svg" alt="" data-sc-logo="logo-wit"></a>
+    <nav class="app-menu" aria-label="Apps">
+      <div class="app-menu__trigger">
+        <button type="button" class="oe-hb app-menu__waffle" aria-label="Appmenu openen" aria-expanded="true"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,4h4v4H4V4z M10,4h4v4h-4V4z M16,4h4v4h-4V4z M4,10h4v4H4V10z M10,10h4v4h-4V10z M16,10h4v4h-4V10z M4,16h4v4H4V16z M10,16h4v4h-4V16z M16,16h4v4h-4V16z"></path></svg></button>
+        <button type="button" class="oe-hb app-menu__current-app" aria-expanded="true"><span class="app-menu__current-app-icon"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg></span><span class="app-menu__current-app-name">Bestanden</span></button>
+      </div>
+    </nav>
+  </div>
+  <div class="header-center">
+    <form role="search" class="oe-search unified-search-input">
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="#b8b9cc" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="oe-zoek" class="unified-search-input__input" type="text" role="combobox" aria-expanded="false" aria-label="Apps, bestanden, berichten, en meer" placeholder="Apps, bestanden, berichten, en meer" value="">
+      <span class="unified-search-input__shortcut" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
     </form>
-    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
-      
-      <button type="button" class="o-icon" aria-label="Meldingen, 3 nieuw" style="position: relative; width: 44px; height: 44px">
-        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
-        <span class="o-tag" style="--n: var(--sc-site-ink, #020434); position: absolute; top: 2px; right: 0">3</span>
-      </button>
-      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-work-text, #2e2e39); margin: 0 6px"></span>
-      <button type="button" aria-label="Menu van Lena Bakker" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 4px; border: 0; border-radius: 8px; background: transparent; font: 400 14px var(--sc-font, 'Montserrat'), system-ui, sans-serif; color: #ffffff; cursor: pointer">
-        <span style="width: 36px; height: 36px; border-radius: 18px; background: var(--sc-highlight, #ffe600); color: var(--sc-site-ink, #020434); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">LB</span>
-        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 14px; font-weight: 600">Lena Bakker</strong><span style="font-size: 12px; color: #b8b9cc">Customer success</span></span>
-        <svg width="16" height="16" viewbox="0 0 24 24" fill="#b8b9cc" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
-      </button>
-    </div>
+  </div>
+  <div class="header-end">
+    <div id="notifications" class="header-menu notifications-button"><button type="button" class="oe-hb header-menu__trigger" aria-label="Meldingen, 3 nieuw" aria-expanded="false"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg></button></div>
+    <div id="contactsmenu" class="header-menu contactsmenu"><button type="button" class="oe-hb header-menu__trigger" aria-label="Contactpersonen zoeken" aria-expanded="false"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20,0H4V2H20V0M4,24H20V22H4V24M20,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M12,6.75A2.25,2.25 0 0,1 14.25,9A2.25,2.25 0 0,1 12,11.25A2.25,2.25 0 0,1 9.75,9A2.25,2.25 0 0,1 12,6.75M17,17H7V15.5C7,13.83 10.33,13 12,13C13.67,13 17,13.83 17,15.5V17Z"></path></svg></button></div>
+    <nav id="user-menu" class="header-menu account-menu"><button type="button" class="oe-hb header-menu__trigger" aria-label="" aria-expanded="false"><span class="oe-av avatardiv account-menu__avatar">LB<span class="user-status-icon" role="img" aria-label="Gebruikersstatus: online"></span></span></button></nav>
   </div>
 </header>
+</div>
 
-  <div aria-hidden="true" style="position: absolute; left: 232px; top: 66px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 10px solid #ffffff"></div>
-  <div role="menu" aria-labelledby="appmenu-titel" style="position: absolute; left: 126px; top: 76px; width: 820px; box-sizing: border-box; background: #ffffff; border: 1px solid var(--sc-work-line, #e9eaeb); border-radius: 16px; box-shadow: 0 2px 8px 0 rgba(2, 4, 52, 0.05); padding: 20px 24px 18px; display: flex; flex-direction: column; gap: 14px">
-    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
-      <h2 id="appmenu-titel" class="o-h" style="font-size: 20px">Office EU apps</h2>
-      <span style="font-size: 13px; color: var(--sc-work-muted, #535862)">Sleep een app naar de bovenbalk om hem vast te zetten</span>
-    </div>
-    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+  <div class="app-menu__popover" role="menu" aria-label="Apps">
+    <div class="app-menu__grid">
       
-        <a href="officeeu-LpWorkspace.html" role="menuitem" draggable="true" aria-current="page" class="o-tile">
-          <span class="o-sq" style="background: var(--sc-site-ink, #020434)"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">Start</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">launchpad, je startpagina</span>
+        <a href="officeeu-FilesList.html" role="menuitem" class="app-item app-item--active" aria-current="page">
+          <span class="app-icon " style="background: var(--sc-primary, #1570ef)"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z"></path></svg></span>
+          <span class="app-item__label">Bestanden</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: #c11605"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.5-8 6 6 0 0 1 11.5 1.5A3.5 3.5 0 0 1 17.5 18zM12 16v-5m0 0-2 2m2-2 2 2"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">EU Drive<span aria-label="live" style="width: 8px; height: 8px; border-radius: 4px; background: #00979e; display: inline-block"></span></span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">bestanden, delen, samenwerken</span>
+        <a href="officeeu-LpWorkspace.html" role="menuitem" class="app-item " aria-current="false">
+          <span class="app-icon " style="background: var(--sc-site-ink, #020434)"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13,3V9H21V3M13,21H21V11H13M3,21H11V15H3M3,13H11V3H3V13Z"></path></svg></span>
+          <span class="app-item__label">Dashboard</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: #491c84"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">EU Docs</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">documenten, ook .docx</span>
+        <a href="#" role="menuitem" class="app-item " aria-current="false">
+          <span class="app-icon " style="background: #491c84"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M9,13V19H11V13H9M13,11V19H15V11H13Z"></path></svg></span>
+          <span class="app-item__label">Office</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: #7d4e24"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">EU Spreadsheet</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">rekenbladen, ook .xlsx</span>
+        <a href="#" role="menuitem" class="app-item " aria-current="false">
+          <span class="app-icon " style="background: #aa0059"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,4H7L9,2H15L17,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z"></path></svg></span>
+          <span class="app-item__label">Foto's</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: #00979e"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">EU Presentation</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">presentaties met sjablonen</span>
+        <a href="#" role="menuitem" class="app-item " aria-current="false">
+          <span class="app-icon " style="background: #00979e"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg></span>
+          <span class="app-item__label">Agenda</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: #aa0059"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4zM8 3v4M16 3v4M4 10h16"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">EU Calendar</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">agenda, uitnodigingen, herinneringen</span>
+        <a href="#" role="menuitem" class="app-item " aria-current="false">
+          <span class="app-icon " style="background: #7d4e24"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></span>
+          <span class="app-item__label">Teams</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: #0034aa"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12v9H9l-4 3zM16 9h4v9l-3-2h-5"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">EU Talk</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">videobellen en chat</span>
+        <a href="#" role="menuitem" class="app-item " aria-current="false">
+          <span class="app-icon " style="background: #0034aa"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3,13H5.79L10.1,4.79L11.28,13.75L14.5,9.66L17.83,13H21V15H17L14.67,12.67L9.92,18.73L8.94,11.31L7,15H3V13Z"></path></svg></span>
+          <span class="app-item__label">Activiteit</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: #02a324"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25; display: inline-flex; align-items: center; gap: 6px">EU Email</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">versleutelde e-mail zonder advertenties</span>
+        <a href="#" role="menuitem" class="app-item app-item--outlined" aria-current="false">
+          <span class="app-icon app-icon--outlined" style="background: transparent"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z"></path></svg></span>
+          <span class="app-item__label">App Store</span>
         </a>
       
     </div>
-    <div aria-hidden="true" style="height: 4px; margin: 2px 0 0; border-radius: 2px; background: linear-gradient(90deg, var(--sc-site-ink, #020434) 0 calc(100% - 96px), var(--sc-highlight, #ffe600) calc(100% - 96px))"></div>
-    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
-      <h3 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-work-muted, #535862)">Werk van het team</h3>
-      <span style="font-size: 13px; color: var(--sc-work-muted, #535862)">Conduction-apps in dezelfde schil</span>
-    </div>
-    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+    <div class="app-menu-actions" role="group" aria-label="Acties">
       
-        <a href="officeeu-DqCases.html" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: var(--sc-primary-light, #eff8ff); color: var(--sc-site-ink, #020434)"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25">Klantzaken</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">dossiq: migraties, onboarding, support</span>
+        <a href="#" role="menuitem" class="app-item">
+          <span class="app-action-icon"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M11,9.5H13V12.5H16V14.5H13V17.5H11V14.5H8V12.5H11V9.5Z"></path></svg></span>
+          <span class="app-item__label">Afspraak</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: var(--sc-primary-light, #eff8ff); color: var(--sc-site-ink, #020434)"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16l-6 8v6l-4 2v-8z"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25">Partners</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">pipelinq: leads en partnerprogramma</span>
+        <a href="#" role="menuitem" class="app-item">
+          <span class="app-action-icon"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M8,12H16V14H8V12M8,16H13V18H8V16Z"></path></svg></span>
+          <span class="app-item__label">Tekstdocument</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: var(--sc-primary-light, #eff8ff); color: var(--sc-site-ink, #020434)"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h4"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25">Facturen</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">shillinq: abonnementen en facturen</span>
+        <a href="#" role="menuitem" class="app-item">
+          <span class="app-action-icon"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2,3H22V17H2V3M4,5V15H20V5H4M11,18H13V21H16V22H8V21H11V18Z"></path></svg><span class="app-action-icon__indicator" aria-hidden="true"></span></span>
+          <span class="app-item__label">Presentaties</span>
         </a>
       
-        <a href="#" role="menuitem" draggable="true" aria-current="false" class="o-tile">
-          <span class="o-sq" style="background: var(--sc-primary-light, #eff8ff); color: var(--sc-site-ink, #020434)"><svg width="24" height="24" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5S13 18 12 18a2 2 0 0 1 0-4h2a4 4 0 0 0 4-4c0-4-3-7-6-7zM8 12h.01M10 8h.01M15 8h.01"></path></svg></span>
-          <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #181d27); text-align: center; line-height: 1.25">Thema</span>
-          <span style="font-size: 12px; color: var(--sc-work-muted, #535862); text-align: center; line-height: 1.25">thematiq: de huisstijl van Office EU</span>
+        <a href="#" role="menuitem" class="app-item">
+          <span class="app-action-icon"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5,4H19A2,2 0 0,1 21,6V18A2,2 0 0,1 19,20H5A2,2 0 0,1 3,18V6A2,2 0 0,1 5,4M5,8V12H11V8H5M13,8V12H19V8H13M5,14V18H11V14H5M13,14V18H19V14H13Z"></path></svg></span>
+          <span class="app-item__label">Spreadsheet</span>
         </a>
       
-    </div>
-    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid var(--sc-work-line, #e9eaeb); font-size: 14px">
-      <a href="#" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none">Appmenu instellen<svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
-      <span style="color: var(--sc-work-muted, #535862)">7 EU-apps, 1 live · 4 teamapps</span>
     </div>
   </div>
 </div>

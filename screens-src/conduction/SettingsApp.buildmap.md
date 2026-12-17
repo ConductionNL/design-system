@@ -22,3 +22,49 @@ The app-wide rules of `TalkApp.buildmap.md` apply (44 px icon buttons, 36 px com
 | phone: the sections and a page | under 1024 px: the navigation as the full screen (the app's `NcAppNavigation` on a phone), `.app-navigation-toggle` (44 x 44), `.settings-content` (`padding-top: 56px`), `#personal-settings` (`grid-template-columns: 1fr; margin: 8px 12px; padding: 8px`), `.avatar__preview .avatardiv` (120 x 139) | | |
 
 Dark boards use the `:root[data-theme="dark"]` tokens: ground `--c-cobalt-900`, navigation, cards and sections `--c-cobalt-800`, open rows and notecards `--c-cobalt-700`, text `--c-cobalt-100`, titles white, mono and muted text `--c-cobalt-200`, primary buttons `--c-cobalt-900` on `--c-cobalt-300`, the focus ring `--c-orange-knvb`; `StAppearanceDark` shows Donker thema chosen. Axe (wcag2a, 2aa, 21a, 21aa, 22aa): every St board, light and dark, clean, no target under 24 px. The design findings that changed the board: the federation controls carry their scope in their name, the profile switch and the theme radios carry their labels, the table head on cobalt-100 is cobalt-700, focus is drawn on the avatar upload button, the TOTP checkbox and the reset-colour button.
+
+## Correction for Nextcloud 35.0.4 (measured 17 Dec 2026)
+
+Measured on a stock Nextcloud 35.0.4 (nl, firstrunwizard disabled, thematiq `conduction-new` on main, 1440 x 1000, admin). Where this section differs from the table above, this section wins for `/settings/user`. Security and Appearance match the table in structure; only the notes below differ.
+
+### Personal (`/settings/user`): one column, not three
+
+The page is NOT the `#personal-settings` card with three `section` columns. The real markup is `main#app-content-vue > div.settings-content > div.settings-column.profile-contact-settings > div.settings-section.settings-section--limit-width` (700 px wide, centred in a 784 px column at x 329) and below it `div.section.development-notice`. Inside the section, top to bottom:
+
+| order | element | box (1440 wide) | notes |
+|---|---|---|---|
+| 1 | `h2.settings-section__name` | 700 x 28 at y 116 | the page title, sets the 22 px title rule of the map |
+| 2 | `section.profile-section` | 700 x 287 | `.preview-card` (700 x 180: `__banner` 106 px, `__body` 70 px, `__text`), then an `NcFormBox` column of two switch rows (42 px each) |
+| 3 | `section.avatar-section` | 700 x 130 | `.avatar-section__actions` with an `NcFormBox` column of two buttons (42 px each) and the scope toggle `.avatar-section__scope` (34 x 34) |
+| 4 | `section.property-section` x 3 | 700 x 52 each | full name, email-like fields: `.property > .input-field.property__field` (34 px) and `.property__scope` (34 x 34 federation control) at the right edge x 1079 |
+| 5 | `section.property-section` (birthdate) | 700 x 105 | `.native-datetime-picker.property__field` (59 px), scope control below it |
+| 6 | `section.property-section` x 2, then `section.property-section` (biography) | 52 px, 185 px | biography is `.textarea.property__field` (167 px) |
+| 7 | `h3.profile-contact-settings__subheading` (22 px), 2 property sections | | the profile fields |
+| 8 | `h3.profile-contact-settings__subheading`, `p.profile-contact-settings__hint` (45 px), `section.section-emails` (146 px: `.property-section` plus `.section-emails__add` NcFormBox) | | the email addresses |
+| 9 | `section.property-section` x 5 | 52 px each (the second to last 86 px) | phone, address, website, organisation, role |
+| 10 | `section.details-section` | 700 x 113 | `.details-section__block` x 2 (groups, quota) with `h3.details-section__heading` and `progress.progress-bar` (6 px) |
+| 11 | `div.section.development-notice` | 1127 x 230 at y 1897 | the "Reasons to use Nextcloud" link button, the legal links and the social buttons |
+
+Consequences for the StPersonal boards:
+- The three-column grid, the separate language / locale / first-day / timezone boxes and the avatar hex column of the board do not exist on 35. Language, locale, first day of the week and timezone are not in this column at all (they live on `/settings/user/...` sections reached from the navigation). Redraw the board as one 700 px column on the `--c-cobalt-50` ground, with the fields as `NcTextField` (34 px by default; the set raises them to 40 px) and the scope controls at the right edge.
+- The avatar is drawn by `.preview-card` and `.avatar-section`, not by a 180 x 208 hex column. Keep the hex mask on `.preview-card__avatar` and on the avatar in the section; the 700 px column leaves no room for the large hex.
+- Title and rows keep the map's rules: `.settings-section__name` 22 px 700, field rows 40 px, switch track 44 x 24, 44 px hit areas.
+- The navigation (264 px, section rows, heading `h2.app-navigation-caption__name`) and the toggle are as in the table, but the toggle wrapper sits at x 272, y 72 (34 x 34) when the navigation is open; the set makes it 44 x 44.
+
+### NcTextField floating label (all three pages)
+
+NC 35 draws the label of `NcTextField` as a notch in the field border (`.input-field__label`, moves up on focus or when filled) instead of a `label` above the field. The set keeps the notch: label colour `--c-cobalt-500`, ground of the notch `var(--c-white)` light and `--c-cobalt-800` dark, so the border is interrupted behind the label.
+
+### Header
+
+The server top bar is 64 px (`#content-vue` starts at y 64), not 54 px. The boards' header band is 64 px.
+
+### Security (`/settings/user/security`)
+
+Structure as the table. Measured: password section `.settings-section--limit-width` (1175 x 227) with `form` 300 px wide and an `NcFormBox` of two fields (34 px) and a full-width submit (34 px at 300 px); `#two-factor-auth.section` (1127 x 347, `h2`, `a.icon-info` 40 x 40, two `p.settings-hint`, `ul` of providers with `h3` and the provider settings); `#security-webauthn.section` (1127 x 208, `.notecard--info`); the devices section with `table#app-tokens-table.token-list` (555 px wide, head 43 px, rows 54 px) and `form#generate-app-token-section` (400 px).
+
+### Appearance (`/settings/user/theming`)
+
+Structure as the table. Measured: `span#settings-personal-theming` holds seven sections at x 293 and 900 px wide: `.settings-section.theming` (`ul.theme-list` x 3, the dyslexia `checkbox-radio-switch` at the end), the primary colour section (`._userPrimaryColor_` with a 168 x 96 trigger), `.settings-section.background` (`fieldset` with the background select, 104 px row then 416 px grid), the `theming__preview-toggle` switch section, the toast timeout `fieldset.toast-timeout`, and the app-menu order section (`ol` 260 x 224 plus a tertiary reset button). Hashed class names (`_userPrimaryColor_*`, `_backgroundSelect_*`, `_appOrderSelector_*`) are targeted through their parent section.
+
+The StPersonal boards (light, dark, phone) need a redraw to the one-column layout above. This change corrects the build map only.

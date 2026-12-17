@@ -22,7 +22,8 @@ a{color:var(--oe-link)}
 .oe-login::after{content:"";position:absolute;right:0;top:0;width:96px;height:4px;background:var(--oe-yellow)}
 .oe-login .header-guest{position:relative;display:flex;justify-content:center;padding-top:{{ logoTop }}}
 .oe-login .logo{display:block;height:{{ logoHeight }};width:auto}
-.oe-login .wrapper{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;padding:{{ wrapperTop }} 16px 0;box-sizing:border-box}
+.oe-login .wrapper{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;padding:{{ wrapperTop }} 0 0;box-sizing:border-box}
+.oe-login .oe-watermark{position:absolute;right:-40px;bottom:-30px;width:300px;height:auto;opacity:0.06;pointer-events:none}
 .oe-login .guest-content{display:flex;flex-direction:column;align-items:center;width:100%}
 .hidden-visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .oe-login footer.guest-box{position:relative;margin-top:auto;padding:28px 16px 24px;text-align:center}
@@ -38,10 +39,11 @@ a{color:var(--oe-link)}
   <div class="wrapper">
     <div class="guest-content">
       <h1 class="hidden-visually">Office EU</h1>
-      <dc-import name="SignInCard" state="form" theme="{{ theme }}" width="{{ cardWidth }}" uid="a" hint-size="440px,470px"></dc-import>
+      <dc-import name="SignInCard" state="form" theme="{{ theme }}" width="{{ cardWidth }}" uid="a" hint-size="422px,640px"></dc-import>
     </div>
   </div>
-  <footer class="guest-box"><p class="info"><a class="entity-name" href="Landing.dc.html">Office EU</a><span class="sep" aria-hidden="true">·</span>Demo-omgeving, alle gegevens zijn verzonnen<span class="sep" aria-hidden="true">·</span><a href="#">Privacybeleid</a><span class="sep" aria-hidden="true">·</span><a href="#">Colofon</a></p></footer>
+  <img class="oe-watermark" src="/_blob/oe-emblem" alt="" aria-hidden="true">
+  <footer class="guest-box"><p class="info">Office EU · werkplek op Nextcloud Hub · gehost in de EU</p></footer>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"text","default":"light"},"phone":{"editor":"text","default":""},"$preview":{"width":1440,"height":1020}}'>
@@ -50,7 +52,7 @@ class Component extends DCLogic {
     const phone = String(this.props.phone ?? '') === 'true';
     return { theme: this.props.theme ?? 'light',
       pageHeight: phone ? '860px' : '1020px', bandHeight: phone ? '200px' : '300px', logoTop: phone ? '40px' : '64px', logoHeight: phone ? '40px' : '48px',
-      wrapperTop: phone ? '36px' : '72px', cardWidth: phone ? '358px' : '440px' };
+      wrapperTop: phone ? '28px' : '56px', cardWidth: phone ? '390px' : '422px' };
   }
 }
 </script>

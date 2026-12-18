@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkplek: inloggen op de labellijn (voorstel), op de telefoon, in donkere modus</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:390px;position:relative}</style>
+<style>body{margin:0}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.oe-root{--oe-ground:var(--sc-work-ground, #fafafa);--oe-surface:#ffffff;--oe-soft:var(--sc-work-soft, #eff0f7);--oe-line:var(--sc-work-line, #e9eaeb);--oe-ink:var(--sc-work-ink, #181d27);--oe-text:var(--sc-work-text, #2e2e39);--oe-muted:var(--sc-work-muted, #535862);--oe-link:var(--sc-primary-deep, #175cd3);--oe-primary:var(--sc-primary, #1570ef);--oe-tint:var(--sc-primary-light, #eff8ff);--oe-tint-edge:var(--sc-primary-soft, #b2ddff);--oe-field:var(--sc-work-field, #717680);--oe-chip:var(--sc-work-chip, #f5f5f5);--oe-bar:var(--sc-site-ink, #020434);--oe-bar-raised:var(--sc-accent-deep, #1b1d49);--oe-bar-line:var(--sc-work-text, #2e2e39);--oe-bar-muted:#b8b9cc;--oe-navy:var(--sc-site-ink, #020434);--oe-yellow:var(--sc-highlight, #ffe600);--oe-focus:var(--sc-primary, #1570ef);--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:var(--sc-site-border, #e4e4ef);--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:#2a2c6e;--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* The label line: the navy band is the edge of a folder. The seven products hang on that edge as coloured
+   tabs, and at the right end of the line, where the set's tag line ends in its yellow block, hangs the yellow
+   EU tag itself. The band carries a field of tag outlines (48 by 28 on a 64 by 40 pitch, every second row
+   shifted half a pitch). Two motions, both ambient: field tags fill for a moment in the colour of the nearest
+   product and fade (12 s cycle, fixed schedule, two or three lit at any moment, nothing travels), and the EU
+   tag settles once every 6 s (scale 1 to 1.04 and back in 1.2 s). Only fill-opacity and transform move; the
+   form, the logo and the footer never do. Reduced motion: everything still, five field tags filled at 45 %.
+   Concept.md has the construction of the tag: corners H/8, a round notch of 0.12 H on the left edge at 0.68 H. */
+.oe-login{position:relative;min-height:940px;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;background:var(--sc-site-ground, #f9f9f9);overflow:hidden}
+.oe-root[data-theme="dark"].oe-login{background:#06060f}
+.oe-login::before{content:"";position:absolute;left:0;right:0;top:0;height:200px;background:var(--oe-bar)}
+.oe-sig{position:absolute;left:50%;top:0;width:390px;height:200px;transform:translateX(-50%);pointer-events:none}
+.oe-sig svg{display:block;width:100%;height:100%}
+.oe-sig .oe-field{stroke:var(--oe-bar-raised);fill:none;stroke-width:1}
+.oe-sig .oe-fill{fill-opacity:0;animation:oe-sig-fill 12s ease-in-out infinite both}
+@keyframes oe-sig-fill{0%{fill-opacity:0}6%{fill-opacity:0.55}22%{fill-opacity:0.55}30%{fill-opacity:0}100%{fill-opacity:0}}
+.oe-sig .oe-still{display:none;fill-opacity:0.45}
+/* the EU tag: the real page draws it as body#body-login::after with the item-shape mask and content "EU" */
+.oe-eu{position:absolute;right:8px;top:128px;width:52px;height:26px;display:flex;align-items:center;justify-content:center;background:var(--oe-yellow);color:var(--sc-site-ink, #020434);font:700 13px var(--sc-font, 'Montserrat'),system-ui,sans-serif;letter-spacing:0.04em;border-radius:calc(26px / 8);-webkit-mask-image:radial-gradient(circle calc(26px * 0.12) at 0 68%,transparent 99%,#000 100%);mask-image:radial-gradient(circle calc(26px * 0.12) at 0 68%,transparent 99%,#000 100%);transform-origin:50% 50%;animation:oe-sig-press 6s cubic-bezier(.2,.8,.2,1) infinite both;pointer-events:none}
+@keyframes oe-sig-press{0%{transform:scale(1)}8%{transform:scale(1.04)}20%{transform:scale(1)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.oe-sig .oe-fill{animation:none}.oe-sig .oe-still{display:block}.oe-eu{animation:none}}
+.oe-login .header-guest{position:relative;display:flex;justify-content:center;padding-top:40px}
+.oe-login .logo{display:block;height:40px;width:auto}
+.oe-login .wrapper{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;padding:96px 0 0;box-sizing:border-box}
+.oe-login .oe-watermark{position:absolute;right:-40px;bottom:-30px;width:300px;height:auto;opacity:0.06;pointer-events:none}
+.oe-login .guest-content{display:flex;flex-direction:column;align-items:center;width:100%}
+.hidden-visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.oe-login footer.guest-box{position:relative;margin-top:auto;padding:28px 16px 24px;text-align:center}
+.oe-login p.info{margin:0;font-size:13px;line-height:20px;color:var(--oe-muted)}
+</style>
+<style>
+.oe-root{--oe-ground:var(--sc-work-ground, #fafafa);--oe-surface:#ffffff;--oe-soft:var(--sc-work-soft, #eff0f7);--oe-line:var(--sc-work-line, #e9eaeb);--oe-ink:var(--sc-work-ink, #181d27);--oe-text:var(--sc-work-text, #2e2e39);--oe-muted:var(--sc-work-muted, #535862);--oe-link:var(--sc-primary-deep, #175cd3);--oe-primary:var(--sc-primary, #1570ef);--oe-tint:var(--sc-primary-light, #eff8ff);--oe-tint-edge:var(--sc-primary-soft, #b2ddff);--oe-field:var(--sc-work-field, #717680);--oe-chip:var(--sc-work-chip, #f5f5f5);--oe-bar:var(--sc-site-ink, #020434);--oe-bar-raised:var(--sc-accent-deep, #1b1d49);--oe-bar-line:var(--sc-work-text, #2e2e39);--oe-bar-muted:#b8b9cc;--oe-navy:var(--sc-site-ink, #020434);--oe-yellow:var(--sc-highlight, #ffe600);--oe-focus:var(--sc-primary, #1570ef);--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:var(--sc-site-border, #e4e4ef);--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:rgb(27, 29, 73);--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.login-box{position:relative;width:390px;max-width:100%;box-sizing:border-box;background:var(--oe-surface);border:1px solid var(--oe-line);border-radius:16px;box-shadow:var(--oe-shadow);padding:36px 32px 32px;display:flex;flex-direction:column;gap:18px;font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--oe-text);overflow:hidden}
+.login-box::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--oe-navy) 0 calc(100% - 96px),var(--oe-yellow) calc(100% - 96px))}
+.oe-root[data-theme="dark"] .login-box{border-color:rgb(27, 29, 73);background:rgb(27, 29, 73)}
+.thematiq-login-intro{display:flex;flex-direction:column;gap:4px}
+.thematiq-login-intro__title{margin:0;font-size:24px;line-height:32px;font-weight:600;color:var(--oe-navy)}
+.thematiq-login-intro__subtitle{margin:0;font-size:15px;line-height:24px;color:var(--oe-muted)}
+.login-box__wrapper{display:flex;flex-direction:column;gap:18px}
+.login-form{display:contents}
+.login-form__fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:18px}
+.input-field{display:flex;flex-direction:column;gap:6px}
+.input-field__main-wrapper{position:relative;display:flex;flex-direction:column;gap:6px}
+.input-field__label{order:-1;font-size:14px;line-height:20px;font-weight:600;color:var(--oe-ink)}
+.input-field__input{width:100%;height:48px;box-sizing:border-box;padding:0 14px;border:1px solid var(--oe-field);border-radius:8px;background:var(--oe-surface);font:400 15px var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--oe-ink);outline:0}
+.oe-root[data-theme="dark"] .input-field__input{background:#0a0b2e}
+.input-field__input::placeholder{color:var(--oe-muted)}
+.input-field__input:hover{border-color:var(--oe-navy)}
+.input-field__input:focus,.input-field--focus .input-field__input{border-color:var(--oe-focus);box-shadow:0 0 0 1px var(--oe-focus)}
+.input-field--trailing-icon .input-field__input{padding-right:52px}
+.input-field__trailing-button{position:absolute;right:4px;bottom:4px;width:40px;height:40px;border:0;border-radius:6px;background:transparent;color:var(--oe-muted);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.input-field__trailing-button:hover{color:var(--oe-navy);background:var(--oe-soft)}
+.input-field--error .input-field__input{border-color:#bf000f;box-shadow:0 0 0 1px #bf000f}
+.input-field__helper-text-message{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;line-height:20px;color:#bf000f;font-weight:500}
+.oe-root[data-theme="dark"] .input-field--error .input-field__input{border-color:#ff8f96;box-shadow:0 0 0 1px #ff8f96}
+.oe-root[data-theme="dark"] .input-field__helper-text-message{color:#ff8f96}
+.checkbox-radio-switch{display:flex;align-items:center;gap:10px;min-height:24px;font-size:14px;color:var(--oe-text)}
+.checkbox-radio-switch__input{margin:0;width:24px;height:24px;accent-color:var(--oe-primary)}
+.checkbox-content{cursor:pointer}
+.button-vue{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;box-sizing:border-box;border:1px solid var(--oe-primary);border-radius:8px;background:var(--oe-primary);color:#ffffff;font:600 16px var(--sc-font, 'Montserrat'),system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.button-vue--vue-primary:hover{background:var(--sc-primary-deep, #175cd3);border-color:var(--sc-primary-deep, #175cd3)}
+.button-vue--tertiary{height:40px;border-color:transparent;background:transparent;color:var(--oe-link);font-size:14px;font-weight:500}
+.button-vue--tertiary:hover{color:var(--oe-navy);background:var(--oe-soft)}
+#lost-password-a,#lost-password-b{height:24px;margin-top:-10px}
+.password-less-login-form{display:flex;flex-direction:column;gap:18px}
+.password-less-login-form h2{margin:0;font-size:24px;line-height:32px;font-weight:600;color:var(--oe-navy)}
+.password-less-login-form .input-field__label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="SignInSignaturePhoneDark">
+
+<div style="width: 390px">
+
+<div class="oe-root oe-login" data-theme="dark">
+  <div class="oe-sig" aria-hidden="true">
+    <svg viewbox="0 0 390 200" width="390" height="200" fill="none">
+      <defs>
+        <pattern id="oe-sig-field-pk" x="-13" y="0" width="64" height="80" patternunits="userSpaceOnUse">
+          <path class="oe-field" d="M11.5,6H52.5A3.5,3.5 0 0 1 56,9.5V30.5A3.5,3.5 0 0 1 52.5,34H11.5A3.5,3.5 0 0 1 8,30.5V28.4A3.36,3.36 0 0 0 8,21.68V9.5A3.5,3.5 0 0 1 11.5,6Z"></path>
+          <path class="oe-field" d="M43.5,46H84.5A3.5,3.5 0 0 1 88,49.5V70.5A3.5,3.5 0 0 1 84.5,74H43.5A3.5,3.5 0 0 1 40,70.5V68.4A3.36,3.36 0 0 0 40,61.68V49.5A3.5,3.5 0 0 1 43.5,46Z"></path>
+          <path class="oe-field" d="M-20.5,46H20.5A3.5,3.5 0 0 1 24,49.5V70.5A3.5,3.5 0 0 1 20.5,74H-20.5A3.5,3.5 0 0 1 -24,70.5V68.4A3.36,3.36 0 0 0 -24,61.68V49.5A3.5,3.5 0 0 1 -20.5,46Z"></path>
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="390" height="200" fill="url(#oe-sig-field-pk)"></rect>
+      
+        <path class="oe-fill" d="M-1.5,6H39.5A3.5,3.5 0 0 1 43,9.5V30.5A3.5,3.5 0 0 1 39.5,34H-1.5A3.5,3.5 0 0 1 -5,30.5V28.4A3.36,3.36 0 0 0 -5,21.68V9.5A3.5,3.5 0 0 1 -1.5,6Z" fill="#c11605" style="animation-delay: 0s"></path>
+      
+        <path class="oe-fill" d="M30.5,46H71.5A3.5,3.5 0 0 1 75,49.5V70.5A3.5,3.5 0 0 1 71.5,74H30.5A3.5,3.5 0 0 1 27,70.5V68.4A3.36,3.36 0 0 0 27,61.68V49.5A3.5,3.5 0 0 1 30.5,46Z" fill="#491c84" style="animation-delay: -1s"></path>
+      
+        <path class="oe-fill" d="M254.5,86H295.5A3.5,3.5 0 0 1 299,89.5V110.5A3.5,3.5 0 0 1 295.5,114H254.5A3.5,3.5 0 0 1 251,110.5V108.4A3.36,3.36 0 0 0 251,101.68V89.5A3.5,3.5 0 0 1 254.5,86Z" fill="#0034aa" style="animation-delay: -2s"></path>
+      
+        <path class="oe-fill" d="M94.5,126H135.5A3.5,3.5 0 0 1 139,129.5V150.5A3.5,3.5 0 0 1 135.5,154H94.5A3.5,3.5 0 0 1 91,150.5V148.4A3.36,3.36 0 0 0 91,141.68V129.5A3.5,3.5 0 0 1 94.5,126Z" fill="#7d4e24" style="animation-delay: -3s"></path>
+      
+        <path class="oe-fill" d="M318.5,6H359.5A3.5,3.5 0 0 1 363,9.5V30.5A3.5,3.5 0 0 1 359.5,34H318.5A3.5,3.5 0 0 1 315,30.5V28.4A3.36,3.36 0 0 0 315,21.68V9.5A3.5,3.5 0 0 1 318.5,6Z" fill="#0034aa" style="animation-delay: -4s"></path>
+      
+        <path class="oe-fill" d="M350.5,46H391.5A3.5,3.5 0 0 1 395,49.5V70.5A3.5,3.5 0 0 1 391.5,74H350.5A3.5,3.5 0 0 1 347,70.5V68.4A3.36,3.36 0 0 0 347,61.68V49.5A3.5,3.5 0 0 1 350.5,46Z" fill="#0034aa" style="animation-delay: -5s"></path>
+      
+        <path class="oe-fill" d="M382.5,86H423.5A3.5,3.5 0 0 1 427,89.5V110.5A3.5,3.5 0 0 1 423.5,114H382.5A3.5,3.5 0 0 1 379,110.5V108.4A3.36,3.36 0 0 0 379,101.68V89.5A3.5,3.5 0 0 1 382.5,86Z" fill="#0034aa" style="animation-delay: -6s"></path>
+      
+        <path class="oe-fill" d="M30.5,126H71.5A3.5,3.5 0 0 1 75,129.5V150.5A3.5,3.5 0 0 1 71.5,154H30.5A3.5,3.5 0 0 1 27,150.5V148.4A3.36,3.36 0 0 0 27,141.68V129.5A3.5,3.5 0 0 1 30.5,126Z" fill="#491c84" style="animation-delay: -7s"></path>
+      
+        <path class="oe-fill" d="M254.5,6H295.5A3.5,3.5 0 0 1 299,9.5V30.5A3.5,3.5 0 0 1 295.5,34H254.5A3.5,3.5 0 0 1 251,30.5V28.4A3.36,3.36 0 0 0 251,21.68V9.5A3.5,3.5 0 0 1 254.5,6Z" fill="#0034aa" style="animation-delay: -8s"></path>
+      
+        <path class="oe-fill" d="M126.5,86H167.5A3.5,3.5 0 0 1 171,89.5V110.5A3.5,3.5 0 0 1 167.5,114H126.5A3.5,3.5 0 0 1 123,110.5V108.4A3.36,3.36 0 0 0 123,101.68V89.5A3.5,3.5 0 0 1 126.5,86Z" fill="#00979e" style="animation-delay: -9s"></path>
+      
+        <path class="oe-fill" d="M382.5,6H423.5A3.5,3.5 0 0 1 427,9.5V30.5A3.5,3.5 0 0 1 423.5,34H382.5A3.5,3.5 0 0 1 379,30.5V28.4A3.36,3.36 0 0 0 379,21.68V9.5A3.5,3.5 0 0 1 382.5,6Z" fill="#0034aa" style="animation-delay: -10s"></path>
+      
+        <path class="oe-fill" d="M94.5,46H135.5A3.5,3.5 0 0 1 139,49.5V70.5A3.5,3.5 0 0 1 135.5,74H94.5A3.5,3.5 0 0 1 91,70.5V68.4A3.36,3.36 0 0 0 91,61.68V49.5A3.5,3.5 0 0 1 94.5,46Z" fill="#7d4e24" style="animation-delay: -11s"></path>
+      
+      
+        <path class="oe-still" d="M-1.5,6H39.5A3.5,3.5 0 0 1 43,9.5V30.5A3.5,3.5 0 0 1 39.5,34H-1.5A3.5,3.5 0 0 1 -5,30.5V28.4A3.36,3.36 0 0 0 -5,21.68V9.5A3.5,3.5 0 0 1 -1.5,6Z" fill="#c11605"></path>
+      
+        <path class="oe-still" d="M254.5,86H295.5A3.5,3.5 0 0 1 299,89.5V110.5A3.5,3.5 0 0 1 295.5,114H254.5A3.5,3.5 0 0 1 251,110.5V108.4A3.36,3.36 0 0 0 251,101.68V89.5A3.5,3.5 0 0 1 254.5,86Z" fill="#0034aa"></path>
+      
+        <path class="oe-still" d="M382.5,6H423.5A3.5,3.5 0 0 1 427,9.5V30.5A3.5,3.5 0 0 1 423.5,34H382.5A3.5,3.5 0 0 1 379,30.5V28.4A3.36,3.36 0 0 0 379,21.68V9.5A3.5,3.5 0 0 1 382.5,6Z" fill="#0034aa"></path>
+      
+      
+        <g>
+          <path d="M11.25,128H44.75A3.25,3.25 0 0 1 48,131.25V150.75A3.25,3.25 0 0 1 44.75,154H11.25A3.25,3.25 0 0 1 8,150.75V148.8A3.12,3.12 0 0 0 8,142.56V131.25A3.25,3.25 0 0 1 11.25,128Z" fill="#c11605"></path>
+          <path d="M4 5h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM13.5 10h1" transform="translate(21 134) scale(0.7)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      
+        <g>
+          <path d="M55.25,128H88.75A3.25,3.25 0 0 1 92,131.25V150.75A3.25,3.25 0 0 1 88.75,154H55.25A3.25,3.25 0 0 1 52,150.75V148.8A3.12,3.12 0 0 0 52,142.56V131.25A3.25,3.25 0 0 1 55.25,128Z" fill="#491c84"></path>
+          <path d="M4 5h12M4 10h12M4 15h8" transform="translate(65 134) scale(0.7)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      
+        <g>
+          <path d="M99.25,128H132.75A3.25,3.25 0 0 1 136,131.25V150.75A3.25,3.25 0 0 1 132.75,154H99.25A3.25,3.25 0 0 1 96,150.75V148.8A3.12,3.12 0 0 0 96,142.56V131.25A3.25,3.25 0 0 1 99.25,128Z" fill="#7d4e24"></path>
+          <path d="M4.5 3h11A1.5 1.5 0 0 1 17 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5v-11A1.5 1.5 0 0 1 4.5 3zM3 10h14M10 3v14" transform="translate(109 134) scale(0.7)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      
+        <g>
+          <path d="M143.25,128H176.75A3.25,3.25 0 0 1 180,131.25V150.75A3.25,3.25 0 0 1 176.75,154H143.25A3.25,3.25 0 0 1 140,150.75V148.8A3.12,3.12 0 0 0 140,142.56V131.25A3.25,3.25 0 0 1 143.25,128Z" fill="#00979e"></path>
+          <path d="M3.5 3h13A1.5 1.5 0 0 1 18 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM10 13v4M6 18h8" transform="translate(153 134) scale(0.7)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      
+        <g>
+          <path d="M187.25,128H220.75A3.25,3.25 0 0 1 224,131.25V150.75A3.25,3.25 0 0 1 220.75,154H187.25A3.25,3.25 0 0 1 184,150.75V148.8A3.12,3.12 0 0 0 184,142.56V131.25A3.25,3.25 0 0 1 187.25,128Z" fill="#02a324"></path>
+          <path d="M4 4h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 6l7 5 7-5" transform="translate(197 134) scale(0.7)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      
+        <g>
+          <path d="M231.25,128H264.75A3.25,3.25 0 0 1 268,131.25V150.75A3.25,3.25 0 0 1 264.75,154H231.25A3.25,3.25 0 0 1 228,150.75V148.8A3.12,3.12 0 0 0 228,142.56V131.25A3.25,3.25 0 0 1 231.25,128Z" fill="#aa0059"></path>
+          <path d="M5 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 9h14M7 2v4M13 2v4" transform="translate(241 134) scale(0.7)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      
+        <g>
+          <path d="M275.25,128H308.75A3.25,3.25 0 0 1 312,131.25V150.75A3.25,3.25 0 0 1 308.75,154H275.25A3.25,3.25 0 0 1 272,150.75V148.8A3.12,3.12 0 0 0 272,142.56V131.25A3.25,3.25 0 0 1 275.25,128Z" fill="#0034aa"></path>
+          <path d="M4 4h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" transform="translate(285 134) scale(0.7)" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      
+    </svg>
+  </div>
+  <span class="oe-eu" aria-hidden="true">EU</span>
+  <header><div id="header" class="header-guest"><div class="logo"><img src="../assets/officeeu/logo-wit.svg" alt="Office EU" style="height: 40px; width: auto" data-sc-logo="logo-wit"></div></div></header>
+  <div class="wrapper">
+    <div class="guest-content">
+      <h1 class="hidden-visually">Office EU</h1>
+      
+
+<div class="oe-root guest-box login-box" data-theme="dark">
+  
+    <div class="thematiq-login-intro">
+      <h2 class="thematiq-login-intro__title">Welkom terug</h2>
+      <p class="thematiq-login-intro__subtitle">Log in op je werkplek bij Office EU.</p>
+    </div>
+    <div class="login-box__wrapper">
+      <form class="login-form" name="login" action="LpWorkspace.dc.html">
+        <fieldset class="login-form__fieldset">
+          <div class="input-field input-field--label-outside ">
+            <div class="input-field__main-wrapper">
+              <input id="user-pk" class="input-field__input" type="text" name="user" autocomplete="username" value="lena@lindt-architecten.nl" placeholder="naam@voorbeeld.eu">
+              <label class="input-field__label" for="user-pk">E-mailadres</label>
+            </div>
+          </div>
+          <div class="input-field input-field--label-outside input-field--trailing-icon  input-field--focus">
+            <div class="input-field__main-wrapper">
+              <input id="password-pk" class="input-field__input" type="password" name="password" autocomplete="current-password" value="wachtwoord">
+              <label class="input-field__label" for="password-pk">Wachtwoord</label>
+              <button type="button" class="input-field__trailing-button" aria-label="Wachtwoord weergeven"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"></path></svg></button>
+            </div>
+            
+          </div>
+          <span class="checkbox-radio-switch checkbox-radio-switch-checkbox"><input id="rememberme-pk" class="checkbox-radio-switch__input" type="checkbox" name="rememberme" checked><label class="checkbox-content" for="rememberme-pk">Onthoud mij</label></span>
+          <a href="officeeu-LpWorkspace.html" class="button-vue button-vue--vue-primary button-vue--wide">Inloggen</a>
+        </fieldset>
+      </form>
+      <a href="#" id="lost-password-pk" class="button-vue button-vue--tertiary">Wachtwoord vergeten?</a>
+      <a href="officeeu-SignInStates.html" class="button-vue button-vue--tertiary"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17,19H7V5H17M17,1H7C5.89,1 5,1.89 5,3V21A2,2 0 0,0 7,23H17A2,2 0 0,0 19,21V3C19,1.89 18.1,1 17,1Z"></path></svg>Inloggen met een apparaat</a>
+    </div>
+  
+  
+</div>
+
+    </div>
+  </div>
+  <img class="oe-watermark" src="../assets/officeeu/emblem.svg" alt="" aria-hidden="true" data-sc-logo="emblem">
+  <footer class="guest-box"><p class="info">Office EU · werkplek op Nextcloud Hub · gehost in de EU</p></footer>
+</div>
+</div>
+</div>
+</body>
+</html>

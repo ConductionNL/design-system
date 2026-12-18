@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Office EU: inloggen op de labellijn, de zeven producten en het EU-label</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.oe-root{--oe-ground:#fafafa;--oe-surface:#ffffff;--oe-soft:#eff0f7;--oe-line:#e9eaeb;--oe-ink:#181d27;--oe-text:#2e2e39;--oe-muted:#535862;--oe-link:#175cd3;--oe-primary:#1570ef;--oe-tint:#eff8ff;--oe-tint-edge:#b2ddff;--oe-field:#717680;--oe-chip:#f5f5f5;--oe-bar:#020434;--oe-bar-raised:#1b1d49;--oe-bar-line:#2e2e39;--oe-bar-muted:#b8b9cc;--oe-navy:#020434;--oe-yellow:#ffe600;--oe-focus:#1570ef;--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:'Montserrat',system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:#e4e4ef;--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:#2a2c6e;--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* The label line: the navy band is the edge of a folder. The seven products hang on that edge as coloured
+   tabs, and at the right end of the line, where the set's tag line ends in its yellow block, hangs the yellow
+   EU tag itself. The band carries a field of tag outlines (48 by 28 on a 64 by 40 pitch, every second row
+   shifted half a pitch). Two motions, both ambient: field tags fill for a moment in the colour of the nearest
+   product and fade (12 s cycle, fixed schedule, two or three lit at any moment, nothing travels), and the EU
+   tag settles once every 6 s (scale 1 to 1.04 and back in 1.2 s). Only fill-opacity and transform move; the
+   form, the logo and the footer never do. Reduced motion: everything still, five field tags filled at 45 %.
+   Concept.md has the construction of the tag: corners H/8, a round notch of 0.12 H on the left edge at 0.68 H. */
+.oe-login{position:relative;min-height:{{ pageHeight }};display:flex;flex-direction:column;align-items:center;box-sizing:border-box;background:#f9f9f9;overflow:hidden}
+.oe-root[data-theme="dark"].oe-login{background:#06060f}
+.oe-login::before{content:"";position:absolute;left:0;right:0;top:0;height:{{ bandHeight }};background:var(--oe-bar)}
+.oe-sig{position:absolute;left:50%;top:0;width:{{ sigWidth }};height:{{ sigHeight }};transform:translateX(-50%);pointer-events:none}
+.oe-sig svg{display:block;width:100%;height:100%}
+.oe-sig .oe-field{stroke:var(--oe-bar-raised);fill:none;stroke-width:1}
+.oe-sig .oe-fill{fill-opacity:0;animation:oe-sig-fill 12s ease-in-out infinite both}
+@keyframes oe-sig-fill{0%{fill-opacity:0}6%{fill-opacity:0.55}22%{fill-opacity:0.55}30%{fill-opacity:0}100%{fill-opacity:0}}
+.oe-sig .oe-still{display:none;fill-opacity:0.45}
+/* the EU tag: the real page draws it as body#body-login::after with the item-shape mask and content "EU" */
+.oe-eu{position:absolute;right:{{ euRight }};top:{{ euTop }};width:{{ euWidth }};height:{{ euHeight }};display:flex;align-items:center;justify-content:center;background:var(--oe-yellow);color:#020434;font:700 {{ euFont }} 'Montserrat',system-ui,sans-serif;letter-spacing:0.04em;border-radius:calc({{ euHeight }} / 8);-webkit-mask-image:radial-gradient(circle calc({{ euHeight }} * 0.12) at 0 68%,transparent 99%,#000 100%);mask-image:radial-gradient(circle calc({{ euHeight }} * 0.12) at 0 68%,transparent 99%,#000 100%);transform-origin:50% 50%;animation:oe-sig-press 6s cubic-bezier(.2,.8,.2,1) infinite both;pointer-events:none}
+@keyframes oe-sig-press{0%{transform:scale(1)}8%{transform:scale(1.04)}20%{transform:scale(1)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.oe-sig .oe-fill{animation:none}.oe-sig .oe-still{display:block}.oe-eu{animation:none}}
+.oe-login .header-guest{position:relative;display:flex;justify-content:center;padding-top:{{ logoTop }}}
+.oe-login .logo{display:block;height:{{ logoHeight }};width:auto}
+.oe-login .wrapper{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;padding:{{ wrapperTop }} 0 0;box-sizing:border-box}
+.oe-login .oe-watermark{position:absolute;right:-40px;bottom:-30px;width:300px;height:auto;opacity:0.06;pointer-events:none}
+.oe-login .guest-content{display:flex;flex-direction:column;align-items:center;width:100%}
+.hidden-visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.oe-login footer.guest-box{position:relative;margin-top:auto;padding:28px 16px 24px;text-align:center}
+.oe-login p.info{margin:0;font-size:13px;line-height:20px;color:var(--oe-muted)}
+</style>
+</helmet>
+<div class="oe-root oe-login" data-theme="{{ theme }}">
+  <div class="oe-sig" aria-hidden="true">
+    <svg viewBox="0 0 {{ sigW }} {{ sigH }}" width="{{ sigW }}" height="{{ sigH }}" fill="none">
+      <defs>
+        <pattern id="oe-sig-field-{{ uid }}" x="{{ fieldX }}" y="{{ fieldY }}" width="64" height="80" patternUnits="userSpaceOnUse">
+          <path class="oe-field" d="{{ tileA }}"></path>
+          <path class="oe-field" d="{{ tileB }}"></path>
+          <path class="oe-field" d="{{ tileC }}"></path>
+        </pattern>
+      </defs>
+      <rect x="0" y="0" width="{{ sigW }}" height="{{ bandH }}" fill="url(#oe-sig-field-{{ uid }})"></rect>
+      <sc-for list="{{ fills }}" as="f" hint-placeholder-count="6">
+        <path class="oe-fill" d="{{ f.d }}" fill="{{ f.color }}" style="animation-delay: {{ f.delay }}"></path>
+      </sc-for>
+      <sc-for list="{{ stills }}" as="s" hint-placeholder-count="3">
+        <path class="oe-still" d="{{ s.d }}" fill="{{ s.color }}"></path>
+      </sc-for>
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
+        <g>
+          <path d="{{ t.d }}" fill="{{ t.color }}"></path>
+          <path d="{{ t.glyph }}" transform="translate({{ t.gx }} {{ t.gy }}) scale({{ glyphScale }})" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      </sc-for>
+    </svg>
+  </div>
+  <span class="oe-eu" aria-hidden="true">EU</span>
+  <header><div id="header" class="header-guest"><div class="logo"><img src="/_blob/oe-logo-wit" alt="Office EU" style="height: {{ logoHeight }}; width: auto"></div></div></header>
+  <div class="wrapper">
+    <div class="guest-content">
+      <h1 class="hidden-visually">Office EU</h1>
+      <dc-import name="SignInCard" state="form" theme="{{ theme }}" width="{{ cardWidth }}" uid="{{ uid }}" hint-size="422px,640px"></dc-import>
+    </div>
+  </div>
+  <img class="oe-watermark" src="/_blob/oe-emblem" alt="" aria-hidden="true">
+  <footer class="guest-box"><p class="info">Office EU · werkplek op Nextcloud Hub · gehost in de EU</p></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"text","default":"light"},"phone":{"editor":"text","default":""},"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const phone = String(this.props.phone ?? '') === 'true';
+    const theme = this.props.theme ?? 'light';
+    const uid = (phone ? 'p' : 'd') + (theme === 'dark' ? 'k' : 'l');
+    const f = (n) => Number(n.toFixed(2)).toString();
+    // The tag: corners H/8, a round notch of 0.12 H cut into the left edge, centred at 0.68 H (the wordmark's own proportions).
+    const tag = (x, y, w, h) => {
+      const r = h / 8, n = 0.12 * h, cy = y + 0.68 * h;
+      return `M${f(x + r)},${f(y)}H${f(x + w - r)}A${f(r)},${f(r)} 0 0 1 ${f(x + w)},${f(y + r)}V${f(y + h - r)}A${f(r)},${f(r)} 0 0 1 ${f(x + w - r)},${f(y + h)}H${f(x + r)}A${f(r)},${f(r)} 0 0 1 ${f(x)},${f(y + h - r)}V${f(cy + n)}A${f(n)},${f(n)} 0 0 0 ${f(x)},${f(cy - n)}V${f(y + r)}A${f(r)},${f(r)} 0 0 1 ${f(x + r)},${f(y)}Z`;
+    };
+    const glyphs = {
+      drive: 'M4 5h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM13.5 10h1',
+      docs: 'M4 5h12M4 10h12M4 15h8',
+      spreadsheet: 'M4.5 3h11A1.5 1.5 0 0 1 17 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5v-11A1.5 1.5 0 0 1 4.5 3zM3 10h14M10 3v14',
+      presentation: 'M3.5 3h13A1.5 1.5 0 0 1 18 4.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 11.5v-7A1.5 1.5 0 0 1 3.5 3zM10 13v4M6 18h8',
+      email: 'M4 4h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 6l7 5 7-5',
+      calendar: 'M5 4h10a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM3 9h14M7 2v4M13 2v4',
+      talk: 'M4 4h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'
+    };
+    const products = [
+      ['drive', '#c11605'], ['docs', '#491c84'], ['spreadsheet', '#7d4e24'], ['presentation', '#00979e'],
+      ['email', '#02a324'], ['calendar', '#aa0059'], ['talk', '#0034aa']
+    ];
+    // Geometry per format. Desktop: band 300, the SVG is 1440 by 320 centred on the page; tabs 64 by 40 straddle the
+    // band edge (y 280). Phone: band 200, SVG 390 by 200; the tabs form a strip of 40 by 26 above the card (y 128).
+    const W = phone ? 390 : 1440, bandH = phone ? 200 : 300, H = phone ? 200 : 320;
+    const tabW = phone ? 40 : 64, tabH = phone ? 26 : 40, tabY = phone ? 128 : bandH - tabH / 2;
+    const glyphScale = phone ? 0.7 : 1;
+    const tabX = phone
+      ? [8, 52, 96, 140, 184, 228, 272]
+      : [96, 192, 288, 384, 992, 1088, 1184];
+    const tabs = products.map(([name, color], i) => ({
+      d: tag(tabX[i], tabY, tabW, tabH), color, glyph: glyphs[name],
+      gx: f(tabX[i] + tabW / 2 - 10 * glyphScale), gy: f(tabY + tabH / 2 - 10 * glyphScale)
+    }));
+    // The field: tag outlines 48 by 28 on a 64 by 40 pitch, odd rows shifted 32. The pattern tile is 64 by 80 and
+    // holds one even-row tag and the shifted row drawn twice so it wraps.
+    const tileA = tag(8, 6, 48, 28), tileB = tag(40, 46, 48, 28), tileC = tag(-24, 46, 48, 28);
+    const fieldX = phone ? -13 : 0, fieldY = 0;
+    const cell = (col, row) => ({ x: fieldX + 8 + col * 64 + (row % 2 ? 32 : 0), y: 6 + row * 40 });
+    // Twenty fills on a fixed 12 s schedule, in the colour of the nearest product; behind the card the brand blue.
+    const nearest = (x) => {
+      if (!phone && x > 470 && x < 970) return '#1570ef';
+      let best = 0, bd = Infinity;
+      tabX.forEach((tx, i) => { const d = Math.abs(tx + tabW / 2 - x); if (d < bd) { bd = d; best = i; } });
+      return products[best][1];
+    };
+    const desk = [[0, 1], [3, 4], [1, 5], [5, 2], [2, 3], [7, 6], [4, 0], [9, 3], [11, 5], [8, 1], [13, 4], [16, 2], [15, 6], [18, 1], [20, 4], [17, 3], [21, 6], [19, 0], [14, 1], [12, 6]];
+    const ph = [[0, 0], [0, 1], [4, 2], [1, 3], [5, 0], [5, 1], [6, 2], [0, 3], [4, 0], [2, 2], [6, 0], [1, 1]];
+    const picks = phone ? ph : desk;
+    const fills = picks.map(([col, row], i) => {
+      const c = cell(col, row);
+      return { d: tag(c.x, c.y, 48, 28), color: nearest(c.x + 24), delay: f(-(i * 12 / picks.length)) + 's' };
+    });
+    const stillPicks = phone ? [[0, 0], [4, 2], [6, 0]] : [[1, 5], [4, 0], [5, 2], [16, 2], [19, 0]];
+    const stills = stillPicks.map(([col, row]) => { const c = cell(col, row); return { d: tag(c.x, c.y, 48, 28), color: nearest(c.x + 24) }; });
+    return {
+      theme, uid, tabs, fills, stills, tileA, tileB, tileC, fieldX: f(fieldX), fieldY: f(fieldY), glyphScale: f(glyphScale),
+      sigW: W, sigH: H, bandH, sigWidth: W + 'px', sigHeight: H + 'px',
+      pageHeight: phone ? '940px' : '1020px', bandHeight: bandH + 'px', logoTop: phone ? '40px' : '64px', logoHeight: phone ? '40px' : '48px',
+      wrapperTop: phone ? '96px' : '56px', cardWidth: phone ? '390px' : '422px',
+      euRight: phone ? '8px' : '48px', euTop: phone ? '128px' : '280px', euWidth: phone ? '52px' : '96px', euHeight: phone ? '26px' : '40px', euFont: phone ? '13px' : '18px'
+    };
+  }
+}
+</script>
+</body>
+</html>

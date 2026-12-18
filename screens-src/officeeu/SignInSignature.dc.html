@@ -17,9 +17,9 @@ a{color:var(--oe-link)}
 :is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
 :where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
 /* The label line: the whole page is the folder world. The navy band is the edge of a folder, with a few large tags
-   on it for depth. The seven products hang on the edge as coloured tabs, and at the right end of the line hangs the
-   yellow EU tag. Below the edge is the desk: three large pale tags at the back (the card lies on one of them) and
-   five solid product tags that sway gently (rotate 1.4 deg either way, 8 s). One 16 s cycle: the seven tabs on the
+   in one row along it for depth. The seven products hang on the edge as coloured tabs, and at the right end of the
+   line hangs the yellow EU tag. Below the edge is the desk: many small pale tags at the back, varied and overlapping,
+   none under the card, and five solid product tags that sway gently (rotate 1.4 deg either way, 8 s). One 16 s cycle: the seven tabs on the
    edge light up in turn, 1.4 s apart (scale 1 to 1.14 and a white glint), the EU tag stamps at 11.2 s (scale 1 to
    1.16 and a yellow ring that grows out of it), and at that moment every product tag on the desk gets its small
    yellow EU chip, which stays until 15 s and fades before the cycle starts again. Only transform and opacity move;
@@ -137,17 +137,21 @@ class Component extends DCLogic {
       d: tag(tabX[i], tabY, tabW, tabH), color, glyph: glyphs[name], delay: f(i * 1.4) + 's',
       gx: f(tabX[i] + tabW / 2 - 10 * glyphScale), gy: f(tabY + tabH / 2 - 10 * glyphScale)
     }));
-    // On the band: a few large tags, outlines and one or two raised in the lighter navy, for depth behind the logo.
+    // On the band: one row of large tags along the folder edge, bottom-aligned 30 px above the tabs, on a fixed pitch:
+    // outline, raised, [the card], raised, outline. The logo sits centred above the gap.
     const bandShapes = (phone
-      ? [['oe-outline', -60, 14, 250, 150], ['oe-raised', 236, -24, 190, 114], ['oe-outline', 300, 120, 140, 84]]
-      : [['oe-outline', -90, 26, 430, 262], ['oe-raised', 258, 118, 230, 140], ['oe-raised', 952, 52, 190, 116], ['oe-outline', 1130, -46, 310, 190], ['oe-outline', 1318, 178, 150, 92]]
+      ? [['oe-outline', -30, 28, 150, 92], ['oe-raised', 270, 28, 150, 92]]
+      : [['oe-outline', 24, 126, 200, 124], ['oe-raised', 264, 126, 200, 124], ['oe-raised', 976, 126, 200, 124], ['oe-outline', 1216, 126, 200, 124]]
     ).map(([cls, x, y, w, h]) => ({ cls, d: tag(x, y, w, h) }));
-    // On the desk: three large pale tags at the back (the card lies on one of them) and five solid tags that sway.
+    // On the desk: many small pale tags at the back, varied in size and overlapping, none under the card, and five
+    // solid tags that sway. A pale tag marked 1 carries an EU chip (so every product is labelled once).
     const P = Object.fromEntries(products);
-    const pales = (phone
-      ? [[44, 640, 302, 186, P.presentation]]
-      : [[40, 380, 340, 210, P.drive], [520, 660, 300, 185, P.presentation], [1090, 520, 300, 185, P.calendar]]
-    ).map(([x, y, w, h, color]) => ({ d: tag(x, y, w, h), color, x, y, w, h }));
+    const paleSpec = phone
+      ? [[120, 720, 120, 74, 'presentation', 0], [200, 800, 100, 62, 'drive', 1], [40, 830, 90, 56, 'calendar', 0]]
+      : [[36, 352, 190, 118, 'drive', 1], [170, 412, 150, 93, 'email', 0], [330, 560, 130, 80, 'calendar', 1], [40, 600, 170, 105, 'talk', 0],
+         [230, 760, 160, 99, 'drive', 0], [400, 840, 120, 74, 'presentation', 0], [600, 760, 150, 93, 'email', 0], [760, 820, 120, 74, 'talk', 0],
+         [960, 520, 170, 105, 'docs', 0], [1120, 480, 190, 118, 'spreadsheet', 0], [1240, 620, 150, 93, 'drive', 0], [980, 700, 140, 86, 'calendar', 0], [1060, 880, 160, 99, 'presentation', 0]];
+    const pales = paleSpec.map(([x, y, w, h, name, chip]) => ({ d: tag(x, y, w, h), color: P[name], x, y, w, h, name, chip }));
     const solidSpec = phone
       ? [['docs', 20, 740, 100, 62, '-2s'], ['talk', 270, 760, 100, 62, '-5s']]
       : [['docs', 250, 640, 136, 85, '-1s'], ['spreadsheet', 100, 820, 110, 69, '-3.5s'], ['presentation', 400, 470, 92, 58, '-6s'], ['email', 1010, 400, 120, 75, '-2.5s'], ['talk', 1180, 780, 150, 94, '-4.5s']];
@@ -156,7 +160,7 @@ class Component extends DCLogic {
       return { d: tag(x, y, w, h), color: P[name], glyph: glyphs[name], delay, gx: f(x + w / 2 - 10 * gs), gy: f(y + h / 2 - 10 * gs), gs: f(gs), x, y, w, h, name };
     });
     // The EU chips: a 36 by 22 yellow tag at the top right corner of every product tag on the desk, shown when the EU tag stamps.
-    const chipHosts = [...solids, ...pales.map((q, i) => ({ ...q, name: ['drive', 'presentation', 'calendar'][phone ? 0 : i] }))];
+    const chipHosts = [...solids, ...pales.filter((q) => q.chip)];
     const chips = chipHosts.map((h, i) => {
       const cw = phone ? 30 : 36, ch = phone ? 18 : 22, cx = h.x + h.w - cw + 10, cy = h.y - ch / 2;
       return { d: tag(cx, cy, cw, ch), tx: f(cx + cw / 2 + 1), ty: f(cy + ch / 2 + 4), delay: f(i * 0.08) + 's' };

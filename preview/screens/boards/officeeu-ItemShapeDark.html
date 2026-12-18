@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Huisstijl: de itemvorm, het label, in donkere modus</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<style>body{margin:0}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.oe-root{--oe-ground:var(--sc-work-ground, #fafafa);--oe-surface:#ffffff;--oe-soft:var(--sc-work-soft, #eff0f7);--oe-line:var(--sc-work-line, #e9eaeb);--oe-ink:var(--sc-work-ink, #181d27);--oe-text:var(--sc-work-text, #2e2e39);--oe-muted:var(--sc-work-muted, #535862);--oe-link:var(--sc-primary-deep, #175cd3);--oe-primary:var(--sc-primary, #1570ef);--oe-tint:var(--sc-primary-light, #eff8ff);--oe-tint-edge:var(--sc-primary-soft, #b2ddff);--oe-field:var(--sc-work-field, #717680);--oe-chip:var(--sc-work-chip, #f5f5f5);--oe-bar:var(--sc-site-ink, #020434);--oe-bar-raised:var(--sc-accent-deep, #1b1d49);--oe-navy:var(--sc-site-ink, #020434);--oe-yellow:var(--sc-highlight, #ffe600);--oe-focus:var(--sc-primary, #1570ef);--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);--oe-primary-text:#ffffff;--oe-mono:var(--sc-work-muted, #535862);font-family:var(--sc-font, 'Montserrat'),system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:var(--sc-site-border, #e4e4ef);--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-primary:#8cb9f7;--oe-primary-text:#111111;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:#2a2c6e;--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4);--oe-mono:#b8b9cc}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+/* The item shape: a square tag. Two declarations, no SVG: the corners are H/8 and a round notch of 0.12 H is
+   cut into the left edge at 0.68 H (the ellipse's two percentages make it a circle on a square box). This is
+   the pair ItemShape.buildmap.md hands thematiq as --thematiq-item-shape-radius and --thematiq-item-shape-mask. */
+.oe-tag{border-radius:12.5%;-webkit-mask-image:radial-gradient(ellipse 12% 12% at 0 68%,transparent 98.5%,#000 100%);mask-image:radial-gradient(ellipse 12% 12% at 0 68%,transparent 98.5%,#000 100%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;overflow:hidden}
+.oe-tag img{display:block;width:100%;height:100%;object-fit:cover}
+.oe-sheet{min-height:1560px;padding:56px 96px 64px;box-sizing:border-box;display:flex;flex-direction:column;gap:40px}
+.oe-head{display:flex;flex-direction:column;gap:8px;max-width:880px}
+.oe-head h1{margin:0;font-size:32px;line-height:40px;font-weight:600;color:var(--oe-navy)}
+.oe-head p{margin:0;font-size:16px;line-height:26px;color:var(--oe-text)}
+.oe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.oe-card{background:var(--oe-surface);border:1px solid var(--oe-line);border-radius:16px;box-shadow:var(--oe-shadow);padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.oe-card h2{margin:0;font-size:16px;line-height:24px;font-weight:600;color:var(--oe-ink)}
+.oe-card p{margin:0;font-size:13px;line-height:20px;color:var(--oe-muted)}
+.oe-card .oe-mono{font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;font-size:12px;color:var(--oe-mono);word-break:break-word}
+.oe-row{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.oe-spec{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--oe-muted)}
+.oe-av{background:var(--sc-primary, #1570ef);color:#ffffff;font-weight:600}
+.oe-root[data-theme="dark"] .oe-av{background:#8cb9f7;color:#111111}
+/* the mini month of Calendar: 7 columns of 30 px buttons, today as the tag in the primary colour */
+.oe-month{display:grid;grid-template-columns:repeat(7,32px);gap:2px;font-size:12px;line-height:16px;color:var(--oe-text)}
+.oe-month span,.oe-month button{display:inline-flex;align-items:center;justify-content:center;height:32px;width:32px;padding:0;border:0;background:transparent;font:inherit;color:inherit;border-radius:12.5%}
+.oe-month .oe-wd{color:var(--oe-muted);font-weight:600;font-size:11px}
+.oe-month .oe-today{background:var(--oe-primary);color:var(--oe-primary-text);font-weight:700}
+.oe-dayhead{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--oe-muted);font-weight:600;letter-spacing:0.04em;text-transform:uppercase}
+.oe-dayhead .oe-today{width:32px;height:32px;font-size:17px;font-weight:700;background:var(--oe-primary);color:var(--oe-primary-text);letter-spacing:0;text-transform:none}
+/* a Files row: the icon tile 32 px in the folder blue; a Files sidebar figure 96 px */
+.oe-filerow{display:flex;align-items:center;gap:12px;height:56px;padding:0 12px;border-bottom:1px solid var(--oe-line);font-size:14px;color:var(--oe-ink)}
+.oe-filerow .oe-meta{margin-left:auto;font-size:13px;color:var(--oe-muted)}
+.oe-filetile{background:var(--sc-primary, #1570ef);color:#ffffff}
+.oe-filetile.oe-doc{background:#491c84}
+.oe-filetile.oe-sheet-tile{background:#7d4e24}
+.oe-filetile.oe-pdf{background:#c11605}
+.oe-root[data-theme="dark"] .oe-filetile{color:#ffffff}
+/* a list: the tag as a 10 px marker; a numbered list: the tag as the 20 px number ground */
+.oe-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:22px;color:var(--oe-text)}
+.oe-list li{display:flex;align-items:center;gap:12px}
+.oe-bullet{width:10px;height:10px;background:var(--oe-primary)}
+.oe-num{width:22px;height:22px;background:var(--oe-primary);color:var(--oe-primary-text);font-size:12px;font-weight:700}
+/* a notification: the icon ground 40 px in the app's colour, the avatar 32 px with a 12 px status tag */
+.oe-notif{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:10px;background:var(--oe-soft)}
+.oe-notif .oe-txt{display:flex;flex-direction:column;gap:2px;font-size:14px;line-height:20px;color:var(--oe-ink)}
+.oe-notif .oe-txt small{font-size:12px;color:var(--oe-muted)}
+.oe-status{position:relative;display:inline-flex}
+.oe-status .oe-dot{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;background:#02a324;box-shadow:0 0 0 2px var(--oe-surface)}
+.oe-root[data-theme="dark"] .oe-status .oe-dot{box-shadow:0 0 0 2px var(--oe-surface)}
+.oe-root[data-theme="dark"] .oe-notif .oe-dot{box-shadow:0 0 0 2px var(--oe-soft)}
+/* the geometry card: the tag drawn large with its measures */
+.oe-geo{display:flex;gap:24px;align-items:flex-start}
+.oe-geo svg{display:block;flex:none}
+.oe-geo .oe-measures{display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:20px;color:var(--oe-text)}
+.oe-geo .oe-measures b{font-weight:600;color:var(--oe-ink)}
+.oe-rule{font-size:13px;line-height:20px;color:var(--oe-muted);display:flex;flex-direction:column;gap:4px}
+.oe-rule b{color:var(--oe-ink);font-weight:600}
+.oe-never{display:flex;gap:16px;align-items:center}
+.oe-never .oe-hex{width:32px;height:36px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--oe-field);opacity:0.5;flex:none}
+.oe-never .oe-arrow{font-size:20px;color:var(--oe-muted)}
+.oe-root[data-theme="dark"] .oe-geo text{fill:var(--sc-site-border, #e4e4ef)}
+.oe-root[data-theme="dark"] .oe-geo .oe-geo-line{stroke:#b8b9cc}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="ItemShapeDark">
+
+<div style="width: 1440px">
+
+<div class="oe-root oe-sheet" data-theme="dark">
+  <header class="oe-head">
+    <h1>De itemvorm van Office EU: het label</h1>
+    <p>Het label uit het woordmerk, een rechthoek met ronde hoeken en een ronde inkeping links, is de vorm van elk item in de werkplek van Office EU. Het vervangt de zeshoek van Conduction op avatars, op het vandaag-teken van de agenda, op bestandstegels, op lijsttekens en onder het pictogram van een melding. Hoeken H/8, inkeping 0,12 H op 0,68 H van boven, nooit gespiegeld, nooit gedraaid.</p>
+  </header>
+  <div class="oe-grid">
+    <section class="oe-card" aria-labelledby="geo-k">
+      <h2 id="geo-k">De constructie</h2>
+      <div class="oe-geo">
+        <svg width="200" height="160" viewbox="0 0 200 160" aria-hidden="true">
+          <path d="M32.5,24H187.5A12.5,12.5 0 0 1 200,36.5V111.5A12.5,12.5 0 0 1 187.5,124H32.5A12.5,12.5 0 0 1 20,111.5V104A12,12 0 0 0 20,80V36.5A12.5,12.5 0 0 1 32.5,24Z" fill="#ffe600" style="fill:var(--sc-highlight, #ffe600)"></path>
+          <text x="112" y="88" font-family="Montserrat, system-ui, sans-serif" font-size="40" font-weight="700" fill="#020434" text-anchor="middle" style="fill:var(--sc-site-ink, #020434)">EU</text>
+          <g class="oe-geo-line" stroke="#535862" stroke-width="1" stroke-dasharray="3 3" fill="none" style="stroke:var(--sc-work-muted, #535862)">
+            <line x1="20" y1="124" x2="20" y2="156"></line>
+            <line x1="200" y1="124" x2="200" y2="156"></line>
+            <line x1="20" y1="150" x2="200" y2="150"></line>
+          </g>
+          <text x="110" y="146" font-family="Montserrat, system-ui, sans-serif" font-size="11" fill="#535862" text-anchor="middle" style="fill:var(--sc-work-muted, #535862)">W = 180</text>
+          <text x="6" y="15" font-family="Montserrat, system-ui, sans-serif" font-size="11" fill="#535862" style="fill:var(--sc-work-muted, #535862)">r = H/8</text>
+          <text x="46" y="99" font-family="Montserrat, system-ui, sans-serif" font-size="11" fill="#535862" style="fill:var(--sc-work-muted, #535862)">0,12 H</text>
+        </svg>
+        <div class="oe-measures">
+          <span><b>Hoeken</b> H/8: 3 px op 24, 4 px op 32, 5 px op 40, 6 px op 48</span>
+          <span><b>Inkeping</b> een cirkel van 0,12 H op de linkerrand, middelpunt op 0,68 H</span>
+          <span><b>CSS, vierkant</b> border-radius 12.5% en een mask-image radial-gradient(ellipse 12% 12% at 0 68%, transparent 98.5%, #000 100%)</span>
+          <span><b>SVG, elk formaat</b> het pad uit Concept.md</span>
+        </div>
+      </div>
+      <div class="oe-never"><span class="oe-hex" aria-hidden="true"></span><span class="oe-arrow" aria-hidden="true">→</span><span class="oe-tag oe-av" style="width: 32px; height: 32px" aria-hidden="true"></span><span class="oe-rule"><b>Nooit meer de zeshoek</b>elke clip-path polygon(50% 0, 100% 25%, …) in de set wordt het label</span></div>
+    </section>
+    <section class="oe-card" aria-labelledby="av-k">
+      <h2 id="av-k">Avatars</h2>
+      <p>Contactpersonen, Talk, Mail, Deck, Tabellen en de voorvertoning in Instellingen: de avatar is een label met de initialen of de foto.</p>
+      <div class="oe-row">
+        <div class="oe-spec"><span class="oe-tag oe-av" style="width: 24px; height: 24px; font-size: 10px" aria-hidden="true">YA</span>24</div>
+        <div class="oe-spec"><span class="oe-tag oe-av" style="width: 32px; height: 32px; font-size: 13px" aria-hidden="true">YA</span>32</div>
+        <div class="oe-spec"><span class="oe-tag oe-av" style="width: 44px; height: 44px; font-size: 17px" aria-hidden="true">YA</span>44</div>
+        <div class="oe-spec"><span class="oe-tag" style="width: 64px; height: 64px; background: linear-gradient(135deg, #7d4e24, #c11605 60%, var(--sc-highlight, #ffe600))" aria-hidden="true"></span>64 met foto</div>
+        <div class="oe-spec"><span class="oe-status"><span class="oe-tag oe-av" style="width: 32px; height: 32px; font-size: 13px" aria-hidden="true">LB</span><span class="oe-tag oe-dot" aria-hidden="true"></span></span>32 met status</div>
+      </div>
+      <p class="oe-mono">.avatardiv, .avatardiv img, .contact-header-avatar__photo, .preview-card__avatar, .avatardiv__user-status</p>
+    </section>
+    <section class="oe-card" aria-labelledby="cal-k">
+      <h2 id="cal-k">Agenda: vandaag</h2>
+      <p>De minimaand in de app-navigatie en de dagkop van de week: het dagnummer van vandaag staat op een label in de primaire kleur.</p>
+      <div class="oe-month" role="img" aria-label="Minimaand december 2026 met vandaag, 18 december, als label">
+        <span class="oe-wd" aria-hidden="true">ma</span><span class="oe-wd" aria-hidden="true">di</span><span class="oe-wd" aria-hidden="true">wo</span><span class="oe-wd" aria-hidden="true">do</span><span class="oe-wd" aria-hidden="true">vr</span><span class="oe-wd" aria-hidden="true">za</span><span class="oe-wd" aria-hidden="true">zo</span>
+        <span aria-hidden="true">7</span><span aria-hidden="true">8</span><span aria-hidden="true">9</span><span aria-hidden="true">10</span><span aria-hidden="true">11</span><span aria-hidden="true">12</span><span aria-hidden="true">13</span>
+        <span aria-hidden="true">14</span><span aria-hidden="true">15</span><span aria-hidden="true">16</span><span aria-hidden="true">17</span><span class="oe-tag oe-today" aria-hidden="true">18</span><span aria-hidden="true">19</span><span aria-hidden="true">20</span>
+      </div>
+      <div class="oe-dayhead"><span class="oe-tag oe-today" aria-hidden="true">18</span><span>vr 18 dec</span></div>
+      <p class="oe-mono">button[data-thematiq-today] 32 × 32 (was 30 × 34), .fc-day-today .thematiq-day-number 32 × 32 (was 32 × 37)</p>
+    </section>
+    <section class="oe-card" aria-labelledby="files-k">
+      <h2 id="files-k">Bestanden: de tegel</h2>
+      <p>Het pictogram van een rij in de lijst staat op een label van 32 px in de kleur van het type; de figuur in de zijbalk op 96 px.</p>
+      <div>
+        <div class="oe-filerow"><span class="oe-tag oe-filetile" style="width: 32px; height: 32px" aria-hidden="true"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg></span>Offertes 2026<span class="oe-meta">12 bestanden</span></div>
+        <div class="oe-filerow"><span class="oe-tag oe-filetile oe-doc" style="width: 32px; height: 32px" aria-hidden="true"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 7h12M6 12h12M6 17h7"></path></svg></span>Voorstel migratie.docx<span class="oe-meta">214 kB</span></div>
+        <div class="oe-filerow"><span class="oe-tag oe-filetile oe-sheet-tile" style="width: 32px; height: 32px" aria-hidden="true"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 5h14v14H5zM5 12h14M12 5v14"></path></svg></span>Licenties.xlsx<span class="oe-meta">48 kB</span></div>
+      </div>
+      <div class="oe-row"><div class="oe-spec"><span class="oe-tag oe-filetile oe-pdf" style="width: 96px; height: 96px" aria-hidden="true"><svg width="44" height="44" viewbox="0 0 24 24" fill="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm-1 7V3.5L18.5 9H13z"></path></svg></span>zijbalkfiguur 96</div></div>
+      <p class="oe-mono">tr.files-list__row .files-list__row-icon, .app-sidebar-header__figure, .file-picker__name-container &gt; :first-child</p>
+    </section>
+    <section class="oe-card" aria-labelledby="list-k">
+      <h2 id="list-k">Lijsttekens</h2>
+      <p>Een opsomming in Talk en in Notities krijgt een label van 10 px als teken; een genummerde lijst en de kop van een takenlijst een label van 22 px met het cijfer.</p>
+      <ul class="oe-list" aria-label="Voorbeeld van een opsomming">
+        <li><span class="oe-tag oe-bullet" aria-hidden="true"></span>Agenda delen met het team</li>
+        <li><span class="oe-tag oe-bullet" aria-hidden="true"></span>Migratie vanuit Microsoft 365 plannen</li>
+        <li><span class="oe-tag oe-bullet" aria-hidden="true"></span>Licenties controleren</li>
+      </ul>
+      <ol class="oe-list" aria-label="Voorbeeld van een genummerde lijst">
+        <li><span class="oe-tag oe-num" aria-hidden="true">1</span>Account aanmaken</li>
+        <li><span class="oe-tag oe-num" aria-hidden="true">2</span>Bestanden overzetten</li>
+        <li><span class="oe-tag oe-num" aria-hidden="true">3</span>Team uitnodigen</li>
+      </ol>
+      <p class="oe-mono">.rich-text--wrapper-markdown ul &gt; li::before 10 × 10, ol &gt; li::before 22 × 22, .heading__icon-bullet, .board-list-bullet, .board-bullet, .labels li::before</p>
+    </section>
+    <section class="oe-card" aria-labelledby="notif-k">
+      <h2 id="notif-k">Meldingen</h2>
+      <p>Onder het pictogram van een melding ligt een label van 40 px in de kleur van de app; de avatar erin is 32 px met een statuslabel van 12 px.</p>
+      <div class="oe-notif">
+        <span class="oe-tag" style="width: 40px; height: 40px; background: #0034aa; color: #ffffff" aria-hidden="true"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"></path></svg></span>
+        <div class="oe-txt"><span><strong>Lena Bakker</strong> noemde je in Klantteam</span><small>Talk · 5 minuten geleden</small></div>
+      </div>
+      <div class="oe-notif">
+        <span class="oe-tag" style="width: 40px; height: 40px; background: #aa0059; color: #ffffff" aria-hidden="true"><svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4"></path></svg></span>
+        <div class="oe-txt"><span><strong>Kwartaalgesprek</strong> begint over 15 minuten</span><small>Agenda · vandaag 14:00</small></div>
+      </div>
+      <div class="oe-notif">
+        <span class="oe-status"><span class="oe-tag oe-av" style="width: 32px; height: 32px; font-size: 13px" aria-hidden="true">YA</span><span class="oe-tag oe-dot" aria-hidden="true"></span></span>
+        <div class="oe-txt"><span><strong>Youssef Achahbar</strong> deelde Offertes 2026 met je</span><small>Bestanden · gisteren</small></div>
+      </div>
+      <p class="oe-mono">.notification .notification-icon, .notification .avatardiv, .avatardiv__user-status</p>
+    </section>
+  </div>
+</div>
+</div>
+</div>
+</body>
+</html>

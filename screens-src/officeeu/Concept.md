@@ -4,7 +4,7 @@ The graphic concept behind the signature sign-in (`SignInSignature`, `SignInSign
 
 ## The idea
 
-Office EU's wordmark is a sentence: the word "Office", then a yellow label that says "EU". The label is a tag with a round notch on its left edge, the hole a string goes through. Office EU puts that tag on everything it offers: a file in EU Drive, a document, a sheet, a slide deck, a mail, an appointment, a call. The promise of the product is the label: whatever you make here is made, stored and kept in the EU. So the concept is **the label line**: a navy band across the top of the page, the edge of a folder, with the seven products hanging on that edge as coloured tabs, and at the end of the line, where the brand's tag line already ends in a yellow block, the yellow EU tag itself. Read left to right the page says what the wordmark says: Office, then EU.
+Office EU's wordmark is a sentence: the word "Office", then a yellow label that says "EU". The label is a tag with a round notch on its left edge, the hole a string goes through. Office EU puts that tag on everything it offers: a file in EU Drive, a document, a sheet, a slide deck, a mail, an appointment, a call. The promise of the product is the label: whatever you make here is made, stored and kept in the EU. So the concept is **the label line**: a navy band across the top of the page, the edge of a folder, with the seven products hanging on that edge as coloured tabs, at the end of the line, where the brand's tag line already ends in a yellow block, the yellow EU tag itself, and below the edge the desk, where large tags lie at several depths and the card rests on one of them. Read left to right the page says what the wordmark says: Office, then EU.
 
 It is Office EU's and nobody else's for three reasons. The shape is the brand's own mark, lifted from the wordmark and the product icon (both carry the notch at 68 % of the height), not a geometric figure a design system picked. The colours are the seven product colours office.eu publishes, which no other brand in the fleet has. And the story is the company's: a suite under European law. Nothing of the Conduction hexagon remains: not the pointy top, not the grid, not the ring.
 
@@ -20,7 +20,7 @@ As an SVG path for a tag at (x, y): `M x+r,y H x+W-r A r r 0 0 1 x+W,y+r V y+H-r
 
 As CSS, for a square element, no SVG needed: `border-radius: 12.5%` plus `mask-image: radial-gradient(ellipse 12% 12% at 0 68%, transparent 99%, #000 100%)` (the ellipse's two percentages make it a circle on a square box). That pair is the item-shape token; `ItemShape.buildmap.md` carries it.
 
-**The field.** On the navy band the tag repeats as a texture: outlines 48 by 28 on a 64 by 40 pitch, every second row shifted half a pitch, 1 px stroke in the raised navy `#1b1d49` on `#020434`. The texture is quiet on purpose: the white wordmark on the raised navy is still 16 : 1, and the field says "everything here carries a label" without competing with the form.
+**The world.** The whole page is the folder. On the band a few large tags lie for depth: two or three outlines (2 px, `#2b2d64` on `#020434`) and two raised solids in `#1b1d49`, 150 to 430 px wide, partly off the edge. Below the edge is the desk: three large pale tags at the back (a product colour at 12 %, 300 to 340 px wide; the card lies on the teal one) and five solid product tags of 92 to 150 px with their white glyph and a soft shadow, laid out left and right of the card down to the footer. Scale says depth: the biggest and palest are farthest.
 
 **The tabs.** Seven tags of 64 by 40 straddle the band's bottom edge, half on the navy, half on the light ground, like the labels on a folder: EU Drive `#c11605`, EU Docs `#491c84`, EU Spreadsheet `#7d4e24`, EU Presentation `#00979e` on the left of the card; EU Email `#02a324`, EU Calendar `#aa0059`, EU Talk `#0034aa` on the right; each with its white 20 px glyph. The glyphs are decorative (the tabs are `aria-hidden`); the two lightest colours, teal and green, keep white at 3.4 : 1 and 3.5 : 1, enough for a graphic, never used for text.
 
@@ -39,14 +39,16 @@ As CSS, for a square element, no SVG needed: `border-radius: 12.5%` plus `mask-i
 
 ## What loops, and how
 
-Two motions, both ambient, neither a loader.
+One cycle of 16 s, and a sway underneath it. Neither is a loader: nothing travels along a line and nothing spins.
 
-1. **Work being labelled** (period 12 s). Twenty tags in the field fill for a moment in the colour of the nearest product and fade again: a file saved in Drive on the left, a mail sent on the right. Each fill is `fill-opacity` 0 → 0.55 in 0.72 s, held 1.9 s, back to 0 in 1 s (`ease-in-out`), on its own delay inside the 12 s cycle, so two or three are lit at any moment and nothing travels. The schedule is fixed, so the loop is seamless and the same every time. No single region changes more than twice in 12 s; the page as a whole never changes more than once a second, far under the three flashes a second limit.
-2. **The tag is pressed on** (period 6 s). The yellow EU tag settles once every six seconds: `transform: scale(1) → 1.04 → 1` over 1.2 s, `cubic-bezier(.2, .8, .2, 1)` out and `ease-in` back, then rest. The navy "EU" moves with its tag, so the contrast never changes.
+1. **The sway** (8 s, continuous). The five solid tags on the desk rotate 1.4 degrees either way around their top edge, `ease-in-out`, each on its own phase, like labels hung on a wall when a door opens.
+2. **The products are gathered** (0 to 9.8 s). The seven tabs on the edge light up in turn, 1.4 s apart: `transform: scale(1) → 1.14 → 1` over 0.9 s with a white glint (`opacity` 0 → 0.4 → 0) on the tab.
+3. **The EU tag stamps** (11.2 s). The yellow tag presses once, `scale(1) → 1.16 → 1` over 0.8 s, and a yellow ring in its own shape grows out of it to 1.9 times and fades (1.2 s).
+4. **Everything is labelled** (11.4 to 15 s). At the stamp, every product tag on the desk gets its small yellow EU chip (36 by 22, "EU" in navy), `opacity` 0 → 1 in 0.5 s, 80 ms apart; the chips hold until 15 s and fade in 0.6 s, so the cycle starts clean.
 
-Only `fill-opacity`, `opacity` and `transform` animate. The form, the logo and the footer never move. Nothing passes behind a field.
+Only `transform` and `opacity` animate. The form, the logo and the footer never move. No region changes more than twice in a cycle; across the page nothing changes more than once a second, far under the three flashes a second limit.
 
-**The still frame** (`prefers-reduced-motion: reduce`, and `--brand-motion: off`): the field, the seven tabs and the EU tag as drawn, with five field tags filled at 45 % (Drive, Docs, Presentation on the left; Email, Calendar on the right) so the still looks finished, not stopped.
+**The still frame** (`prefers-reduced-motion: reduce`, and `--brand-motion: off`): the world as drawn, no sway, no stamp, and every EU chip simply on: the finished state of the cycle, not a stopped one.
 
 ## The item shape
 

@@ -504,3 +504,38 @@ export async function applyInjection(page, injection) {
 	if (injection.css) await page.addStyleTag({ content: injection.css })
 	await page.waitForTimeout(500)
 }
+
+/**
+ * The sign-in forms shown on the page: a visible password field with a visible account field (user name or e-mail)
+ * in the same form, or within a few levels above it when there is no form element. A change-password form (old and
+ * new password, no account field) is not one. Runs in the page.
+ *
+ * compdiff fails a row whose live page shows a sign-in form while its board draws none: the sign-in (Nextcloud's, or
+ * a portal's through --steps) did not take, and the board would otherwise be compared with the sign-in page, which
+ * reads as a page with every card missing rather than as a failed measurement.
+ *
+ * @return {Array<string>} One label per sign-in form: the account field's name or id.
+ */
+export function signInForms() {
+	const shown = (e) => {
+		const r = e.getBoundingClientRect(), cs = getComputedStyle(e)
+		return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05
+	}
+	const accountField = 'input[type="email"], input[type="text"], input:not([type]), input[autocomplete="username"], input[name="user"]'
+	const found = []
+	const seen = new Set()
+	for (const pw of document.querySelectorAll('input[type="password"]')) {
+		if (!shown(pw)) continue
+		let scope = pw.form
+		if (!scope) {
+			scope = pw.parentElement
+			for (let i = 0; i < 4 && scope && scope.parentElement && ![...scope.querySelectorAll(accountField)].some(shown); i++) scope = scope.parentElement
+		}
+		if (!scope || seen.has(scope)) continue
+		const account = [...scope.querySelectorAll(accountField)].find(shown)
+		if (!account) continue
+		seen.add(scope)
+		found.push(account.getAttribute('name') || account.id || account.type || 'input')
+	}
+	return found
+}

@@ -58,7 +58,7 @@ import { cropToFrame } from './frame.mjs'
 import { collapseExempt, parseExempt } from './exempt.mjs'
 import { cutToRegion, findBoardRegion, liveViewportGrowth, parseRegion, regionExemptKinds, regionId } from './region.mjs'
 import { presenceWrite, presentAs } from './presence.mjs'
-import { accountFor, applyInjection, browserEnv, chunks, focusRingsOff, leaveClosedSelect, loadingIndicators, logIn, markIgnored, onLoginPage, parkPointer, readInjection, readMethods, readPosts, resetScroll, retryOnce, routeId, sessionEntries, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
+import { accountFor, applyInjection, browserEnv, chunks, focusRingsOff, leaveClosedSelect, loadingIndicators, logIn, markIgnored, onLoginPage, parkPointer, readInjection, readMethods, readPosts, resetScroll, retryOnce, routeId, sessionEntries, signInForms, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 /** A setup error: reported in one line, exit 2. */
@@ -337,6 +337,13 @@ try {
 		await waitForQuiet(lpage, requests, { min: 500, max: 10000, quiet: 1500 })
 	}
 	lap('tables')
+	// A board of a signed-in page compared with a sign-in form measures nothing: fail the row instead (live.mjs
+	// signInForms). The live screenshot is kept, so the report shows which page was reached.
+	const liveSignIn = await lpage.evaluate(signInForms).catch(() => [])
+	if (liveSignIn.length && !(await bpage.evaluate(signInForms).catch(() => [])).length) {
+		await lpage.screenshot({ path: path.join(out, `${id}-live.png`), clip: { x: 0, y: 0, width, height: boardHeight } }).catch(() => {})
+		throw new SetupError(`${id}: the live page still shows a sign-in form (${liveSignIn.join(', ')}) where the board draws a signed-in page; the sign-in did not take, so nothing is measured${blocked.length ? `. Refused writes: ${blocked.slice(0, 5).join('; ')}` : ''}`)
+	}
 	if (args['keep-scroll'] !== 'true' && (await resetScroll(lpage)) > 0) await lpage.waitForTimeout(500)
 	await waitForTransitions(lpage).catch(() => {})
 	exempted.live = await lpage.evaluate(collapseExempt, exemptKinds)
@@ -464,6 +471,9 @@ try {
 } catch (e) {
 	console.error(e instanceof SetupError ? e.message : `compdiff error: ${e.stack || e.message}`)
 	process.exitCode = 2
+	// A report left by an earlier run in the same directory would stand in for this failed one (gate.mjs reads every
+	// <board>.json before results.jsonl's failure), so the board is reported as not measured instead.
+	for (const ext of ['json', 'md']) fs.rmSync(path.join(out, `${id}.${ext}`), { force: true })
 } finally {
 	await browser.close()
 }

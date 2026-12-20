@@ -89,9 +89,10 @@ section.cn-card:hover,.cn-card-t:hover{border-color:#8095bd}
       <button type="button" class="cn-btn-2" style="height: 36px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10Z"></path></svg>Widgets</button>
     </div>
 
-    <!-- One KPI row (Ruben, 20 Dec 2026): each figure opens the dashboard that carries its list (Service, Sales, Development). -->
-    <div class="cn-kpis" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px">
-      <sc-for list="{{ dash }}" as="k" hint-placeholder-count="4">
+    <!-- One KPI row (Ruben, 20 Dec 2026): each figure opens the dashboard that carries its list (Service, Sales, Development).
+         Five figures since hours-kpi-1220: "Uren deze week" first and wider (Launchpad's 12-column grid: 4 + 2 + 2 + 2 + 2). -->
+    <div class="cn-kpis" style="display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 20px">
+      <sc-for list="{{ dash }}" as="k" hint-placeholder-count="5">
         <a href="{{ k.href }}" class="cn-card cn-kpi" aria-label="{{ k.name }}">
           <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">{{ k.label }}</span><span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span></span>
           <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2"><span class="sl" aria-hidden="true">/</span>{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
@@ -138,7 +139,9 @@ class Component extends DCLogic {
     return {
       // a card with a total and a part that is a problem draws the total in green and the problem after it in red (Ruben, 15 Dec 2026)
       // one row (Ruben, 20 Dec 2026): Klanttickets and Omgevingen open Service, Leads opens Sales, Issues opens Development
+      // hours-kpi-1220 (Ruben, 20 Dec 2026): humaniq hours booked this ISO week by the viewer, over what is left of their contract hours (default 40)
       dash: [
+        { label: 'Uren deze week', value: '32', value2: '8', label2: 'nog te boeken', vInk: '#0a172f', note: 'geboekt van je 40 contracturen', state: 'Humaniq', hex: '#21468b', ink: '#1b3a75', href: '#', aria: '32 uur geboekt deze week, nog 8 te boeken van 40 contracturen', board: 'Urenregistratie' },
         { label: 'Klanttickets', value: '6', value2: '2', label2: 'over de SLA', vInk: '#0a172f', note: 'open op jouw naam', state: 'Service', hex: '#21468b', ink: '#1b3a75', href: 'LpService.dc.html', aria: '6 klanttickets open op jouw naam, waarvan 2 over de SLA', board: 'Service' },
         { label: 'Leads', value: '17', value2: '3', label2: 'over de sluitdatum', vInk: '#0a172f', note: 'open in de pijplijn', state: 'Sales', hex: '#21468b', ink: '#1b3a75', href: 'LpSales.dc.html', aria: '17 leads open in de pijplijn, waarvan 3 over de sluitdatum', board: 'Sales' },
         { label: 'Omgevingen', value: '31', value2: '2', label2: 'met storing', vInk: '#2c5a2a', note: 'actief bij klanten', state: 'Storing', hex: '#ae1c28', ink: '#8d1720', href: 'LpService.dc.html', aria: '31 omgevingen, waarvan 2 met storing', board: 'Service' },

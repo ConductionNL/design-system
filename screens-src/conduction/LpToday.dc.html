@@ -82,7 +82,23 @@ section.cn-card:hover,.cn-card-t:hover{border-color:#8095bd}
 <div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 1080px; display: flex; flex-direction: column">
   <dc-import name="Header" app="launchpad" active="Vandaag" placeholder="Zoek in de werkplek" hint-size="100%,64px"></dc-import>
   <main id="inhoud" style="flex: 1 1 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
-    <dc-import name="TodayFirst" date="Vrijdag 12 december · week 50" name-of="Noor" summary="{{ summaryLine }}" primary="Naar mijn issues" primary-href="Shell.dc.html" secondary="Mijn agenda" items="{{ first }}" hint-size="100%,272px"></dc-import>
+    <!-- Top row (Ruben, 20 Dec 2026, launchpad-board-fill-1220 addition 1): the today banner takes 8 of Launchpad's
+         12 columns and 4 rows (was full width, 5 rows); to its right the weather (2 columns) and the hours card of
+         hours-kpi-1220 (2 columns), which leaves the KPI row. -->
+    <div style="display: grid; grid-template-columns: 8fr 2fr 2fr; gap: 20px; align-items: stretch">
+      <dc-import name="TodayFirst" date="Vrijdag 12 december · week 50" name-of="Noor" summary="{{ summaryLine }}" primary="Naar mijn issues" primary-href="Shell.dc.html" secondary="Mijn agenda" items="{{ first }}" hint-size="100%,218px"></dc-import>
+      <section aria-label="Weer Amsterdam" class="cn-card" style="padding: 18px 20px; display: flex; flex-direction: column; justify-content: center; gap: 8px">
+        <span class="cn-eyebrow">Weer</span>
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="#c64e0b" aria-hidden="true"><path d="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z"></path></svg>
+        <span style="display: flex; align-items: baseline; gap: 8px"><strong style="font-size: 30px; font-weight: 700; line-height: 1.1; color: #0a172f">4 °C</strong><span style="font-size: 14px; color: #4d69a4">Helder</span></span>
+        <span style="font-size: 13px; color: #4d69a4">Amsterdam</span>
+      </section>
+      <a href="{{ hours.href }}" class="cn-card cn-kpi" aria-label="{{ hours.name }}" style="justify-content: center">
+        <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">{{ hours.label }}</span><span class="cn-status" style="color: {{ hours.ink }}"><span class="cn-hex" style="background: {{ hours.hex }}"></span>{{ hours.state }}</span></span>
+        <span class="v" style="color: {{ hours.vInk }}">{{ hours.value }}<span class="v2"><span class="sl" aria-hidden="true">/</span>{{ hours.value2 }}<small>{{ hours.label2 }}</small></span></span>
+        <span style="font-size: 13px; color: #4d69a4">{{ hours.note }}</span>
+      </a>
+    </div>
 
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
       <h2 class="cn-h" style="font-size: 18px">Mijn werkplek</h2>
@@ -90,9 +106,9 @@ section.cn-card:hover,.cn-card-t:hover{border-color:#8095bd}
     </div>
 
     <!-- One KPI row (Ruben, 20 Dec 2026): each figure opens the dashboard that carries its list (Service, Sales, Development).
-         Five figures since hours-kpi-1220: "Uren deze week" first and wider (Launchpad's 12-column grid: 4 + 2 + 2 + 2 + 2). -->
-    <div class="cn-kpis" style="display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 20px">
-      <sc-for list="{{ dash }}" as="k" hint-placeholder-count="5">
+         Four figures (3 columns each); "Uren deze week" moved to the top row (launchpad-board-fill-1220 addition 1). -->
+    <div class="cn-kpis" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px">
+      <sc-for list="{{ dash }}" as="k" hint-placeholder-count="4">
         <a href="{{ k.href }}" class="cn-card cn-kpi" aria-label="{{ k.name }}">
           <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">{{ k.label }}</span><span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span></span>
           <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2"><span class="sl" aria-hidden="true">/</span>{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
@@ -140,8 +156,9 @@ class Component extends DCLogic {
       // a card with a total and a part that is a problem draws the total in green and the problem after it in red (Ruben, 15 Dec 2026)
       // one row (Ruben, 20 Dec 2026): Klanttickets and Omgevingen open Service, Leads opens Sales, Issues opens Development
       // hours-kpi-1220 (Ruben, 20 Dec 2026): humaniq hours booked this ISO week by the viewer, over what is left of their contract hours (default 40)
+      // top row since launchpad-board-fill-1220 addition 1: 2 columns next to the weather
+      hours: ((h) => ({ ...h, name: h.label + ': ' + h.aria + '. Opent de urenregistratie' }))({ label: 'Uren deze week', value: '32', value2: '8', label2: 'nog te boeken', vInk: '#0a172f', note: 'van je 40 contracturen', state: 'Humaniq', hex: '#21468b', ink: '#1b3a75', href: '#', aria: '32 uur geboekt deze week, nog 8 te boeken van 40 contracturen' }),
       dash: [
-        { label: 'Uren deze week', value: '32', value2: '8', label2: 'nog te boeken', vInk: '#0a172f', note: 'geboekt van je 40 contracturen', state: 'Humaniq', hex: '#21468b', ink: '#1b3a75', href: '#', aria: '32 uur geboekt deze week, nog 8 te boeken van 40 contracturen', board: 'Urenregistratie' },
         { label: 'Klanttickets', value: '6', value2: '2', label2: 'over de SLA', vInk: '#0a172f', note: 'open op jouw naam', state: 'Service', hex: '#21468b', ink: '#1b3a75', href: 'LpService.dc.html', aria: '6 klanttickets open op jouw naam, waarvan 2 over de SLA', board: 'Service' },
         { label: 'Leads', value: '17', value2: '3', label2: 'over de sluitdatum', vInk: '#0a172f', note: 'open in de pijplijn', state: 'Sales', hex: '#21468b', ink: '#1b3a75', href: 'LpSales.dc.html', aria: '17 leads open in de pijplijn, waarvan 3 over de sluitdatum', board: 'Sales' },
         { label: 'Omgevingen', value: '31', value2: '2', label2: 'met storing', vInk: '#2c5a2a', note: 'actief bij klanten', state: 'Storing', hex: '#ae1c28', ink: '#8d1720', href: 'LpService.dc.html', aria: '31 omgevingen, waarvan 2 met storing', board: 'Service' },

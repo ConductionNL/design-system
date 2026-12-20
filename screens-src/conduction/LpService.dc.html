@@ -34,6 +34,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-kpi .v{font-size:30px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1;display:flex;align-items:baseline;gap:10px}
 .cn-kpi .v2{font-size:20px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:5px}
 .cn-kpi .v2 small{font-size:13px;font-weight:600;color:#8d1720}
+.cn-kpi .v2 .sl{font-weight:400;color:#4d69a4}
 .cn-kpi:hover{border-color:#8095bd}
 .cn-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 20px;border-top:1px solid #b6c2dd;color:#152d5c;font-size:14px}
 .cn-row strong{color:#0a172f;font-weight:600;display:block}
@@ -63,14 +64,16 @@ a{color:#21468b}a:hover{color:#c64e0b}
     </section>
 
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
-      <a href="#" class="cn-card cn-kpi" aria-label="Klanttickets: 6 open op jouw naam">
+      <!-- A second figure reads "n / m": the slash and the sub-count in the smaller size, only above 0.
+           Screen readers hear "6, waarvan 2 over de SLA". -->
+      <a href="#" class="cn-card cn-kpi" aria-label="Klanttickets: 6 open op jouw naam, waarvan 2 over de SLA">
         <span class="cn-eyebrow">Klanttickets</span>
-        <span class="v">6</span>
+        <span class="v">6<span class="v2"><span class="sl" aria-hidden="true">/</span>2<small>over de SLA</small></span></span>
         <span style="font-size: 13px; color: #4d69a4">open op jouw naam</span>
       </a>
-      <a href="LpEnvironments.dc.html" class="cn-card cn-kpi" aria-label="Omgevingen: 31 actief, 2 met storing">
+      <a href="LpEnvironments.dc.html" class="cn-card cn-kpi" aria-label="Omgevingen: 31 actief, waarvan 2 met een storing">
         <span class="cn-eyebrow">Omgevingen</span>
-        <span class="v" style="color: #2c5a2a">31<span class="v2">2<small>met een storing</small></span></span>
+        <span class="v" style="color: #2c5a2a">31<span class="v2"><span class="sl" aria-hidden="true">/</span>2<small>met een storing</small></span></span>
         <span style="font-size: 13px; color: #4d69a4">actief bij klanten</span>
       </a>
     </div>
@@ -85,7 +88,8 @@ a{color:#21468b}a:hover{color:#c64e0b}
       </section>
 
       <section class="cn-card" aria-labelledby="w-team">
-        <div class="cn-wh"><h2 id="w-team"><span class="cn-hex"></span>Team Dienstverlening</h2><a href="#" class="cn-more">Werkbord</a></div>
+        <!-- No orange hex: the mark only sits on a card that needs action (Klanttickets: a new or past-SLA ticket). -->
+        <div class="cn-wh"><h2 id="w-team">Team Dienstverlening</h2><a href="#" class="cn-more">Werkbord</a></div>
         <sc-for list="{{ team }}" as="m" hint-placeholder-count="4">
           <div class="cn-row" style="grid-template-columns: 36px 1fr auto"><span class="cn-hex" style="width: 36px; height: 41px; background: {{ m.bg }}; color: {{ m.ink }}; font-size: 12px; font-weight: 700">{{ m.initials }}</span><span><strong>{{ m.name }}</strong><span style="font-size: 13px; color: #4d69a4">{{ m.doing }}</span></span><span class="cn-status" style="color: {{ m.sInk }}"><span class="cn-hex" style="background: {{ m.sHex }}"></span>{{ m.state }}</span></div>
         </sc-for>

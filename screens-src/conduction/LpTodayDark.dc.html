@@ -47,6 +47,7 @@ a{color:#21468b}a:hover{color:#c64e0b}
 .cn-kpi .v{font-size:30px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .cn-kpi .v2{font-size:20px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:5px}
 .cn-kpi .v2 small{font-size:13px;font-weight:600;color:#8d1720}
+.cn-kpi .v2 .sl{font-weight:400;color:#b6c2dd}
 .cn-kpi .go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;margin-top:2px}
 .cn-kpi:hover .go{color:#c64e0b}
 .cn-issue{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;padding:11px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
@@ -107,7 +108,7 @@ body{background:#0a172f}
       <sc-for list="{{ dash }}" as="k" hint-placeholder-count="4">
         <a href="{{ k.href }}" class="cn-card cn-kpi" aria-label="{{ k.name }}">
           <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">{{ k.label }}</span><span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span></span>
-          <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2">{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
+          <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2"><span class="sl" aria-hidden="true">/</span>{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
           <span style="font-size: 13px; color: #4d69a4">{{ k.note }}</span>
           <span class="go">Dashboard {{ k.board }}<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></span>
         </a>
@@ -152,10 +153,10 @@ class Component extends DCLogic {
       // a card with a total and a part that is a problem draws the total in green and the problem after it in red (Ruben, 15 Dec 2026)
       // one row (Ruben, 20 Dec 2026): Klanttickets and Omgevingen open Service, Leads opens Sales, Issues opens Development
       dash: [
-        { label: 'Klanttickets', value: '6', value2: '', label2: '', vInk: '#ffffff', note: 'open op jouw naam', state: 'Service', hex: '#8095bd', ink: '#dce3f0', href: 'LpService.dc.html', aria: '6 klanttickets open op jouw naam', board: 'Service' },
-        { label: 'Leads', value: '17', value2: '', label2: '', vInk: '#ffffff', note: 'open in de pijplijn', state: 'Sales', hex: '#8095bd', ink: '#dce3f0', href: 'LpSales.dc.html', aria: '17 leads open in de pijplijn', board: 'Sales' },
-        { label: 'Omgevingen', value: '31', value2: '2', label2: 'met storing', vInk: '#7daa7c', note: 'actief bij klanten', state: 'Storing', hex: '#fab29c', ink: '#fab29c', href: 'LpService.dc.html', aria: '31 omgevingen, 2 met storing', board: 'Service' },
-        { label: 'Issues', value: '12', value2: '', label2: '', vInk: '#ffffff', note: 'open issues', state: 'Development', hex: '#8095bd', ink: '#dce3f0', href: 'LpDevelopment.dc.html', aria: '12 open issues', board: 'Development' }
+        { label: 'Klanttickets', value: '6', value2: '2', label2: 'over de SLA', vInk: '#ffffff', note: 'open op jouw naam', state: 'Service', hex: '#8095bd', ink: '#dce3f0', href: 'LpService.dc.html', aria: '6 klanttickets open op jouw naam, waarvan 2 over de SLA', board: 'Service' },
+        { label: 'Leads', value: '17', value2: '3', label2: 'over de sluitdatum', vInk: '#ffffff', note: 'open in de pijplijn', state: 'Sales', hex: '#8095bd', ink: '#dce3f0', href: 'LpSales.dc.html', aria: '17 leads open in de pijplijn, waarvan 3 over de sluitdatum', board: 'Sales' },
+        { label: 'Omgevingen', value: '31', value2: '2', label2: 'met storing', vInk: '#7daa7c', note: 'actief bij klanten', state: 'Storing', hex: '#fab29c', ink: '#fab29c', href: 'LpService.dc.html', aria: '31 omgevingen, waarvan 2 met storing', board: 'Service' },
+        { label: 'Issues', value: '12', value2: '1', label2: 'over de deadline', vInk: '#ffffff', note: 'open issues', state: 'Development', hex: '#8095bd', ink: '#dce3f0', href: 'LpDevelopment.dc.html', aria: '12 open issues, waarvan 1 over de deadline', board: 'Development' }
       ].map((k) => ({ ...k, name: k.label + ': ' + k.aria + '. Opent het dashboard ' + k.board })),
       // Nextcloud Mail's unread widget: sender, subject, time; unread in bold
       mail: [

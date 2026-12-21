@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Flow: stappenpalet</title>
+<title>Flow: stapkiezer</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,28 +14,56 @@ body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
 </style>
 </helmet>
-<aside data-or-flow="palet" aria-label="{{ title }}" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 12px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; box-shadow: 0 2px 8px rgba(27,28,29,0.08)">
-  <div style="display: flex; align-items: center; gap: 8px"><h2 style="flex: 1; margin: 0; font-size: 15px; font-weight: 700">{{ title }}</h2><span style="font-size: 12px; color: #5e6168">{{ count }}</span></div>
-  <div style="display: flex; flex-direction: column; gap: 4px"><label for="orfl-palet-q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ placeholder }}</label><input id="orfl-palet-q" type="search" placeholder="{{ placeholder }}" style="height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #828a95; border-radius: 8px; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"></div>
-  <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
-    <div style="display: flex; flex-direction: column; gap: 2px">
-      <h3 style="margin: 0; display: flex; align-items: center; gap: 8px; padding: 6px 10px 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5e6168">{{ g.title }}<sc-if value="{{ g.hasApp }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 10px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 700; text-transform: none; letter-spacing: 0">{{ g.app }}</span></sc-if></h3>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px">
-        <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
-          <li><button type="button" draggable="true" aria-pressed="{{ it.pressed }}" style="{{ it.style }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{ it.colour }}" aria-hidden="true" style="flex: none"><path d="{{ it.icon }}"></path></svg><span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0"><span style="font-weight: 600">{{ it.label }}</span><sc-if value="{{ it.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.note }}</span></sc-if></span></button></li>
-        </sc-for>
-      </ul>
+<div data-or-flow="palet" style="{{ rootStyle }}">
+  <div role="dialog" aria-modal="false" aria-labelledby="orfl-kiezer-titel" style="{{ dialogStyle }}">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px 4px">
+      <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+        <span style="font-size: 12px; font-weight: 600; color: #5e6168">{{ target }}</span>
+        <h2 id="orfl-kiezer-titel" style="margin: 0; font-size: 18px; font-weight: 700">{{ title }}</h2>
+      </div>
+      <button type="button" aria-label="Sluiten" style="flex: none; width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 16px; background: transparent; color: #3d4047"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>
     </div>
-  </sc-for>
-  <sc-if value="{{ hasTemplates }}" hint-placeholder-val="{{ false }}">
-  <div style="display: flex; flex-direction: column; gap: 4px; padding: 8px 10px 0; border-top: 1px solid #eef0f3"><h3 style="margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #5e6168">{{ templatesTitle }}</h3>
-    <sc-for list="{{ templates }}" as="tp" hint-placeholder-count="1"><button type="button" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #e4e6ea; border-radius: 8px; background: #fbfbfc; text-align: left; font: 500 14px 'Fira Sans', sans-serif; color: #1b1c1d"><span>{{ tp.title }}</span><span style="font-size: 12px; font-weight: 400; color: #5e6168; line-height: 1.4">{{ tp.note }}</span></button></sc-for>
+    <div style="display: flex; flex-direction: column; gap: 12px; padding: 10px 18px 14px; flex: 1 1 auto; min-height: 0; overflow: auto">
+      <div style="position: relative"><span style="position: absolute; left: 10px; top: 9px; color: #5e6168"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg></span><label for="orfl-kiezer-q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{ placeholder }}</label><input id="orfl-kiezer-q" type="search" placeholder="{{ placeholder }}" style="box-sizing: border-box; width: 100%; height: 36px; padding: 0 10px 0 36px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"></div>
+      <div style="display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: start">
+        <nav aria-label="Soorten stappen"><ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="7"><li><a href="#" aria-current="{{ k.current }}" style="{{ k.style }}">{{ k.label }}<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 11px; font-weight: 700">{{ k.count }}</span></a></li></sc-for>
+        </ul></nav>
+        <div style="display: flex; flex-direction: column; gap: 12px; min-width: 0">
+          <sc-for list="{{ groups }}" as="g" hint-placeholder-count="6">
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <h3 style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5e6168">{{ g.title }}<sc-if value="{{ g.hasApp }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 10px; background: #eaf0f7; color: #234a78; font-size: 11px; font-weight: 700; text-transform: none; letter-spacing: 0">{{ g.app }}</span></sc-if></h3>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px">
+                <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+                  <button type="button" draggable="true" aria-pressed="{{ it.pressed }}" aria-label="{{ it.aria }}" style="{{ it.style }}">
+                    <span aria-hidden="true" style="{{ it.chip }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="{{ it.icon }}"></path></svg></span>
+                    <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left"><strong style="font-size: 13px; line-height: 1.2">{{ it.label }}</strong><sc-if value="{{ it.hasNote }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5e6168; line-height: 1.35">{{ it.note }}</span></sc-if></span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#828a95" aria-hidden="true" style="flex: none; align-self: flex-start"><path d="M7,19V17H9V19H7M11,19V17H13V19H11M15,19V17H17V19H15M7,15V13H9V15H7M11,15V13H13V15H11M15,15V13H17V15H15M7,11V9H9V11H7M11,11V9H13V11H11M15,11V9H17V11H15M7,7V5H9V7H7M11,7V5H13V7H11M15,7V5H17V7H15Z"></path></svg>
+                  </button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+          <sc-if value="{{ hasTemplates }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 10px; border-top: 1px solid #eef0f3"><h3 style="margin: 0; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #5e6168">{{ templatesTitle }}</h3>
+            <sc-for list="{{ templates }}" as="tp" hint-placeholder-count="1"><button type="button" style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #e4e6ea; border-radius: 8px; background: #fbfbfc; text-align: left; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d"><span>{{ tp.title }}</span><span style="font-size: 12px; font-weight: 400; color: #5e6168; line-height: 1.4">{{ tp.note }}</span></button></sc-for>
+          </div>
+          </sc-if>
+          <sc-if value="{{ hasNote }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 12px; line-height: 1.45; color: #5e6168">{{ note }}</p></sc-if>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid #eef0f3">
+      <span style="font-size: 12px; color: #5e6168; line-height: 1.4; flex: 1 1 240px">{{ hint }}</span>
+      <span style="display: inline-flex; gap: 8px">
+        <button type="button" style="height: 36px; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d">Annuleren</button>
+        <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #3669a5; color: #ffffff; font: 600 13px 'Fira Sans', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>{{ addLabel }}</button>
+      </span>
+    </div>
   </div>
-  </sc-if>
-  <sc-if value="{{ hasNote }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; padding: 8px 10px 2px; border-top: 1px solid #eef0f3; font-size: 12px; line-height: 1.45; color: #5e6168">{{ note }}</p></sc-if>
-</aside>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Stappen"},"placeholder":{"editor":"text","default":"Zoek een stap"},"groups":{"editor":null,"default":[{"title":"Triggers","items":[["trigger","Record aangemaakt","bij een nieuw record in een schema"],["trigger","Record gewijzigd","bij een wijziging of statusovergang"],["schedule","Op schema","elke nacht, elk uur, cron"],["calendar","Op een datum in een record","zoveel dagen voor of na een datumveld"],["webhook","Inkomende webhook","een ander systeem roept de flow aan"],["manual","Handmatig","iemand drukt op Uitvoeren"]]},{"title":"Logica","items":[["condition","Voorwaarde","routes op een veld of regel"],["condition","Beslistabel","uitkomst uit regels"],["wait","Wachten","tot een datum of signaal"]]},{"title":"Mensen","items":[["human","Menselijke taak","met een formulier"],["approval","Goedkeuring","in een of meer stappen"]]},{"title":"Berichten","items":[["message","E-mail sturen","ook naar externe adressen"],["message","SMS of WhatsApp","via de provider"]]},{"title":"Objecten","items":[["object","Object schrijven","enkel of bulk"],["object","Object lezen","uit een register"]]},{"title":"Overig","items":[["ai","Agent-actie","naar een andere app"],["subflow","Subflow","een andere flow aanroepen"],["end","Einde","sluit de run af"]]}]},"selected":{"editor":"text","default":""},"templates":{"editor":null,"default":[]},"templatesTitle":{"editor":"text","default":"Kant-en-klaar"},"note":{"editor":"text","default":"Sleep een stap op het canvas of kies hem met Enter. Een app levert alleen stappen die hij zelf kan uitvoeren; de groep staat er zodra de app is geïnstalleerd."},"$preview":{"width":288,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"title":{"editor":"text","default":"Stap toevoegen"},"placeholder":{"editor":"text","default":"Zoek een stap"},"groups":{"editor":null,"default":[{"title":"Triggers","items":[["trigger","Record aangemaakt","bij een nieuw record in een schema"],["trigger","Record gewijzigd","bij een wijziging of statusovergang"],["schedule","Op schema","elke nacht, elk uur, cron"],["calendar","Op een datum in een record","zoveel dagen voor of na een datumveld"],["webhook","Inkomende webhook","een ander systeem roept de flow aan"],["manual","Handmatig","iemand drukt op Uitvoeren"]]},{"title":"Logica","items":[["condition","Voorwaarde","routes op een veld of regel"],["condition","Beslistabel","uitkomst uit regels"],["wait","Wachten","tot een datum of signaal"]]},{"title":"Mensen","items":[["human","Menselijke taak","met een formulier"],["approval","Goedkeuring","in een of meer stappen"]]},{"title":"Berichten","items":[["message","E-mail sturen","ook naar externe adressen"],["message","SMS of WhatsApp","via de provider"]]},{"title":"Objecten","items":[["object","Object schrijven","enkel of bulk"],["object","Object lezen","uit een register"]]},{"title":"Overig","items":[["ai","Agent-actie","naar een andere app"],["subflow","Subflow","een andere flow aanroepen"],["end","Einde","sluit de run af"]]}]},"selected":{"editor":"text","default":""},"dragging":{"editor":"text","default":""},"kind":{"editor":"text","default":"Alles"},"target":{"editor":"text","default":"Na de stap Prioriteit bepalen"},"templates":{"editor":null,"default":[]},"templatesTitle":{"editor":"text","default":"Kant-en-klaar"},"note":{"editor":"text","default":"Een app levert alleen stappen die hij zelf kan uitvoeren; de groep staat er zodra de app is geïnstalleerd."},"hint":{"editor":"text","default":"Klik op een stap om hem na de gekozen stap te zetten, of sleep hem naar een plek op het canvas. Met het toetsenbord: Tab naar een stap, Enter om te kiezen."},"addLabel":{"editor":"text","default":"Stap toevoegen"},"$preview":{"width":1100,"height":760}}'>
 class Component extends DCLogic {
   renderVals() {
     const p = this.props;
@@ -62,17 +90,36 @@ class Component extends DCLogic {
       status: ['#234a78', 'M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4Z'],
       end: ['#cc0000', 'M14.4,6H20V16H13L12.6,14H7V21H5V4H14L14.4,6Z'],
     };
-    const sel = p.selected || '';
-    let count = 0;
-    const groups = J(p.groups, []).map((g) => ({
-      title: g.title, hasApp: !!g.app, app: g.app || '',
-      items: (g.items || []).map((it) => { count++; const [kind, label, note] = it; const k = KIND[kind] || KIND.action; const on = label === sel; return {
-        label, note: note || '', hasNote: !!note, icon: k[1], colour: k[0], pressed: on ? 'true' : 'false',
-        style: 'display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; min-height: 36px; padding: 4px 10px; border: 0; border-radius: 8px; background: ' + (on ? '#eaf0f7' : 'transparent') + "; text-align: left; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: grab",
-      }; }),
-    }));
+    const sel = p.selected || '', dragging = p.dragging || '';
+    const current = p.kind || 'Alles';
+    const nav = (on) => 'display: flex; justify-content: space-between; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 8px; text-decoration: none; font-size: 13px; ' + (on ? 'background: #eaf0f7; color: #234a78; font-weight: 600' : 'color: #1b1c1d');
+    let total = 0;
+    const src = J(p.groups, []);
+    const kinds = [{ label: 'Alles', count: 0, current: current === 'Alles' ? 'true' : 'false', style: nav(current === 'Alles') }];
+    const groups = src.map((g) => {
+      const items = (g.items || []).map((it) => {
+        const [kind, label, note] = it; const k = KIND[kind] || KIND.action;
+        const on = label === sel, lifted = label === dragging;
+        return {
+          label, note: note || '', hasNote: !!note, icon: k[1], pressed: on ? 'true' : 'false',
+          aria: label + (note ? ', ' + note : '') + (lifted ? ', wordt gesleept' : ''),
+          chip: 'flex: none; width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: ' + (lifted ? '#f0f1f3' : k[0]) + '; color: #ffffff',
+          style: "display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; min-height: 56px; padding: 8px 10px; border-radius: 10px; text-align: left; font-family: inherit; color: #1b1c1d; cursor: grab; " + (lifted ? 'border: 2px dashed #828a95; background: #f5f6f8; opacity: 0.55' : on ? 'border: 2px solid #3669a5; background: #ffffff; box-shadow: 0 0 0 3px rgba(54,105,165,0.2)' : 'border: 1px solid #e4e6ea; background: #ffffff'),
+        };
+      });
+      total += items.length;
+      kinds.push({ label: g.title, count: items.length, current: g.title === current ? 'true' : 'false', style: nav(g.title === current) });
+      return { title: g.title, hasApp: !!g.app, app: g.app || '', items };
+    });
+    kinds[0].count = total;
     const templates = J(p.templates, []).map((t) => ({ title: t[0], note: t[1] || '' }));
-    return { title: p.title, placeholder: p.placeholder, groups, count: count + ' stappen', hasTemplates: templates.length > 0, templates, templatesTitle: p.templatesTitle, hasNote: !!p.note, note: p.note };
+    return {
+      rootStyle: "font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; position: absolute; inset: 0; z-index: 8; background: rgba(27,28,29,0.28)",
+      dialogStyle: 'position: absolute; left: 20px; top: 16px; max-height: calc(100% - 32px); width: 640px; max-width: calc(100% - 40px); box-sizing: border-box; background: #ffffff; border-radius: 12px; box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column',
+      title: p.title, target: p.target, placeholder: p.placeholder, kinds, groups,
+      hasTemplates: templates.length > 0, templates, templatesTitle: p.templatesTitle,
+      hasNote: !!p.note, note: p.note, hint: p.hint, addLabel: p.addLabel,
+    };
   }
 }
 </script>

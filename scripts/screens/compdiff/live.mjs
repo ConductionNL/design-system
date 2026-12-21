@@ -365,6 +365,25 @@ export async function retryOnce(fn, onRetry = () => {}) {
 }
 
 /**
+ * The sign-in forms still on a page after its steps, replaying the steps once when there are any. A portal that
+ * signs in through its own form can answer the first sign-in on a cold instance with the form again (the session
+ * route is still warming up); the second try then signs in. Steps that do not sign in are replayed harmlessly, and
+ * a sign-in that fails twice still returns the form, so the row fails as before.
+ *
+ * @param {() => Promise<string[]>} formsOnPage The sign-in forms the live page shows now.
+ * @param {() => Promise<void>} replay Plays the steps again and lets the page settle.
+ * @param {(message: string) => void} onReplay Told once, before the replay.
+ * @return {Promise<string[]>} The sign-in forms left after the replay (or the first look, when nothing was replayed).
+ */
+export async function signInFormsAfterReplay(formsOnPage, replay, onReplay = () => {}) {
+	const first = await formsOnPage()
+	if (!first.length || !replay) return first
+	onReplay(`the live page still shows a sign-in form (${first.join(', ')}) after the steps; playing them once more`)
+	await replay()
+	return formsOnPage()
+}
+
+/**
  * Slices a list into chunks of at most `size` items, in order.
  *
  * @param {Array} list The items.

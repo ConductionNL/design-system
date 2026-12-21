@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
-import { accountFor, applyInjection, browserEnv, focusRingsOff, markIgnored, parkPointer, readInjection, readMethods, readPosts, resetScroll, routeId, sessionEntries, tableShape, leaveClosedSelect, loadingIndicators, retryOnce, chunks, signInForms, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
+import { accountFor, applyInjection, browserEnv, focusRingsOff, markIgnored, parkPointer, readInjection, readMethods, readPosts, resetScroll, routeId, sessionEntries, tableShape, leaveClosedSelect, loadingIndicators, retryOnce, chunks, signInForms, signInFormsAfterReplay, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
 
 const require = createRequire(import.meta.url)
 const CHROME = process.env.CHROME || '/opt/google/chrome/chrome'
@@ -256,6 +256,25 @@ test('a step that fails once is tried once more, and a second failure is thrown'
 	n = 0
 	await assert.rejects(retryOnce(async () => { n++; throw new Error(`down ${n}`) }), /down 2/)
 	assert.equal(n, 2)
+})
+
+test('a sign-in form left after the steps replays them once', async () => {
+	let looks = 0
+	let replays = 0
+	const told = []
+	const forms = async () => (++looks === 1 ? ['user'] : [])
+	assert.deepEqual(await signInFormsAfterReplay(forms, async () => { replays++ }, (m) => told.push(m)), [])
+	assert.equal(replays, 1)
+	assert.equal(told.length, 1)
+	// Signed in at the first look: nothing replayed.
+	replays = 0
+	assert.deepEqual(await signInFormsAfterReplay(async () => [], async () => { replays++ }), [])
+	assert.equal(replays, 0)
+	// No steps to replay, or a sign-in that fails twice: the form is returned, so the row still fails.
+	assert.deepEqual(await signInFormsAfterReplay(async () => ['user'], null), ['user'])
+	replays = 0
+	assert.deepEqual(await signInFormsAfterReplay(async () => ['user'], async () => { replays++ }), ['user'])
+	assert.equal(replays, 1)
 })
 
 test('crops are taken in chunks, in order', () => {

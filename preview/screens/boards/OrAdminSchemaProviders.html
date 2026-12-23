@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schema-aanbieders beheren</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)}
+.sp{font-family:var(--sc-font, 'Fira Sans'),system-ui,sans-serif;color:var(--sc-work-ink, #1b1c1d);background:var(--sc-work-ground, #f5f6f8);font-size:14px;line-height:1.4}
+.sp h1{margin:0 0 12px;font-size:28px;font-weight:700;line-height:1.2}
+.sp .btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;box-sizing:border-box;border-radius:8px;border:1px solid var(--sc-work-field, #828a95);background:#ffffff;color:var(--sc-work-ink, #1b1c1d);font:600 14px var(--sc-font, 'Fira Sans'),sans-serif;white-space:nowrap}
+.sp .btn.primary{background:var(--sc-primary, #3669a5);color:#ffffff;border-color:var(--sc-primary, #3669a5)}
+.sp .btn.ghost{border-color:transparent;background:transparent}
+.sp .nav{width:264px;flex:0 0 264px;background:#ffffff;border-right:1px solid var(--sc-work-line, #e4e6ea);padding:20px 14px;box-sizing:border-box}
+.sp .nav .group{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--sc-work-muted, #5e6168);padding:0 10px 6px;margin-top:14px}
+.sp .nav a{display:block;padding:8px 10px;border-radius:8px;color:var(--sc-work-ink, #1b1c1d);text-decoration:none}
+.sp .nav a[aria-current]{background:var(--sc-primary-light, #eaf0f7);font-weight:600}
+.sp .main{flex:999 1 560px;padding:24px 28px;min-width:0;max-width:1240px;box-sizing:border-box}
+.sp .tabs{display:flex;gap:4px;border-bottom:1px solid var(--sc-work-line, #e4e6ea);margin-bottom:20px;flex-wrap:wrap}
+.sp .tabs button{font:inherit;background:none;border:0;padding:10px 14px;border-bottom:3px solid transparent;color:var(--sc-work-muted, #5e6168)}
+.sp .tabs button[aria-selected="true"]{color:var(--sc-work-ink, #1b1c1d);border-color:var(--sc-primary, #3669a5);font-weight:600}
+.sp .section{background:#ffffff;border:1px solid var(--sc-work-line, #e4e6ea);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.sp .section h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:12px}
+.sp .section h2 .right{margin-left:auto}
+.sp .section p.lead{margin:0 0 14px;color:var(--sc-work-muted, #5e6168)}
+.sp table{width:100%;border-collapse:collapse}
+.sp th,.sp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--sc-work-line, #e4e6ea);vertical-align:middle}
+.sp th{font-weight:600;color:var(--sc-work-muted, #5e6168);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.sp .switch{width:38px;height:22px;border-radius:11px;background:var(--sc-work-field, #828a95);position:relative;display:inline-block;vertical-align:middle}
+.sp .switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#ffffff}
+.sp .switch.on{background:var(--sc-primary, #3669a5)}
+.sp .switch.on::after{left:19px}
+.sp .row-actions{display:flex;gap:4px;justify-content:flex-end}
+.sp .row-actions .btn{height:32px;padding:0 10px;font-size:13px}
+.sp .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:500}
+.sp .badge.warn{background:#fff4dc;color:#8a5a00}
+.sp .badge.ok{background:#e6f4ea;color:#1e6b3a}
+.sp .badge.err{background:#fde8e8;color:#9b1c1c}
+.sp .badge.neutral{background:var(--sc-work-soft, #eef0f3);color:var(--sc-work-muted, #5e6168)}
+.sp .nightly{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;background:var(--sc-primary-light, #eaf0f7);border-radius:8px}
+.sp .nightly .txt{flex:1 1 320px}
+.sp .nightly small{color:var(--sc-work-muted, #5e6168)}
+.sp .states-head{padding:0 28px;margin:20px 0 0;color:var(--sc-work-muted, #5e6168)}
+.sp .dialog{margin:12px 28px 40px;width:720px;max-width:calc(100% - 56px);background:#ffffff;border-radius:12px;box-shadow:0 12px 40px rgba(27,28,29,.18);overflow:hidden}
+.sp .dialog header{display:flex;align-items:center;padding:18px 24px 0;gap:12px}
+.sp .dialog header h2{margin:0;font-size:20px;flex:1}
+.sp .dialog footer{display:flex;gap:10px;padding:14px 24px 20px;border-top:1px solid var(--sc-work-line, #e4e6ea);margin-top:12px}
+.sp .dialog footer .spacer{flex:1}
+.sp .body{padding:14px 24px 8px}
+.sp .field{margin-bottom:14px}
+.sp .label{display:block;font-size:12px;color:var(--sc-work-muted, #5e6168);margin-bottom:4px}
+.sp .input{height:36px;border:1px solid var(--sc-work-field, #828a95);border-radius:6px;padding:0 10px;display:flex;align-items:center;background:#ffffff;box-sizing:border-box}
+.sp .input.ro{background:var(--sc-work-ground, #f5f6f8);color:var(--sc-work-muted, #5e6168)}
+.sp .select{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 10px;border:1px solid var(--sc-work-field, #828a95);border-radius:6px;background:#ffffff;box-sizing:border-box}
+.sp .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sp .hint{color:var(--sc-work-muted, #5e6168);font-size:12px;margin-top:4px}
+.sp .probe{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:#e6f4ea;color:#1e6b3a;margin:8px 0 4px}
+.sp code{font-family:ui-monospace,monospace;font-size:12px;background:var(--sc-work-soft, #eef0f3);padding:1px 4px;border-radius:4px}
+.sp .muted{color:var(--sc-work-muted, #5e6168)}
+</style>
+<style>
+a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="OrAdminSchemaProviders">
+
+<div class="sp">
+  
+
+<header data-sc-header="app" style="font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #1b1c1d); width: 100%; box-sizing: border-box; min-height: 68px; padding: 0 20px 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #e4e6ea)">
+  <div style="flex: 1 1 0; display: flex; align-items: center; gap: 12px; min-width: max-content">
+    <a href="#" style="flex: none; width: 237px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 6px; border-radius: 8px; color: var(--sc-work-ink, #1b1c1d); text-decoration: none; min-width: 0">
+      
+      <img src="../assets/zuiddrecht/emblem.svg" alt="" style="height: 34px; width: auto; flex: none" data-sc-logo="emblem">
+      <span style="display: flex; flex-direction: column; line-height: 1.15; min-width: 0"><span data-sc-org style="font-size: 13px; color: var(--sc-work-muted, #5e6168); white-space: nowrap">Gemeente Zuiddrecht</span><strong style="font-size: 18px; font-weight: 700; white-space: nowrap">Beheerinstellingen</strong></span>
+    </a>
+    <span style="width: 1px; height: 28px; background: var(--sc-work-line, #e4e6ea); flex: none"></span>
+    <button type="button" aria-label="Alle apps" aria-haspopup="menu" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 8px; background: var(--sc-work-ground, #f5f6f8); color: var(--sc-work-ink, #1b1c1d); display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor"><path d="M16,20H20V16H16M16,14H20V10H16M10,8H14V4H10M16,8H20V4H16M10,14H14V10H10M4,14H8V10H4M4,20H8V16H4M10,20H14V16H10M4,8H8V4H4V8Z"></path></svg>
+    </button>
+    
+  </div>
+  <form role="search" style="flex: 0 1 560px; min-width: 240px; position: relative">
+    <label for="dq-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+    <svg width="18" height="18" viewbox="0 0 24 24" fill="#5e6168" style="position: absolute; left: 14px; top: 13px;fill:var(--sc-work-muted, #5e6168)"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+    <input id="dq-zoek" type="search" placeholder="Zoek apps, bestanden of instellingen" style="width: 100%; height: 44px; box-sizing: border-box; padding: 0 14px 0 42px; border: 1px solid var(--sc-work-field, #828a95); border-radius: 22px; background: var(--sc-work-ground, #f5f6f8); font: 400 15px var(--sc-font, 'Fira Sans'), sans-serif; color: var(--sc-work-ink, #1b1c1d)">
+  </form>
+  <div style="flex: 1 1 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: max-content">
+    
+      <button type="button" aria-label="Nieuw maken" aria-haspopup="menu" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: flex; align-items: center; justify-content: center">
+        <svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>
+      </button>
+    
+    <button type="button" aria-label="Meldingen, 2 nieuw" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: var(--sc-work-ink, #1b1c1d); display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+      <span style="position: absolute; top: 9px; right: 10px; width: 9px; height: 9px; border-radius: 5px; background: var(--sc-accent, #cc0000); border: 2px solid #ffffff"></span>
+    </button>
+    <button type="button" aria-label="Contacten" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: var(--sc-work-ink, #1b1c1d); display: flex; align-items: center; justify-content: center">
+      <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor"><path d="M20 4H4C2.9 4 2 4.9 2 6V18C2 19.1 2.9 20 4 20H20C21.1 20 22 19.1 22 18V6C22 4.9 21.1 4 20 4M20 18H4V6H20V18M4 0H20V2H4M4 22H20V24H4M12 12C13.38 12 14.5 10.88 14.5 9.5S13.38 7 12 7 9.5 8.12 9.5 9.5 10.62 12 12 12M12 8.5C12.55 8.5 13 8.95 13 9.5S12.55 10.5 12 10.5 11 10.05 11 9.5 11.45 8.5 12 8.5M17 16C17 13.9 13.69 13 12 13S7 13.9 7 16V17H17V16M8.81 15.5C9.42 15 10.84 14.5 12 14.5C13.17 14.5 14.59 15 15.2 15.5H8.81Z"></path></svg>
+    </button>
+    <span style="width: 1px; height: 28px; background: var(--sc-work-line, #e4e6ea); margin: 0 6px"></span>
+    <button type="button" aria-label="Menu van Sanne Visser" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 4px; border: 0; border-radius: 24px; background: transparent; font: 400 15px var(--sc-font, 'Fira Sans'), sans-serif; color: var(--sc-work-ink, #1b1c1d)">
+      <span style="width: 38px; height: 38px; border-radius: 19px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">SV</span>
+      <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px">Sanne Visser</strong><span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Functioneel beheerder</span></span>
+      <svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+    </button>
+  </div>
+</header>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 900px">
+    <nav class="nav" aria-label="Instellingen">
+      <div class="group" style="margin-top: 0">Persoonlijk</div><a href="#">Persoonlijke informatie</a><a href="#">Beveiliging</a>
+      <div class="group">Beheer</div><a href="#">Basisinstellingen</a><a href="#">Delen</a><a href="#" aria-current="page">Open Register</a><a href="#">Thematiq</a><a href="#">Logboek</a>
+    </nav>
+    <main class="main">
+      <h1>Open Register</h1>
+      <div class="tabs" role="tablist"><button role="tab">Algemeen</button><button role="tab">Toegang</button><button role="tab">Flows en agenda's</button><button role="tab">Bewaren en logs</button><button role="tab">Zoeken en tekst</button><button role="tab">Meldingen</button><button role="tab">Cache en belasting</button><button role="tab" aria-selected="true">Integraties</button></div>
+
+      <section class="section" aria-labelledby="sp">
+        <h2 id="sp">Schema-aanbieders <span class="right"><button class="btn primary" type="button">Aanbieder toevoegen</button></span></h2>
+        <p class="lead">Van deze aanbieders kunnen gebruikers met schemarechten een schema importeren. Imports halen altijd live op. Er is geen offline kopie.</p>
+        <div class="nightly">
+          <span class="switch on" role="switch" aria-checked="true" aria-label="Elke nacht op updates controleren"></span>
+          <span class="txt"><b>Elke nacht op updates controleren</b><br><small>Staat standaard aan. Een nachtelijke taak vergelijkt je geïmporteerde schema's met de bron en markeert wat is gewijzigd. Er wordt niets overschreven zonder jouw akkoord.</small></span>
+          <span class="muted">Laatste run vandaag 03:00 · 4 schema's gemarkeerd</span>
+        </div>
+        <table aria-label="Schema-aanbieders">
+          <thead><tr><th>Aan</th><th>Aanbieder</th><th>Soort</th><th>Licentie</th><th>Sleutel</th><th>Laatste test</th><th>Nachtelijke controle</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><span class="switch on" role="switch" aria-checked="true" aria-label="Developer Overheid aan"></span></td><td><b>Developer Overheid (DON)</b><br><small class="muted">Vooraf ingesteld · bèta · 7 schema's</small></td><td>JSON Schema, GitHub-map</td><td>EUPL-1.2</td><td><span class="badge neutral">Geen (optioneel)</span></td><td><span class="badge ok">Bereikbaar</span> vandaag 08:40 · commit 9b2c4e1</td><td>03:00 · 7 gecontroleerd, 1 gemarkeerd</td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button></div></td></tr>
+            <tr><td><span class="switch on" role="switch" aria-checked="true" aria-label="GGM aan"></span></td><td><b>Gemeentelijk Gegevensmodel (GGM)</b><br><small class="muted">Vooraf ingesteld · Gemeente Delft · tag v3.0.0</small></td><td>GGM-release</td><td>EUPL-1.2</td><td><span class="badge neutral">GitHub-token uit Toegang</span></td><td><span class="badge ok">Bereikbaar</span> vandaag 08:40 · 146 diagrammen</td><td>03:00 · 11 gecontroleerd, 2 gemarkeerd</td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button></div></td></tr>
+            <tr><td><span class="switch on" role="switch" aria-checked="true" aria-label="schema.org aan"></span></td><td><b>schema.org</b><br><small class="muted">Vooraf ingesteld · versie 30.1</small></td><td>RDF-vocabulaire</td><td>CC BY-SA 3.0</td><td><span class="badge neutral">Niet nodig</span></td><td><span class="badge ok">Bereikbaar</span> vandaag 08:40</td><td>03:00 · 3 gecontroleerd, 1 gemarkeerd</td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button></div></td></tr>
+            <tr><td><span class="switch on" role="switch" aria-checked="true" aria-label="Objecttypen Zuiddrecht aan"></span></td><td><b>Objecttypen gemeente Zuiddrecht</b><br><small class="muted">Eigen · objecttypen.zuiddrecht.nl</small></td><td>Objecttypen API</td><td>EUPL-1.2</td><td><span class="badge ok">Token opgeslagen</span></td><td><span class="badge err">Niet bereikbaar</span> vandaag 08:40 · time-out na 30 s</td><td><span class="badge err">Overgeslagen</span> 03:00 · niet bereikbaar</td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button><button class="btn" type="button">Verwijderen</button></div></td></tr>
+            <tr><td><span class="switch" role="switch" aria-checked="false" aria-label="Open Formulieren uit"></span></td><td><b>Open Formulieren OpenAPI</b><br><small class="muted">Eigen · formulieren.zuiddrecht.nl/api/v2/</small></td><td>OpenAPI-document</td><td>EUPL-1.2</td><td><span class="badge neutral">Geen</span></td><td><span class="badge warn">Sleutel geweigerd</span> 20 dec · controleer de API-sleutel</td><td><span class="muted">Uit, aanbieder staat uit</span></td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button><button class="btn" type="button">Verwijderen</button></div></td></tr>
+          </tbody>
+        </table>
+        <p class="hint" style="margin-top: 10px">Sleutels en tokens worden versleuteld bewaard en komen nooit in een export. Het GitHub-token voor DON en GGM staat onder Toegang, API-tokens.</p>
+      </section>
+
+      <section class="section"><h2>Gedeclareerde credential-aanbieders</h2><p class="lead">Bestaande sectie, ongewijzigd.</p></section>
+    </main>
+  </div>
+
+  <p class="states-head">Venster Aanbieder toevoegen (soort Objecttypen API, na Verbinding testen)</p>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <header><h2 id="add-title">Aanbieder toevoegen</h2><button class="btn ghost" type="button" aria-label="Sluiten">✕</button></header>
+    <div class="body">
+      <div class="two">
+        <div class="field"><span class="label">Soort</span><div class="select">Objecttypen API <span>▾</span></div><div class="hint">JSON Schema-URL · GitHub-map · OpenAPI-document · Objecttypen API · RDF-vocabulaire</div></div>
+        <div class="field"><span class="label">Naam</span><div class="input">Objecttypen gemeente Zuiddrecht</div></div>
+      </div>
+      <div class="field"><span class="label">Basis-URL</span><div class="input">https://objecttypen.zuiddrecht.nl</div><div class="hint">De aanbieder leest <code>/api/v2/objecttypes</code> en de versies per objecttype.</div></div>
+      <div class="field"><span class="label">Token</span><div class="input ro">Een token is opgeslagen · <a href="#" style="margin-left: 6px">Vervangen</a></div><div class="hint">Wordt alleen naar objecttypen.zuiddrecht.nl gestuurd, nooit naar een host waarnaar een schema verwijst.</div></div>
+      <div class="two">
+        <div class="field"><span class="label">Licentie</span><div class="select">EUPL-1.2 <span>▾</span></div></div>
+        <div class="field"><span class="label">Bronvermelding</span><div class="input">Gemeente Zuiddrecht, objecttypenregister</div></div>
+      </div>
+      <div class="field"><span class="label">Extra toegestane hosts voor verwijzingen</span><div class="input">schemas.zuiddrecht.nl</div><div class="hint">Een <code>$ref</code> naar een andere host wordt niet opgehaald en blijft een tekstveld met <code>x-source-ref</code>.</div></div>
+      <div class="probe" role="status">✓ Bereikbaar · Objecttypen API 2.4.1 · 38 objecttypen · 0,6 s</div>
+    </div>
+    <footer><button class="btn" type="button">Verbinding testen</button><span class="spacer"></span><button class="btn ghost" type="button">Annuleren</button><button class="btn primary" type="button">Opslaan</button></footer>
+  </div>
+</div>
+<button type="button" aria-label="AI-chat openen" data-sc-ai-chat="button" style="position: fixed; z-index: 9000; right: 48px; bottom: 36px; display: flex; align-items: center; justify-content: center; width: 52px; height: 60px; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; color: #ffffff; cursor: pointer"><span style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: #21468b; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25))"><svg width="28" height="28" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,1L17.74,3.75L15,5L17.74,6.26L19,9L20.25,6.26L23,5L20.25,3.75M9,4L6.5,9.5L1,12L6.5,14.5L9,20L11.5,14.5L17,12L11.5,9.5M19,15L17.74,17.74L15,19L17.74,20.25L19,23L20.25,20.25L23,19L20.25,17.74"></path></svg></span></button>
+</div>
+</body>
+</html>

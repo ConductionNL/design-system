@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Open Register: schema importeren van aanbieder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.si{font-family:'Fira Sans',system-ui,sans-serif;color:#1b1c1d;background:#f5f6f8;font-size:14px;line-height:1.4}
+.si h1{margin:0;font-size:28px;font-weight:700;line-height:1.2;flex:1 1 320px;min-width:0}
+.si .titlebar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:16px}
+.si .btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;box-sizing:border-box;border-radius:8px;border:1px solid #828a95;background:#ffffff;color:#1b1c1d;font:600 14px 'Fira Sans',sans-serif;white-space:nowrap}
+.si .btn.primary{background:#3669a5;color:#ffffff;border-color:#3669a5}
+.si .btn.ghost{border-color:transparent;background:transparent}
+.si table{width:100%;border-collapse:collapse;background:#ffffff}
+.si th,.si td{text-align:left;padding:10px 12px;border-bottom:1px solid #e4e6ea;vertical-align:top}
+.si th{font-weight:600;color:#5e6168;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.si .dim{opacity:.35}
+.si .overlay{position:absolute;left:0;right:0;top:0;bottom:0;background:rgba(27,28,29,.35)}
+.si .dialog{position:absolute;left:50%;top:90px;transform:translateX(-50%);width:880px;max-width:calc(100% - 32px);background:#ffffff;border-radius:12px;box-shadow:0 16px 48px rgba(27,28,29,.28);overflow:hidden}
+.si .dialog header{display:flex;align-items:center;padding:18px 24px 0;gap:12px}
+.si .dialog header h2{margin:0;font-size:20px;flex:1}
+.si .steps{display:flex;gap:4px;padding:14px 24px 0}
+.si .step{flex:1;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#5e6168}
+.si .step i{display:block;height:4px;border-radius:2px;background:#e4e6ea}
+.si .step.done i,.si .step.current i{background:#3669a5}
+.si .step.current{color:#1b1c1d;font-weight:600}
+.si .body{padding:18px 24px 8px}
+.si .counts{display:flex;flex-wrap:wrap;gap:18px;margin:0 0 12px;color:#5e6168}
+.si .counts b{color:#1b1c1d}
+.si .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:500}
+.si .badge.warn{background:#fff4dc;color:#8a5a00}
+.si .badge.ok{background:#e6f4ea;color:#1e6b3a}
+.si .badge.err{background:#fde8e8;color:#9b1c1c}
+.si .badge.neutral{background:#eef0f3;color:#5e6168}
+.si .chk{width:16px;height:16px;border:2px solid #5e6168;border-radius:3px;display:inline-block;vertical-align:middle;box-sizing:border-box}
+.si .chk.on{background:#3669a5;border-color:#3669a5;position:relative}
+.si .chk.on::after{content:"";position:absolute;left:3px;top:0;width:4px;height:8px;border:solid #ffffff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.si .select{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;min-width:200px;height:36px;padding:0 10px;border:1px solid #828a95;border-radius:6px;background:#ffffff;box-sizing:border-box}
+.si .label{display:block;font-size:12px;color:#5e6168;margin-bottom:4px}
+.si .dialog footer{display:flex;gap:10px;padding:14px 24px 20px;border-top:1px solid #e4e6ea;margin-top:12px}
+.si .dialog footer .spacer{flex:1}
+.si .note{background:#eaf0f7;border-left:4px solid #3669a5;padding:10px 14px;border-radius:6px;margin:12px 0}
+.si h3.sub{font-size:14px;margin:18px 0 8px}
+.si .states-head{padding:0 28px;margin:8px 0 0;color:#5e6168}
+.si .states{padding:20px 28px 40px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.si .states>section{background:#ffffff;border:1px solid #e4e6ea;border-radius:12px;padding:18px 20px}
+.si .states h2{font-size:16px;margin:0 0 12px}
+.si .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.si .card{border:1px solid #e4e6ea;border-radius:10px;padding:14px}
+.si .card.off{background:#f5f6f8;color:#5e6168}
+.si .card b{display:block;margin-bottom:4px}
+.si .card small{color:#5e6168}
+.si .tree{list-style:none;margin:0;padding:0}
+.si .tree li{padding:5px 0}
+.si .tree li li{padding-left:18px}
+.si .tree .row{display:flex;gap:8px;align-items:center}
+.si .tree .row.sel{background:#eaf0f7;border-radius:6px;padding:4px 6px;margin-left:-6px}
+.si .field{margin-bottom:14px}
+.si .input{height:36px;border:1px solid #828a95;border-radius:6px;padding:0 10px;display:flex;align-items:center;background:#ffffff;box-sizing:border-box}
+.si .muted{color:#5e6168}
+</style>
+</helmet>
+<div class="si">
+  <div style="position: relative; min-height: 1180px">
+    <dc-import name="DqHeader" app="Open Register" placeholder="Zoek registers, schema's en records" user="Sanne Visser" initials="SV" role="Functioneel beheerder" hint-size="100%,68px"></dc-import>
+    <div class="dim" style="display: flex; flex-wrap: wrap; align-items: stretch">
+      <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="AppSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="openregister" primary="Nieuw register" active="Schema's" groups="{{ nav }}" hint-size="264px,1032px"></dc-import></div>
+      <main style="flex: 999 1 560px; min-width: 0; padding: 24px 28px; box-sizing: border-box">
+        <div class="titlebar"><h1>Schema's</h1><button class="btn" type="button">Importeren van aanbieder</button><button class="btn primary" type="button">Schema toevoegen</button></div>
+        <table aria-label="Schema's">
+          <thead><tr><th>Titel</th><th>Slug</th><th>Register</th><th>Versie</th><th>Bron</th><th>Objecten</th></tr></thead>
+          <tbody>
+            <tr><td>Organisatie</td><td>organisatie</td><td>Developer Overheid</td><td>1.0.0</td><td>DON · EUPL-1.2</td><td>12</td></tr>
+            <tr><td>Persoon</td><td>persoon</td><td>Relaties</td><td>2.1.0</td><td>schema.org 30.1 <span class="badge warn">Update beschikbaar</span></td><td>1.248</td></tr>
+            <tr><td>Nummeraanduiding</td><td>nummeraanduiding</td><td>BAG</td><td>1.0.0</td><td>GGM v3.0.0</td><td>0</td></tr>
+            <tr><td>Zaak</td><td>zaak</td><td>Zaken</td><td>4.2.0</td><td></td><td>3.410</td></tr>
+          </tbody>
+        </table>
+      </main>
+    </div>
+    <div class="overlay"></div>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="wiz-title">
+      <header><h2 id="wiz-title">Schema importeren van aanbieder</h2><button class="btn ghost" type="button" aria-label="Sluiten">✕</button></header>
+      <div class="steps" aria-label="Stappen">
+        <div class="step done"><i></i>1 Aanbieder</div>
+        <div class="step done"><i></i>2 Zoeken</div>
+        <div class="step current" aria-current="step"><i></i>3 Voorbeeld</div>
+        <div class="step"><i></i>4 Doel</div>
+        <div class="step"><i></i>5 Resultaat</div>
+      </div>
+      <div class="body">
+        <p style="margin: 0 0 10px"><b>API</b> uit Developer Overheid (DON) · <a href="#">static.developer.overheid.nl/schemas/don/api</a> · commit 9b2c4e1 van 16 dec 2026 <span class="badge neutral">bèta</span></p>
+        <div class="counts"><span><b>14</b> eigenschappen</span><span><b>13</b> opgenomen</span><span><b>2</b> waarschuwingen</span><span><b>2</b> verwijzingen</span></div>
+        <table aria-label="Eigenschappen in het voorbeeld">
+          <thead><tr><th style="width: 36px"><span class="chk on" role="checkbox" aria-checked="true" aria-label="Alles opnemen"></span></th><th>Eigenschap</th><th>Type</th><th>Verplicht</th><th>Waarschuwing</th></tr></thead>
+          <tbody>
+            <tr><td><span class="chk on" role="checkbox" aria-checked="true" aria-label="title opnemen"></span></td><td>title</td><td>string</td><td>ja</td><td></td></tr>
+            <tr><td><span class="chk on" role="checkbox" aria-checked="true" aria-label="summary opnemen"></span></td><td>summary</td><td>string</td><td>ja</td><td></td></tr>
+            <tr><td><span class="chk on" role="checkbox" aria-checked="true" aria-label="contact.email opnemen"></span></td><td>contact.email</td><td>string · email</td><td>ja</td><td></td></tr>
+            <tr><td><span class="chk on" role="checkbox" aria-checked="true" aria-label="contact.url opnemen"></span></td><td>contact.url</td><td>string · uri</td><td>ja</td><td></td></tr>
+            <tr><td><span class="chk" role="checkbox" aria-checked="false" aria-label="oasUrl opnemen"></span></td><td>oasUrl</td><td>string · uri</td><td>nee</td><td></td></tr>
+            <tr><td><span class="chk on" role="checkbox" aria-checked="true" aria-label="auth opnemen"></span></td><td>auth</td><td>array van string</td><td>ja</td><td></td></tr>
+            <tr><td><span class="chk on" role="checkbox" aria-checked="true" aria-label="servers[].url opnemen"></span></td><td>servers[].url</td><td>string · uri</td><td>ja</td><td></td></tr>
+            <tr><td><span class="chk on" role="checkbox" aria-checked="true" aria-label="docsUrl opnemen"></span></td><td>docsUrl</td><td>string</td><td>nee</td><td><span class="badge warn">format "iri-reference-nl" niet ondersteund, bewaard als x-source-format</span></td></tr>
+            <tr><td><span class="chk on" role="checkbox" aria-checked="true" aria-label="deprecatedAt opnemen"></span></td><td>deprecatedAt</td><td>string · date</td><td>nee</td><td><span class="badge warn">nullable uitgedrukt door de waarde weg te laten</span></td></tr>
+          </tbody>
+        </table>
+        <h3 class="sub">Verwijzingen naar andere schema's</h3>
+        <table aria-label="Verwijzingen">
+          <thead><tr><th>Eigenschap</th><th>Verwijst naar</th><th>Hoe verwerken</th></tr></thead>
+          <tbody>
+            <tr><td>organisation</td><td>Organisation · <a href="#">…/schemas/don/organisation</a></td><td><span class="label">Hoe verwerken</span><span class="select">Bestaand schema gebruiken: organisatie <span>▾</span></span></td></tr>
+            <tr><td>lifecycle</td><td>ApiLifecycle · <a href="#">…/schemas/don/apilifecycle</a></td><td><span class="label">Hoe verwerken</span><span class="select">Ook importeren <span>▾</span></span></td></tr>
+          </tbody>
+        </table>
+        <p class="note">Je importeert een lokale kopie. Later kun je controleren of DON het schema heeft gewijzigd en de wijzigingen overnemen. Eigen aanpassingen blijven bewaard.</p>
+      </div>
+      <footer><button class="btn ghost" type="button">Vorige</button><span class="spacer"></span><button class="btn ghost" type="button">Annuleren</button><button class="btn primary" type="button">Volgende: doel</button></footer>
+    </div>
+  </div>
+
+  <p class="states-head">Meer standen van de wizard</p>
+  <div class="states">
+    <section aria-labelledby="s1">
+      <h2 id="s1">Stap 1 · Aanbieder kiezen</h2>
+      <div class="cards">
+        <div class="card"><b>Developer Overheid (DON)</b><small>Schema-register van de Rijksoverheid · JSON Schema · EUPL-1.2 · bèta</small></div>
+        <div class="card"><b>Gemeentelijk Gegevensmodel (GGM)</b><small>Gemeente Delft · v3.0.0 · EUPL-1.2</small></div>
+        <div class="card"><b>schema.org</b><small>Vocabulaire · versie 30.1 · CC BY-SA 3.0</small></div>
+        <div class="card"><b>Objecttypen gemeente Zuiddrecht</b><small>Objecttypen API · objecttypen.zuiddrecht.nl · eigen aanbieder</small></div>
+        <div class="card off"><b>Open Formulieren OpenAPI</b><small>Uitgeschakeld door je beheerder</small></div>
+        <div class="card"><b>Eigen bestand</b><small>Plak of upload een Turtle- (.ttl) of JSON-LD-bestand, maximaal 8 MB. SHACL-shapes worden gebruikt als ze er zijn.</small></div>
+      </div>
+      <p class="muted" style="margin: 10px 0 0">Foutstand bij Eigen bestand: "Regel 42, kolom 7: na het object wordt een '.' verwacht."</p>
+    </section>
+    <section aria-labelledby="s2">
+      <h2 id="s2">Stap 2 · Zoeken of bladeren (GGM)</h2>
+      <div class="field"><span class="label">Zoek in GGM</span><div class="input">nummeraanduiding</div></div>
+      <ul class="tree" aria-label="Domeinen">
+        <li><div class="row">▸ 0 Bestuur, Politiek en Ondersteuning</div></li>
+        <li><div class="row">▸ 8 Volkshuisvesting, Leefomgeving en Stedelijke Vernieuwing</div></li>
+        <li><div class="row">▾ 99 Kern</div>
+          <ul class="tree">
+            <li><div class="row">▾ BAG</div>
+              <ul class="tree">
+                <li><div class="row">▾ IMBAG <small class="muted">11 klassen</small></div>
+                  <ul class="tree">
+                    <li><div class="row">AdresseerbaarObject <small class="muted">9 eigenschappen</small></div></li>
+                    <li><div class="row sel" aria-selected="true">Nummeraanduiding <small class="muted">16 eigenschappen · 1 relatie</small></div></li>
+                    <li><div class="row">Verblijfsobject <small class="muted">ouder: AdresseerbaarObject (allOf)</small></div></li>
+                    <li><div class="row">Gemeente <small class="muted">ook in RSGBPlus</small></div></li>
+                  </ul></li>
+                <li><div class="row">▸ ONDERZOEK</div></li>
+              </ul></li>
+            <li><div class="row">▸ Generiek</div></li>
+          </ul></li>
+      </ul>
+      <p class="muted" style="margin: 10px 0 0">Lege stand: "Niets gevonden voor 'persoon'. Probeer de Nederlandse of Engelse naam, of blader door de mappen."</p>
+    </section>
+    <section aria-labelledby="s4">
+      <h2 id="s4">Stap 4 · Doel</h2>
+      <div class="field"><span class="label">Register</span><span class="select" style="width: 100%">Developer Overheid <span>▾</span></span></div>
+      <div class="field"><span class="label">Slug</span><div class="input">don-api</div><small class="muted">Voorvoegsel "don-" van de aanbieder, aan te passen.</small><br><small style="color: #9b1c1c">In dit register bestaat al een schema "don-api". Kies een andere slug of werk het bestaande schema bij.</small></div>
+      <div class="field"><span class="label">Titel</span><div class="input">API</div></div>
+      <p><span class="chk on" role="checkbox" aria-checked="true" aria-label="ApiLifecycle ook importeren"></span> Ook het schema ApiLifecycle importeren (1 verwijzing)</p>
+      <p class="note">Licentie EUPL-1.2 van Developer Overheid. De licentie en bronvermelding worden bij het schema opgeslagen.</p>
+    </section>
+    <section aria-labelledby="s5">
+      <h2 id="s5">Stap 5 · Resultaat</h2>
+      <div class="counts"><span><b>2</b> gevraagd</span><span><b>2</b> aangemaakt</span><span><b>0</b> overgeslagen</span><span><b>0</b> niet gelukt</span></div>
+      <table aria-label="Resultaat van de import">
+        <thead><tr><th>Schema</th><th>Status</th><th>Opmerking</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#">API</a></td><td><span class="badge ok">Aangemaakt</span></td><td>13 van 14 eigenschappen, 2 waarschuwingen</td></tr>
+          <tr><td><a href="#">ApiLifecycle</a></td><td><span class="badge ok">Aangemaakt</span></td><td>4 eigenschappen</td></tr>
+        </tbody>
+      </table>
+      <h3 class="sub">Zelfde stap met een weigering (bulkimport GGM)</h3>
+      <div class="counts"><span><b>11</b> gevraagd</span><span><b>10</b> aangemaakt</span><span><b>0</b> overgeslagen</span><span><b>1</b> niet gelukt</span></div>
+      <table aria-label="Resultaat met weigering"><tbody><tr><td>Verblijfsobject</td><td><span class="badge err">Geweigerd</span></td><td>properties.geometrie: ongeldig type "geometry". Niets van dit schema is opgeslagen.</td></tr></tbody></table>
+      <p style="margin-top: 12px"><button class="btn" type="button">Nog een schema importeren</button> <button class="btn primary" type="button">Sluiten</button></p>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = [
+      { title: '', items: [['Dashboard', 'dashboard'], ['Zoeken en weergaven', 'queue'], ['Taken', 'inbox', 4], ['Rapporten', 'chart']] },
+      { title: 'Data', items: [['Registers', 'book'], ["Schema's", 'doc'], ['Bestanden', 'products'], ['Configuraties', 'pipeline']] },
+      { title: 'Integratie', items: [['Organisaties', 'org'], ['Databronnen', 'trend'], ['Webhooks', 'bullhorn'], ['Koppelingen', 'key'], ['Flows', 'pipeline']] },
+      { title: 'Beheer', items: [['Agents', 'chat'], ['AVG-register', 'shield'], ['Entiteiten', 'people'], ['Archivering', 'gavel'], ['Operations', 'chart']] },
+      { title: 'Audit', items: [['Audit trails', 'check'], ['Verwijderd', 'bin']] },
+      { title: 'Datakwaliteit', items: [['Datakwaliteit', 'trend'], ['Dubbele records', 'people'], ['Gouden records', 'cert']] },
+      { title: 'Over de app', items: [['Functies en roadmap', 'bullhorn']] }
+    ];
+    return { nav };
+  }
+}
+</script>
+</body>
+</html>

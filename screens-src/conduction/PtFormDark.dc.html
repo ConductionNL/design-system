@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: formulieren in het klantportaal in drie weergaven in donkere modus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-card-t{background:#eef2f8;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2,.cn-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-btn-3{background:transparent;border-color:transparent;color:#21468b}.cn-btn-3:hover{background:#eef2f8;color:#21468b}
+.cn-field{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 15px 'Figtree',system-ui,sans-serif;color:#0a172f;width:100%}
+.cn-field::placeholder{color:#4d69a4}
+.cn-area{width:100%;min-height:110px;box-sizing:border-box;padding:12px 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 15px/1.5 'Figtree',system-ui,sans-serif;color:#0a172f;resize:vertical}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#0a172f}
+.cn-help{font-size:13px;font-weight:400;color:#4d69a4}
+.cn-step{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:#4d69a4}
+.cn-step .cn-hex{width:28px;height:32px;background:#dce3f0;color:#1b3a75;font-size:12px;font-weight:700}
+.cn-step[aria-current="step"]{color:#0a172f}
+.cn-step[aria-current="step"] .cn-hex{background:#21468b;color:#ffffff}
+.cn-step.done .cn-hex{background:#3d7c3a;color:#ffffff}
+.cn-step-line{flex:1;height:2px;background:#dce3f0;margin:0 12px}
+.cn-step-line.done{background:#3d7c3a}
+.cn-opt{display:grid;grid-template-columns:20px 1fr;gap:14px;align-items:start;padding:16px 18px;border:1px solid #b6c2dd;border-radius:10px;background:#ffffff;cursor:pointer}
+.cn-opt[aria-checked="true"]{border-color:#21468b;box-shadow:inset 0 0 0 1px #21468b;background:#eef2f8}
+.cn-radio{width:20px;height:20px;box-sizing:border-box;border:2px solid #8095bd;border-radius:10px;background:#ffffff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.cn-opt[aria-checked="true"] .cn-radio{border-color:#21468b}.cn-opt[aria-checked="true"] .cn-radio::after{content:"";width:10px;height:10px;border-radius:5px;background:#21468b}
+.cn-app{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 12px;border:1px solid #b6c2dd;border-radius:10px;background:#ffffff;color:#152d5c;text-align:center;font-size:13px;font-weight:600;line-height:1.25;cursor:pointer}
+.cn-app .cn-hex{width:48px;height:55px;background:#21468b;color:#ffffff}
+.cn-app[aria-checked="true"]{border-color:#21468b;box-shadow:inset 0 0 0 1px #21468b;background:#eef2f8;color:#0a172f}
+.cn-app[aria-checked="true"] .cn-hex{background:#c64e0b}
+.cn-app[aria-disabled="true"]{color:#4d69a4;cursor:default}
+.cn-app[aria-disabled="true"] .cn-hex{background:#dce3f0;color:#4d69a4}
+.cn-check{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:#152d5c}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid #21468b;border-radius:4px;background:#21468b;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.cn-tl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.cn-tl li{position:relative;display:grid;grid-template-columns:20px 1fr;gap:12px;padding-bottom:16px}
+.cn-tl li::before{content:"";position:absolute;left:9px;top:18px;bottom:0;width:2px;background:#dce3f0}
+.cn-tl li:last-child::before{display:none}
+.cn-tl .cn-hex{width:14px;height:16px;margin:2px 3px 0;background:#21468b}
+.cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.cn-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;height:36px;padding:0 10px 0 12px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:500 14px 'Figtree',system-ui,sans-serif;color:#0a172f;box-sizing:border-box;min-width:150px;cursor:pointer}
+.cn-pick{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid #8095bd;border-radius:999px;background:#ffffff;font-size:14px;font-weight:500;color:#152d5c;cursor:pointer}
+.cn-pick[aria-checked="true"]{background:#21468b;border-color:#21468b;color:#ffffff;font-weight:600}
+.cn-mx{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:500;color:#4d69a4;padding:6px 4px;border-bottom:1px solid #b6c2dd;text-align:center}
+.cn-mxd{padding:7px 4px;border-bottom:1px solid #dce3f0;text-align:center;color:#21468b}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:#dce3f0;color:#152d5c;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;white-space:nowrap;align-self:flex-start}
+.cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
+.cn-vhead{display:flex;flex-direction:column;gap:6px;min-height:112px}
+.cn-q{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#0a172f;padding:0;margin-bottom:10px}
+.cn-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:25px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#21468b;color:#ffffff;font-size:11px;font-weight:700}
+.cn-block{border:0;margin:0;padding:0 0 18px;border-bottom:1px solid #dce3f0;display:flex;flex-direction:column;gap:12px}
+.cn-code{font-family:'IBM Plex Mono',monospace;font-size:13px;background:#dce3f0;padding:1px 6px;border-radius:4px;color:#0a172f}
+.cn-x{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;border-radius:6px;background:transparent;color:#4d69a4;cursor:pointer}
+.cn-more summary{font-size:14px;font-weight:600;color:#21468b;cursor:pointer}
+.cn-btn.sm,.cn-btn-2.sm{height:36px;padding:0 14px;font-size:14px}
+.cn-sel{width:100%;height:44px}
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200 */
+body{background:#0a172f}
+</style>
+</helmet>
+<dc-import name="DarkThemePt" hint-size="0,0"></dc-import>
+<helmet>
+<style>
+/* board-specific dark rules, after the shared DarkTheme parts */
+.cn-d{color:#dce3f0}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+.cn-d .cn-h,.cn-d .cn-head,.cn-d .cn-link{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-th{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border-color:#1b3a75}
+.cn-d .cn-btn,.cn-d .cn-btn-2,.cn-d .cn-btn-o{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-btn:hover,.cn-d .cn-btn-2:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-2{background:transparent;color:#dce3f0;border-color:#8095bd}
+.cn-d .cn-btn-o{background:#f36c21;border-color:#f36c21;color:#0a172f}
+.cn-d .cn-btn-o:hover{background:#fab29c;border-color:#fab29c;color:#0a172f}
+.cn-d .cn-field,.cn-d .cn-sel{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-field::placeholder{color:#b6c2dd}
+.cn-d .cn-chip,.cn-d .cn-count{background:#152d5c;color:#dce3f0}
+.cn-d .cn-badge{background:transparent;border-color:#1b3a75;color:#dce3f0!important}
+.cn-d .cn-status{color:#dce3f0!important}
+.cn-d .cn-tab{color:#dce3f0}
+.cn-d .cn-tab[aria-selected="true"]{color:#ffffff;box-shadow:inset 0 -3px 0 #8095bd}
+.cn-d .cn-th,.cn-d .cn-td{border-bottom-color:#1b3a75}
+.cn-d .cn-td{color:#dce3f0}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: #eef2f8"]{background:#0a172f!important}
+.cn-d [style*="border-bottom: 1px solid #b6c2dd"],.cn-d [style*="border-top: 1px solid #b6c2dd"],.cn-d [style*="border: 1px solid #b6c2dd"]{border-color:#1b3a75!important}
+.cn-d [style*="color: #4d69a4"],.cn-d [style*="color: #152d5c"]{color:#b6c2dd!important}
+.cn-d [style*="color: #0a172f"]{color:#ffffff!important}
+.cn-d [style*="color: #833307"]{color:#fab29c!important}
+.cn-d [style*="color: #1b3a75"],.cn-d [style*="color: #2c5a2a"]{color:#dce3f0!important}
+.cn-d [style*="background: #dce3f0"]{background:#152d5c!important;color:#ffffff!important}
+.cn-d span[style*="background: #21468b; color: #ffffff"]{background:#8095bd!important;color:#0a172f!important}
+.cn-d [style*="border-left: 3px solid #21468b"]{border-left-color:#8095bd!important}
+.cn-d .cn-hex[style*="background: #21468b"]{background:#8095bd!important}
+.cn-d .cn-hex[style*="background: #8095bd"]{background:#b6c2dd!important}
+.cn-d .cn-hex[style*="background: #c64e0b"]{background:#f36c21!important}
+.cn-d .cn-hex[style*="background: #ae1c28"]{background:#fab29c!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important}
+.cn-d svg[fill="#4d69a4"]{fill:#b6c2dd}
+.cn-d section[style*="background: #21468b"]{background:#152d5c!important;border:1px solid #1b3a75}
+.cn-d section[style*="background: #21468b"] .cn-hex{background:#f36c21!important;color:#0a172f!important}
+.cn-d .cn-side{color:#dce3f0}
+.cn-d .cn-side[aria-current="page"]{background:#152d5c;color:#ffffff;box-shadow:inset 3px 0 0 #8095bd}
+.cn-d .cn-side[aria-current="page"] .cn-count{background:#8095bd;color:#0a172f}
+.cn-d .cn-ib{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-ib:hover{background:#152d5c;border-color:#b6c2dd;color:#ffffff}
+.cn-d tbody tr:hover>.cn-td{background:#152d5c}
+.cn-d tr:hover .cn-link{color:#ffffff}
+.cn-d .cn-btn-3{color:#dce3f0}
+.cn-d .cn-btn-3:hover{background:#152d5c;color:#ffffff}
+.cn-d .cn-area{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-area::placeholder{color:#b6c2dd}
+.cn-d .cn-bar{background:#152d5c}
+.cn-d .cn-bar>span{background:#8095bd}
+.cn-d .cn-doc{background:#152d5c;border-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-doc h3{color:#ffffff}
+.cn-d .cn-doc [aria-hidden="true"][style*="linear-gradient"]{background:linear-gradient(rgba(21,45,92,0),#152d5c)!important}
+.cn-d .cn-box{background:#102246;border-color:#8095bd}
+.cn-d [aria-checked="true"] .cn-box{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-check,.cn-d .cn-dl dd{color:#dce3f0}
+.cn-d .cn-label{color:#ffffff}
+.cn-d .cn-help,.cn-d .cn-dl dt{color:#b6c2dd}
+.cn-d .cn-ib{border:0}
+.cn-d [style*="color: #833307"]{color:#fab29c!important}
+.cn-d .cn-hex[style*="background: #f36c21"]{color:#0a172f}
+.cn-d [style*="border-top: 1px solid #dce3f0"]{border-color:#1b3a75!important}
+.cn-d .cn-step{color:#b6c2dd}
+.cn-d .cn-step .cn-hex{background:#152d5c;color:#dce3f0}
+.cn-d .cn-step[aria-current="step"]{color:#ffffff}
+.cn-d .cn-step[aria-current="step"] .cn-hex{background:#8095bd;color:#0a172f}
+.cn-d .cn-step.done .cn-hex{background:#7daa7c;color:#0a172f}
+.cn-d .cn-step-line{background:#1b3a75}
+.cn-d .cn-step-line.done{background:#7daa7c}
+.cn-d .cn-opt{background:#102246;border-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-opt[aria-checked="true"]{background:#152d5c;border-color:#8095bd;box-shadow:inset 0 0 0 1px #8095bd}
+.cn-d .cn-radio{background:#102246;border-color:#8095bd}
+.cn-d .cn-opt[aria-checked="true"] .cn-radio{border-color:#b6c2dd}
+.cn-d .cn-opt[aria-checked="true"] .cn-radio::after{background:#b6c2dd}
+.cn-d .cn-pick{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-pick[aria-checked="true"]{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-tl li::before{background:#1b3a75}
+.cn-d .cn-tl .cn-hex{background:#8095bd}
+.cn-d .cn-mx{color:#b6c2dd;border-bottom-color:#1b3a75}
+.cn-d .cn-mxd{color:#dce3f0;border-bottom-color:#1b3a75}
+.cn-d .cn-q{color:#ffffff}
+.cn-d .cn-num{background:#8095bd;color:#0a172f}
+.cn-d .cn-block{border-bottom-color:#1b3a75}
+.cn-d .cn-code{background:#152d5c;color:#ffffff}
+.cn-d .cn-x{color:#b6c2dd}
+.cn-d .cn-more summary{color:#b6c2dd}
+</style>
+</helmet>
+<div class="cn-d" style="font-family: 'Figtree', system-ui, sans-serif; color: #dce3f0; background: #0a172f; display: flex; flex-direction: column; min-height: 1450px">
+  <dc-import name="PtHeader" dark="ja" active="Tickets" hint-size="100%,73px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
+    <div style="background: #ffffff; border-bottom: 1px solid #b6c2dd">
+      <div class="cn-wrap" style="padding-top: 32px; padding-bottom: 28px; display: flex; flex-direction: column; gap: 8px">
+        <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Formulieren · drie weergaven</p>
+        <h1 class="cn-h" style="font-size: 32px">Vraag een app of omgeving aan</h1>
+        <p style="margin: 0; font-size: 15px; color: #4d69a4; max-width: 860px">Hetzelfde formulier in de drie weergaven waaruit de beheerder van het portaal kiest. De instelling heet <span class="cn-code">formPresentation</span> en geldt per klant: <strong>stappen</strong>, <strong>één pagina</strong> of <strong>compact</strong>. Velden, regels en teksten zijn in alle drie gelijk.</p>
+      </div>
+    </div>
+
+    <div class="cn-wrap" style="width: 100%; padding-top: 24px; padding-bottom: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start">
+
+      <section aria-labelledby="v1" style="display: flex; flex-direction: column; gap: 12px">
+        <div class="cn-vhead"><span class="cn-chip">formPresentation: stappen</span><h2 id="v1" class="cn-head">Stappen</h2><span class="cn-help">Standaard. Eén vraag per stap, voor wie het formulier zelden invult.</span></div>
+        <form class="cn-card" style="padding: 24px; display: flex; flex-direction: column; gap: 20px">
+          <ol aria-label="Stappen" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center">
+            <li class="cn-step done"><span class="cn-hex"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span></li>
+            <li class="cn-step-line done" aria-hidden="true"></li>
+            <li class="cn-step" aria-current="step"><span class="cn-hex">2</span></li>
+            <li class="cn-step-line" aria-hidden="true"></li>
+            <li class="cn-step"><span class="cn-hex">3</span></li>
+          </ol>
+          <p class="cn-mono" style="margin: 0">Stap 2 van 3: wat wil je</p>
+          <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px">
+            <legend class="cn-q">Wat vraag je aan?</legend>
+            <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="3"><div class="cn-opt" role="radio" aria-checked="{{ k.on }}" tabindex="0"><span class="cn-radio"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: #0a172f">{{ k.label }}</strong><span style="font-size: 13px; color: #4d69a4">{{ k.text }}</span></span></div></sc-for>
+          </fieldset>
+          <div style="display: flex; justify-content: space-between; gap: 10px; padding-top: 16px; border-top: 1px solid #b6c2dd"><a href="#" class="cn-btn-2 sm">Vorige</a><a href="#" class="cn-btn sm">Volgende</a></div>
+        </form>
+      </section>
+
+      <section aria-labelledby="v2" style="display: flex; flex-direction: column; gap: 12px">
+        <div class="cn-vhead"><span class="cn-chip">formPresentation: één pagina</span><h2 id="v2" class="cn-head">Eén pagina</h2><span class="cn-help">Alle vragen onder elkaar in genummerde blokken, voor wie vaak aanvraagt.</span></div>
+        <form class="cn-card" style="padding: 24px; display: flex; flex-direction: column; gap: 20px">
+          <fieldset class="cn-block"><legend class="cn-q"><span class="cn-num">1</span>Wat vraag je aan?</legend>
+            <label class="cn-label">Soort<button type="button" class="cn-sel" aria-haspopup="listbox">Een app erbij<svg width="16" height="16" viewBox="0 0 24 24" fill="#4d69a4" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></label>
+          </fieldset>
+          <fieldset class="cn-block"><legend class="cn-q"><span class="cn-num">2</span>Details</legend>
+            <label class="cn-label">Onderwerp<input type="text" class="cn-field" value="Decidiq voor college en raad"></label>
+            <label class="cn-label">Omschrijving<textarea class="cn-area" style="min-height: 88px">Agenda's, stukken en besluiten op één plek, met publicatie naar OpenCatalogi.</textarea><span class="cn-help">Noem wat je wilt bereiken, niet hoe.</span></label>
+          </fieldset>
+          <fieldset class="cn-block" style="border-bottom: 0; padding-bottom: 0"><legend class="cn-q"><span class="cn-num">3</span>Bevestig</legend>
+            <label class="cn-check"><span class="cn-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span>Ik weet dat de implementatie op offerte gaat.</span></label>
+          </fieldset>
+          <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 16px; border-top: 1px solid #b6c2dd"><a href="#" class="cn-btn sm">Verzoek indienen</a></div>
+        </form>
+      </section>
+
+      <section aria-labelledby="v3" style="display: flex; flex-direction: column; gap: 12px">
+        <div class="cn-vhead"><span class="cn-chip">formPresentation: compact</span><h2 id="v3" class="cn-head">Compact</h2><span class="cn-help">Een paneel naast de lijst, zonder de pagina te verlaten. Alleen de verplichte vragen open.</span></div>
+        <div class="cn-card" style="overflow: hidden">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #b6c2dd"><strong style="font-size: 16px; color: #0a172f">Nieuwe aanvraag</strong><button type="button" class="cn-x" aria-label="Sluit"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+          <form style="padding: 20px; display: flex; flex-direction: column; gap: 16px">
+            <label class="cn-label">Soort<button type="button" class="cn-sel" aria-haspopup="listbox">Een app erbij<svg width="16" height="16" viewBox="0 0 24 24" fill="#4d69a4" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></label>
+            <label class="cn-label">Onderwerp<input type="text" class="cn-field" value="Decidiq voor college en raad"></label>
+            <label class="cn-label">Omschrijving<textarea class="cn-area" style="min-height: 72px">Agenda's, stukken en besluiten op één plek.</textarea></label>
+            <details class="cn-more"><summary>Meer details, optioneel</summary></details>
+            <a href="#" class="cn-btn sm" style="align-self: flex-start">Verzoek indienen</a>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="cn-wrap" style="width: 100%; padding-bottom: 48px">
+      <section class="cn-card" aria-labelledby="h-rules" style="padding: 24px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px">
+        <h2 id="h-rules" class="cn-head" style="grid-column: 1 / -1">Wat in alle drie gelijk is</h2>
+        <sc-for list="{{ rules }}" as="r" hint-placeholder-count="6"><div style="display: flex; gap: 12px"><span class="cn-hex" style="width: 10px; height: 12px; margin-top: 4px; background: #21468b"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: #0a172f">{{ r.label }}</strong><span style="font-size: 13px; color: #4d69a4; line-height: 1.45">{{ r.text }}</span></span></div></sc-for>
+      </section>
+    </div>
+  </main>
+  <dc-import name="PtFooter" dark="ja" hint-size="100%,73px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1450}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      kinds: [
+        { label: 'Een app erbij', text: 'In je huidige omgeving.', on: 'true' },
+        { label: 'Een extra omgeving', text: 'Test of acceptatie.', on: 'false' },
+        { label: 'Meer ruimte', text: 'Gebruikers, opslag of SLA.', on: 'false' }
+      ],
+      rules: [
+        { label: 'Label boven het veld', text: 'Altijd zichtbaar, nooit alleen als placeholder.' },
+        { label: 'Hulptekst onder het veld', text: 'Eén zin, in je-vorm. Een fout vervangt de hulptekst niet, hij komt eronder.' },
+        { label: 'Verplicht is de regel', text: 'Optionele velden krijgen het woord optioneel. Geen sterretjes.' },
+        { label: 'Fout bij het veld', text: 'Na verlaten van het veld, met wat je moet doen. Bovenaan een samenvatting met links.' },
+        { label: 'Eén hoofdknop', text: 'Rechts onderaan, met wat er gebeurt: Verzoek indienen, niet Opslaan.' },
+        { label: 'Concept blijft bewaard', text: 'Wie wegklikt, vindt het formulier terug zoals het was.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

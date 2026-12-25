@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Mijn Proxy: berichten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1e1e1e}a:hover{color:#0e2431}
+.p-h{font-family:'Poppins',system-ui,sans-serif;color:#232323;font-weight:600;margin:0;line-height:1.15}
+.p-btn-2,.p-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border:2px solid #1e1e1e;font:600 14px 'Poppins',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.p-btn-2{background:#1e1e1e;color:#ffffff}.p-btn-2:hover{background:#ffffff;color:#1e1e1e}
+.p-btn-3{background:#ffffff;color:#1e1e1e}.p-btn-3:hover{background:#efefef}
+.p-card{background:#ffffff;border:1px solid #dcdcdc;box-sizing:border-box}
+.p-thread{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid #dcdcdc;text-decoration:none;color:#232323;align-items:flex-start}
+.p-thread:hover{background:#f3f3f3}
+.p-thread[aria-current="true"]{background:#efefef;box-shadow:inset 3px 0 0 #1e1e1e}
+.p-av{flex:none;width:36px;height:36px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+.p-st{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-st::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.p-st-run{background:#e3eef7;color:#185a8a}.p-st-you{background:#fff4de;color:#7a4f00}.p-st-done{background:#e7f3ea;color:#1e6b2a}
+.p-msg{display:flex;gap:12px}
+.p-msg .p-bubble{flex:1;padding:14px 16px;background:#f5f5f5;font-size:14px;line-height:1.55}
+.p-msg.p-me .p-bubble{background:#efefef}
+.p-field{box-sizing:border-box;padding:12px 14px;border:1px solid #6f7a84;background:#ffffff;font:400 14px 'Poppins',system-ui,sans-serif;color:#232323;width:100%;min-height:96px;resize:vertical}
+.p-count{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#fa3200;color:#000000;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.p-day{display:flex;align-items:center;gap:12px;font-size:12px;color:#62717a;text-transform:uppercase;letter-spacing:0.06em}
+.p-day::before,.p-day::after{content:"";flex:1;height:1px;background:#dcdcdc}
+</style>
+</helmet>
+<div style="font-family: 'Poppins', system-ui, sans-serif; color: #232323; background: #f5f5f5; min-height: 1600px; display: flex; flex-direction: column">
+  <dc-import name="PtHeader" signed-in="{{ true }}" active="Berichten" hint-size="100%,168px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; max-width: 1260px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 14px; color: #62717a">Zorggroep Linde</span>
+        <h1 class="p-h" style="font-size: 32px">Berichten</h1>
+        <span style="font-size: 15px; color: #333333">Elk gesprek hoort bij een melding of wijziging, zodat de engineer die eraan werkt het leest. Niets raakt kwijt in een mailbox.</span>
+      </div>
+      <a href="PtForm.dc.html" class="p-btn-3">Nieuw gesprek begint met een melding</a>
+    </div>
+    <div class="p-card" style="display: grid; grid-template-columns: 400px minmax(0, 1fr); min-height: 900px">
+      <aside style="border-right: 1px solid #dcdcdc; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #dcdcdc"><strong style="font-size: 15px">Gesprekken <span class="p-count" style="vertical-align: 2px">1</span></strong><a href="#" style="font-size: 13px; font-weight: 500">Alleen ongelezen</a></div>
+        <sc-for list="{{ threads }}" as="t" hint-placeholder-count="6">
+          <a href="#" class="p-thread" aria-current="{{ t.current }}">
+            <span class="p-av" style="background: {{ t.bg }}; color: {{ t.fg }}">{{ t.ini }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <span style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-size: 14px; font-weight: {{ t.weight }}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ t.title }}</strong><span style="font-size: 12px; color: #62717a; white-space: nowrap">{{ t.when }}</span></span>
+              <span style="font-size: 13px; color: #333333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ t.last }}</span>
+              <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #62717a">{{ t.id }} <span class="p-st {{ t.cls }}">{{ t.status }}</span></span>
+            </span>
+          </a>
+        </sc-for>
+      </aside>
+      <section style="display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid #dcdcdc">
+          <div style="display: flex; flex-direction: column; gap: 2px"><strong class="p-h" style="font-size: 18px">Nextcloud 32 op productie</strong><span style="font-size: 13px; color: #62717a">CHG-2026-0412 · met Sander Vos (engineer) en Mirthe de Boer (reserve) · Tom Verhoeven leest mee</span></div>
+          <a href="PtCase.dc.html" class="p-btn-3" style="height: 36px; font-size: 13px">Naar de wijziging</a>
+        </div>
+        <div style="flex: 1; padding: 20px 24px; display: flex; flex-direction: column; gap: 18px">
+          <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="6">
+            <sc-if value="{{ m.isDay }}" hint-placeholder-val="{{ false }}"><div class="p-day">{{ m.day }}</div></sc-if>
+            <sc-if value="{{ m.isMsg }}" hint-placeholder-val="{{ true }}">
+              <div class="p-msg {{ m.cls }}">
+                <span class="p-av" style="background: {{ m.bg }}; color: {{ m.fg }}">{{ m.ini }}</span>
+                <div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #62717a">{{ m.who }} · {{ m.when }}</span><div class="p-bubble">{{ m.text }}</div></div>
+              </div>
+            </sc-if>
+          </sc-for>
+        </div>
+        <form style="display: flex; flex-direction: column; gap: 10px; padding: 16px 24px 20px; border-top: 1px solid #dcdcdc">
+          <label for="b-reply" style="font-size: 14px; font-weight: 500">Antwoord</label>
+          <textarea id="b-reply" class="p-field">Dank je Sander. Tom zet de melding op het intranet. Tot vanavond.</textarea>
+          <div style="display: flex; gap: 10px; align-items: center"><button type="button" class="p-btn-2">Versturen</button><button type="button" class="p-btn-3">Bijlage</button><span style="font-size: 13px; color: #62717a">Sander krijgt een melding in zijn werkvoorraad. Dringend? Bel 010 245 1802.</span></div>
+        </form>
+      </section>
+    </div>
+  </main>
+  <dc-import name="PtFooter" hint-size="100%,420px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const threads = [
+      ['SV', 'Nextcloud 32 op productie', 'vandaag 08.52', 'Goedemorgen Fleur, vanavond om 22.00 beginnen we. Ik stuur een bericht als alles weer draait.', 'CHG-2026-0412', 'Gepland', 'p-st-run', 'true', '600', '#1e1e1e', '#ffffff'],
+      ['JB', 'Opslag uitbreiden van 6 naar 10 TB', '8 dec', 'Hierbij de offerte voor 10 TB. Geen opzegtermijn, per maand te verhogen.', 'CHG-2026-0419', 'Wacht op jou', 'p-st-you', 'false', '500', '#efefef', '#232323'],
+      ['SV', 'Talk-gesprek valt weg na 40 minuten', 'gisteren 15.05', 'We zien het op de locatie Oosterpark terug in de logs. Ik kijk naar de netwerkinstellingen daar.', 'INC-2026-1187', 'In behandeling', 'p-st-run', 'false', '500', '#1e1e1e', '#ffffff'],
+      ['MB', 'Trage synchronisatie op de desktop-app', '9 dec', 'De twaalf oude clients zijn bijgewerkt, de synchronisatie is weer normaal. Ik sluit de melding.', 'INC-2026-1180', 'Afgerond', 'p-st-done', 'false', '500', '#0e2431', '#ffffff'],
+      ['SV', 'Nextcloud 32 op acceptatie', '8 dec', 'Staat klaar op test.zorggroeplinde.nl. Willen jullie deze week de apps proberen?', 'CHG-2026-0401', 'Afgerond', 'p-st-done', 'false', '500', '#1e1e1e', '#ffffff'],
+      ['PX', 'Omgeving 9 minuten niet bereikbaar', '14 nov', 'Het storingsrapport staat bij je documenten. Oorzaak: netwerk bij de datacenterpartner.', 'INC-2026-1140', 'Afgerond', 'p-st-done', 'false', '500', '#efefef', '#232323']
+    ].map(([ini, title, when, last, id, status, cls, current, weight, bg, fg]) => ({ ini, title, when, last, id, status, cls, current, weight, bg, fg }));
+    const day = (d) => ({ isDay: true, isMsg: false, day: d, cls: '', bg: '', fg: '', ini: '', who: '', when: '', text: '' });
+    const msg = (ini, who, when, text, bg, fg, cls) => ({ isDay: false, isMsg: true, day: '', ini, who, when, text, bg, fg, cls });
+    const msgs = [
+      day('2 december'),
+      msg('SV', 'Sander Vos, Proxy', '10.15', 'Hoi Fleur, Nextcloud 32 is uit en stabiel bij onze eerste klanten. Ik stel voor om jullie productie in de week van 8 december over te zetten, eerst op acceptatie. Het wijzigingsplan staat bij de documenten. Akkoord?', '#1e1e1e', '#ffffff', ''),
+      day('5 december'),
+      msg('FJ', 'Jij', '09.40', 'Akkoord. Graag eerst op test, dan kunnen twee collega\'s van Oosterpark meekijken.', '#efefef', '#232323', 'p-me'),
+      day('8 en 9 december'),
+      msg('SV', 'Sander Vos, Proxy', '8 dec 11.30', 'Nextcloud 32 staat op test.zorggroeplinde.nl. Willen jullie deze week even inloggen en de apps proberen die je dagelijks gebruikt? Dan plan ik productie voor vrijdagavond.', '#1e1e1e', '#ffffff', ''),
+      msg('FJ', 'Jij', '9 dec 16.10', 'De test op acceptatie is goed gegaan. Twee collega\'s hebben Talk en Office geprobeerd, geen bijzonderheden. Wat mij betreft door.', '#efefef', '#232323', 'p-me'),
+      day('vandaag'),
+      msg('SV', 'Sander Vos, Proxy', '08.52', 'Goedemorgen Fleur, vanavond om 22.00 beginnen we. Ik stuur een bericht als alles weer draait, meestal rond 22.30. Als je medewerkers nog vragen hebben: de concepttekst staat bij de wijziging.', '#1e1e1e', '#ffffff', '')
+    ];
+    return { threads, msgs };
+  }
+}
+</script>
+</body>
+</html>

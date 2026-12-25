@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>launchpad: de widget Menu op een dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="position: relative; font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1240px">
+  <dc-import name="DqHeader" app="Launchpad" placeholder="Zoek dashboards, widgets en apps" role="Medewerker" user="Sanne de Vries" initials="SV" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Intranet medewerkers</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" aria-haspopup="menu" aria-expanded="false" style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg>Meer</button>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 15px; color: #5e6168">
+            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 8px; border-radius: 14px; background: #eaf0f7; color: #234a78; font-size: 14px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,13C15.71,13 15.38,13 15.03,13.05C16.19,13.89 17,15 17,16.5V19H23V16.5C23,14.17 18.33,13 16,13M8,13C5.67,13 1,14.17 1,16.5V19H15V16.5C15,14.17 10.33,13 8,13M8,11A3,3 0 0,0 11,8A3,3 0 0,0 8,5A3,3 0 0,0 5,8A3,3 0 0,0 8,11M16,11A3,3 0 0,0 19,8A3,3 0 0,0 16,5A3,3 0 0,0 13,8A3,3 0 0,0 16,11Z"></path></svg>Groepsdashboard van Alle medewerkers</span>
+            <span>Beheerd door Communicatie · alleen bekijken</span>
+          </div>
+        </section>
+
+        <section aria-labelledby="w-menubalk" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px">
+          <h2 id="w-menubalk" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Menu: snel naar</h2>
+          <sc-for list="{{ bar }}" as="b" hint-placeholder-count="5">
+            <a href="#" aria-haspopup="{{ b.haspopup }}" aria-current="{{ b.current }}" style="{{ b.style }}">{{ b.label }}<sc-if value="{{ b.hasChildren }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></sc-if></a>
+          </sc-for>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start">
+          <section aria-labelledby="w-menu" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 16px 12px; display: flex; flex-direction: column; gap: 14px">
+            <h2 id="w-menu" style="margin: 0; font-size: 16px; font-weight: 700">Organisatiemenu</h2>
+            <nav aria-label="Organisatiemenu" style="display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{ tree }}" as="g" hint-placeholder-count="3">
+                <div style="display: flex; flex-direction: column; gap: 2px">
+                  <button type="button" aria-expanded="{{ g.expanded }}" style="display: flex; align-items: center; justify-content: space-between; min-height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: transparent; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: left"><span style="display: inline-flex; align-items: center; gap: 10px"><svg width="18" height="18" viewBox="0 0 24 24" fill="#3669a5" aria-hidden="true"><path d="{{ g.icon }}"></path></svg>{{ g.title }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="#5e6168" aria-hidden="true" style="{{ g.chevron }}"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+                  <sc-if value="{{ g.open }}">
+                    <sc-for list="{{ g.links }}" as="l" hint-placeholder-count="3">
+                      <a href="#" aria-current="{{ l.current }}" style="{{ l.style }}">{{ l.label }}<sc-if value="{{ l.external }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#5e6168" aria-hidden="true"><path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"></path></svg></sc-if></a>
+                      <sc-if value="{{ l.hasSub }}"><sc-for list="{{ l.sub }}" as="s" hint-placeholder-count="2"><a href="#" style="display: flex; align-items: center; min-height: 32px; padding: 0 8px 0 52px; border-radius: 6px; font-size: 14px; color: #3d4047; text-decoration: none">{{ s }}</a></sc-for></sc-if>
+                    </sc-for>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </nav>
+            <span style="font-size: 13px; color: #5e6168; padding: 4px 8px 0">Je ziet alleen de onderdelen voor jouw groepen.</span>
+          </section>
+
+          <section aria-labelledby="w-news" style="grid-column: span 2; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 2px">
+            <h2 id="w-news" style="margin: 0 0 8px; font-size: 16px; font-weight: 700">Nieuws en mededelingen</h2>
+            <sc-for list="{{ news }}" as="n" hint-placeholder-count="3">
+              <article style="display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-top: 1px solid #eef0f3">
+                <span style="font-size: 13px; color: #5e6168">{{ n.meta }}</span>
+                <a href="#" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ n.title }}</a>
+                <p style="margin: 0; font-size: 14px; color: #3d4047; line-height: 1.5">{{ n.text }}</p>
+              </article>
+            </sc-for>
+          </section>
+
+          <section aria-labelledby="w-clock" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 6px">
+            <h2 id="w-clock" style="margin: 0; font-size: 16px; font-weight: 700">Klok</h2>
+            <strong style="font-size: 40px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums">10:47</strong>
+            <span style="font-size: 14px; color: #5e6168">Maandag 5 oktober 2026 · week 41</span>
+          </section>
+
+          <section aria-labelledby="w-agenda" style="grid-column: span 2; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 12px); padding: 16px 18px 12px; display: flex; flex-direction: column; gap: 2px">
+            <h2 id="w-agenda" style="margin: 0 0 8px; font-size: 16px; font-weight: 700">Vandaag in het stadskantoor</h2>
+            <sc-for list="{{ agenda }}" as="a" hint-placeholder-count="3">
+              <div style="display: flex; gap: 14px; align-items: baseline; padding: 8px 0; border-top: 1px solid #eef0f3"><span style="flex: none; width: 48px; font-weight: 600; font-variant-numeric: tabular-nums">{{ a.time }}</span><span style="flex: 1 1 auto; font-size: 15px">{{ a.title }}</span><span style="flex: none; font-size: 13px; color: #5e6168">{{ a.where }}</span></div>
+            </sc-for>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The widget Menu (review 29 Nov 2026, item 54): the organisation's menu is a widget on a dashboard, not an
+    // organisation-wide rail set by the administrator. Here twice on the group dashboard Intranet medewerkers, which
+    // Communicatie manages: at the top as a bar (style Balk), at the left as a tree (style Boom), the way the former
+    // Organisatiemenu was migrated. Up to three levels; every item names the groups that see it, so Sanne de Vries
+    // (KCC) sees only her items. An external link shows the open-in-new-tab icon. The widget is configured in
+    // LpConfigureMenuWidget like every widget (LpConfigureWidget). An organisation-wide menu is this widget on an
+    // organisation-wide dashboard; a team menu is the same widget on the team's dashboard.
+    const I = {
+      work: 'M20,6C20.58,6 21.05,6.2 21.42,6.59C21.8,7 22,7.45 22,8V19C22,19.55 21.8,20 21.42,20.41C21.05,20.8 20.58,21 20,21H4C3.42,21 2.95,20.8 2.58,20.41C2.2,20 2,19.55 2,19V8C2,7.45 2.2,7 2.58,6.59C2.95,6.2 3.42,6 4,6H8V4C8,3.42 8.2,2.95 8.58,2.58C8.95,2.2 9.42,2 10,2H14C14.58,2 15.05,2.2 15.42,2.58C15.8,2.95 16,3.42 16,4V6H20M4,8V19H20V8H4M14,6V4H10V6H14Z',
+      book: 'M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z',
+      help: 'M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z',
+      shield: 'M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5L12,1L21,5V11M12,21C15.75,20 19,15.54 19,11.22V6.3L12,3.18L5,6.3V11.22C5,15.54 8.25,20 12,21Z'
+    };
+    const link = (current) => 'display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; padding: 0 8px 0 36px; border-radius: 6px; font-size: 14px; text-decoration: none; ' + (current ? 'background: #eaf0f7; color: #234a78; font-weight: 600' : 'color: #1b1c1d');
+    const mk = (title, icon, open, links) => ({ title, icon, open, expanded: open ? 'true' : 'false', chevron: open ? 'transform: rotate(180deg)' : '',
+      links: links.map(([label, o]) => ({ label, current: o && o.current ? 'page' : 'false', style: link(!!(o && o.current)), external: !!(o && o.external), hasSub: !!(o && o.sub), sub: (o && o.sub) || [] })) });
+    const tree = [
+      mk('Werken bij Zuiddrecht', I.work, true, [['Personeelsgids', { external: true }], ['Verlof en verzuim', { sub: ['Ziek melden', 'Verlof aanvragen'] }], ['Declaraties', { external: true }]]),
+      mk('Werkinstructies', I.book, true, [['Klantcontact', { current: true }], ['Woo-verzoeken', {}], ['Meldingen openbare ruimte', {}]]),
+      mk('ICT-servicedesk', I.help, false, []),
+      mk('Veilig werken', I.shield, false, [])
+    ];
+    const barStyle = (current) => 'display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 600; text-decoration: none; ' + (current ? 'background: #eaf0f7; color: #234a78' : 'color: #1b1c1d');
+    const bar = [['Snel naar', false, false], ['Smoelenboek', false, false], ['Kantine', false, false], ['Vergaderruimte reserveren', false, false], ['Nieuws', true, true], ['Mijn HR', false, true]].map(([label, current, children]) => ({ label, current: current ? 'page' : 'false', hasChildren: children, haspopup: children ? 'menu' : 'false', style: barStyle(current) }));
+    const news = [
+      { meta: 'Nieuws · Team informatie · maandag 12 oktober', title: 'Nieuwe werkwijze Woo-verzoeken vanaf 1 november', text: 'Vanaf 1 november registreren we elk Woo-verzoek in dossiq. Lees de nieuwe werkinstructie.' },
+      { meta: 'Mededeling · Facilitair · vrijdag 9 oktober', title: 'Kantine gesloten op donderdag 16 oktober', text: 'De kantine is dicht vanwege de jaarlijkse keuring. Koffie en thee staan op elke verdieping.' },
+      { meta: 'Nieuws · Communicatie · woensdag 7 oktober', title: 'Nieuwe parkeerregeling stadskantoor', text: 'Vanaf 1 november parkeer je met je toegangspas. De oude kaarten vervallen.' }
+    ];
+    const agenda = [
+      { time: '09:30', title: 'Teamstart Vergunningen', where: 'Kamer 2.14' },
+      { time: '12:30', title: 'Lunchlezing: werken met dossiq', where: 'Raadzaal' },
+      { time: '14:30', title: 'Spreekuur bouwen en wonen', where: 'Balie 3' }
+    ];
+    return { tree, bar, news, agenda };
+  }
+}
+</script>
+</body>
+</html>

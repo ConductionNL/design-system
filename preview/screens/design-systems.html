@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Example design systems, Conduction Design System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../preview.css">
+<link rel="stylesheet" href="screens.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;600;700&family=Lexend:wght@400;600;700&family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=Barlow:wght@400;600&family=Barlow+Semi+Condensed:wght@600;700&family=Public+Sans:wght@400;700&display=swap">
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-8) 0 0; }
+  .jump a { font-size: 14px; color: var(--c-blue-cobalt); background: white; border: 1px solid var(--c-cobalt-100); border-radius: 999px; padding: 6px 14px; text-decoration: none; }
+  .jump a:hover { border-color: var(--c-blue-cobalt); }
+
+  .ds { background: white; border-radius: var(--radius-xl); box-shadow: var(--shadow-1); padding: var(--space-10); margin: var(--space-8) 0; scroll-margin-top: var(--space-6); }
+  .ds > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--c-cobalt-100); padding-bottom: var(--space-6); }
+  .ds > header img { height: 56px; width: auto; max-width: 100%; }
+  .ds > header .kind { font-family: var(--conduction-typography-font-family-code); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-cobalt-400); }
+  .ds h2 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; margin-top: var(--space-6); }
+  .ds .story { font-size: 17px; line-height: 1.55; color: var(--c-cobalt-700); max-width: 70ch; margin-top: var(--space-3); }
+  .ds h3 { font-family: var(--conduction-typography-font-family-code); font-size: 12px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-cobalt-400); margin: var(--space-8) 0 var(--space-3); }
+
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: var(--space-3); }
+  .sw { border: 1px solid var(--c-cobalt-100); border-radius: var(--radius-md); overflow: hidden; }
+  .sw .chip { height: 72px; display: flex; align-items: flex-end; padding: 8px 10px; font-size: 14px; font-weight: 600; }
+  .sw .info { padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+  .sw .nm { font-size: 13px; font-weight: 600; color: var(--c-cobalt-900); }
+  .sw .hx { font-family: var(--conduction-typography-font-family-code); font-size: 12px; color: var(--c-cobalt-700); }
+  .sw .cr { font-size: 12px; color: var(--c-cobalt-700); }
+
+  .specimen-ds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: end; }
+  .specimen-ds .big { font-size: 44px; line-height: 1.1; color: var(--c-cobalt-900); }
+  .specimen-ds .body { font-size: 18px; line-height: 1.55; color: var(--c-cobalt-900); }
+  .specimen-ds .fam { font-family: var(--conduction-typography-font-family-code); font-size: 12px; color: var(--c-cobalt-400); margin-top: 6px; }
+
+  .logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: var(--space-3); }
+  .logos figure { margin: 0; border: 1px solid var(--c-cobalt-100); border-radius: var(--radius-md); overflow: hidden; }
+  .logos .plate { height: 120px; display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .logos .plate img { max-height: 64px; max-width: 100%; }
+  .logos figcaption { font-family: var(--conduction-typography-font-family-code); font-size: 11px; color: var(--c-cobalt-700); padding: 6px 10px; border-top: 1px solid var(--c-cobalt-100); }
+
+  .motif { font-size: 15px; line-height: 1.55; color: var(--c-cobalt-700); max-width: 70ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-8); }
+  .actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; text-decoration: none; border: 1px solid var(--c-blue-cobalt); color: var(--c-blue-cobalt); background: white; }
+  .actions a.primary { background: var(--c-blue-cobalt); color: white; }
+  .actions a:hover { border-color: var(--c-coral-600); }
+  .actions a:focus-visible, .jump a:focus-visible { outline: 2px solid var(--conduction-color-focus-ring); outline-offset: 2px; }
+
+  @media (max-width: 720px) {
+    .ds { padding: var(--space-6) var(--space-4); }
+    .specimen-ds { grid-template-columns: 1fr; }
+  }
+</style>
+<script src="../lang.js"></script>
+</head>
+<body class="sc-chrome">
+
+<div class="hero">
+  <div class="crumb"><a href="../index.html" data-i18n="screens.crumb.system">Design system</a> &nbsp;/&nbsp; <a href="index.html" data-i18n="screens.crumb.screens">Screens</a> &nbsp;/&nbsp; <span data-i18n="ds.crumb">Example design systems</span></div>
+  <h1 data-i18n="ds.title">Example design systems.</h1>
+  <p data-i18n="ds.lede">One canon, many house styles. Five fictional organisations, the demo municipality Zuiddrecht and four schools in the same town, each get a full house style: colours with checked contrast, a typeface, a logo set and a motif. Beside them are mock-ups in the house styles of real organisations, such as KVK and Gemeente Baarn, and of Conduction itself. On the screens gallery any of them can restyle every Zuiddrecht screen.</p>
+  <p class="sc-legal" role="note" data-i18n="screens.legal">These screens are mock-ups: design studies of how Conduction's apps could look in an organisation's house style. They are not a product of the organisations shown, who did not make or endorse them. Logos, colours, typefaces and other house style elements belong to their owners. Using a house style in production needs permission from its owner first. All names, numbers and other data on the screens are fictional.</p>
+  <p data-i18n="ds.ids">Screens are referenced by a stable id, the app and the board name: <code>portaliq/MyCases</code>, <code>wilgenboom/Home</code>. Use that id in conversation and in issues.</p>
+  <nav class="jump" aria-label="Design systems">
+    <a href="#conduction">Conduction</a>
+    <a href="#zuiddrecht">Zuiddrecht</a>
+    <a href="#openproject">OpenProject</a>
+    <a href="#rijkshuisstijl">Rijkshuisstijl</a>
+    <a href="#kvk">KVK</a>
+    <a href="#frankendesk">La Frankendesk</a>
+    <a href="#proxyservices">Proxy</a>
+    <a href="#officeeu">Office EU</a>
+    <a href="#vng">VNG</a>
+    <a href="#commonground">Common Ground</a>
+    <a href="#zeeland">Provincie Zeeland</a>
+    <a href="#wilgenboom">De Wilgenboom</a>
+    <a href="#vaartveld">Zuiddrecht College</a>
+    <a href="#esdoornveen">Esdoornveen</a>
+    <a href="#warmtepompacademie">Warmtepompacademie</a>
+  </nav>
+</div>
+
+<main class="sc-wrap">
+
+  <!-- ===================== Conduction ===================== -->
+  <section class="ds" id="conduction">
+    <header>
+      <img src="assets/conduction/logo.svg" alt="Conduction">
+      <span class="kind" data-i18n="ds.kind.own">Our own system</span>
+    </header>
+    <h2>Conduction</h2>
+    <p class="story" data-i18n="ds.conduction.story">The default for every screen. Cobalt is what you can do, the text-safe orange marks where you are, and Figtree carries all text. The full system lives on its own pages.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: var(--c-cobalt-500); color: white;">Aa</div><div class="info"><span class="nm">Primary</span><span class="hx">#21468B</span><span class="cr">white 9,1 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: var(--c-cobalt-600); color: white;">Aa</div><div class="info"><span class="nm">Primary deep</span><span class="hx">#1B3A75</span><span class="cr">white 11,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: var(--c-cobalt-100); color: var(--c-cobalt-500);">Aa</div><div class="info"><span class="nm">Primary light</span><span class="hx">#DCE3F0</span><span class="cr">cobalt on it 7,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: var(--c-coral-600); color: white;">Aa</div><div class="info"><span class="nm">Accent</span><span class="hx">#C64E0B</span><span class="cr">white 4,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: var(--c-coral-50); color: var(--c-coral-700);">Aa</div><div class="info"><span class="nm">Accent text</span><span class="hx">#833307</span><span class="cr">on coral-50 7,9 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: var(--c-cobalt-900); color: white;">Aa</div><div class="info"><span class="nm">Ink</span><span class="hx">#0A172F</span><span class="cr">on white 17,9 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Figtree', sans-serif; font-weight: 700; letter-spacing: -0.02em;">Tech in dienst van mensen.</div><div class="fam">Figtree 700</div></div>
+      <div><div class="body" style="font-family: 'Figtree', sans-serif;">Je ziet hier wat je nog moet doen en hoe ver je aanvraag is.</div><div class="fam">Figtree 400 · 17 px, IBM Plex Mono 500 for eyebrows</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/conduction/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #0a172f;"><img src="assets/conduction/logo-wit.svg" alt="Logo on dark"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/conduction/emblem.svg" alt="Emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/conduction/emblem-grijs.svg" alt="Emblem in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.conduction.motif">The pointy-top hexagon. A mesh of hexagons drawn as polygons on every cobalt surface, the avatar and the app icon as a hexagon, an orange hex bullet for the eyebrow and a straight 3 px cobalt rail on the selected row. One orange per component; on cobalt the icon hex and the primary button go orange together.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#set-conduction" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=conduction" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+      <a href="../colors.html" data-keep-lang data-i18n="ds.conduction.colors">Colors</a>
+      <a href="../type.html" data-keep-lang data-i18n="ds.conduction.type">Type</a>
+      <a href="../brand.html" data-keep-lang data-i18n="ds.conduction.brand">Brand</a>
+    </div>
+  </section>
+
+  <!-- ===================== Zuiddrecht ===================== -->
+  <section class="ds" id="zuiddrecht">
+    <header>
+      <img src="assets/zuiddrecht/logo.svg" alt="Gemeente Zuiddrecht">
+      <span class="kind" data-i18n="ds.kind.municipality">Demo municipality</span>
+    </header>
+    <h2>Gemeente Zuiddrecht</h2>
+    <p class="story" data-i18n="ds.zuiddrecht.story">The municipality we use to show every Conduction app. Residents find information, apply and follow their cases on the website and in Mijn Zuiddrecht. Staff work in Nextcloud. Blue is what you can do, the red of the coat of arms says where you are, and Fira Sans keeps it plain and readable.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #3669a5; color: white;">Aa</div><div class="info"><span class="nm">Primary</span><span class="hx">#3669A5</span><span class="cr">white 5,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #234a78; color: white;">Aa</div><div class="info"><span class="nm">Primary deep</span><span class="hx">#234A78</span><span class="cr">white 9,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #eaf0f7; color: #234a78;">Aa</div><div class="info"><span class="nm">Primary light</span><span class="hx">#EAF0F7</span><span class="cr">deep on it 7,9 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #cc0000; color: white;">Aa</div><div class="info"><span class="nm">Accent</span><span class="hx">#CC0000</span><span class="cr">white 5,9 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #fcedec; color: #a30000;">Aa</div><div class="info"><span class="nm">Accent deep</span><span class="hx">#A30000</span><span class="cr">on #FCEDEC 7,2 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1a1a1a; color: white;">Aa</div><div class="info"><span class="nm">Ink</span><span class="hx">#1A1A1A</span><span class="cr">on white 17,4 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Fira Sans', sans-serif; font-weight: 700;">Vraag een parkeervergunning aan</div><div class="fam">Fira Sans 700</div></div>
+      <div><div class="body" style="font-family: 'Fira Sans', sans-serif;">U ziet hier wat u nog moet doen en hoe ver uw aanvraag is.</div><div class="fam">Fira Sans 400 · 18 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/zuiddrecht/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #234a78;"><img src="assets/zuiddrecht/logo-wit.svg" alt="Logo on dark"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/zuiddrecht/emblem.svg" alt="Emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/zuiddrecht/emblem-grijs.svg" alt="Emblem in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.zuiddrecht.motif">The red line. A short red bar under the active menu item and the page title tells residents where they are. Everything else stays white and blue.</p>
+    <div class="actions">
+      <a class="primary" href="index.html?ds=zuiddrecht" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== OpenProject ===================== -->
+  <section class="ds" id="openproject">
+    <header>
+      <img src="assets/openproject/logo.svg" alt="OpenProject">
+      <span class="kind" data-i18n="ds.kind.product">Example product style</span>
+    </header>
+    <h2>OpenProject</h2>
+    <p class="story" data-i18n="ds.openproject.story">The look of the OpenProject application, measured on community.openproject.org and on openproject.org. Use it to see our screens the way an OpenProject user would. Blue is the header and every link. Green is the one button that creates or sends. This is an example style, not an official OpenProject theme.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #1a67a3; color: white;">Aa</div><div class="info"><span class="nm">Primary</span><span class="hx">#1A67A3</span><span class="cr">white 6,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #124872; color: white;">Aa</div><div class="info"><span class="nm">Primary deep</span><span class="hx">#124872</span><span class="cr">white 9,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ebf3f7; color: #124872;">Aa</div><div class="info"><span class="nm">Primary light</span><span class="hx">#EBF3F7</span><span class="cr">deep on it 8,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1f883d; color: white;">Aa</div><div class="info"><span class="nm">Action</span><span class="hx">#1F883D</span><span class="cr">white 4,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #197032; color: white;">Aa</div><div class="info"><span class="nm">Action deep</span><span class="hx">#197032</span><span class="cr">white 6,2 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1f2328; color: white;">Aa</div><div class="info"><span class="nm">Ink</span><span class="hx">#1F2328</span><span class="cr">on white 15,8 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; font-weight: 600;">Link this mail to a work package</div><div class="fam">System font 600</div></div>
+      <div><div class="body" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; font-size: 14px;">The application uses the font of your own device at 14 px. Rows are 40 px high and corners are 2 to 6 px.</div><div class="fam">System font 400 · 14 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/openproject/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #1a67a3;"><img src="assets/openproject/logo-wit.svg" alt="Logo on blue"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/openproject/emblem.svg" alt="Emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/openproject/emblem-grijs.svg" alt="Emblem in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.openproject.motif">The blue bar. A full-width blue header carries the logo and the search field. Below it everything is white, with thin grey lines between rows and coloured dots for status.</p>
+    <div class="actions">
+      <a class="primary" href="../openproject/" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=openproject" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== KVK (hackathon) ===================== -->
+  <section class="ds" id="kvk">
+    <header>
+      <img src="assets/kvk/logo.svg" alt="KVK">
+      <span class="kind" data-i18n="ds.kind.hackathon">KVK house style, with permission for a hackathon</span>
+    </header>
+    <h2>KVK</h2>
+    <p class="story" data-i18n="ds.kvk.story">The house style of KVK as kvk.nl wears it: petrol for headings and navigation, magenta for the one button that does something, orange as the accent on icons and cards, and Roboto as the typeface. Every value is taken verbatim from the KVK design tokens in NL Design System. KVK gave permission to use its house style for a hackathon; outside that hackathon the logo stays KVK's.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #00526e; color: white;">Aa</div><div class="info"><span class="nm">Primary (accent-1)</span><span class="hx">#00526E</span><span class="cr">white 8,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #003f54; color: white;">Aa</div><div class="info"><span class="nm">Primary deep</span><span class="hx">#003F54</span><span class="cr">white 11,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #e6f2f5; color: #00526e;">Aa</div><div class="info"><span class="nm">Primary light</span><span class="hx">#E6F2F5</span><span class="cr">primary on it 7,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #aa418c; color: white;">Aa</div><div class="info"><span class="nm">Action (action-1)</span><span class="hx">#AA418C</span><span class="cr">white 5,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ff9300; color: #343434;">Aa</div><div class="info"><span class="nm">Highlight</span><span class="hx">#FF9300</span><span class="cr">ink on it 7,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #343434; color: white;">Aa</div><div class="info"><span class="nm">Ink</span><span class="hx">#343434</span><span class="cr">on white 12,6 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Ciutadella', 'Roboto', system-ui, sans-serif; font-weight: 700; color: #00526e;">Inschrijving eenmanszaak</div><div class="fam">Ciutadella 700, Roboto as the fallback</div></div>
+      <div><div class="body" style="font-family: 'Roboto', system-ui, sans-serif; font-size: 16px;">Body text is Roboto at 16 px. Corners are 4 px on controls and 8 px on cards. Ciutadella is a licensed typeface: the demo falls back to Roboto bold where it is not installed.</div><div class="fam">Roboto 400 · 16 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/kvk/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #00526e;"><img src="assets/kvk/logo-wit.svg" alt="Logo on petrol"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/kvk/emblem.svg" alt="Emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/kvk/emblem-grijs.svg" alt="Emblem in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.kvk.motif">The colour band. A thin band from magenta to orange opens every page, above a white header with the wordmark in petrol. Below it white cards with a thin grey edge, orange line icons and one magenta button per card.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#set-kvk" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=kvk" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== La Frankendesk (example) ===================== -->
+  <section class="ds" id="frankendesk">
+    <header>
+      <img src="assets/frankendesk/logo.svg" alt="La Frankendesk">
+      <span class="kind" data-i18n="ds.kind.workplace">Example of a workplace style</span>
+    </header>
+    <h2>La Frankendesk</h2>
+    <p class="story" data-i18n="ds.frankendesk.story">La Frankendesk is the look of La Suite numérique stitched onto the parts of the German openDesk: Nextcloud with Launchpad as its start page, Euro-Office, Element, XWiki, OpenProject, La Suite Docs, Dossiq and Pipelinq, behind Keycloak. Version 2 (tricolore, 2 December 2026) takes La Suite's current structure (white bars with hairlines, a grey ground, flat cards, a 4 px grid) and lets the French flag lead: bleu France for every button and link, rouge Marianne as the one accent, white as the surface, square corners, Public Sans as the typeface. The colour values come from the open DSFR source (Etalab 2.0); no DSFR code is in it. No Marianne, no state logo, no La Suite logo: those belong to the French state and to La Suite. Version 1 (violet, Cunningham, Inter) sits beside it for comparison.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #000091; color: white;">Aa</div><div class="info"><span class="nm">Bleu France, every action and link</span><span class="hx">#000091</span><span class="cr">white 14,9 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #e1000f; color: white;">Aa</div><div class="info"><span class="nm">Rouge Marianne, the one accent</span><span class="hx">#E1000F</span><span class="cr">white 5,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #f5f5fe; color: #000091;">Aa</div><div class="info"><span class="nm">Blue tint, the active row</span><span class="hx">#F5F5FE</span><span class="cr">bleu France on it 13,8 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #161616; color: white;">Aa</div><div class="info"><span class="nm">Ink, titles</span><span class="hx">#161616</span><span class="cr">on white 17,9 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #666666; color: white;">Aa</div><div class="info"><span class="nm">Muted, on white</span><span class="hx">#666666</span><span class="cr">on white 5,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #f6f6f6; color: #666666;">Aa</div><div class="info"><span class="nm">Ground, with muted on it</span><span class="hx">#F6F6F6</span><span class="cr">#666666 on it 5,3 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1e1e1e; color: #8585f6;">Aa</div><div class="info"><span class="nm">Dark surface, with the dark link</span><span class="hx">#1E1E1E</span><span class="cr">#8585F6 on it 5,3 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ffce00; color: #161616;">Aa</div><div class="info"><span class="nm">Gold, the emblem's bolts only</span><span class="hx">#FFCE00</span><span class="cr">ink on it 12,1 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Public Sans', system-ui, sans-serif; font-weight: 700; color: #161616;">Inloggen bij La Frankendesk</div><div class="fam">Public Sans 700</div></div>
+      <div><div class="body" style="font-family: 'Public Sans', system-ui, sans-serif; font-size: 16px;">Body text is Public Sans at 14 to 16 px on a 4 px grid, headings 700. Every corner is square, on controls and on cards alike; tags are pills. La Suite sets Marianne, the French state's typeface, which may not be reused, so this system sets Public Sans: the open typeface of a government design system, as Marianne is for France.</div><div class="fam">Public Sans 400 · 16 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/frankendesk/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #1e1e1e;"><img src="assets/frankendesk/logo-wit.svg" alt="Logo on dark"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/frankendesk/emblem.svg" alt="Mark"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/frankendesk/emblem-grijs.svg" alt="Mark in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.frankendesk.motif">The tricolore seam. A straight 4 px band in three equal parts, bleu France, the hairline (the page is the white) and rouge Marianne, opens every page above the white header, sits above the sign-in card and divides the foot of the sidebar. The mark is two stitched frames, blue under red, with gold neck bolts: the one German accent. Everything else stays calm: white, hairlines, one blue.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#set-frankendesk" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=frankendesk" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+    <h3 id="frankendesk-v1">La Frankendesk v1 (violet)</h3>
+    <p class="motif" data-i18n="ds.frankendesk.v1">Version 1 (1 December 2026), kept for comparison: one violet (#4844AD) for every button and link, the Cunningham greys, 4 px corners, Inter, the stitch as a dashed violet line. Recorded in screens-src/frankendesk/tokens/frankendesk-v1.css; the gallery can still draw every Zuiddrecht screen in it.</p>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/frankendesk/v1-logo.svg" alt="Logo, version 1"></div><figcaption>v1-logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/frankendesk/v1-emblem.svg" alt="Mark, version 1"></div><figcaption>v1-emblem.svg</figcaption></figure>
+    </div>
+    <div class="actions">
+      <a href="index.html?ds=frankendesk-v1" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <section class="ds" id="officeeu">
+    <header>
+      <img src="assets/officeeu/logo.svg" alt="Office EU">
+      <span class="kind" data-i18n="ds.kind.partner">Partner house style, with permission</span>
+    </header>
+    <h2>Office EU</h2>
+    <p class="story" data-i18n="ds.officeeu.story">Office EU is the European office suite of EUfforic Europe B.V. in The Hague, built on Nextcloud Hub, and a partner of Conduction. Its style is the one office.eu wears: a navy bar on top, white pages on a near-white ground, one bright blue for everything you can press, Montserrat throughout, generous rounded corners, and the yellow EU tag from the logo as the one warm accent. Every colour value is read from office.eu's live CSS (12 December 2026). The set is used for Office EU's own environment, its customer environments and its client portal, with Office EU's permission; the logo and the name remain Office EU's.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #020434; color: white;">Aa</div><div class="info"><span class="nm">Navy, the bar, headings and the footer</span><span class="hx">#020434</span><span class="cr">white 19,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1570ef; color: white;">Aa</div><div class="info"><span class="nm">Blue, every button and the active rail</span><span class="hx">#1570EF</span><span class="cr">white 4,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ffe600; color: #020434;">Aa</div><div class="info"><span class="nm">Yellow, the EU tag, always with navy text</span><span class="hx">#FFE600</span><span class="cr">navy on it 15,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #eff8ff; color: #175cd3;">Aa</div><div class="info"><span class="nm">Blue tint, the active row, with the link blue</span><span class="hx">#EFF8FF</span><span class="cr">#175CD3 on it 5,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #00979e; color: white;">Aa</div><div class="info"><span class="nm">Teal, the live dot and icons, never text</span><span class="hx">#00979E</span><span class="cr">on white 3,6 : 1 (UI)</span></div></div>
+      <div class="sw"><div class="chip" style="background: #535862; color: white;">Aa</div><div class="info"><span class="nm">Muted, on white</span><span class="hx">#535862</span><span class="cr">on white 7,1 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #f9f9f9; color: #2e2e39;">Aa</div><div class="info"><span class="nm">Ground, with body text on it</span><span class="hx">#F9F9F9</span><span class="cr">#2E2E39 on it 12,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #0a0b2e; color: #2e90fa;">Aa</div><div class="info"><span class="nm">Dark surface, with the dark link</span><span class="hx">#0A0B2E</span><span class="cr">#2E90FA on it 5,9 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; color: #020434;">Inloggen bij Office EU</div><div class="fam">Montserrat 600</div></div>
+      <div><div class="body" style="font-family: 'Montserrat', system-ui, sans-serif; font-size: 16px;">Body text is Montserrat at 14 to 16 px, headings 600 in navy, buttons 600 on blue. Office EU serves Montserrat itself (SIL Open Font License), so the screens set the same typeface. Corners are 8 px on controls, 16 px on cards and 24 px on hero images; eyebrows, chips and counters are pills.</div><div class="fam">Montserrat 400 · 16 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/officeeu/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #020434;"><img src="assets/officeeu/logo-wit.svg" alt="Logo on navy"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/officeeu/emblem.svg" alt="Mark"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/officeeu/emblem-grijs.svg" alt="Mark in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.officeeu.motif">The tag. The logo is the word Office ending in a yellow EU label with a round notch, and that label is the brand's own element: counters, today, the step you are on and the live badge are tags with navy text. A 4 px navy line that ends in a 96 px yellow block, the tag line, opens every page of the workplace, sits above the sign-in card and closes the portal footer. Everything else stays calm: navy, white, one blue.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#set-officeeu" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=officeeu" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== Proxy ===================== -->
+  <section class="ds" id="proxyservices">
+    <header>
+      <img src="assets/proxyservices/logo.svg" alt="Proxy">
+      <span class="kind" data-i18n="ds.kind.partner">Partner house style, with permission</span>
+    </header>
+    <h2>Proxy</h2>
+    <p class="story" data-i18n="ds.proxyservices.story">Proxy Services B.V. is the Rotterdam open source and Linux specialist, active since 1997, with Managed Nextcloud on its own Proxy Platform and a Nextcloud partner. Its house style is white with black type, one orange, square buttons and a lot of air. The boards keep that: Proxy black for every button and link, Proxy orange as the signal and the primary button (with black text, 5.5 : 1, as proxy.nl writes it), the proxy.nl greys, Poppins, square corners. The colours, type and logo are read from the live proxy.nl on 12 December 2026 and used with Proxy's permission for the Conduction and Proxy environments and the client portal Mijn Proxy. The customers, people and numbers on the screens are fictional.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #1e1e1e; color: white;">Aa</div><div class="info"><span class="nm">Proxy black, every action and link</span><span class="hx">#1E1E1E</span><span class="cr">white 16,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #fa3200; color: #000000;">Aa</div><div class="info"><span class="nm">Proxy orange, the flame and the primary button</span><span class="hx">#FA3200</span><span class="cr">black on it 5,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ffffff; color: #b82500; border: 1px solid #dcdcdc;">Aa</div><div class="info"><span class="nm">Orange as text</span><span class="hx">#B82500</span><span class="cr">on white 6,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #0e2431; color: white;">Aa</div><div class="info"><span class="nm">Proxy night, hover and deep panels</span><span class="hx">#0E2431</span><span class="cr">white 16,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #333333; color: white;">Aa</div><div class="info"><span class="nm">Text</span><span class="hx">#333333</span><span class="cr">on white 12,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #62717a; color: white;">Aa</div><div class="info"><span class="nm">Muted, on white</span><span class="hx">#62717A</span><span class="cr">on white 5,1 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #efefef; color: #333333;">Aa</div><div class="info"><span class="nm">Grey, the selected row</span><span class="hx">#EFEFEF</span><span class="cr">text on it 11,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1e1e1e; color: #ff6a3d;">Aa</div><div class="info"><span class="nm">Dark ground, with the dark orange text</span><span class="hx">#1E1E1E</span><span class="cr">#FF6A3D on it 5,9 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Poppins', system-ui, sans-serif; font-weight: 600; color: #232323;">Inloggen bij Proxy</div><div class="fam">Poppins 600</div></div>
+      <div><div class="body" style="font-family: 'Poppins', system-ui, sans-serif; font-size: 16px;">Body text is Poppins at 14 to 16 px, headings and buttons 600, labels 500. Poppins is wide, so lines stay at 1.5 and titles at 1.15. Controls and cards are square; tags, counters and avatars are pills. Poppins is proxy.nl's own typeface, self-hosted there, served here from Google Fonts (SIL OFL 1.1).</div><div class="fam">Poppins 400 · 16 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/proxyservices/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #1e1e1e;"><img src="assets/proxyservices/logo-wit.svg" alt="Logo on dark"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/proxyservices/emblem.svg" alt="The flame"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/proxyservices/emblem-grijs.svg" alt="The flame in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.proxyservices.motif">The flame. The o of the wordmark is the mark: it stands alone in the header, the app menu and on the sign-in page, and it is the bullet of a list. The flame line, a straight 3 px line, 72 px orange and then black, closes every header, the sign-in card and the portal footer. Orange is never a surface: it is the flame, the primary button with black text, a counter, today. Everything else is white, black and the proxy.nl greys.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#set-proxyservices" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=proxyservices" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== VNG ===================== -->
+  <section class="ds" id="vng">
+    <header>
+      <img src="assets/vng/logo.svg" alt="VNG">
+      <span class="kind" data-i18n="ds.kind.org">House style of a real organisation</span>
+    </header>
+    <h2>VNG</h2>
+    <p class="story" data-i18n="ds.vng.story">The house style of the Vereniging van Nederlandse Gemeenten as vng.nl wears it: congress blue for every button, link and the footer, orange for the one call to action and the focus ring, light blue as the marker, the two rings of the logo in cyan. Buttons are half-pills, square on the left and round on the right. Section titles are uppercase with a short bar above them. Every value is read from the live stylesheets of vng.nl on 12 December 2026. VNG allows Conduction to use the full brand, logo included, for VNG environments, customer environments and the member portal; the house style stays VNG's. Avenir is VNG's licensed typeface, so the boards set Nunito Sans with Avenir as the first fallback.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #004488; color: white;">Aa</div><div class="info"><span class="nm">Congress blue, every action and the footer</span><span class="hx">#004488</span><span class="cr">white 9,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #002a54; color: white;">Aa</div><div class="info"><span class="nm">Navy, the kader</span><span class="hx">#002A54</span><span class="cr">white 14,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ef6c00; color: #1a1a1a;">Aa</div><div class="info"><span class="nm">Orange, the call to action, with ink on it</span><span class="hx">#EF6C00</span><span class="cr">ink 5,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #0277bd; color: white;">Aa</div><div class="info"><span class="nm">Cerulean, the second blue</span><span class="hx">#0277BD</span><span class="cr">white 4,8 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #009fe4; color: #1a1a1a;">Aa</div><div class="info"><span class="nm">Cyan, the logo's rings only</span><span class="hx">#009FE4</span><span class="cr">not for text</span></div></div>
+      <div class="sw"><div class="chip" style="background: #e1f5fe; color: #004488;">Aa</div><div class="info"><span class="nm">Light blue, the marker</span><span class="hx">#E1F5FE</span><span class="cr">congress blue on it 8,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1a1a1a; color: white;">Aa</div><div class="info"><span class="nm">Ink, text</span><span class="hx">#1A1A1A</span><span class="cr">on white 17,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #f8f9fa; color: #6a6a6a;">Aa</div><div class="info"><span class="nm">Ground, with muted on it</span><span class="hx">#F8F9FA</span><span class="cr">#6A6A6A on it 5,1 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Nunito Sans', 'Avenir', system-ui, sans-serif; font-weight: 700; color: #1a1a1a;">Inloggen bij Mijn VNG</div><div class="fam">Nunito Sans 700 (Avenir where installed)</div></div>
+      <div><div class="body" style="font-family: 'Nunito Sans', 'Avenir', system-ui, sans-serif; font-size: 16px;">Body text is Nunito Sans at 16 px, headings 700. vng.nl sets Avenir LT, a licensed typeface that is not shipped here; Nunito Sans is the closest open typeface and Avenir is the first fallback. The main menu is Montserrat 700 in uppercase, as on vng.nl. Controls and cards are square; buttons are half-pills.</div><div class="fam">Nunito Sans 400 · 16 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/vng/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #004488;"><img src="assets/vng/logo-wit.svg" alt="Logo on congress blue"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/vng/emblem.svg" alt="The rings"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/vng/emblem-grijs.svg" alt="The rings in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.vng.motif">The half-pill and the rings. Every button is square on the left and round on the right, with a 3 px border in its own colour that turns orange on focus. Section titles are uppercase with a 68 by 4 px bar above them. The hero and the sign-in panel are a navy kader: a white outline frame with one rounded corner. The two rings of the logo return as a large watermark on the dashboard and the landing page.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#set-vng" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=vng" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== Common Ground ===================== -->
+  <section class="ds" id="commonground">
+    <header>
+      <img src="assets/commonground/logo.svg" alt="Common Ground">
+      <span class="kind" data-i18n="ds.kind.partner">Partner house style, with permission</span>
+    </header>
+    <h2>Common Ground</h2>
+    <p class="story" data-i18n="ds.commonground.story">Common Ground is the programme of the Vereniging van Nederlandse Gemeenten (VNG) that helps municipalities rebuild their digital foundation. Conduction wears its style on commonground.nu, where it offers self-hosted Nextcloud setups as DAWO versions, powered by Conduction: the website, the portal of a customer and the DAWO workspace. The look is the one commonground.nl wears: white pages with a light blue band and a cream card, navy for every button and heading, the yellow and the cyan of the logo as fills only, and a rounded uppercase wordmark. Every colour value is read from commonground.nl (12 December 2026). VNG's full brand may be used, logo included; the logo and the name remain VNG's.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #143462; color: white;">Aa</div><div class="info"><span class="nm">Navy, every button, heading and the diamond</span><span class="hx">#143462</span><span class="cr">white 12,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #f6ad00; color: #143462;">Aa</div><div class="info"><span class="nm">Yellow, the left circle and the band, always with navy ink</span><span class="hx">#F6AD00</span><span class="cr">navy on it 6,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #00a1e5; color: #143462;">Aa</div><div class="info"><span class="nm">Cyan, the right circle: a fill, never small text</span><span class="hx">#00A1E5</span><span class="cr">navy on it 4,3 : 1 (large, UI)</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ffffff; color: #006b99;">Aa</div><div class="info"><span class="nm">Cyan as text and links, derived</span><span class="hx">#006B99</span><span class="cr">on white 5,9 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ebf8fd; color: #143462;">Aa</div><div class="info"><span class="nm">Light blue, the band of the site and the selected row</span><span class="hx">#EBF8FD</span><span class="cr">navy on it 11,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ffefcd; color: #262d30;">Aa</div><div class="info"><span class="nm">Cream, the intro card of the site</span><span class="hx">#FFEFCD</span><span class="cr">ink on it 12,3 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ffffff; color: #262d30;">Aa</div><div class="info"><span class="nm">Ink, titles and body text</span><span class="hx">#262D30</span><span class="cr">on white 14,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #0c1b33; color: #5fc6f2;">Aa</div><div class="info"><span class="nm">Dark ground, with the dark link</span><span class="hx">#0C1B33</span><span class="cr">#5FC6F2 on it 8,9 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Nunito Sans', system-ui, sans-serif; font-weight: 700; color: #143462;">Samen digitaal sterker</div><div class="fam">Nunito Sans 700</div></div>
+      <div><div class="body" style="font-family: 'Nunito Sans', system-ui, sans-serif; font-size: 16px;">Body text is Nunito Sans at 15 to 16 px, headings 700 in navy, buttons 700 on navy. commonground.nl serves Rijksoverheid Sans, which is licensed to the Rijksoverheid, so Nunito Sans stands in; the wordmark and the eyebrows use Nunito 800 uppercase, the rounded cut that matches the capitals of the logo. Corners are 6 px on controls and tiles, 12 px on cards and 24 px on the navy panel of the band.</div><div class="fam">Nunito Sans 400 · 16 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/commonground/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #143462;"><img src="assets/commonground/logo-wit.svg" alt="Logo on navy"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/commonground/emblem.svg" alt="Mark"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/commonground/emblem-grijs.svg" alt="Mark in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.commonground.motif">The overlap. The logo is a yellow circle and a cyan circle that share a navy diamond, and that shared piece is the brand's own element. As a small mark it is the bullet of a list and the step you are on; the diamond alone, navy with white figures, is the counter. As the band it is a yellow half and a cyan half with a navy rounded panel across the seam: the hero of the site and the top of the sign-in page. Everything else stays calm: white, navy, one light blue band.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#set-commonground" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=commonground" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== Rijkshuisstijl (example) ===================== -->
+  <section class="ds" id="rijkshuisstijl">
+    <header>
+      <img src="assets/rijkshuisstijl/logo.svg" alt="Crown, example mark">
+      <span class="kind" data-i18n="ds.kind.government">Example government style</span>
+    </header>
+    <h2>Rijkshuisstijl (voorbeeld)</h2>
+    <p class="story" data-i18n="ds.rijkshuisstijl.story">The colours, type scale and spacing of the Dutch central government, copied from the NL Design System Rijkshuisstijl Community (design tokens 18.1.1, components 19.0.0). Use it to see our screens the way a ministry or an agency would. Lintblauw is every button, every heading and a field's edge; the header is white; donkerblauw is a link; every line and ground is a cool grey; every corner is square, on buttons, fields, cards and badges alike: the Rijkshuisstijl does not use rounded corners, as rijksoverheid.nl draws it, so the community tokens' 4 px and 2 px are not used. The logo, the wordmark and the fonts are reserved for the central government, so the screens carry the map of the Netherlands, the <code>nederland-map</code> icon the Rijkshuisstijl Community's own Storybook shows in place of the Rijkslogo (EUPL-1.2), and set the text in Fira Sans, the package's own fallback. The set hangs no lint in the header: the logo stands at the left on white; only the login screens keep the lintblauw ribbon. This is an example style, not a government site. Its variables are not typed here: <code>scripts/screens/sc_from_thematiq.py</code> derives them from thematiq's <code>rijkshuisstijl</code> token set, the NL Design System tokens the real apps run on, with the same mapping thematiq uses for a Nextcloud page, the set's own hand layer included; the few roles that vocabulary cannot name are recorded in the file with their reason. The boards also get the NL Design System look: squared controls, bold button labels, a visible field edge, underlined links in prose and a black focus ring.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #154273; color: white;">Aa</div><div class="info"><span class="nm">Lintblauw</span><span class="hx">#154273</span><span class="cr">white 10,2 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #162f50; color: white;">Aa</div><div class="info"><span class="nm">Lintblauw deep</span><span class="hx">#162F50</span><span class="cr">white 13,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #dce3ea; color: #162f50;">Aa</div><div class="info"><span class="nm">Lintblauw light</span><span class="hx">#DCE3EA</span><span class="cr">deep on it 10,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #01689b; color: white;">Aa</div><div class="info"><span class="nm">Donkerblauw, link</span><span class="hx">#01689B</span><span class="cr">on white 6,1 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #007bc7; color: white;">Aa</div><div class="info"><span class="nm">Hemelblauw, accent</span><span class="hx">#007BC7</span><span class="cr">white 4,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #0f172a; color: white;">Aa</div><div class="info"><span class="nm">Ink</span><span class="hx">#0F172A</span><span class="cr">on white 17,9 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #334155; color: white;">Aa</div><div class="info"><span class="nm">Cool grey 700, secondary text</span><span class="hx">#334155</span><span class="cr">on white 10,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #cbd5e1; color: #0f172a;">Aa</div><div class="info"><span class="nm">Cool grey 300, lines</span><span class="hx">#CBD5E1</span><span class="cr">ink on it 13,1 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #d52b1e; color: white;">Aa</div><div class="info"><span class="nm">Rood, error</span><span class="hx">#D52B1E</span><span class="cr">on white 5,0 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Fira Sans', system-ui, sans-serif; font-weight: 700;">Uw aanvraag is ontvangen</div><div class="fam">Fira Sans 700</div></div>
+      <div><div class="body" style="font-family: 'Fira Sans', system-ui, sans-serif;">RijksoverheidSans is reserved for the central government. The community tokens name Fira Sans as the fallback, and that is what the screens use. Body text and every control are 20 px, the smallest text 16 px, headings bold in lintblauw; every corner is square.</div><div class="fam">Fira Sans 400</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/rijkshuisstijl/nederland-map.svg" alt="Map of the Netherlands in lintblauw"></div><figcaption>nederland-map.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #154273;"><img src="assets/rijkshuisstijl/nederland-map-wit.svg" alt="Map of the Netherlands in white on lintblauw"></div><figcaption>nederland-map-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/rijkshuisstijl/emblem.svg" alt="Crown emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/rijkshuisstijl/emblem-grijs.svg" alt="Crown emblem in grey"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <p class="motif" data-i18n="ds.rijkshuisstijl.logos">The map of the Netherlands. The logo files carry the nederland-map icon of the Rijkshuisstijl Community (EUPL-1.2, packages/components-react/icon-react): the outline of the Netherlands in lintblauw on white, the stand-in the source's own Storybook shows because the Rijkslogo may not be used outside official media. The white and the grey variant are for a dark or a muted ground. It is not the Rijksoverheid logo and not the state coat of arms, which only the central government may use. The map stands at the left of the header on every screen in this style, in the place of the organisation logo, without a lint; only the login screens hang the lint, the 48 by 96 px lintblauw ribbon of the source's Logo component, with the map in white at its foot.</p>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.rijkshuisstijl.motif">The logo. The Rijkshuisstijl set hangs no lint in the header: the logo stands at the left of the white header row, the map of the Netherlands in lintblauw (the nederland-map icon of the Rijkshuisstijl Community, the stand-in its own Storybook uses because the Rijkslogo may not be used outside official media), and beside it the organisation in lintblauw, semi-bold, with the app name beneath it, the logo's caption. After a hairline follows the button for all apps, the same as Zuiddrecht's: a 40 px plate on cool grey with the grid icon. Only the login screens hang the lint: the 48 by 96 px lintblauw ribbon with the map in white at its foot and the caption beside its lower half. Under the logo runs the navigation bar: 48 px high, the pinned apps as links in lintblauw, the open one bold with a 4 px line under it, the search field with a lintblauw edge, and a 2 px line closes the header. The organisation is the fictional Ministerie van Voorbeeldzaken, as Zuiddrecht is our fictional municipality. Below it everything is white, with cool grey lines and donkerblauw links.</p>
+    <div class="actions">
+      <a class="primary" href="index.html?ds=rijkshuisstijl" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== De Wilgenboom ===================== -->
+  <section class="ds" id="wilgenboom">
+    <header>
+      <img src="assets/wilgenboom/logo.svg" alt="Basisschool De Wilgenboom">
+      <span class="kind" data-i18n="ds.kind.primary">Primary school, ages 4 to 12</span>
+    </header>
+    <h2>Basisschool De Wilgenboom</h2>
+    <p class="story" data-i18n="ds.wilgenboom.story">The tree you shelter under. Warm, calm and clear for busy parents, friendly without being childish. Parents report a child absent, read news from the group, book a parent evening and see report cards in Mijn Wilgenboom. Lexend was designed for reading ease, which is the school's subject.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #2f6b4a; color: white;">Aa</div><div class="info"><span class="nm">Main</span><span class="hx">#2F6B4A</span><span class="cr">white 6,3 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1f4a33; color: white;">Aa</div><div class="info"><span class="nm">Main deep</span><span class="hx">#1F4A33</span><span class="cr">white 10,1 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #e8f1eb; color: #1f4a33;">Aa</div><div class="info"><span class="nm">Main light</span><span class="hx">#E8F1EB</span><span class="cr">deep on it 8,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #f5b82e; color: #1a1a1a;">Aa</div><div class="info"><span class="nm">Accent</span><span class="hx">#F5B82E</span><span class="cr">ink on it 9,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #fdf3d7; color: #6b4a00;">Aa</div><div class="info"><span class="nm">Accent light</span><span class="hx">#FDF3D7</span><span class="cr">ground for accent text</span></div></div>
+      <div class="sw"><div class="chip" style="background: #6b4a00; color: white;">Aa</div><div class="info"><span class="nm">Accent text</span><span class="hx">#6B4A00</span><span class="cr">on accent light 7,3 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Lexend', sans-serif; font-weight: 700;">Meld Vera ziek</div><div class="fam">Lexend 700</div></div>
+      <div><div class="body" style="font-family: 'Lexend', sans-serif;">Meester Daan heeft nieuws uit groep 7 gezet.</div><div class="fam">Lexend 400 · 18 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/wilgenboom/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #1f4a33;"><img src="assets/wilgenboom/logo-wit.svg" alt="Logo on dark"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/wilgenboom/emblem.svg" alt="Emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #2f6b4a;"><img src="assets/wilgenboom/emblem-wit.svg" alt="Emblem on dark"></div><figcaption>emblem-wit.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.wilgenboom.motif">De twijgen: the willow's hanging twigs. A row of short bars with round ends hangs from a line in uneven lengths, green with now and then a yellow one. It closes the header, opens the footer and marks the sign-in screen.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#wilgenboom" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=wilgenboom" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== Zuiddrecht College ===================== -->
+  <section class="ds" id="vaartveld">
+    <header>
+      <img src="assets/vaartveld/logo.svg" alt="Zuiddrecht College">
+      <span class="kind" data-i18n="ds.kind.secondary">Secondary school, vmbo-t, havo and vwo</span>
+    </header>
+    <h2>Zuiddrecht College</h2>
+    <p class="story" data-i18n="ds.vaartveld.story">The long view down the canal. Clear, confident and a little bold: a school for 12 to 18 year olds that takes them seriously. Pupils see today's timetable, homework and grades; parents report sick and book a mentor talk. Red Hat Display sets the headings, Red Hat Text the reading.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #1f4fd8; color: white;">Aa</div><div class="info"><span class="nm">Main</span><span class="hx">#1F4FD8</span><span class="cr">white 6,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #14338f; color: white;">Aa</div><div class="info"><span class="nm">Main deep</span><span class="hx">#14338F</span><span class="cr">white 11,1 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #e8eefc; color: #14338f;">Aa</div><div class="info"><span class="nm">Main light</span><span class="hx">#E8EEFC</span><span class="cr">deep on it 9,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1fb5a8; color: #1a1a1a;">Aa</div><div class="info"><span class="nm">Accent</span><span class="hx">#1FB5A8</span><span class="cr">ink on it 6,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #ddf5f2; color: #0b6259;">Aa</div><div class="info"><span class="nm">Accent light</span><span class="hx">#DDF5F2</span><span class="cr">ground for accent text</span></div></div>
+      <div class="sw"><div class="chip" style="background: #0b6259; color: white;">Aa</div><div class="info"><span class="nm">Accent text</span><span class="hx">#0B6259</span><span class="cr">on accent light 6,3 : 1, on white 7,2 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Red Hat Display', sans-serif; font-weight: 800;">Je rooster vandaag</div><div class="fam">Red Hat Display 800</div></div>
+      <div><div class="body" style="font-family: 'Red Hat Text', sans-serif;">Het derde uur Nederlands valt uit. Je hebt om 11.30 een toets.</div><div class="fam">Red Hat Text 400 · 18 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/vaartveld/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #14338f;"><img src="assets/vaartveld/logo-wit.svg" alt="Logo on dark"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/vaartveld/emblem.svg" alt="Emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #1f4fd8;"><img src="assets/vaartveld/emblem-wit.svg" alt="Emblem on dark"></div><figcaption>emblem-wit.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.vaartveld.motif">De vaart: two parallel lines, the canal and its bank. A 4 px cobalt line, 3 px of white, a 2 px aqua line. It closes the header and opens the footer. On the sign-in screen and in the home hero the emblem's folded V stands large and pale.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#vaartveld" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=vaartveld" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== Esdoornveen ===================== -->
+  <section class="ds" id="esdoornveen">
+    <header>
+      <img src="assets/esdoornveen/logo.svg" alt="Esdoornveen, mbo college">
+      <span class="kind" data-i18n="ds.kind.mbo">Vocational college</span>
+    </header>
+    <h2>Esdoornveen, mbo college</h2>
+    <p class="story" data-i18n="ds.esdoornveen.story">Learning that leads to a trade. Practical and grown-up: students are 16 and older and half their learning happens in a company. Students log work-placement hours and see assessments; the company approves hours. It feels closer to a professional tool than to a school. IBM Plex Sans for text, Plex Mono for codes.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #5b2e91; color: white;">Aa</div><div class="info"><span class="nm">Main</span><span class="hx">#5B2E91</span><span class="cr">white 9,4 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #43206e; color: white;">Aa</div><div class="info"><span class="nm">Main deep</span><span class="hx">#43206E</span><span class="cr">white 12,6 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #f0eaf7; color: #43206e;">Aa</div><div class="info"><span class="nm">Main light</span><span class="hx">#F0EAF7</span><span class="cr">deep on it 10,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #c2255c; color: white;">Aa</div><div class="info"><span class="nm">Accent</span><span class="hx">#C2255C</span><span class="cr">white 5,7 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #fbe9f0; color: #9c1c49;">Aa</div><div class="info"><span class="nm">Accent light</span><span class="hx">#FBE9F0</span><span class="cr">ground for accent text</span></div></div>
+      <div class="sw"><div class="chip" style="background: #9c1c49; color: white;">Aa</div><div class="info"><span class="nm">Accent text</span><span class="hx">#9C1C49</span><span class="cr">on accent light 6,7 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'IBM Plex Sans', sans-serif; font-weight: 700;">BPV-uren deze week</div><div class="fam">IBM Plex Sans 700</div></div>
+      <div><div class="body" style="font-family: 'IBM Plex Sans', sans-serif;">Mechatronica niveau 4, crebo <span style="font-family: 'IBM Plex Mono', monospace;">25743</span>. Petra Bakker keurt je uren goed.</div><div class="fam">IBM Plex Sans 400 · IBM Plex Mono 500</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/esdoornveen/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #43206e;"><img src="assets/esdoornveen/logo-wit.svg" alt="Logo on dark"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/esdoornveen/emblem.svg" alt="Emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #5b2e91;"><img src="assets/esdoornveen/emblem-wit.svg" alt="Emblem on dark"></div><figcaption>emblem-wit.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.esdoornveen.motif">De snede: a slanted cut, like the edge of a maple leaf. A 6 px plum band holds one rose segment whose ends are cut at an angle. It closes the header and opens the footer, and returns at most once per page.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#esdoornveen" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=esdoornveen" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== Warmtepompacademie ===================== -->
+  <section class="ds" id="warmtepompacademie">
+    <header>
+      <img src="assets/warmtepompacademie/logo.svg" alt="Warmtepompacademie">
+      <span class="kind" data-i18n="ds.kind.academy">Training for heat-pump installers</span>
+    </header>
+    <h2>Warmtepompacademie</h2>
+    <p class="story" data-i18n="ds.warmtepompacademie.story">Heat moves from cold to warm. A trade academy for installers: exact, technical, no fuss. Participants and their employers want a date, a place, a price and a certificate. They find a course, enrol employees and download certificates. Barlow Semi Condensed sets headings and numbers, Barlow the text.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #0b6e7a; color: white;">Aa</div><div class="info"><span class="nm">Main</span><span class="hx">#0B6E7A</span><span class="cr">white 6,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #084f58; color: white;">Aa</div><div class="info"><span class="nm">Main deep</span><span class="hx">#084F58</span><span class="cr">white 9,3 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #e3f1f3; color: #084f58;">Aa</div><div class="info"><span class="nm">Main light</span><span class="hx">#E3F1F3</span><span class="cr">deep on it 8,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #c2410c; color: white;">Aa</div><div class="info"><span class="nm">Accent</span><span class="hx">#C2410C</span><span class="cr">white 5,2 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #fcebdd; color: #9a3412;">Aa</div><div class="info"><span class="nm">Accent light</span><span class="hx">#FCEBDD</span><span class="cr">ground for accent text</span></div></div>
+      <div class="sw"><div class="chip" style="background: #9a3412; color: white;">Aa</div><div class="info"><span class="nm">Accent text</span><span class="hx">#9A3412</span><span class="cr">on accent light 6,3 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Barlow Semi Condensed', sans-serif; font-weight: 700;">F-gassen, cursusdag 3</div><div class="fam">Barlow Semi Condensed 700</div></div>
+      <div><div class="body" style="font-family: 'Barlow', sans-serif;">Dinsdag 3 november, 08.30 tot 16.30 in Zuiddrecht. Prijs: [PRIJS].</div><div class="fam">Barlow 400 · 18 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/warmtepompacademie/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #084f58;"><img src="assets/warmtepompacademie/logo-wit.svg" alt="Logo on dark"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/warmtepompacademie/emblem.svg" alt="Emblem"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #0b6e7a;"><img src="assets/warmtepompacademie/emblem-wit.svg" alt="Emblem on dark"></div><figcaption>emblem-wit.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.warmtepompacademie.motif">De temperatuurlijn: a 5 px line in five hard steps from cold to warm, no gradient, petrol through grey to ember. It closes the header and opens the footer.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#warmtepompacademie" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=warmtepompacademie" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+  <!-- ===================== Provincie Zeeland ===================== -->
+  <section class="ds" id="zeeland">
+    <header>
+      <img src="assets/zeeland/logo.svg" alt="Provincie Zeeland">
+      <span class="kind" data-i18n="ds.kind.org">House style of a real organisation</span>
+    </header>
+    <h2>Provincie Zeeland</h2>
+    <p class="story" data-i18n="ds.zeeland.story">The house style of the province of Zeeland as its Beknopte huisstijlwijzer (May 2025) and zeeland.nl carry it: six colours named after the land, zee (sea) in a light and a dark blue-grey, meekrap (madder, the red dye root that was once Zeeland's most profitable crop) in a light and a dark red, and land in two browns. Meekrap is the one button, zee donker the text and the dark panel, zee licht the links and the tide lines. The province's lijnenspel stands for the tide and the interplay of land and water; the lion in the logo is drawn from those lines. zeeland.nl sets DIN Next and PF DIN Stencil under foundry licences, so the boards set Barlow and an administrator uploads DIN Next in thematiq. The province allows Conduction to use the house style, logo and lijnenspel for its environments; the house style stays the province's.</p>
+    <h3 data-i18n="ds.h.palette">Palette</h3>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background: #c2004b; color: white;">Aa</div><div class="info"><span class="nm">Meekrap licht, the button and the badge</span><span class="hx">#C2004B</span><span class="cr">white 6,2 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #9d0318; color: white;">Aa</div><div class="info"><span class="nm">Meekrap donker, hover and red text</span><span class="hx">#9D0318</span><span class="cr">white 8,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #3d4853; color: white;">Aa</div><div class="info"><span class="nm">Zee donker, text and the dark panel</span><span class="hx">#3D4853</span><span class="cr">white 9,3 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #4f5f7a; color: white;">Aa</div><div class="info"><span class="nm">Zee licht, links and the tide lines</span><span class="hx">#4F5F7A</span><span class="cr">white 6,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #6d6152; color: white;">Aa</div><div class="info"><span class="nm">Land donker, secondary chips</span><span class="hx">#6D6152</span><span class="cr">white 6,0 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #82755a; color: white;">Aa</div><div class="info"><span class="nm">Land licht, large text only</span><span class="hx">#82755A</span><span class="cr">white 4,5 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #eff1f4; color: #3d4853;">Aa</div><div class="info"><span class="nm">Zee-grijs, the top bar and the sign-in ground</span><span class="hx">#EFF1F4</span><span class="cr">zee donker on it 8,3 : 1</span></div></div>
+      <div class="sw"><div class="chip" style="background: #1f262d; color: #e6eaee;">Aa</div><div class="info"><span class="nm">Dark ground, with the dark text on it</span><span class="hx">#1F262D</span><span class="cr">#E6EAEE on it 12,7 : 1</span></div></div>
+    </div>
+    <h3 data-i18n="ds.h.type">Type</h3>
+    <div class="specimen-ds">
+      <div><div class="big" style="font-family: 'Barlow', 'DIN Next LT Pro', system-ui, sans-serif; font-weight: 700; color: #3d4853;">Inloggen op de werkplek</div><div class="fam">Barlow 700 (DIN Next LT Pro once uploaded)</div></div>
+      <div><div class="body" style="font-family: 'Barlow', 'DIN Next LT Pro', system-ui, sans-serif; font-size: 16px;">Body text is Barlow at 15 to 17 px, headings 700 with a slight negative tracking. zeeland.nl serves DIN Next LT Pro and PF DIN Stencil, foundry licences the province cannot pass on; Barlow (SIL OFL 1.1) is the closest open DIN-family face. Controls have a 4 px radius, cards 8 px.</div><div class="fam">Barlow 400 · 16 px</div></div>
+    </div>
+    <h3 data-i18n="ds.h.logos">Logo set</h3>
+    <div class="logos">
+      <figure><div class="plate" style="background: white;"><img src="assets/zeeland/logo.svg" alt="Logo"></div><figcaption>logo.svg</figcaption></figure>
+      <figure><div class="plate" style="background: #3d4853;"><img src="assets/zeeland/logo-wit.svg" alt="Logo on zee donker"></div><figcaption>logo-wit.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/zeeland/emblem.svg" alt="The lion"></div><figcaption>emblem.svg</figcaption></figure>
+      <figure><div class="plate" style="background: white;"><img src="assets/zeeland/emblem-grijs.svg" alt="The lion in zee licht"></div><figcaption>emblem-grijs.svg</figcaption></figure>
+    </div>
+    <h3 data-i18n="ds.h.motif">Motif</h3>
+    <p class="motif" data-i18n="ds.zeeland.motif">The tide and the barrier. On the sign-in page five wave lines in zee licht, drawn after the lijnenspel, rise and fall over twelve seconds, each on its own delay; the form never moves. The dark sign-in is the Oosterscheldekering: 62 thin piers on zee donker, a horizon, and every twenty seconds one band of light crossing them. The Today page keeps a small tide beside the greeting and one motion on load, then nothing moves. Under prefers-reduced-motion every board is a finished still.</p>
+    <div class="actions">
+      <a class="primary" href="index.html#set-zeeland" data-keep-lang data-i18n="ds.own">See its own screens</a>
+      <a href="index.html?ds=zeeland" data-keep-lang data-i18n="ds.open">Open the gallery in this system</a>
+    </div>
+  </section>
+
+</main>
+
+<div class="hub-footer">
+  <span data-i18n="ds.footer">Example design systems · values in screens/design-systems.json</span>
+  <span><a href="index.html" data-keep-lang data-i18n="screens.link.gallery">Screens</a> &middot; <a href="../index.html" data-keep-lang data-i18n="screens.link.back">&larr; Back to system</a></span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  /* i18n: same contract as ../i18n.js, path relative so it works at any site root */
+  var params = new URLSearchParams(location.search);
+  var LANG = (window.kitLang ? window.kitLang.lang : (params.get('lang') || 'nl')).toLowerCase();
+  if (window.kitLang ? window.kitLang.fromUrl : params.get('lang')) {
+    document.querySelectorAll('a[data-keep-lang]').forEach(function (a) {
+      var h = a.getAttribute('href'); var i = h.indexOf('#');
+      var path = i === -1 ? h : h.slice(0, i), frag = i === -1 ? '' : h.slice(i);
+      a.href = path + (path.indexOf('?') === -1 ? '?' : '&') + 'lang=' + encodeURIComponent(LANG) + frag;
+    });
+  }
+  if (LANG === 'en') { document.documentElement.setAttribute('lang', 'en'); return; }
+  fetch('../i18n.' + LANG + '.json', { credentials: 'omit' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .catch(function () { return null; })
+    .then(function (dict) {
+      if (!dict) return;
+      function get(key) { if (typeof dict[key] === 'string') return dict[key]; var cur = dict; key.split('.').forEach(function (s) { cur = cur && typeof cur === 'object' ? cur[s] : null; }); return typeof cur === 'string' ? cur : null; }
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var v = get(el.getAttribute('data-i18n')); if (v == null) return;
+        if (v.indexOf('<') !== -1 || v.indexOf('&') !== -1) el.innerHTML = v; else el.textContent = v;
+      });
+      document.documentElement.setAttribute('lang', dict._lang || LANG);
+    });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Site: pagina in rust, voor een bezoeker en voor een redacteur</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1a1a1a; background: #ffffff; position: relative">
+  <dc-import name="Header" active="Wonen en leven" signed-in="{{ false }}" crumbs="{{ crumbs }}" hint-size="100%,232px"></dc-import>
+  <main id="inhoud" style="max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 64px">
+    <div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 120px; gap: 24px">
+      <sc-for list="{{ widgets }}" as="w" hint-placeholder-count="7">
+        <section aria-label="{{ w.title }}" style="{{ w.box }}">
+          <sc-if value="{{ w.isHeading }}" hint-placeholder-val="{{ true }}"><h1 style="margin: 0; font-size: 44px; font-weight: 700; line-height: 1.1">Werk in uitvoering</h1><p style="margin: 0; font-size: 19px; line-height: 1.55; max-width: 640px">Hier leest u waar de gemeente werkt aan wegen, riolering en groen, hoe lang het duurt en wat het voor u betekent.</p></sc-if>
+          <sc-if value="{{ w.isAlert }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 12px; padding: 18px 20px; background: #fff4de; border: 1px solid #e8c77d; border-radius: var(--sc-radius-lg, 0px); height: 100%; box-sizing: border-box"><svg width="22" height="22" viewBox="0 0 24 24" fill="#7a4f00" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg><span style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">Lindelaan dicht van 12 tot en met 16 januari</strong><span style="font-size: 16px; line-height: 1.5">Fietsers en voetgangers kunnen er langs. Auto's volgen de omleiding via de Havenkade.</span><a href="ContentPage.dc.html" style="font-weight: 600; font-size: 16px">Bekijk de omleiding</a></span></div></sc-if>
+          <sc-if value="{{ w.isMap }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 12px; font-size: 26px; font-weight: 700">Werkzaamheden op de kaart</h2><div style="flex: 1; min-height: 0; background: #e6ecf3; border-radius: var(--sc-radius-lg, 0px); position: relative; overflow: hidden"><span aria-hidden="true" style="position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 39px, rgba(35,74,120,0.08) 39px 40px), repeating-linear-gradient(90deg, transparent 0 39px, rgba(35,74,120,0.08) 39px 40px)"></span><sc-for list="{{ pins }}" as="p" hint-placeholder-count="3"><span style="{{ p.style }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="#cc0000" aria-hidden="true"><path d="M12,2C8.13,2 5,5.13 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9C19,5.13 15.87,2 12,2M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5Z"></path></svg><span style="background: #ffffff; padding: 4px 8px; font-size: 13px; font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,0.2)">{{ p.label }}</span></span></sc-for></div></sc-if>
+          <sc-if value="{{ w.isLinks }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 8px; font-size: 26px; font-weight: 700">Projecten in uw buurt</h2><ul style="margin: 0; padding: 0; list-style: none; border-top: 1px solid #d3d8df"><sc-for list="{{ projects }}" as="pr" hint-placeholder-count="4"><li style="border-bottom: 1px solid #d3d8df"><a href="ContentPage.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 14px 0; text-decoration: none; color: #1a1a1a"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 18px; font-weight: 600; color: #3669a5; text-decoration: underline">{{ pr.title }}</span><span style="font-size: 15px; color: #4a4a4a">{{ pr.when }}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="#3669a5" aria-hidden="true" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></li></sc-for></ul></sc-if>
+          <sc-if value="{{ w.isForm }}" hint-placeholder-val="{{ false }}"><div style="padding: 28px 32px; background: #f4f6f9; border-radius: var(--sc-radius-lg, 0px); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px"><h2 style="margin: 0; font-size: 26px; font-weight: 700">Melding over werkzaamheden</h2><p style="margin: 0; font-size: 16px; line-height: 1.5">Overlast, een onveilige situatie of een vraag over de planning? Meld het, dan neemt de uitvoerder binnen twee werkdagen contact op.</p><label for="pt-locatie" style="font-size: 16px; font-weight: 600">Waar is het?</label><input id="pt-locatie" type="text" placeholder="Straat en huisnummer" style="box-sizing: border-box; width: 100%; max-width: 420px; height: 48px; padding: 0 14px; border: 2px solid #5c6470; border-radius: var(--sc-radius-field, 4px); background: #ffffff; font: 400 17px 'Fira Sans', sans-serif"><label for="pt-wat" style="font-size: 16px; font-weight: 600">Wat wilt u melden?</label><textarea id="pt-wat" rows="3" style="box-sizing: border-box; width: 100%; padding: 12px 14px; border: 2px solid #5c6470; border-radius: var(--sc-radius-field, 4px); background: #ffffff; font: 400 17px/1.5 'Fira Sans', sans-serif; resize: vertical"></textarea><button type="button" style="align-self: flex-start; height: 48px; padding: 0 22px; border: 0; border-radius: var(--sc-radius, 4px); background: #3669a5; color: #ffffff; font: 600 17px 'Fira Sans', sans-serif">Melding versturen</button></div></sc-if>
+          <sc-if value="{{ w.isContact }}" hint-placeholder-val="{{ false }}"><div style="padding: 24px 28px; border: 1px solid #d3d8df; border-radius: var(--sc-radius-lg, 0px); height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 22px; font-weight: 700">Contact en openingstijden</h2><p style="margin: 0; font-size: 16px; line-height: 1.5">Stadskantoor, Lindelaan 1. Maandag tot en met vrijdag van 8:30 tot 17:00 uur, donderdag tot 20:00 uur.</p><p style="margin: 0; font-size: 16px; line-height: 1.5">Telefoon 14 0999. WhatsApp 06 1234 5678.</p></div></sc-if>
+          <sc-if value="{{ w.isTasks }}" hint-placeholder-val="{{ false }}"><h2 style="margin: 0 0 8px; font-size: 22px; font-weight: 700">Direct regelen</h2><ul style="margin: 0; padding: 0; list-style: none; border-top: 1px solid #e6e9ee"><sc-for list="{{ tasks }}" as="t" hint-placeholder-count="3"><li style="border-bottom: 1px solid #e6e9ee"><a href="ContentPage.dc.html" style="display: flex; align-items: center; gap: 14px; min-height: 52px; color: #1a1a1a; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#cc0000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ t.icon }}"></path></svg><span style="font-size: 17px; font-weight: 600; flex: 1">{{ t.label }}</span><svg width="18" height="18" viewBox="0 0 24 24" fill="#3669a5" aria-hidden="true" style="flex: none"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a></li></sc-for></ul></sc-if>
+        </section>
+      </sc-for>
+    </div>
+  </main>
+  <dc-import name="Footer" hint-size="100%,400px"></dc-import>
+
+  <section aria-label="Ook: dezelfde pagina voor een redacteur" style="position: relative; box-sizing: border-box; width: 100%; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 14px; border-top: 1px solid #e4e6ea; background: #f5f6f8">
+    <div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-size: 17px; font-weight: 700; color: #1b1c1d">Ook: dezelfde pagina voor een redacteur</h2><span style="font-size: 14px; color: #5e6168; line-height: 1.5">Marieke Jansen is ingelogd in Nextcloud en mag deze pagina bewerken. De pagina is voor haar precies hetzelfde, met één verschil: rechts in de kop staat de oranje buildiq-knop. Die opent een menu met Pagina bewerken, dat de bewerkmodus op de pagina zelf opent. Een bezoeker, en een redacteur zonder rechten op deze pagina, ziet de knop niet.</span></div>
+    <div style="position: relative; background: #ffffff; border: 1px solid #e4e6ea; box-shadow: 0 8px 24px rgba(27,28,29,0.12); overflow: hidden; height: 560px">
+      <dc-import name="Header" active="Wonen en leven" signed-in="{{ true }}" beheer="{{ true }}" user="Marieke Jansen" crumbs="{{ crumbs }}" hint-size="100%,232px"></dc-import>
+      <div style="max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 0"><h1 style="margin: 0; font-size: 44px; font-weight: 700; line-height: 1.1">Werk in uitvoering</h1><p style="margin: 12px 0 0; font-size: 19px; line-height: 1.55; max-width: 640px">Hier leest u waar de gemeente werkt aan wegen, riolering en groen, hoe lang het duurt en wat het voor u betekent.</p></div>
+      <div role="menu" aria-label="Bewerken met buildiq" style="position: absolute; top: 72px; right: 24px; width: 320px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-dialog, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.22); padding: 8px; box-sizing: border-box; font-family: 'Fira Sans', system-ui, sans-serif">
+        <div style="display: flex; gap: 10px; align-items: center; padding: 8px 10px 10px; border-bottom: 1px solid #eef0f3; margin-bottom: 6px"><span style="width: 28px; height: 28px; border-radius: var(--sc-radius, 4px); background: #c64e0b; color: #ffffff; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 11H11V3H3M5 5H9V9H5M13 21H21V13H13M15 15H19V19H15M3 21H11V13H3M5 15H9V19H5M13 3V11H21V3M19 9H15V5H19Z"></path></svg></span><span style="display: flex; flex-direction: column"><strong style="font-size: 14px">Bewerken met buildiq</strong><span style="font-size: 12px; color: #5e6168">Pagina Werk in uitvoering · gepubliceerd 2 december</span></span></div>
+        <ul role="none" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{ menu }}" as="m" hint-placeholder-count="5">
+            <li role="none"><a role="menuitem" href="{{ m.href }}" aria-disabled="{{ m.dis }}" style="{{ m.style }}"><span style="display: flex; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ m.icon }}"></path></svg></span>{{ m.label }}<sc-if value="{{ m.hasHint }}" hint-placeholder-val="{{ false }}"><span style="margin-left: auto; font-size: 12px; color: #5e6168">{{ m.hint }}</span></sc-if></a></li>
+          </sc-for>
+        </ul>
+        <span style="display: block; padding: 8px 10px 4px; border-top: 1px solid #eef0f3; margin-top: 4px; font-size: 12px; line-height: 1.45; color: #5e6168">Alleen zichtbaar voor wie deze pagina mag bewerken, op het Nextcloud-adres.</span>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3030}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The visitor's page is a plain 12-column CSS grid, exactly what the site renders today. Nothing on this
+    // part changes: no handles, no frames, no edit bar. The editor's view below differs in the buildiq
+    // square alone (the Header's beheer prop), which opens the menu with Pagina bewerken.
+    const place = (col, row) => 'grid-column: ' + col + '; grid-row: ' + row + '; min-width: 0; display: flex; flex-direction: column;';
+    const mk = (title, kind, col, row) => { const o = { title, box: place(col, row) }; o['is' + kind] = true; return o; };
+    const widgets = [
+      mk('Kop en inleiding', 'Heading', '1 / span 8', '1 / span 2'),
+      mk('Melding: Lindelaan dicht', 'Alert', '9 / span 4', '1 / span 2'),
+      mk('Werkzaamheden op de kaart', 'Map', '1 / span 7', '3 / span 3'),
+      mk('Projecten in uw buurt', 'Links', '8 / span 5', '3 / span 3'),
+      mk('Melding over werkzaamheden', 'Form', '1 / span 7', '6 / span 4'),
+      mk('Contact en openingstijden', 'Contact', '8 / span 5', '6 / span 2'),
+      mk('Direct regelen', 'Tasks', '8 / span 5', '8 / span 2')
+    ];
+    const pin = (x, y, label) => ({ label, style: 'position: absolute; left: ' + x + '%; top: ' + y + '%; display: flex; align-items: center; gap: 4px' });
+    const pins = [pin(14, 22, 'Lindelaan: riolering'), pin(52, 48, 'Havenpark: herinrichting'), pin(70, 14, 'Molenweg: nieuw fietspad')];
+    const projects = [
+      { title: 'Riolering Lindelaan', when: 'Januari tot en met maart 2027' },
+      { title: 'Herinrichting Havenpark', when: 'Fase 2, tot de zomer van 2027' },
+      { title: 'Fietspad Molenweg', when: 'Start in maart, verlichting langs het hele pad' },
+      { title: 'Groot onderhoud Stationsweg', when: 'In voorbereiding, inloopavond 20 januari' }
+    ];
+    const tasks = [
+      { label: 'Melding openbare ruimte', icon: 'M12 3a6 6 0 0 1 6 6c0 5-6 12-6 12S6 14 6 9a6 6 0 0 1 6-6zM12 7v3M12 12.5v.5' },
+      { label: 'Omleidingen en afsluitingen', icon: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13' },
+      { label: 'Inloopavond aanmelden', icon: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4' }
+    ];
+    const mi = 'display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--sc-radius, 4px); text-decoration: none; font: 500 15px \'Fira Sans\', sans-serif; ';
+    const menu = [
+      ['Pagina bewerken', 'PtSiteEditMode.dc.html', 'M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z', false, ''],
+      ['Widget toevoegen…', 'PtSiteWidgetGallery.dc.html', 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z', true, 'bij bewerken'],
+      ['Pagina\'s…', 'PtPortal.dc.html', 'M16 0H8C6.9 0 6 .9 6 2V18C6 19.1 6.9 20 8 20H20C21.1 20 22 19.1 22 18V6L16 0M20 18H8V2H15V7H20V18M4 4V22H20V24H4C2.9 24 2 23.1 2 22V4H4M10 10V12H18V10H10M10 14V16H15V14H10Z', false, ''],
+      ['Menu…', 'EditorMenu.dc.html', 'M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z', false, ''],
+      ['In de beheeromgeving openen', 'PtPage.dc.html', 'M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z', false, '']
+    ].map(([label, href, icon, dis, hint]) => ({ label, href, icon, dis: dis ? 'true' : 'false', hasHint: !!hint, hint, style: mi + (dis ? 'color: #8a8f98;' : 'color: #1b1c1d;') }));
+    return { widgets, pins, projects, tasks, menu, crumbs: [{ label: 'Home' }, { label: 'Wonen en leven' }, { label: 'Werk in uitvoering' }] };
+  }
+}
+</script>
+</body>
+</html>

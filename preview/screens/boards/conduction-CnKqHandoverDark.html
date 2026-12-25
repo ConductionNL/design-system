@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keepiq: toegangsgegevens overdragen aan een klant, met ontvangers, geheimen en voorwaarden, in donkere modus</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--sc-work-muted, #4d69a4)}
+.cn-card{background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box}
+.cn-card-t{background:var(--sc-work-ground, #eef2f8);border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2,.cn-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--sc-primary, #21468b);background:var(--sc-primary, #21468b);color:#ffffff;font:600 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:var(--sc-primary-deep, #1b3a75);border-color:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary, #21468b)}.cn-btn-2:hover{border-color:var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-btn-3{background:transparent;border-color:transparent;color:var(--sc-primary, #21468b)}.cn-btn-3:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-btn.sm,.cn-btn-2.sm,.cn-btn-3.sm{height:36px;padding:0 14px;font-size:14px}
+.cn-field{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);width:100%}
+.cn-select{display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);width:100%;cursor:pointer;text-align:left}
+.cn-area{width:100%;min-height:96px;box-sizing:border-box;padding:12px 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 15px/1.5 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);resize:vertical}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--sc-work-ink, #0a172f)}
+.cn-help{font-size:13px;font-weight:400;color:var(--sc-work-muted, #4d69a4);line-height:1.45}
+.cn-badge{display:inline-flex;align-items:center;gap:8px;height:24px;padding:0 10px 0 8px;border-radius:999px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);white-space:nowrap;color:var(--sc-work-text, #152d5c)}
+.cn-badge .cn-hex{width:10px;height:12px}
+.cn-opt{display:grid;grid-template-columns:20px 1fr;gap:12px;align-items:start;padding:14px 16px;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;background:#ffffff;cursor:pointer}
+.cn-opt[aria-checked="true"]{border-color:var(--sc-primary, #21468b);box-shadow:inset 0 0 0 1px var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8)}
+.cn-radio{width:20px;height:20px;box-sizing:border-box;border:2px solid var(--sc-work-field, #8095bd);border-radius:10px;background:#ffffff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.cn-opt[aria-checked="true"] .cn-radio{border-color:var(--sc-primary, #21468b)}.cn-opt[aria-checked="true"] .cn-radio::after{content:"";width:10px;height:10px;border-radius:5px;background:var(--sc-primary, #21468b)}
+.cn-person{display:grid;grid-template-columns:20px 36px 1fr auto;gap:12px;align-items:center;padding:12px 16px;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;background:#ffffff}
+.cn-person[aria-checked="true"]{border-color:var(--sc-primary, #21468b);box-shadow:inset 0 0 0 1px var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8)}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid var(--sc-work-field, #8095bd);border-radius:4px;background:#ffffff;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+[aria-checked="true"] .cn-box{border-color:var(--sc-primary, #21468b);background:var(--sc-primary, #21468b)}
+.cn-check{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:var(--sc-work-text, #152d5c)}
+.cn-th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);text-align:left;padding:10px 16px;border-bottom:1px solid var(--sc-work-line, #b6c2dd);white-space:nowrap}
+.cn-td{font-size:15px;padding:12px 16px;border-bottom:1px solid var(--sc-work-line, #b6c2dd);color:var(--sc-work-text, #152d5c);vertical-align:middle}
+tbody tr:last-child>.cn-td{border-bottom:0}
+.cn-head{font-size:16px;font-weight:700;color:var(--sc-work-ink, #0a172f);margin:0}
+.cn-ib{width:36px;height:36px;border:0;border-radius:6px;background:transparent;color:var(--sc-work-muted, #4d69a4);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.cn-ib:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.cn-list li{display:grid;grid-template-columns:12px 1fr;gap:12px;align-items:start;font-size:14px;line-height:1.5;color:var(--sc-work-text, #152d5c)}
+.cn-list .cn-hex{width:12px;height:14px;margin-top:4px}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+<style>
+/* DarkThemeWork: the dark rules the workplace chrome twins share (Shell, Dialog, FirstRun, PqCustomer, Notifications*, TodayFirst).
+   A twin sets class="cn-d" on its root and imports this part after its base styles; a fix here reaches every twin. */
+.cn-d{color:var(--sc-primary-light, #dce3f0)}
+.cn-d a{color:var(--sc-primary-light, #dce3f0)}.cn-d a:hover{color:#fab29c}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: var(--sc-work-ground, #eef2f8)"]{background:var(--sc-work-ink, #0a172f)!important}
+.cn-d [style*="background: #e8edf6"],.cn-d [style*="background: var(--sc-primary-light, #dce3f0)"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d .cn-shell-tabs,.cn-d .cn-shell-table{border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d [style*="background: var(--sc-work-line, #b6c2dd)"]{background:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d [style*="color: var(--sc-work-ink, #0a172f)"]{color:#ffffff!important}
+.cn-d [style*="color: var(--sc-work-text, #152d5c)"],.cn-d [style*="color: var(--sc-work-muted, #4d69a4)"]{color:var(--sc-work-line, #b6c2dd)!important}
+.cn-d [style*="color: var(--sc-primary, #21468b)"],.cn-d [style*="color: var(--sc-primary-deep, #1b3a75)"]{color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d [style*="color: var(--sc-accent, #c64e0b)"],.cn-d [style*="color: var(--sc-accent-deep, #833307)"]{color:#fab29c!important}
+.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-d [style*="border: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border: 1px solid var(--sc-primary-light, #dce3f0)"],.cn-d [style*="border-top: 1px solid var(--sc-primary-light, #dce3f0)"],.cn-d [style*="border-bottom: 1px solid var(--sc-primary-light, #dce3f0)"],.cn-d [style*="border-top: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border-bottom: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border-right: 1px solid var(--sc-primary-light, #dce3f0)"],.cn-d [style*="border-left: 1px solid var(--sc-primary-light, #dce3f0)"]{border-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d .cn-hex[style*="background: var(--sc-primary, #21468b)"],.cn-d .cn-hex[style*="background: var(--sc-work-ink, #0a172f)"]{background:var(--sc-work-field, #8095bd)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-hex[style*="background: var(--sc-primary-light, #dce3f0)"],.cn-d .cn-hex[style*="background: var(--sc-work-ground, #eef2f8)"]{background:var(--sc-work-text, #152d5c)!important;color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-hex[style*="background: var(--sc-accent, #c64e0b)"]{background:var(--sc-highlight, #f36c21)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-h,.cn-d .cn-head,.cn-d .cn-wh h2{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-status{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-card,.cn-d .cn-card-t,.cn-d .cn-stepcard,.cn-d .cn-empty{background:#102246;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-th{color:var(--sc-work-line, #b6c2dd);border-bottom-color:var(--sc-primary-deep, #1b3a75);background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-td{color:var(--sc-primary-light, #dce3f0);border-bottom-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d tbody tr:hover>.cn-td{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-tab{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-tab[aria-selected="true"]{color:#ffffff;box-shadow:inset 0 -3px 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-count{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-chip{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-link{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-more{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-btn{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-btn:hover{background:var(--sc-work-line, #b6c2dd);border-color:var(--sc-work-line, #b6c2dd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-btn-2{background:transparent;color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-work-field, #8095bd)}.cn-d .cn-btn-2:hover{background:var(--sc-work-text, #152d5c);color:#ffffff;border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-btn-3{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-side{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-side:hover{background:var(--sc-work-text, #152d5c);color:#ffffff}.cn-d .cn-side[aria-current="page"]{background:var(--sc-work-text, #152d5c);color:#ffffff;box-shadow:inset 3px 0 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-primary{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-dl dd{color:#ffffff}.cn-d .cn-dl dt{color:var(--sc-work-line, #b6c2dd)}.cn-d .cn-dl div{border-left-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-tl li::before{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-person{border-bottom-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-crumb,.cn-d .cn-crumb a{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-dim{background:#000000;opacity:0.6}
+.cn-d .cn-dlg{background:#102246;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-dlg-head,.cn-d .cn-dlg-foot{border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-dlg-body p,.cn-d .cn-dlg-body span{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-x{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-nt,.cn-d.cn-nt{background:#102246;color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-primary-deep, #1b3a75);box-shadow:0 8px 24px var(--sc-work-ink, #0a172f)}
+.cn-d .cn-nt-notch{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-nt-head h2,.cn-d .cn-nt-row[data-unread="true"] .cn-nt-t{color:#ffffff}
+.cn-d .cn-nt-sub,.cn-d .cn-nt-day,.cn-d .cn-nt-app-name,.cn-d .cn-nt-time,.cn-d .cn-nt-m,.cn-d .cn-nt-q,.cn-d .cn-nt-chip .c{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-t{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-nt-tb{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-nt-tb:hover{background:var(--sc-work-text, #152d5c);color:#ffffff}
+.cn-d .cn-nt-filters{border-bottom-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-nt-chip{background:transparent;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-nt-chip:hover{background:var(--sc-work-text, #152d5c);border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-chip[aria-selected="true"]{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-nt-chip[aria-selected="true"] .c{color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-nt-day>span.ln{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-nt-row[data-you="true"]{background:var(--sc-work-text, #152d5c);box-shadow:inset 3px 0 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-nt-row:hover,.cn-d .cn-nt-row[data-hover="true"],.cn-d .cn-nt-row:focus-within,.cn-d .cn-nt-row[data-focus="true"]{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-nt-row:focus-within,.cn-d .cn-nt-row[data-focus="true"]{box-shadow:inset 0 0 0 2px #ffffff}
+.cn-d .cn-nt-app .cn-hex{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-nt-app .cn-hex.st{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-nt-mark .cn-hex{background:var(--sc-highlight, #f36c21)}
+.cn-d .cn-nt-link,.cn-d .cn-nt-x{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-nt-sk{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-nt-empty{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-act{border-top-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d tbody tr[aria-selected="true"]>.cn-td{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-nt-row .cn-nt-t,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-t{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-nt-row .cn-nt-t b,.cn-d .cn-nt-row[data-unread="true"] .cn-nt-t,.cn-d .cn-nt-row[data-you="true"] .cn-nt-t{color:#ffffff}
+.cn-d .cn-nt-row .cn-nt-m,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-m,.cn-d .cn-nt-row .cn-nt-time,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-time{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-row .cn-nt-q,.cn-d .cn-nt-row[data-hover="true"] .cn-nt-q{color:var(--sc-primary-light, #dce3f0);border-left-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-nt-act{background:#102246;color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-work-field, #8095bd)}.cn-d .cn-nt-act:hover{background:var(--sc-work-text, #152d5c);color:#ffffff;border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-side time,.cn-d .cn-nt time{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-empty h3{color:#ffffff}.cn-d .cn-nt-empty p{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt-row[data-focus="true"] .cn-nt-m,.cn-d .cn-nt-row:focus-within .cn-nt-m,.cn-d .cn-nt-row[data-focus="true"] .cn-nt-time{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-nt .cn-nt-side .cn-nt-time,.cn-d .cn-nt .cn-nt-row .cn-nt-side time,.cn-d .cn-nt[data-sheet="true"] .cn-nt-time{color:var(--sc-work-line, #b6c2dd)}
+/* the shared cn-* form and content components (Keepiq, the setup wizard, the link pages) */
+.cn-d .cn-help,.cn-d .cn-kpi dt,.cn-d .cn-secret dt,.cn-d .cn-step,.cn-d .cn-recap .k ul .mute,.cn-d .cn-row .k span,.cn-d .cn-set .acc svg,.cn-d .cn-dlg-foot .l{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-label,.cn-d .cn-kpi dd,.cn-d .cn-secret dd,.cn-d .cn-dl dd,.cn-d .cn-head,.cn-d .cn-step[aria-current="step"],.cn-d .cn-step.done,.cn-d .cn-set .ttl strong,.cn-d .cn-tally strong,.cn-d .cn-row .k strong{color:#ffffff}
+.cn-d .cn-list li,.cn-d .cn-check,.cn-d .cn-set .ttl span,.cn-d .cn-set .acc,.cn-d .cn-pill,.cn-d .cn-tally,.cn-d .cn-row .v,.cn-d .cn-recap .k span,.cn-d .cn-recap .k ul,.cn-d .cn-secret dt,.cn-d .cn-bubble{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-field,.cn-d .cn-area,.cn-d .cn-select{background:#102246;border-color:var(--sc-work-field, #8095bd);color:#ffffff}
+.cn-d .cn-field::placeholder,.cn-d .cn-area::placeholder{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-badge{background:transparent;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-box{background:#102246;border-color:var(--sc-work-field, #8095bd);color:#102246}.cn-d .cn-box.on,.cn-d .cn-check .cn-box.on{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-radio{background:#102246;border-color:var(--sc-work-field, #8095bd)}.cn-d .cn-radio.on,.cn-d .cn-opt[aria-checked="true"] .cn-radio{border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-opt{border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-opt[aria-checked="true"]{border-color:var(--sc-work-field, #8095bd);box-shadow:inset 0 0 0 1px var(--sc-work-field, #8095bd);background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-set{border-color:var(--sc-primary-deep, #1b3a75)}.cn-d .cn-set:hover{border-color:var(--sc-work-field, #8095bd)}.cn-d .cn-set.on{border-color:var(--sc-work-field, #8095bd);background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-step .cn-hex{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-step-line{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-bubble,.cn-d .cn-plan,.cn-d .cn-pre{background:var(--sc-work-text, #152d5c);border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-alert.info{background:var(--sc-work-text, #152d5c);border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-chip.mute{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-row .cn-hex.wait{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-row .k .bar{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-spin .cn-hex.c{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-switch::after{background:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-x{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-x:hover{color:#ffffff}.cn-d .cn-x:hover .i{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-sec{border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .kq-title,.cn-d .kq-foot{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}.cn-d .kq-foot .in a{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-td[style*="background"],.cn-d td.cn-td{background:transparent}
+.cn-d .cn-person{background:#102246;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-person[aria-checked="true"]{background:var(--sc-work-text, #152d5c);border-color:var(--sc-work-field, #8095bd);box-shadow:inset 0 0 0 1px var(--sc-work-field, #8095bd)}.cn-d .cn-person strong{color:#ffffff}
+.cn-d .cn-opt{background:#102246}
+.cn-d .cn-set{background:#102246;color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-set .ttl strong{color:#ffffff}.cn-d .cn-set .ttl span,.cn-d .cn-set .acc,.cn-d .cn-pill{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-pills{border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-chip.ok{background:var(--sc-work-text, #152d5c);color:#7daa7c}.cn-d .cn-chip.warn,.cn-d .cn-alert.warn{background:var(--sc-work-text, #152d5c);border-color:var(--sc-highlight, #f36c21);color:#fab29c}
+.cn-d .cn-err{color:#ff9aa2}
+.cn-d .mc-row{color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-primary-deep, #1b3a75)}.cn-d .mc-row[aria-current="true"]{background:var(--sc-work-text, #152d5c);box-shadow:inset 3px 0 0 var(--sc-work-field, #8095bd)}.cn-d .mc-row .n,.cn-d .mc-row .s{color:#ffffff}.cn-d .mc-row .p,.cn-d .mc-row[aria-current="true"] .p{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .mc-h,.cn-d .mc-h dd{color:var(--sc-primary-light, #dce3f0)}.cn-d .mc-h dt{color:var(--sc-work-line, #b6c2dd)}.cn-d .mc-ib{background:#102246;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .pv{background:var(--sc-work-ink, #0a172f);border-color:var(--sc-primary-deep, #1b3a75)}.cn-d .pv-mail,.cn-d .pv-page{background:#102246;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d [style*="background: #eef7ee"],.cn-d [style*="background: #fff3ea"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d .m-p{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .pv-fld,.cn-d .pv-btn,.cn-d .pv-box{background:var(--sc-work-text, #152d5c);border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-chip.no{background:var(--sc-work-text, #152d5c);color:#fab29c}
+.cn-d .m-li{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-chain li .l{color:#ffffff}.cn-d .cn-chain li .w,.cn-d .cn-chain li.todo .l{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-btn[style*="background: #3d7c3a"]{background:#7daa7c!important;border-color:#7daa7c!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d time,.cn-d .cn-nt-row[data-unread="true"] .cn-nt-time,.cn-d .cn-nt-open time,.cn-d .cn-nt-detail time{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-sw .r,.cn-d aside p{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-spec .l{color:var(--sc-work-line, #b6c2dd)}.cn-d .cn-sw .c[style*="color: var(--sc-work-ink, #0a172f)"]{color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-mv-tile{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-btn-o{background:var(--sc-highlight, #f36c21);border-color:var(--sc-highlight, #f36c21);color:var(--sc-work-ink, #0a172f)}.cn-d .cn-btn-o:hover{background:#fab29c;border-color:#fab29c;color:var(--sc-work-ink, #0a172f)}
+.cn-d [style*="#8d1720"]{color:#ff9aa2!important}
+.cn-d .cn-sw .c[style*="background: var(--sc-primary-light, #dce3f0)"]{background:var(--sc-primary-light, #dce3f0)!important}.cn-d .cn-sw .c[style*="background: var(--sc-work-ground, #eef2f8)"]{background:var(--sc-work-ground, #eef2f8)!important}.cn-d .cn-sw .c[style*="background: #ffffff"]{background:#ffffff!important}.cn-d .cn-sw .c[style*="background: var(--sc-work-line, #b6c2dd)"]{background:var(--sc-work-line, #b6c2dd)!important}
+.cn-d [style*="background: #fce8ea"]{background:var(--sc-work-text, #152d5c)!important}
+.cn-d .cn-mv-item{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-lk-li,.cn-d .cn-lk-li span{color:var(--sc-primary-light, #dce3f0)}.cn-d .cn-lk-err{color:#ff9aa2}
+</style>
+<style>
+/* board-specific dark rules, after the shared DarkThemeWork part */
+
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-hb{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:6px;font-size:15px;font-weight:500;color:#ffffff;text-decoration:none;white-space:nowrap}
+.cn-hb[aria-current="page"]{font-weight:700;border-radius:6px 6px 0 0;box-shadow:inset 0 -3px 0 #ffffff}
+.cn-hb:hover{color:#ffffff;background:var(--sc-primary-deep, #1b3a75)}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.cn-ib:hover{background:var(--sc-primary-deep, #1b3a75)}
+.cn-hfield{height:40px;width:100%;box-sizing:border-box;padding:0 14px 0 42px;border:1px solid var(--sc-primary-deep, #1b3a75);border-radius:6px;background:#ffffff;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f)}
+.cn-hfield::placeholder{color:var(--sc-work-muted, #4d69a4)}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-eyebrow{display:flex;align-items:center;gap:8px;padding:0 12px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4)}
+.cn-side{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:var(--sc-work-text, #152d5c);text-decoration:none;font-size:15px;font-weight:500}
+.cn-side:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-work-text, #152d5c)}
+.cn-primary:hover{background:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-side[aria-current="page"]{background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-ink, #0a172f);font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 var(--sc-primary, #21468b)}
+.cn-count{min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-text, #152d5c);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cn-side[aria-current="page"] .cn-count{background:var(--sc-primary, #21468b);color:#ffffff}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="CnKqHandoverDark">
+
+
+
+
+
+<div class="cn-d" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-primary-light, #dce3f0); background: var(--sc-work-ink, #0a172f); min-height: 1560px; display: flex; flex-direction: column">
+  
+
+<header data-sc-header="app" style="position: relative; overflow: hidden; font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: #ffffff; width: 100%; box-sizing: border-box; background: var(--sc-primary, #21468b)">
+  <svg aria-hidden="true" style="position: absolute; right: 0; top: 0; width: 520px; height: 100%" viewbox="0 0 520 64" preserveaspectratio="none">
+    <defs>
+      <pattern id="cn-mesh-header" x="0" y="-8" width="27.71" height="48" patternunits="userSpaceOnUse">
+        <g fill="none" stroke="#1b3a75" stroke-width="1.2" style="stroke:var(--sc-primary-deep, #1b3a75)">
+          <polygon points="0,-16 13.86,-8 13.86,8 0,16 -13.86,8 -13.86,-8"></polygon>
+          <polygon points="27.71,-16 41.57,-8 41.57,8 27.71,16 13.86,8 13.86,-8"></polygon>
+          <polygon points="13.86,8 27.71,16 27.71,32 13.86,40 0,32 0,16"></polygon>
+          <polygon points="0,32 13.86,40 13.86,56 0,64 -13.86,56 -13.86,40"></polygon>
+          <polygon points="27.71,32 41.57,40 41.57,56 27.71,64 13.86,56 13.86,40"></polygon>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="520" height="64" fill="url(#cn-mesh-header)"></rect>
+  </svg>
+  <div style="position: relative; min-height: 64px; padding: 0 16px 0 20px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px">
+      <a href="conduction-Shell.html" aria-label="Conduction Keepiq, naar Vandaag" style="display: flex; align-items: center; gap: 12px; min-height: 48px; color: #ffffff; text-decoration: none">
+        <img src="../assets/conduction/emblem-wit.svg" data-sc-logo="emblem-wit" alt="" style="height: 34px; width: 30px; flex: none; display: block" data-sc-logo="emblem-wit">
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-primary-light, #dce3f0); white-space: nowrap">Conduction</span> <strong style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap">Keepiq</strong></span>
+      </a>
+      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: var(--sc-primary-deep, #1b3a75)"></span>
+      <button type="button" class="cn-ib" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="false" style="width: 40px; height: 40px; background: transparent">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5 15.5 3.5v4L12 9.5 8.5 7.5v-4ZM5 5.5 8.5 7.5v4L5 13.5l-3.5-2v-4Zm14 0 3.5 2v4L19 13.5l-3.5-2v-4ZM12 9.5l3.5 2v4L12 17.5l-3.5-2v-4Zm-7 8 3.5 2v4L5 21.5l-3.5-2v-4Zm14 0 3.5 2v4L19 21.5l-3.5-2v-4Z"></path></svg>
+      </button>
+      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 2px">
+        
+          <a href="conduction-Shell.html" class="cn-hb" aria-current="false">Vandaag</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Bestanden</a>
+        
+          <a href="conduction-Shell.html" class="cn-hb" aria-current="false">Dossiq</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Pipelinq</a>
+        
+          <a href="#" class="cn-hb" aria-current="false">Agenda</a>
+        
+      </nav>
+    </div>
+    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 400px; position: relative; margin-left: auto">
+      <label for="cn-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="#4d69a4" style="position: absolute; left: 14px; top: 11px;fill:var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="cn-zoek" type="search" class="cn-hfield" placeholder="Zoek geheimen, klanten of omgevingen">
+    </form>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      
+      <button type="button" class="cn-ib" aria-label="Meldingen, 3 nieuw" aria-haspopup="dialog" aria-expanded="false" style="background: transparent">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        
+          <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: #ffffff; color: var(--sc-primary, #21468b); font-size: 11px; font-weight: 700">3</span>
+        
+      </button>
+      <button type="button" class="cn-ib" aria-label="Contacten"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-primary-deep, #1b3a75); margin: 0 8px"></span>
+      <button type="button" aria-label="NV Noor de Vries Consultant, accountmenu" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; color: #ffffff; cursor: pointer">
+        <span class="cn-hex" style="width: 36px; height: 41px; background: #ffffff; color: var(--sc-primary, #21468b); font-weight: 700; font-size: 13px">NV</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 600">Noor de Vries</strong> <span style="font-size: 12px; color: var(--sc-primary-light, #dce3f0)">Consultant</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#dce3f0" aria-hidden="true" style="fill:var(--sc-primary-light, #dce3f0)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <div style="flex: 1 1 auto; display: flex; align-items: stretch">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch">
+
+<nav aria-label="Keepiq" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); width: 100%; min-height: 100%; box-sizing: border-box; background: #ffffff; border-right: 1px solid var(--sc-work-line, #b6c2dd); padding: 16px 12px 16px; display: flex; flex-direction: column; gap: 24px">
+  <a href="#" class="cn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; margin: 0; border-radius: 6px; background: var(--sc-primary, #21468b); color: #ffffff; font: 600 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; text-decoration: none; box-sizing: border-box">
+    <svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuw geheim
+  </a>
+  
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z"></path></svg>
+          <span style="flex: 1">Dashboard</span>
+          
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z"></path></svg>
+          <span style="flex: 1">Mijn geheimen</span>
+          <span class="cn-count">12</span>
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M7,5H21V7H7V5M7,13V11H21V13H7M4,4.5A1.5,1.5 0 0,1 5.5,6A1.5,1.5 0 0,1 4,7.5A1.5,1.5 0 0,1 2.5,6A1.5,1.5 0 0,1 4,4.5M4,10.5A1.5,1.5 0 0,1 5.5,12A1.5,1.5 0 0,1 4,13.5A1.5,1.5 0 0,1 2.5,12A1.5,1.5 0 0,1 4,10.5M7,19V17H21V19H7M4,16.5A1.5,1.5 0 0,1 5.5,18A1.5,1.5 0 0,1 4,19.5A1.5,1.5 0 0,1 2.5,18A1.5,1.5 0 0,1 4,16.5Z"></path></svg>
+          <span style="flex: 1">Alle geheimen</span>
+          
+        </a>
+      
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="cn-eyebrow">Klanten</span>
+      
+        <a href="conduction-CnKqHandovers.html" class="cn-side" aria-current="page">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-primary, #21468b)" aria-hidden="true"><path d="M20,6C20.58,6 21.05,6.2 21.42,6.59C21.8,7 22,7.45 22,8V19C22,19.55 21.8,20 21.42,20.41C21.05,20.8 20.58,21 20,21H4C3.42,21 2.95,20.8 2.58,20.41C2.2,20 2,19.55 2,19V8C2,7.45 2.2,7 2.58,6.59C2.95,6.2 3.42,6 4,6H8V4C8,3.42 8.2,2.95 8.58,2.58C8.95,2.2 9.42,2 10,2H14C14.58,2 15.05,2.2 15.42,2.58C15.8,2.95 16,3.42 16,4V6H20M4,8V19H20V8H4M14,6V4H10V6H14Z"></path></svg>
+          <span style="flex: 1">Overdrachten</span>
+          <span class="cn-count">3</span>
+        </a>
+      
+        <a href="conduction-CnKqRotationRequest.html" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M19,19H5V5H15V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V11H19M7.91,10.08L6.5,11.5L11,16L21,6L19.59,4.58L11,13.17L7.91,10.08Z"></path></svg>
+          <span style="flex: 1">Rotatieverzoeken</span>
+          <span class="cn-count">1</span>
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M18,15H16V17H18M18,11H16V13H18M20,19H12V17H14V15H12V13H14V11H12V9H20M10,7H8V5H10M10,11H8V9H10M10,15H8V13H10M10,19H8V17H10M6,7H4V5H6M6,11H4V9H6M6,15H4V13H6M6,19H4V17H6M12,7V3H2V21H22V7H12Z"></path></svg>
+          <span style="flex: 1">Omgevingen</span>
+          
+        </a>
+      
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span class="cn-eyebrow">Beheer</span>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M4 5V18H21V5H4M14 7V16H11V7H14M6 7H9V16H6V7M19 16H16V7H19V16Z"></path></svg>
+          <span style="flex: 1">Applicaties</span>
+          
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z"></path></svg>
+          <span style="flex: 1">Certificaten</span>
+          
+        </a>
+      
+        <a href="#" class="cn-side" aria-current="false">
+          <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z"></path></svg>
+          <span style="flex: 1">Noodtoegang</span>
+          
+        </a>
+      
+    </div>
+  
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 2px">
+    <span class="cn-eyebrow">Mijn weergaven</span>
+    
+      <a href="conduction-CnKqHandovers.html" class="cn-side" aria-current="false"><span class="cn-hex" style="clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); width: 10px; height: 12px; margin: 0 5px; background: var(--sc-work-field, #8095bd); flex: none; display: inline-block"></span><span style="flex: 1">Nog niet bevestigd door de klant</span></a>
+    
+      <a href="conduction-CnKqHandovers.html" class="cn-side" aria-current="false"><span class="cn-hex" style="clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); width: 10px; height: 12px; margin: 0 5px; background: var(--sc-work-field, #8095bd); flex: none; display: inline-block"></span><span style="flex: 1">Verloopt binnen 7 dagen</span></a>
+    
+    <div aria-hidden="true" style="display: flex; align-items: center; gap: 6px; margin: 14px 12px">
+      <span style="flex: 1; height: 1px; background: var(--sc-work-line, #b6c2dd)"></span>
+      <span style="clip-path: polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); width: 8px; height: 9px; background: var(--sc-primary, #21468b); display: inline-block"></span>
+      <span style="flex: 1; height: 1px; background: var(--sc-work-line, #b6c2dd)"></span>
+    </div>
+    <a href="#" class="cn-side" style="font-weight: 400"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"></path></svg>Hulp</a>
+    <a href="#" class="cn-side" style="font-weight: 400" aria-current="false"><svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor" style="flex: none; color: var(--sc-work-muted, #4d69a4)" aria-hidden="true"><path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10Z"></path></svg>Instellingen</a>
+  </div>
+</nav>
+</div>
+    <main id="inhoud" style="flex: 1 1 auto; min-width: 0; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-highlight, #f36c21)"></span>Keepiq · Overdrachten aan klanten</p>
+          <h1 class="cn-h" style="font-size: 30px">Overdragen aan Gemeente Zuiddrecht</h1>
+          <p style="margin: 0; font-size: 15px; color: var(--sc-work-muted, #4d69a4)">Drie geheimen uit de kluis Omgevingen klanten. De klant bekijkt elk geheim één keer in Mijn Conduction.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <a href="conduction-CnKqHandovers.html" class="cn-btn-2">Annuleren</a>
+          <a href="conduction-CnKqHandovers.html" class="cn-btn"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"></path></svg>Overdragen via het portaal</a>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 24px; align-items: start">
+        <form style="display: flex; flex-direction: column; gap: 20px; min-width: 0" onsubmit="return false">
+          <section class="cn-card" aria-labelledby="h-klant" style="padding: 24px; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-klant" class="cn-head">1. Klant en ontvangers</h2><span class="cn-help">Alleen contactpersonen met de rol beheer in het portaal kunnen toegangsgegevens ontvangen.</span></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px">
+              <label class="cn-label">Klantorganisatie<button type="button" class="cn-select" aria-haspopup="listbox"><span style="display: inline-flex; align-items: center; gap: 10px"><span class="cn-hex" style="width: 20px; height: 23px; background: #ffffff; border: 1px solid var(--sc-work-line, #b6c2dd)"></span>Gemeente Zuiddrecht</span><svg width="16" height="16" viewbox="0 0 24 24" fill="#4d69a4" aria-hidden="true" style="fill:var(--sc-work-muted, #4d69a4)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><span class="cn-help">Uit Pipelinq. De klant bepaalt welke omgevingen en contactpersonen je ziet.</span></label>
+              <label class="cn-label">Omgeving<button type="button" class="cn-select" aria-haspopup="listbox"><span class="cn-mono" style="color: var(--sc-work-ink, #0a172f); font-size: 14px">zuiddrecht.conduction.cloud</span><svg width="16" height="16" viewbox="0 0 24 24" fill="#4d69a4" aria-hidden="true" style="fill:var(--sc-work-muted, #4d69a4)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><span class="cn-help">De geheimen komen in het portaal bij deze omgeving te staan.</span></label>
+            </div>
+            <div role="group" aria-label="Contactpersonen" style="display: flex; flex-direction: column; gap: 10px">
+              <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #0a172f)">Contactpersonen die mogen bekijken</span>
+              
+                <div class="cn-person" role="checkbox" aria-checked="true" tabindex="0"><span class="cn-box"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary, #21468b); color: #ffffff; font-size: 13px; font-weight: 700">FI</span><span style="display: flex; flex-direction: column; line-height: 1.25"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Fatima el Idrissi</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Informatiemanager · beheer in het portaal</span></span><span class="cn-mono">laatst actief vandaag</span></div>
+              
+                <div class="cn-person" role="checkbox" aria-checked="true" tabindex="0"><span class="cn-box"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 13px; font-weight: 700">JS</span><span style="display: flex; flex-direction: column; line-height: 1.25"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Joris Smit</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Functioneel beheerder · beheer in het portaal</span></span><span class="cn-mono">laatst actief gisteren</span></div>
+              
+                <div class="cn-person" role="checkbox" aria-checked="false" tabindex="0"><span class="cn-box"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 13px; font-weight: 700">BK</span><span style="display: flex; flex-direction: column; line-height: 1.25"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Bram Kok</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">Projectleider · lezen in het portaal</span></span><span class="cn-mono">geen beheerrol</span></div>
+              
+              <span class="cn-help">Wie het eerst opent, ziet het. De ander krijgt bericht dat het al bekeken is.</span>
+            </div>
+          </section>
+
+          <section class="cn-card" aria-labelledby="h-items" style="overflow: hidden">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 24px 14px"><div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-items" class="cn-head">2. Geheimen</h2><span class="cn-help">Elk geheim wordt een eigen item in het portaal, met een eigen status.</span></div><button type="button" class="cn-btn-2 sm"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Voeg een geheim toe</button></div>
+            <table style="width: 100%; border-collapse: collapse">
+              <thead><tr><th class="cn-th" style="width: 42%">Geheim</th><th class="cn-th">Soort</th><th class="cn-th">Laatste rotatie</th><th class="cn-th">Beleid</th><th class="cn-th"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Verwijderen</span></th></tr></thead>
+              <tbody>
+                
+                  <tr>
+                    <td class="cn-td"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="color: var(--sc-work-ink, #0a172f)">API-sleutel OpenRegister</strong><span class="cn-mono">koppeling zaaksysteem · alleen lezen op Zaken</span></span></td>
+                    <td class="cn-td"><span class="cn-badge"><span class="cn-hex" style="background: #4a3f8f"></span>API-sleutel</span></td>
+                    <td class="cn-td" style="white-space: nowrap">vandaag, nieuw</td>
+                    <td class="cn-td" style="white-space: nowrap"><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">elke 90 dagen</span></td>
+                    <td class="cn-td" style="text-align: right"><button type="button" class="cn-ib" aria-label="API-sleutel OpenRegister uit deze overdracht halen"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="cn-td"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="color: var(--sc-work-ink, #0a172f)">Client secret Entra ID</strong><span class="cn-mono">OpenID Connect · inloggen voor medewerkers</span></span></td>
+                    <td class="cn-td"><span class="cn-badge"><span class="cn-hex" style="background: var(--sc-primary, #21468b)"></span>Client secret</span></td>
+                    <td class="cn-td" style="white-space: nowrap">vandaag, nieuw</td>
+                    <td class="cn-td" style="white-space: nowrap"><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">elke 180 dagen</span></td>
+                    <td class="cn-td" style="text-align: right"><button type="button" class="cn-ib" aria-label="Client secret Entra ID uit deze overdracht halen"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></td>
+                  </tr>
+                
+                  <tr>
+                    <td class="cn-td"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="color: var(--sc-work-ink, #0a172f)">SMTP-wachtwoord mail.zuiddrecht.nl</strong><span class="cn-mono">uitgaande mail van de omgeving</span></span></td>
+                    <td class="cn-td"><span class="cn-badge"><span class="cn-hex" style="background: #1d5e66"></span>Wachtwoord</span></td>
+                    <td class="cn-td" style="white-space: nowrap">10 december</td>
+                    <td class="cn-td" style="white-space: nowrap"><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4)">op verzoek</span></td>
+                    <td class="cn-td" style="text-align: right"><button type="button" class="cn-ib" aria-label="SMTP-wachtwoord mail.zuiddrecht.nl uit deze overdracht halen"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></td>
+                  </tr>
+                
+              </tbody>
+            </table>
+            <div style="display: flex; align-items: flex-start; gap: 12px; padding: 14px 24px 20px; border-top: 1px solid var(--sc-work-line, #b6c2dd); background: #eef7ee">
+              <span class="cn-hex" style="width: 20px; height: 23px; background: #3d7c3a; color: #ffffff; margin-top: 1px"><svg width="12" height="12" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+              <span style="font-size: 14px; line-height: 1.5; color: #2c5a2a"><strong>Beheerdersaccount van de omgeving: niet nodig.</strong> Gemeente Zuiddrecht maakte op 14 maart 2024 een eigen beheerder aan. Het opstartwachtwoord is nooit gedeeld en al ingetrokken.</span>
+            </div>
+          </section>
+
+          <section class="cn-card" aria-labelledby="h-regels" style="padding: 24px; display: flex; flex-direction: column; gap: 18px">
+            <div style="display: flex; flex-direction: column; gap: 4px"><h2 id="h-regels" class="cn-head">3. Voorwaarden</h2><span class="cn-help">Deze regels gelden voor alle drie de geheimen in deze overdracht.</span></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+              <div role="radiogroup" aria-label="Vervalt na" style="display: flex; flex-direction: column; gap: 10px">
+                <span style="font-size: 14px; font-weight: 600; color: var(--sc-work-ink, #0a172f)">Vervalt als het niet is bekeken na</span>
+                
+                  <div class="cn-opt" role="radio" aria-checked="false" tabindex="0"><span class="cn-radio"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">24 uur</strong><span class="cn-help">Voor iets dat vandaag nodig is.</span></span></div>
+                
+                  <div class="cn-opt" role="radio" aria-checked="true" tabindex="0"><span class="cn-radio"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">7 dagen</strong><span class="cn-help">Standaard. De klant krijgt op dag 5 een herinnering.</span></span></div>
+                
+                  <div class="cn-opt" role="radio" aria-checked="false" tabindex="0"><span class="cn-radio"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">30 dagen</strong><span class="cn-help">Alleen als de klant zelf om uitstel vraagt.</span></span></div>
+                
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 16px">
+                <div class="cn-label">Keer te bekijken<div style="display: flex; align-items: center; gap: 14px"><span class="cn-hex" style="width: 44px; height: 51px; background: var(--sc-work-ink, #0a172f); color: #ffffff; font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 500">1</span><span class="cn-help">Vast op één. De klant ziet het geheim één keer en bevestigt. Kwijt? Dan stuur je het opnieuw en zie jij dat.</span></div></div>
+                <div class="cn-check" role="checkbox" aria-checked="true" tabindex="0" style="cursor: pointer"><span class="cn-box" style="margin-top: 2px"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Bevestiging van ontvangst vragen</strong><span class="cn-help">De klant klikt op Ik heb het opgeslagen. Zonder bevestiging na 48 uur krijg jij een herinnering.</span></span></div>
+                <div class="cn-check" role="checkbox" aria-checked="true" tabindex="0" style="cursor: pointer"><span class="cn-box" style="margin-top: 2px"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Rotatie aanvragen toestaan</strong><span class="cn-help">De klant kan via het portaal een nieuw geheim vragen. Dat komt binnen bij Rotatieverzoeken.</span></span></div>
+              </div>
+            </div>
+            <label class="cn-label">Notitie voor de klant<textarea class="cn-area">De API-sleutel is voor de koppeling met het zaaksysteem, alleen lezen op het register Zaken. Het SMTP-wachtwoord vervangt het oude per 18 december, na het onderhoudsvenster.</textarea><span class="cn-help">De klant leest dit vóór het openen. Zet er nooit een geheim of een deel ervan in.</span></label>
+          </section>
+        </form>
+
+        <div style="display: flex; flex-direction: column; gap: 20px">
+          <section class="cn-card-t" aria-labelledby="h-zien" style="position: relative; padding: 28px 24px 24px 40px; display: flex; flex-direction: column; gap: 14px; margin-top: 24px">
+            <span class="cn-hex" style="position: absolute; left: -22px; top: -26px; width: 52px; height: 60px; background: var(--sc-work-ink, #0a172f); color: #ffffff"><svg width="24" height="24" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,17A2,2 0 0,0 14,15C14,13.89 13.1,13 12,13A2,2 0 0,0 10,15A2,2 0 0,0 12,17M18,8A2,2 0 0,1 20,10V20A2,2 0 0,1 18,22H6A2,2 0 0,1 4,20V10C4,8.89 4.9,8 6,8H7V6A5,5 0 0,1 12,1A5,5 0 0,1 17,6V8H18M12,3A3,3 0 0,0 9,6V8H15V6A3,3 0 0,0 12,3Z"></path></svg></span>
+            <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-highlight, #f36c21)"></span>Wat de klant ziet</p>
+            <h2 id="h-zien" class="cn-h" style="font-size: 20px">Drie items onder Omgeving, tab Toegangsgegevens</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5">Fatima en Joris loggen in met hun eigen portaalaccount. Geen kluis, geen hoofdwachtwoord. Ze lezen je notitie, tonen het geheim één keer, slaan het op en bevestigen.</p>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--sc-work-muted, #4d69a4)">De e-mail zegt alleen dat er iets klaarstaat. Het geheim zelf staat nooit in een mail of chat.</p>
+          </section>
+
+          <section class="cn-card" aria-labelledby="h-wij" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+            <h2 id="h-wij" class="cn-head">Wat wij wel en niet zien</h2>
+            <ul class="cn-list">
+              <li><span class="cn-hex" style="background: #3d7c3a"></span><span><strong style="color: var(--sc-work-ink, #0a172f)">Wel:</strong> wie het opent, wanneer, en of het is bevestigd.</span></li>
+              <li><span class="cn-hex" style="background: #3d7c3a"></span><span><strong style="color: var(--sc-work-ink, #0a172f)">Wel:</strong> een rotatieverzoek, met de reden van de klant.</span></li>
+              <li><span class="cn-hex" style="background: var(--sc-accent, #c64e0b)"></span><span><strong style="color: var(--sc-work-ink, #0a172f)">Niet:</strong> waar de klant het opslaat of wie het daarna gebruikt.</span></li>
+              <li><span class="cn-hex" style="background: var(--sc-accent, #c64e0b)"></span><span><strong style="color: var(--sc-work-ink, #0a172f)">Niet meer:</strong> het geheim in het portaal, zodra het is getoond. Opnieuw nodig? Je stuurt het opnieuw uit de kluis.</span></li>
+            </ul>
+          </section>
+
+          <section class="cn-card" aria-labelledby="h-log" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+            <h2 id="h-log" class="cn-head">Vastgelegd in het logboek</h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--sc-work-muted, #4d69a4)">Overdracht, opening, bevestiging, verval en intrekking komen in de audit van Keepiq en in het logboek van de omgeving in het portaal. De klant ziet dezelfde regels als jij.</p>
+            <a href="conduction-CnKqHandovers.html" style="font-size: 14px; font-weight: 600; text-decoration: none">Bekijk alle overdrachten aan deze klant</a>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</div>
+</body>
+</html>

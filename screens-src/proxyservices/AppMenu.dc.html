@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Proxy werkplek: appmenu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1e1e1e}a:hover{color:#0e2431}
+.p-h{font-family:'Poppins',system-ui,sans-serif;color:#232323;font-weight:600;margin:0;line-height:1.15}
+.p-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px 16px;background:#ffffff;border:1px solid #dcdcdc;color:#232323;text-decoration:none;text-align:center}
+.p-tile:hover{border-color:#1e1e1e}
+.p-tile[aria-current="page"]{background:#efefef;border-color:#1e1e1e;box-shadow:inset 0 -3px 0 #fa3200}
+.p-tile:focus-visible{outline:2px solid #1e1e1e;outline-offset:2px}
+</style>
+</helmet>
+<div style="font-family: 'Poppins', system-ui, sans-serif; color: #232323; background: #f5f5f5; width: 1440px; height: 760px; position: relative; overflow: hidden">
+  <dc-import name="Header" app="Start" menu="open" active="Start" hint-size="100%,72px"></dc-import>
+  <div aria-hidden="true" style="position: absolute; left: 196px; top: 70px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-bottom: 10px solid #ffffff"></div>
+  <div role="menu" aria-labelledby="appmenu-titel" style="position: absolute; left: 90px; top: 80px; width: 780px; box-sizing: border-box; background: #ffffff; border: 1px solid #dcdcdc; box-shadow: 0 8px 24px rgba(30, 30, 30, 0.14); padding: 20px 24px 18px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h2 id="appmenu-titel" class="p-h" style="font-size: 20px; display: flex; align-items: center; gap: 10px"><img src="/_blob/proxyservices-emblem" alt="" style="width: 22px; height: 22px">Apps</h2>
+      <span style="font-size: 13px; color: #62717a">Sleep een app naar de bovenbalk om hem vast te zetten</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ apps }}" as="a" hint-placeholder-count="8">
+        <a href="{{ a.href }}" role="menuitem" draggable="true" aria-current="{{ a.current }}" class="p-tile">
+          <span style="width: 44px; height: 44px; background: #efefef; display: flex; align-items: center; justify-content: center; color: #1e1e1e"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span>
+          <span style="font-size: 14px; font-weight: 600; color: #232323; text-align: center; line-height: 1.25">{{ a.name }}</span>
+          <span style="font-size: 12px; color: #62717a; text-align: center; line-height: 1.25">{{ a.sub }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div aria-hidden="true" style="display: flex; height: 3px; margin: 2px 0 0"><span style="flex: none; width: 72px; background: #fa3200"></span><span style="flex: 1 1 auto; background: #1e1e1e"></span></div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h3 style="margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #62717a">Omgevingen en systemen</h3>
+      <span style="font-size: 13px; color: #62717a">opent in een nieuw tabblad</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ external }}" as="a" hint-placeholder-count="4">
+        <a href="#" role="menuitem" target="_blank" rel="noopener noreferrer" class="p-tile">
+          <span style="width: 44px; height: 44px; background: #f3f3f3; display: flex; align-items: center; justify-content: center; color: #1e1e1e"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span>
+          <span style="font-size: 14px; font-weight: 600; color: #232323; text-align: center; line-height: 1.25">{{ a.name }}<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)"> (opent in een nieuw tabblad)</span></span>
+          <span style="font-size: 12px; color: #62717a; text-align: center; line-height: 1.25">{{ a.sub }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #dcdcdc; font-size: 14px">
+      <a href="#" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none">Appmenu instellen<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+      <span style="color: #62717a">12 apps, 4 systemen</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const apps = [
+      ['Start', 'launchpad, je startpagina', 'LpEngineer.dc.html', 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Dossiq', 'meldingen en wijzigingen', 'DqCase.dc.html', 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6'],
+      ['Pipelinq', 'klanten, contracten en offertes', '#', 'M4 4h16l-6 8v6l-4 2v-8z'],
+      ['Agenda', 'onderhoudsvensters en afspraken', '#', 'M4 5h16v15H4zM8 3v4M16 3v4M4 10h16'],
+      ['Bestanden', 'runbooks, rapporten en contracten', '#', 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+      ['Talk', 'overleg met team en klant', '#', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
+      ['Mail', 'post van klanten en leveranciers', '#', 'M3 6h18v12H3zM3 7l9 6 9-6'],
+      ['Contacten', 'klanten, leveranciers, collega\'s', '#', 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM12 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7 17c0-2.2 2.2-3.5 5-3.5s5 1.3 5 3.5'],
+      ['Deck', 'het bord van het platformteam', '#', 'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v7h-4z'],
+      ['Mijn Proxy', 'portaliq, het klantportaal', 'PtStart.dc.html', 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM12 21v-5M8 21h8'],
+      ['Office', 'documenten en SLA-rapporten', '#', 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4'],
+      ['Thema', 'thematiq, huisstijl', '#', 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5S13 18 12 18a2 2 0 0 1 0-4h2a4 4 0 0 0 4-4c0-4-3-7-6-7zM8 12h.01M10 8h.01M15 8h.01']
+    ].map(([name, sub, href, icon]) => ({ name, sub, href, icon, current: name === 'Start' ? 'page' : 'false' }));
+    const external = [
+      ['Monitoring', 'de dashboards van het platform', 'M3 17l5-6 4 3 4-6 5 4M3 21h18'],
+      ['Kubernetes', 'de clusters van de klanten', 'M12 2l9 5v10l-9 5-9-5V7zM12 7v10M7 9.5l10 5M17 9.5l-10 5'],
+      ['Back-up', 'de back-upserver en herstel', 'M4 7a8 3 0 1 0 16 0a8 3 0 1 0-16 0M4 7v10a8 3 0 0 0 16 0V7M4 12a8 3 0 0 0 16 0'],
+      ['Statuspagina', 'status.proxy.nl voor klanten', 'M4 5h16v12H4zM9 21h6M12 17v4M8 12l2-3 2 4 2-5 2 4']
+    ].map(([name, sub, icon]) => ({ name, sub, icon }));
+    return { apps, external };
+  }
+}
+</script>
+</body>
+</html>

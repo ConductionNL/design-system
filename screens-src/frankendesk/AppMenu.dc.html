@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>La Frankendesk: appmenu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#000091}a:hover{color:#1212ff}
+.f-tile:hover{border-color:#000091}
+</style>
+</helmet>
+<div style="font-family: 'Public Sans', system-ui, sans-serif; color: #161616; background: #f6f6f6; width: 1440px; height: 760px; position: relative; overflow: hidden">
+  <dc-import name="Header" app="dossiq" menu="open" create="uit" hint-size="100%,68px"></dc-import>
+  <div aria-hidden="true" style="position: absolute; left: 212px; top: 62px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 8px solid #ffffff"></div>
+  <div role="menu" aria-labelledby="appmenu-titel" style="position: absolute; left: 160px; top: 70px; width: 760px; box-sizing: border-box; background: #ffffff; border: 1px solid #dddddd; border-radius: 0; box-shadow: 0 6px 18px rgba(0, 0, 18, 0.16); padding: 20px 24px 18px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h2 id="appmenu-titel" class="f-h" style="font-size: 18px">Apps</h2>
+      <span style="font-size: 13px; color: #666666">Sleep een app naar de bovenbalk om hem vast te zetten</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ apps }}" as="a" hint-placeholder-count="8">
+        <a href="{{ a.href }}" role="menuitem" draggable="true" aria-current="{{ a.current }}" class="f-tile" style="{{ a.style }}">
+          <span style="width: 44px; height: 44px; border-radius: 0; background: {{ a.iconBg }}; display: flex; align-items: center; justify-content: center; color: #000091"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span>
+          <span style="font-size: 15px; font-weight: 500; color: #161616; text-align: center; line-height: 1.25">{{ a.name }}</span>
+          <span style="font-size: 12px; color: #666666; text-align: center; line-height: 1.25">{{ a.sub }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div aria-hidden="true" style="height: 4px; margin: 2px 0 0; background: linear-gradient(90deg, #000091 0 33.333%, #dddddd 33.333% 66.667%, #e1000f 66.667% 100%)"></div>
+    <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+      <h3 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #666666">Systemen van het bureau</h3>
+      <span style="font-size: 13px; color: #666666">opent in een nieuw tabblad</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <sc-for list="{{ external }}" as="a" hint-placeholder-count="4">
+        <a href="#" role="menuitem" target="_blank" rel="noopener noreferrer" class="f-tile" style="{{ a.style }}">
+          <span style="width: 44px; height: 44px; border-radius: 0; background: #eeeeee; display: flex; align-items: center; justify-content: center; color: #3a3a3a"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg></span>
+          <span style="font-size: 15px; font-weight: 500; color: #161616; text-align: center; line-height: 1.25">{{ a.name }}<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)"> (opent in een nieuw tabblad)</span></span>
+          <span style="font-size: 12px; color: #666666; text-align: center; line-height: 1.25">{{ a.sub }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #dddddd; font-size: 14px">
+      <a href="#" style="display: inline-flex; align-items: center; gap: 6px; font-weight: 500; text-decoration: none">Appmenu instellen<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+      <span style="color: #666666">12 apps, 4 systemen</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tile = (on) => 'position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px 12px; border-radius: 0; text-decoration: none; box-sizing: border-box; border: 1px solid ' +
+      (on ? '#000091; background: #f5f5fe;' : '#dddddd; background: #ffffff;');
+    const apps = [
+      ['Vandaag', 'launchpad, de start van de dag', 'LpToday.dc.html', 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Dossiq', 'zaken gedeelde werkplekken', 'DqCases.dc.html', 'M3 7h18v13H3zM8 7V4h8v3M3 12h18'],
+      ['Pipelinq', 'organisaties en contact', 'PqOrganisation.dc.html', 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4z'],
+      ['Bestanden', 'documenten en mappen', '#', 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+      ['Docs', 'samen schrijven', '#', 'M6 3h9l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v6h6M8 13h8M8 17h5'],
+      ['Euro-Office', 'tekst, rekenblad, presentatie', '#', 'M4 4h16v16H4zM4 9h16M9 9v11'],
+      ['Agenda', 'afspraken en zalen', '#', 'M4 5h16v15H4zM8 3v4M16 3v4M4 10h16'],
+      ['Element', 'gesprekken en kanalen', '#', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
+      ['Meet', 'videogesprekken', '#', 'M3 7h12v10H3zM15 10l6-3v10l-6-3'],
+      ['OpenProject', 'projecten en planning', '#', 'M4 5h16v2H4zM4 11h10v2H4zM4 17h13v2H4z'],
+      ['XWiki', 'runbooks en kennis', '#', 'M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11'],
+      ['Contacten', 'collega\'s van het bureau', '#', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5']
+    ].map(([name, sub, href, icon]) => ({ name, sub, href, icon, current: name === 'Dossiq' ? 'page' : 'false', style: tile(name === 'Dossiq'), iconBg: name === 'Dossiq' ? '#ffffff' : '#e3e3fd' }));
+    const external = [
+      ['Keycloak', 'accounts en realms', 'M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6zM12 8v4M12 15h.01'],
+      ['Personeelsportaal', 'verlof en declaraties', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6'],
+      ['Urenregistratie', 'uren per werkplek', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2'],
+      ['Statuspagina', 'storing en onderhoud', 'M3 12h4l3-8 4 16 3-8h4']
+    ].map(([name, sub, icon]) => ({ name, sub, icon, style: tile(false) }));
+    return { apps, external };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Office EU: Bestanden, het menu Nieuw</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.oe-shell{width:1440px;min-height:900px;display:flex;flex-direction:column;box-sizing:border-box;position:relative}
+.oe-body{flex:1 1 auto;display:flex;align-items:stretch;padding-left:8px}
+.oe-navwrap{flex:0 0 264px;width:264px;display:flex;align-items:stretch}
+.oe-body > main{border-radius:16px 0 0 16px}
+.action-item__popper{position:absolute;left:288px;top:128px;width:272px;box-sizing:border-box;background:var(--oe-surface);border:1px solid var(--oe-line);border-radius:16px;box-shadow:var(--oe-shadow);padding:6px;font-family:'Montserrat',system-ui,sans-serif;z-index:2}
+.action-item__popper ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.app-navigation-caption{padding:10px 12px 4px;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--oe-muted)}
+.action-separator{height:1px;margin:6px 10px;background:var(--oe-line)}
+.action-button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--oe-text);font:500 14px 'Montserrat',system-ui,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
+.action-button:hover,.action.active .action-button{background:var(--oe-soft);color:var(--oe-ink)}
+.action-button .oe-sq{width:24px;height:24px;border-radius:6px;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#ffffff}
+.action-button svg.plain{color:var(--oe-muted);flex:none}
+</style>
+</helmet>
+<div class="oe-root oe-shell" data-theme="{{ theme }}">
+  <dc-import name="Header" app="files" theme="{{ theme }}" hint-size="100%,68px"></dc-import>
+  <div class="oe-body">
+    <div class="oe-navwrap"><dc-import name="Sidebar" app="files" active="Alle bestanden" theme="{{ theme }}" minHeight="100%" hint-size="264px,832px"></dc-import></div>
+    <dc-import name="FilesTable" mode="list" newOpen="true" hint-size="1168px,832px"></dc-import>
+  </div>
+  <div class="action-item__popper">
+    <ul role="menu" aria-label="Nieuw">
+      <li class="app-navigation-caption" role="presentation">Uploaden vanaf apparaat</li>
+      <li class="action active" role="presentation"><button type="button" class="action-button" role="menuitem"><svg class="plain" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9,16V10H5L12,3L19,10H15V16H9M5,20V18H19V20H5Z"></path></svg>Upload bestanden</button></li>
+      <li class="action" role="presentation"><button type="button" class="action-button" role="menuitem"><svg class="plain" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6M19,14H14V17H10V14H5L12,7L19,14Z"></path></svg>Mappen uploaden</button></li>
+      <li class="action action-separator" role="separator"></li>
+      <li class="app-navigation-caption" role="presentation">Nieuw aanmaken</li>
+      <sc-for list="{{ items }}" as="it" hint-placeholder-count="8">
+        <li class="action upload-picker__menu-entry" role="presentation"><button type="button" class="action-button" role="menuitem"><sc-if value="{{ it.hasColor }}" hint-placeholder-val="{{ true }}"><span class="oe-sq" style="background: {{ it.color }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ it.icon }}"></path></svg></span></sc-if><sc-if value="{{ it.plain }}" hint-placeholder-val="{{ false }}"><svg class="plain" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ it.icon }}"></path></svg></sc-if>{{ it.label }}</button></li>
+      </sc-for>
+    </ul>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"text","default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const items = [
+      ['Nieuwe map', '', 'M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z'],
+      ['Bestandsaanvraag maken', '', 'M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M11,15V12H9V15H6V17H9V20H11V17H14V15H11Z'],
+      ['Nieuw Document', '#491c84', 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5'],
+      ['Nieuwe presentatie', '#00979e', 'M3 4h18v12H3zM12 16v4M8 20h8M8 12l3-3 2 2 3-4'],
+      ['Nieuwe spreadsheet', '#7d4e24', 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14'],
+      ['Tekstdocument', '#535862', 'M4 6h16M4 12h16M4 18h10'],
+      ['Nieuw PDF-formulier', '#535862', 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 15h8M8 11h2'],
+      ['Sjablonenmap maken', '', 'M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6M20,18H4V8H20V18Z'],
+      ['Mapbeschrijving toevoegen', '', 'M3,3H21V5H3V3M3,7H15V9H3V7M3,11H21V13H3V11M3,15H15V17H3V15M3,19H21V21H3V19Z']
+    ].map(([label, color, icon]) => ({ label, color, icon, hasColor: !!color, plain: !color }));
+    return { items, theme: this.props.theme ?? 'light' };
+  }
+}
+</script>
+</body>
+</html>

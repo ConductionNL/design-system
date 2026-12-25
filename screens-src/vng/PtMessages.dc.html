@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Mijn VNG: berichten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;family=Montserrat:wght@700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#004488}a:hover{color:#3369a0}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #004488;outline-offset:2px}
+.v-h{font-family:'Nunito Sans','Avenir',system-ui,sans-serif;color:#1a1a1a;font-weight:700;margin:0;line-height:1.2}
+.v-btn,.v-btn-out{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 28px 0 16px;border-radius:0 360px 360px 0;border:3px solid #004488;background:#004488;color:#ffffff;font:700 16px 'Nunito Sans','Avenir',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.v-btn:hover{background:#3369a0;color:#ffffff}
+.v-btn-out{background:#ffffff;color:#004488}.v-btn-out:hover{background:#e7f7fe;color:#004488}
+:is(.v-btn,.v-btn-out):focus-visible{outline:0;border-color:#ef6c00}
+.v-card{background:#ffffff;border:1px solid #dee2e6;box-sizing:border-box}
+.v-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:4px;background:#f8f9fa;color:#495057;font-size:14px;line-height:18px;white-space:nowrap}
+.v-msg{display:flex;gap:12px;padding:16px 20px;border-top:1px solid #dee2e6;border-left:4px solid transparent;text-decoration:none;color:#1a1a1a}
+.v-msg:hover{background:#f8f9fa;color:#1a1a1a}
+.v-msg[aria-current="true"]{background:#e1f5fe;border-left-color:#004488}
+textarea.v-field{box-sizing:border-box;padding:12px 14px;border:1px solid #75757c;border-radius:0;background:#ffffff;font:400 16px 'Nunito Sans','Avenir',system-ui,sans-serif;color:#1a1a1a;width:100%;min-height:140px;resize:vertical}
+.v-switch{display:inline-flex;align-items:center;gap:12px;font-size:15px}
+.v-switch span.t{width:44px;height:24px;border-radius:12px;background:#004488;position:relative;flex:none}
+.v-switch span.t::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:9px;background:#ffffff}
+</style>
+</helmet>
+<div style="font-family: 'Nunito Sans', 'Avenir', system-ui, sans-serif; color: #1a1a1a; background: #f8f9fa; min-height: 1200px; display: flex; flex-direction: column">
+  <dc-import name="PtHeader" signed-in="{{ true }}" active="Berichten" hint-size="100%,191px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; max-width: 1200px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 class="v-h" style="font-size: 36px">Berichten</h1>
+        <span style="font-size: 16px; color: #495057">Berichten over je zaken en bijeenkomsten. Je krijgt een e-mail zodra er een nieuw bericht is.</span>
+      </div>
+      <label class="v-switch"><span class="t" role="switch" aria-checked="true" tabindex="0" aria-label="E-mail bij een nieuw bericht"></span>E-mail bij een nieuw bericht: aan</label>
+    </div>
+    <div style="display: grid; grid-template-columns: 420px 1fr; gap: 28px; align-items: start">
+      <section aria-label="Berichtenlijst" class="v-card" style="padding: 0">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px"><strong style="font-size: 15px">Alle berichten (12)</strong><a href="#" style="font-size: 14px">Alles als gelezen markeren</a></div>
+        <sc-for list="{{ list }}" as="m" hint-placeholder-count="6">
+          <a href="#" class="v-msg" aria-current="{{ m.current }}">
+            <span aria-hidden="true" style="{{ m.dot }}"></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-size: 15px; font-weight: {{ m.weight }}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.from }}</strong><span style="font-size: 13px; color: #6a6a6a; white-space: nowrap">{{ m.when }}</span></span><span style="font-size: 15px; font-weight: {{ m.weight }}">{{ m.title }}</span><span style="font-size: 14px; color: #6a6a6a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.preview }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+      <article aria-labelledby="m-titel" class="v-card" style="padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span class="v-tag">Zaak Z-2026-04817</span><span style="font-size: 14px; color: #6a6a6a">vandaag 9.12 uur</span></div>
+          <h2 id="m-titel" class="v-h" style="font-size: 24px">Verzoek om aanvulling: conceptverordening leges</h2>
+          <div style="display: flex; align-items: center; gap: 12px"><span style="width: 40px; height: 40px; border-radius: 20px; background: #004488; color: #ffffff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">SW</span><span style="display: flex; flex-direction: column"><strong style="font-size: 15px">Sanne Willems</strong><span style="font-size: 14px; color: #6a6a6a">adviseur Informatiecentrum, VNG</span></span></div>
+        </div>
+        <div style="font-size: 16px; line-height: 1.6; display: flex; flex-direction: column; gap: 12px">
+          <p style="margin: 0">Beste Noor,</p>
+          <p style="margin: 0">Dank voor je vraag over leges onder de Omgevingswet. Om de tarievenopbouw goed te beoordelen heb ik de conceptlegesverordening 2027 van Berkelrode nodig, in elk geval hoofdstuk 2 over omgevingsvergunningen. Stuur die hier als bijlage mee. Dan kijk ik of de opbouw aansluit op de Modelverordening leges en hoe je kostendekkendheid per cluster inzichtelijk maakt voor de raad.</p>
+          <p style="margin: 0">Zodra je reageert, loopt de termijn weer en krijg je binnen 10 werkdagen antwoord.</p>
+          <p style="margin: 0">Met vriendelijke groet,<br>Sanne Willems</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f9fa; font-size: 15px"><svg width="20" height="20" viewBox="0 0 24 24" fill="#004488" aria-hidden="true"><path d="M13,9V3.5L18.5,9M6,2C4.89,2 4,2.89 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2H6Z"></path></svg><a href="PtDocuments.dc.html" style="font-weight: 700">Verzoek om aanvulling.pdf</a><span style="color: #6a6a6a">61 kB</span><a href="PtCase.dc.html" style="margin-left: auto">Naar de zaak</a></div>
+        <form style="display: grid; gap: 12px; border-top: 1px solid #dee2e6; padding-top: 20px">
+          <label for="m-antwoord" style="font-size: 15px; font-weight: 700">Beantwoorden</label>
+          <textarea id="m-antwoord" class="v-field" placeholder="Schrijf je antwoord. Een bijlage voeg je hieronder toe."></textarea>
+          <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+            <button type="button" class="v-btn-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5,6V17.5A4,4 0 0,1 12.5,21.5A4,4 0 0,1 8.5,17.5V5A2.5,2.5 0 0,1 11,2.5A2.5,2.5 0 0,1 13.5,5V15.5A1,1 0 0,1 12.5,16.5A1,1 0 0,1 11.5,15.5V6H10V15.5A2.5,2.5 0 0,0 12.5,18A2.5,2.5 0 0,0 15,15.5V5A4,4 0 0,0 11,1A4,4 0 0,0 7,5V17.5A5.5,5.5 0 0,0 12.5,23A5.5,5.5 0 0,0 18,17.5V6H16.5Z"></path></svg>Bijlage toevoegen</button>
+            <span style="font-size: 14px; color: #6a6a6a">Je antwoord komt bij de zaak en bij Sanne.</span>
+            <button type="button" class="v-btn" style="margin-left: auto">Versturen</button>
+          </div>
+        </form>
+      </article>
+    </div>
+  </main>
+  <dc-import name="PtFooter" hint-size="100%,380px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dot = (on) => 'flex: none; width: 10px; height: 10px; margin-top: 7px; border-radius: 5px; background: ' + (on ? '#004488' : 'transparent');
+    const list = [
+      { from: 'Sanne Willems', when: '9.12 uur', title: 'Verzoek om aanvulling: conceptverordening leges', preview: 'Beste Noor, dank voor je vraag over leges onder de Omgevingswet...', dot: dot(true), weight: 700, current: 'true' },
+      { from: 'Mijn VNG', when: 'gisteren', title: 'Je deelnamebewijs staat klaar', preview: 'Het deelnamebewijs van het webinar Wet open overheid in de praktijk...', dot: dot(true), weight: 700, current: 'false' },
+      { from: 'Marijke de Boer', when: '5 dec', title: 'Antwoord op je vraag over participatie', preview: 'Beste Noor, bij een omgevingsplan is participatie vormvrij, maar...', dot: dot(false), weight: 400, current: 'false' },
+      { from: 'VNG Connect', when: '2 dec', title: 'Bevestiging: Dinsdagwebinar Gemeentefinanciën', preview: 'Je bent aangemeld voor 16 december, 10.00 uur. De link...', dot: dot(false), weight: 400, current: 'false' },
+      { from: 'Mijn VNG', when: '26 nov', title: 'Wijziging contactpersoon verwerkt', preview: 'De wijziging W-2026-00218 is verwerkt. Tom Jansen is nu...', dot: dot(false), weight: 400, current: 'false' },
+      { from: 'Informatiecentrum', when: '20 nov', title: 'Ontvangstbevestiging Z-2026-04602', preview: 'We hebben je vraag over participatie bij omgevingsplannen ontvangen...', dot: dot(false), weight: 400, current: 'false' },
+    ];
+    return { list };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Office EU: inloggen op de labellijn, de zeven producten en het EU-label</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.oe-root{--oe-ground:#fafafa;--oe-surface:#ffffff;--oe-soft:#eff0f7;--oe-line:#e9eaeb;--oe-ink:#181d27;--oe-text:#2e2e39;--oe-muted:#535862;--oe-link:#175cd3;--oe-primary:#1570ef;--oe-tint:#eff8ff;--oe-tint-edge:#b2ddff;--oe-field:#717680;--oe-chip:#f5f5f5;--oe-bar:#020434;--oe-bar-raised:#1b1d49;--oe-bar-line:#2e2e39;--oe-bar-muted:#b8b9cc;--oe-navy:#020434;--oe-yellow:#ffe600;--oe-focus:#1570ef;--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:'Montserrat',system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:#e4e4ef;--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:#2a2c6e;--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* The label line: the whole page is the folder world. The navy band is the edge of a folder, with a few large tags
+   in one row along it for depth. The seven products hang on the edge as coloured tabs, and at the right end of the
+   line hangs the yellow EU tag; the glyphs and the order of the products follow the icons on office.eu. Below the edge is the desk: many small pale tags at the back, varied and overlapping,
+   none under the card, and five solid product tags that sway gently (rotate 1.4 deg either way, 8 s). One 16 s cycle: the seven tabs on the
+   edge light up in turn, 1.4 s apart (scale 1 to 1.14 and a white glint), the EU tag stamps at 11.2 s (scale 1 to
+   1.16 and a yellow ring that grows out of it), and at that moment every product tag on the desk gets its small
+   yellow EU chip, which stays until 15 s and fades before the cycle starts again. Only transform and opacity move;
+   the form, the logo and the footer never do. Reduced motion: no sway, no stamp, the chips simply on.
+   Concept.md has the construction of the tag: corners H/8, a round notch of 0.12 H on the left edge at 0.68 H. */
+.oe-login{position:relative;min-height:{{ pageHeight }};display:flex;flex-direction:column;align-items:center;box-sizing:border-box;background:#f9f9f9;overflow:hidden}
+.oe-root[data-theme="dark"].oe-login{background:#06060f}
+.oe-sig{position:absolute;left:50%;top:0;width:{{ sigWidth }};height:{{ sigHeight }};transform:translateX(-50%);pointer-events:none;--oe-sig-band:#020434;--oe-sig-raised:#1b1d49;--oe-sig-outline:#2b2d64;--oe-sig-pale:0.12;--oe-sig-shadow:rgba(2,4,52,0.18)}
+.oe-root[data-theme="dark"] .oe-sig{--oe-sig-band:#0a0b2e;--oe-sig-raised:#1b1d49;--oe-sig-outline:#2a2c6e;--oe-sig-pale:0.22;--oe-sig-shadow:rgba(0,0,0,0.5)}
+.oe-sig svg{display:block;width:100%;height:100%;overflow:visible}
+.oe-sig .oe-band{fill:var(--oe-sig-band)}
+.oe-sig .oe-outline{fill:none;stroke:var(--oe-sig-outline);stroke-width:2}
+.oe-sig .oe-raised{fill:var(--oe-sig-raised)}
+.oe-sig .oe-pale{fill-opacity:var(--oe-sig-pale)}
+.oe-sig .oe-solid{filter:drop-shadow(0 6px 10px var(--oe-sig-shadow))}
+.oe-sig .oe-sway{transform-box:fill-box;transform-origin:50% 0;animation:oe-sig-sway 8s ease-in-out infinite both}
+@keyframes oe-sig-sway{0%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}100%{transform:rotate(-1.4deg)}}
+.oe-sig .oe-tab{transform-box:fill-box;transform-origin:50% 50%;animation:oe-sig-tab 16s cubic-bezier(.2,.8,.2,1) infinite both}
+@keyframes oe-sig-tab{0%{transform:scale(1)}2.5%{transform:scale(1.14)}5.5%{transform:scale(1)}100%{transform:scale(1)}}
+.oe-sig .oe-tab-light{opacity:0;animation:oe-sig-tab-light 16s ease-in-out infinite both}
+@keyframes oe-sig-tab-light{0%{opacity:0}2.5%{opacity:0.4}5.5%{opacity:0}100%{opacity:0}}
+.oe-sig .oe-chip{opacity:0;animation:oe-sig-chip 16s ease-in-out infinite both}
+@keyframes oe-sig-chip{0%{opacity:0}70%{opacity:0}73%{opacity:1}94%{opacity:1}98%{opacity:0}100%{opacity:0}}
+.oe-sig .oe-ring{transform-box:fill-box;transform-origin:50% 50%;opacity:0;fill:none;stroke:#ffe600;stroke-width:3;animation:oe-sig-ring 16s ease-out infinite both}
+@keyframes oe-sig-ring{0%{opacity:0;transform:scale(1)}70%{opacity:0;transform:scale(1)}70.5%{opacity:0.9;transform:scale(1)}78%{opacity:0;transform:scale(1.9)}100%{opacity:0;transform:scale(1.9)}}
+.oe-sig .oe-chip-text{font:700 11px 'Montserrat',system-ui,sans-serif;fill:#020434;letter-spacing:0.04em}
+/* the EU tag: the real page draws it as body#body-login::after with the item-shape mask and content "EU" */
+.oe-eu{position:absolute;right:{{ euRight }};top:{{ euTop }};width:{{ euWidth }};height:{{ euHeight }};display:flex;align-items:center;justify-content:center;background:var(--oe-yellow);color:#020434;font:700 {{ euFont }} 'Montserrat',system-ui,sans-serif;letter-spacing:0.04em;border-radius:calc({{ euHeight }} / 8);-webkit-mask-image:radial-gradient(circle calc({{ euHeight }} * 0.12) at 0 68%,transparent 99%,#000 100%);mask-image:radial-gradient(circle calc({{ euHeight }} * 0.12) at 0 68%,transparent 99%,#000 100%);transform-origin:50% 50%;animation:oe-sig-press 16s cubic-bezier(.2,.8,.2,1) infinite both;pointer-events:none}
+@keyframes oe-sig-press{0%{transform:scale(1)}70%{transform:scale(1)}71.5%{transform:scale(1.16)}75%{transform:scale(1)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.oe-sig .oe-sway,.oe-sig .oe-tab,.oe-sig .oe-tab-light,.oe-sig .oe-ring,.oe-eu{animation:none}.oe-sig .oe-chip{animation:none;opacity:1}}
+.oe-login .header-guest{position:relative;display:flex;justify-content:center;padding-top:{{ logoTop }}}
+.oe-login .logo{display:block;height:{{ logoHeight }};width:auto}
+.oe-login .wrapper{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;padding:{{ wrapperTop }} 0 0;box-sizing:border-box}
+.oe-login .guest-content{display:flex;flex-direction:column;align-items:center;width:100%}
+.hidden-visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.oe-login footer.guest-box{position:relative;margin-top:auto;padding:28px 16px 24px;text-align:center}
+.oe-login p.info{margin:0;font-size:13px;line-height:20px;color:var(--oe-muted)}
+</style>
+</helmet>
+<div class="oe-root oe-login" data-theme="{{ theme }}">
+  <div class="oe-sig" aria-hidden="true">
+    <svg viewBox="0 0 {{ sigW }} {{ sigH }}" width="{{ sigW }}" height="{{ sigH }}" fill="none">
+      <defs>
+        <linearGradient id="oe-sig-sheen-{{ uid }}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.2"></stop><stop offset="1" stop-color="#000000" stop-opacity="0.14"></stop></linearGradient>
+      </defs>
+      <rect class="oe-band" x="0" y="0" width="{{ sigW }}" height="{{ bandH }}"></rect>
+      <sc-for list="{{ bandShapes }}" as="b" hint-placeholder-count="4">
+        <path class="{{ b.cls }}" d="{{ b.d }}"></path>
+      </sc-for>
+      <sc-for list="{{ pales }}" as="p" hint-placeholder-count="3">
+        <path class="oe-pale" d="{{ p.d }}" fill="{{ p.color }}"></path>
+      </sc-for>
+      <sc-for list="{{ solids }}" as="s" hint-placeholder-count="5">
+        <g class="oe-solid oe-sway" style="animation-delay: {{ s.delay }}">
+          <path d="{{ s.d }}" fill="{{ s.color }}"></path>
+          <path d="{{ s.d }}" fill="url(#oe-sig-sheen-{{ uid }})"></path>
+          <path d="{{ s.glyph }}" transform="translate({{ s.gx }} {{ s.gy }}) scale({{ s.gs }})" fill="#ffffff"></path>
+          <path d="{{ s.line }}" transform="translate({{ s.gx }} {{ s.gy }}) scale({{ s.gs }})" fill="none" stroke="{{ s.color }}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+        </g>
+      </sc-for>
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="7">
+        <g class="oe-chip" style="animation-delay: {{ c.delay }}">
+          <path d="{{ c.d }}" fill="#ffe600"></path>
+          <text class="oe-chip-text" x="{{ c.tx }}" y="{{ c.ty }}" text-anchor="middle">EU</text>
+        </g>
+      </sc-for>
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="7">
+        <g class="oe-tab" style="animation-delay: {{ t.delay }}">
+          <path d="{{ t.d }}" fill="{{ t.color }}"></path>
+          <path d="{{ t.d }}" fill="url(#oe-sig-sheen-{{ uid }})"></path>
+          <path d="{{ t.glyph }}" transform="translate({{ t.gx }} {{ t.gy }}) scale({{ glyphScale }})" fill="#ffffff"></path>
+          <path d="{{ t.line }}" transform="translate({{ t.gx }} {{ t.gy }}) scale({{ glyphScale }})" fill="none" stroke="{{ t.color }}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path class="oe-tab-light" d="{{ t.d }}" fill="#ffffff" style="animation-delay: {{ t.delay }}"></path>
+        </g>
+      </sc-for>
+      <path class="oe-ring" d="{{ euRing }}"></path>
+    </svg>
+  </div>
+  <span class="oe-eu" aria-hidden="true">EU</span>
+  <header><div id="header" class="header-guest"><div class="logo"><img src="/_blob/oe-logo-wit" alt="Office EU" style="height: {{ logoHeight }}; width: auto"></div></div></header>
+  <div class="wrapper">
+    <div class="guest-content">
+      <h1 class="hidden-visually">Office EU</h1>
+      <dc-import name="SignInCard" state="form" theme="{{ theme }}" width="{{ cardWidth }}" uid="{{ uid }}" subtitle="Log in op je Europese werkplek, 100% in de EU." hint-size="422px,640px"></dc-import>
+    </div>
+  </div>
+  <footer class="guest-box"><p class="info">Office EU · 100% Europees · gehost in de EU · open source</p></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"text","default":"light"},"phone":{"editor":"text","default":""},"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const phone = String(this.props.phone ?? '') === 'true';
+    const theme = this.props.theme ?? 'light';
+    const uid = (phone ? 'p' : 'd') + (theme === 'dark' ? 'k' : 'l');
+    const f = (n) => Number(n.toFixed(2)).toString();
+    // The tag: corners H/8, a round notch of 0.12 H cut into the left edge, centred at 0.68 H (the wordmark's own proportions).
+    const tag = (x, y, w, h) => {
+      const r = h / 8, n = 0.12 * h, cy = y + 0.68 * h;
+      return `M${f(x + r)},${f(y)}H${f(x + w - r)}A${f(r)},${f(r)} 0 0 1 ${f(x + w)},${f(y + r)}V${f(y + h - r)}A${f(r)},${f(r)} 0 0 1 ${f(x + w - r)},${f(y + h)}H${f(x + r)}A${f(r)},${f(r)} 0 0 1 ${f(x)},${f(y + h - r)}V${f(cy + n)}A${f(n)},${f(n)} 0 0 0 ${f(x)},${f(cy - n)}V${f(y + r)}A${f(r)},${f(r)} 0 0 1 ${f(x + r)},${f(y)}Z`;
+    };
+    // The glyphs follow the product icons on office.eu (filled white marks on the product colour): a cloud with an
+    // up arrow, a pencil, a calculator grid, a presentation board, a calendar, three people, an envelope. `fill` is
+    // the white shape, `line` the detail drawn in the product colour over it.
+    const glyphs = {
+      drive: { fill: 'M6 16.5a4 4 0 0 1-.7-7.94A5.5 5.5 0 0 1 16 7.6a3.6 3.6 0 0 1-.4 7.2H6z', line: 'M10 14.2V9.3M7.9 11.4 10 9.3l2.1 2.1' },
+      docs: { fill: 'M3 14.6V17h2.4l7.3-7.3-2.4-2.4L3 14.6zM15.1 6.9a.7.7 0 0 0 0-1l-1.5-1.5a.7.7 0 0 0-1 0l-1.2 1.2 2.4 2.4 1.3-1.1z', line: '' },
+      spreadsheet: { fill: 'M4.5 3h11A1.5 1.5 0 0 1 17 4.5v11a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5v-11A1.5 1.5 0 0 1 4.5 3z', line: 'M3 10h14M10 3v14M5.3 6.5h3M6.8 5v3M11.7 6.5h3M5.5 12.3l2.6 2.6M8.1 12.3l-2.6 2.6M11.7 12.6h3M11.7 14.4h3' },
+      presentation: { fill: 'M2.5 3.5h15a1 1 0 0 1 1 1v8a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 12.5v-8a1 1 0 0 1 1-1z', line: 'M10 14v3.5M7 17.5h6M1.5 5.5h17' },
+      calendar: { fill: 'M4.5 4.5h11A1.5 1.5 0 0 1 17 6v9.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 15.5V6a1.5 1.5 0 0 1 1.5-1.5z', line: 'M3 8.8h14M6.5 2.8v3.4M13.5 2.8v3.4M6.3 11.6h1.4M9.3 11.6h1.4M12.3 11.6h1.4M6.3 14.2h1.4M9.3 14.2h1.4' },
+      talk: { fill: 'M10 4.2a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2zM4.6 6.6a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zm10.8 0a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2zM10 10.6c2.7 0 4.8 1.4 4.8 3.2v2.4H5.2v-2.4c0-1.8 2.1-3.2 4.8-3.2zm-5.4 1.2c.5 0 1 .1 1.4.2a4 4 0 0 0-1.2 2.8v1.4H1.4v-1.6c0-1.5 1.4-2.8 3.2-2.8zm10.8 0c1.8 0 3.2 1.3 3.2 2.8v1.6h-3.4v-1.4c0-1-.4-2-1.2-2.8.4-.1.9-.2 1.4-.2z', line: '' },
+      email: { fill: 'M3.5 4h13A1.5 1.5 0 0 1 18 5.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 2 14.5v-9A1.5 1.5 0 0 1 3.5 4z', line: 'M3.2 6.2 10 11l6.8-4.8' }
+    };
+    const products = [
+      ['drive', '#c11605'], ['docs', '#491c84'], ['spreadsheet', '#7d4e24'], ['presentation', '#00979e'],
+      ['calendar', '#aa0059'], ['talk', '#0034aa'], ['email', '#02a324']
+    ];
+    // The world. Desktop: the SVG is the whole page, 1440 by 1020; the band (the folder edge) is its upper 300 px,
+    // the ground below is the desk. Phone: 390 by 940, band 200, a strip of tabs above the card.
+    const W = phone ? 390 : 1440, bandH = phone ? 200 : 300, H = phone ? 940 : 1020;
+    const tabW = phone ? 40 : 64, tabH = phone ? 26 : 40, tabY = phone ? 128 : bandH - tabH / 2;
+    const glyphScale = phone ? 0.7 : 1;
+    const tabX = phone ? [8, 52, 96, 140, 184, 228, 272] : [96, 192, 288, 384, 992, 1088, 1184];
+    const tabs = products.map(([name, color], i) => ({
+      d: tag(tabX[i], tabY, tabW, tabH), color, glyph: glyphs[name].fill, line: glyphs[name].line, delay: f(i * 1.4) + 's',
+      gx: f(tabX[i] + tabW / 2 - 10 * glyphScale), gy: f(tabY + tabH / 2 - 10 * glyphScale)
+    }));
+    // On the band: one row of large tags along the folder edge, bottom-aligned 30 px above the tabs, on a fixed pitch:
+    // outline, raised, [the card], raised, outline. The logo sits centred above the gap.
+    const bandShapes = (phone
+      ? [['oe-outline', -30, 28, 150, 92], ['oe-raised', 270, 28, 150, 92]]
+      : [['oe-outline', 24, 126, 200, 124], ['oe-raised', 264, 126, 200, 124], ['oe-raised', 976, 126, 200, 124], ['oe-outline', 1216, 126, 200, 124]]
+    ).map(([cls, x, y, w, h]) => ({ cls, d: tag(x, y, w, h) }));
+    // On the desk: many small pale tags at the back, varied in size and overlapping, none under the card, and five
+    // solid tags that sway. A pale tag marked 1 carries an EU chip (so every product is labelled once).
+    const P = Object.fromEntries(products);
+    const paleSpec = phone
+      ? [[120, 720, 120, 74, 'presentation', 0], [200, 800, 100, 62, 'drive', 1], [40, 830, 90, 56, 'calendar', 0]]
+      : [[36, 352, 190, 118, 'drive', 1], [170, 412, 150, 93, 'email', 0], [330, 560, 130, 80, 'calendar', 1], [40, 600, 170, 105, 'talk', 0],
+         [230, 760, 160, 99, 'drive', 0], [400, 840, 120, 74, 'presentation', 0], [600, 760, 150, 93, 'email', 0], [760, 820, 120, 74, 'talk', 0],
+         [960, 520, 170, 105, 'docs', 0], [1120, 480, 190, 118, 'spreadsheet', 0], [1240, 620, 150, 93, 'drive', 0], [980, 700, 140, 86, 'calendar', 0], [1060, 880, 160, 99, 'presentation', 0]];
+    const pales = paleSpec.map(([x, y, w, h, name, chip]) => ({ d: tag(x, y, w, h), color: P[name], x, y, w, h, name, chip }));
+    const solidSpec = phone
+      ? [['docs', 20, 740, 100, 62, '-2s'], ['talk', 270, 760, 100, 62, '-5s']]
+      : [['docs', 250, 640, 136, 85, '-1s'], ['spreadsheet', 100, 820, 110, 69, '-3.5s'], ['presentation', 400, 470, 92, 58, '-6s'], ['email', 1010, 400, 120, 75, '-2.5s'], ['talk', 1180, 780, 150, 94, '-4.5s']];
+    const solids = solidSpec.map(([name, x, y, w, h, delay]) => {
+      const gs = Math.max(1, h / 48);
+      return { d: tag(x, y, w, h), color: P[name], glyph: glyphs[name].fill, line: glyphs[name].line, delay, gx: f(x + w / 2 - 10 * gs), gy: f(y + h / 2 - 10 * gs), gs: f(gs), x, y, w, h, name };
+    });
+    // The EU chips: a 36 by 22 yellow tag at the top right corner of every product tag on the desk, shown when the EU tag stamps.
+    const chipHosts = [...solids, ...pales.filter((q) => q.chip)];
+    const chips = chipHosts.map((h, i) => {
+      const cw = phone ? 30 : 36, ch = phone ? 18 : 22, cx = h.x + h.w - cw + 10, cy = h.y - ch / 2;
+      return { d: tag(cx, cy, cw, ch), tx: f(cx + cw / 2 + 1), ty: f(cy + ch / 2 + 4), delay: f(i * 0.08) + 's' };
+    });
+    const euX = W - (phone ? 8 + 52 : 48 + 96), euW = phone ? 52 : 96, euH = phone ? 26 : 40, euY = phone ? 128 : bandH - euH / 2;
+    const euRing = tag(euX, euY, euW, euH);
+    return {
+      theme, uid, tabs, bandShapes, pales, solids, chips, euRing, glyphScale: f(glyphScale),
+      sigW: W, sigH: H, bandH, sigWidth: W + 'px', sigHeight: H + 'px',
+      pageHeight: phone ? '940px' : '1020px', bandHeight: bandH + 'px', logoTop: phone ? '40px' : '64px', logoHeight: phone ? '40px' : '48px',
+      wrapperTop: phone ? '96px' : '56px', cardWidth: phone ? '390px' : '422px',
+      euRight: phone ? '8px' : '48px', euTop: phone ? '128px' : '280px', euWidth: phone ? '52px' : '96px', euHeight: phone ? '26px' : '40px', euFont: phone ? '13px' : '18px'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Rijkshuisstijl werkplek: appmenu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#01689b}a:hover{color:#01496c}
+.r-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 14px;border-radius:0;text-decoration:none;box-sizing:border-box;color:#0f172a;text-align:center}
+.r-tile svg{color:#154273}
+</style>
+</helmet>
+<div style="position: relative; font-family: 'Fira Sans', system-ui, sans-serif; color: #0f172a; background: #f8fafc; min-height: 760px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="dossiq" active="dossiq" menu="open" hint-size="100%,74px"></dc-import>
+  <div aria-hidden="true" style="flex: 1 1 auto; padding: 32px 48px 32px 48px; display: grid; grid-template-columns: 264px 1fr; gap: 24px; opacity: 0.55; filter: blur(0.6px)">
+    <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 0; height: 560px"></div>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-content: start">
+      <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 0; height: 160px; grid-column: 1 / -1"></div>
+      <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 0; height: 360px; grid-column: 1 / 3"></div>
+      <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 0; height: 360px"></div>
+    </div>
+  </div>
+  <div style="position: absolute; inset: 0; background: rgba(15, 23, 42, 0.25)"></div>
+  <div role="menu" aria-label="Alle apps" style="position: absolute; left: 48px; top: 64px; width: 800px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 0; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18); padding: 20px 22px 18px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+      <h2 class="r-h" style="font-size: 24px">Apps van de werkplek</h2>
+      <span style="font-size: 14px; color: #334155">Ministerie van Voorbeeldzaken · directie Beleid</span>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ apps }}" as="a" hint-placeholder-count="12">
+        <a href="{{ a.href }}" role="menuitem" aria-current="{{ a.current }}" class="r-tile" style="{{ a.style }}">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg>
+          <span style="font-size: 16px; font-weight: 600; line-height: 1.25">{{ a.name }}</span>
+          <span style="font-size: 14px; color: #334155; line-height: 1.25">{{ a.sub }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; margin-top: 2px"><span style="font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #334155; white-space: nowrap">Systemen van het Rijk</span><span style="flex: 1; height: 1px; background: #cbd5e1"></span><span style="font-size: 14px; color: #334155">openen in een nieuw tabblad</span></div>
+    <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+      <sc-for list="{{ external }}" as="a" hint-placeholder-count="4">
+        <a href="#" role="menuitem" class="r-tile" style="{{ a.style }}">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg>
+          <span style="font-size: 16px; font-weight: 600; line-height: 1.25">{{ a.name }}</span>
+          <span style="font-size: 14px; color: #334155; line-height: 1.25">{{ a.sub }}</span>
+        </a>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #cbd5e1; font-size: 16px">
+      <a href="#" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: underline; text-underline-offset: 2px">Appmenu instellen<svg width="16" height="16" viewBox="0 0 24 24" fill="#01689b" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+      <span style="color: #334155">12 apps, 4 systemen</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tile = (on) => on ? 'background: #dce3ea; border: 1px solid #154273;' : 'background: #ffffff; border: 1px solid #cbd5e1;';
+    const apps = [
+      ['Intranet', 'nieuws en mijn dag', 'LpToday.dc.html', 'M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],
+      ['Dossiq', "dossiers, nota's, Kamervragen", 'DqDossier.dc.html', 'M3 7h18v13H3zM8 7V4h8v3M3 12h18'],
+      ['Pipelinq', 'stakeholders en contact', 'PqOrganisation.dc.html', 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2'],
+      ['Bestanden', 'dossiermappen en delen', '#', 'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+      ['Office', "nota's en brieven schrijven", 'DocNota.dc.html', 'M6 3h9l5 5v13H6zM15 3v5h5M9 13h6M9 17h6'],
+      ['Agenda', 'overleg en Kamerdebatten', '#', 'M4 5h16v15H4zM8 3v4M16 3v4M4 10h16'],
+      ['Mail', 'postbus en parafen per mail', '#', 'M3 6h18v12H3zM3 7l9 6 9-6'],
+      ['Talk', 'overleg met je afdeling', '#', 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5'],
+      ['Taken', 'acties uit overleggen', '#', 'M4 5h16v15H4zM8 12l3 3 5-6'],
+      ['Werkwijzen', 'learniq, instructies', '#', 'M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11'],
+      ['Thema', 'thematiq, huisstijl', '#', 'M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5S13 18 12 18a2 2 0 0 1 0-4h2a4 4 0 0 0 4-4c0-4-3-7-6-7zM8 12h.01M10 8h.01M15 8h.01'],
+      ['Contacten', "collega's en kamers", '#', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20c0-3.3 3.6-5 8-5s8 1.7 8 5']
+    ].map(([name, sub, href, icon]) => ({ name, sub, href, icon, current: name === 'Dossiq' ? 'page' : 'false', style: tile(name === 'Dossiq') }));
+    const external = [
+      ['Kamerstukken', 'parlementaire documenten', 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4'],
+      ['Wetgevingsagenda', 'planning van wetsvoorstellen', 'M4 5h16v15H4zM8 3v4M16 3v4M8 14h3M13 14h3'],
+      ['Documentair systeem', 'archief van het ministerie', 'M4 4h16v4H4zM4 8v12h16V8M10 12h4'],
+      ['Personeelsportaal', 'verlof, declaraties, rooster', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6']
+    ].map(([name, sub, icon]) => ({ name, sub, icon, style: tile(false) }));
+    return { apps, external };
+  }
+}
+</script>
+</body>
+</html>

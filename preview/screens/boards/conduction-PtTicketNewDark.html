@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portaal: een nieuw ticket in donkere modus</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--sc-work-muted, #4d69a4)}
+.cn-wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.cn-card{background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box}
+.cn-card-t{background:var(--sc-work-ground, #eef2f8);border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2,.cn-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--sc-primary, #21468b);background:var(--sc-primary, #21468b);color:#ffffff;font:600 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:var(--sc-primary-deep, #1b3a75);border-color:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary, #21468b)}.cn-btn-2:hover{border-color:var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-btn-3{background:transparent;border-color:transparent;color:var(--sc-primary, #21468b)}.cn-btn-3:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-field{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);width:100%}
+.cn-field::placeholder{color:var(--sc-work-muted, #4d69a4)}
+.cn-area{width:100%;min-height:110px;box-sizing:border-box;padding:12px 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 15px/1.5 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);resize:vertical}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--sc-work-ink, #0a172f)}
+.cn-help{font-size:13px;font-weight:400;color:var(--sc-work-muted, #4d69a4)}
+.cn-step{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--sc-work-muted, #4d69a4)}
+.cn-step .cn-hex{width:28px;height:32px;background:var(--sc-primary-light, #dce3f0);color:var(--sc-primary-deep, #1b3a75);font-size:12px;font-weight:700}
+.cn-step[aria-current="step"]{color:var(--sc-work-ink, #0a172f)}
+.cn-step[aria-current="step"] .cn-hex{background:var(--sc-primary, #21468b);color:#ffffff}
+.cn-step.done .cn-hex{background:#3d7c3a;color:#ffffff}
+.cn-step-line{flex:1;height:2px;background:var(--sc-primary-light, #dce3f0);margin:0 12px}
+.cn-step-line.done{background:#3d7c3a}
+.cn-opt{display:grid;grid-template-columns:20px 1fr;gap:14px;align-items:start;padding:16px 18px;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;background:#ffffff;cursor:pointer}
+.cn-opt[aria-checked="true"]{border-color:var(--sc-primary, #21468b);box-shadow:inset 0 0 0 1px var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8)}
+.cn-radio{width:20px;height:20px;box-sizing:border-box;border:2px solid var(--sc-work-field, #8095bd);border-radius:10px;background:#ffffff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.cn-opt[aria-checked="true"] .cn-radio{border-color:var(--sc-primary, #21468b)}.cn-opt[aria-checked="true"] .cn-radio::after{content:"";width:10px;height:10px;border-radius:5px;background:var(--sc-primary, #21468b)}
+.cn-app{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 12px;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;background:#ffffff;color:var(--sc-work-text, #152d5c);text-align:center;font-size:13px;font-weight:600;line-height:1.25;cursor:pointer}
+.cn-app .cn-hex{width:48px;height:55px;background:var(--sc-primary, #21468b);color:#ffffff}
+.cn-app[aria-checked="true"]{border-color:var(--sc-primary, #21468b);box-shadow:inset 0 0 0 1px var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-work-ink, #0a172f)}
+.cn-app[aria-checked="true"] .cn-hex{background:var(--sc-accent, #c64e0b)}
+.cn-app[aria-disabled="true"]{color:var(--sc-work-muted, #4d69a4);cursor:default}
+.cn-app[aria-disabled="true"] .cn-hex{background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-muted, #4d69a4)}
+.cn-check{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:var(--sc-work-text, #152d5c)}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid var(--sc-primary, #21468b);border-radius:4px;background:var(--sc-primary, #21468b);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.cn-tl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.cn-tl li{position:relative;display:grid;grid-template-columns:20px 1fr;gap:12px;padding-bottom:16px}
+.cn-tl li::before{content:"";position:absolute;left:9px;top:18px;bottom:0;width:2px;background:var(--sc-primary-light, #dce3f0)}
+.cn-tl li:last-child::before{display:none}
+.cn-tl .cn-hex{width:14px;height:16px;margin:2px 3px 0;background:var(--sc-primary, #21468b)}
+.cn-head{font-size:16px;font-weight:700;color:var(--sc-work-ink, #0a172f);margin:0}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.cn-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;height:36px;padding:0 10px 0 12px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:500 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);box-sizing:border-box;min-width:150px;cursor:pointer}
+.cn-pick{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:999px;background:#ffffff;font-size:14px;font-weight:500;color:var(--sc-work-text, #152d5c);cursor:pointer}
+.cn-pick[aria-checked="true"]{background:var(--sc-primary, #21468b);border-color:var(--sc-primary, #21468b);color:#ffffff;font-weight:600}
+.cn-mx{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);padding:6px 4px;border-bottom:1px solid var(--sc-work-line, #b6c2dd);text-align:center}
+.cn-mxd{padding:7px 4px;border-bottom:1px solid var(--sc-primary-light, #dce3f0);text-align:center;color:var(--sc-primary, #21468b)}
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200 */
+body{background:var(--sc-work-ink, #0a172f)}
+</style>
+<style>
+/* DarkThemePt: the dark rules every Pt*Dark twin shares, on top of DarkTheme. */
+.cn-d a{color:var(--sc-work-line, #b6c2dd)}
+.cn-d a:hover{color:#ffffff}
+.cn-d [style*="color: var(--sc-work-muted, #4d69a4)"]{color:var(--sc-work-line, #b6c2dd)!important}.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+</style>
+<style>
+/* board-specific dark rules, after the shared DarkTheme parts */
+.cn-d{color:var(--sc-primary-light, #dce3f0)}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-d .cn-h,.cn-d .cn-head,.cn-d .cn-link{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-th{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-card{background:#102246;border-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-btn,.cn-d .cn-btn-2,.cn-d .cn-btn-o{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-btn:hover,.cn-d .cn-btn-2:hover{background:var(--sc-work-line, #b6c2dd);border-color:var(--sc-work-line, #b6c2dd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-btn-2{background:transparent;color:var(--sc-primary-light, #dce3f0);border-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-btn-o{background:var(--sc-highlight, #f36c21);border-color:var(--sc-highlight, #f36c21);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-btn-o:hover{background:#fab29c;border-color:#fab29c;color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-field,.cn-d .cn-sel{background:#102246;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-field::placeholder{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-chip,.cn-d .cn-count{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-badge{background:transparent;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d .cn-status{color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d .cn-tab{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-tab[aria-selected="true"]{color:#ffffff;box-shadow:inset 0 -3px 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-th,.cn-d .cn-td{border-bottom-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-td{color:var(--sc-primary-light, #dce3f0)}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: var(--sc-work-ground, #eef2f8)"]{background:var(--sc-work-ink, #0a172f)!important}
+.cn-d [style*="border-bottom: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border-top: 1px solid var(--sc-work-line, #b6c2dd)"],.cn-d [style*="border: 1px solid var(--sc-work-line, #b6c2dd)"]{border-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d [style*="color: var(--sc-work-muted, #4d69a4)"],.cn-d [style*="color: var(--sc-work-text, #152d5c)"]{color:var(--sc-work-line, #b6c2dd)!important}
+.cn-d [style*="color: var(--sc-work-ink, #0a172f)"]{color:#ffffff!important}
+.cn-d [style*="color: var(--sc-accent-deep, #833307)"]{color:#fab29c!important}
+.cn-d [style*="color: var(--sc-primary-deep, #1b3a75)"],.cn-d [style*="color: #2c5a2a"]{color:var(--sc-primary-light, #dce3f0)!important}
+.cn-d [style*="background: var(--sc-primary-light, #dce3f0)"]{background:var(--sc-work-text, #152d5c)!important;color:#ffffff!important}
+.cn-d span[style*="background: var(--sc-primary, #21468b); color: #ffffff"]{background:var(--sc-work-field, #8095bd)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d [style*="border-left: 3px solid var(--sc-primary, #21468b)"]{border-left-color:var(--sc-work-field, #8095bd)!important}
+.cn-d .cn-hex[style*="background: var(--sc-primary, #21468b)"]{background:var(--sc-work-field, #8095bd)!important}
+.cn-d .cn-hex[style*="background: var(--sc-work-field, #8095bd)"]{background:var(--sc-work-line, #b6c2dd)!important}
+.cn-d .cn-hex[style*="background: var(--sc-accent, #c64e0b)"]{background:var(--sc-highlight, #f36c21)!important}
+.cn-d .cn-hex[style*="background: #ae1c28"]{background:#fab29c!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important}
+.cn-d svg[fill="var(--sc-work-muted, #4d69a4)"]{fill:var(--sc-work-line, #b6c2dd)}
+.cn-d section[style*="background: var(--sc-primary, #21468b)"]{background:var(--sc-work-text, #152d5c)!important;border:1px solid var(--sc-primary-deep, #1b3a75)}
+.cn-d section[style*="background: var(--sc-primary, #21468b)"] .cn-hex{background:var(--sc-highlight, #f36c21)!important;color:var(--sc-work-ink, #0a172f)!important}
+.cn-d .cn-side{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-side[aria-current="page"]{background:var(--sc-work-text, #152d5c);color:#ffffff;box-shadow:inset 3px 0 0 var(--sc-work-field, #8095bd)}
+.cn-d .cn-side[aria-current="page"] .cn-count{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-ib{background:#102246;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-ib:hover{background:var(--sc-work-text, #152d5c);border-color:var(--sc-work-line, #b6c2dd);color:#ffffff}
+.cn-d tbody tr:hover>.cn-td{background:var(--sc-work-text, #152d5c)}
+.cn-d tr:hover .cn-link{color:#ffffff}
+.cn-d .cn-btn-3{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-btn-3:hover{background:var(--sc-work-text, #152d5c);color:#ffffff}
+.cn-d .cn-area{background:#102246;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-area::placeholder{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-bar{background:var(--sc-work-text, #152d5c)}
+.cn-d .cn-bar>span{background:var(--sc-work-field, #8095bd)}
+.cn-d .cn-doc{background:var(--sc-work-text, #152d5c);border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-doc h3{color:#ffffff}
+.cn-d .cn-doc [aria-hidden="true"][style*="linear-gradient"]{background:linear-gradient(rgba(21,45,92,0),var(--sc-work-text, #152d5c))!important}
+.cn-d .cn-box{background:#102246;border-color:var(--sc-work-field, #8095bd)}
+.cn-d [aria-checked="true"] .cn-box{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-check,.cn-d .cn-dl dd{color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-label{color:#ffffff}
+.cn-d .cn-help,.cn-d .cn-dl dt{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-ib{border:0}
+.cn-d [style*="color: var(--sc-accent-deep, #833307)"]{color:#fab29c!important}
+.cn-d .cn-hex[style*="background: var(--sc-highlight, #f36c21)"]{color:var(--sc-work-ink, #0a172f)}
+.cn-d [style*="border-top: 1px solid var(--sc-primary-light, #dce3f0)"]{border-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-d .cn-step{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-step .cn-hex{background:var(--sc-work-text, #152d5c);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-step[aria-current="step"]{color:#ffffff}
+.cn-d .cn-step[aria-current="step"] .cn-hex{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-step.done .cn-hex{background:#7daa7c;color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-step-line{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-step-line.done{background:#7daa7c}
+.cn-d .cn-opt{background:#102246;border-color:var(--sc-primary-deep, #1b3a75);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-opt[aria-checked="true"]{background:var(--sc-work-text, #152d5c);border-color:var(--sc-work-field, #8095bd);box-shadow:inset 0 0 0 1px var(--sc-work-field, #8095bd)}
+.cn-d .cn-radio{background:#102246;border-color:var(--sc-work-field, #8095bd)}
+.cn-d .cn-opt[aria-checked="true"] .cn-radio{border-color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-opt[aria-checked="true"] .cn-radio::after{background:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-pick{background:#102246;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary-light, #dce3f0)}
+.cn-d .cn-pick[aria-checked="true"]{background:var(--sc-work-field, #8095bd);border-color:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-tl li::before{background:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-tl .cn-hex{background:var(--sc-work-field, #8095bd)}
+.cn-d .cn-mx{color:var(--sc-work-line, #b6c2dd);border-bottom-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-mxd{color:var(--sc-primary-light, #dce3f0);border-bottom-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-q{color:#ffffff}
+.cn-d .cn-num{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+.cn-d .cn-block{border-bottom-color:var(--sc-primary-deep, #1b3a75)}
+.cn-d .cn-code{background:var(--sc-work-text, #152d5c);color:#ffffff}
+.cn-d .cn-x{color:var(--sc-work-line, #b6c2dd)}
+.cn-d .cn-more summary{color:var(--sc-work-line, #b6c2dd)}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-pnav{display:inline-flex;align-items:center;gap:8px;height:72px;padding:0 2px;font-size:15px;font-weight:500;color:var(--sc-work-text, #152d5c);text-decoration:none;white-space:nowrap;box-shadow:inset 0 -3px 0 transparent}
+.cn-pnav:hover{color:var(--sc-primary, #21468b)}
+.cn-pnav[aria-current="page"]{color:var(--sc-primary, #21468b);font-weight:700;box-shadow:inset 0 -3px 0 var(--sc-primary, #21468b)}
+.cn-pnav .cn-count{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--sc-primary, #21468b);color:#ffffff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:var(--sc-primary, #21468b);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.cn-ib:hover{background:var(--sc-work-ground, #eef2f8)}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* dark="ja": the dark tokens of tokens.css (ground cobalt-800, text cobalt-100, primary cobalt-300 with cobalt-900 on it) */
+header[data-dark="true"]{background:#102246!important;color:var(--sc-primary-light, #dce3f0)!important;border-bottom-color:var(--sc-primary-deep, #1b3a75)!important}
+header[data-dark="true"] :is(a,button):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+header[data-dark="true"] img{filter:brightness(0) invert(1)}
+header[data-dark="true"] strong,header[data-dark="true"] a[href^="PtHome"]{color:#ffffff!important}
+header[data-dark="true"] [data-sc-org],header[data-dark="true"] button>span>span:last-child{color:var(--sc-work-line, #b6c2dd)!important}
+header[data-dark="true"] .cn-pnav{color:var(--sc-primary-light, #dce3f0)}
+header[data-dark="true"] .cn-pnav:hover,header[data-dark="true"] .cn-pnav[aria-current="page"]{color:#ffffff}
+header[data-dark="true"] .cn-pnav[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--sc-work-field, #8095bd)}
+header[data-dark="true"] .cn-pnav .cn-count{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+header[data-dark="true"] .cn-ib{color:var(--sc-primary-light, #dce3f0)}
+header[data-dark="true"] .cn-ib:hover{background:var(--sc-work-text, #152d5c)}
+header[data-dark="true"] .cn-ib .cn-hex,header[data-dark="true"] button>.cn-hex{background:var(--sc-work-field, #8095bd)!important;color:var(--sc-work-ink, #0a172f)!important}
+header[data-dark="true"] button{color:var(--sc-primary-light, #dce3f0)!important}
+header[data-dark="true"] button svg[fill="var(--sc-work-muted, #4d69a4)"]{fill:var(--sc-work-line, #b6c2dd)}
+header[data-dark="true"] span[aria-hidden="true"][style*="width: 1px"]{background:var(--sc-primary-deep, #1b3a75)!important}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-pf a{font-size:14px;font-weight:500;color:var(--sc-work-text, #152d5c);text-decoration:none}
+.cn-pf a:hover{color:var(--sc-accent, #c64e0b)}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* dark="ja": cobalt-800 ground, cobalt-100 links, cobalt-200 mono, forest-300 status */
+.cn-pf[data-dark="true"]{background:#102246!important;color:var(--sc-primary-light, #dce3f0)!important;border-top-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-pf[data-dark="true"] a{color:var(--sc-primary-light, #dce3f0)}
+.cn-pf[data-dark="true"] a:hover{color:#ffffff}
+.cn-pf[data-dark="true"] img{filter:brightness(0) invert(1);opacity:.8}
+.cn-pf[data-dark="true"] :is(a):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-pf[data-dark="true"] span[style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-pf[data-dark="true"] span[style*="color: #2c5a2a"] .cn-hex{background:#7daa7c!important}
+.cn-pf[data-dark="true"] span[style*="IBM Plex Mono"]{color:var(--sc-work-line, #b6c2dd)!important}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="PtTicketNewDark">
+
+
+
+
+
+<div class="cn-d" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-primary-light, #dce3f0); background: var(--sc-work-ink, #0a172f); display: flex; flex-direction: column; min-height: 1500px">
+  
+
+<header data-sc-header="portal" data-dark="true" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #b6c2dd)">
+  <a href="#inhoud" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Direct naar de inhoud</a>
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 72px; display: flex; align-items: center; gap: 32px">
+    <a href="conduction-PtHome.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--sc-work-ink, #0a172f)">
+      <img src="../assets/conduction/emblem.svg" data-sc-logo="emblem" alt="" style="height: 36px; width: 31px; display: block" data-sc-logo="emblem">
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-work-muted, #4d69a4); white-space: nowrap">Conduction</span><strong style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap">Mijn Conduction</strong></span>
+    </a>
+    <nav aria-label="Portaalmenu" style="display: flex; gap: 26px; margin-left: 8px">
+      
+        <a href="conduction-PtHome.html" class="cn-pnav" aria-current="false">Overzicht</a>
+      
+        <a href="conduction-PtTickets.html" class="cn-pnav" aria-current="page">Tickets<span class="cn-count">3</span></a>
+      
+        <a href="conduction-PtDocuments.html" class="cn-pnav" aria-current="false">Documenten</a>
+      
+        <a href="conduction-PtMessages.html" class="cn-pnav" aria-current="false">Berichten<span class="cn-count">2</span></a>
+      
+        <a href="conduction-PtEnvironment.html" class="cn-pnav" aria-current="false">Omgeving</a>
+      
+        <a href="conduction-PtTeam.html" class="cn-pnav" aria-current="false">Team</a>
+      
+    </nav>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px">
+      <button type="button" class="cn-ib" aria-label="Meldingen, 2 nieuw">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: var(--sc-primary, #21468b); color: #ffffff; font-size: 11px; font-weight: 700">2</span>
+      </button>
+      <a href="#" class="cn-ib" aria-label="Hulp"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"></path></svg></a>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-work-line, #b6c2dd); margin: 0 8px"></span>
+      <button type="button" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); cursor: pointer">
+        <span class="cn-hex" aria-hidden="true" style="width: 36px; height: 41px; background: var(--sc-primary, #21468b); color: #ffffff; font-weight: 700; font-size: 13px">FI</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Menu van </span><strong style="font-size: 15px; font-weight: 600; color: var(--sc-work-ink, #0a172f)">Fatima el Idrissi</strong><span style="font-size: 12px; color: var(--sc-work-muted, #4d69a4)">Gemeente Zuiddrecht</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#4d69a4" aria-hidden="true" style="fill:var(--sc-work-muted, #4d69a4)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
+    <div style="background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #b6c2dd)">
+      <div class="cn-wrap" style="padding-top: 32px; padding-bottom: 28px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: var(--sc-highlight, #f36c21)"></span>Nieuw ticket · Gemeente Zuiddrecht</p>
+          <h1 class="cn-h" style="font-size: 32px">Wat wil je melden?</h1>
+          <p style="margin: 0; font-size: 15px; color: var(--sc-work-muted, #4d69a4)">Kies eerst het soort ticket. Daarna vragen we alleen wat voor dat soort nodig is.</p>
+        </div>
+        <ol aria-label="Stappen" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center; max-width: 760px">
+          <li class="cn-step" aria-current="step"><span class="cn-hex">1</span>Soort en details</li>
+          <li class="cn-step-line" aria-hidden="true"></li>
+          <li class="cn-step"><span class="cn-hex">2</span>Bijlagen</li>
+          <li class="cn-step-line" aria-hidden="true"></li>
+          <li class="cn-step"><span class="cn-hex">3</span>Verstuur</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="cn-wrap" style="width: 100%; padding-top: 24px; padding-bottom: 48px; display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start">
+      <form class="cn-card" style="padding: 28px; display: flex; flex-direction: column; gap: 28px">
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 16px; font-weight: 700; color: var(--sc-work-ink, #0a172f); padding: 0; margin-bottom: 4px">Soort ticket</legend>
+          <div role="radiogroup" aria-label="Soort ticket" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px">
+            
+              <div class="cn-opt" role="radio" aria-checked="true" tabindex="0" style="display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; width: 100%"><span class="cn-hex" style="width: 32px; height: 37px; background: var(--sc-primary, #21468b); color: #ffffff"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,12H10V10H14M14,16H10V14H14M20,8H17.19C16.74,7.22 16.12,6.55 15.37,6.04L17,4.41L15.59,3L13.42,5.17C12.96,5.06 12.5,5 12,5C11.5,5 11.04,5.06 10.59,5.17L8.41,3L7,4.41L8.62,6.04C7.88,6.55 7.26,7.22 6.81,8H4V10H6.09C6.04,10.33 6,10.66 6,11V12H4V14H6V15C6,15.34 6.04,15.67 6.09,16H4V18H6.81C7.85,19.79 9.78,21 12,21C14.22,21 16.15,19.79 17.19,18H20V16H17.91C17.96,15.67 18,15.34 18,15V14H20V12H18V11C18,10.66 17.96,10.33 17.91,10H20V8Z"></path></svg></span><span class="cn-radio"></span></span><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Bug melden</strong><span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #4d69a4)">Iets werkt anders dan het hoort.</span></span></div>
+            
+              <div class="cn-opt" role="radio" aria-checked="false" tabindex="0" style="display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; width: 100%"><span class="cn-hex" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75)"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"></path></svg></span><span class="cn-radio"></span></span><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Storing melden</strong><span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #4d69a4)">Iets werkt niet of is niet bereikbaar.</span></span></div>
+            
+              <div class="cn-opt" role="radio" aria-checked="false" tabindex="0" style="display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; width: 100%"><span class="cn-hex" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75)"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10,19H13V22H10V19M12,2C17.35,2.22 19.68,7.62 16.5,11.67C15.67,12.67 14.33,13.33 13.67,14.17C13,15 13,16 13,17H10C10,15.33 10,13.92 10.67,12.92C11.33,11.92 12.67,11.33 13.5,10.67C15.92,8.43 15.32,5.26 12,5A3,3 0 0,0 9,8H6A6,6 0 0,1 12,2Z"></path></svg></span><span class="cn-radio"></span></span><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Vraag stellen</strong><span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #4d69a4)">Over gebruik, je contract of een factuur.</span></span></div>
+            
+              <div class="cn-opt" role="radio" aria-checked="false" tabindex="0" style="display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; width: 100%"><span class="cn-hex" style="width: 32px; height: 37px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75)"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></span><span class="cn-radio"></span></span><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">App of omgeving aanvragen</strong><span style="font-size: 13px; line-height: 1.45; color: var(--sc-work-muted, #4d69a4)">Een app erbij, een omgeving of meer ruimte.</span></span></div>
+            
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 16px; font-weight: 700; color: var(--sc-work-ink, #0a172f); padding: 0; margin-bottom: 4px">Waar gebeurde het?</legend>
+          <p style="margin: 0 0 4px; font-size: 14px; color: var(--sc-work-muted, #4d69a4)">Kies de omgeving. Weet je het niet, of gaat het niet over een omgeving? Kies Anders of N.v.t.</p>
+          <div role="radiogroup" aria-label="Omgeving" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <span class="cn-pick" role="radio" aria-checked="true" tabindex="0">Productie</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">Acceptatie</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">Test</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">Anders</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">N.v.t.</span>
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 16px; font-weight: 700; color: var(--sc-work-ink, #0a172f); padding: 0; margin-bottom: 4px">In welke app?</legend>
+          <div role="radiogroup" aria-label="App" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <span class="cn-pick" role="radio" aria-checked="true" tabindex="0">Decidiq</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">Dossiq</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">OpenCatalogi</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">OpenRegister</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">Nextcloud zelf</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">Anders</span><span class="cn-pick" role="radio" aria-checked="false" tabindex="0">N.v.t.</span>
+          </div>
+        </fieldset>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+          <label class="cn-label" style="grid-column: 1 / -1">Onderwerp<input type="text" class="cn-field" value="Besluitenlijst toont geen bijlagen na publicatie"><span class="cn-help">Eén zin. Die zie je terug in je ticketlijst.</span></label>
+          <label class="cn-label" style="grid-column: 1 / -1">Wat ging er mis?<textarea class="cn-area">Na publicatie van de besluitenlijst van 17 december zijn de bijlagen weg op de publieke pagina. In Decidiq zelf staan ze er nog.</textarea><span class="cn-help">Wat deed je, wat verwachtte je en wat gebeurde er.</span></label>
+          <label class="cn-label">Wanneer zag je het?<input type="text" class="cn-field" value="22 december, 10:15"></label>
+          <label class="cn-label">Hoeveel mensen last?<button type="button" class="cn-sel" aria-haspopup="listbox" style="width: 100%; height: 44px">Een paar collega's<svg width="16" height="16" viewbox="0 0 24 24" fill="#4d69a4" aria-hidden="true" style="fill:var(--sc-work-muted, #4d69a4)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><span class="cn-help">Alleen ik, een paar collega's, iedereen, of N.v.t.</span></label>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid var(--sc-work-line, #b6c2dd)">
+          <a href="#" class="cn-btn-3"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg>Annuleer</a>
+          <div style="display: flex; gap: 10px"><a href="#" class="cn-btn-2">Bewaar als concept</a><a href="#" class="cn-btn">Verder naar bijlagen<svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></a></div>
+        </div>
+      </form>
+
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <section class="cn-card" aria-labelledby="h-fields" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="h-fields" class="cn-head">Wat we per soort vragen</h2>
+          <p style="margin: 0; font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">De vragen wisselen mee met je keuze. Elke keuzelijst heeft Anders en N.v.t.</p>
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+            <thead><tr><th class="cn-mx" style="text-align: left">Vraag</th><th class="cn-mx" title="Bug melden">Bug</th><th class="cn-mx" title="Storing melden">Storing</th><th class="cn-mx" title="Vraag stellen">Vraag</th><th class="cn-mx" title="App of omgeving aanvragen">Aanvraag</th></tr></thead>
+            <tbody>
+              <tr><td class="cn-mxd" style="text-align: left; color: var(--sc-work-ink, #0a172f); font-weight: 500">Omgeving</td><td class="cn-mxd">●</td><td class="cn-mxd">●</td><td class="cn-mxd"></td><td class="cn-mxd">●</td></tr><tr><td class="cn-mxd" style="text-align: left; color: var(--sc-work-ink, #0a172f); font-weight: 500">App</td><td class="cn-mxd">●</td><td class="cn-mxd">●</td><td class="cn-mxd"></td><td class="cn-mxd">●</td></tr><tr><td class="cn-mxd" style="text-align: left; color: var(--sc-work-ink, #0a172f); font-weight: 500">Waar gaat het over</td><td class="cn-mxd"></td><td class="cn-mxd"></td><td class="cn-mxd">●</td><td class="cn-mxd"></td></tr><tr><td class="cn-mxd" style="text-align: left; color: var(--sc-work-ink, #0a172f); font-weight: 500">Wanneer</td><td class="cn-mxd">●</td><td class="cn-mxd">●</td><td class="cn-mxd"></td><td class="cn-mxd"></td></tr><tr><td class="cn-mxd" style="text-align: left; color: var(--sc-work-ink, #0a172f); font-weight: 500">Hoeveel mensen last</td><td class="cn-mxd">●</td><td class="cn-mxd">●</td><td class="cn-mxd"></td><td class="cn-mxd"></td></tr><tr><td class="cn-mxd" style="text-align: left; color: var(--sc-work-ink, #0a172f); font-weight: 500">Gewenste start</td><td class="cn-mxd"></td><td class="cn-mxd"></td><td class="cn-mxd"></td><td class="cn-mxd">●</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="cn-card" aria-labelledby="h-then" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="h-then" class="cn-head">Wat gebeurt daarna</h2>
+          <ol class="cn-tl">
+            
+              <li><span class="cn-hex"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f); font-weight: 600">Je ticket staat in je lijst</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">Met een nummer. Je volgt het onder Tickets.</span></span></li>
+            
+              <li><span class="cn-hex"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f); font-weight: 600">We reageren</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">Een storing binnen een uur, een bug of vraag binnen een werkdag.</span></span></li>
+            
+              <li><span class="cn-hex"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f); font-weight: 600">Klaar, jij sluit af</strong><span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">We vragen of het is opgelost. Pas dan sluit het ticket.</span></span></li>
+            
+          </ol>
+        </section>
+
+        <section class="cn-card" aria-label="Storing met spoed" style="padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: inset 3px 0 0 #ae1c28">
+          <strong style="font-size: 15px; color: var(--sc-work-ink, #0a172f)">Ligt alles plat?</strong>
+          <span style="font-size: 13px; color: var(--sc-work-muted, #4d69a4); line-height: 1.45">Kies Storing melden en zet hoeveel mensen last hebben op iedereen. Buiten kantoortijd bel je 088 123 45 67.</span>
+        </section>
+      </div>
+    </div>
+  </main>
+  
+
+<div role="contentinfo" class="cn-pf" data-dark="true" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); width: 100%; box-sizing: border-box; background: #ffffff; border-top: 1px solid var(--sc-work-line, #b6c2dd)">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
+    <a href="#" aria-label="Conduction" style="display: inline-flex"><img src="../assets/conduction/emblem-grijs.svg" data-sc-logo="emblem-grijs" alt="" style="height: 28px; width: 24px; display: block" data-sc-logo="emblem-grijs"></a>
+    <nav aria-label="Portaalvoet" style="display: flex; gap: 24px">
+      <a href="#">Status</a><a href="#">Support</a><a href="#">Documentatie</a><a href="#">Privacy</a><a href="#">Voorwaarden</a>
+    </nav>
+    <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #2c5a2a"><span class="cn-hex" style="width: 10px; height: 12px; background: #3d7c3a"></span>Alle systemen werken</span>
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-work-muted, #4d69a4)">Conduction B.V. · KVK 76741850 · Amsterdam</span>
+  </div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

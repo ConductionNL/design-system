@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: strippenkaarten op de telefoon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2,.cn-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-btn-3{background:transparent;border-color:transparent;color:#21468b;height:40px;padding:0 12px}.cn-btn-3:hover{background:#eef2f8;color:#21468b}
+.cn-field{height:40px;box-sizing:border-box;padding:0 12px 0 38px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 14px 'Figtree',system-ui,sans-serif;color:#0a172f;width:100%}
+.cn-field::placeholder{color:#4d69a4}
+.cn-seg{height:32px;padding:0 12px;border:1px solid #8095bd;background:#ffffff;color:#21468b;font:600 13px 'Figtree',system-ui,sans-serif;cursor:pointer;margin-left:-1px}
+.cn-seg:first-child{border-radius:6px 0 0 6px;margin-left:0}.cn-seg:last-child{border-radius:0 6px 6px 0}
+.cn-seg[aria-pressed="true"]{background:#21468b;border-color:#21468b;color:#ffffff;position:relative}
+.cn-conv{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:14px 16px;border-bottom:1px solid #b6c2dd;text-decoration:none;color:#152d5c}
+.cn-conv:hover{background:#eef2f8;color:#152d5c}
+.cn-conv[aria-current="true"]{background:#e8edf6;box-shadow:inset 3px 0 0 #21468b}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:12px;font-weight:600;white-space:nowrap;text-decoration:none}
+.cn-post{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.cn-bubble{border:1px solid #b6c2dd;border-radius:10px;padding:16px 18px;font-size:15px;line-height:1.55;display:flex;flex-direction:column;gap:10px;background:#ffffff}
+.cn-bubble.us{background:#eef2f8}
+.cn-bubble p{margin:0}
+.cn-area{width:100%;min-height:96px;box-sizing:border-box;padding:12px 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 15px/1.5 'Figtree',system-ui,sans-serif;color:#0a172f;resize:vertical}
+.cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#0a172f}
+.cn-help{font-size:13px;font-weight:400;color:#4d69a4;line-height:1.45}
+.cn-check{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:#152d5c;cursor:pointer}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid #8095bd;border-radius:4px;background:#ffffff;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+[aria-checked="true"] .cn-box{border-color:#21468b;background:#21468b}
+.cn-doc{background:#ffffff;border:1px solid #b6c2dd;border-radius:6px;padding:20px 18px;font-size:14px;line-height:1.65;color:#152d5c;height:300px;overflow:hidden;position:relative}
+.cn-doc h3{font-size:15px;color:#0a172f;margin:18px 0 6px}
+.cn-doc p{margin:0 0 8px}
+.cn-dl{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;margin:0;font-size:14px}
+.cn-dl dt{color:#4d69a4}.cn-dl dd{margin:0;color:#0a172f;font-weight:600}
+.cn-bar{height:10px;border-radius:999px;background:#dce3f0;overflow:hidden}
+.cn-bar>span{display:block;height:100%;background:#21468b}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+</style>
+<style>
+.cn-ib{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:#21468b;cursor:pointer}
+.cn-lang{height:44px;border:0;background:transparent;color:#21468b;font:600 14px 'Figtree',system-ui,sans-serif;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1300px; font-family: 'Figtree', system-ui, sans-serif; background: #eef2f8; color: #152d5c; box-sizing: border-box; display: flex; flex-direction: column">
+  <header style="display: flex; align-items: center; gap: 8px; height: 64px; padding: 0 12px 0 16px; border-bottom: 1px solid #b6c2dd; background: #ffffff">
+    <img src="/_blob/cn-emblem" data-sc-logo="emblem" alt="" style="height: 30px; width: 26px; display: block">
+    <strong style="font-size: 16px; font-weight: 700; color: #0a172f; margin-right: auto">Mijn Conduction</strong>
+    <button type="button" class="cn-lang" aria-label="Taal: Nederlands. Wissel van taal" style="padding: 0 8px">NL</button>
+    <button type="button" class="cn-ib" aria-label="Meldingen"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg></button>
+    <button type="button" class="cn-ib" aria-label="Menu openen" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"></path></svg></button>
+  </header>
+
+  <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px">
+    <div style="background: #ffffff; border-bottom: 1px solid #b6c2dd; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 6px">
+      <a href="PtDocuments.dc.html" style="font-size: 14px">Documenten</a>
+      <h1 class="cn-h" style="font-size: 26px">Strippenkaarten</h1>
+      <p style="margin: 0; font-size: 14px; color: #4d69a4">Uren die je vooraf hebt gekocht. Elk uur dat we boeken zie je hier, met waarvoor.</p>
+    </div>
+    <div style="margin: 0 16px; display: flex; flex-direction: column; gap: 12px">
+      <sc-for list="{{ cards }}" as="k" hint-placeholder-count="2">
+            <article class="cn-card" style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><span class="cn-mono">{{ k.number }}</span><span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span></div>
+              <h2 class="cn-head">{{ k.title }}</h2>
+              <p style="margin: 0; display: flex; align-items: baseline; gap: 8px"><span class="cn-h" style="font-size: 28px">{{ k.left }}</span><span style="font-size: 14px; color: #4d69a4">{{ k.leftWords }}</span></p>
+              <div class="cn-bar" role="img" aria-label="{{ k.barLabel }}"><span style="width: {{ k.pct }}%"></span></div>
+              <span style="font-size: 13px; color: #4d69a4">{{ k.foot }}</span>
+            </article>
+          </sc-for>
+    </div>
+    <section aria-labelledby="h-book" style="margin: 0 16px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 id="h-book" class="cn-head">Boekingen</h2><span style="font-size: 13px; color: #4d69a4">SK-2026-B, nieuwste eerst</span></div>
+      <div class="cn-card" style="overflow: hidden">
+        <sc-for list="{{ bookings }}" as="b" hint-placeholder-count="8">
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 12px 16px; border-bottom: 1px solid #dce3f0">
+            <strong style="font-size: 14px; color: #0a172f">{{ b.what }}</strong><span class="cn-mono" style="color: #152d5c; text-align: right">{{ b.hours }} uur</span>
+            <span style="font-size: 13px; color: #4d69a4">{{ b.date }} · {{ b.who }} · {{ b.ref }}</span><span class="cn-mono" style="text-align: right">over {{ b.left }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      folders: [['Alles', 40], ['Contracten', 4], ['SLA', 2], ['Privacy', 1], ['Facturen', 24], ['Rapportages', 7], ['Strippenkaarten', 2, true]].map(([label, count, on]) => ({ label, count, current: on ? 'page' : 'false', iconColor: on ? '#21468b' : '#4d69a4' })),
+      cards: [
+        { number: 'SK-2026-B', title: 'Strippenkaart 40 uur', state: 'Loopt', hex: '#21468b', ink: '#1b3a75', left: '14,5 uur', leftWords: 'over van 40', pct: 64, barLabel: '25,5 van 40 uur gebruikt', foot: 'Gekocht op 1 september 2026. Geldig tot 1 september 2027.' },
+        { number: 'SK-2026-A', title: 'Strippenkaart 20 uur', state: 'Op', hex: '#4d69a4', ink: '#4d69a4', left: '0 uur', leftWords: 'over van 20', pct: 100, barLabel: '20 van 20 uur gebruikt', foot: 'Gekocht op 2 januari 2026. Op sinds 28 augustus 2026.' }
+      ],
+      bookings: [
+        ['12 dec 2026', 'Koppeling zaaksysteem getest na de upgrade', 'Ticket T-2026-0871', 'Noor de Vries', '1,5', '14,5'],
+        ['4 dec 2026', 'Schermen Mijn Zuiddrecht doorgenomen', 'Bericht · Portaliq fase 2', 'Noor de Vries', '2,0', '16,0'],
+        ['27 nov 2026', 'Nazorg storing zoekserver', 'Ticket T-2026-0844', 'Sam Pieters', '3,0', '18,0'],
+        ['18 nov 2026', 'Training OpenCatalogi voor de redactie', 'Afspraak · 6 deelnemers', 'Fenna Smit', '4,0', '21,0'],
+        ['6 nov 2026', 'Woo-sjabloon aangepast', 'Ticket T-2026-0812', 'Jules Bakker', '1,0', '25,0'],
+        ['22 okt 2026', 'Advies inrichting zaaktypen', 'Bericht · zaaktypen 2027', 'Noor de Vries', '6,0', '26,0'],
+        ['30 sep 2026', 'Import oude publicaties', 'Ticket T-2026-0761', 'Jules Bakker', '5,0', '32,0'],
+        ['12 sep 2026', 'Kennismaking nieuwe beheerder', 'Afspraak · 1 uur', 'Fenna Smit', '3,0', '37,0']
+      ].map(([date, what, ref, who, hours, left]) => ({ date, what, ref, who, hours, left }))
+    };
+  }
+}
+</script>
+</body>
+</html>

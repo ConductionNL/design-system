@@ -14,7 +14,24 @@
   --c-white:              #FFFFFF;
   --c-nextcloud-blue:     #0082C9;  /* Nextcloud official */
   --c-nextcloud-cyan:     #1CAFFF;  /* Nextcloud lighter cyan */
-  --c-commonground-yellow: #F6AD00;  /* Common Ground official, commonground.nl */
+  --c-commonground-yellow: #F6AD00;  /* Common Ground official, commonground.nl.
+                                       A FILL only. Text is never this colour,
+                                       and there is deliberately no darkened
+                                       text-safe step beside it the way
+                                       --c-coral-600 sits beside KNVB: that was
+                                       tried on 2026-09-23 and ruled out the next
+                                       day. Put cobalt-900 ink ON the yellow, do
+                                       not make a word out of it. */
+
+  /* Vermillion tint + ink — the error pair. Derived, because the brand
+     publishes the base red only. */
+  --c-red-50:             #FCE8EA;  /* error tint — alert ground */
+  --c-red-950:            #421115;  /* error tint, dark mode. Luminance-matched
+                                       to cobalt-800 so the four alert grounds
+                                       read as one set; red-300 on it is 6.59:1 */
+  --c-red-300:            #EF8A92;  /* light vermillion — error text in dark
+                                       mode, 6.51:1 on cobalt-800 */
+  --c-red-700:            #8D1720;  /* error ink — 7.85:1 on red-50 */
 
   /* Cobalt tints — derived for surfaces, hex-prism faces, soft fills */
   --c-cobalt-50:          #EEF2F8;
@@ -58,8 +75,11 @@
   /* — Component family 3: forest (data / trustworthy / NLDS-compliant)
        Distinct from mint — deeper, denser, more "official." Use this
        for hexes that handle data and registers. — */
+  --c-forest-50:          #EEF7EE;  /* success tint — alert ground */
+  --c-forest-950:         #0B280A;  /* success tint, dark mode — 5.98:1 with forest-300 */
   --c-forest-300:         #7DAA7C;
-  --c-forest-500:         #3D7C3A;
+  --c-forest-500:         #3D7C3A;  /* = status success base */
+  --c-forest-700:         #2C5A2A;  /* success ink — 7.37:1 on forest-50 */
 
   /* — Component family 4: terracotta (documents / human work)
        Tuned around the brand vermillion (#AE1C28), so it ties to the
@@ -75,8 +95,15 @@
      Kept in tokens because they have specific jobs elsewhere. */
 
   /* Coral = KNVB orange accent only — focus rings, hover, occasional highlight. */
+  --c-coral-50:           #FFF3EA;  /* warning tint — alert ground */
+  --c-coral-950:          #351B0D;  /* warning tint, dark mode — 9.07:1 with coral-300 */
   --c-coral-300:          #FAB29C;
   --c-coral-500:          #F36C21;  /* = KNVB */
+  --c-coral-600:          #C64E0B;  /* text-safe orange — 4.67:1 on white.
+                                       Same hue as KNVB, dark enough to carry
+                                       16px text. Use for text and link-hover;
+                                       KNVB stays the fill / focus / icon accent. */
+  --c-coral-700:          #833307;  /* warning ink — 7.89:1 on coral-50 */
 
   /* Gold = Conduction Certified mark ONLY. Reserved for the cert avatar
      and trustmark badges. Do not use as a generic family color. */
@@ -97,29 +124,156 @@
   --conduction-color-brand-secondary:  var(--c-orange-knvb);
   --conduction-color-brand-tertiary:   var(--c-red-vermillion);
   --conduction-color-brand-nextcloud:    var(--c-nextcloud-blue);
+  /* A fill token, and there is no -text companion on purpose. Text is
+     never Common Ground yellow (2026-09-24). Cite Common Ground in the
+     surrounding ink and let the yellow be the hex beside the words. */
   --conduction-color-brand-commonground: var(--c-commonground-yellow);
+
+  /* Primary ramp — the seven steps a consumer needs to build a UI on
+     cobalt: hover fills, pressed states, borders, muted chrome. The
+     primitives already carry the values; naming them semantically
+     stops every downstream product from picking its own. */
+  --conduction-color-primary-lightest: var(--c-cobalt-200);
+  --conduction-color-primary-lighter:  var(--c-cobalt-300);
+  --conduction-color-primary-light:    var(--c-cobalt-400);
+  --conduction-color-primary:          var(--c-cobalt-500);
+  --conduction-color-primary-dark:     var(--c-cobalt-600);
+  --conduction-color-primary-darker:   var(--c-cobalt-700);
+  --conduction-color-primary-darkest:  var(--c-cobalt-800);
 
   /* Background */
   --conduction-color-background-default: var(--c-white);
   --conduction-color-background-inverse: var(--c-blue-cobalt);
   --conduction-color-background-muted:   var(--c-cobalt-50);
 
+  /* Card and panel surfaces.
+     `background: white` and `background: var(--c-cobalt-50)` are written
+     straight into components about 280 times. Neither can flip, so in
+     dark mode the card stayed white while the text on it went light,
+     which is the second half of the dark-mode failure: correct ink,
+     invisible on a surface that never changed.
+
+     Lossless again: each is the value it replaces in light mode.
+     `-plate` is the exception that must NOT flip. Third-party logos are
+     designed against white and lose contrast on anything else, so the
+     brand rule is a white tile always. Naming it makes that deliberate
+     rather than an oversight the next sweep tries to "fix". */
+  --conduction-color-surface-card:   var(--c-white);
+  --conduction-color-surface-subtle: var(--c-cobalt-50);
+  --conduction-color-surface-sunken: var(--c-cobalt-100);
+  --conduction-color-surface-plate:  var(--c-white);
+  /* The deep ground every Conduction site actually paints for dark
+     panels, footers and dark mode. Distinct from -inverse, which is
+     the cobalt hero panel. Both are real, so name them separately
+     rather than leave anything downstream guessing which one
+     "inverse" was meant to be. */
+  --conduction-color-background-dark:    var(--c-cobalt-900);
+  --conduction-color-background-surface: var(--c-cobalt-800);
+
   /* Text */
   --conduction-color-text-default: var(--c-blue-cobalt);
   --conduction-color-text-inverse: var(--c-white);
-  --conduction-color-text-accent:  var(--c-orange-knvb);
+  --conduction-color-text-accent:  var(--c-coral-600);
+
+  /* Focus indicator: the brand's KNVB ring plus a halo behind it.
+     Measured 2026-09-22, no single colour clears SC 1.4.11's 3:1 on every
+     surface this site puts a control on. KNVB is 2.68:1 on a cobalt-50
+     panel and 1.00:1 on an orange button; coral-600 is 1.94:1 on a cobalt
+     hero; white fails on light grounds and cobalt-900 on dark ones. Swapping
+     the ring colour only moves which surface fails, which a first attempt at
+     this did.
+     So the ring keeps its brand job and a second ring sits outside it,
+     carrying the opposite luminance: cobalt-900 in light, white in dark.
+     Every surface then has at least one of the two at 3:1 or better, worst
+     case 5.93:1 on the orange button. The halo is a box-shadow, which an
+     ancestor's overflow can clip, so the ring stays the outline: if the halo
+     is ever clipped the result is today's behaviour, never worse. */
+  --conduction-color-focus-ring:   var(--c-orange-knvb);
+  --conduction-color-focus-halo:   var(--c-cobalt-900);
   --conduction-color-text-muted:   var(--c-cobalt-400);
+
+  /* Text, the two darker inks.
+     Components reach past the semantic layer for these two steps all the
+     time: cobalt-900 for a heading, cobalt-700 for body copy. A raw
+     palette value cannot flip, so in dark mode that ink stayed navy on a
+     navy ground. Measured 2026-09-19: 1,362 elements below 1.5:1 across
+     121 of the 163 pages on conduction.nl, the homepage h1 at exactly
+     1.00.
+
+     These two exist so that migration is lossless. Each resolves to the
+     identical value it replaces in light mode, so nothing moves on a
+     white ground, and only the dark block below has to be right. */
+  --conduction-color-text-strong:  var(--c-cobalt-900);
+  --conduction-color-text-body:    var(--c-cobalt-700);
 
   /* Link */
   --conduction-color-link-default: var(--c-blue-cobalt);
-  --conduction-color-link-hover:   var(--c-orange-knvb);
+  --conduction-color-link-hover:   var(--c-coral-600);
 
-  /* Status */
-  --conduction-color-status-error: var(--c-red-vermillion);
+  /* Status — four states, three values each.
+     base = icon, mark, border · ink = text on the tint · tint = ground.
+     Publishing only the base is what left every downstream product
+     inventing the other two. Every ink-on-tint pair below clears AAA.
 
-  /* Border */
-  --conduction-color-border-default: var(--c-cobalt-200);
+     Success is forest, not mint: forest carries text on white at
+     5.07:1 where mint reaches only 3.62:1, and it sits further from
+     the warning orange. Warning is the KNVB orange, the only
+     candidate that clears 3:1 on white — so orange now means brand
+     accent, focus ring and warning at once.
+
+     Two rules travel with this set:
+     1. Never signal a status by colour alone — always an icon or a
+        word beside it (WCAG 1.4.1). Success and warning sit 1.68:1
+        apart in luminance, the classic red-green confusion pair.
+     2. Warning is the exception to "the base draws the border":
+        #F36C21 on its own tint measures 2.76:1, under the 3:1 a
+        component boundary needs, so warning borders take the ink. */
+  --conduction-color-status-info:          var(--c-blue-cobalt);
+  --conduction-color-status-info-ink:      var(--c-cobalt-600);
+  --conduction-color-status-info-tint:     var(--c-cobalt-50);
+
+  --conduction-color-status-success:       var(--c-forest-500);
+  --conduction-color-status-success-ink:   var(--c-forest-700);
+  --conduction-color-status-success-tint:  var(--c-forest-50);
+
+  --conduction-color-status-warning:       var(--c-orange-knvb);
+  --conduction-color-status-warning-ink:   var(--c-coral-700);
+  --conduction-color-status-warning-tint:  var(--c-coral-50);
+
+  --conduction-color-status-error:         var(--c-red-vermillion);
+  --conduction-color-status-error-ink:     var(--c-red-700);
+  --conduction-color-status-error-tint:    var(--c-red-50);
+
+  /* Border
+     -default is cobalt-300, the lightest step that clears the 3:1
+     WCAG 1.4.11 asks of anything outlining a control. cobalt-200
+     (1.79:1) is still the right choice for decorative rules between
+     cards and table rows, where no minimum applies — reach for
+     --c-cobalt-200 directly there. */
+  --conduction-color-border-default: var(--c-cobalt-300);
   --conduction-color-border-strong:  var(--c-blue-cobalt);
+
+  /* Footer — the dark panel conduction.nl has run in production for
+     years with no published counterpart. */
+  --conduction-color-footer-background: var(--c-cobalt-900);
+  --conduction-color-footer-text:       var(--c-cobalt-200);
+  --conduction-color-footer-title:      var(--c-cobalt-200);
+  --conduction-color-footer-link:       var(--c-white);
+
+  /* Code — inline sits on a cobalt tint, blocks on the dark ground. */
+  --conduction-color-code-inline-background: var(--c-cobalt-50);
+  --conduction-color-code-inline-text:       var(--c-blue-cobalt);
+  --conduction-color-code-block-background:  var(--c-cobalt-900);
+  --conduction-color-code-block-text:        var(--c-cobalt-100);
+
+  /* Alert, quote, table of contents — defined downstream twice over
+     (once by conduction.nl, once from the Utrecht side) and the two
+     sets disagreed. These are the conduction.nl values. */
+  --conduction-color-alert-border: var(--c-cobalt-100);
+  --conduction-color-quote-border: var(--c-blue-cobalt);
+  --conduction-color-toc-border:   var(--c-cobalt-100);
+  --conduction-alert-rule-width:   5px;
+  --conduction-quote-rule-width:   3px;
 
   /* ---------- Typography primitives ---------- */
   --conduction-typography-font-family-body:    'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -131,6 +285,13 @@
   --fw-semibold: 600;
   --fw-bold:     700;
 
+  /* 11px is the eyebrow and meta-label size. It is used 138 times across the
+     preview pages and had no token, which made every use a hardcoded value the
+     kit's own rule forbids. Publishing it also sets the floor: nothing in the
+     scale goes below 11px, so 9px and 10px are off-scale rather than "small".
+     Uppercase and letter-spaced, which is what makes 11px legible here; it is
+     a label size, never a reading size. */
+  --fs-2xs:  11px;
   --fs-xs:   12px;
   --fs-sm:   14px;
   --fs-base: 16px;
@@ -144,6 +305,14 @@
   --lh-tight:   1.2;
   --lh-normal:  1.5;
   --lh-relaxed: 1.75;
+
+  /* Tracking — large Figtree needs negative letter-spacing to sit
+     the way the brand's own pages do. Visible from about 24px up,
+     invisible below it. Published as tokens so a consumer does not
+     have to read the numbers off a heading rule. */
+  --tracking-tight:  -0.02em;   /* h1 */
+  --tracking-snug:   -0.015em;  /* h2 */
+  --tracking-normal: -0.01em;   /* h3 */
 
   /* ---------- Spacing (proposed scope-B) ---------- */
   --space-1:  4px;
@@ -273,6 +442,198 @@
      Keep this token referenced from artefact stylesheets (not hard-
      coded) so the change is one place. */
   --bleed: 0mm;
+}
+
+/* ============================================================
+   Dark theme
+
+   Every Conduction site has run a dark mode for years with no
+   published counterpart, so each product invented its own. These
+   are the values conduction.nl actually paints, promoted to the
+   token layer: cobalt-900 ground, cobalt-800 surface, cobalt-300
+   primary, cobalt-100 text.
+
+   Only the semantic layer flips. The primitives never move — a
+   theme is a different mapping of the same palette, not a second
+   palette. Two rules hold only here:
+
+     1. Text accent goes back to the bright KNVB orange (5.93:1 on
+        the ground). coral-600 exists because orange is too light
+        for white grounds; on a dark ground that reverses and
+        coral-600 becomes the one that fails.
+     2. Status ink and status rule are the same -300 step. The 500
+        bases are far too dark to sit on cobalt-800 — cobalt-500
+        reaches 1.73:1 there — so in dark the light step does both
+        jobs and the tint is simply the surface.
+
+   The attribute selector is what Docusaurus sets on <html>. The
+   media query covers anything that only follows the OS, guarded
+   so an explicit light choice still wins.
+   ============================================================ */
+:root[data-theme="dark"] {
+  /* Background */
+  --conduction-color-background-default: var(--c-cobalt-900);
+  --conduction-color-background-surface: var(--c-cobalt-800);
+  --conduction-color-background-muted:   var(--c-cobalt-800);
+  --conduction-color-background-inverse: var(--c-cobalt-50);
+
+  /* Card and panel surfaces lift off the cobalt-900 ground rather than
+     sink into it, so a card still reads as a card. `-sunken` goes the
+     other way for the insets that were cobalt-100 on white.
+
+     `-plate` stays white on purpose: it is the tile third-party logos
+     sit on, and those are drawn for a white ground in either mode. */
+  --conduction-color-surface-card:   var(--c-cobalt-800);
+  --conduction-color-surface-subtle: var(--c-cobalt-800);
+  --conduction-color-surface-sunken: var(--c-cobalt-700);
+  --conduction-color-surface-plate:  var(--c-white);
+
+  /* Primary ramp inverts: the light steps carry, the dark recede */
+  --conduction-color-primary:          var(--c-cobalt-300);
+  --conduction-color-primary-light:    var(--c-cobalt-200);
+  --conduction-color-primary-lighter:  var(--c-cobalt-100);
+  --conduction-color-primary-lightest: var(--c-white);
+  --conduction-color-primary-dark:     var(--c-cobalt-400);
+  --conduction-color-primary-darker:   var(--c-cobalt-500);
+  --conduction-color-primary-darkest:  var(--c-cobalt-600);
+
+  /* Text — 13.85:1 for body, 7.72:1 for muted.
+     Both ratios are against the cobalt-900 page ground. Muted ink does not
+     only land there: measured across all 326 routes on 2026-09-19 it also
+     sits on cards and on code blocks (cobalt-800, and the shiki grounds
+     rgb(40,56,89), rgb(33,49,83), rgb(21,45,92), rgb(55,70,100)), where
+     cobalt-300 fell to between 3.13:1 and 4.45:1 and missed AA on 124
+     pages. cobalt-200 clears 4.5:1 on every one of those, worst case
+     5.29:1, and stays darker than cobalt-100 body ink so the hierarchy
+     still reads. Verify a token against every surface it lands on, not
+     against the one it was designed for. */
+  --conduction-color-text-default: var(--c-cobalt-100);
+  --conduction-color-text-inverse: var(--c-cobalt-900);
+  --conduction-color-text-muted:   var(--c-cobalt-200);
+  --conduction-color-text-accent:  var(--c-orange-knvb);
+  --conduction-color-focus-ring:   var(--c-orange-knvb);
+  --conduction-color-focus-halo:   var(--c-white);
+
+  /* The two darker inks invert. White for a heading so it outranks body
+     copy the way cobalt-900 outranks cobalt-700 on a white ground, and
+     cobalt-100 for body at 13.85:1 on the cobalt-900 default. */
+  --conduction-color-text-strong:  var(--c-white);
+  --conduction-color-text-body:    var(--c-cobalt-100);
+
+  /* Link */
+  --conduction-color-link-default: var(--c-cobalt-200);
+  --conduction-color-link-hover:   var(--c-orange-knvb);
+
+  /* Border — cobalt-300 clears 3:1 on both the ground and the
+     surface; cobalt-400 only manages it on the ground. */
+  --conduction-color-border-default: var(--c-cobalt-300);
+  --conduction-color-border-strong:  var(--c-cobalt-200);
+
+  /* Status — the light step carries both ink and rule, and the
+     surface is the ground. */
+  --conduction-color-status-info:          var(--c-cobalt-300);
+  --conduction-color-status-info-ink:      var(--c-cobalt-300);
+  --conduction-color-status-info-tint:     var(--c-cobalt-800);
+
+  --conduction-color-status-success:       var(--c-forest-300);
+  --conduction-color-status-success-ink:   var(--c-forest-300);
+  --conduction-color-status-success-tint:  var(--c-forest-950);
+
+  --conduction-color-status-warning:       var(--c-coral-300);
+  --conduction-color-status-warning-ink:   var(--c-coral-300);
+  --conduction-color-status-warning-tint:  var(--c-coral-950);
+
+  --conduction-color-status-error:         var(--c-red-300);
+  --conduction-color-status-error-ink:     var(--c-red-300);
+  --conduction-color-status-error-tint:    var(--c-red-950);
+
+  /* Code — the block ground was already dark, so it stays; inline
+     moves off the light tint onto the surface. */
+  --conduction-color-code-inline-background: var(--c-cobalt-800);
+  --conduction-color-code-inline-text:       var(--c-cobalt-100);
+
+  /* Alert, quote, toc */
+  --conduction-color-alert-border: var(--c-cobalt-700);
+  --conduction-color-quote-border: var(--c-cobalt-300);
+  --conduction-color-toc-border:   var(--c-cobalt-700);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    /* Background */
+    --conduction-color-background-default: var(--c-cobalt-900);
+    --conduction-color-background-surface: var(--c-cobalt-800);
+    --conduction-color-background-muted:   var(--c-cobalt-800);
+    --conduction-color-background-inverse: var(--c-cobalt-50);
+
+    /* Primary ramp inverts: the light steps carry, the dark recede */
+    --conduction-color-primary:          var(--c-cobalt-300);
+    --conduction-color-primary-light:    var(--c-cobalt-200);
+    --conduction-color-primary-lighter:  var(--c-cobalt-100);
+    --conduction-color-primary-lightest: var(--c-white);
+    --conduction-color-primary-dark:     var(--c-cobalt-400);
+    --conduction-color-primary-darker:   var(--c-cobalt-500);
+    --conduction-color-primary-darkest:  var(--c-cobalt-600);
+
+    /* Text — 13.85:1 for body, 7.72:1 for muted. See the note in the
+       [data-theme="dark"] block: cobalt-200 rather than cobalt-300 because
+       muted ink also lands on cards and code blocks. */
+    --conduction-color-text-default: var(--c-cobalt-100);
+    --conduction-color-text-inverse: var(--c-cobalt-900);
+    --conduction-color-text-muted:   var(--c-cobalt-200);
+    --conduction-color-text-accent:  var(--c-orange-knvb);
+    --conduction-color-focus-ring:   var(--c-orange-knvb);
+    --conduction-color-focus-halo:   var(--c-white);
+
+    /* Mirrors the [data-theme="dark"] block above. Both have to carry
+       every token: this one is what a visitor gets before the theme
+       script runs, and a token defined in only one of them reverts to
+       its light value for exactly the readers dark mode is for. */
+    --conduction-color-text-strong:  var(--c-white);
+    --conduction-color-text-body:    var(--c-cobalt-100);
+
+    --conduction-color-surface-card:   var(--c-cobalt-800);
+    --conduction-color-surface-subtle: var(--c-cobalt-800);
+    --conduction-color-surface-sunken: var(--c-cobalt-700);
+    --conduction-color-surface-plate:  var(--c-white);
+
+    /* Link */
+    --conduction-color-link-default: var(--c-cobalt-200);
+    --conduction-color-link-hover:   var(--c-orange-knvb);
+
+    /* Border — cobalt-300 clears 3:1 on both the ground and the
+       surface; cobalt-400 only manages it on the ground. */
+    --conduction-color-border-default: var(--c-cobalt-300);
+    --conduction-color-border-strong:  var(--c-cobalt-200);
+
+    /* Status — the light step carries both ink and rule, and the
+       surface is the ground. */
+    --conduction-color-status-info:          var(--c-cobalt-300);
+    --conduction-color-status-info-ink:      var(--c-cobalt-300);
+    --conduction-color-status-info-tint:     var(--c-cobalt-800);
+
+    --conduction-color-status-success:       var(--c-forest-300);
+    --conduction-color-status-success-ink:   var(--c-forest-300);
+    --conduction-color-status-success-tint:  var(--c-forest-950);
+
+    --conduction-color-status-warning:       var(--c-coral-300);
+    --conduction-color-status-warning-ink:   var(--c-coral-300);
+    --conduction-color-status-warning-tint:  var(--c-coral-950);
+
+    --conduction-color-status-error:         var(--c-red-300);
+    --conduction-color-status-error-ink:     var(--c-red-300);
+    --conduction-color-status-error-tint:    var(--c-red-950);
+
+    /* Code — the block ground was already dark, so it stays; inline
+       moves off the light tint onto the surface. */
+    --conduction-color-code-inline-background: var(--c-cobalt-800);
+    --conduction-color-code-inline-text:       var(--c-cobalt-100);
+
+    /* Alert, quote, toc */
+    --conduction-color-alert-border: var(--c-cobalt-700);
+    --conduction-color-quote-border: var(--c-cobalt-300);
+    --conduction-color-toc-border:   var(--c-cobalt-700);
+  }
 }
 
 /* ============================================================

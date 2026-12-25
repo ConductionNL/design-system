@@ -23,15 +23,48 @@
   --ifm-color-primary-lighter:   var(--c-cobalt-300);
   --ifm-color-primary-lightest:  var(--c-cobalt-200);
 
-  /* Accent → KNVB orange (links, CTAs, focus ring) */
-  --ifm-link-color:              var(--c-orange-knvb);
-  --ifm-link-hover-color:        var(--c-cobalt-700);
+  /* Links follow the published rule: cobalt by default, orange on
+     hover. The inverse shipped for a long time, which put the accent
+     on the most repeated element of a documentation site — far past
+     the ~8% of page area the brand budgets for orange — and carried
+     every body link at 3.01:1, under the 4.5:1 WCAG asks of text.
+     Cobalt links measure 9.08:1. Hover takes the text-safe orange
+     (4.67:1) rather than KNVB, because hover is still a text role.
+     Both read from the tokens, so the rule lives in one place. */
+  --ifm-link-color:              var(--conduction-color-link-default);
+  --ifm-link-hover-color:        var(--conduction-color-link-hover);
   --ifm-button-color:             white;
 
   /* Typography → Figtree body, Plex Mono code */
   --ifm-font-family-base:        var(--conduction-typography-font-family-body);
   --ifm-font-family-monospace:   var(--conduction-typography-font-family-code);
-  --ifm-heading-color:           var(--c-cobalt-900);
+
+  /* Headings are brand cobalt, not near-black. The site read as
+     black-on-white with a blue navbar; the token says the heading
+     colour is the brand colour. 9.08:1 on white, so nothing is lost
+     on contrast. */
+  --ifm-heading-color:           var(--conduction-color-text-default);
+
+  /* The brand heading ramp. Infima ships 32/24/20/16/14/13.6, which
+     collapses h4 to body size and h5 below it; the published ramp is
+     48/40/32/24/20/18 and it is the hierarchy every other Conduction
+     surface uses. Sizes come off the --fs-* scale so the ramp has one
+     source. */
+  --ifm-h1-font-size:            var(--fs-5xl);  /* 48px */
+  --ifm-h2-font-size:            var(--fs-4xl);  /* 40px */
+  --ifm-h3-font-size:            var(--fs-3xl);  /* 32px */
+  --ifm-h4-font-size:            var(--fs-2xl);  /* 24px */
+  --ifm-h5-font-size:            var(--fs-xl);   /* 20px */
+  --ifm-h6-font-size:            var(--fs-lg);   /* 18px */
+
+  /* 700 for h1/h2, 600 from h3 down (the rule below). Every heading
+     bold flattens the step between a section and its subsection. */
+  --ifm-heading-font-weight:     var(--fw-bold);
+
+  /* The radius token, actually read. Infima defaults to 0.4rem
+     (6.4px) where the brand publishes 6px. Invisible, but it means
+     the token was present and unused. */
+  --ifm-global-radius:           var(--radius-md);
 
   /* Code blocks */
   --ifm-code-font-size:          92%;
@@ -50,21 +83,38 @@
   --ifm-footer-link-color:       white;
   --ifm-footer-title-color:      var(--c-cobalt-200);
 
+  /* Status → the brand set, replacing Infima's stock #fa383e /
+     #00a400 / #ffba00. All three framework defaults fail as text on
+     white (3.68, 3.33 and 1.71:1) and none of them has any relation
+     to this palette — the direct cost of the design system having
+     published one status colour and no alert treatment. The alert
+     rules further down pair each base with its ink and tint. */
+  --ifm-color-info:              var(--conduction-color-status-info);
+  --ifm-color-success:           var(--conduction-color-status-success);
+  --ifm-color-warning:           var(--conduction-color-status-warning);
+  --ifm-color-danger:            var(--conduction-color-status-error);
+
   /* Spacing rhythm reused from tokens */
   --ifm-spacing-horizontal:      var(--space-6);
   --ifm-spacing-vertical:        var(--space-6);
-  --ifm-line-height-base:        1.55;
+  --ifm-line-height-base:        var(--lh-normal);
 }
 
+/* Dark mode now comes from the tokens — tokens.css publishes the
+   whole semantic layer under [data-theme="dark"], so these are just
+   the Infima names pointed at it. Links go back to the bright KNVB
+   orange here (5.93:1 on cobalt-900): the text-safe orange exists
+   for white grounds and is the one that fails on a dark one. */
 [data-theme='dark'] {
-  --ifm-background-color:        var(--c-cobalt-900);
-  --ifm-background-surface-color: var(--c-cobalt-800);
-  --ifm-color-primary:           var(--c-cobalt-300);
-  --ifm-color-primary-light:     var(--c-cobalt-200);
-  --ifm-link-color:              var(--c-orange-knvb);
-  --ifm-heading-color:           white;
-  --ifm-font-color-base:         var(--c-cobalt-100);
-  --ifm-code-background:         var(--c-cobalt-800);
+  --ifm-background-color:        var(--conduction-color-background-default);
+  --ifm-background-surface-color: var(--conduction-color-background-surface);
+  --ifm-color-primary:           var(--conduction-color-primary);
+  --ifm-color-primary-light:     var(--conduction-color-primary-light);
+  --ifm-link-color:              var(--conduction-color-link-default);
+  --ifm-link-hover-color:        var(--conduction-color-link-hover);
+  --ifm-heading-color:           var(--conduction-color-text-default);
+  --ifm-font-color-base:         var(--conduction-color-text-default);
+  --ifm-code-background:         var(--conduction-color-code-inline-background);
 }
 
 /* ============================================================
@@ -77,19 +127,45 @@
 /* Brand citation, "Next" in Nextcloud-blue */
 .next-blue { color: var(--conduction-color-brand-nextcloud); }
 
-/* Brand citation, "Common Ground" in CG-yellow */
-.cg-yellow { color: var(--conduction-color-brand-commonground); }
+/* Brand citation, "Common Ground". It carries NO colour of its own.
+   Ruled 2026-09-24: text is never Common Ground yellow. Not the brand
+   #F6AD00, which is 1.93:1 as a word on white, and not a darkened stand-in
+   either. A derived citation colour was tried and is gone with this rule.
+   The yellow stays what the kit always sanctioned: a FILL, with cobalt-900
+   ink on it (see the Common Ground+ hex rule).
+   Inherit rather than a fixed ink, for the same reason .cg-plus-common
+   does: this word lands on a white page and on a cobalt panel, and the
+   surrounding surface has already chosen a readable colour. The class stays
+   so the markup and the wordmark keep a hook to style. */
+.cg-yellow { color: inherit; }
 
 /* KNVB-orange highlight, for the rare emphasised word per "one orange
-   per screen" rule. Reserved for highlights, never primary fills. */
-.knvb-orange { color: var(--c-orange-knvb); }
+   per screen" rule. Reserved for highlights, never primary fills.
+   The text-accent token rather than KNVB itself, because the kit already
+   decided this: coral-600 is documented as the "text-safe orange, 4.67:1 on
+   white... use for text and link-hover; KNVB stays the fill / focus / icon
+   accent". Rendering a word in KNVB was 2.68:1 on a cobalt-50 panel, which is
+   the rule being broken rather than a new judgement. text-accent is coral-600
+   in light and KNVB in dark, where the bright orange is the readable one. */
+.knvb-orange { color: var(--conduction-color-text-accent); }
 
-/* Common Ground+ wordmark — tri-colour brand mark for the productized
-   Common Ground offering. "Common" in Conduction cobalt, "Ground" in
-   Common Ground yellow (reuses .cg-yellow), "+" in Nextcloud blue.
-   Use through the <CommonGroundPlus/> primitive; the rules below back
-   it (and any plain-HTML preview that wires up the same span shape). */
-.cg-plus-common { color: var(--c-blue-cobalt); }
+/* Common Ground+ wordmark — the brand mark for the productized Common
+   Ground offering. "Common Ground" in the surrounding ink, "+" in
+   Nextcloud blue. Use through the <CommonGroundPlus/> primitive; the
+   rules below back it (and any plain-HTML preview that wires up the same
+   span shape).
+   It was tri-colour until 2026-09-24, with "Ground" in the brand yellow
+   via .cg-yellow. The ruling that text is never Common Ground yellow
+   applies to a wordmark as much as to prose, so the mark is two-tone now
+   and the yellow lives on the hex beside it, where it is a fill. */
+/* "Common" inherits rather than pinning itself to text-default. The token
+   follows the THEME, and this wordmark is often placed on a section that
+   paints its own dark surface regardless of theme. Measured on
+   /commonground/ 2026-09-19 in LIGHT mode: text-default resolves to cobalt
+   and the panel behind it is rgb(10,23,47), giving 1.97:1. Inheriting takes
+   whatever ink the surrounding surface has already chosen, which is correct
+   on a white page and on a dark panel alike. */
+.cg-plus-common { color: inherit; }
 .cg-plus-plus   { color: var(--conduction-color-brand-nextcloud); font-weight: inherit; }
 
 /* Buttons inherit brand-primary fill */
@@ -104,14 +180,30 @@
   color: white;
 }
 
-/* Focus ring is KNVB orange, never default Infima blue */
+/* Focus indicator, never default Infima blue. Two rings, not one: the brand's
+   KNVB outline plus a halo of the opposite luminance behind it, because no
+   single colour clears 3:1 on every surface this site puts a control on.
+   KNVB alone is 2.68:1 on a cobalt-50 panel and 1.00:1 on an orange button.
+   With the halo the worst case is 5.93:1. See tokens.css for the table.
+   The outline carries the brand and is never clipped; the halo is a
+   box-shadow and an ancestor's overflow can clip it, in which case this
+   degrades to the previous single-ring behaviour rather than to nothing. */
 *:focus-visible {
-  outline: 2px solid var(--c-orange-knvb);
+  outline: 2px solid var(--conduction-color-focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--conduction-color-focus-halo);
 }
 
-/* Headings keep the brand letter-spacing */
-h1, h2, h3 { letter-spacing: -0.02em; }
+/* Letter-spacing per level, not one value for the top three. Large
+   Figtree sits loose without it; clearly visible at 48px, invisible
+   below about 24px, which is why h4-h6 get none. */
+h1 { letter-spacing: var(--tracking-tight); }
+h2 { letter-spacing: var(--tracking-snug); }
+h3 { letter-spacing: var(--tracking-normal); }
+
+/* The weight step. --ifm-heading-font-weight carries 700 for h1/h2;
+   from h3 down the brand drops to 600 so a subsection reads as one. */
+h3, h4, h5, h6 { font-weight: var(--fw-semibold); }
 
 /* Marketing pages (frontmatter: hide_table_of_contents: true) get
    a flush top edge AND full-width sections. The MDXPage swizzle
@@ -157,6 +249,51 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
   text-decoration-color: var(--c-orange-knvb);
 }
 
+/* ============================================================
+   Alerts / admonitions
+
+   Each status is three values, not one: the base draws the rule and
+   the icon, the ink carries the text, the tint is the ground. Every
+   ink-on-tint pair below clears AAA, so the set survives a later
+   change to the tints.
+
+   Warning is the exception to "the base draws the rule": #F36C21 on
+   its own tint measures 2.76:1, under the 3:1 a component boundary
+   needs, so a warning border takes the ink instead.
+
+   Colour is never the only signal — Docusaurus renders an icon and a
+   label in every admonition, and that is what keeps this readable for
+   anyone who cannot separate the success green from the warning
+   orange (they sit 1.68:1 apart in luminance).
+   ============================================================ */
+.alert--info {
+  --ifm-alert-background-color: var(--conduction-color-status-info-tint);
+  --ifm-alert-foreground-color: var(--conduction-color-status-info-ink);
+  --ifm-alert-border-color:     var(--conduction-color-status-info);
+}
+.alert--success {
+  --ifm-alert-background-color: var(--conduction-color-status-success-tint);
+  --ifm-alert-foreground-color: var(--conduction-color-status-success-ink);
+  --ifm-alert-border-color:     var(--conduction-color-status-success);
+}
+.alert--warning {
+  --ifm-alert-background-color: var(--conduction-color-status-warning-tint);
+  --ifm-alert-foreground-color: var(--conduction-color-status-warning-ink);
+  /* ink, not base — see the note above */
+  --ifm-alert-border-color:     var(--conduction-color-status-warning-ink);
+}
+.alert--danger {
+  --ifm-alert-background-color: var(--conduction-color-status-error-tint);
+  --ifm-alert-foreground-color: var(--conduction-color-status-error-ink);
+  --ifm-alert-border-color:     var(--conduction-color-status-error);
+}
+
+/* Blockquote — a cobalt rule and brand ink, from the tokens. */
+blockquote {
+  border-left: var(--conduction-quote-rule-width) solid var(--conduction-color-quote-border);
+  color: var(--conduction-color-text-default);
+}
+
 /* =========================================================================
    Docs-page styling — mirror preview/product-pages/_docs-shell.css
 
@@ -173,7 +310,7 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
 .theme-doc-sidebar-container {
   width: 280px !important;
   border-right: 1px solid var(--c-cobalt-100) !important;
-  background: white;
+  background: var(--conduction-color-surface-card);
 }
 
 /* Menu list typography + spacing */
@@ -192,7 +329,7 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
 /* Default link state: idle sentence-case cobalt-700 on white,
    4-px-radius hover tint cobalt-50. */
 .menu__link {
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   padding: 4px 10px;
   border-radius: var(--radius-sm);
   margin-bottom: 2px;
@@ -200,8 +337,8 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
   line-height: 1.4;
 }
 .menu__link:hover {
-  background: var(--c-cobalt-50);
-  color: var(--c-cobalt-900);
+  background: var(--conduction-color-surface-subtle);
+  color: var(--conduction-color-text-strong);
 }
 
 /* Active item: 2-px cobalt left border + cobalt-50 fill + cobalt-blue text.
@@ -209,8 +346,8 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
    aligned with the idle siblings above and below. */
 .menu__link--active,
 .menu__link--active:hover {
-  background: var(--c-cobalt-50);
-  color: var(--c-blue-cobalt);
+  background: var(--conduction-color-surface-subtle);
+  color: var(--conduction-color-text-default);
   font-weight: 500;
   border-left: 2px solid var(--c-blue-cobalt);
   padding-left: 8px;
@@ -222,16 +359,16 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
 .menu__list-item-collapsible > .menu__link,
 .menu__link--sublist {
   font-family: var(--conduction-typography-font-family-code);
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
   font-weight: 500;
   margin: var(--space-4) 0 var(--space-2);
 }
 .menu__list-item-collapsible > .menu__link:hover {
   background: transparent;
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
 }
 
 /* Caret on collapsible categories — desaturate to cobalt-300. */
@@ -253,27 +390,27 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
   letter-spacing: -0.02em;
   line-height: 1.1;
   margin: 0 0 var(--space-4);
-  color: var(--c-cobalt-900);
+  color: var(--conduction-color-text-strong);
 }
 .theme-doc-markdown h2 {
   font-size: 26px;
   font-weight: 600;
   letter-spacing: -0.01em;
   margin: var(--space-8) 0 var(--space-3);
-  color: var(--c-cobalt-900);
+  color: var(--conduction-color-text-strong);
 }
 .theme-doc-markdown h3 {
   font-size: 20px;
   font-weight: 600;
   margin: var(--space-6) 0 var(--space-3);
-  color: var(--c-cobalt-900);
+  color: var(--conduction-color-text-strong);
 }
 .theme-doc-markdown p,
 .theme-doc-markdown ul,
 .theme-doc-markdown ol {
   font-size: 15px;
   line-height: 1.65;
-  color: var(--c-cobalt-800);
+  color: var(--conduction-color-text-strong);
   margin: 0 0 var(--space-3);
 }
 .theme-doc-markdown ul,
@@ -284,7 +421,7 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
   margin-bottom: var(--space-2);
 }
 .theme-doc-markdown strong {
-  color: var(--c-cobalt-900);
+  color: var(--conduction-color-text-strong);
 }
 
 /* Code-typeface breadcrumb above the H1. Docusaurus renders this
@@ -294,11 +431,11 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
   margin-bottom: var(--space-4);
 }
 .theme-doc-breadcrumbs .breadcrumbs__link {
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
   background: transparent;
   padding: 0;
 }
@@ -307,7 +444,7 @@ a:not(.navbar__link):not(.footer__link-item):not(.button):hover {
   background: transparent;
 }
 .theme-doc-breadcrumbs .breadcrumbs__item--active .breadcrumbs__link {
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   background: transparent;
 }
 

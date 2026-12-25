@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>DAWO: appmenu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&amp;family=Nunito:wght@800&amp;display=swap">
+<style>
+body{margin:0}
+.g-tile{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px;border-radius:12px;text-decoration:none;color:#262d30;font-size:13px;font-weight:700;text-align:center;border:1px solid transparent}
+.g-tile:hover{border-color:#e3e3e3;background:#f5f7fa}
+.g-tile[aria-current="page"]{background:#ebf8fd;border-color:#ebf8fd;color:#143462}
+.g-sq{width:52px;height:52px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#ffffff;flex:none}
+.g-grp{font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#5a6469;font-family:'Nunito','Nunito Sans',system-ui,sans-serif}
+.g-dia{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;background:#f6ad00;color:#143462;font-size:11px;font-weight:800;line-height:1;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);flex:none}
+</style>
+</helmet>
+<div style="font-family: 'Nunito Sans', system-ui, sans-serif; color: #262d30; background: #f5f7fa; min-height: 760px; position: relative">
+  <dc-import name="Header" app="Start" menu="open" active="Start" hint-size="100%,68px"></dc-import>
+  <div aria-hidden="true" style="position: absolute; inset: 68px 0 0 0; background: #0c1b33; opacity: 0.4"></div>
+  <div role="menu" aria-label="Alle apps" style="position: absolute; top: 76px; left: 24px; width: 760px; background: #ffffff; border: 1px solid #e3e3e3; border-radius: 12px; box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 1px 8px rgba(0,0,0,0.02); padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <label for="am-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoek een app</label>
+      <input id="am-zoek" type="search" placeholder="Zoek een app" style="flex: 1; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid #6f787d; border-radius: 6px; font: 400 14px 'Nunito Sans', system-ui, sans-serif; color: #262d30">
+      <span style="font-size: 13px; color: #5a6469">Sleep een app naar de balk om hem vast te zetten.</span>
+    </div>
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="g-grp">{{ g.title }}</span>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+          <sc-for list="{{ g.apps }}" as="a" hint-placeholder-count="6">
+            <a href="{{ a.href }}" class="g-tile" role="menuitem" aria-current="{{ a.current }}"><span class="g-sq" style="background: {{ a.color }}; position: relative"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ a.icon }}"></path></svg><sc-if value="{{ a.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="g-dia" style="position: absolute; top: -6px; right: -6px">{{ a.badge }}</span></sc-if></span>{{ a.name }}</a>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+    <div style="border-top: 1px solid #e3e3e3; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #5a6469"><span>12 apps aan voor Gemeente Noorderwaard. Mis je er een? Vraag het je beheerder.</span><a href="#" style="font-weight: 700; color: #006b99">Alle apps en hun uitleg</a></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = {
+      files: 'M4 7h16v12H4zM4 7l2-3h12l2 3', docs: 'M6 3h9l5 5v13H6zM14 3v6h6M9 13h6M9 17h6', mail: 'M4 5h16v14H4zM4 7l8 6 8-6', cal: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4',
+      talk: 'M4 5h16v11H8l-4 4zM8 9h8M8 12h5', chat: 'M3 6h12v9H7l-4 3zM15 10h6v8l-3-2h-3', cases: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3', forms: 'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
+      publish: 'M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18M12 3a9 9 0 1 0 0 18', start: 'M3 12l9-8 9 8M5 10v10h14V10', projects: 'M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v7h-4z', wiki: 'M4 4h12l4 4v12H4zM8 10h8M8 14h8',
+      contacts: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0', photos: 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4', notes: 'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6', portal: 'M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6'
+    };
+    const mk = ([name, icon, color, href, badge, on]) => ({ name, icon, color, href: href || '#', badge: badge || '', hasBadge: !!badge, current: on ? 'page' : 'false' });
+    const groups = [
+      ['Elke dag', [['Start', P.start, '#143462', 'LpWorkspace.dc.html', '', true], ['Bestanden', P.files, '#143462'], ['Documenten', P.docs, '#006b99'], ['Mail', P.mail, '#1b4d97', '#', '12'], ['Agenda', P.cal, '#1b4d97'], ['Vergaderen', P.talk, '#1a7f37', '#', '2']]],
+      ['Voor de gemeente', [['Zaken', P.cases, '#f6ad00', 'DqCases.dc.html', '7'], ['Formulieren', P.forms, '#9a3412'], ['Publiceren', P.publish, '#262d30'], ['Contacten', P.contacts, '#5a6469'], ['Kennisbank', P.wiki, '#5a6469'], ['Projecten', P.projects, '#5a6469']]],
+      ['Meer', [['Chat', P.chat, '#1a7f37'], ['Notities', P.notes, '#5a6469'], ["Foto's", P.photos, '#5a6469'], ['Mijn commonground.nu', P.portal, '#00a1e5', 'PtStart.dc.html']]]
+    ].map(([title, apps]) => ({ title, apps: apps.map(mk) }));
+    return { groups };
+  }
+}
+</script>
+</body>
+</html>

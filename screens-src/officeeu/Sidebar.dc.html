@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Office EU: app-navigatie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.oe-root{--oe-ground:#fafafa;--oe-surface:#ffffff;--oe-soft:#eff0f7;--oe-line:#e9eaeb;--oe-ink:#181d27;--oe-text:#2e2e39;--oe-muted:#535862;--oe-link:#175cd3;--oe-primary:#1570ef;--oe-tint:#eff8ff;--oe-tint-edge:#b2ddff;--oe-field:#717680;--oe-chip:#f5f5f5;--oe-bar:#020434;--oe-bar-raised:#1b1d49;--oe-bar-line:#2e2e39;--oe-bar-muted:#b8b9cc;--oe-navy:#020434;--oe-yellow:#ffe600;--oe-focus:#1570ef;--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:'Montserrat',system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:#e4e4ef;--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:rgb(27, 29, 73);--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.oe-nav{width:100%;min-height:{{ minHeight }};box-sizing:border-box;background:var(--oe-surface);border-right:1px solid var(--oe-line);display:flex;flex-direction:column;font-family:'Montserrat',system-ui,sans-serif;color:var(--oe-ink)}
+.oe-nav ul{list-style:none;margin:0;padding:0}
+.app-navigation-search{display:flex;align-items:center;gap:8px;padding:12px 8px 8px}
+.app-navigation-search__input{position:relative;flex:1 1 auto}
+.app-navigation-search__input input{width:100%;height:40px;box-sizing:border-box;padding:0 12px 0 38px;border:1px solid var(--oe-field);border-radius:8px;background:var(--oe-surface);font:400 14px 'Montserrat',system-ui,sans-serif;color:var(--oe-ink)}
+.app-navigation-search__input input::placeholder{color:var(--oe-muted)}
+.app-navigation-search__input svg{position:absolute;left:12px;top:11px;pointer-events:none}
+.oe-ib{width:44px;height:44px;flex:none;border:0;border-radius:8px;background:transparent;color:var(--oe-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.oe-ib:hover{background:var(--oe-soft)}
+.app-navigation-new{padding:4px 8px 8px}
+.app-navigation-new button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:44px;border:1px solid var(--oe-primary);border-radius:8px;background:var(--oe-primary);color:#ffffff;font:600 14px 'Montserrat',system-ui,sans-serif;cursor:pointer}
+.app-navigation-new button:hover{background:#175cd3;border-color:#175cd3}
+.app-navigation-list{display:flex;flex-direction:column;gap:4px;padding:4px 8px 8px;flex:1 1 auto}
+.app-navigation-caption{padding:12px 10px 4px 8px;font-size:11px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--oe-muted)}
+.app-navigation-entry{display:flex;align-items:center;min-height:42px;border-radius:8px}
+.app-navigation-entry:hover{background:var(--oe-soft)}
+.app-navigation-entry-link{display:flex;align-items:center;gap:0;flex:1 1 auto;min-height:42px;padding:0 10px 0 0;border-radius:8px;color:var(--oe-text);font-size:14px;font-weight:500;text-decoration:none;min-width:0}
+.app-navigation-entry-icon{width:42px;height:42px;flex:none;display:inline-flex;align-items:center;justify-content:center}
+.app-navigation-entry__name{flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-navigation-entry.active{background:var(--oe-tint);border-radius:0 8px 8px 0;margin-left:-8px;padding-left:8px;box-shadow:inset 4px 0 0 var(--oe-primary)}
+.app-navigation-entry.active .app-navigation-entry-link{color:var(--oe-link);font-weight:600}
+.app-navigation-entry .icon-collapse{color:var(--oe-muted)}
+.app-navigation-entry--pinned{margin-top:auto}
+.app-navigation-entry__counter{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px 0 10px;box-sizing:border-box;border-radius:5px;background:var(--oe-yellow);color:#020434;font-size:11px;font-weight:700;position:relative;margin-right:2px}
+.app-navigation-entry__counter::before{content:"";position:absolute;left:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--oe-surface)}
+.app-navigation-entry.active .app-navigation-entry__counter::before{background:var(--oe-tint)}
+.app-navigation-entry__settings{display:flex;flex-direction:column;gap:4px;padding:8px 8px 12px;border-top:1px solid var(--oe-line)}
+.app-navigation-entry__settings-quota .app-navigation-entry-link{flex-wrap:wrap;padding-bottom:8px}
+.app-navigation-entry__settings-quota .app-navigation-entry__name{font-size:13px;color:var(--oe-muted)}
+.app-navigation-entry__settings-quota .app-navigation-entry__name strong{color:var(--oe-ink);font-weight:600}
+.app-navigation-entry__settings-quota progress{flex:0 0 100%;margin:0 10px 0 42px;width:calc(100% - 52px);height:6px;border:0;border-radius:3px;overflow:hidden;background:var(--oe-soft);accent-color:var(--oe-primary)}
+.app-navigation-entry__settings-quota progress::-webkit-progress-bar{background:var(--oe-soft);border-radius:3px}
+.app-navigation-entry__settings-quota progress::-webkit-progress-value{background:var(--oe-primary);border-radius:3px}
+.app-navigation-entry__settings-quota progress::-moz-progress-bar{background:var(--oe-primary);border-radius:3px}
+</style>
+</helmet>
+<nav id="app-navigation-vue" class="oe-root oe-nav app-navigation__content" aria-label="{{ appName }}" data-theme="{{ theme }}">
+  <sc-if value="{{ hasSearch }}" hint-placeholder-val="{{ true }}">
+    <div class="app-navigation__search">
+      <div class="app-navigation-search app-navigation-search--has-actions">
+        <div class="input-field app-navigation-search__input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#717680" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+          <input class="input-field__input" type="search" aria-label="Hier zoeken" placeholder="Hier zoeken" value="{{ query }}">
+        </div>
+        <div class="app-navigation-search__actions"><button type="button" class="oe-ib" aria-label="Opties voor zoekbereik" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z"></path></svg></button></div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{ hasNew }}" hint-placeholder-val="{{ false }}">
+    <div class="app-navigation-new"><button type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>{{ primary }}</button></div>
+  </sc-if>
+  <ul class="app-navigation-list" aria-label="Weergaven">
+    <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+      <sc-if value="{{ g.hasTitle }}" hint-placeholder-val="{{ false }}"><li class="app-navigation-caption" role="presentation">{{ g.title }}</li></sc-if>
+      <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="6">
+        <li class="app-navigation-entry-wrapper files-navigation__item" data-cy-files-navigation-item="{{ it.id }}">
+          <div class="app-navigation-entry {{ it.cls }}">
+            <a href="{{ it.href }}" class="app-navigation-entry-link" aria-current="{{ it.current }}">
+              <span class="app-navigation-entry-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ it.icon }}"></path></svg></span>
+              <span class="app-navigation-entry__name">{{ it.label }}</span>
+              <sc-if value="{{ it.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="app-navigation-entry__counter">{{ it.badge }}</span></sc-if>
+            </a>
+            <sc-if value="{{ it.collapsible }}" hint-placeholder-val="{{ false }}"><button type="button" class="oe-ib icon-collapse" aria-label="Menu openen" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></button></sc-if>
+          </div>
+        </li>
+      </sc-for>
+    </sc-for>
+    <sc-for list="{{ pinned }}" as="it" hint-placeholder-count="1">
+      <li class="app-navigation-entry-wrapper files-navigation__item app-navigation-entry--pinned" data-cy-files-navigation-item="{{ it.id }}">
+        <div class="app-navigation-entry {{ it.cls }}">
+          <a href="{{ it.href }}" class="app-navigation-entry-link" aria-current="{{ it.current }}">
+            <span class="app-navigation-entry-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ it.icon }}"></path></svg></span>
+            <span class="app-navigation-entry__name">{{ it.label }}</span>
+          </a>
+        </div>
+      </li>
+    </sc-for>
+  </ul>
+  <ul class="app-navigation-entry__settings">
+    <sc-if value="{{ hasQuota }}" hint-placeholder-val="{{ true }}">
+      <li class="app-navigation-entry-wrapper app-navigation-entry__settings-quota app-navigation-entry__settings-quota--not-unlimited">
+        <div class="app-navigation-entry">
+          <a href="#" class="app-navigation-entry-link">
+            <span class="app-navigation-entry-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,18H6A4,4 0 0,1 2,14A4,4 0 0,1 6,10H6.71C7.37,7.69 9.5,6 12,6A5.5,5.5 0 0,1 17.5,11.5V12H19A3,3 0 0,1 22,15A3,3 0 0,1 19,18M19.35,10.03C18.67,6.59 15.64,4 12,4C9.11,4 6.6,5.64 5.35,8.03C2.34,8.36 0,10.9 0,14A6,6 0 0,0 6,20H19A5,5 0 0,0 24,15C24,12.36 21.95,10.22 19.35,10.03Z"></path></svg></span>
+            <span class="app-navigation-entry__name"><strong>{{ quotaUsed }}</strong> van {{ quotaTotal }} gebruikt</span>
+            <progress class="progress-bar" max="100" value="{{ quotaNum }}" aria-label="Opslag gebruikt"></progress>
+          </a>
+        </div>
+      </li>
+    </sc-if>
+    <li class="app-navigation-entry-wrapper">
+      <div class="app-navigation-entry {{ settingsCls }}">
+        <a href="#" class="app-navigation-entry-link" aria-current="{{ settingsCurrent }}">
+          <span class="app-navigation-entry-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10Z"></path></svg></span>
+          <span class="app-navigation-entry__name">{{ settingsLabel }}</span>
+        </a>
+      </div>
+    </li>
+  </ul>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"files"},"active":{"editor":"text","default":"Alle bestanden"},"query":{"editor":"text","default":""},"theme":{"editor":"text","default":"light"},"minHeight":{"editor":"text","default":"820px"},"$preview":{"width":264,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const app = this.props.app ?? 'files';
+    const active = this.props.active ?? 'Alle bestanden';
+    const I = {
+      dashboard: 'M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z',
+      inbox: 'M19 3H5A2 2 0 0 0 3 5V19A2 2 0 0 0 5 21H19A2 2 0 0 0 21 19V5A2 2 0 0 0 19 3M5 19V17H8.13A4.13 4.13 0 0 0 9.4 19M19 19H14.6A4.13 4.13 0 0 0 15.87 17H19M19 15H14V16A2 2 0 0 1 10 16V15H5V5H19Z',
+      alert: 'M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z',
+      move: 'M14,18V15H10V11H14V8L19,13M20,6H12L10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6Z',
+      folder: 'M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z',
+      group: 'M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z',
+      building: 'M18,15H16V17H18M18,11H16V13H18M20,19H12V17H14V15H12V13H14V11H12V9H20M10,7H8V5H10M10,11H8V9H10M10,15H8V13H10M10,19H8V17H10M6,7H4V5H6M6,11H4V9H6M6,15H4V13H6M6,19H4V17H6M12,7V3H2V21H22V7H12Z',
+      book: 'M18,22A2,2 0 0,0 20,20V4C20,2.89 19.1,2 18,2H12V9L9.5,7.5L7,9V2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18Z',
+      shield: 'M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9L10,17Z',
+      funnel: 'M14,12V19.88C14.04,20.18 13.94,20.5 13.71,20.71C13.32,21.1 12.69,21.1 12.3,20.71L10.29,18.7C10.06,18.47 9.96,18.16 10,17.87V12H9.97L4.21,4.62C3.87,4.19 3.95,3.56 4.38,3.22C4.57,3.08 4.78,3 5,3V3H19V3C19.22,3 19.43,3.08 19.62,3.22C20.05,3.56 20.13,4.19 19.79,4.62L14.03,12H14Z',
+      euro: 'M15,18.5C12.5,18.5 10.32,17.08 9.24,15H15V13H8.58C8.53,12.67 8.5,12.34 8.5,12C8.5,11.66 8.53,11.33 8.58,11H15V9H9.24C10.32,6.92 12.5,5.5 15,5.5C16.61,5.5 18.09,6.09 19.23,7.07L21,5.3C19.41,3.87 17.3,3 15,3C11.08,3 7.76,5.51 6.52,9H3V11H6.06C6.02,11.33 6,11.66 6,12C6,12.34 6.02,12.67 6.06,13H3V15H6.52C7.76,18.49 11.08,21 15,21C17.31,21 19.41,20.13 21,18.7L19.22,16.93C18.09,17.91 16.62,18.5 15,18.5Z',
+      person: 'M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z',
+      chart: 'M22,21H2V3H4V19H6V10H10V19H12V6H16V19H18V14H22V21Z',
+      clock: 'M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z',
+      star: 'M12,17.27L18.18,21L16.54,13.97L22,9.24L14.81,8.62L12,2L9.19,8.62L2,9.24L7.45,13.97L5.82,21L12,17.27Z',
+      share: 'M18,16.08C17.24,16.08 16.56,16.38 16.04,16.85L8.91,12.7C8.96,12.47 9,12.24 9,12C9,11.76 8.96,11.53 8.91,11.3L15.96,7.19C16.5,7.69 17.21,8 18,8A3,3 0 0,0 21,5A3,3 0 0,0 18,2A3,3 0 0,0 15,5C15,5.24 15.04,5.47 15.09,5.7L8.04,9.81C7.5,9.31 6.79,9 6,9A3,3 0 0,0 3,12A3,3 0 0,0 6,15C6.79,15 7.5,14.69 8.04,14.19L15.16,18.34C15.11,18.55 15.08,18.77 15.08,19C15.08,20.61 16.39,21.91 18,21.91C19.61,21.91 20.92,20.61 20.92,19A2.92,2.92 0 0,0 18,16.08Z',
+      tag: 'M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4C2.89,2 2,2.89 2,4V11C2,11.55 2.22,12.05 2.59,12.41L11.58,21.41C11.95,21.77 12.45,22 13,22C13.55,22 14.05,21.77 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.44 21.77,11.94 21.41,11.58Z',
+      trash: 'M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z',
+      home: 'M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z',
+      tree: 'M22,4A2,2 0 0,1 24,6V16A2,2 0 0,1 22,18H6A2,2 0 0,1 4,16V4A2,2 0 0,1 6,2H12L14,4H22M2,6V20A2,2 0 0,0 4,22H20V20H4V6H2Z'
+    };
+    const APPS = {
+      files: { name: 'Bestanden', search: true, newButton: false, quota: ['12,4 GB', '50 GB', 25], settings: 'Instellingen voor bestanden',
+        groups: [{ title: '', items: [
+          ['files', 'Alle bestanden', 'FilesList.dc.html', I.home], ['personal', 'Persoonlijke bestanden', '#', I.person], ['recent', 'Recent', '#', I.clock],
+          ['favorites', 'Favorieten', '#', I.star, 0, true], ['shareoverview', 'Delingen', '#', I.share, 0, true], ['tags', 'Labels', '#', I.tag], ['folders', 'Mapboom', '#', I.tree, 0, true]] }],
+        pinned: [['trashbin', 'Verwijderde bestanden', '#', I.trash]] },
+      dossiq: { name: 'Klantzaken', search: false, newButton: 'Nieuwe zaak', quota: null, settings: 'Instellingen',
+        groups: [
+          { title: '', items: [['dashboard', 'Dashboard', 'LpWorkspace.dc.html', I.dashboard], ['mine', 'Mijn zaken', 'DqCases.dc.html', I.inbox, 7], ['due', 'Termijn vandaag', '#', I.alert, 2]] },
+          { title: 'Zaken', items: [['migrations', 'Migraties', '#', I.move], ['onboarding', 'Onboarding', '#', I.folder], ['support', 'Supportverzoeken', '#', I.book], ['security', 'Beveiligingsmeldingen', '#', I.shield]] },
+          { title: 'Relaties', items: [['customers', 'Klanten', '#', I.building], ['partners', 'Partners', '#', I.group], ['contacts', 'Contactpersonen', '#', I.person]] }
+        ], pinned: [] },
+      pipelinq: { name: 'Partners', search: false, newButton: 'Nieuwe lead', quota: null, settings: 'Instellingen',
+        groups: [
+          { title: '', items: [['dashboard', 'Dashboard', 'LpWorkspace.dc.html', I.dashboard], ['mine', 'Mijn leads', '#', I.inbox, 5], ['waiting', 'Wacht op antwoord', '#', I.alert, 3]] },
+          { title: 'Verkoop', items: [['leads', 'Leads', '#', I.funnel], ['quotes', 'Offertes', '#', I.euro], ['programme', 'Partnerprogramma', '#', I.group], ['reports', 'Rapportage', '#', I.chart]] },
+          { title: 'Relaties', items: [['customers', 'Klanten', '#', I.building], ['contacts', 'Contactpersonen', '#', I.person]] }
+        ], pinned: [] }
+    };
+    const A = APPS[app] ?? APPS.files;
+    const item = ([id, label, href, icon, badge, collapsible]) => {
+      const cur = label === active;
+      return { id, label, href, icon, current: cur ? 'page' : 'false', cls: cur ? 'active' : '', hasBadge: !!badge, badge: badge ? String(badge) : '', collapsible: !!collapsible };
+    };
+    const groups = A.groups.map(g => ({ title: g.title, hasTitle: !!g.title, items: g.items.map(item) }));
+    const pinned = A.pinned.map(item);
+    const settingsOn = active === 'Instellingen';
+    return { appName: A.name, hasSearch: A.search, hasNew: !!A.newButton, primary: A.newButton || '', query: this.props.query ?? '',
+      groups, pinned, hasQuota: !!A.quota, quotaUsed: A.quota ? A.quota[0] : '', quotaTotal: A.quota ? A.quota[1] : '', quotaNum: A.quota ? String(A.quota[2]) : '0',
+      settingsLabel: A.settings, settingsCls: settingsOn ? 'active' : '', settingsCurrent: settingsOn ? 'page' : 'false', theme: this.props.theme ?? 'light', minHeight: this.props.minHeight ?? '820px' };
+  }
+}
+</script>
+</body>
+</html>

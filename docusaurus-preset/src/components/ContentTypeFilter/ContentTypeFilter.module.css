@@ -16,9 +16,9 @@
   gap: 6px;
   padding: 6px 14px;
   border-radius: var(--radius-pill);
-  background: white;
+  background: var(--conduction-color-surface-card);
   border: 1px solid var(--c-cobalt-100);
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   font-family: var(--conduction-typography-font-family-body);
   font-size: 13px;
   font-weight: 500;
@@ -28,14 +28,27 @@
   text-decoration: none;
 }
 .chip:hover {
-  background: var(--c-cobalt-50);
+  background: var(--conduction-color-surface-subtle);
   border-color: var(--c-cobalt-200);
   text-decoration: none;
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
 }
+/* The site-wide two-ring indicator, not a hardcoded cobalt outline. A single
+   ring cannot clear 3:1 on every surface, and this chip has two: the card
+   surface when it is inactive, and a solid cobalt fill when it is active. A
+   cobalt ring on the active chip measured exactly 1.00:1. */
 .chip:focus-visible {
-  outline: 2px solid var(--c-blue-cobalt);
+  outline: 2px solid var(--conduction-color-focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--conduction-color-focus-halo);
+}
+
+/* The active chip paints its own cobalt fill in BOTH themes, so its ground
+   never flips and the halo must not flip either. The themed halo is
+   cobalt-900 in light, which on that fill is 1.97:1: this was the reading
+   the sweep reported on /academy/ 2026-09-22. White is 9.08:1 there. */
+.chip.active:focus-visible {
+  box-shadow: 0 0 0 4px var(--c-white);
 }
 
 .chip.active {
@@ -54,7 +67,7 @@
 .count {
   font-family: var(--conduction-typography-font-family-code);
   font-size: 11px;
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
   font-weight: 500;
 }
 .chip.active .count { color: var(--c-cobalt-200); }

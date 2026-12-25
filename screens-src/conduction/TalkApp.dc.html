@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: Talk, het gesprek, de zijbalk en de instellingen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.tk{--g:#eef2f8;--s:#ffffff;--s2:#dce3f0;--line:#b6c2dd;--field:#8095bd;--field-g:#4d69a4;--ink:#0a172f;--text:#152d5c;--muted:#4d69a4;--p:#21468b;--p-deep:#1b3a75;--on-p:#ffffff;--acc:#c64e0b;--hover:#eef2f8;--bub:#ffffff;--bub-me:#dce3f0;--av:#dce3f0;--av-ink:#1b3a75;--link:#21468b;--quote:#4d69a4;--code:#0a172f;--code-ink:#dce3f0;--code-line:#0a172f;--ok:#3d7c3a;--away:#c64e0b;--off:#8095bd;--sel:#dce3f0;
+  position:relative;display:flex;align-items:stretch;font-family:'Figtree',system-ui,sans-serif;color:var(--text);background:var(--g);width:100%;box-sizing:border-box;min-height:836px;flex:1 1 auto}
+.tk[data-dark="true"]{--g:#0a172f;--s:#102246;--s2:#152d5c;--line:#1b3a75;--field:#8095bd;--field-g:#8095bd;--ink:#ffffff;--text:#dce3f0;--muted:#b6c2dd;--p:#8095bd;--p-deep:#b6c2dd;--on-p:#0a172f;--acc:#f36c21;--hover:#152d5c;--bub:#102246;--bub-me:#152d5c;--av:#152d5c;--av-ink:#ffffff;--link:#b6c2dd;--quote:#8095bd;--code:#0a172f;--code-ink:#dce3f0;--code-line:#1b3a75;--ok:#7daa7c;--away:#fab29c;--off:#8095bd;--sel:#152d5c}
+.tk a{color:var(--link)}
+.tk :is(a,button,input,textarea,[tabindex],[contenteditable]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.tk[data-dark="true"] :is(a,button,input,textarea,[tabindex],[contenteditable]):focus-visible{box-shadow:0 0 0 4px #ffffff}
+.tk .cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.tk .mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--muted)}
+.tk .time{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);white-space:nowrap}
+/* buttons: icon buttons 44 x 44 (NcButton tertiary, icon only), compact text buttons 36 px drawn in a 44 px hit area (NcButton size small) */
+.tk-ib{position:relative;width:44px;height:44px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.tk-ib:hover{background:var(--hover);color:var(--p)}
+.tk-ib[aria-pressed="true"],.tk-ib[aria-expanded="true"]{background:var(--s2);color:var(--ink)}
+.tk-ib.p{background:var(--p);color:var(--on-p)}.tk-ib.p:hover{background:var(--p-deep);color:var(--on-p)}
+.tk-ib svg{width:20px;height:20px;fill:currentColor}
+.tk-cbtn{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--p);background:var(--p);color:var(--on-p);font:600 14px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;flex:none}
+.tk-cbtn::before{content:"";position:absolute;inset:-4px}
+.tk-cbtn:hover{background:var(--p-deep);border-color:var(--p-deep);color:var(--on-p)}
+.tk-cbtn svg{width:18px;height:18px;fill:currentColor;flex:none}
+.tk-cbtn.g{background:transparent;color:var(--p);border-color:var(--field)}
+.tk-cbtn.g:hover{background:var(--hover);border-color:var(--p);color:var(--p)}
+.tk-cbtn.i{width:36px;padding:0;justify-content:center}
+/* avatars: NcAvatar and ConversationIcon are round in the app; thematiq clips them to the pointy-top hex */
+.tk-avatar{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;background:var(--av);color:var(--av-ink);font:700 13px 'Figtree',system-ui,sans-serif;letter-spacing:0.02em}
+.tk-avatar.p{background:var(--p);color:var(--on-p)}
+/* left: NcAppNavigation of Talk (264 px) */
+.tk-nav{flex:0 0 264px;width:264px;box-sizing:border-box;background:var(--s);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:100%}
+.navigation-top{display:flex;flex-direction:column;gap:2px;padding:16px 8px 8px}
+.new-conversation{display:flex;align-items:center;gap:4px;padding:0 0 8px}
+.tk-search{position:relative;flex:1 1 auto;min-width:0;height:44px;display:flex;align-items:center}
+.tk-search svg{position:absolute;left:14px;top:14px;width:16px;height:16px;fill:var(--muted);pointer-events:none}
+.tk-search input{height:40px;width:100%;box-sizing:border-box;padding:0 12px 0 38px;border:1px solid var(--field);border-radius:6px;background:var(--s);font:400 14px 'Figtree',system-ui,sans-serif;color:var(--ink)}
+.tk-search input::placeholder{color:var(--muted)}
+.tk-side-link{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border-radius:6px;color:var(--text);text-decoration:none;font-size:15px;font-weight:500}
+.tk-side-link:hover{background:var(--hover);color:var(--text)}
+.tk-side-link svg{width:20px;height:20px;fill:currentColor;flex:none}
+.tk-conv{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;align-items:center;min-height:56px;padding:6px 8px;border-radius:6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text)}
+.tk-conv:hover{background:var(--hover);color:var(--text)}
+.tk-conv[aria-current="page"]{background:var(--sel);color:var(--ink);border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 var(--p)}
+.tk-conv .n{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-conv .m{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.tk-conv[aria-current="page"] .m,.tk-conv[aria-current="page"] .time{color:var(--text)}
+.tk-conv[data-unread="true"] .n{font-weight:700}
+.tk-conv[data-unread="true"] .m{color:var(--text);font-weight:500}
+.tk-conv .r{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.tk-count{min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:var(--p);color:var(--on-p);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;font-family:'Figtree',system-ui,sans-serif}
+.tk-count.at{background:var(--acc);color:#ffffff}
+.tk[data-dark="true"] .tk-count.at{color:#0a172f}
+.tk-nav-foot{margin-top:auto;padding:8px 8px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+/* main: the open conversation */
+.tk-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:var(--g)}
+.tk-top{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px 8px 8px;background:var(--s);border-bottom:1px solid var(--line);box-sizing:border-box}
+.tk-top .top-bar__icon-wrapper{display:inline-flex;flex:none;text-decoration:none}
+.tk-top .who{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.25;text-decoration:none;color:var(--text)}
+.tk-top h1{margin:0;font:700 17px/1.25 'Figtree',system-ui,sans-serif;color:var(--ink);letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-top .d{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-top .d a{color:var(--link);text-decoration:underline}
+.tk-top .d strong{color:var(--text);font-weight:600}
+.tk-top .acts{margin-left:auto;display:flex;align-items:center;gap:4px;flex:none}
+.tk-top .acts .join-call{margin-left:4px}
+.tk-top .acts .join-call + .tk-ib{margin-left:6px}
+.tk-stream{flex:1 1 auto;min-height:0;overflow:hidden;padding:12px 0 4px;display:flex;flex-direction:column;justify-content:flex-end}
+.tk-day{display:flex;align-items:center;gap:12px;margin:2px 24px;list-style:none}
+.tk-day::before,.tk-day::after{content:"";flex:1 1 auto;height:1px;background:var(--line)}
+.tk-day .messages-date__text{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--muted);background:transparent;padding:0}
+.tk-sys{text-align:center;font-size:13px;color:var(--muted);padding:0 24px;list-style:none}
+.tk-sys .mention{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;background:var(--s2);color:var(--ink);font-weight:600;font-size:12px;margin:0 2px}
+.tk-msg{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;padding:0 24px;list-style:none}
+.tk-msg .messages__avatar-wrapper{display:flex;align-items:flex-start;padding-top:24px}
+.tk-msg.me .messages__avatar-wrapper{padding-top:0}
+.tk-msg.me{grid-template-columns:minmax(0,1fr) 40px}
+.tk-msg.me .messages__avatar-wrapper{order:2;justify-content:flex-end}
+.tk-msg .messages__content{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.tk-msg.me .messages__content{align-items:flex-end}
+.tk-msg .by{margin:0 0 4px 2px;font-size:14px;font-weight:700;color:var(--ink)}
+.tk-bub{display:inline-flex;flex-direction:column;gap:4px;max-width:640px;background:var(--bub);border:1px solid var(--line);border-radius:10px 10px 10px 4px;padding:8px 14px 6px;font-size:15px;line-height:1.55;color:var(--text)}
+.tk-msg.me .tk-bub{background:var(--bub-me);border-color:var(--bub-me);border-radius:10px 10px 4px 10px}
+.tk-bub p{margin:0}
+.tk-bub strong{color:var(--ink);font-weight:700}
+.tk-bub a{color:var(--link);text-decoration:underline;font-weight:600}
+.tk-bub .message-main__text{display:flex;flex-direction:column;gap:10px;padding:0}
+.tk-bub ul,.tk-bub ol{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.tk-bub ul li,.tk-bub ol li{display:flex;align-items:flex-start;gap:10px}
+.tk-bub ul li::before{content:"";width:10px;height:12px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--p);flex:none;margin-top:7px}
+.tk-bub ol{counter-reset:tk}
+.tk-bub ol li{counter-increment:tk}
+.tk-bub ol li::before{content:counter(tk);width:22px;height:25px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--p);color:var(--on-p);font:700 11px/25px 'IBM Plex Mono',monospace;text-align:center;flex:none}
+.tk-bub .info{align-self:flex-end;display:inline-flex;align-items:center;gap:4px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.04em;color:var(--muted)}
+.tk-msg.me .tk-bub .info{color:var(--text)}
+.tk-msg.me .tk-bub .message-status svg{fill:var(--text)}
+.tk .is-focus{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.tk[data-dark="true"] .is-focus{box-shadow:0 0 0 4px #ffffff}
+.tk-bub .message-status svg{width:16px;height:16px;fill:var(--muted);display:block}
+.tk-bub .message-status.all svg{fill:var(--p)}
+.rich-text__code-block{display:flex;align-items:flex-start;gap:6px;margin:0}
+.tk-code{flex:1 1 auto;margin:0;padding:10px 14px;border-radius:6px;background:var(--code);color:var(--code-ink);border:1px solid var(--code-line);font:500 13px/1.5 'IBM Plex Mono',monospace;white-space:pre;overflow-x:auto;min-width:0}
+.tk-copy{width:36px;height:36px;color:var(--muted)}
+.tk-quote{margin:0;padding:2px 0 2px 12px;box-shadow:inset 3px 0 0 var(--quote);color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:2px}
+.tk-quote strong{font-size:13px;color:var(--text)}
+.tk-react{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0 2px}
+.tk-react button{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--s);color:var(--text);font:600 13px 'Figtree',system-ui,sans-serif;cursor:pointer}
+.tk-react button::before{content:"";position:absolute;inset:-8px 0}
+.tk-react button[aria-pressed="true"]{border-color:var(--p);background:var(--s2);color:var(--ink)}
+.tk-react button:hover{border-color:var(--p)}
+/* composer: NewMessage */
+.tk-compose{padding:6px 16px 10px;background:var(--g)}
+.new-message-form{display:flex;align-items:center;gap:4px}
+.tk-compose .box{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:0;border:1px solid var(--field-g);border-radius:6px;background:var(--s);padding:2px;min-height:44px;box-sizing:border-box}
+.tk-compose .box .tk-ib{width:40px;height:40px}
+.tk-compose .rich-contenteditable__input{flex:1 1 auto;min-width:0;padding:8px 10px;font:400 15px/1.35 'Figtree',system-ui,sans-serif;color:var(--ink);white-space:pre-wrap;overflow:hidden}
+/* right: NcAppSidebar (400 px) */
+.tk-aside{flex:0 0 400px;width:400px;box-sizing:border-box;background:var(--s);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:100%}
+.tk-aside-head{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;column-gap:4px;align-items:center;padding:12px 8px 8px 20px}
+.tk-aside-head h2{margin:0;font:700 20px/1.2 'Figtree',system-ui,sans-serif;color:var(--ink);letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-x{--hex:28px;--b:2px;position:relative;isolation:isolate;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.tk-x .i{width:var(--hex);height:calc(var(--hex) / 0.866);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;background:transparent}
+.tk-x svg{width:16px;height:16px}
+.tk-x:hover{color:var(--p)}.tk-x:hover .i{background:var(--hover)}
+.tk-x::before,.tk-x::after{content:none;position:absolute;inset:0;margin:auto;z-index:-1;pointer-events:none;clip-path:polygon(evenodd,50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%,50% 0,50% calc(1.155 * var(--b)),calc(100% - var(--b)) calc(25% + 0.577 * var(--b)),calc(100% - var(--b)) calc(75% - 0.577 * var(--b)),50% calc(100% - 1.155 * var(--b)),var(--b) calc(75% - 0.577 * var(--b)),var(--b) calc(25% + 0.577 * var(--b)),50% calc(1.155 * var(--b)))}
+.tk-x::before{width:calc(var(--hex) + 2 * var(--b));height:calc((var(--hex) + 2 * var(--b)) / 0.866);background:var(--ink)}
+.tk-x::after{width:calc(var(--hex) + 4 * var(--b));height:calc((var(--hex) + 4 * var(--b)) / 0.866);background:#f36c21}
+.tk-x:focus-visible{outline:none;box-shadow:none}
+.tk-x:focus-visible::before,.tk-x:focus-visible::after{content:""}
+.tk-tabs{display:flex;align-items:stretch;gap:4px;padding:0 16px;border-bottom:1px solid var(--line)}
+.tk-tab{position:relative;display:inline-flex;flex-direction:row;align-items:center;gap:8px;height:44px;padding:0 4px;margin-right:16px;font:500 15px 'Figtree',system-ui,sans-serif;color:var(--text);text-decoration:none;background:transparent;border:0;border-radius:0;cursor:pointer;white-space:nowrap;box-shadow:inset 0 -3px 0 transparent}
+.tk-tab svg{width:18px;height:18px;fill:currentColor;flex:none}
+.tk-tab:hover{color:var(--p)}
+.tk-tab[aria-selected="true"]{color:var(--p);font-weight:700;box-shadow:inset 0 -3px 0 var(--p)}
+.tk-pane{padding:12px 16px 20px;display:flex;flex-direction:column;gap:8px}
+.search-form{display:flex;align-items:center;gap:4px}
+.tk-part{display:grid;grid-template-columns:40px minmax(0,1fr) auto;column-gap:12px;align-items:center;min-height:56px;padding:6px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text)}
+.tk-part:hover{background:var(--hover);color:var(--text)}
+.tk-part .n{display:flex;align-items:baseline;gap:4px;font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden}
+.tk-part .st{font-size:13px;color:var(--muted);line-height:1.35}
+.tk-mod{font-size:13px;font-weight:500;color:var(--muted)}
+.tk-av{position:relative;display:inline-flex}
+.tk-av .dot{position:absolute;right:-3px;bottom:-2px;width:12px;height:14px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.tk-av .ring{position:absolute;right:-5px;bottom:-4px;width:16px;height:18px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--s)}
+/* the conversation settings: NcAppSettingsDialog, 900 x 872, the title inside the navigation column */
+.tk-dim{position:absolute;left:0;right:0;bottom:0;top:-64px;background:#0a172f;opacity:0.6}
+.tk[data-dark="true"] .tk-dim{opacity:0.7}
+.tk-dlg-layer{position:absolute;left:0;right:0;bottom:0;top:-64px;display:flex;align-items:center;justify-content:center;padding:32px;box-sizing:border-box}
+.tk-dlg{position:relative;width:900px;max-width:100%;height:872px;max-height:100%;background:var(--s);border:1px solid var(--line);border-radius:10px;box-sizing:border-box;display:grid;grid-template-columns:232px minmax(0,1fr);color:var(--text);overflow:hidden}
+.tk-dlg-nav{padding:12px 4px;border-right:1px solid var(--line);display:flex;flex-direction:column;background:var(--s)}
+.app-settings__title{margin:0;padding:8px 12px 12px;font:700 20px/1.2 'Figtree',system-ui,sans-serif;color:var(--ink);letter-spacing:-0.02em;white-space:nowrap}
+.navigation-list__link{display:flex;align-items:center;min-height:36px;padding:0 12px;border-radius:6px;color:var(--text);text-decoration:none;font-size:15px;font-weight:500}
+.navigation-list__link:hover{background:var(--hover);color:var(--text)}
+.navigation-list__link[aria-current="true"]{background:var(--sel);color:var(--ink);font-weight:700;border-radius:0 6px 6px 0;box-shadow:inset 3px 0 0 var(--p)}
+.tk-dlg-body{padding:16px 64px 24px 24px;overflow:hidden;display:flex;flex-direction:column;gap:24px;background:var(--s)}
+.tk-sec{display:flex;flex-direction:column;gap:0}
+.tk-sec h3{margin:0;font:700 17px/1.25 'Figtree',system-ui,sans-serif;color:var(--ink);letter-spacing:-0.01em}
+.app-settings-section__content{display:flex;flex-direction:column;gap:0;margin-top:4px}
+.app-settings-section__subtitle{margin:14px 0 6px;font:600 14px/1.3 'Figtree',system-ui,sans-serif;color:var(--ink)}
+.editable-text-field{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;column-gap:4px;min-height:44px;padding:0 0 0 12px;border:1px solid var(--field);border-radius:6px;background:var(--s);max-width:560px;box-sizing:border-box}
+.editable-text-field__output{font-size:15px;color:var(--ink);line-height:1.4;padding:8px 0}
+.tk-radio{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;color:var(--text);cursor:pointer}
+.tk-radio .r{width:20px;height:20px;border-radius:50%;border:2px solid var(--field);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--s)}
+.tk-radio[aria-checked="true"] .r{border-color:var(--p);background:var(--p)}
+.tk-radio[aria-checked="true"] .r::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--on-p)}
+.tk-radio[aria-checked="true"]{color:var(--ink);font-weight:600}
+.tk-switch{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;font-size:15px;color:var(--text);max-width:560px}
+.tk-switch .t{display:flex;flex-direction:column;gap:2px}
+.tk-switch .t span{font-size:13px;color:var(--muted)}
+.tk-sw{position:relative;width:44px;height:24px;border-radius:999px;border:2px solid var(--field);background:var(--s);box-sizing:border-box;flex:none;cursor:pointer;padding:0}
+.tk-sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--field)}
+.tk-sw[aria-checked="true"]{background:var(--p);border-color:var(--p)}
+.tk-sw[aria-checked="true"]::after{left:auto;right:2px;background:var(--on-p)}
+.tk-sw::before{content:"";position:absolute;inset:-10px 0}
+/* phone: the navigation is a drawer over the conversation (NcAppNavigation under 1024 px), drawn full width */
+.tk[data-phone="true"]{min-height:0;flex:1 1 auto}
+.tk[data-phone="true"] .tk-nav{position:absolute;inset:0;width:100%;z-index:3;border-right:0}
+.tk[data-phone="true"] .tk-stream{padding:12px 0 4px}
+.tk[data-phone="true"] .tk-msg,.tk[data-phone="true"] .tk-day,.tk[data-phone="true"] .tk-sys{padding-left:12px;padding-right:12px;margin-left:12px;margin-right:12px}
+.tk[data-phone="true"] .tk-msg{padding:0;}
+.tk[data-phone="true"] .tk-bub{max-width:100%}
+.tk[data-phone="true"] .tk-compose{padding:8px 8px 12px}
+.tk[data-phone="true"] .tk-top{min-height:56px;padding:6px 8px 6px 4px;gap:6px}
+.tk[data-phone="true"] .tk-top h1{font-size:16px}
+.tk[data-phone="true"] .tk-top .acts{gap:0}
+@media (prefers-reduced-motion:reduce){.tk *{transition:none!important}}
+</style>
+</helmet>
+<div class="tk" data-dark="{{ dark }}" data-phone="{{ phone }}" data-side="{{ side }}">
+
+  <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
+  <nav class="tk-nav app-navigation__content" aria-label="Gesprekkenlijst">
+    <div class="navigation-top">
+      <div class="new-conversation">
+        <label class="tk-search search-box">
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoek gesprekken of personen</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+          <input type="search" placeholder="{{ searchLabel }}">
+        </label>
+        <button type="button" class="tk-ib filters is-focus" aria-label="Filter gesprekken" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z"></path></svg></button>
+        <button type="button" class="tk-ib actions" aria-label="Nieuw gesprek" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></button>
+      </div>
+      <a href="#" class="tk-side-link left-sidebar-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z"></path></svg>Startpagina</a>
+      <a href="#" class="tk-side-link left-sidebar-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17,12V3A1,1 0 0,0 16,2H3A1,1 0 0,0 2,3V17L6,13H16A1,1 0 0,0 17,12M21,6H19V15H6V17A1,1 0 0,0 7,18H18L22,22V7A1,1 0 0,0 21,6Z"></path></svg>Lijnen</a>
+    </div>
+    <ul class="app-navigation-list" style="margin: 0; padding: 0 8px; list-style: none; display: flex; flex-direction: column; gap: 0">
+      <sc-for list="{{ convs }}" as="c" hint-placeholder-count="7">
+        <li class="conversation"><a href="{{ c.href }}" class="tk-conv list-item" aria-current="{{ c.current }}" data-unread="{{ c.unread }}">
+          <span class="tk-avatar conversation-icon {{ c.avCls }}" style="width: 40px; height: 46px">{{ c.initials }}</span>
+          <span class="list-item-content" style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span class="n list-item-content__name">{{ c.name }}</span><span class="m list-item-content__subname">{{ c.last }}</span></span>
+          <span class="r list-item-content__details"><span class="time list-item-details__details">{{ c.when }}</span><sc-if value="{{ c.hasCount }}" hint-placeholder-val="{{ false }}"><span class="tk-count counter-bubble__counter {{ c.countCls }}">{{ c.count }}</span></sc-if></span>
+        </a></li>
+      </sc-for>
+    </ul>
+    <div class="tk-nav-foot navigation-bottom">
+      <a href="#" class="tk-side-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"></path></svg>App instellingen</a>
+    </div>
+  </nav>
+  </sc-if>
+
+  <sc-if value="{{ showMain }}" hint-placeholder-val="{{ true }}">
+  <main id="inhoud" class="tk-main main-view" aria-label="Gesprek Upgrade Zuiddrecht">
+    <div class="tk-top top-bar">
+      <button type="button" class="tk-ib app-navigation-toggle" aria-label="Gesprekkenlijst tonen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z"></path></svg></button>
+      <a href="#" class="top-bar__icon-wrapper" aria-label="UZ, gespreksinstellingen van Upgrade Zuiddrecht"><span class="tk-avatar p conversation-icon" style="width: 40px; height: 46px">UZ</span></a>
+      <a href="#" class="who conversation-header">
+        <h1 class="title">Upgrade Zuiddrecht</h1>
+        <p class="d description" style="margin: 0">Nextcloud 34 op donderdag 18 december, 20:00. Het draaiboek staat in Bestanden.</p>
+      </a>
+      <div class="acts top-bar__wrapper">
+        <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+          <button type="button" class="tk-cbtn g i upcoming-meeting" aria-label="Volgende vergadering"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z"></path></svg></button>
+          <button type="button" class="tk-cbtn join-call"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"></path></svg>Start oproep</button>
+          <button type="button" class="tk-ib" aria-label="Gespreksinstellingen en meer" aria-haspopup="menu" aria-expanded="{{ settingsOpen }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button>
+        </sc-if>
+        <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+          <button type="button" class="tk-ib p join-call" aria-label="Start oproep" style="width: 40px; height: 40px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62,10.79C8.06,13.62 10.38,15.94 13.21,17.38L15.41,15.18C15.69,14.9 16.08,14.82 16.43,14.93C17.55,15.3 18.75,15.5 20,15.5A1,1 0 0,1 21,16.5V20A1,1 0 0,1 20,21A17,17 0 0,1 3,4A1,1 0 0,1 4,3H7.5A1,1 0 0,1 8.5,4C8.5,5.25 8.7,6.45 9.07,7.57C9.18,7.92 9.1,8.31 8.82,8.59L6.62,10.79Z"></path></svg></button>
+          <button type="button" class="tk-ib" aria-label="Meer" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button>
+        </sc-if>
+      </div>
+    </div>
+
+    <div class="tk-stream scroller messages-list__scroller" role="region" aria-label="Berichten">
+      <ul class="scroller__content" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px">
+      <li class="tk-sys wrapper wrapper--system"><span class="message-main__text system-message">Je hebt <span class="mention">Jules Bakker</span> en <span class="mention">Sam Pieters</span> toegevoegd</span></li>
+
+      <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+      <li class="tk-msg wrapper">
+        <div class="messages__avatar-wrapper"><span class="tk-avatar messages__avatar" style="width: 32px; height: 37px; font-size: 11px">JB</span></div>
+        <div class="messages__content">
+          <p class="by messages__author">Jules Bakker</p>
+          <div class="tk-bub message-body">
+            <div class="message-main__text rich-text--wrapper-markdown">
+            <p>De upgrade van Zuiddrecht staat voor <strong>donderdag 18 december, 20:00</strong>. Dit is de volgorde:</p>
+            <ol>
+              <li>Back-up van de database en de bestanden</li>
+              <li>Nextcloud 33.0.4 naar 34.0.2</li>
+              <li>Dossiq en Open Register bijwerken</li>
+              <li>Controle met Fatima op vrijdag</li>
+            </ol>
+            </div>
+            <span class="info message-main__info"><span class="date">16:40</span></span>
+          </div>
+        </div>
+      </li>
+      </sc-if>
+
+      <li class="tk-msg wrapper">
+        <div class="messages__avatar-wrapper"><span class="tk-avatar messages__avatar" style="width: 32px; height: 37px; font-size: 11px">SP</span></div>
+        <div class="messages__content">
+          <p class="by messages__author">Sam Pieters</p>
+          <div class="tk-bub message-body">
+            <div class="message-main__text rich-text--wrapper-markdown">
+            <blockquote class="tk-quote"><strong>Jules Bakker</strong>Controle met Fatima op vrijdag</blockquote>
+            <p>Vrijdag 9:00 past. Ik neem de koppeling met het zaaksysteem voor mijn rekening.</p>
+            </div>
+            <span class="info message-main__info"><span class="date">16:52</span></span>
+          </div>
+        </div>
+      </li>
+
+      <li class="tk-day messages-date"><span class="messages-date__text" role="heading" aria-level="3">Vandaag, 16 december</span></li>
+
+      <li class="tk-msg me wrapper outgoing">
+        <div class="messages__avatar-wrapper"><span class="tk-avatar p messages__avatar" style="width: 32px; height: 37px; font-size: 11px">NV</span></div>
+        <div class="messages__content">
+          <div class="tk-bub message-body">
+            <div class="message-main__text rich-text--wrapper-markdown">
+            <p>Goed plan. Let op deze drie dingen:</p>
+            <ul>
+              <li><strong>Onderhoudsmodus</strong> aan voordat de back-up start</li>
+              <li>De zoekserver heeft 20 GB vrije ruimte nodig</li>
+              <li>Het draaiboek: <a href="#">Draaiboek upgrade Zuiddrecht.md</a></li>
+            </ul>
+            </div>
+            <span class="info message-main__info"><span class="date">08:52</span><span class="message-status all" role="img" aria-label="Gelezen door iedereen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0.41,13.41L6,19L7.41,17.58L1.83,12M22.24,5.58L11.66,16.17L7.5,12L6.07,13.41L11.66,19L23.66,7M18,7L16.59,5.58L10.24,11.93L11.66,13.34L18,7Z"></path></svg></span></span>
+          </div>
+        </div>
+      </li>
+
+      <li class="tk-msg wrapper">
+        <div class="messages__avatar-wrapper"><span class="tk-avatar messages__avatar" style="width: 32px; height: 37px; font-size: 11px">JB</span></div>
+        <div class="messages__content">
+          <p class="by messages__author">Jules Bakker</p>
+          <div class="tk-bub message-body">
+            <div class="message-main__text rich-text--wrapper-markdown">
+            <p>Dit is de controle die ik na de upgrade draai:</p>
+            <p class="rich-text__code-block"><pre class="tk-code">occ upgrade
+occ app:update --all
+occ maintenance:mode --off</pre><button type="button" class="tk-copy rich-text__code-block-button" aria-label="Kopieer de code"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z"></path></svg></button></p>
+            </div>
+            <span class="info message-main__info"><span class="date">09:14</span></span>
+          </div>
+          <div class="tk-react reactions-wrapper" aria-label="Reacties"><button type="button" class="reaction-button" aria-pressed="false" aria-label="🚀 1, raket">🚀 1</button><button type="button" class="reaction-button" aria-pressed="true" aria-label="✅ 2, vinkje, jij ook">✅ 2</button></div>
+        </div>
+      </li>
+
+      <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+      <li class="tk-msg me wrapper outgoing">
+        <div class="messages__avatar-wrapper"><span class="tk-avatar p messages__avatar" style="width: 32px; height: 37px; font-size: 11px">NV</span></div>
+        <div class="messages__content">
+          <div class="tk-bub message-body"><div class="message-main__text rich-text--wrapper-markdown"><p>Top. Ik zet de melding voor de gemeente om 19:30 klaar.</p></div><span class="info message-main__info"><span class="date">09:20</span><span class="message-status" role="img" aria-label="Verzonden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span></span></div>
+        </div>
+      </li>
+      </sc-if>
+      </ul>
+    </div>
+
+    <div class="tk-compose wrapper" role="region" aria-label="Plaats bericht">
+      <form class="new-message-form">
+        <button type="button" class="tk-ib new-message-form__attachments" aria-label="Bestand toevoegen" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg></button>
+        <div class="box new-message-form__input is-focus">
+          <button type="button" class="tk-ib new-message-form__emoji-picker" aria-label="Emoji toevoegen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20M15.5,11A1.5,1.5 0 0,0 17,9.5A1.5,1.5 0 0,0 15.5,8A1.5,1.5 0 0,0 14,9.5A1.5,1.5 0 0,0 15.5,11M8.5,11A1.5,1.5 0 0,0 10,9.5A1.5,1.5 0 0,0 8.5,8A1.5,1.5 0 0,0 7,9.5A1.5,1.5 0 0,0 8.5,11M12,17.5C14.33,17.5 16.31,16.04 17.11,14H6.89C7.69,16.04 9.67,17.5 12,17.5Z"></path></svg></button>
+          <div class="rich-contenteditable__input" role="textbox" aria-multiline="true" aria-label="Je bericht" contenteditable="true">{{ draft }}</div>
+        </div>
+        <button type="button" class="tk-ib" aria-label="Meer opties" aria-haspopup="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button>
+        <button type="submit" class="tk-ib p new-message-form__send" aria-label="Verstuur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"></path></svg></button>
+      </form>
+    </div>
+  </main>
+  </sc-if>
+
+  <sc-if value="{{ showSide }}" hint-placeholder-val="{{ false }}">
+  <aside class="tk-aside app-sidebar" aria-label="Gespreksdetails">
+    <div class="tk-aside-head app-sidebar-header">
+      <h2 class="content__name">Upgrade Zuiddrecht</h2>
+      <button type="button" class="tk-ib" aria-label="Berichten zoeken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg></button>
+      <button type="button" class="tk-x app-sidebar__close" aria-label="Zijbalk sluiten"><span class="i"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span></button>
+    </div>
+    <div class="tk-tabs app-sidebar-tabs__nav" role="tablist" aria-label="Gespreksdetails">
+      <button type="button" role="tab" class="tk-tab" id="tab-button-participants" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg>Deelnemers (4)</button>
+      <button type="button" role="tab" class="tk-tab is-focus" id="tab-button-shared-items" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22,4H14L12,2H6A2,2 0 0,0 4,4V16A2,2 0 0,0 6,18H22A2,2 0 0,0 24,16V6A2,2 0 0,0 22,4M2,6H0V11H0V20A2,2 0 0,0 2,22H20V20H2V6Z"></path></svg>Gedeelde objecten</button>
+    </div>
+    <section class="tk-pane app-sidebar__tab" id="tab-participants" role="tabpanel">
+      <div class="search-form">
+        <label class="tk-search search-box" style="height: 40px">
+          <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken naar of toevoegen van deelnemers</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" style="top: 12px"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+          <input type="search" placeholder="Zoek of voeg deelnemers toe">
+        </label>
+        <button type="button" class="tk-cbtn g i" aria-label="Toetsenbord openen om te bellen" style="height: 40px; width: 40px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,19A2,2 0 0,1 14,21A2,2 0 0,1 12,23A2,2 0 0,1 10,21A2,2 0 0,1 12,19M12,13A2,2 0 0,1 14,15A2,2 0 0,1 12,17A2,2 0 0,1 10,15A2,2 0 0,1 12,13M12,7A2,2 0 0,1 14,9A2,2 0 0,1 12,11A2,2 0 0,1 10,9A2,2 0 0,1 12,7M12,1A2,2 0 0,1 14,3A2,2 0 0,1 12,5A2,2 0 0,1 10,3A2,2 0 0,1 12,1M6,7A2,2 0 0,1 8,9A2,2 0 0,1 6,11A2,2 0 0,1 4,9A2,2 0 0,1 6,7M6,1A2,2 0 0,1 8,3A2,2 0 0,1 6,5A2,2 0 0,1 4,3A2,2 0 0,1 6,1M6,13A2,2 0 0,1 8,15A2,2 0 0,1 6,17A2,2 0 0,1 4,15A2,2 0 0,1 6,13M18,7A2,2 0 0,1 20,9A2,2 0 0,1 18,11A2,2 0 0,1 16,9A2,2 0 0,1 18,7M18,1A2,2 0 0,1 20,3A2,2 0 0,1 18,5A2,2 0 0,1 16,3A2,2 0 0,1 18,1M18,13A2,2 0 0,1 20,15A2,2 0 0,1 18,17A2,2 0 0,1 16,15A2,2 0 0,1 18,13Z"></path></svg></button>
+      </div>
+      <ul style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column">
+        <sc-for list="{{ people }}" as="p" hint-placeholder-count="4">
+          <li class="participant"><a href="#" class="tk-part list-item">
+            <span class="tk-av avatar-wrapper"><span class="tk-avatar {{ p.avCls }}" style="width: 40px; height: 46px">{{ p.initials }}</span><span class="ring" aria-hidden="true"></span><span class="dot user-status-icon" style="background: {{ p.dot }}" aria-hidden="true"></span></span>
+            <span class="list-item-content" style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span class="n participant__user"><span class="participant__user-name">{{ p.name }}</span><sc-if value="{{ p.isMod }}" hint-placeholder-val="{{ true }}"><span class="tk-mod participant__user-badge">(moderator)</span></sc-if></span>
+              <span class="st participant__status">{{ p.status }}</span>
+            </span>
+            <button type="button" class="tk-ib" aria-label="Acties voor {{ p.name }}" style="width: 40px; height: 40px"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button>
+          </a></li>
+        </sc-for>
+      </ul>
+    </section>
+  </aside>
+  </sc-if>
+
+  <sc-if value="{{ showSettings }}" hint-placeholder-val="{{ false }}">
+  <div class="tk-dim" aria-hidden="true"></div>
+  <div class="tk-dlg-layer">
+    <div class="tk-dlg modal-container" role="dialog" aria-modal="true" aria-labelledby="tk-dlg-title">
+      <nav class="tk-dlg-nav app-settings__navigation" aria-label="Instellingen navigatie">
+        <h2 id="tk-dlg-title" class="app-settings__title">Gespreksinstellingen</h2>
+        <ul class="navigation-list" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px">
+          <sc-for list="{{ sections }}" as="s" hint-placeholder-count="9"><li><a href="#" class="navigation-list__link" aria-current="{{ s.current }}">{{ s.label }}</a></li></sc-for>
+        </ul>
+      </nav>
+      <div class="tk-dlg-body app-settings__content">
+        <section class="tk-sec app-settings-section" aria-labelledby="tk-s1">
+          <h3 id="tk-s1" class="app-settings-section__name">Basisinformatie</h3>
+          <div class="app-settings-section__content">
+            <h4 class="app-settings-section__subtitle">Naam</h4>
+            <div class="editable-text-field"><span class="editable-text-field__output">Upgrade Zuiddrecht</span><button type="button" class="tk-ib editable-text-field__edit" aria-label="Naam bewerken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg></button></div>
+            <h4 class="app-settings-section__subtitle">Omschrijving</h4>
+            <div class="editable-text-field"><span class="editable-text-field__output">Nextcloud 34 op <strong>donderdag 18 december, 20:00</strong>. Het draaiboek staat in <a href="#">Bestanden</a>.</span><button type="button" class="tk-ib editable-text-field__edit" aria-label="Omschrijving bewerken"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg></button></div>
+          </div>
+        </section>
+        <section class="tk-sec app-settings-section" aria-labelledby="tk-s2">
+          <h3 id="tk-s2" class="app-settings-section__name">Persoonlijk</h3>
+          <div class="app-settings-section__content">
+            <h4 class="app-settings-section__subtitle">Meldingen</h4>
+            <div role="radiogroup" aria-label="Meldingen" style="display: flex; flex-direction: column">
+              <span class="tk-radio checkbox-radio-switch" role="radio" tabindex="0" aria-checked="true"><span class="r"></span>Alle berichten</span>
+              <span class="tk-radio checkbox-radio-switch" role="radio" tabindex="-1" aria-checked="false"><span class="r"></span>Alleen als iemand je noemt</span>
+              <span class="tk-radio checkbox-radio-switch" role="radio" tabindex="-1" aria-checked="false"><span class="r"></span>Uit</span>
+            </div>
+            <div class="tk-switch checkbox-radio-switch-switch"><span class="t">Melding bij een oproep<span>Ook als de oproep start terwijl Talk dicht is.</span></span><button type="button" role="switch" class="tk-sw" aria-checked="true" aria-label="Melding bij een oproep"></button></div>
+          </div>
+        </section>
+      </div>
+      <button type="button" class="tk-x modal-container__close" style="--hex: 36px; position: absolute; top: 12px; right: 12px" aria-label="Sluiten"><span class="i"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true" style="width: 20px; height: 20px"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span></button>
+    </div>
+  </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"side":{"editor":"text","default":""},"dark":{"editor":"text","default":""},"phone":{"editor":"text","default":""},"settings":{"editor":"text","default":""},"view":{"editor":"text","default":"chat"},"$preview":{"width":1440,"height":836}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const yes = (v) => String(v ?? '') === 'ja' || String(v ?? '') === 'open' || String(v ?? '') === 'true';
+    const dark = yes(this.props.dark), phone = yes(this.props.phone), side = yes(this.props.side), settings = yes(this.props.settings);
+    const view = String(this.props.view ?? 'chat');
+    const conv = ([name, initials, last, when, count, kind, current]) => ({
+      name, initials, last, when, href: '#',
+      current: current ? 'page' : 'false',
+      unread: count ? 'true' : 'false', hasCount: !!count, count: count === '@' ? '@' : String(count ?? ''),
+      countCls: count === '@' ? 'at' : '',
+      avCls: kind === 'group' ? 'p' : ''
+    });
+    const person = ([name, initials, status, dot, mod, you, group]) => ({ name, initials, status, dot, isMod: !!mod, isYou: !!you, avCls: group ? 'p' : '' });
+    const ok = dark ? '#7daa7c' : '#3d7c3a', away = dark ? '#fab29c' : '#c64e0b', off = '#8095bd';
+    return {
+      dark: dark ? 'true' : 'false', phone: phone ? 'true' : 'false', side: side ? 'true' : 'false',
+      isPhone: phone, isDesktop: !phone,
+      showNav: !phone || view === 'list', showMain: true, showSide: side && !phone, showSettings: settings && !phone,
+      sideOpen: side ? 'true' : 'false', settingsOpen: settings ? 'true' : 'false',
+      placeholder: phone ? 'Schrijf een bericht' : 'Schrijf een bericht, @ om iemand te noemen',
+      searchLabel: phone ? 'Zoek gesprekken of personen' : 'Zoek gesprekken',
+      convs: [
+        ['Upgrade Zuiddrecht', 'UZ', 'Jules: Dit is de controle die ik na de upgrade draai', '09:14', 0, 'group', true],
+        ['Jules Bakker', 'JB', 'Kun je het draaiboek nog eens nalezen?', '08:30', 2],
+        ['Team dienstverlening', 'TD', 'Sam: Kwartaalgesprek Zuiddrecht op 14 januari', 'di', 0, 'group'],
+        ['Open Gemeenten', 'OG', 'Joris: @Noor zien we jullie op de meetup?', 'di', '@', 'group'],
+        ['Fatima el Idrissi', 'FI', 'Dank, tot donderdag', 'di', 0],
+        ['Sam Pieters', 'SP', 'De storing van 26 november is afgesloten', '9 dec', 0],
+        ['Portaliq fase 2', 'PF', 'Jij: De schermen staan op identity.conduction.nl', '4 dec', 0, 'group']
+      ].map(conv),
+      people: [
+        ['Noor de Vries', 'NV', 'Online', ok, true, true],
+        ['Jules Bakker', 'JB', 'In gesprek tot 10:00', away, true],
+        ['Sam Pieters', 'SP', 'Online', ok],
+        ['Fatima el Idrissi', 'FI', 'Gemeente Zuiddrecht, offline', off]
+      ].map(person),
+      sections: ['Basisinformatie', 'Persoonlijk', 'Beheer', 'Vergadering', 'Rechten', 'Live transcriptie', 'Aparte vergaderruimtes', 'Bots', 'Gevarenzone'].map((label, i) => ({ label, current: i === 0 ? 'true' : 'false' })),
+      draft: phone ? 'Top, ik zet de melding klaar.' : 'Top. Ik zet de melding voor de gemeente om 19:30 klaar.'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: inloggen op het klantportaal, op het hexraster dat klopt als een hart, op een telefoon van 390 breed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.sc-board{width:100%}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 20px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 16px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer;width:100%}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-field{height:48px;box-sizing:border-box;padding:0 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 16px 'Figtree',system-ui,sans-serif;color:#0a172f;width:100%}
+.cn-pw{position:relative;display:block}
+.cn-pw .cn-field{padding-right:52px}
+.cn-eye{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;border-radius:6px;background:#ffffff;color:#4d69a4;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.cn-eye:hover{background:#eef2f8;color:#21468b}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#0a172f}
+.cn-check{display:inline-flex;align-items:center;gap:10px;font-size:15px;color:#152d5c}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid #21468b;border-radius:4px;background:#21468b;color:#ffffff;display:inline-flex;align-items:center;justify-content:center}
+/* "Nog geen account?" stands in the left column, in the brand side's light type on the grid (Ruben 21 Dec:
+   "move all the explaining text to the left"); the card keeps only the form, like the workplace card. */
+.cn-help{display:flex;flex-direction:column;gap:6px;max-width:520px;font-size:16px;line-height:1.5;color:#dce3f0}
+.cn-help h3{font:700 16px 'Figtree',system-ui,sans-serif;color:#ffffff;margin:0}
+.cn-help p{margin:0}
+.cn-help a{font-weight:600;color:#ffffff;text-decoration:underline}
+.cn-help a:hover{color:#ffffff}
+.cn-foot{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;font-size:13px;color:#4d69a4}
+.cn-foot nav{display:flex;flex-wrap:wrap;gap:4px 16px}
+.cn-foot a{text-decoration:none;font-weight:500}
+.cn-lang{display:inline-flex;gap:4px;align-items:center}
+.cn-lang [aria-current]{font-weight:700;color:#0a172f}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500}
+/* The page is the workplace sign-in (SignInAnimated): the hex grid is the ground of the whole page and beats
+   from the emblem cell at --hw-ox/--hw-oy, the wordmark hangs next to it. The welcome block for the client sits
+   low on the left, the white form card on the grid at the right. No site header, no site footer. */
+.cn-login{position:relative;overflow:hidden;background:#21468b;color:#ffffff;min-height:max(900px,100svh);display:flex;flex-direction:column;box-sizing:border-box;--hw-ox:100px;--hw-oy:84px;--hw-fade-radius:1000}
+.cn-lockup{position:absolute;left:calc(var(--hw-ox) + 50px);top:var(--hw-oy);transform:translateY(-50%);display:flex;align-items:center}
+.cn-lockup img{height:28px;width:auto;display:block}
+.cn-split{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;padding:160px 64px 48px;box-sizing:border-box;align-items:stretch}
+.cn-brand{display:flex;flex-direction:column;justify-content:flex-end;gap:32px;min-width:0}
+.cn-pitch{display:flex;flex-direction:column;gap:20px;max-width:520px}
+.cn-points{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.cn-li{display:flex;align-items:center;gap:12px;font-size:16px;line-height:1.4;color:#dce3f0}
+.cn-li strong{color:#ffffff;font-weight:600}
+.cn-trust{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;color:#dce3f0}
+.cn-trust span{display:inline-flex;align-items:center;gap:8px}
+.cn-wellside{display:flex;align-items:center;justify-content:center}
+.cn-well{position:relative;width:100%;max-width:440px;box-sizing:border-box;background:#ffffff;color:#152d5c;border-radius:10px;padding:40px 40px 24px;box-shadow:0 1px 2px rgba(10,23,47,0.18),0 24px 48px -16px rgba(10,23,47,0.45);display:flex;flex-direction:column;gap:20px}
+.cn-well form{display:flex;flex-direction:column;gap:20px}
+.cn-well .cn-foot{padding-top:16px;border-top:1px solid #dce3f0}
+@media (max-width:760px){
+  .cn-login{--hw-ox:48px;--hw-oy:52px;--hw-fade-radius:560;min-height:max(844px,100svh)}
+  .cn-lockup{left:calc(var(--hw-ox) + 44px)}
+  .cn-lockup img{height:22px}
+  .cn-split{grid-template-columns:1fr;gap:24px;padding:112px 16px 24px;align-items:start}
+  .cn-brand{justify-content:flex-start;gap:16px}
+  .cn-pitch{gap:12px}
+  .cn-pitch h1{font-size:30px !important}
+  .cn-pitch .cn-lede{font-size:16px !important}
+  .cn-points,.cn-brand .cn-trust{display:none}
+  .cn-well{max-width:none;padding:28px 20px 16px;gap:16px}
+  .cn-well form{gap:16px}
+  .cn-trust-bottom{display:flex !important}
+}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+</helmet>
+<div class="cn-login" style="font-family: 'Figtree', system-ui, sans-serif">
+  <dc-import name="HexWave" right="2000" uid="ptlogin" hint-size="100%,900px"></dc-import>
+  <div class="cn-lockup">
+    <img src="/_blob/cn-logo-wit" data-sc-logo="logo-wit" alt="Conduction">
+  </div>
+  <div class="cn-split">
+    <section class="cn-brand" aria-label="Over Mijn Conduction">
+      <div class="cn-pitch">
+        <p class="cn-eyebrow" style="color: #dce3f0"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>Mijn Conduction</p>
+        <h1 class="cn-h" style="font-size: 44px; color: #ffffff">Je omgeving, je tickets en je afspraken op één plek.</h1>
+        <p class="cn-lede" style="margin: 0; font-size: 18px; line-height: 1.55; color: #dce3f0">Het portaal voor klanten van Conduction. Zie wat er draait, vraag hulp en volg elke afspraak.</p>
+      </div>
+      <ul class="cn-points">
+        <sc-for list="{{ points }}" as="p" hint-placeholder-count="3">
+          <li class="cn-li"><span class="cn-hex" style="width: 24px; height: 28px; background: #ffffff; color: #21468b"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ p.icon }}"></path></svg></span><span><strong>{{ p.title }}</strong> {{ p.text }}</span></li>
+        </sc-for>
+      </ul>
+      <section class="cn-help" aria-labelledby="cn-help-title">
+        <h3 id="cn-help-title">Nog geen account?</h3>
+        <p>Is je organisatie klant? Dan zet de beheerder van je organisatie je erbij, op de pagina Team. Of vraag het ons, dan regelen wij het.</p>
+        <p>Nog geen klant? <a href="https://www.conduction.nl/contact/">Neem contact met ons op</a>.</p>
+      </section>
+      <div class="cn-trust cn-mono">
+        <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>ISO 27001</span>
+        <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>NEN 7510</span>
+        <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Gehost in Nederland</span>
+      </div>
+    </section>
+    <main id="inhoud" class="cn-wellside">
+      <div class="cn-well">
+        <form>
+          <div style="display: flex; flex-direction: column; gap: 10px">
+            <p class="cn-eyebrow">Inloggen</p>
+            <h2 class="cn-h" style="font-size: 28px">Log in op Mijn Conduction</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #4d69a4">Voor klanten van Conduction.</p>
+          </div>
+          <label class="cn-label">E-mailadres<input type="email" name="email" autocomplete="email" class="cn-field" value="f.elidrissi@zuiddrecht.nl"></label>
+          <label class="cn-label"><span style="display: flex; justify-content: space-between"><span>Wachtwoord</span><a href="#" style="font-weight: 500; font-size: 14px; text-decoration: none">Wachtwoord vergeten?</a></span><span class="cn-pw"><input type="password" name="password" autocomplete="current-password" class="cn-field" value="••••••••••••"><button type="button" class="cn-eye" aria-label="Toon wachtwoord"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"></path></svg></button></span></label>
+          <button type="submit" class="cn-btn">Inloggen<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></button>
+        </form>
+        <div role="contentinfo" class="cn-foot">
+          <nav aria-label="Voet"><a href="#">Privacy</a><a href="#">Toegankelijkheid</a><a href="#">Hulp</a></nav>
+          <span class="cn-lang" aria-label="Taal"><a href="#" aria-current="true" lang="nl">NL</a><span aria-hidden="true">·</span><a href="#" lang="en">EN</a></span>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div class="cn-trust cn-trust-bottom cn-mono" style="position: relative; display: none; justify-content: center; padding: 0 16px 24px; text-align: center">
+    <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>ISO 27001</span>
+    <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>NEN 7510</span>
+    <span><span class="cn-hex" style="width: 10px; height: 12px; background: #ffffff"></span>Gehost in Nederland</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      points: [
+        { title: 'Zie wat er draait.', text: 'Apps, versies en uptime van je omgeving.', icon: 'M4 5h16v10H4zM2 17h20v2H2z' },
+        { title: 'Vraag hulp.', text: 'Elk ticket met een afspraak over de reactietijd.', icon: 'M20,2H4A2,2 0 0,0 2,4V22L6,18H20A2,2 0 0,0 22,16V4A2,2 0 0,0 20,2Z' },
+        { title: 'Alles op papier.', text: 'Contract, SLA en facturen in één map.', icon: 'M6,2c-1.1,0-2,.9-2,2v16c0,1.1.9,2,2,2h12c1.1,0,2-.9,2-2v-12l-6-6H6M6,4h7v5h5v11H6V4M8,12v2h8v-2h-8M8,16v2h5v-2h-5Z' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

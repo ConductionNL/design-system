@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Mijn Office EU: documenten en facturen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#175cd3}a:hover{color:#1570ef}
+.o-h{font-family:'Montserrat',system-ui,sans-serif;color:#020434;font-weight:600;margin:0;line-height:1.2}
+.o-card{background:#ffffff;border:1px solid #e4e4ef;border-radius:16px;box-sizing:border-box}
+.o-btn,.o-btn-2,.o-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:8px;font:600 14px 'Montserrat',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.o-btn{border:1px solid #1570ef;background:#1570ef;color:#ffffff}.o-btn:hover{background:#175cd3}
+.o-btn-2{border:1px solid #717680;background:#ffffff;color:#181d27}
+.o-btn-3{border:1px solid transparent;background:transparent;color:#175cd3;height:36px;padding:0 10px}
+.o-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#f5f5f5;color:#2e2e39;font-size:12px;font-weight:500;white-space:nowrap;line-height:18px}
+.o-chip-blue{background:#eff8ff;color:#175cd3}.o-chip-ok{background:#ecfdf3;color:#008138}.o-chip-warn{background:#fffaeb;color:#b54708}
+.o-tag{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 7px 0 10px;box-sizing:border-box;border-radius:5px;background:#ffe600;color:#020434;font-size:11px;font-weight:700;line-height:1;white-space:nowrap}
+.o-tag::before{content:"";position:absolute;left:-3px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--n,#ffffff)}
+.o-tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px;margin-right:24px;font-size:14px;font-weight:500;color:#2e2e39;text-decoration:none;border-bottom:2px solid transparent}
+.o-tab[aria-selected="true"]{color:#175cd3;font-weight:600;border-bottom-color:#1570ef}
+.o-doc{display:grid;grid-template-columns:40px minmax(0,1.5fr) 130px 100px 120px 200px;gap:16px;align-items:center;padding:14px 24px;border-top:1px solid #e9eaeb;text-decoration:none;color:#181d27}
+.o-doc>span:last-child{justify-content:flex-end}
+.o-doc:hover{background:#f9f9f9}
+.o-doc .t{font-size:15px;font-weight:600}
+.o-doc .m{font-size:13px;color:#535862}
+.o-ico{width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+.o-side{display:flex;flex-direction:column;gap:2px}
+.o-side>a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:500;color:#2e2e39;text-decoration:none}
+.o-side>a[aria-current="page"]{background:#eff8ff;color:#175cd3;font-weight:600}
+</style>
+</helmet>
+<div style="font-family: 'Montserrat', system-ui, sans-serif; color: #181d27; background: #f9f9f9; min-height: 1320px; display: flex; flex-direction: column">
+  <dc-import name="PtHeader" signed-in="{{ true }}" active="Documenten" hint-size="100%,128px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; max-width: 1212px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 40px 24px 64px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 class="o-h" style="font-size: 36px">Documenten en facturen</h1>
+        <span style="font-size: 16px; color: #2e2e39">Alles wat Office EU en Architectenbureau Lindt met elkaar deelden: facturen, het contract, de verwerkersovereenkomst en de migratierapporten.</span>
+      </div>
+      <div style="display: flex; gap: 10px"><a href="#" class="o-btn-2">Alles downloaden</a><a href="#" class="o-btn">Document delen</a></div>
+    </div>
+    <div style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start">
+      <nav aria-label="Mappen" class="o-card o-side" style="padding: 12px">
+        <sc-for list="{{ folders }}" as="f" hint-placeholder-count="5">
+          <a href="#" aria-current="{{ f.current }}">{{ f.label }}<sc-if value="{{ f.hasBadge }}" hint-placeholder-val="{{ false }}"><span class="o-tag" style="--n: {{ f.bg }}">{{ f.badge }}</span></sc-if><sc-if value="{{ f.plain }}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; color: #535862">{{ f.count }}</span></sc-if></a>
+        </sc-for>
+        <div style="margin: 10px 12px 4px; padding-top: 12px; border-top: 1px solid #e9eaeb; font-size: 13px; color: #535862; line-height: 1.5">Documenten blijven zeven jaar bewaard, in het datacenter Amsterdam. <a href="#">Bewaartermijnen</a></div>
+      </nav>
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <section class="o-card" style="overflow: hidden">
+          <div style="padding: 16px 24px 0; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e9eaeb">
+            <div role="tablist" aria-label="Soort" style="display: flex"><a href="#" role="tab" class="o-tab" aria-selected="true">Facturen<span class="o-tag">1</span></a><a href="#" role="tab" class="o-tab" aria-selected="false">Betaald<span class="o-chip">1</span></a></div>
+            <span style="font-size: 13px; color: #535862">Betaal via automatische incasso of iDEAL</span>
+          </div>
+          <sc-for list="{{ invoices }}" as="i" hint-placeholder-count="2">
+            <a href="#" class="o-doc">
+              <span class="o-ico" style="background: #eff8ff; color: #1570ef"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20M9,13V19H7V13H9M15,15V19H13V15H15M12,11V19H10V11H12Z"></path></svg></span>
+              <span style="display: flex; flex-direction: column; gap: 3px"><span class="t">{{ i.title }}</span><span class="m">{{ i.meta }}</span></span>
+              <span class="m" style="color: #2e2e39">{{ i.period }}</span>
+              <strong style="font-variant-numeric: tabular-nums">{{ i.amount }}</strong>
+              <span class="o-chip {{ i.cls }}">{{ i.status }}</span>
+              <span style="display: flex; gap: 4px"><sc-if value="{{ i.open }}" hint-placeholder-val="{{ false }}"><span class="o-btn" style="height: 36px; padding: 0 14px; font-size: 13px">Betaal met iDEAL</span></sc-if><span class="o-btn-3">Pdf</span></span>
+            </a>
+          </sc-for>
+        </section>
+        <section class="o-card" style="overflow: hidden">
+          <div style="padding: 18px 24px 14px; display: flex; align-items: center; justify-content: space-between"><h2 class="o-h" style="font-size: 20px">Contract en afspraken</h2><span style="font-size: 13px; color: #535862">getekend door beide partijen</span></div>
+          <sc-for list="{{ contracts }}" as="d" hint-placeholder-count="3">
+            <a href="#" class="o-doc">
+              <span class="o-ico" style="background: #f5f5f5; color: #020434"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"></path></svg></span>
+              <span style="display: flex; flex-direction: column; gap: 3px"><span class="t">{{ d.title }}</span><span class="m">{{ d.meta }}</span></span>
+              <span class="m" style="color: #2e2e39">{{ d.date }}</span>
+              <span class="m">{{ d.size }}</span>
+              <span class="o-chip {{ d.cls }}">{{ d.status }}</span>
+              <span class="o-btn-3">Pdf</span>
+            </a>
+          </sc-for>
+        </section>
+        <section class="o-card" style="overflow: hidden">
+          <div style="padding: 18px 24px 14px; display: flex; align-items: center; justify-content: space-between"><h2 class="o-h" style="font-size: 20px">Migratierapporten</h2><a href="PtCase.dc.html" style="font-size: 14px; font-weight: 600">Naar de migratie</a></div>
+          <sc-for list="{{ reports }}" as="d" hint-placeholder-count="3">
+            <a href="#" class="o-doc">
+              <span class="o-ico" style="background: #fffbd1; color: #020434"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h10l3 3-3 3H4zM14 10h6M17 7l3 3-3 3"></path></svg></span>
+              <span style="display: flex; flex-direction: column; gap: 3px"><span class="t">{{ d.title }}</span><span class="m">{{ d.meta }}</span></span>
+              <span class="m" style="color: #2e2e39">{{ d.date }}</span>
+              <span class="m">{{ d.size }}</span>
+              <span class="o-chip {{ d.cls }}">{{ d.status }}</span>
+              <span class="o-btn-3">Pdf</span>
+            </a>
+          </sc-for>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dc-import name="PtFooter" hint-size="100%,380px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const folders = [['Alles', 'page', '9', ''], ['Facturen', 'false', '2', '1'], ['Contract en afspraken', 'false', '3', ''], ['Migratierapporten', 'false', '3', ''], ['Gedeeld door jou', 'false', '1', '']]
+      .map(([label, current, count, badge]) => ({ label, current, count, badge, hasBadge: !!badge, plain: !badge, bg: current === 'page' ? '#eff8ff' : '#ffffff' }));
+    const invoices = [
+      ['Factuur 2026-1203', '24 licenties Business · 25% korting · vervalt 28 dec', 'december 2026', '€ 180,00', 'Open', 'o-chip-warn', true],
+      ['Factuur 2026-1128', '24 licenties Business · eerste maand · betaald 1 dec', 'november 2026', '€ 18,00', 'Betaald', 'o-chip-ok', false]
+    ].map(([title, meta, period, amount, status, cls, open]) => ({ title, meta, period, amount, status, cls, open }));
+    const contracts = [
+      ['Overeenkomst Office EU Business', '24 gebruikers · maandelijks opzegbaar', '28 nov 2026', '340 kB', 'Getekend', 'o-chip-ok'],
+      ['Verwerkersovereenkomst', 'AVG · verwerking in de EU · subverwerkers bijlage A', '2 dec 2026', '520 kB', 'Getekend', 'o-chip-ok'],
+      ['Algemene voorwaarden', 'versie 2026-09', '28 nov 2026', '210 kB', 'Aanvaard', 'o-chip-ok']
+    ].map(([title, meta, date, size, status, cls]) => ({ title, meta, date, size, status, cls }));
+    const reports = [
+      ['Migratierapport ronde 2', 'agenda\'s en contacten compleet · 0 fouten', '11 dec 2026', '1,2 MB', 'Nieuw', 'o-chip-blue'],
+      ['Migratierapport ronde 1', '7.980 bestanden · 24 mailboxen gestart', '5 dec 2026', '980 kB', 'Gelezen', ''],
+      ['Migratieplan Lindt', 'wat verhuist, wanneer, wie doet wat', '28 nov 2026', '640 kB', 'Gelezen', '']
+    ].map(([title, meta, date, size, status, cls]) => ({ title, meta, date, size, status, cls }));
+    return { folders, invoices, contracts, reports };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: een nieuw ticket met soort in het klantportaal in donkere modus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-card-t{background:#eef2f8;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2,.cn-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-btn-3{background:transparent;border-color:transparent;color:#21468b}.cn-btn-3:hover{background:#eef2f8;color:#21468b}
+.cn-field{height:44px;box-sizing:border-box;padding:0 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 15px 'Figtree',system-ui,sans-serif;color:#0a172f;width:100%}
+.cn-field::placeholder{color:#4d69a4}
+.cn-area{width:100%;min-height:110px;box-sizing:border-box;padding:12px 14px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:400 15px/1.5 'Figtree',system-ui,sans-serif;color:#0a172f;resize:vertical}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:#0a172f}
+.cn-help{font-size:13px;font-weight:400;color:#4d69a4}
+.cn-step{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:#4d69a4}
+.cn-step .cn-hex{width:28px;height:32px;background:#dce3f0;color:#1b3a75;font-size:12px;font-weight:700}
+.cn-step[aria-current="step"]{color:#0a172f}
+.cn-step[aria-current="step"] .cn-hex{background:#21468b;color:#ffffff}
+.cn-step.done .cn-hex{background:#3d7c3a;color:#ffffff}
+.cn-step-line{flex:1;height:2px;background:#dce3f0;margin:0 12px}
+.cn-step-line.done{background:#3d7c3a}
+.cn-opt{display:grid;grid-template-columns:20px 1fr;gap:14px;align-items:start;padding:16px 18px;border:1px solid #b6c2dd;border-radius:10px;background:#ffffff;cursor:pointer}
+.cn-opt[aria-checked="true"]{border-color:#21468b;box-shadow:inset 0 0 0 1px #21468b;background:#eef2f8}
+.cn-radio{width:20px;height:20px;box-sizing:border-box;border:2px solid #8095bd;border-radius:10px;background:#ffffff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.cn-opt[aria-checked="true"] .cn-radio{border-color:#21468b}.cn-opt[aria-checked="true"] .cn-radio::after{content:"";width:10px;height:10px;border-radius:5px;background:#21468b}
+.cn-app{display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 8px 12px;border:1px solid #b6c2dd;border-radius:10px;background:#ffffff;color:#152d5c;text-align:center;font-size:13px;font-weight:600;line-height:1.25;cursor:pointer}
+.cn-app .cn-hex{width:48px;height:55px;background:#21468b;color:#ffffff}
+.cn-app[aria-checked="true"]{border-color:#21468b;box-shadow:inset 0 0 0 1px #21468b;background:#eef2f8;color:#0a172f}
+.cn-app[aria-checked="true"] .cn-hex{background:#c64e0b}
+.cn-app[aria-disabled="true"]{color:#4d69a4;cursor:default}
+.cn-app[aria-disabled="true"] .cn-hex{background:#dce3f0;color:#4d69a4}
+.cn-check{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:#152d5c}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid #21468b;border-radius:4px;background:#21468b;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+.cn-tl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column}
+.cn-tl li{position:relative;display:grid;grid-template-columns:20px 1fr;gap:12px;padding-bottom:16px}
+.cn-tl li::before{content:"";position:absolute;left:9px;top:18px;bottom:0;width:2px;background:#dce3f0}
+.cn-tl li:last-child::before{display:none}
+.cn-tl .cn-hex{width:14px;height:16px;margin:2px 3px 0;background:#21468b}
+.cn-head{font-size:16px;font-weight:700;color:#0a172f;margin:0}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.cn-sel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;height:36px;padding:0 10px 0 12px;border:1px solid #8095bd;border-radius:6px;background:#ffffff;font:500 14px 'Figtree',system-ui,sans-serif;color:#0a172f;box-sizing:border-box;min-width:150px;cursor:pointer}
+.cn-pick{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid #8095bd;border-radius:999px;background:#ffffff;font-size:14px;font-weight:500;color:#152d5c;cursor:pointer}
+.cn-pick[aria-checked="true"]{background:#21468b;border-color:#21468b;color:#ffffff;font-weight:600}
+.cn-mx{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;font-weight:500;color:#4d69a4;padding:6px 4px;border-bottom:1px solid #b6c2dd;text-align:center}
+.cn-mxd{padding:7px 4px;border-bottom:1px solid #dce3f0;text-align:center;color:#21468b}
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200 */
+body{background:#0a172f}
+</style>
+</helmet>
+<dc-import name="DarkThemePt" hint-size="0,0"></dc-import>
+<helmet>
+<style>
+/* board-specific dark rules, after the shared DarkTheme parts */
+.cn-d{color:#dce3f0}
+.cn-d :is(a,button,input,select,[tabindex]):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px #0a172f}
+.cn-d .cn-h,.cn-d .cn-head,.cn-d .cn-link{color:#ffffff}
+.cn-d .cn-eyebrow,.cn-d .cn-mono,.cn-d .cn-th{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border-color:#1b3a75}
+.cn-d .cn-btn,.cn-d .cn-btn-2,.cn-d .cn-btn-o{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-btn:hover,.cn-d .cn-btn-2:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-2{background:transparent;color:#dce3f0;border-color:#8095bd}
+.cn-d .cn-btn-o{background:#f36c21;border-color:#f36c21;color:#0a172f}
+.cn-d .cn-btn-o:hover{background:#fab29c;border-color:#fab29c;color:#0a172f}
+.cn-d .cn-field,.cn-d .cn-sel{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-field::placeholder{color:#b6c2dd}
+.cn-d .cn-chip,.cn-d .cn-count{background:#152d5c;color:#dce3f0}
+.cn-d .cn-badge{background:transparent;border-color:#1b3a75;color:#dce3f0!important}
+.cn-d .cn-status{color:#dce3f0!important}
+.cn-d .cn-tab{color:#dce3f0}
+.cn-d .cn-tab[aria-selected="true"]{color:#ffffff;box-shadow:inset 0 -3px 0 #8095bd}
+.cn-d .cn-th,.cn-d .cn-td{border-bottom-color:#1b3a75}
+.cn-d .cn-td{color:#dce3f0}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: #eef2f8"]{background:#0a172f!important}
+.cn-d [style*="border-bottom: 1px solid #b6c2dd"],.cn-d [style*="border-top: 1px solid #b6c2dd"],.cn-d [style*="border: 1px solid #b6c2dd"]{border-color:#1b3a75!important}
+.cn-d [style*="color: #4d69a4"],.cn-d [style*="color: #152d5c"]{color:#b6c2dd!important}
+.cn-d [style*="color: #0a172f"]{color:#ffffff!important}
+.cn-d [style*="color: #833307"]{color:#fab29c!important}
+.cn-d [style*="color: #1b3a75"],.cn-d [style*="color: #2c5a2a"]{color:#dce3f0!important}
+.cn-d [style*="background: #dce3f0"]{background:#152d5c!important;color:#ffffff!important}
+.cn-d span[style*="background: #21468b; color: #ffffff"]{background:#8095bd!important;color:#0a172f!important}
+.cn-d [style*="border-left: 3px solid #21468b"]{border-left-color:#8095bd!important}
+.cn-d .cn-hex[style*="background: #21468b"]{background:#8095bd!important}
+.cn-d .cn-hex[style*="background: #8095bd"]{background:#b6c2dd!important}
+.cn-d .cn-hex[style*="background: #c64e0b"]{background:#f36c21!important}
+.cn-d .cn-hex[style*="background: #ae1c28"]{background:#fab29c!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important}
+.cn-d svg[fill="#4d69a4"]{fill:#b6c2dd}
+.cn-d section[style*="background: #21468b"]{background:#152d5c!important;border:1px solid #1b3a75}
+.cn-d section[style*="background: #21468b"] .cn-hex{background:#f36c21!important;color:#0a172f!important}
+.cn-d .cn-side{color:#dce3f0}
+.cn-d .cn-side[aria-current="page"]{background:#152d5c;color:#ffffff;box-shadow:inset 3px 0 0 #8095bd}
+.cn-d .cn-side[aria-current="page"] .cn-count{background:#8095bd;color:#0a172f}
+.cn-d .cn-ib{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-ib:hover{background:#152d5c;border-color:#b6c2dd;color:#ffffff}
+.cn-d tbody tr:hover>.cn-td{background:#152d5c}
+.cn-d tr:hover .cn-link{color:#ffffff}
+.cn-d .cn-btn-3{color:#dce3f0}
+.cn-d .cn-btn-3:hover{background:#152d5c;color:#ffffff}
+.cn-d .cn-area{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-area::placeholder{color:#b6c2dd}
+.cn-d .cn-bar{background:#152d5c}
+.cn-d .cn-bar>span{background:#8095bd}
+.cn-d .cn-doc{background:#152d5c;border-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-doc h3{color:#ffffff}
+.cn-d .cn-doc [aria-hidden="true"][style*="linear-gradient"]{background:linear-gradient(rgba(21,45,92,0),#152d5c)!important}
+.cn-d .cn-box{background:#102246;border-color:#8095bd}
+.cn-d [aria-checked="true"] .cn-box{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-check,.cn-d .cn-dl dd{color:#dce3f0}
+.cn-d .cn-label{color:#ffffff}
+.cn-d .cn-help,.cn-d .cn-dl dt{color:#b6c2dd}
+.cn-d .cn-ib{border:0}
+.cn-d [style*="color: #833307"]{color:#fab29c!important}
+.cn-d .cn-hex[style*="background: #f36c21"]{color:#0a172f}
+.cn-d [style*="border-top: 1px solid #dce3f0"]{border-color:#1b3a75!important}
+.cn-d .cn-step{color:#b6c2dd}
+.cn-d .cn-step .cn-hex{background:#152d5c;color:#dce3f0}
+.cn-d .cn-step[aria-current="step"]{color:#ffffff}
+.cn-d .cn-step[aria-current="step"] .cn-hex{background:#8095bd;color:#0a172f}
+.cn-d .cn-step.done .cn-hex{background:#7daa7c;color:#0a172f}
+.cn-d .cn-step-line{background:#1b3a75}
+.cn-d .cn-step-line.done{background:#7daa7c}
+.cn-d .cn-opt{background:#102246;border-color:#1b3a75;color:#dce3f0}
+.cn-d .cn-opt[aria-checked="true"]{background:#152d5c;border-color:#8095bd;box-shadow:inset 0 0 0 1px #8095bd}
+.cn-d .cn-radio{background:#102246;border-color:#8095bd}
+.cn-d .cn-opt[aria-checked="true"] .cn-radio{border-color:#b6c2dd}
+.cn-d .cn-opt[aria-checked="true"] .cn-radio::after{background:#b6c2dd}
+.cn-d .cn-pick{background:#102246;border-color:#8095bd;color:#dce3f0}
+.cn-d .cn-pick[aria-checked="true"]{background:#8095bd;border-color:#8095bd;color:#0a172f}
+.cn-d .cn-tl li::before{background:#1b3a75}
+.cn-d .cn-tl .cn-hex{background:#8095bd}
+.cn-d .cn-mx{color:#b6c2dd;border-bottom-color:#1b3a75}
+.cn-d .cn-mxd{color:#dce3f0;border-bottom-color:#1b3a75}
+.cn-d .cn-q{color:#ffffff}
+.cn-d .cn-num{background:#8095bd;color:#0a172f}
+.cn-d .cn-block{border-bottom-color:#1b3a75}
+.cn-d .cn-code{background:#152d5c;color:#ffffff}
+.cn-d .cn-x{color:#b6c2dd}
+.cn-d .cn-more summary{color:#b6c2dd}
+</style>
+</helmet>
+<div class="cn-d" style="font-family: 'Figtree', system-ui, sans-serif; color: #dce3f0; background: #0a172f; display: flex; flex-direction: column; min-height: 1500px">
+  <dc-import name="PtHeader" dark="ja" active="Tickets" hint-size="100%,73px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
+    <div style="background: #ffffff; border-bottom: 1px solid #b6c2dd">
+      <div class="cn-wrap" style="padding-top: 32px; padding-bottom: 28px; display: flex; flex-direction: column; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Nieuw ticket · Gemeente Zuiddrecht</p>
+          <h1 class="cn-h" style="font-size: 32px">Wat wil je melden?</h1>
+          <p style="margin: 0; font-size: 15px; color: #4d69a4">Kies eerst het soort ticket. Daarna vragen we alleen wat voor dat soort nodig is.</p>
+        </div>
+        <ol aria-label="Stappen" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center; max-width: 760px">
+          <li class="cn-step" aria-current="step"><span class="cn-hex">1</span>Soort en details</li>
+          <li class="cn-step-line" aria-hidden="true"></li>
+          <li class="cn-step"><span class="cn-hex">2</span>Bijlagen</li>
+          <li class="cn-step-line" aria-hidden="true"></li>
+          <li class="cn-step"><span class="cn-hex">3</span>Verstuur</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="cn-wrap" style="width: 100%; padding-top: 24px; padding-bottom: 48px; display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start">
+      <form class="cn-card" style="padding: 28px; display: flex; flex-direction: column; gap: 28px">
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 16px; font-weight: 700; color: #0a172f; padding: 0; margin-bottom: 4px">Soort ticket</legend>
+          <div role="radiogroup" aria-label="Soort ticket" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px">
+            <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="4">
+              <div class="cn-opt" role="radio" aria-checked="{{ k.on }}" tabindex="0" style="display: flex; flex-direction: column; gap: 10px"><span style="display: flex; align-items: center; justify-content: space-between; width: 100%"><span class="cn-hex" style="width: 32px; height: 37px; background: {{ k.bg }}; color: {{ k.ink }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ k.icon }}"></path></svg></span><span class="cn-radio"></span></span><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 15px; color: #0a172f">{{ k.label }}</strong><span style="font-size: 13px; line-height: 1.45; color: #4d69a4">{{ k.text }}</span></span></div>
+            </sc-for>
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 16px; font-weight: 700; color: #0a172f; padding: 0; margin-bottom: 4px">Waar gebeurde het?</legend>
+          <p style="margin: 0 0 4px; font-size: 14px; color: #4d69a4">Kies de omgeving. Weet je het niet, of gaat het niet over een omgeving? Kies Anders of N.v.t.</p>
+          <div role="radiogroup" aria-label="Omgeving" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ envs }}" as="e" hint-placeholder-count="5"><span class="cn-pick" role="radio" aria-checked="{{ e.on }}" tabindex="0">{{ e.label }}</span></sc-for>
+          </div>
+        </fieldset>
+
+        <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px">
+          <legend style="font-size: 16px; font-weight: 700; color: #0a172f; padding: 0; margin-bottom: 4px">In welke app?</legend>
+          <div role="radiogroup" aria-label="App" style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{ apps }}" as="a" hint-placeholder-count="8"><span class="cn-pick" role="radio" aria-checked="{{ a.on }}" tabindex="0">{{ a.label }}</span></sc-for>
+          </div>
+        </fieldset>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+          <label class="cn-label" style="grid-column: 1 / -1">Onderwerp<input type="text" class="cn-field" value="Besluitenlijst toont geen bijlagen na publicatie"><span class="cn-help">Eén zin. Die zie je terug in je ticketlijst.</span></label>
+          <label class="cn-label" style="grid-column: 1 / -1">Wat ging er mis?<textarea class="cn-area">Na publicatie van de besluitenlijst van 17 december zijn de bijlagen weg op de publieke pagina. In Decidiq zelf staan ze er nog.</textarea><span class="cn-help">Wat deed je, wat verwachtte je en wat gebeurde er.</span></label>
+          <label class="cn-label">Wanneer zag je het?<input type="text" class="cn-field" value="22 december, 10:15"></label>
+          <label class="cn-label">Hoeveel mensen last?<button type="button" class="cn-sel" aria-haspopup="listbox" style="width: 100%; height: 44px">Een paar collega's<svg width="16" height="16" viewBox="0 0 24 24" fill="#4d69a4" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><span class="cn-help">Alleen ik, een paar collega's, iedereen, of N.v.t.</span></label>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 20px; border-top: 1px solid #b6c2dd">
+          <a href="#" class="cn-btn-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"></path></svg>Annuleer</a>
+          <div style="display: flex; gap: 10px"><a href="#" class="cn-btn-2">Bewaar als concept</a><a href="#" class="cn-btn">Verder naar bijlagen<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></a></div>
+        </div>
+      </form>
+
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <section class="cn-card" aria-labelledby="h-fields" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="h-fields" class="cn-head">Wat we per soort vragen</h2>
+          <p style="margin: 0; font-size: 13px; color: #4d69a4; line-height: 1.45">De vragen wisselen mee met je keuze. Elke keuzelijst heeft Anders en N.v.t.</p>
+          <table style="width: 100%; border-collapse: collapse; font-size: 13px">
+            <thead><tr><th class="cn-mx" style="text-align: left">Vraag</th><sc-for list="{{ cols }}" as="c" hint-placeholder-count="4"><th class="cn-mx" title="{{ c.full }}">{{ c.short }}</th></sc-for></tr></thead>
+            <tbody>
+              <sc-for list="{{ matrix }}" as="r" hint-placeholder-count="6"><tr><td class="cn-mxd" style="text-align: left; color: #0a172f; font-weight: 500">{{ r.label }}</td><td class="cn-mxd">{{ r.a }}</td><td class="cn-mxd">{{ r.b }}</td><td class="cn-mxd">{{ r.c }}</td><td class="cn-mxd">{{ r.d }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="cn-card" aria-labelledby="h-then" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="h-then" class="cn-head">Wat gebeurt daarna</h2>
+          <ol class="cn-tl">
+            <sc-for list="{{ then }}" as="t" hint-placeholder-count="3">
+              <li><span class="cn-hex"></span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: #0a172f; font-weight: 600">{{ t.label }}</strong><span style="font-size: 13px; color: #4d69a4; line-height: 1.45">{{ t.text }}</span></span></li>
+            </sc-for>
+          </ol>
+        </section>
+
+        <section class="cn-card" aria-label="Storing met spoed" style="padding: 20px; display: flex; flex-direction: column; gap: 8px; box-shadow: inset 3px 0 0 #ae1c28">
+          <strong style="font-size: 15px; color: #0a172f">Ligt alles plat?</strong>
+          <span style="font-size: 13px; color: #4d69a4; line-height: 1.45">Kies Storing melden en zet hoeveel mensen last hebben op iedereen. Buiten kantoortijd bel je 088 123 45 67.</span>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dc-import name="PtFooter" dark="ja" hint-size="100%,73px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const I = {
+      bug: 'M14,12H10V10H14M14,16H10V14H14M20,8H17.19C16.74,7.22 16.12,6.55 15.37,6.04L17,4.41L15.59,3L13.42,5.17C12.96,5.06 12.5,5 12,5C11.5,5 11.04,5.06 10.59,5.17L8.41,3L7,4.41L8.62,6.04C7.88,6.55 7.26,7.22 6.81,8H4V10H6.09C6.04,10.33 6,10.66 6,11V12H4V14H6V15C6,15.34 6.04,15.67 6.09,16H4V18H6.81C7.85,19.79 9.78,21 12,21C14.22,21 16.15,19.79 17.19,18H20V16H17.91C17.96,15.67 18,15.34 18,15V14H20V12H18V11C18,10.66 17.96,10.33 17.91,10H20V8Z',
+      out: 'M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z',
+      ask: 'M10,19H13V22H10V19M12,2C17.35,2.22 19.68,7.62 16.5,11.67C15.67,12.67 14.33,13.33 13.67,14.17C13,15 13,16 13,17H10C10,15.33 10,13.92 10.67,12.92C11.33,11.92 12.67,11.33 13.5,10.67C15.92,8.43 15.32,5.26 12,5A3,3 0 0,0 9,8H6A6,6 0 0,1 12,2Z',
+      app: 'M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z'
+    };
+    const on = (x) => x ? 'true' : 'false';
+    return {
+      kinds: [
+        ['Bug melden', 'Iets werkt anders dan het hoort.', I.bug, true], ['Storing melden', 'Iets werkt niet of is niet bereikbaar.', I.out],
+        ['Vraag stellen', 'Over gebruik, je contract of een factuur.', I.ask], ['App of omgeving aanvragen', 'Een app erbij, een omgeving of meer ruimte.', I.app]
+      ].map(([label, text, icon, sel]) => ({ label, text, icon, on: on(sel), bg: sel ? '#21468b' : '#dce3f0', ink: sel ? '#ffffff' : '#1b3a75' })),
+      envs: [['Productie', true], ['Acceptatie'], ['Test'], ['Anders'], ['N.v.t.']].map(([label, sel]) => ({ label, on: on(sel) })),
+      apps: [['Decidiq', true], ['Dossiq'], ['OpenCatalogi'], ['OpenRegister'], ['Nextcloud zelf'], ['Anders'], ['N.v.t.']].map(([label, sel]) => ({ label, on: on(sel) })),
+      cols: [['Bug', 'Bug melden'], ['Storing', 'Storing melden'], ['Vraag', 'Vraag stellen'], ['Aanvraag', 'App of omgeving aanvragen']].map(([short, full]) => ({ short, full })),
+      matrix: [
+        ['Omgeving', '●', '●', '', '●'], ['App', '●', '●', '', '●'], ['Waar gaat het over', '', '', '●', ''],
+        ['Wanneer', '●', '●', '', ''], ['Hoeveel mensen last', '●', '●', '', ''], ['Gewenste start', '', '', '', '●']
+      ].map(([label, a, b, c, d]) => ({ label, a, b, c, d })),
+      then: [
+        { label: 'Je ticket staat in je lijst', text: 'Met een nummer. Je volgt het onder Tickets.' },
+        { label: 'We reageren', text: 'Een storing binnen een uur, een bug of vraag binnen een werkdag.' },
+        { label: 'Klaar, jij sluit af', text: 'We vragen of het is opgelost. Pas dan sluit het ticket.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

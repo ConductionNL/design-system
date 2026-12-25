@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: het dashboard Sales van de werkplek</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column}
+.cn-wh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px}
+.cn-wh h2{font-size:16px;font-weight:700;color:#0a172f;margin:0;display:flex;align-items:center;gap:10px}
+.cn-wh h2 .cn-hex{width:12px;height:14px;background:#f36c21}
+.cn-more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;text-decoration:none;white-space:nowrap}
+.cn-more:hover{color:#c64e0b}
+.cn-dots{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#4d69a4;cursor:pointer;padding:0}
+.cn-dots:hover{background:#eef2f8;color:#21468b}
+.cn-foot{padding:12px 20px;border-top:1px solid #b6c2dd;display:flex;justify-content:center;margin-top:auto}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:12px;font-weight:600;white-space:nowrap}
+.cn-strip{display:flex;align-items:center;gap:16px;padding:12px 20px;background:#eef2f8;border:1px solid #b6c2dd;border-radius:10px;font-size:14px}
+.cn-strip strong{color:#0a172f;font-weight:600}
+.cn-kpi{padding:18px 20px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#152d5c}
+.cn-kpi .v{font-size:30px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cn-kpi .v2{font-size:20px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:5px}
+.cn-kpi .v2 small{font-size:13px;font-weight:600;color:#8d1720}
+.cn-kpi .v2 .sl{font-weight:400;color:#4d69a4}
+.cn-kpi:hover{border-color:#8095bd}
+.cn-lead{display:grid;grid-template-columns:minmax(0,1fr) 150px 100px 200px;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-lead:hover{background:#eef2f8;color:#152d5c}
+.cn-lead strong{color:#0a172f;font-weight:600;display:block}
+.cn-lead .v{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#0a172f;text-align:right;white-space:nowrap}
+.cn-stage{display:grid;grid-template-columns:1fr;gap:4px;padding:10px 20px;border-top:1px solid #b6c2dd;font-size:14px}
+.cn-stage .bars{position:relative;height:10px;background:#eef2f8;border-radius:3px;overflow:hidden}
+.cn-stage .bars span{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.cn-sum{display:flex;justify-content:space-between;gap:16px;padding:12px 20px;border-top:1px solid #b6c2dd;font-size:13px;color:#4d69a4}
+@media (prefers-reduced-motion:reduce){.cn-lead{transition:none}}
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+</helmet>
+<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; min-height: 1000px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="launchpad" active="Sales" placeholder="Zoek in de werkplek" hint-size="100%,64px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Dashboard</p>
+      <h1 class="cn-h" style="font-size: 28px">Sales</h1>
+    </div>
+
+    <!-- Van Conduction as a narrow strip: the latest announcement, one line (launchpad announcements, limit 1, display list) -->
+    <section class="cn-strip" aria-labelledby="w-news">
+      <p class="cn-eyebrow" id="w-news" style="flex: none"><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b"></span>Van Conduction</p>
+      <span style="flex: 1 1 auto; min-width: 0"><strong>Release 2026.12 staat klaar:</strong> Dossiq 2.5, OpenRegister 3.2, Filinq 1.9</span>
+      <a href="#" class="cn-more">Alle berichten</a>
+    </section>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; align-items: start">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <a href="#" class="cn-card cn-kpi" aria-label="Leads: 17 open in de pijplijn, waarvan 3 over de sluitdatum">
+          <span class="cn-eyebrow">Leads</span>
+          <span class="v">17<span class="v2"><span class="sl" aria-hidden="true">/</span>3<small>over de sluitdatum</small></span></span>
+          <span style="font-size: 13px; color: #4d69a4">open in de pijplijn</span>
+        </a>
+        <section class="cn-card" aria-labelledby="w-pipe">
+          <div class="cn-wh"><h2 id="w-pipe">Pijplijn per fase</h2><button type="button" class="cn-dots" aria-haspopup="menu" aria-expanded="false" aria-label="Acties voor Pijplijn per fase"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button></div>
+          <sc-for list="{{ stages }}" as="s" hint-placeholder-count="4">
+            <div class="cn-stage"><span style="display: flex; justify-content: space-between; gap: 12px"><span style="color: #0a172f; font-weight: 600">{{ s.name }}</span><span class="cn-mono" style="color: #0a172f">{{ s.value }}</span></span><span class="bars" role="img" aria-label="{{ s.aria }}"><span style="width: {{ s.w }}; background: #b6c2dd"></span><span style="width: {{ s.ww }}; background: #21468b"></span></span><span class="cn-mono">gewogen {{ s.weighted }}</span></div>
+          </sc-for>
+          <p style="margin: 0; padding: 10px 20px 14px; font-size: 13px; color: #4d69a4; border-top: 1px solid #b6c2dd">Open waarde per fase. De donkere balk is gewogen met de kans van de fase.</p>
+        </section>
+      </div>
+
+      <section class="cn-card" aria-labelledby="w-leads">
+        <div class="cn-wh"><h2 id="w-leads">Mijn leads</h2><button type="button" class="cn-dots" aria-haspopup="menu" aria-expanded="false" aria-label="Acties voor Mijn leads"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button></div>
+        <sc-for list="{{ leads }}" as="l" hint-placeholder-count="6">
+          <a href="#" class="cn-lead"><span><strong>{{ l.title }}</strong><span class="cn-mono">{{ l.client }}</span></span><span><span class="cn-chip">{{ l.stage }}</span></span><span class="v">{{ l.value }}</span><span style="font-size: 13px; color: #4d69a4; text-align: right">{{ l.next }}</span></a>
+        </sc-for>
+        <div class="cn-sum"><span>Open: € 412.300 · gewogen € 168.900</span><a href="#" class="cn-more">Alle leads</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      // pipelinq pipeline "Uitbreidingen bij klanten", stages with chance 10, 30, 50, 90
+      stages: [
+        ['Aanvraag ontvangen', '€ 96.000', '€ 9.600', 64, 6],
+        ['Intake', '€ 148.500', '€ 44.600', 100, 30],
+        ['Offerte', '€ 121.800', '€ 60.900', 82, 41],
+        ['Akkoord en inrichting', '€ 46.000', '€ 41.400', 31, 28]
+      ].map(([name, value, weighted, w, ww]) => ({ name, value, weighted, w: w + '%', ww: ww + '%', aria: name + ': ' + value + ', gewogen ' + weighted })),
+      // pipelinq leads assigned to you, highest value first; the next step is the first open crmTask of the lead
+      leads: [
+        ['Decidiq voor de raadsgriffie', 'Gemeente Zuiddrecht', 'Offerte', '€ 64.000', 'Offerte nabellen · ma 22 dec'],
+        ['Dossiq voor Vergunningen', 'Gemeente Delft', 'Intake', '€ 52.500', 'Demo met de afdeling · 7 jan'],
+        ['Filinq archief koppeling', 'Hoeksche Waard', 'Offerte', '€ 38.000', 'Prijs aanpassen · vandaag'],
+        ['OpenCatalogi Woo-module', 'Waterschap Rivierland', 'Aanvraag ontvangen', '€ 27.400', 'Intake plannen · deze week'],
+        ['Integriq ZGW-koppelingen', 'Gemeente Zuiddrecht', 'Akkoord en inrichting', '€ 24.000', 'Kick-off · 13 jan'],
+        ['Launchpad intranet', 'Veiligheidsregio Noord', 'Intake', '€ 18.600', 'Wensen ophalen · 9 jan']
+      ].map(([title, client, stage, value, next]) => ({ title, client, stage, value, next }))
+    };
+  }
+}
+</script>
+</body>
+</html>

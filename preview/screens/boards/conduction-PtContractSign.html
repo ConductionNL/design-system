@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portaal: een contract lezen en ondertekenen of weigeren</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:var(--sc-work-muted, #4d69a4);margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--sc-work-muted, #4d69a4)}
+.cn-wrap{max-width:1280px;margin:0 auto;padding:0 32px;box-sizing:border-box}
+.cn-card{background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2,.cn-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--sc-primary, #21468b);background:var(--sc-primary, #21468b);color:#ffffff;font:600 15px var(--sc-font, 'Figtree'),system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:var(--sc-primary-deep, #1b3a75);border-color:var(--sc-primary-deep, #1b3a75);color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:var(--sc-work-field, #8095bd);color:var(--sc-primary, #21468b)}.cn-btn-2:hover{border-color:var(--sc-primary, #21468b);background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-btn-3{background:transparent;border-color:transparent;color:var(--sc-primary, #21468b);height:40px;padding:0 12px}.cn-btn-3:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-primary, #21468b)}
+.cn-field{height:40px;box-sizing:border-box;padding:0 12px 0 38px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 14px var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);width:100%}
+.cn-field::placeholder{color:var(--sc-work-muted, #4d69a4)}
+.cn-seg{height:32px;padding:0 12px;border:1px solid var(--sc-work-field, #8095bd);background:#ffffff;color:var(--sc-primary, #21468b);font:600 13px var(--sc-font, 'Figtree'),system-ui,sans-serif;cursor:pointer;margin-left:-1px}
+.cn-seg:first-child{border-radius:6px 0 0 6px;margin-left:0}.cn-seg:last-child{border-radius:0 6px 6px 0}
+.cn-seg[aria-pressed="true"]{background:var(--sc-primary, #21468b);border-color:var(--sc-primary, #21468b);color:#ffffff;position:relative}
+.cn-conv{display:grid;grid-template-columns:36px 1fr;gap:12px;padding:14px 16px;border-bottom:1px solid var(--sc-work-line, #b6c2dd);text-decoration:none;color:var(--sc-work-text, #152d5c)}
+.cn-conv:hover{background:var(--sc-work-ground, #eef2f8);color:var(--sc-work-text, #152d5c)}
+.cn-conv[aria-current="true"]{background:#e8edf6;box-shadow:inset 3px 0 0 var(--sc-primary, #21468b)}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:var(--sc-primary-light, #dce3f0);color:var(--sc-work-text, #152d5c);font-size:12px;font-weight:600;white-space:nowrap;text-decoration:none}
+.cn-post{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.cn-bubble{border:1px solid var(--sc-work-line, #b6c2dd);border-radius:10px;padding:16px 18px;font-size:15px;line-height:1.55;display:flex;flex-direction:column;gap:10px;background:#ffffff}
+.cn-bubble.us{background:var(--sc-work-ground, #eef2f8)}
+.cn-bubble p{margin:0}
+.cn-area{width:100%;min-height:96px;box-sizing:border-box;padding:12px 14px;border:1px solid var(--sc-work-field, #8095bd);border-radius:6px;background:#ffffff;font:400 15px/1.5 var(--sc-font, 'Figtree'),system-ui,sans-serif;color:var(--sc-work-ink, #0a172f);resize:vertical}
+.cn-head{font-size:16px;font-weight:700;color:var(--sc-work-ink, #0a172f);margin:0}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.cn-label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--sc-work-ink, #0a172f)}
+.cn-help{font-size:13px;font-weight:400;color:var(--sc-work-muted, #4d69a4);line-height:1.45}
+.cn-check{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5;color:var(--sc-work-text, #152d5c);cursor:pointer}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid var(--sc-work-field, #8095bd);border-radius:4px;background:#ffffff;color:#ffffff;display:inline-flex;align-items:center;justify-content:center;flex:none;margin-top:2px}
+[aria-checked="true"] .cn-box{border-color:var(--sc-primary, #21468b);background:var(--sc-primary, #21468b)}
+.cn-doc{background:#ffffff;border:1px solid var(--sc-work-line, #b6c2dd);border-radius:6px;padding:40px 56px;font-size:14px;line-height:1.65;color:var(--sc-work-text, #152d5c);height:560px;overflow:hidden;position:relative}
+.cn-doc h3{font-size:15px;color:var(--sc-work-ink, #0a172f);margin:18px 0 6px}
+.cn-doc p{margin:0 0 8px}
+.cn-dl{display:grid;grid-template-columns:120px 1fr;gap:8px 12px;margin:0;font-size:14px}
+.cn-dl dt{color:var(--sc-work-muted, #4d69a4)}.cn-dl dd{margin:0;color:var(--sc-work-ink, #0a172f);font-weight:600}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-pnav{display:inline-flex;align-items:center;gap:8px;height:72px;padding:0 2px;font-size:15px;font-weight:500;color:var(--sc-work-text, #152d5c);text-decoration:none;white-space:nowrap;box-shadow:inset 0 -3px 0 transparent}
+.cn-pnav:hover{color:var(--sc-primary, #21468b)}
+.cn-pnav[aria-current="page"]{color:var(--sc-primary, #21468b);font-weight:700;box-shadow:inset 0 -3px 0 var(--sc-primary, #21468b)}
+.cn-pnav .cn-count{min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--sc-primary, #21468b);color:#ffffff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cn-ib{width:44px;height:44px;border:0;border-radius:6px;background:transparent;color:var(--sc-primary, #21468b);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.cn-ib:hover{background:var(--sc-work-ground, #eef2f8)}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* dark="ja": the dark tokens of tokens.css (ground cobalt-800, text cobalt-100, primary cobalt-300 with cobalt-900 on it) */
+header[data-dark="true"]{background:#102246!important;color:var(--sc-primary-light, #dce3f0)!important;border-bottom-color:var(--sc-primary-deep, #1b3a75)!important}
+header[data-dark="true"] :is(a,button):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+header[data-dark="true"] img{filter:brightness(0) invert(1)}
+header[data-dark="true"] strong,header[data-dark="true"] a[href^="PtHome"]{color:#ffffff!important}
+header[data-dark="true"] [data-sc-org],header[data-dark="true"] button>span>span:last-child{color:var(--sc-work-line, #b6c2dd)!important}
+header[data-dark="true"] .cn-pnav{color:var(--sc-primary-light, #dce3f0)}
+header[data-dark="true"] .cn-pnav:hover,header[data-dark="true"] .cn-pnav[aria-current="page"]{color:#ffffff}
+header[data-dark="true"] .cn-pnav[aria-current="page"]{box-shadow:inset 0 -3px 0 var(--sc-work-field, #8095bd)}
+header[data-dark="true"] .cn-pnav .cn-count{background:var(--sc-work-field, #8095bd);color:var(--sc-work-ink, #0a172f)}
+header[data-dark="true"] .cn-ib{color:var(--sc-primary-light, #dce3f0)}
+header[data-dark="true"] .cn-ib:hover{background:var(--sc-work-text, #152d5c)}
+header[data-dark="true"] .cn-ib .cn-hex,header[data-dark="true"] button>.cn-hex{background:var(--sc-work-field, #8095bd)!important;color:var(--sc-work-ink, #0a172f)!important}
+header[data-dark="true"] button{color:var(--sc-primary-light, #dce3f0)!important}
+header[data-dark="true"] button svg[fill="var(--sc-work-muted, #4d69a4)"]{fill:var(--sc-work-line, #b6c2dd)}
+header[data-dark="true"] span[aria-hidden="true"][style*="width: 1px"]{background:var(--sc-primary-deep, #1b3a75)!important}
+</style>
+<style>
+a{color:var(--sc-primary, #21468b)}a:hover{color:var(--sc-accent, #c64e0b)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--sc-highlight, #f36c21);outline-offset:2px;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-pf a{font-size:14px;font-weight:500;color:var(--sc-work-text, #152d5c);text-decoration:none}
+.cn-pf a:hover{color:var(--sc-accent, #c64e0b)}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* dark="ja": cobalt-800 ground, cobalt-100 links, cobalt-200 mono, forest-300 status */
+.cn-pf[data-dark="true"]{background:#102246!important;color:var(--sc-primary-light, #dce3f0)!important;border-top-color:var(--sc-primary-deep, #1b3a75)!important}
+.cn-pf[data-dark="true"] a{color:var(--sc-primary-light, #dce3f0)}
+.cn-pf[data-dark="true"] a:hover{color:#ffffff}
+.cn-pf[data-dark="true"] img{filter:brightness(0) invert(1);opacity:.8}
+.cn-pf[data-dark="true"] :is(a):focus-visible{outline-color:#ffffff;box-shadow:0 0 0 4px var(--sc-work-ink, #0a172f)}
+.cn-pf[data-dark="true"] span[style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-pf[data-dark="true"] span[style*="color: #2c5a2a"] .cn-hex{background:#7daa7c!important}
+.cn-pf[data-dark="true"] span[style*="IBM Plex Mono"]{color:var(--sc-work-line, #b6c2dd)!important}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="PtContractSign">
+
+<div style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); background: var(--sc-work-ground, #eef2f8); display: flex; flex-direction: column; min-height: 1260px">
+  
+
+<header data-sc-header="portal" data-dark="false" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #b6c2dd)">
+  <a href="#inhoud" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Direct naar de inhoud</a>
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 72px; display: flex; align-items: center; gap: 32px">
+    <a href="conduction-PtHome.html" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--sc-work-ink, #0a172f)">
+      <img src="../assets/conduction/emblem.svg" data-sc-logo="emblem" alt="" style="height: 36px; width: 31px; display: block" data-sc-logo="emblem">
+      <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org data-sc-org-default="Conduction" style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-work-muted, #4d69a4); white-space: nowrap">Conduction</span><strong style="font-size: 17px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap">Mijn Conduction</strong></span>
+    </a>
+    <nav aria-label="Portaalmenu" style="display: flex; gap: 26px; margin-left: 8px">
+      
+        <a href="conduction-PtHome.html" class="cn-pnav" aria-current="false">Overzicht</a>
+      
+        <a href="conduction-PtTickets.html" class="cn-pnav" aria-current="false">Tickets<span class="cn-count">3</span></a>
+      
+        <a href="conduction-PtDocuments.html" class="cn-pnav" aria-current="page">Documenten</a>
+      
+        <a href="conduction-PtMessages.html" class="cn-pnav" aria-current="false">Berichten<span class="cn-count">2</span></a>
+      
+        <a href="conduction-PtEnvironment.html" class="cn-pnav" aria-current="false">Omgeving</a>
+      
+        <a href="conduction-PtTeam.html" class="cn-pnav" aria-current="false">Team</a>
+      
+    </nav>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 4px">
+      <button type="button" class="cn-ib" aria-label="Meldingen, 2 nieuw">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span class="cn-hex" style="position: absolute; top: 3px; right: 3px; width: 18px; height: 20px; background: var(--sc-primary, #21468b); color: #ffffff; font-size: 11px; font-weight: 700">2</span>
+      </button>
+      <a href="#" class="cn-ib" aria-label="Hulp"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11,18H13V16H11V18M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,6A4,4 0 0,0 8,10H10A2,2 0 0,1 12,8A2,2 0 0,1 14,10C14,12 11,11.75 11,15H13C13,12.75 16,12.5 16,10A4,4 0 0,0 12,6Z"></path></svg></a>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-work-line, #b6c2dd); margin: 0 8px"></span>
+      <button type="button" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 4px; border: 0; border-radius: 6px; background: transparent; font: 400 15px var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); cursor: pointer">
+        <span class="cn-hex" aria-hidden="true" style="width: 36px; height: 41px; background: var(--sc-primary, #21468b); color: #ffffff; font-weight: 700; font-size: 13px">FI</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Menu van </span><strong style="font-size: 15px; font-weight: 600; color: var(--sc-work-ink, #0a172f)">Fatima el Idrissi</strong><span style="font-size: 12px; color: var(--sc-work-muted, #4d69a4)">Gemeente Zuiddrecht</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#4d69a4" aria-hidden="true" style="fill:var(--sc-work-muted, #4d69a4)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <main id="inhoud" style="flex: 1 1 auto; display: flex; flex-direction: column">
+    <div style="background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #b6c2dd)">
+      <div class="cn-wrap" style="padding-top: 24px; padding-bottom: 28px; display: flex; flex-direction: column; gap: 8px">
+        <nav aria-label="Kruimelpad" style="font-size: 14px; display: flex; gap: 8px; align-items: center"><a href="conduction-PtDocuments.html">Documenten</a><span aria-hidden="true" style="color: var(--sc-work-field, #8095bd)">/</span><a href="#">Contracten</a><span aria-hidden="true" style="color: var(--sc-work-field, #8095bd)">/</span><span aria-current="page" class="cn-mono" style="color: var(--sc-work-text, #152d5c)">CON-2027-004</span></nav>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap"><span class="cn-status" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--sc-accent-deep, #833307)"><span class="cn-hex" style="width: 12px; height: 14px; background: var(--sc-accent, #c64e0b)"></span>Wacht op je handtekening</span></div>
+        <h1 class="cn-h" style="font-size: 30px">SLA Plus 2027</h1>
+        <p style="margin: 0; font-size: 15px; color: var(--sc-work-muted, #4d69a4)">Klaargezet door Fenna Smit op 15 december. Teken voor 31 december, dan loopt de SLA door zonder onderbreking.</p>
+      </div>
+    </div>
+
+    <div class="cn-wrap" style="width: 100%; padding-top: 24px; padding-bottom: 48px; display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start">
+      <section class="cn-card" aria-labelledby="h-doc" style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px"><h2 id="h-doc" class="cn-head">Het document</h2><span style="display: flex; align-items: center; gap: 12px"><span class="cn-mono">pagina 1 van 6</span><a href="#" class="cn-btn-3"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"></path></svg>Download PDF</a></span></div>
+        <div class="cn-doc" tabindex="0" aria-label="Contracttekst, scrollbaar">
+          <p class="cn-mono" style="margin-bottom: 14px">CON-2027-004 · versie 1 · 15 december 2026</p>
+          <p style="font-size: 20px; font-weight: 700; color: var(--sc-work-ink, #0a172f); margin-bottom: 12px">Service level agreement SLA Plus 2027</p>
+          <p>Tussen Conduction B.V. en Gemeente Zuiddrecht. Deze overeenkomst gaat over beheer en support van de omgeving zuiddrecht.conduction.cloud.</p>
+          <h3>Artikel 1. Wat we doen</h3><p>Conduction houdt de omgeving bij, installeert updates in het afgesproken onderhoudsvenster en lost storingen op volgens de reactietijden in artikel 4.</p><h3>Artikel 2. Looptijd</h3><p>De overeenkomst loopt van 1 januari 2027 tot en met 31 december 2027 en wordt daarna steeds met een jaar verlengd, tenzij een van beide partijen drie maanden vooraf opzegt.</p><h3>Artikel 3. Beschikbaarheid</h3><p>De omgeving is per maand ten minste 99,8% beschikbaar, gemeten buiten het onderhoudsvenster. Halen we dat niet, dan krijg je een korting volgens bijlage B.</p><h3>Artikel 4. Reactie en oplossing</h3><p>Een P1-melding pakken we binnen een uur op, een P2-melding binnen vier uur, beide ook buiten kantoortijd. De klok staat stil zolang een ticket op jou wacht.</p>
+          <div aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: linear-gradient(rgba(255,255,255,0), #ffffff)"></div>
+        </div>
+      </section>
+
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        <section class="cn-card" aria-labelledby="h-sum" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+          <h2 id="h-sum" class="cn-head">In het kort</h2>
+          <dl class="cn-dl">
+            <dt>Looptijd</dt><dd>1 januari tot 31 december 2027</dd>
+            <dt>Reactietijd</dt><dd>P1 binnen 1 uur, P2 binnen 4 uur</dd>
+            <dt>Beschikbaarheid</dt><dd>99,8% per maand</dd>
+            <dt>Prijs</dt><dd>€ 1.250 per maand</dd>
+            <dt>Betaaltermijn</dt><dd>14 dagen</dd>
+          </dl>
+        </section>
+
+        <section class="cn-card" aria-labelledby="h-sign" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+          <h2 id="h-sign" class="cn-head">Ondertekenen</h2>
+          <p class="cn-help" style="margin: 0">Je tekent namens Gemeente Zuiddrecht. Je bent daartoe gemachtigd als beheerder van het portaal.</p>
+          <span class="cn-check" role="checkbox" aria-checked="true" tabindex="0"><span class="cn-box"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span>Ik heb dit document gelezen en ik onderteken het</span></span>
+          <label class="cn-label">Je naam<input class="cn-field" style="padding-left: 12px" value="Fatima el Idrissi"><span class="cn-help">Zoals hij onder het contract komt te staan, met de datum van vandaag.</span></label>
+          <button type="button" class="cn-btn" style="width: 100%"><svg width="18" height="18" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.75,20.85C11.53,20.15 11.14,18.22 10.24,17C9.35,15.75 8.12,14.89 6.88,14.06C6,13.5 5.19,12.8 4.54,12C4.26,11.67 3.69,11.06 4.27,10.94C4.86,10.82 5.88,11.4 6.4,11.62C7.31,12 8.21,12.44 9.05,12.96L10.06,11.26C8.5,10.23 6.5,9.32 4.64,9.05C3.58,8.89 2.46,9.11 2.1,10.26C1.78,11.25 2.29,12.25 2.87,13.03C4.24,14.86 6.37,15.74 7.96,17.32C8.3,17.65 8.71,18.04 8.91,18.5C9.12,18.94 9.07,18.97 8.6,18.97C7.36,18.97 5.81,18 4.8,17.36L3.79,19.06C5.32,20 7.88,21.47 9.75,20.85M20.84,5.25C21.06,5.03 21.06,4.67 20.84,4.46L19.54,3.16C19.33,2.95 18.97,2.95 18.76,3.16L17.74,4.18L19.82,6.26M11,10.92V13H13.08L19.23,6.85L17.15,4.77L11,10.92Z"></path></svg>Onderteken</button>
+          <div aria-hidden="true" style="display: flex; align-items: center; gap: 6px"><span style="flex: 1; height: 1px; background: var(--sc-work-line, #b6c2dd)"></span><span class="cn-hex" style="width: 8px; height: 9px; background: var(--sc-primary, #21468b)"></span><span style="flex: 1; height: 1px; background: var(--sc-work-line, #b6c2dd)"></span></div>
+          <label class="cn-label">Liever niet tekenen?<textarea class="cn-area" style="min-height: 72px" placeholder="Waarom niet? Fenna leest je reden en neemt contact op."></textarea></label>
+          <button type="button" class="cn-btn-2" style="width: 100%">Weiger met deze reden</button>
+        </section>
+
+        <section class="cn-card" aria-labelledby="h-who" style="padding: 20px; display: flex; flex-direction: column; gap: 10px">
+          <h2 id="h-who" class="cn-head">Wie tekent</h2>
+          
+            <div style="display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center">
+              <span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary, #21468b); color: #ffffff; font-size: 12px; font-weight: 700">FS</span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f)">Fenna Smit</strong><span style="font-size: 13px; color: #2c5a2a">Getekend namens Conduction op 15 december</span></span>
+            </div>
+          
+            <div style="display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center">
+              <span class="cn-hex" style="width: 36px; height: 41px; background: var(--sc-primary-light, #dce3f0); color: var(--sc-primary-deep, #1b3a75); font-size: 12px; font-weight: 700">FI</span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px; color: var(--sc-work-ink, #0a172f)">Fatima el Idrissi</strong><span style="font-size: 13px; color: var(--sc-accent-deep, #833307)">Jij, wacht op je handtekening</span></span>
+            </div>
+          
+        </section>
+      </div>
+    </div>
+  </main>
+  
+
+<div role="contentinfo" class="cn-pf" data-dark="false" style="font-family: var(--sc-font, 'Figtree'), system-ui, sans-serif; color: var(--sc-work-text, #152d5c); width: 100%; box-sizing: border-box; background: #ffffff; border-top: 1px solid var(--sc-work-line, #b6c2dd)">
+  <div style="max-width: 1280px; margin: 0 auto; padding: 0 32px; min-height: 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
+    <a href="#" aria-label="Conduction" style="display: inline-flex"><img src="../assets/conduction/emblem-grijs.svg" data-sc-logo="emblem-grijs" alt="" style="height: 28px; width: 24px; display: block" data-sc-logo="emblem-grijs"></a>
+    <nav aria-label="Portaalvoet" style="display: flex; gap: 24px">
+      <a href="#">Status</a><a href="#">Support</a><a href="#">Documentatie</a><a href="#">Privacy</a><a href="#">Voorwaarden</a>
+    </nav>
+    <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #2c5a2a"><span class="cn-hex" style="width: 10px; height: 12px; background: #3d7c3a"></span>Alle systemen werken</span>
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-work-muted, #4d69a4)">Conduction B.V. · KVK 76741850 · Amsterdam</span>
+  </div>
+</div>
+
+</div>
+</div>
+</body>
+</html>

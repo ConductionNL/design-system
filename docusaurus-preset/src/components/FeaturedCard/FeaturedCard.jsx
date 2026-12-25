@@ -16,6 +16,10 @@
  *
  *   <FeaturedCard
  *     href="/posts/install-opencatalogi"
+ *
+ * `game` puts a hidden mini-game where the visual is, once the reader
+ * finds it. Only on a card without `href`: inside a link the card
+ * would swallow every click before the game saw it.
  *     eyebrow="Featured guide"
  *     title="Install OpenCatalogi in two minutes."
  *     lede="From app store to first register, no terminal required."
@@ -24,6 +28,11 @@
  *     date="2026-05-05"
  *     thumbnail={{ icon: <svg>...</svg> }}
  *   />
+ *
+ * `visual={<AppMock app="openregister" />}` puts a node in the
+ * right-hand column instead of the hex thumbnail, for a card whose
+ * subject is better shown than symbolised. The satellite hexes stand
+ * down when it does.
  */
 
 import React from 'react';
@@ -52,6 +61,8 @@ export default function FeaturedCard({
   dateLabel,
   locale,
   thumbnail,
+  visual,
+  game,
   accent = 'orange',
   contentType,
   durationMinutes,
@@ -98,6 +109,11 @@ export default function FeaturedCard({
   const metaBits = [readWatch, moduleLabel, moduleSlug ? (moduleTitle || moduleSlug) : null]
     .filter(Boolean);
   const Tag = href ? 'a' : 'div';
+  /* `visual` replaces the hex thumbnail with an arbitrary node (an
+     AppMock, a ThemeSeamMock, a diagram). The satellite hexes are
+     dropped with it: they frame a hex, and they read as clutter
+     around a rectangular frame. */
+  const hasVisual = Boolean(visual);
   const composed = [styles.card, className].filter(Boolean).join(' ');
   const thumbProps = thumbnail || {};
 
@@ -150,7 +166,21 @@ export default function FeaturedCard({
         )}
       </div>
 
-      <div className={styles.visual} aria-hidden="true">
+      {/* The post's hidden mini-game, when it has one. It belongs in
+          the hero for the same reason the app games do: the way in is
+          up here, so what you unlocked should be too. It shows
+          nothing until the game is found, and then takes the visual's
+          place.
+
+          Not rendered when the whole card is a link: a game inside an
+          anchor cannot be played, because the card swallows the click
+          before the game sees it. `game` and `href` do not go
+          together, and a card that links somewhere is a teaser, not a
+          place to play. */}
+      {!href && game}
+
+      <div className={[styles.visual, hasVisual && styles.visualNode].filter(Boolean).join(' ')} aria-hidden="true">
+        {hasVisual ? visual : (<>
         {thumbProps.src
           ? <HexThumbnail size="xl" tone="cobalt" src={thumbProps.src} alt={thumbProps.alt} />
           : <HexThumbnail size="xl" tone={thumbProps.tone || 'cobalt'}>{thumbProps.icon}</HexThumbnail>}
@@ -161,6 +191,7 @@ export default function FeaturedCard({
           styles.s3,
           accent === 'orange' ? styles.s3Orange : styles.s3Cobalt,
         ].join(' ')} />
+        </>)}
       </div>
     </Tag>
   );

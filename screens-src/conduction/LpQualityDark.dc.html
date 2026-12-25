@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: het dashboard Kwaliteit en veiligheid van de werkplek in donkere modus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-num{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column}
+.cn-wh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px}
+.cn-wh h2{font-size:16px;font-weight:700;color:#0a172f;margin:0;display:flex;align-items:center;gap:10px}
+.cn-wh h2 .cn-hex{width:12px;height:14px;background:#f36c21}
+.cn-more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;text-decoration:none;white-space:nowrap}
+.cn-more:hover{color:#c64e0b}
+.cn-btn,.cn-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 14px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:12px;font-weight:600;white-space:nowrap}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-kpi{padding:18px 20px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#152d5c}
+.cn-kpi .v{font-size:30px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cn-kpi .v2{font-size:20px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:5px}
+.cn-kpi .v2 small{font-size:13px;font-weight:600;color:#8d1720}
+.cn-kpi .d{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.cn-th{display:grid;gap:16px;align-items:center;padding:8px 20px 8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4}
+.cn-tr{display:grid;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px;min-height:56px;box-sizing:border-box}
+.cn-tr:hover{background:#eef2f8;color:#152d5c}
+.cn-tr strong{color:#0a172f;font-weight:600;display:block}
+.cn-tr .v{font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:13px;color:#0a172f;white-space:nowrap}
+.cn-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-row:hover{background:#eef2f8;color:#152d5c}
+.cn-row strong{color:#0a172f;font-weight:600;display:block}
+.cn-foot{padding:12px 20px;border-top:1px solid #b6c2dd;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#4d69a4}
+.cn-leg{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:#152d5c}
+.cn-leg li{display:inline-flex;align-items:center;gap:8px}
+.cn-leg .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cn-meter{position:relative;height:14px;box-sizing:border-box;background:#ffffff;border:1px solid #b6c2dd;border-radius:4px;overflow:hidden;display:flex;gap:2px}
+.cn-meter span{height:100%;display:block}
+.cn-theme{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 150px;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-theme:hover{background:#eef2f8;color:#152d5c}
+.cn-theme strong{color:#0a172f;font-weight:600;display:block}
+.cn-theme .bar{display:flex;gap:2px;height:16px;border-radius:4px;overflow:hidden;background:#ffffff;border:1px solid #b6c2dd;box-sizing:border-box}
+.cn-theme .bar span{display:block;height:100%}
+.cn-counts{display:inline-flex;gap:14px;font-family:'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums;font-size:12px;color:#152d5c}
+.cn-counts b{font-weight:500;color:#0a172f}
+.cn-aud{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:11px 20px;border-top:1px solid #b6c2dd;font-size:14px}
+.cn-hr{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 20px 16px}
+.cn-hr a{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid #b6c2dd;border-radius:6px;text-decoration:none;color:#152d5c;background:#ffffff}
+.cn-hr a:hover{background:#eef2f8}
+.cn-hr .n{font-size:22px;font-weight:700;color:#0a172f;letter-spacing:-0.02em;line-height:1.1}
+.cn-kpi,.cn-card,.cn-hero{animation:cn-in 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-kpis>:nth-child(2){animation-delay:50ms}.cn-kpis>:nth-child(3){animation-delay:100ms}.cn-kpis>:nth-child(4){animation-delay:150ms}.cn-kpis>:nth-child(5){animation-delay:200ms}
+.cn-grid>:nth-child(1){animation-delay:250ms}.cn-grid>:nth-child(2){animation-delay:300ms}.cn-grid>:nth-child(3){animation-delay:350ms}.cn-grid>:nth-child(4){animation-delay:400ms}.cn-grid>:nth-child(5){animation-delay:450ms}.cn-grid>:nth-child(6){animation-delay:500ms}
+@keyframes cn-in{from{opacity:0;transform:translateY(8px)}}
+.cn-kpi{transition:transform 160ms cubic-bezier(0.2,0,0,1),border-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-kpi:hover{transform:translateY(-2px);border-color:#8095bd}
+section.cn-card{transition:border-color 160ms cubic-bezier(0.2,0,0,1)}
+section.cn-card:hover{border-color:#8095bd}
+.cn-row,.cn-tr,.cn-theme{transition:background-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-hero{position:relative;overflow:hidden;box-sizing:border-box;width:100%;background:#21468b;color:#ffffff;border-radius:10px;padding:28px 32px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(380px,1fr);gap:32px;align-items:center}
+.cn-hero-mesh{position:absolute;right:0;top:0;width:720px;height:100%}
+.cn-hero h1{margin:0;font-size:32px;line-height:1.1;letter-spacing:-0.02em;font-weight:700;color:#ffffff}
+.cn-hero .lede{margin:0;font-size:16px;line-height:1.55;color:#dce3f0;max-width:60ch}
+.cn-hero .eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#dce3f0}
+.cn-hero-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:6px;border:1px solid transparent;font:600 15px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.cn-hero-btn.orange{background:#c64e0b;border-color:#c64e0b;color:#ffffff}.cn-hero-btn.orange:hover{background:#833307;border-color:#833307;color:#ffffff}
+.cn-hero-btn.ghost{background:transparent;border-color:#ffffff;color:#ffffff}.cn-hero-btn.ghost:hover{background:#1b3a75;color:#ffffff}
+.cn-hero-card{position:relative;background:#ffffff;color:#152d5c;border-radius:10px;padding:16px 20px 18px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.cn-hero-card h2{margin:0;display:flex;align-items:center;gap:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4}
+.cn-solid{transform-box:fill-box;transform-origin:center;animation:cn-drift 9s ease-in-out infinite}
+.cn-solid.b{animation-delay:-3s}.cn-solid.c{animation-delay:-6s}
+@keyframes cn-drift{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:0.45;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.cn-kpi,.cn-card,.cn-hero,.cn-solid{animation:none}.cn-kpi,.cn-card,.cn-row,.cn-tr,.cn-theme{transition:none}.cn-kpi:hover{transform:none}}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* Generated from this board's light rules: each colour mapped to its dark token by role */
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200, status in the -300 step. The workplace header stays cobalt, as on the other dark workplace boards. */
+body{background:#0a172f}
+</style>
+</helmet>
+<dc-import name="DarkThemeLp" hint-size="0,0"></dc-import>
+<helmet>
+<style>
+/* board-specific dark rules, after the shared DarkTheme parts */
+.cn-d a{color:#dce3f0}
+.cn-d a:hover{color:#fab29c}
+.cn-d .cn-h{color:#ffffff}
+.cn-d .cn-eyebrow{color:#b6c2dd}
+.cn-d .cn-mono{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border:1px solid #1b3a75}
+.cn-d .cn-wh h2{color:#ffffff}
+.cn-d .cn-more{color:#dce3f0}
+.cn-d .cn-more:hover{color:#fab29c}
+.cn-d .cn-btn,.cn-d .cn-btn-2{border:1px solid #8095bd;background:#152d5c}
+.cn-d .cn-btn:hover{background:#152d5c;border-color:#b6c2dd}
+.cn-d .cn-btn-2{background:#102246;color:#dce3f0}
+.cn-d .cn-btn-2:hover{border-color:#8095bd;background:#152d5c;color:#dce3f0}
+.cn-d .cn-chip{background:#1b3a75;color:#dce3f0}
+.cn-d .cn-kpi .v2{color:#fab29c}
+.cn-d .cn-kpi .v2 small{color:#fab29c}
+.cn-d .cn-th{color:#b6c2dd}
+.cn-d .cn-tr{border-top:1px solid #1b3a75;color:#dce3f0}
+.cn-d .cn-tr:hover{background:#152d5c;color:#dce3f0}
+.cn-d .cn-tr strong{color:#ffffff}
+.cn-d .cn-tr .v{color:#ffffff}
+.cn-d .cn-row{border-top:1px solid #1b3a75;color:#dce3f0}
+.cn-d .cn-row:hover{background:#152d5c;color:#dce3f0}
+.cn-d .cn-row strong{color:#ffffff}
+.cn-d .cn-foot{border-top:1px solid #1b3a75;color:#b6c2dd}
+.cn-d .cn-leg{color:#dce3f0}
+.cn-d .cn-meter{background:#102246;border:1px solid #1b3a75}
+.cn-d .cn-theme{border-top:1px solid #1b3a75;color:#dce3f0}
+.cn-d .cn-theme:hover{background:#152d5c;color:#dce3f0}
+.cn-d .cn-theme strong{color:#ffffff}
+.cn-d .cn-theme .bar{background:#102246;border:1px solid #1b3a75}
+.cn-d .cn-counts{color:#dce3f0}
+.cn-d .cn-counts b{color:#ffffff}
+.cn-d .cn-aud{border-top:1px solid #1b3a75}
+.cn-d .cn-hr a{border:1px solid #1b3a75;color:#dce3f0;background:#102246}
+.cn-d .cn-hr a:hover{background:#152d5c}
+.cn-d .cn-hr .n{color:#ffffff}
+.cn-d .cn-hero{background:#152d5c}
+.cn-d .cn-hero-btn.orange{background:#f36c21;border-color:#f36c21}
+.cn-d .cn-hero-btn.orange:hover{background:#fab29c}
+.cn-d .cn-hero-btn.ghost{border-color:#102246}
+.cn-d .cn-hero-btn.ghost:hover{background:#152d5c}
+.cn-d .cn-hero-card{background:#102246;color:#dce3f0}
+.cn-d .cn-hero-card h2{color:#b6c2dd}
+.cn-d .cn-card{background:#102246;border-color:#1b3a75}
+.cn-d .cn-btn:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-2{background:transparent;color:#dce3f0;border-color:#8095bd}
+.cn-d .cn-btn-2:hover{background:#152d5c;color:#ffffff;border-color:#b6c2dd}
+.cn-d .cn-chip{background:#152d5c;color:#dce3f0}
+.cn-d [style*="background: #ffffff"]{background:#102246!important}
+.cn-d [style*="background: #eef2f8"]{background:#152d5c!important}
+.cn-d [style*="background: #fff3ea"],.cn-d [style*="background: #fce8ea"],.cn-d [style*="background: #eef7ee"]{background:#152d5c!important}
+.cn-d [style*="border-top: 1px solid #b6c2dd"],.cn-d [style*="border-bottom: 1px solid #b6c2dd"],.cn-d [style*="border: 1px solid #b6c2dd"]{border-color:#1b3a75!important}
+.cn-d .cn-hex[style*="background: #3d7c3a"]{background:#7daa7c!important}
+.cn-d .cn-hex[style*="background: #c64e0b"]{background:#f36c21!important}
+.cn-d .cn-hex[style*="background: #ae1c28"],.cn-d [style*="background: #ae1c28"]{background:#fab29c!important}
+.cn-d [style*="background: #fff8f3"],.cn-d [style*="background: var(--sc-accent-soft"]{background:#152d5c!important}
+.cn-d [style*="color: #21468b"],.cn-d [style*="color: var(--sc-primary, #21468b)"],.cn-d [style*="color: #1b3a75"],.cn-d [style*="color: var(--sc-primary-deep"]{color:#dce3f0!important}
+.cn-d [style*="color: #833307"],.cn-d [style*="color: var(--sc-accent-deep"]{color:#fab29c!important}
+.cn-d [style*="color: #2c5a2a"]{color:#7daa7c!important}
+.cn-d .cn-hex[style*="#7daa7c"],.cn-d .cn-hex[style*="#fab29c"],.cn-d .cn-hex[style*="#f36c21"]{color:#0a172f!important}
+.cn-d .cn-hex[style*="background: #ffffff"]{background:#8095bd!important;color:#0a172f!important}
+.cn-d .cn-hero-btn.orange{background:#f36c21;border-color:#f36c21;color:#0a172f}
+.cn-d .cn-hero-btn.orange:hover{background:#fab29c;border-color:#fab29c;color:#0a172f}
+.cn-d .cn-seg{background:#0a172f}
+.cn-d .cn-seg button{color:#dce3f0}
+.cn-d .cn-seg button:hover{color:#ffffff}
+.cn-d .cn-seg button[aria-pressed="true"],.cn-d .cn-seg button[aria-pressed="true"]:hover{background:#8095bd;color:#0a172f}
+.cn-d .cn-hex[style*="#dce3f0"]{background:#152d5c!important;color:#dce3f0!important}
+.cn-d svg [fill$="ffffff"]{fill:#102246!important}
+.cn-d svg [fill$="eef2f8"]{fill:#152d5c!important}
+.cn-d svg [fill$="dce3f0"]{fill:#1b3a75!important}
+.cn-d svg [fill$="0a172f"],.cn-d svg [fill$="152d5c"]{fill:#ffffff!important}
+.cn-d svg [fill$="4d69a4"]{fill:#b6c2dd!important}
+.cn-d svg [fill$="21468b"]{fill:#8095bd!important}
+.cn-d svg [fill$="8095bd"]{fill:#b6c2dd!important}
+.cn-d svg [fill$="3d7c3a"]{fill:#7daa7c!important}
+.cn-d svg [fill$="c64e0b"]{fill:#f36c21!important}
+.cn-d svg [fill$="ae1c28"]{fill:#fab29c!important}
+.cn-d svg [stroke$="0a172f"]{stroke:#dce3f0!important}
+.cn-d svg [stroke$="b6c2dd"],.cn-d svg [stroke$="dce3f0"]{stroke:#1b3a75!important}
+.cn-d svg [stroke$="ffffff"]{stroke:#102246!important}
+</style>
+</helmet>
+<div class="cn-d" style="font-family: 'Figtree', system-ui, sans-serif; color: #dce3f0; background: #0a172f; min-height: 2440px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="launchpad" active="Vandaag" placeholder="Zoek in de werkplek" hint-size="100%,64px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+
+    <section class="cn-hero" aria-labelledby="cn-kv-title">
+      <svg class="cn-hero-mesh" aria-hidden="true" viewBox="0 0 720 300" preserveAspectRatio="xMaxYMin slice">
+        <defs>
+          <pattern id="cn-mesh-kv" x="20" y="6" width="55.43" height="96" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#1b3a75" stroke-width="1.5">
+              <polygon points="0,-32 27.71,-16 27.71,16 0,32 -27.71,16 -27.71,-16"></polygon>
+              <polygon points="55.43,-32 83.14,-16 83.14,16 55.43,32 27.71,16 27.71,-16"></polygon>
+              <polygon points="27.71,16 55.43,32 55.43,64 27.71,80 0,64 0,32"></polygon>
+              <polygon points="0,64 27.71,80 27.71,112 0,128 -27.71,112 -27.71,80"></polygon>
+              <polygon points="55.43,64 83.14,80 83.14,112 55.43,128 27.71,112 27.71,80"></polygon>
+            </g>
+          </pattern>
+        </defs>
+        <rect width="720" height="300" fill="url(#cn-mesh-kv)"></rect>
+        <polygon class="cn-solid a" points="664.57,6 720,38 720,102 664.57,134 609.14,102 609.14,38" fill="#1b3a75"></polygon>
+        <polygon class="cn-solid b" points="581.43,54 609.14,70 609.14,102 581.43,118 553.72,102 553.72,70" fill="#1b3a75"></polygon>
+        <polygon class="cn-solid c" points="47.71,246 75.42,262 75.42,294 47.71,310 20,294 20,262" fill="#1b3a75"></polygon>
+      </svg>
+      <div style="position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0">
+        <p class="eyebrow"><span class="cn-hex" style="width: 12px; height: 14px; background: #f36c21"></span>{{ period }}</p>
+        <h1 id="cn-kv-title">Kwaliteit en veiligheid</h1>
+        <p class="lede">{{ summary }}</p>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 8px">
+          <a href="#" class="cn-hero-btn orange">Klachten oppakken</a>
+          <a href="#" class="cn-hero-btn ghost">Audit van 18 december</a>
+          <span class="eyebrow" style="margin-left: 4px">Pipelinq · Humaniq · Decidiq</span>
+        </div>
+      </div>
+      <div class="cn-hero-card">
+        <h2 id="cn-kv-nps"><span class="cn-hex" style="width: 10px; height: 12px; background: #21468b"></span>Klanttevredenheid, laatste 90 dagen</h2>
+        <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+          <span class="cn-h" style="font-size: 40px; color: #0a172f">{{ nps.score }}</span>
+          <span style="font-size: 14px; color: #4d69a4">NPS uit {{ nps.n }} antwoorden · doel {{ nps.target }}</span>
+          <span class="cn-status" style="color: #2c5a2a; margin-left: auto"><span class="cn-hex" style="background: #3d7c3a"></span>{{ nps.delta }}</span>
+        </div>
+        <div class="cn-meter" role="img" aria-label="{{ nps.aria }}">
+          <span style="width: {{ nps.pro }}%; background: #21468b"></span>
+          <span style="width: {{ nps.pas }}%; background: #8095bd"></span>
+          <span style="width: {{ nps.det }}%; background: #c64e0b"></span>
+        </div>
+        <ul class="cn-leg" aria-label="Legenda van de tevredenheid">
+          <li><span class="sw" style="background: #21468b"></span>Promotors <span class="cn-num" style="color: #0a172f">{{ nps.pro }}%</span></li>
+          <li><span class="sw" style="background: #8095bd"></span>Passief <span class="cn-num" style="color: #0a172f">{{ nps.pas }}%</span></li>
+          <li><span class="sw" style="background: #c64e0b"></span>Criticasters <span class="cn-num" style="color: #0a172f">{{ nps.det }}%</span></li>
+        </ul>
+        <span class="cn-mono">gemiddelde waardering {{ nps.csat }} van 5 · respons {{ nps.resp }}</span>
+      </div>
+    </section>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <h2 class="cn-h" style="font-size: 18px">Kengetallen</h2>
+      <span class="cn-mono">Bijgewerkt 15 december, 09:12 · bron: Pipelinq, Humaniq en Decidiq</span>
+    </div>
+
+    <div class="cn-kpis" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px">
+      <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="5">
+        <a href="#" class="cn-card cn-kpi">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">{{ k.label }}</span><span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span></span>
+          <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2">{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
+          <span style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap"><span class="d" style="color: {{ k.dInk }}">{{ k.delta }}</span><span style="font-size: 13px; color: #4d69a4">{{ k.note }}</span></span>
+        </a>
+      </sc-for>
+    </div>
+
+    <div class="cn-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start">
+
+      <section class="cn-card" aria-labelledby="w-themes" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-themes"><span class="cn-hex"></span>Rode draden</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">open taken per thema en status</span><a href="#" class="cn-more">Thema's in Decidiq</a></span></div>
+        <div class="cn-th" style="grid-template-columns: minmax(0,1.2fr) minmax(0,1fr) 150px; padding-top: 0"><span>Thema</span><span>Open taken per status</span><span style="text-align: right">Open · te laat</span></div>
+        <sc-for list="{{ themes }}" as="t" hint-placeholder-count="5">
+          <a href="#" class="cn-theme"><span><strong>{{ t.title }}</strong><span class="cn-mono">{{ t.meta }}</span></span><span class="bar" role="img" aria-label="{{ t.aria }}"><span style="width: {{ t.pOpen }}%; background: #8095bd"></span><span style="width: {{ t.pBusy }}%; background: #21468b"></span><span style="width: {{ t.pLate }}%; background: #ae1c28"></span></span><span class="cn-counts" style="justify-content: flex-end"><b>{{ t.open }}</b><span style="color: {{ t.lateInk }}">{{ t.late }} te laat</span></span></a>
+        </sc-for>
+        <div class="cn-foot"><ul class="cn-leg" aria-label="Legenda"><li><span class="sw" style="background: #8095bd"></span>Open</li><li><span class="sw" style="background: #21468b"></span>In uitvoering</li><li><span class="sw" style="background: #ae1c28"></span>Te laat</li></ul><span>21 open taken over 5 thema's · 4 te laat</span></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-hr">
+        <div class="cn-wh"><h2 id="w-hr"><span class="cn-hex"></span>Medewerkersbetrokkenheid</h2><a href="#" class="cn-more">Humaniq</a></div>
+        <div style="padding: 0 20px 12px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+          <span class="cn-h" style="font-size: 30px">{{ enps.score }}</span>
+          <span style="font-size: 13px; color: #4d69a4">eNPS najaar · respons {{ enps.resp }} · doel {{ enps.target }}</span>
+        </div>
+        <div class="cn-hr">
+          <sc-for list="{{ hr }}" as="h" hint-placeholder-count="4">
+            <a href="#"><span class="cn-eyebrow">{{ h.label }}</span><span class="n">{{ h.value }}</span><span class="cn-status" style="color: {{ h.ink }}"><span class="cn-hex" style="background: {{ h.hex }}"></span>{{ h.state }}</span></a>
+          </sc-for>
+        </div>
+        <div class="cn-foot"><span>Verloop dit jaar 8% · verzuim 3,1%</span><a href="#" class="cn-more">Onderzoek bespreken</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-klachten" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-klachten"><span class="cn-hex"></span>Klachten en verstoringen</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-chip">Open eerst</span><a href="#" class="cn-more">Alle klachten in Pipelinq</a></span></div>
+        <div class="cn-th" style="grid-template-columns: 90px 130px minmax(0,1.4fr) minmax(0,0.7fr) 44px 100px; padding-top: 0"><span>Code</span><span>Status</span><span>Samenvatting</span><span>Soort</span><span>Wie</span><span style="text-align: right">Termijn</span></div>
+        <sc-for list="{{ complaints }}" as="c" hint-placeholder-count="6">
+          <a href="#" class="cn-tr" style="grid-template-columns: 90px 130px minmax(0,1.4fr) minmax(0,0.7fr) 44px 100px"><span class="cn-mono" style="color: #0a172f">{{ c.code }}</span><span><span class="cn-chip" style="background: {{ c.tint }}; color: {{ c.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ c.hex }}"></span>{{ c.state }}</span></span><span><strong>{{ c.title }}</strong><span class="cn-mono">{{ c.client }}</span></span><span style="font-size: 13px; color: #4d69a4">{{ c.kind }}</span><span class="cn-hex" aria-label="{{ c.owner }}" title="{{ c.owner }}" style="width: 32px; height: 37px; background: #dce3f0; color: #1b3a75; font-size: 12px; font-weight: 700">{{ c.initials }}</span><span class="v" style="text-align: right; color: {{ c.dlInk }}">{{ c.due }}</span></a>
+        </sc-for>
+        <div class="cn-foot"><span class="cn-counts">Per status: <b>2</b> nieuw · <b>3</b> in behandeling · <b>1</b> wacht op klant · <b>14</b> afgerond dit kwartaal</span><a href="#" class="cn-more">Klacht melden</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-sec">
+        <div class="cn-wh"><h2 id="w-sec"><span class="cn-hex"></span>Beveiligingsincidenten</h2><span class="cn-status" style="color: #833307"><span class="cn-hex" style="background: #c64e0b"></span>1 in onderzoek</span></div>
+        <sc-for list="{{ security }}" as="s" hint-placeholder-count="4">
+          <a href="#" class="cn-row" style="grid-template-columns: 1fr auto; align-items: start"><span><strong>{{ s.title }}</strong><span class="cn-mono">{{ s.code }} · {{ s.date }} · {{ s.owner }}</span></span><span class="cn-status" style="color: {{ s.ink }}; padding-top: 2px"><span class="cn-hex" style="background: {{ s.hex }}"></span>{{ s.state }}</span></a>
+        </sc-for>
+        <div class="cn-foot"><span>1 onderzoek · 1 maatregel · 2 gesloten</span><a href="#" class="cn-more">Incident melden</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-issues" style="grid-column: span 2">
+        <div class="cn-wh"><h2 id="w-issues"><span class="cn-hex"></span>Issues van klanten</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">Dossiq · zaaktype Issue · open, hoogste prioriteit eerst</span><a href="#" class="cn-more">Alle 12 open issues</a></span></div>
+        <div class="cn-th" style="grid-template-columns: 100px 100px minmax(0,1.4fr) 120px minmax(0,0.8fr) 130px; padding-top: 0"><span>Code</span><span>Prioriteit</span><span>Issue</span><span>App</span><span>Klant</span><span>Status</span></div>
+        <sc-for list="{{ issues }}" as="i" hint-placeholder-count="5">
+          <a href="#" class="cn-tr" style="grid-template-columns: 100px 100px minmax(0,1.4fr) 120px minmax(0,0.8fr) 130px"><span class="cn-mono" style="color: #0a172f">{{ i.code }}</span><span><span class="cn-chip" style="background: {{ i.pTint }}; color: {{ i.pInk }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ i.pHex }}"></span>{{ i.priority }}</span></span><span><strong>{{ i.title }}</strong><span class="cn-mono">{{ i.kind }} · {{ i.owner }}</span></span><span style="font-size: 13px">{{ i.app }}</span><span style="font-size: 13px; color: #4d69a4">{{ i.client }}</span><span class="cn-status" style="color: {{ i.ink }}"><span class="cn-hex" style="background: {{ i.hex }}"></span>{{ i.state }}</span></a>
+        </sc-for>
+        <div class="cn-foot"><span>Per status: 2 nieuw, 7 in behandeling, 3 wacht op klant, 41 gesloten dit kwartaal</span><span>Per prioriteit: 3 hoog, 7 normaal, 2 laag</span></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-audits">
+        <div class="cn-wh"><h2 id="w-audits"><span class="cn-hex"></span>Interne audits 2026</h2><a href="#" class="cn-more">Auditplan</a></div>
+        <sc-for list="{{ audits }}" as="a" hint-placeholder-count="4">
+          <div class="cn-aud"><span class="cn-hex" style="width: 28px; height: 32px; background: {{ a.hex }}; color: {{ a.nInk }}; font-size: 12px; font-weight: 700">{{ a.q }}</span><span style="display: flex; flex-direction: column; gap: 2px"><strong style="color: #0a172f; font-weight: 600">{{ a.title }}</strong><span class="cn-mono">{{ a.meta }}</span></span><span class="cn-status" style="color: {{ a.ink }}"><span class="cn-hex" style="background: {{ a.hex }}"></span>{{ a.state }}</span></div>
+        </sc-for>
+        <div class="cn-foot"><span class="cn-counts"><b>3</b> gedaan · <b>1</b> gepland · <b>0</b> te laat</span><a href="#" class="cn-more">Verslagen</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-afw" style="grid-column: span 3">
+        <div class="cn-wh"><h2 id="w-afw"><span class="cn-hex"></span>Tekortkomingen en afwijkingen</h2><span style="display: inline-flex; align-items: center; gap: 16px"><span class="cn-mono">uit audits, incidenten en klachten</span><a href="#" class="cn-more">Alle afwijkingen</a></span></div>
+        <div class="cn-th" style="grid-template-columns: 90px 130px minmax(0,1.4fr) minmax(0,1fr) 44px 100px; padding-top: 0"><span>Code</span><span>Status</span><span>Afwijking</span><span>Maatregel</span><span>Wie</span><span style="text-align: right">Termijn</span></div>
+        <sc-for list="{{ ncs }}" as="n" hint-placeholder-count="5">
+          <a href="#" class="cn-tr" style="grid-template-columns: 90px 130px minmax(0,1.4fr) minmax(0,1fr) 44px 100px"><span class="cn-mono" style="color: #0a172f">{{ n.code }}</span><span><span class="cn-chip" style="background: {{ n.tint }}; color: {{ n.ink }}"><span class="cn-hex" style="width: 10px; height: 12px; background: {{ n.hex }}"></span>{{ n.state }}</span></span><span><strong>{{ n.title }}</strong><span class="cn-mono">{{ n.source }}</span></span><span style="font-size: 13px">{{ n.action }}</span><span class="cn-hex" aria-label="{{ n.owner }}" title="{{ n.owner }}" style="width: 32px; height: 37px; background: #dce3f0; color: #1b3a75; font-size: 12px; font-weight: 700">{{ n.initials }}</span><span class="v" style="text-align: right; color: {{ n.dlInk }}">{{ n.due }}</span></a>
+        </sc-for>
+        <div class="cn-foot"><span class="cn-counts">Per status: <b>2</b> open · <b>2</b> maatregel loopt · <b>1</b> wacht op controle · <b>9</b> gesloten dit jaar</span><a href="#" class="cn-more">Afwijking melden</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2440}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const OK = ['#7daa7c', '#7daa7c', '#152d5c'], WARN = ['#f36c21', '#fab29c', '#152d5c'], BAD = ['#fab29c', '#fab29c', '#152d5c'], NEU = ['#b6c2dd', '#dce3f0', '#152d5c'], INFO = ['#8095bd', '#dce3f0', '#152d5c'];
+    const nps = { score: '+42', n: 61, target: '+40', delta: '+6 op het kwartaal ervoor', pro: 54, pas: 34, det: 12, csat: '4,3', resp: '38%', aria: 'Klanttevredenheid: NPS plus 42 uit 61 antwoorden, 54 procent promotors, 34 procent passief, 12 procent criticasters' };
+    const enps = { score: '+18', resp: '86%', target: '+20' };
+    // a card with a total and a part that is a problem draws the total in green and the problem after it in red (Ruben, 15 Dec 2026)
+    const kpis = [
+      { label: 'Klachten', value: '3', value2: '1', label2: 'te laat', vInk: '#7daa7c', delta: 'open, 1 nieuw deze week', dInk: '#dce3f0', note: '14 afgerond dit kwartaal', state: 'Op tijd', hex: '#8095bd', ink: '#dce3f0' },
+      { label: 'Kwaliteitsincidenten', value: '2', value2: '', label2: '', vInk: '#ffffff', delta: '1 verstoring, 1 preventief', dInk: '#dce3f0', note: 'beide bij release 2026.11', state: 'Loopt', hex: '#8095bd', ink: '#dce3f0' },
+      { label: 'Beveiliging', value: '1', value2: '', label2: '', vInk: '#ffffff', delta: 'incident in onderzoek', dInk: '#fab29c', note: 'phishingmail, geen gegevens weg', state: 'Onderzoek', hex: '#f36c21', ink: '#fab29c' },
+      { label: 'Afwijkingen', value: '5', value2: '2', label2: 'zonder maatregel', vInk: '#7daa7c', delta: 'open', dInk: '#dce3f0', note: '9 gesloten dit jaar', state: 'Actie', hex: '#fab29c', ink: '#fab29c' },
+      { label: 'Audits', value: '3 van 4', value2: '', label2: '', vInk: '#ffffff', delta: 'Q4 op 18 dec', dInk: '#dce3f0', note: 'certificering 27001 in juni', state: 'Op schema', hex: '#7daa7c', ink: '#7daa7c' }
+    ];
+    const themes = [
+      ['Rode draad klanttevredenheid', 'NPS, klachten, reactietijd · eigenaar Noor de Vries', 3, 4, 1],
+      ['Rode draad medewerkersbetrokkenheid', 'eNPS, gesprekken, opleiding · eigenaar Noor de Vries', 2, 2, 1],
+      ['Informatiebeveiliging (27001)', 'toegang, back-ups, leveranciers · eigenaar Sam Pieters', 2, 3, 0],
+      ['Monitoren en meten', 'beschikbaarheid, SLA, hersteltests · eigenaar Jules Bakker', 1, 2, 2],
+      ['Leveranciers en uitbesteding', 'hosting, verwerkers · eigenaar Fenna Smit', 0, 1, 0]
+    ].map(([title, meta, open, busy, late]) => { const n = open + busy + late, m = 8; return { title, meta, open: n + ' open', late, lateInk: late ? '#fab29c' : '#b6c2dd', pOpen: (open / m) * 100, pBusy: (busy / m) * 100, pLate: (late / m) * 100, aria: title + ': ' + n + ' open taken, ' + open + ' open, ' + busy + ' in uitvoering, ' + late + ' te laat' }; });
+    const hr = [
+      ['Trainingen verlopen', '2', 'warning', 'binnen 30 dagen'], ['BHV verloopt', '1', 'warning', 'Jules, 14 jan'],
+      ['Gesprekken gepland', '9 van 12', 'ok', 'jaargesprekken'], ['Onboarding lopend', '1', 'ok', 'proeftijd Mila']
+    ].map(([label, value, st, state]) => ({ label, value, state, hex: st === 'ok' ? OK[0] : WARN[0], ink: st === 'ok' ? OK[1] : WARN[1] }));
+    // pipelinq ticket.status: new, in_progress, awaiting_customer, resolved, completed, rejected, converted, closed
+    const TS = { new: ['Nieuw', NEU], in_progress: ['In behandeling', INFO], awaiting_customer: ['Wacht op klant', WARN], resolved: ['Opgelost', OK], closed: ['Gesloten', OK] };
+    const complaints = [
+      ['K-0217', 'new', 'Woo-publicaties bleven drie dagen onzichtbaar', 'Gemeente Zuiddrecht', 'Klacht · dienst', 'Jules Bakker', 'JB', '17 dec', false],
+      ['K-0216', 'in_progress', 'Factuur twee keer gestuurd', 'Hoeksche Waard', 'Klacht · facturatie', 'Fenna Smit', 'FS', '16 dec', false],
+      ['V-0088', 'in_progress', 'Zoekindex traag na release 2026.11', 'Vier klanten', 'Verstoring', 'Sam Pieters', 'SP', '12 dec', true],
+      ['V-0087', 'in_progress', 'Preventief: back-upopslag bijna vol', 'Platform', 'Preventief', 'Jules Bakker', 'JB', '19 dec', false],
+      ['K-0214', 'awaiting_customer', 'Rechten na SSO-koppeling niet goed', 'Gemeente Delft', 'Klacht · dienst', 'Noor de Vries', 'NV', '22 dec', false],
+      ['K-0212', 'resolved', 'Antwoord op ticket liet acht dagen op zich wachten', 'Gemeente Almere', 'Klacht · communicatie', 'Noor de Vries', 'NV', '9 dec', false]
+    ].map(([code, st, title, client, kind, owner, initials, due, late]) => ({ code, title, client, kind, owner, initials, due, state: TS[st][0], hex: TS[st][1][0], ink: TS[st][1][1], tint: TS[st][1][2], dlInk: late ? '#fab29c' : '#ffffff' }));
+    // dossiq cases of the case type Issue (Ruben, 15 Dec 2026): status, priority, app, client
+    const P = { high: ['Hoog', BAD], normal: ['Normaal', INFO], low: ['Laag', NEU] };
+    const issues = [
+      ['I-2026-0871', 'high', 'Woo-publicatie blijft hangen op indexeren', 'Bug', 'Noor de Vries', 'OpenCatalogi', 'Gemeente Zuiddrecht', 'in_progress'],
+      ['I-2026-0866', 'high', 'Koppeling met het zaaksysteem geeft 502', 'Bug', 'Sam Pieters', 'Integriq', 'Gemeente Zuiddrecht', 'in_progress'],
+      ['I-2026-0874', 'high', 'Inloggen met eHerkenning faalt in het portaal', 'Bug', 'Jules Bakker', 'Portaliq', 'Provincie Flevoland', 'new'],
+      ['I-2026-0863', 'normal', 'SSO-koppeling voor nieuwe afdeling', 'Wijziging', 'Noor de Vries', 'Launchpad', 'Gemeente Delft', 'awaiting_customer'],
+      ['I-2026-0860', 'low', 'Export van registers naar Excel', 'Vraag', 'Noor de Vries', 'OpenRegister', 'Hoeksche Waard', 'in_progress']
+    ].map(([code, pr, title, kind, owner, app, client, st]) => ({ code, title, kind, owner, app, client, priority: P[pr][0], pHex: P[pr][1][0], pInk: P[pr][1][1], pTint: P[pr][1][2], state: TS[st][0], hex: TS[st][1][0], ink: TS[st][1][1] }));
+    const IS = { investigating: ['In onderzoek', WARN], measure: ['Maatregel loopt', INFO], closed: ['Gesloten', OK] };
+    const security = [
+      ['Phishingmail aan drie collega\'s, één klik', 'B-2026-07', '11 dec', 'Sam Pieters', 'investigating'],
+      ['Gedeelde link met wachtwoord te lang geldig', 'B-2026-06', '28 nov', 'Sam Pieters', 'measure'],
+      ['Oud account van een vertrokken collega', 'B-2026-05', '3 nov', 'Noor de Vries', 'closed'],
+      ['Laptop kwijt, versleuteld, op afstand gewist', 'B-2026-04', '14 okt', 'Fenna Smit', 'closed']
+    ].map(([title, code, date, owner, st]) => ({ title, code, date, owner, state: IS[st][0], hex: IS[st][1][0], ink: IS[st][1][1] }));
+    const audits = [
+      ['Q1', 'Dienstverlening en klachten', '12 maart · 2 afwijkingen, gesloten', 'done'],
+      ['Q2', 'Informatiebeveiliging, voor de certificering', '21 mei · 3 afwijkingen, gesloten', 'done'],
+      ['Q3', 'Leveranciers en continuïteit', '17 september · 1 afwijking open', 'done'],
+      ['Q4', 'Directiebeoordeling en meten', '18 december · auditor Fenna Smit', 'planned']
+    ].map(([q, title, meta, st]) => ({ q, title, meta, state: st === 'done' ? 'Gedaan' : 'Gepland', hex: st === 'done' ? OK[0] : INFO[0], ink: st === 'done' ? OK[1] : INFO[1], nInk: '#0a172f' }));
+    const NS = { open: ['Open', BAD], measure: ['Maatregel loopt', INFO], verify: ['Wacht op controle', WARN], closed: ['Gesloten', OK] };
+    const ncs = [
+      ['A-2026-14', 'open', 'Geen hersteltest bij twee omgevingen in Q3', 'audit Q3', 'Nog geen maatregel', 'Jules Bakker', 'JB', '19 dec', true],
+      ['A-2026-13', 'open', 'Klachttermijn niet gehaald bij K-0212', 'klacht K-0212', 'Nog geen maatregel', 'Noor de Vries', 'NV', '19 dec', true],
+      ['A-2026-12', 'measure', 'Releasetest dekte de zoekindex niet', 'verstoring V-0088', 'Testplan uitbreiden met de index', 'Sam Pieters', 'SP', '15 jan', false],
+      ['A-2026-11', 'measure', 'Deellinks zonder vervaldatum', 'incident B-2026-06', 'Standaard 30 dagen in Keepiq', 'Sam Pieters', 'SP', '31 dec', false],
+      ['A-2026-10', 'verify', 'Verwerkersovereenkomst hosting verouderd', 'audit Q3', 'Nieuwe overeenkomst getekend', 'Fenna Smit', 'FS', '18 dec', false]
+    ].map(([code, st, title, source, action, owner, initials, due, late]) => ({ code, title, source, action, owner, initials, due, state: NS[st][0], hex: NS[st][1][0], ink: NS[st][1][1], tint: NS[st][1][2], dlInk: late ? '#fab29c' : '#ffffff' }));
+    return {
+      period: 'ISO 9001 en 27001 · december 2026',
+      summary: 'Drie klachten staan open en één beveiligingsincident is in onderzoek. Twee afwijkingen wachten op een maatregel. De interne audit van Q4 is op 18 december.',
+      nps, enps, kpis, themes, hr, complaints, security, issues, audits, ncs
+    };
+  }
+}
+</script>
+</body>
+</html>

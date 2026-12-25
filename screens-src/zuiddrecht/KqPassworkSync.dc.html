@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>keepiq: Passwork synchroniseren, dialoog</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="position: relative; font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1980px">
+  <dc-import name="DqHeader" app="Keepiq" placeholder="Zoek geheimen, applicaties of certificaten" role="Functioneel beheerder" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="AppSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="keepiq" primary="Nieuw geheim" active="Alle geheimen" groups="{{ nav }}" hint-size="264px,2172px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Alle geheimen</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px"><button type="button" aria-haspopup="dialog" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"></path></svg>Passwork synchroniseren</button><button type="button" aria-label="buildiq" title="buildiq" style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 8px; background: #c64e0b; color: #ffffff"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,16L19.36,10.27L21,9L12,2L3,9L4.63,10.27M12,18.54L4.62,12.81L3,14.07L12,21.07L21,14.07L19.37,12.8L12,18.54Z"></path></svg></button></div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; font-size: 15px; color: #5e6168"><span>1.214 geheimen</span><span aria-hidden="true">·</span><span>897 uit Passwork, in 2 teammappen</span><span aria-hidden="true">·</span><span>laatste synchronisatie vandaag 14:02</span></div>
+        </section>
+        <section style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; overflow: hidden">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; padding: 18px 20px 12px"><h2 style="margin: 0; font-size: 18px; font-weight: 700">Teammap Infra</h2><span style="font-size: 14px; color: #5e6168">gesynchroniseerd uit de Passwork-kluis Infra</span></div>
+          <div style="overflow-x: auto">
+            <table style="border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 12px 16px; font-weight: 600">Naam</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Soort</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Map</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Herkomst</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Laatst gewijzigd</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ secrets }}" as="s" hint-placeholder-count="4">
+                  <tr style="border-top: 1px solid #eef0f3; vertical-align: top">
+                    <td style="padding: 14px 16px"><a href="KqSecret.dc.html" style="font-size: 15px; font-weight: 600; text-decoration: none; color: #1b1c1d">{{ s.name }}</a></td>
+                    <td style="padding: 14px 16px"><span style="{{ s.typePill }}">{{ s.type }}</span></td>
+                    <td style="padding: 14px 16px; color: #3d4047">{{ s.folder }}</td>
+                    <td style="padding: 14px 16px"><span style="display: flex; flex-direction: column; gap: 3px; align-items: flex-start"><span style="display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #eaf0f7; color: #234a78">Uit Passwork</span><span style="font-size: 13px; color: #5e6168">{{ s.synced }}</span></span></td>
+                    <td style="padding: 14px 16px; white-space: nowrap; color: #3d4047">{{ s.changed }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div style="position: absolute; inset: 0; z-index: 8; background: rgba(27,28,29,0.45); display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; align-content: flex-start; gap: 24px; padding: 88px 16px 24px; box-sizing: border-box">
+
+    <div role="dialog" aria-modal="true" aria-labelledby="kq-pw-1" style="width: 100%; max-width: 680px; background: #ffffff; border-radius: 12px; box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 4px"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #5e6168">Passwork · nog niet gekoppeld</span><h2 id="kq-pw-1" style="margin: 0; font-size: 20px; font-weight: 700">Passwork synchroniseren</h2></div><button type="button" aria-label="Sluiten" style="flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 18px; background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 18px 24px 22px">
+        <div role="status" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; background: #eaf0f7; color: #234a78; font-size: 14px; line-height: 1.5"><span style="flex: none; display: flex; padding-top: 1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,7V3H14V7H10V3H8V7H8C7,7 6,8 6,9V14.5L9.5,18V21H14.5V18L18,14.5V9C18,8 17,7 16,7Z"></path></svg></span><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><strong>De verbinding passwork heeft nog geen bron</strong><span>Koppel in Integriq uw Passwork-server en de API-token aan de verbinding passwork. Daarna kiest u hier welke kluizen naar Keepiq gaan.</span></div></div>
+        <dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; font-size: 14px"><dt style="color: #5e6168">Verbinding</dt><dd style="margin: 0"><code style="font-size: 13px; background: #f0f1f3; padding: 1px 6px; border-radius: 4px">passwork</code></dd><dt style="color: #5e6168">Status</dt><dd style="margin: 0"><span style="display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #f0f1f3; color: #3d4047">Niet gekoppeld</span></dd><dt style="color: #5e6168">Gecontroleerd</dt><dd style="margin: 0">nog niet</dd></dl>
+        <span style="font-size: 13px; color: #5e6168; line-height: 1.5">Er is nog niets naar Passwork gestuurd. Dat gebeurt pas bij de eerste run.</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid #eef0f3"><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; white-space: nowrap">Sluiten</button><a href="#" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 8px; background: #3669a5; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14,3V5H17.59L7.76,14.83L9.17,16.24L19,6.41V10H21V3M19,19H5V5H12V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V12H19V19Z"></path></svg>Naar Integraties in Integriq</a></div>
+    </div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="kq-pw-2" style="width: 100%; max-width: 680px; background: #ffffff; border-radius: 12px; box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 4px"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #5e6168">Passwork · gekoppeld</span><h2 id="kq-pw-2" style="margin: 0; font-size: 20px; font-weight: 700">Passwork synchroniseren</h2></div><button type="button" aria-label="Sluiten" style="flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 18px; background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 18px 24px 22px">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; color: #5e6168"><span style="display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #e7f3ea; color: #1e6b2a">Gekoppeld</span><span>bron Passwork Zuiddrecht</span><span aria-hidden="true">·</span><span>gecontroleerd vandaag 13:58 door Integriq</span></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><label for="kq-pw-secret" style="font-size: 14px; font-weight: 600">Geheim met het Passwork-hoofdwachtwoord</label><span style="position: relative; display: block"><select id="kq-pw-secret" style="box-sizing: border-box; width: 100%; height: 40px; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d; appearance: none"><option selected>Passwork hoofdwachtwoord · kluis Koppelingen</option><option>Passwork beheeraccount · kluis Gemeentebreed</option><option>Een ander geheim kiezen</option></select><span style="position: absolute; right: 10px; top: 10px; color: #3d4047; pointer-events: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span></span><span style="font-size: 13px; color: #5e6168">Het wachtwoord blijft in deze browser, alleen tijdens de run. De server ziet het nooit.</span></div>
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 15px; font-weight: 700">Kluizen en teammappen</h3><span style="font-size: 13px; color: #5e6168; line-height: 1.5">Elke kluis wordt een teammap. Mappen in de kluis worden mappen in die teammap.</span></div>
+        <table style="border-collapse: collapse; width: 100%; font-size: 14px">
+          <thead><tr style="text-align: left; color: #5e6168"><th scope="col" style="padding: 6px 0 8px; font-weight: 600">Passwork-kluis</th><th scope="col" style="padding: 6px 12px 8px; font-weight: 600; white-space: nowrap">Items</th><th scope="col" style="padding: 6px 0 8px 12px; font-weight: 600; width: 300px">Teammap in Keepiq</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ vaults }}" as="v" hint-placeholder-count="3">
+              <tr style="border-top: 1px solid #eef0f3; vertical-align: middle; {{ v.rowStyle }}">
+                <td style="padding: 12px 0"><span style="display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">{{ v.name }}</strong><span style="font-size: 13px; color: #5e6168">{{ v.meta }}</span></span></td>
+                <td style="padding: 12px 12px; white-space: nowrap; color: #3d4047">{{ v.items }}</td>
+                <td style="padding: 12px 0 12px 12px"><span style="position: relative; display: block"><select aria-label="Teammap voor kluis {{ v.name }}" style="box-sizing: border-box; width: 100%; height: 40px; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; appearance: none"><option selected>{{ v.choice }}</option><option>Nieuwe teammap: {{ v.name }}</option><option>Bestaande teammap kiezen</option><option>Niet synchroniseren</option></select><span style="position: absolute; right: 10px; top: 10px; color: #3d4047; pointer-events: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span></span></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <label for="kq-pw-open-2" style="display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input id="kq-pw-open-2" type="checkbox" role="switch" style="position: absolute; opacity: 0; width: 1px; height: 1px"><span aria-hidden="true" style="flex: none; display: flex; align-items: center; width: 38px; height: 22px; border-radius: 11px; background: #828a95; margin-top: 1px"><span style="width: 18px; height: 18px; border-radius: 9px; background: #ffffff; margin-left: 2px"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Synchroniseren zolang dit venster open is</span><span style="font-size: 13px; color: #5e6168">Elke 15 minuten, zolang dit tabblad open is en uw kluis ontgrendeld.</span></span></label>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid #eef0f3"><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; white-space: nowrap">Annuleren</button><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 8px; background: #3669a5; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"></path></svg>Nu synchroniseren</button></div>
+    </div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="kq-pw-3" style="width: 100%; max-width: 680px; background: #ffffff; border-radius: 12px; box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 4px"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #5e6168">Passwork · bezig</span><h2 id="kq-pw-3" style="margin: 0; font-size: 20px; font-weight: 700">Passwork synchroniseren</h2></div><button type="button" aria-label="Sluiten" style="flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 18px; background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 18px 24px 22px">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; color: #5e6168"><span style="display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #eaf0f7; color: #234a78">Bezig</span><span>gestart 14:00</span><span aria-hidden="true">·</span><span>kluizen Infra en Communicatie</span></div>
+        <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+          <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
+            <li style="display: flex; gap: 12px; align-items: flex-start"><span aria-hidden="true" style="{{ st.dot }}"><sc-if value="{{ st.done }}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></sc-if></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="{{ st.labelStyle }}">{{ st.label }}</span><span style="font-size: 13px; color: #5e6168">{{ st.meta }}</span></span></li>
+          </sc-for>
+        </ol>
+        <div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; justify-content: space-between; font-size: 13px; color: #5e6168"><span>Items ophalen en versleutelen</span><span>368 van 897</span></div><div role="progressbar" aria-valuenow="41" aria-valuemin="0" aria-valuemax="100" aria-label="368 van 897 items gesynchroniseerd" style="height: 8px; border-radius: 4px; background: #e4e6ea; overflow: hidden"><div style="width: 41%; height: 100%; background: #3669a5"></div></div></div>
+        <span style="display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: #5e6168; line-height: 1.5"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex: none; margin-top: 2px" aria-hidden="true"><path d="M21,11C21,16.55 17.16,21.74 12,23C6.84,21.74 3,16.55 3,11V5L12,1L21,5V11M12,21C15.75,20 19,15.54 19,11.22V6.3L12,3.18L5,6.3V11.22C5,15.54 8.25,20 12,21M10,17L6,13L7.41,11.59L10,14.17L16.59,7.58L18,9"></path></svg>Elk item wordt in deze browser ontsleuteld en opnieuw versleuteld voor de teammap. U mag dit venster sluiten: de volgende run gaat verder waar deze stopte.</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid #eef0f3"><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18,18H6V6H18V18Z"></path></svg>Run stoppen</button></div>
+    </div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="kq-pw-4" style="width: 100%; max-width: 680px; background: #ffffff; border-radius: 12px; box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 4px"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #5e6168">Passwork · rapport van de laatste run</span><h2 id="kq-pw-4" style="margin: 0; font-size: 20px; font-weight: 700">Passwork synchroniseren</h2></div><button type="button" aria-label="Sluiten" style="flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 18px; background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 18px 24px 22px">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; color: #5e6168"><span style="display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #e7f3ea; color: #1e6b2a">Klaar</span><span>vandaag 14:02</span><span aria-hidden="true">·</span><span>2 min 14 s</span><span aria-hidden="true">·</span><span>897 items in 2 kluizen</span></div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+          <sc-for list="{{ counts }}" as="c" hint-placeholder-count="6">
+            <div style="{{ c.tile }}"><strong style="font-size: 22px; line-height: 1.1">{{ c.n }}</strong><span style="font-size: 13px">{{ c.label }}</span></div>
+          </sc-for>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 700">Mislukte items (2)</h3>
+          <table style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168"><th scope="col" style="padding: 4px 0 8px; font-weight: 600">Item</th><th scope="col" style="padding: 4px 12px 8px; font-weight: 600">Kluis</th><th scope="col" style="padding: 4px 0 8px 12px; font-weight: 600">Reden</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ failed }}" as="f" hint-placeholder-count="2">
+                <tr style="border-top: 1px solid #eef0f3; vertical-align: top"><td style="padding: 10px 0; white-space: nowrap"><strong>{{ f.item }}</strong></td><td style="padding: 10px 12px; color: #3d4047; white-space: nowrap">{{ f.vault }}</td><td style="padding: 10px 0 10px 12px; color: #a30000; line-height: 1.5">{{ f.reason }}</td></tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <span style="font-size: 13px; color: #5e6168; line-height: 1.5">Bijgewerkte geheimen houden de vorige waarde in hun versiegeschiedenis. Geheimen in de prullenbak kunt u terugzetten.</span>
+        <label for="kq-pw-open-4" style="display: flex; gap: 12px; align-items: flex-start; cursor: pointer"><input id="kq-pw-open-4" type="checkbox" role="switch" checked style="position: absolute; opacity: 0; width: 1px; height: 1px"><span aria-hidden="true" style="flex: none; display: flex; align-items: center; width: 38px; height: 22px; border-radius: 11px; background: #3669a5; margin-top: 1px"><span style="width: 18px; height: 18px; border-radius: 9px; background: #ffffff; margin-left: 18px"></span></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 500">Synchroniseren zolang dit venster open is</span><span style="font-size: 13px; color: #5e6168">Volgende run om 14:17.</span></span></label>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid #eef0f3"><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; white-space: nowrap">Sluiten</button><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 8px; background: #3669a5; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"></path></svg>Nu synchroniseren</button></div>
+    </div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="kq-pw-5" style="width: 100%; max-width: 680px; background: #ffffff; border-radius: 12px; box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 4px"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #5e6168">Passwork · run gestopt</span><h2 id="kq-pw-5" style="margin: 0; font-size: 20px; font-weight: 700">Passwork synchroniseren</h2></div><button type="button" aria-label="Sluiten" style="flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 18px; background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 18px 24px 22px">
+        <div role="alert" style="display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 8px; background: #fcedec; color: #a30000; font-size: 14px; line-height: 1.5"><span style="flex: none; display: flex; padding-top: 1px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13,13H11V7H13M13,17H11V15H13M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z"></path></svg></span><div style="display: flex; flex-direction: column; gap: 4px; min-width: 0"><strong>Het Passwork-hoofdwachtwoord opent het account niet</strong><span>De run is gestopt bij het openen van de sleutels. Er is geen item opgehaald en geen geheim aangemaakt of gewijzigd.</span></div></div>
+        <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><label for="kq-pw-secret-5" style="font-size: 14px; font-weight: 600">Geheim met het Passwork-hoofdwachtwoord</label><span style="position: relative; display: block"><select id="kq-pw-secret-5" aria-invalid="true" style="box-sizing: border-box; width: 100%; height: 40px; padding: 0 36px 0 12px; border: 1px solid #a30000; border-radius: 8px; background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d; appearance: none"><option selected>Passwork hoofdwachtwoord · kluis Koppelingen</option><option>Passwork beheeraccount · kluis Gemeentebreed</option><option>Een ander geheim kiezen</option></select><span style="position: absolute; right: 10px; top: 10px; color: #3d4047; pointer-events: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></span></span><span style="font-size: 13px; color: #5e6168; line-height: 1.5">Is het hoofdwachtwoord in Passwork gewijzigd? Werk dan dit geheim bij en probeer opnieuw. <a href="KqSecret.dc.html">Geheim openen</a></span></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid #eef0f3"><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; white-space: nowrap">Sluiten</button><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 8px; background: #3669a5; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"></path></svg>Opnieuw proberen</button></div>
+    </div>
+
+    <div role="dialog" aria-modal="true" aria-labelledby="kq-pw-6" style="width: 100%; max-width: 680px; background: #ffffff; border-radius: 12px; box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 22px 24px 4px"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #5e6168">Passwork · gestopt na de overstap</span><h2 id="kq-pw-6" style="margin: 0; font-size: 20px; font-weight: 700">Passwork synchroniseren</h2></div><button type="button" aria-label="Sluiten" style="flex: none; width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 18px; background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></div>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 18px 24px 22px">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 14px; color: #5e6168"><span style="display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: #f0f1f3; color: #3d4047">Gestopt</span><span>door Anouk Bakker</span><span aria-hidden="true">·</span><span>3 februari 2027 09:40</span></div>
+        <p style="margin: 0; font-size: 15px; color: #3d4047; line-height: 1.55">De beheerder heeft de synchronisatie na de overstap gestopt. Keepiq vraagt niets meer aan Passwork.</p>
+        <dl style="margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; font-size: 14px"><dt style="color: #5e6168">Laatste run</dt><dd style="margin: 0">3 februari 2027 09:12</dd><dt style="color: #5e6168">Geheimen uit Passwork</dt><dd style="margin: 0">897, in 2 teammappen</dd><dt style="color: #5e6168">Nu synchroniseren</dt><dd style="margin: 0">niet meer beschikbaar</dd></dl>
+        <span style="font-size: 13px; color: #5e6168; line-height: 1.5">Uw geheimen uit Passwork blijven gewone Keepiq-geheimen in hun teammap. Elk geheim toont nog zijn herkomst en de laatste synchronisatie.</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; padding: 14px 24px 20px; border-top: 1px solid #eef0f3"><button type="button" style="display: flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; white-space: nowrap">Sluiten</button></div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = [
+      { title: '', items: [['Dashboard', 'dashboard'], ['Kluis vergrendelen', 'lock']] },
+      { title: 'Kluis', items: [['Alle geheimen', 'queue'], ['Archief', 'book'], ['Prullenbak', 'bin'], ['Binnengekomen van andere organisaties', 'inbox', 2]] },
+      { title: 'Kluizen', items: [['Gemeentebreed', 'shield'], ['Koppelingen', 'shield'], ['Webbeheer', 'shield'], ['Nieuwe kluis', 'more']] },
+      { title: 'Teammappen die u beheert', items: [['Infra', 'people'], ['Werkplekbeheer', 'people']] },
+      { title: 'Beheer', items: [['Applicaties', 'products', 1], ['Certificaten', 'doc'], ['Noodtoegang', 'heart']] }
+    ];
+    const pill = (bg, fg) => 'display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; background: ' + bg + '; color: ' + fg;
+    const P = { blue: pill('#eaf0f7', '#234a78'), purple: pill('#e8e6f6', '#4a3f8f'), teal: pill('#e3f1f3', '#1d5e66'), grey: pill('#f0f1f3', '#3d4047') };
+    const secrets = [
+      ['SMTP-relay', 'Inlog', 'blue', 'Infra / Mail', 'gesynchroniseerd vandaag 14:02', 'vandaag 14:02'],
+      ['GitHub admin', 'Inlog', 'blue', 'Infra', 'gesynchroniseerd vandaag 14:02', 'gisteren 16:40'],
+      ['VPN-gateway', 'Certificaat', 'teal', 'Infra / Netwerk', 'gesynchroniseerd vandaag 14:02', '3 december 2026'],
+      ['Monitoring API', 'API-sleutel', 'purple', 'Infra / Monitoring', 'gesynchroniseerd vandaag 14:02', '28 november 2026']
+    ].map(([name, type, tone, folder, synced, changed]) => ({ name, type, typePill: P[tone], folder, synced, changed }));
+    const vaults = [
+      ['Infra', '9 mappen', '142', 'Nieuwe teammap: Infra', ''],
+      ['Communicatie', '3 mappen', '38', 'Bestaande teammap: Webbeheer', ''],
+      ['Archief 2019', 'geen mappen', '211', 'Niet synchroniseren', 'color: #5e6168']
+    ].map(([name, meta, items, choice, rowStyle]) => ({ name, meta, items, choice, rowStyle }));
+    const dot = (state) => 'flex: none; width: 22px; height: 22px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; ' + (state === 'done' ? 'background: #e7f3ea; color: #1e6b2a;' : state === 'busy' ? 'background: #3669a5; box-shadow: 0 0 0 4px #eaf0f7;' : 'border: 2px solid #d6d9de; box-sizing: border-box;');
+    const steps = [
+      ['done', 'Sleutels geopend', 'hoofdwachtwoord, privésleutel en 2 kluissleutels, in 0,8 s'],
+      ['done', 'Kluizen en mappen gelezen', '2 kluizen, 14 mappen, 897 items in de lijst'],
+      ['busy', 'Items ophalen en versleutelen', 'in groepen van 50, 212 nieuw en 9 gewijzigd tot nu toe'],
+      ['todo', 'Bijlagen overzetten', '57 bijlagen gevonden']
+    ].map(([state, label, meta]) => ({ done: state === 'done', dot: dot(state), label, meta, labelStyle: 'font-size: 15px; font-weight: 500; ' + (state === 'todo' ? 'color: #5e6168;' : '') }));
+    const tile = (tone) => 'display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 8px; ' + (tone === 'red' ? 'background: #fcedec; color: #a30000;' : tone === 'green' ? 'background: #e7f3ea; color: #1e6b2a;' : 'background: #f5f6f8; color: #1b1c1d;');
+    const counts = [
+      ['212', 'aangemaakt', 'green'], ['9', 'bijgewerkt', 'plain'], ['671', 'ongewijzigd', 'plain'],
+      ['3', 'naar de prullenbak', 'plain'], ['2', 'mislukt', 'red'], ['57', 'bijlagen overgezet', 'plain']
+    ].map(([n, label, tone]) => ({ n, label, tile: tile(tone) }));
+    const failed = [
+      ['GitHub admin', 'Infra', 'Bijlage recovery-codes.txt: de hash klopt niet. Het item is niet aangemaakt.'],
+      ['VPN-gateway', 'Infra', 'Bijlage vpn-config.ovpn kon niet worden ontsleuteld. Het item is niet aangemaakt.']
+    ].map(([item, vault, reason]) => ({ item, vault, reason }));
+    return { nav, secrets, vaults, steps, counts, failed };
+  }
+}
+</script>
+</body>
+</html>

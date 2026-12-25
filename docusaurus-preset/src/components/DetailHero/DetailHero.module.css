@@ -37,38 +37,96 @@
 .bgCobalt .sep { color: var(--c-cobalt-300); }
 .bgCobalt .badge { color: var(--c-cobalt-100); }
 .bgCobalt .versionBadge { color: var(--c-cobalt-200); }
-.bgCobalt .downloadsBadge { color: white; }
+/* On the cobalt hero the default chip (cobalt text on a cobalt-50
+   plate) inverts to full-opacity white text on a translucent white
+   chip. The 16%-white plate blends to #45649E over cobalt, which
+   keeps white text at 5.9:1 — above the 4.5:1 WCAG AA floor. The
+   earlier rule only recoloured the text and left the light plate,
+   which made the chip near-invisible on the blue panel. */
+.bgCobalt .downloadsBadge {
+  color: white;
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.bgCobalt a.downloadsBadge:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.26);
+  border-color: rgba(255, 255, 255, 0.5);
+}
 .bgCobalt .title,
 .bgCobalt .titleText { color: white; }
+/* The tagline and the intro already switched the citations to their light
+   variants on this cobalt fill. The TITLE did not, and a title is the most
+   likely place to cite a brand: measured on /solutions/zaakafhandeling/ and
+   /solutions/archief/ 2026-09-22, "Nextcloud" in the h1 was
+   rgb(0, 130, 201) on rgb(33, 70, 139), 2.18:1 against the 3:1 that large
+   text needs.
+   A matching .cg-yellow rule was added at the same time and removed on
+   2026-09-24: text is never Common Ground yellow, so a hero that cites
+   Common Ground takes the title's own white ink. */
+.bgCobalt .title :global(.next-blue),
+.bgCobalt .titleText :global(.next-blue) { color: var(--c-nextcloud-cyan); }
 .bgCobalt .tagline { color: var(--c-cobalt-100); }
 .bgCobalt .tagline :global(.next-blue) { color: var(--c-nextcloud-cyan); }
 .bgCobalt .intro { color: var(--c-cobalt-100); }
 .bgCobalt .intro :global(.next-blue) { color: var(--c-nextcloud-cyan); }
+/* A link inside the intro keeps the site-wide link colour, which is the same
+   cobalt this hero is filled with. Measured on /apps/zaakafhandelapp/ 2026-09-19:
+   the "Dossiq" link was rgb(33, 70, 139) on rgb(33, 70, 139), a ratio of exactly
+   1.00, so the one link telling a visitor where the app went was invisible. The
+   crumb links two rules up were given an on-cobalt colour and the intro was
+   missed. Underlined, because on this surface it is the only thing left
+   distinguishing a link from the body copy around it. */
+.bgCobalt .intro a,
+.bgCobalt .tagline a {
+  color: white;
+  text-decoration: underline;
+}
+.bgCobalt .intro a:hover,
+.bgCobalt .tagline a:hover { color: var(--c-orange-knvb); }
 
 .crumb {
   font-family: var(--conduction-typography-font-family-code);
   font-size: 12px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
   margin-bottom: 24px;
 }
-.crumb a { color: var(--c-cobalt-400); text-decoration: none; }
+.crumb a { color: var(--conduction-color-text-muted); text-decoration: none; }
 .crumb a:hover { color: var(--c-orange-knvb); }
 .sep { margin: 0 8px; color: var(--c-cobalt-200); }
 
+/* `minmax(0, …)` rather than a bare `1fr`: an `fr` track carries an
+   automatic min-content floor, so on a 390px phone this track resolved
+   to 454px (the width of the widest nowrap badge row) and pushed the
+   GitHub badge off the screen. Removing the floor lets the track take
+   the container's width and the row wrap inside it. */
 .headInner {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 48px;
   align-items: center;
+}
+/* A track's minimum and a grid ITEM's minimum are two different things. The
+   tracks above are already minmax(0, 1fr), so they size correctly, but each
+   child still carries the default min-width: auto and simply overflows the
+   correctly sized track. Measured at 320px on /openconnector/ and its Dutch
+   twin: the column was 192px and the child div sat at 270px, running the
+   tagline from x=64 to x=334 in a 320px viewport. Fixing the paragraph
+   inside it does nothing, because the paragraph is not the grid item. */
+.headInner > * {
+  min-width: 0;
 }
 .withIllustration .headInner {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 64px;
 }
 @media (max-width: 900px) {
-  .withIllustration .headInner { grid-template-columns: 1fr; }
+  .withIllustration .headInner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
 }
 
 .badgeRow {
@@ -87,17 +145,27 @@
   font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
 }
-.versionBadge { color: var(--c-cobalt-400); }
+.versionBadge { color: var(--conduction-color-text-muted); }
 
+/* Meta-row chip. Shared by the downloads counter and the "View on
+   GitHub" link; both are usually <a> elements pointing at the app's
+   repository, so the chip carries link resets + a hover state. */
 .downloadsBadge {
-  color: var(--c-blue-cobalt);
-  background: var(--c-cobalt-50);
+  color: var(--conduction-color-text-default);
+  background: var(--conduction-color-surface-subtle);
   border: 1px solid var(--c-cobalt-100);
   border-radius: var(--radius-sm);
   padding: 4px 10px;
   letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+a.downloadsBadge:hover {
+  color: var(--conduction-color-text-default);
+  background: var(--conduction-color-surface-sunken);
+  border-color: var(--c-cobalt-200);
 }
 .downloadIcon {
   width: 12px;
@@ -108,6 +176,11 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.repoIcon {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
 
 .title {
   font-size: 64px;
@@ -115,7 +188,7 @@
   letter-spacing: -0.025em;
   line-height: 1.05;
   margin: 0 0 20px;
-  color: var(--c-cobalt-900);
+  color: var(--conduction-color-text-strong);
   display: flex;
   align-items: center;
   gap: 22px;
@@ -124,7 +197,19 @@
 @media (max-width: 1100px) { .title { font-size: 52px; } }
 @media (max-width: 700px)  { .title { font-size: 40px; gap: 14px; } }
 .title :global(.next-blue) { color: var(--c-nextcloud-blue); }
-.titleText { display: inline-block; }
+/* `anywhere`, not `break-word`, and min-width: 0 as well.
+   The two are not interchangeable: `overflow-wrap: break-word` breaks a long
+   word when it is laid out but does NOT reduce the element's min-content
+   size, so as a flex item with the default `min-width: auto` this span still
+   claimed the width of its longest word. Measured at 320px on 2026-09-19:
+   "ZaakAfhandelApp" made the span 319px inside a 192px h1, and the Dutch
+   "verantwoordelijk." did the same at 304px, on 13 pages between them. The
+   page sets `overflow-x: clip`, so the overrun was silent. */
+.titleText {
+  display: inline-block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 /* Leading hex inline with the H1. Sized to roughly cap-height × 1.3
    of the title so it reads as a typographic-scale mark, not a separate
@@ -149,6 +234,185 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* The glyph knocks when somebody clicks it.
+
+   Some pages hide a mini-game behind their own logo, and a hiding
+   place that gives no sign of being touched is indistinguishable
+   from a dead logo — two of the three clicks it takes to open one
+   used to land with nothing happening at all. <HiddenGame> raises
+   data-knock on whatever it is listening to; what a knock looks
+   like is this element's business, not its.
+
+   It swings from the low corner so a gavel reads as a gavel. The
+   flag is only present while the game is still shut, so the logo
+   stops answering once there is nothing left to find. */
+@media (prefers-reduced-motion: no-preference) {
+  /* :not() rather than trusting source order. A page that asks for
+     coins still carries [data-knock], so the two rules would weigh
+     the same and whichever came last would win — the kind of thing
+     that works until somebody moves a block. Spelled out, they are
+     simply mutually exclusive. */
+  .titleIcon[data-knock]:not([data-knock='coins']) svg {
+    transform-origin: 72% 78%;
+    animation: dhKnock 340ms cubic-bezier(0.3, 0.9, 0.35, 1);
+  }
+  @keyframes dhKnock {
+    0%   { transform: rotate(0deg); }
+    28%  { transform: rotate(-26deg) translateY(-2px); }
+    52%  { transform: rotate(16deg); }
+    72%  { transform: rotate(-7deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  /* And it strains when somebody holds it.
+
+     Keepiq hides a lock behind this glyph, opened by pressing and
+     holding for 1400ms — a second and a half of a logo doing nothing
+     is a second and a half of wondering whether it is broken. So the
+     glyph shakes under the finger, harder the longer it is held, and
+     the shake running away with itself is the tell that something is
+     about to give.
+
+     <HiddenGame> sets --hold-progress from 0 to 1 while the press is
+     down and takes it away on release. Everything here is scaled off
+     it, so the whole build-up is one variable: the shake starts at
+     nothing and cannot be seen until the hold is real, which keeps a
+     stray click from twitching the logo. */
+  .titleIcon[data-hold] svg {
+    /* Not linear: a shake that grows evenly reads as a wobble that
+       happens to stop. This starts slow and runs away with itself, so
+       the last third is where it looks like something is about to
+       give — 0.5px at a quarter of the way in, 1.4 at half, 4 at the
+       end. Both terms are plain numbers, which is the one shape calc
+       lets you multiply two variables in. */
+    --dh-ramp: calc(var(--hold-progress, 0) * (0.4 + 0.6 * var(--hold-progress, 0)));
+    --dh-shake: calc(var(--dh-ramp) * 4px);
+    --dh-tilt: calc(var(--dh-ramp) * 4.5deg);
+    /* And faster as it goes, 150ms a cycle down to 70. Amplitude
+       alone reads as a bigger wobble; the pitch rising with it is
+       what reads as strain. */
+    animation: dhStrain calc(150ms - var(--hold-progress, 0) * 80ms) linear infinite;
+  }
+  @keyframes dhStrain {
+    0%   { transform: translate(calc(var(--dh-shake) * -1), 0) rotate(calc(var(--dh-tilt) * -1)); }
+    25%  { transform: translate(var(--dh-shake), calc(var(--dh-shake) * -0.6)) rotate(var(--dh-tilt)); }
+    50%  { transform: translate(calc(var(--dh-shake) * -0.8), var(--dh-shake)) rotate(calc(var(--dh-tilt) * -0.7)); }
+    75%  { transform: translate(var(--dh-shake), calc(var(--dh-shake) * 0.4)) rotate(calc(var(--dh-tilt) * 0.8)); }
+    100% { transform: translate(calc(var(--dh-shake) * -1), 0) rotate(calc(var(--dh-tilt) * -1)); }
+  }
+
+  /* The tile squeezes with it, so the lock reads as being worked
+     rather than the icon having come loose inside it. */
+  .titleIcon[data-hold] {
+    transform: scale(calc(1 - var(--hold-progress, 0) * 0.04));
+    transition: transform 90ms linear;
+  }
+}
+
+/* Held still under reduced motion: no shake, but the press still has
+   to answer or the hiding place is silent again. The tile brightens
+   instead, on the same variable. */
+@media (prefers-reduced-motion: reduce) {
+  .titleIcon[data-hold] {
+    filter: brightness(calc(1 + var(--hold-progress, 0) * 0.35));
+  }
+}
+
+/* ---- the glyph's own reactions, per page ---------------------------
+   <HiddenGame> passes the page's chosen word through as the value of
+   data-knock, and sets data-hidden-open once the game is found. What
+   either of those looks like is this file's business. */
+
+/* The wrapper exists for the coins. The hex itself is clipped to its
+   own outline, so anything that has to leave it has to live beside
+   it rather than inside it. */
+.titleIconWrap {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.coins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Above the hex, so a coin passes in front of the mark on its way
+     down rather than disappearing behind it. */
+  z-index: 1;
+}
+
+/* One coin, made on the click that throws it and removed when it
+   lands. Bigger than a scatter of small ones would be: a single coin
+   has to carry the whole gesture, and at 9px it read as a speck. The
+   rim and the inner disc are one element — two inset shadows, no
+   extra nodes for something that exists for eight hundred
+   milliseconds. */
+.coins .coin {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--c-gold-300);
+  box-shadow:
+    inset 0 0 0 2.5px var(--c-gold-500),
+    inset 0 -3px 5px -2px rgba(0, 0, 0, 0.35);
+  will-change: transform, opacity;
+  animation: dhCoinDrop 820ms cubic-bezier(0.4, 0.02, 0.7, 1) forwards;
+}
+
+/* Shillinq counts money, so its mark drops a coin when knocked — one
+   per click, thrown by the effect in DetailHero.jsx.
+
+   Not inside a reduced-motion query, unlike the knock and the strain
+   above. The animation is the only thing that ever makes a coin
+   visible or clears it away, so a coin whose keyframes did not apply
+   would hang under the mark for good. The preference is honoured one
+   step earlier instead: with motion turned down, no coin is made. */
+/* Full opacity for most of the fall and gone only at the end: a coin
+   that starts fading as it leaves reads as a smudge rather than as
+   money, and on the cobalt hero it disappears almost at once. The
+   lift at 16% is the spill — it comes up out of the mark before
+   gravity gets it.
+
+   The drift, the distance and the spin are set per coin in JS, so
+   five clicks throw five different coins rather than the same one
+   five times. */
+@keyframes dhCoinDrop {
+  0%   { opacity: 0; transform: translate(-50%, 4px) scale(0.45) rotate(0deg); }
+  16%  { opacity: 1; transform: translate(-50%, -10px) scale(1) rotate(calc(var(--spin, 300deg) * 0.08)); }
+  72%  { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform:
+      translate(calc(-50% + var(--dx, 24px)), var(--dy, 84px))
+      scale(0.82)
+      rotate(calc(var(--spin, 300deg) + var(--tilt, 0deg)));
+  }
+}
+
+/* Keepiq's mark is a padlock, so once it has been picked it stops
+   being shut. The glyph is a rect for the body and a single path for
+   the shackle, so the shackle is the only thing that has to move:
+   swing it about the foot of its right leg and the left leg lifts
+   clear of the body, which is what an open padlock looks like.
+   view-box, so 16px 11px means those coordinates in the glyph's own
+   24x24 space rather than a share of the rendered box.
+
+   The open lock is a state, not an animation, so it holds either way
+   — only the swing to it is behind the motion preference. */
+.titleIcon[data-hidden-open='unlock'] svg > path {
+  transform-box: view-box;
+  transform-origin: 16px 11px;
+  transform: rotate(38deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .titleIcon[data-hidden-open='unlock'] svg > path {
+    transition: transform 460ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+}
 @media (max-width: 1100px) {
   .titleIcon { width: 64px; height: 74px; }
   .titleIcon svg { width: 30px; height: 30px; }
@@ -161,9 +425,10 @@
 .tagline {
   font-size: 22px;
   line-height: 1.5;
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   max-width: 60ch;
   margin: 0 0 32px;
+  overflow-wrap: anywhere;
 }
 .tagline :global(.next-blue) { color: var(--c-nextcloud-blue); }
 
@@ -173,7 +438,7 @@
 .intro {
   font-size: 17px;
   line-height: 1.6;
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   max-width: 70ch;
   margin: 0 0 32px;
 }
@@ -196,6 +461,35 @@
   width: 100%;
 }
 .illustration > * { width: 100%; max-width: 560px; }
-@media (max-width: 900px) {
-  .illustration { justify-content: flex-start; }
+
+/* The mini-game and the mock share the hero's right-hand column. */
+.visual { min-width: 0; }
+
+/* Found, so the mock steps aside. A sibling selector rather than
+   :has(), because the swap must work everywhere: an opener that is
+   still unclicked carries a different value and leaves the mock
+   alone. */
+[data-hidden-game='found'] + .illustration { display: none; }
+
+/* A game needs more room than a mock does: the boards hold up to
+   760px and the column is about 560. Progressive, so a browser
+   without :has() shows a narrower game rather than a broken hero. */
+.withIllustration .headInner:has([data-hidden-game='found']) {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
 }
+@media (max-width: 900px) {
+  .withIllustration .headInner:has([data-hidden-game='found']) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The quiet opener for the `link` kind, which is the one way in that
+   shows itself. It sits above the mock rather than replacing it. */
+.visual > [data-hidden-game='opener'] { margin: 0 0 12px; }
+
+/* Its own colour is picked for a white page and lands at about 3:1 on
+   the cobalt hero, under AA. The crumb and the badges up top already
+   answered this with cobalt-100, so the opener uses it too. */
+.bgCobalt .visual [data-hidden-game='opener'] button { color: var(--c-cobalt-100); }
+.bgCobalt .visual [data-hidden-game='opener'] button:hover,
+.bgCobalt .visual [data-hidden-game='opener'] button:focus-visible { color: white; }

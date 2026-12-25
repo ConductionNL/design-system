@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>planninq: flows</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<!-- Gedeelde flow-delen (decision 379): OrFlowHeader, OrFlowOverviewTable, OrFlowStep, OrFlowStepList. -->
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 2000px; position: relative">
+  <dc-import name="DqHeader" app="Planninq" placeholder="Zoek projecten, taken of mensen" role="Projectleider" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="AppSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="planninq" primary="Nieuw project" active="Flows" groups="{{ nav }}" hint-size="264px,1572px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+<dc-import name="OrFlowOverviewTable" title="Flows" intro="6 flows · een flow voert stappen uit als een taak van kolom wisselt, een project van fase verandert of op een vast tijdstip" rows="{{ rows }}" tabs='[["Alle", 6, true], ["Actief", 4], ["Uit", 1], ["Concept", 1]]' filters='[]' filter-count="0" with-counts='false' footer="6 van 6 flows" flow-href="#"></dc-import><hr style="border: 0; border-top: 1px solid #e4e6ea; margin: 8px 0"><dc-import name="OrFlowHeader" title="Toewijzen bij Ter review" state="actief" mode="lijst" crumbs='[["Flows", "PlFlows.dc.html"]]' meta="kenmerk flow-0412 · aangemaakt 14 september 2026 · 23 keer uitgevoerd · wijzigingen in de stappen nog niet opgeslagen" pill="Laatste uitvoering 7 okt 15:42 gelukt" actions='["test", "more"]' primary="Opslaan" canvas-href="#" list-href="PlFlows.dc.html"></dc-import><div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1 1 auto; min-width: 0"><dc-import name="OrFlowStepList" flow="{{ flow }}" selected="a3" readonly='["a3"]' steps-title="Dan" trigger-title="Wanneer en als"></dc-import></div><div style="flex: 0 0 352px; width: 352px"><dc-import name="OrFlowStep" kind="Koppeling · Webhook versturen" title="Webhook versturen" admin="Alleen beheerders mogen deze actie gebruiken. Een webhook stuurt gegevens naar een ander systeem. U kunt deze stap lezen, maar niet wijzigen of opslaan; vraag een beheerder." fields='[["Adres", "https://zaken.zuiddrecht.nl/hooks/planninq"], ["Methode", "POST", "select"]]' continue="none" recent='[]' run-href="#"></dc-import></div></div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = [
+      { title: '', items: [['Dashboard', 'dashboard'], ['Mijn taken', 'inbox', 7], ['Borden', 'pipeline'], ['Projecten', 'products'], ['Tijdregistratie', 'cal']] },
+      { title: 'Rooster', items: [['Roosterwensen', 'check'], ['Roosterscenario\'s', 'trend']] },
+      { title: 'Overzicht', items: [['Rapporten', 'chart'], ['Portfolio', 'org']] },
+      { title: 'Beheer', items: [['Flows', 'queue'], ['Projectvelden', 'doc'], ['Financiële regels', 'book', 3]] }
+    ];
+    const rows = [{"name": "Toewijzen bij Ter review", "does": "wijst de taak toe zodra hij in de kolom Ter review komt", "trigger": "Taak komt in kolom", "trigMeta": "Ter review", "level": "success", "result": "Gelukt", "when": "7 okt 15:42", "owner": "Pieter Jansen", "state": "actief", "health": "success"}, {"name": "Klaar sluit de taak af", "does": "sluit de taak en meldt het de aanvrager", "trigger": "Taak komt in kolom", "trigMeta": "Klaar", "level": "success", "result": "Gelukt", "when": "vandaag 10:20", "owner": "Pieter Jansen", "state": "actief", "health": "success"}, {"name": "Melding bij geblokkeerd", "does": "meldt de projectleider een geblokkeerde taak", "trigger": "Taak wordt geblokkeerd", "trigMeta": "", "level": "success", "result": "Gelukt", "when": "gisteren 16:05", "owner": "Mirjam Koster", "state": "actief", "health": "success"}, {"name": "Herinnering bij te laat", "does": "mailt de toegewezene als de einddatum verstrijkt", "trigger": "Op schema", "trigMeta": "elke ochtend 08:00", "level": "success", "result": "Gelukt", "when": "vandaag 08:00", "owner": "Mirjam Koster", "state": "actief", "health": "success"}, {"name": "Status naar zaaksysteem", "does": "stuurt de fase van het project naar dossiq", "trigger": "Project verandert van fase", "trigMeta": "", "level": "none", "result": "Nog niet gedraaid", "when": "uit", "owner": "Mirjam Koster", "state": "uit", "health": "paused"}, {"name": "Mail aannemer bij oplevering", "does": "mailt de aannemer als een taak met label Aanbesteding klaar is", "trigger": "Taak met label", "trigMeta": "Aanbesteding, kolom Klaar", "level": "none", "result": "Nog niet gedraaid", "when": "concept", "owner": "", "state": "concept", "health": "none"}];
+    const flow = {"nodes": [{"id": "t", "kind": "trigger", "title": "Een taak komt in een kolom", "sub": "kolom Ter review · projecten: portfolio Openbare ruimte, 3 projecten", "col": 0, "row": 0}, {"id": "c", "kind": "condition", "title": "Voorwaarden, alle moeten gelden", "sub": "label is Vergunning · prioriteit is niet Laag", "col": 0, "row": 1}, {"id": "a1", "kind": "human", "title": "Toewijzen aan Fatma Yilmaz", "sub": "huidige toegewezene laten staan", "col": 0, "row": 2}, {"id": "a2", "kind": "message", "title": "Reactie plaatsen op de taak", "sub": "Ter review: Fatma kijkt ernaar", "col": 0, "row": 3}, {"id": "a3", "kind": "integration", "title": "Webhook versturen", "sub": "POST naar het zaaksysteem · alleen beheerders", "col": 0, "row": 4}, {"id": "e", "kind": "end", "title": "Einde", "sub": "", "col": 0, "row": 5}], "edges": [["t", "c"], ["c", "a1", "voldaan"], ["c", "e", "niet voldaan"], ["a1", "a2"], ["a2", "a3"], ["a3", "e"]]};
+
+    return { nav, rows, flow };
+  }
+}
+</script>
+</body>
+</html>

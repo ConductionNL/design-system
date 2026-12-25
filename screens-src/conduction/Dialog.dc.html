@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: een dialoog in de appschil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-btn,.cn-btn-2,.cn-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid transparent;font:600 14px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn{background:#21468b;border-color:#21468b;color:#ffffff}.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-btn-3{background:transparent;color:#21468b}.cn-btn-3:hover{background:#eef2f8;color:#21468b}
+.cn-tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px;margin-right:24px;font-size:15px;font-weight:500;color:#152d5c;text-decoration:none;box-shadow:inset 0 -2px 0 transparent}
+.cn-tab[aria-selected="true"]{color:#21468b;font-weight:700;box-shadow:inset 0 -3px 0 #21468b}
+.cn-count{min-width:22px;height:22px;padding:0 7px;box-sizing:border-box;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.cn-th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;text-align:left;padding:12px 16px;border-bottom:1px solid #b6c2dd;white-space:nowrap}
+.cn-td{font-size:15px;padding:14px 16px;border-bottom:1px solid #b6c2dd;color:#152d5c;vertical-align:middle}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-link{color:#0a172f;text-decoration:none;font-weight:600}
+.cn-dim{position:absolute;inset:0;background:#0a172f;opacity:0.6}
+.cn-dlg-layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:32px;box-sizing:border-box}
+.cn-dlg{width:640px;max-width:100%;max-height:100%;background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column;color:#152d5c}
+.cn-dlg-head{display:grid;grid-template-columns:minmax(0,1fr) 44px;column-gap:12px;align-items:start;padding:24px 24px 0 28px}
+.cn-dlg-head .cn-x{margin-top:-1px}
+.cn-dlg-head .t{display:flex;flex-direction:column;gap:6px}
+.cn-dlg-body{padding:20px 28px 24px;overflow:auto;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.55}
+.cn-dlg-body p{margin:0}
+.cn-dlg-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 28px 20px;border-top:1px solid #b6c2dd}
+.cn-dlg-foot .r{margin-left:auto;display:flex;gap:8px}
+.cn-x{--ic:20px;position:relative;width:44px;height:44px;padding:0;border:0;border-radius:6px;background:transparent;color:#152d5c;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background-color 160ms cubic-bezier(0.2,0,0,1),color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-x .i{display:inline-flex;align-items:center;justify-content:center}
+.cn-x svg{width:var(--ic);height:var(--ic)}
+.cn-x:hover{color:#21468b;background:#eef2f8}
+.cn-x:active{background:#dce3f0}
+.cn-x:focus{outline:none}
+.cn-x:focus-visible{outline:2px solid currentColor;outline-offset:-2px;box-shadow:none}
+.cn-x[disabled]{color:#8095bd;cursor:default;background:transparent}
+@media (prefers-reduced-motion:reduce){.cn-x{transition:none}}
+@media (forced-colors:active){.cn-x:focus-visible{outline-color:Highlight}}
+@media (max-width:720px){
+  .cn-dlg-side{display:none!important}
+  .cn-dlg-layer{padding:12px}
+  .cn-dlg-head{padding:20px 16px 0 20px}
+  .cn-dlg-body{padding:16px 20px 20px}
+  .cn-dlg-foot{padding:12px 20px 16px}
+  .cn-dlg-foot .r{margin-left:0;width:100%;flex-direction:column-reverse}
+  .cn-dlg-foot .r a{width:100%}
+}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+</style>
+</helmet>
+<div style="font-family: 'Figtree', system-ui, sans-serif; color: #152d5c; background: #eef2f8; height: 900px; display: flex; flex-direction: column; position: relative; overflow: hidden">
+  <dc-import name="Header" app="pipelinq" active="Pipelinq" hint-size="100%,64px"></dc-import>
+  <div style="flex: 1 1 auto; display: flex; align-items: stretch; min-height: 0">
+    <div class="cn-dlg-side" style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="Sidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="pipelinq" active="Organisaties" hint-size="264px,836px"></dc-import></div>
+    <main id="inhoud" aria-hidden="true" style="flex: 1 1 auto; min-width: 0; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Pipelinq · Relaties</p>
+          <h1 class="cn-h" style="font-size: 30px">Organisaties</h1>
+          <p style="margin: 0; font-size: 15px; color: #4d69a4">48 organisaties. 3 in onboarding, 2 zonder contact in 30 dagen.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px">
+          <span class="cn-btn-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v2H3zm2 5h14v2H5zm2 5h10v2H7z"></path></svg>Filters</span>
+          <span class="cn-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Nieuwe organisatie</span>
+        </div>
+      </div>
+      <div role="tablist" aria-label="Weergaven" style="display: flex; border-bottom: 1px solid #b6c2dd">
+        <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="3">
+          <span role="tab" class="cn-tab" aria-selected="{{ t.on }}">{{ t.label }}<span class="cn-count">{{ t.count }}</span></span>
+        </sc-for>
+      </div>
+      <div class="cn-card" style="overflow: hidden">
+        <table style="width: 100%; border-collapse: collapse">
+          <thead><tr><th class="cn-th">Organisatie</th><th class="cn-th">Soort</th><th class="cn-th">Contactpersoon</th><th class="cn-th">Status</th><th class="cn-th">Laatste contact</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+              <tr>
+                <td class="cn-td"><span class="cn-link">{{ r.name }}</span><br><span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #4d69a4">{{ r.id }}</span></td>
+                <td class="cn-td">{{ r.kind }}</td>
+                <td class="cn-td">{{ r.who }}</td>
+                <td class="cn-td"><span class="cn-status" style="color: {{ r.statusInk }}"><span class="cn-hex" style="background: {{ r.statusBg }}"></span>{{ r.status }}</span></td>
+                <td class="cn-td">{{ r.last }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+  <div class="cn-dim" aria-hidden="true"></div>
+  <div class="cn-dlg-layer">
+    <div class="cn-dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+      <div class="cn-dlg-head">
+        <div class="t">
+          <p class="cn-eyebrow"><span class="cn-hex" style="width: 10px; height: 12px; background: #f36c21"></span>Pipelinq · van de makers</p>
+          <h2 id="dlg-title" class="cn-h" style="font-size: 24px">Steun Pipelinq</h2>
+          <p style="margin: 0; font-size: 15px; color: #4d69a4">Een persoonlijk woord van de oprichter.</p>
+        </div>
+        <button type="button" class="cn-x" aria-label="Sluiten"><span class="i"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span></button>
+      </div>
+      <div class="cn-dlg-body">
+        <p>Hoi,</p>
+        <p>Ik ben Ruben van der Linde, een van de oprichters van <a href="#">Conduction</a>.</p>
+        <p>We zijn een klein Nederlands team. We bouwen Pipelinq en onze andere <a href="#">open-source apps</a> voor Nextcloud. Elke app is EUPL-1.2 en de code staat op GitHub. Je data blijft van jou. Je kunt de code lezen, forken of verbeteren.</p>
+        <p>Functiewensen brengen Pipelinq verder, niet verkoopgesprekken. Mist er iets, of wil je dat het anders werkt? Zeg het ons. Zo groeit de app.</p>
+        <p>Is Pipelinq nuttig voor je? Een beoordeling in de App Store helpt anderen het te vinden. Een kleine donatie houdt ons aan het coderen in plaats van factureren. De app blijft gratis, altijd. Wil je organisatie hulp bij hosting, inrichting of een SLA? Dan koppelen we je aan een partner.</p>
+        <div style="display: flex; align-items: center; gap: 14px; margin-top: 8px">
+          <span class="cn-hex" style="width: 48px; height: 55px; background: #dce3f0; color: #1b3a75; font-size: 15px; font-weight: 700">RL</span>
+          <span style="display: flex; flex-direction: column; line-height: 1.3"><strong style="font-size: 15px; color: #0a172f">Ruben van der Linde</strong><span style="font-size: 13px; color: #4d69a4">Oprichter van Conduction</span></span>
+        </div>
+      </div>
+      <div class="cn-dlg-foot">
+        <a href="#" class="cn-btn-3"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.1 18.55l-.1.1-.11-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04 1 3.57 2.36h1.86C13.46 6 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05M16.5 3c-1.74 0-3.41.81-4.5 2.08C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.41 2 8.5c0 3.77 3.4 6.86 8.55 11.53L12 21.35l1.45-1.32C18.6 15.36 22 12.27 22 8.5 22 5.41 19.58 3 16.5 3z"></path></svg>Doneren</a>
+        <a href="#" class="cn-btn-3">Hulp</a>
+        <span class="r">
+          <a href="#" class="cn-btn-2">Naar de App Store</a>
+          <a href="#" class="cn-btn">Stel een functie voor</a>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = {
+      active: ['Klant', '#3d7c3a', '#2c5a2a'], onboarding: ['In onboarding', '#21468b', '#1b3a75'],
+      quiet: ['Geen contact in 30 dagen', '#c64e0b', '#833307'], lead: ['Lead', '#8095bd', '#152d5c']
+    };
+    const row = ([name, id, kind, who, st, last]) => ({ name, id, kind, who, status: S[st][0], statusBg: S[st][1], statusInk: S[st][2], last });
+    return {
+      tabs: [['Alle', 48, true], ['In onboarding', 3], ['Zonder contact', 2]].map(([label, count, on]) => ({ label, count, on: on ? 'true' : 'false' })),
+      rows: [
+        ['Gemeente Zuiddrecht', 'O-2026-0012', 'Gemeente', 'Fatima el Idrissi', 'active', 'Gisteren'],
+        ['Veldhuis Engineering', 'O-2026-0031', 'Mkb', 'Bram Koster', 'onboarding', 'Vandaag'],
+        ['Stichting Buurthuis', 'O-2026-0027', 'Stichting', 'Sanne de Vries', 'quiet', '3 november'],
+        ['Open Gemeenten', 'O-2026-0004', 'Partner', 'Joris Vermeer', 'active', '9 december'],
+        ['Waterschap Rijnland', 'O-2026-0040', 'Waterschap', 'Noor de Vries', 'lead', '11 december']
+      ].map(row)
+    };
+  }
+}
+</script>
+</body>
+</html>

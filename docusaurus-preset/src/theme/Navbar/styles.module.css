@@ -10,7 +10,7 @@
   justify-content: space-between;
   padding: 22px 56px;
   border-bottom: 1px solid var(--c-cobalt-100);
-  background: white;
+  background: var(--conduction-color-surface-card);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -30,10 +30,10 @@
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--c-blue-cobalt);
+  color: var(--conduction-color-text-default);
   text-decoration: none;
 }
-.wordmark:hover { color: var(--c-blue-cobalt); text-decoration: none; }
+.wordmark:hover { color: var(--conduction-color-text-default); text-decoration: none; }
 
 /* App-glyph hex next to the wordmark. Every product navbar shows the
    app's icon (sourced from navbar.logo); sized to match the wordmark's
@@ -41,9 +41,17 @@
 .wordmarkIcon {
   width: 32px;
   height: 32px;
-  display: block;
   flex-shrink: 0;
   object-fit: contain;
+}
+/* `display: block` only when the wordmark holds one image. With
+   `logo.srcDark` set, ThemedImage puts both cuts here and hides one with
+   its own `.themedComponent { display: none }` — a single class selector
+   that a bare `display: block` on this class would outrank, leaving both
+   logos stacked until hydration. :only-of-type counts images, not the
+   wordmark text beside them. */
+img.wordmarkIcon:only-of-type {
+  display: block;
 }
 
 /* Wordmark text wrapper; gives us a single hook for tweaks like
@@ -58,7 +66,7 @@
    so "OpenRegister" reads as muted-"Open" + bold-"Register" and the
    eye lands on the noun, not the brand prefix. */
 .wordmarkPrefix {
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
   font-weight: 400;
 }
 
@@ -68,7 +76,7 @@
 }
 
 .link {
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -90,7 +98,7 @@
 }
 
 .ghost {
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -122,7 +130,7 @@
   font-size: 14px;
 }
 .localeWrapper :global(.navbar__link) {
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   font-weight: 500;
   padding: 0 8px;
 }
@@ -155,14 +163,14 @@
   width: 34px;
   height: 34px;
   border-radius: var(--radius-sm);
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   font-size: 18px;
   text-decoration: none;
   transition: color 160ms ease, background 160ms ease;
 }
 .iconLink:hover {
-  color: var(--c-blue-cobalt);
-  background: var(--c-cobalt-50);
+  color: var(--conduction-color-text-default);
+  background: var(--conduction-color-surface-subtle);
   text-decoration: none;
 }
 
@@ -186,22 +194,335 @@
   font-family: var(--conduction-typography-font-family-code);
   font-size: 11px;
   letter-spacing: 0.04em;
-  color: var(--c-cobalt-400);
-  background: var(--c-cobalt-50);
+  color: var(--conduction-color-text-muted);
+  background: var(--conduction-color-surface-subtle);
   border-radius: var(--radius-pill);
   padding: 4px 10px;
   white-space: nowrap;
 }
 
-/* Responsive collapse, simplified for v1.
-   TODO: hamburger menu like the design-system mock. */
-@media (max-width: 900px) {
+/* ─────────────────────────────────────────────────────────────────
+   Mobile navigation
+
+   Below 900px the link row and the right-hand chrome are replaced by
+   a hamburger opening a full-screen drawer (see the JSX). The button
+   is hidden above the breakpoint rather than conditionally rendered,
+   so the markup is identical on server and client and nothing has to
+   measure the viewport during hydration.
+   ───────────────────────────────────────────────────────────────── */
+
+.burger {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--conduction-color-text-body);
+  font-size: 24px;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
+  /* -webkit-tap-highlight-color kills the grey flash iOS Safari paints
+     over the whole button on touch, which reads as a rendering glitch
+     next to the drawer's own open animation. */
+  -webkit-tap-highlight-color: transparent;
+}
+.burger:hover {
+  color: var(--conduction-color-text-default);
+  background: var(--conduction-color-surface-subtle);
+}
+.burgerGlyph {
+  display: inline-flex;
+  line-height: 1;
+}
+.burgerGlyph :global(svg) {
+  width: 1em;
+  height: 1em;
+  display: block;
+}
+
+/* Full-screen panel. Opaque and fixed to the viewport: on a phone a
+   half-height sheet leaves the page scrolling behind the menu, and the
+   nav links end up competing with the hero they overlap. */
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  background: var(--conduction-color-surface-card);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--conduction-typography-font-family-body);
+  animation: drawerIn 160ms ease-out;
+}
+
+@keyframes drawerIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer { animation: none; }
+}
+
+/* Repeats the navbar's own row so the wordmark doesn't jump when the
+   panel opens over it; the close button sits exactly where the
+   hamburger was. */
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--conduction-color-surface-sunken);
+  flex-shrink: 0;
+}
+
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 20px 32px;
+}
+
+.drawerLinks {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Section links: 18px rows on a 52px+ target, hairline-separated.
+   Bigger than the navbar's 14px because this is the primary way
+   around the site on a phone, not a secondary strip. */
+.drawerLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--conduction-color-surface-sunken);
+  color: var(--conduction-color-text-body);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.drawerLink:hover,
+.drawerLink:focus-visible {
+  color: var(--c-orange-knvb);
+  text-decoration: none;
+}
+.drawerLinkActive {
+  color: var(--c-orange-knvb);
+}
+
+/* CTAs, full width and stacked at the foot of the link list — the
+   navbar's inline button proportions read as a stray chip once the
+   row is gone. */
+.drawerActions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.drawerCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  border-radius: var(--radius-md);
+  background: var(--c-blue-cobalt);
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms ease;
+}
+.drawerCta:hover {
+  background: var(--c-cobalt-700);
+  color: white;
+  text-decoration: none;
+}
+
+
+/* Quiet strip: locale switcher, version pill, GitHub. Present, but
+   not competing with the section links or the CTA. */
+.drawerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--conduction-color-surface-sunken);
+}
+
+.drawerMetaLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--conduction-color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.drawerMetaLink:hover {
+  color: var(--conduction-color-text-default);
+  text-decoration: none;
+}
+
+/* Docusaurus's mobile locale dropdown renders Infima `menu__*`
+   markup. Strip the sidebar padding it assumes and restyle the toggle
+   to the brand's quiet-meta voice. */
+.drawerLocale {
+  margin: 0;
+  padding: 0;
+  flex: 1 1 100%;
+}
+.drawerLocale :global(.menu__link) {
+  padding: 6px 0;
+  color: var(--conduction-color-text-body);
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+}
+.drawerLocale :global(.menu__link:hover) {
+  color: var(--c-orange-knvb);
+  background: transparent;
+}
+.drawerLocale :global(.menu__list .menu__list) {
+  padding-left: 16px;
+}
+.drawerLocale :global(.menu__list-item-collapsible:hover) {
+  background: transparent;
+}
+
+@media (max-width: 996px) {
+  /* Long product wordmarks must not push the burger off the bar. The
+     wordmark is also the home link, so it takes the same 44px height as
+     the control it sits opposite. Carried over from the released bar. */
+  .wordmark { min-width: 0; min-height: 44px; }
+  .wordmarkText { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .left { min-width: 0; flex: 1; }
+
   .nav {
-    padding: 16px 24px;
-    flex-wrap: wrap;
-    gap: 16px;
+    padding: 14px 20px;
+    gap: 12px;
+    /* Infima pins .navbar to --ifm-navbar-height (60px) and the brand
+       nav does not override it, so a 40px tap target plus padding
+       would spill out of the box it draws its border on. The mobile
+       row sizes itself instead. */
+    height: auto;
   }
   .left { gap: 16px; }
-  .links { gap: 16px; }
-  .ctas { gap: 8px; }
+  /* The inline link row and right-hand chrome move into the drawer.
+     `display: none` rather than an unmounted branch: same markup on
+     both sides of hydration, and the drawer reads the same item list
+     from themeConfig, so nothing is lost. */
+  .links { display: none; }
+  .ctas { display: none; }
+  .burger { display: inline-flex; }
+  .wordmark { font-size: 19px; }
+  .wordmarkIcon { width: 28px; height: 28px; }
+}
+
+/* Belt and braces: if the viewport crosses the breakpoint before the
+   resize listener fires, the panel is hidden by CSS rather than left
+   covering a desktop layout. */
+@media (min-width: 997px) {
+  .drawer { display: none; }
+
+/* The meta strip is one line: GitHub, the locale trigger, then the version
+   pill pushed to the end. It wrapped the pill onto a second line as soon as
+   the three together outgrew the panel, which made the strip two rows in one
+   theme and one row in the other for no reason a reader could see. Now the
+   links give up width first — they are labels, and an ellipsis on "GitHub"
+   still reads — while the pill keeps its full width, because a truncated
+   version number is worse than no version number. */
+.drawerMeta {
+  flex-wrap: nowrap;
+}
+.drawerMeta .drawerMetaLink {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drawerMeta .versionPill {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+}
+
+/* ============================================================
+   The locale switcher is a control, not a seventh link
+
+   Everything else on this bar navigates; this one changes a setting.
+   Given the same shape as its neighbours, the only way to learn that is
+   to click it. So it carries the globe and sits in a chip that fills on
+   hover — the same affordance the GitHub mark beside it already has.
+
+   The chip's hover ground is -subtle in light and -sunken in dark,
+   because -subtle and -card both resolve to cobalt-800 in dark: the
+   chip would fill with exactly the colour of the bar behind it.
+   ============================================================ */
+.localeWrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--conduction-color-text-body);
+  transition: background 140ms ease, color 140ms ease;
+}
+.localeWrapper:hover {
+  background: var(--conduction-color-surface-subtle);
+}
+[data-theme='dark'] .localeWrapper:hover {
+  background: var(--conduction-color-surface-sunken);
+}
+/* Docusaurus draws the translate mark inside the dropdown; size it with the
+   label rather than letting it inherit theme-classic's 20px default. */
+.localeWrapper svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   The GitHub mark keeps to what GitHub permits
+
+   Every other hover on this bar goes orange, and the icon link used to
+   go cobalt on a -subtle chip. Both are colours the mark may not take:
+   GitHub allows white, black, and in few cases grey or green
+   (github.com/logos), which is the same rule EmployeeCard's contact row
+   documents at length. The glyph is drawn `fill="currentColor"`, so
+   whatever the hover sets, the trademark takes.
+
+   Resting: black, white in dark. Hover: the chip fills cobalt and the
+   mark goes white — the second value every one of those brands names
+   for exactly that situation. Literal #000/#fff, never tokens, so a
+   later palette change cannot recolour someone else's trademark.
+   ============================================================ */
+.iconLink svg {
+  fill: #000000;
+}
+[data-theme='dark'] .iconLink svg {
+  fill: #FFFFFF;
+}
+.iconLink:hover {
+  background: var(--c-blue-cobalt);
+  color: #FFFFFF;
+}
+.iconLink:hover svg {
+  fill: #FFFFFF;
+}
+
+/* The version pill is a raised chip on the bar, and -subtle is the bar's
+   own colour in dark, so it lost its ground there. -sunken puts it
+   1.17:1 off the bar, against the 1.12:1 it has always had in light. */
+[data-theme='dark'] .versionPill {
+  background: var(--conduction-color-surface-sunken);
 }

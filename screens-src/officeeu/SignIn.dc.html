@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Office EU: inloggen op je werkplek</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.oe-root{--oe-ground:#fafafa;--oe-surface:#ffffff;--oe-soft:#eff0f7;--oe-line:#e9eaeb;--oe-ink:#181d27;--oe-text:#2e2e39;--oe-muted:#535862;--oe-link:#175cd3;--oe-primary:#1570ef;--oe-tint:#eff8ff;--oe-tint-edge:#b2ddff;--oe-field:#717680;--oe-chip:#f5f5f5;--oe-bar:#020434;--oe-bar-raised:#1b1d49;--oe-bar-line:#2e2e39;--oe-bar-muted:#b8b9cc;--oe-navy:#020434;--oe-yellow:#ffe600;--oe-focus:#1570ef;--oe-shadow:0 2px 8px 0 rgba(2,4,52,0.05);font-family:'Montserrat',system-ui,sans-serif;color:var(--oe-ink);background:var(--oe-ground)}
+.oe-root[data-theme="dark"]{--oe-ground:#06060f;--oe-surface:#0a0b2e;--oe-soft:rgb(27, 29, 73);--oe-line:rgb(46, 46, 57);--oe-ink:#ffffff;--oe-text:#e4e4ef;--oe-muted:#b8b9cc;--oe-link:#2e90fa;--oe-tint:rgb(27, 29, 73);--oe-tint-edge:rgb(46, 46, 57);--oe-field:#b8b9cc;--oe-chip:rgb(27, 29, 73);--oe-bar:#0a0b2e;--oe-bar-raised:rgb(27, 29, 73);--oe-bar-line:rgb(46, 46, 57);--oe-navy:#ffffff;--oe-focus:#2e90fa;--oe-shadow:0 2px 8px 0 rgba(0,0,0,0.4)}
+a{color:var(--oe-link)}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid var(--oe-focus);outline-offset:2px;box-shadow:none}
+:where(a){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+.oe-login{position:relative;min-height:{{ pageHeight }};display:flex;flex-direction:column;align-items:center;box-sizing:border-box;background:#f9f9f9}
+.oe-root[data-theme="dark"].oe-login{background:#06060f}
+.oe-login::before{content:"";position:absolute;left:0;right:0;top:0;height:{{ bandHeight }};background:var(--oe-bar)}
+.oe-login::after{content:"";position:absolute;right:0;top:0;width:96px;height:4px;background:var(--oe-yellow)}
+.oe-login .header-guest{position:relative;display:flex;justify-content:center;padding-top:{{ logoTop }}}
+.oe-login .logo{display:block;height:{{ logoHeight }};width:auto}
+.oe-login .wrapper{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;padding:{{ wrapperTop }} 0 0;box-sizing:border-box}
+.oe-login .oe-watermark{position:absolute;right:-40px;bottom:-30px;width:300px;height:auto;opacity:0.06;pointer-events:none}
+.oe-login .guest-content{display:flex;flex-direction:column;align-items:center;width:100%}
+.hidden-visually{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.oe-login footer.guest-box{position:relative;margin-top:auto;padding:28px 16px 24px;text-align:center}
+.oe-login p.info{margin:0;font-size:13px;line-height:20px;color:var(--oe-muted)}
+.oe-login p.info a{text-decoration:none;font-weight:500;color:var(--oe-muted)}
+.oe-login p.info a.entity-name{color:var(--oe-navy);font-weight:600}
+.oe-login p.info a:hover{color:var(--oe-navy);text-decoration:underline}
+.oe-login p.info .sep{margin:0 6px}
+</style>
+</helmet>
+<div class="oe-root oe-login" data-theme="{{ theme }}">
+  <header><div id="header" class="header-guest"><div class="logo"><img src="/_blob/oe-logo-wit" alt="Office EU" style="height: {{ logoHeight }}; width: auto"></div></div></header>
+  <div class="wrapper">
+    <div class="guest-content">
+      <h1 class="hidden-visually">Office EU</h1>
+      <dc-import name="SignInCard" state="form" theme="{{ theme }}" width="{{ cardWidth }}" uid="a" hint-size="422px,640px"></dc-import>
+    </div>
+  </div>
+  <img class="oe-watermark" src="/_blob/oe-emblem" alt="" aria-hidden="true">
+  <footer class="guest-box"><p class="info">Office EU · werkplek op Nextcloud Hub · gehost in de EU</p></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"text","default":"light"},"phone":{"editor":"text","default":""},"$preview":{"width":1440,"height":1020}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const phone = String(this.props.phone ?? '') === 'true';
+    return { theme: this.props.theme ?? 'light',
+      pageHeight: phone ? '860px' : '1020px', bandHeight: phone ? '200px' : '300px', logoTop: phone ? '40px' : '64px', logoHeight: phone ? '40px' : '48px',
+      wrapperTop: phone ? '28px' : '56px', cardWidth: phone ? '390px' : '422px' };
+  }
+}
+</script>
+</body>
+</html>

@@ -22,6 +22,7 @@
 
 const path = require('path');
 const fs = require('fs');
+const {prismTheme} = require('./prism-theme.js');
 
 /**
  * Resolve the app version that drives the navbar "Stable · v{x.y.z}"
@@ -128,7 +129,7 @@ const BRAND_ORGANIZATION_JSONLD = {
     value: '76741850',
   },
   sameAs: [
-    'https://codeberg.org/Conduction',
+    'https://github.com/ConductionNL',
     'https://www.linkedin.com/company/conduction/',
   ],
 };
@@ -362,7 +363,7 @@ const baseNavbar = (siteName, repoUrl) => ({
   items: [
     { type: 'custom-versionPill', position: 'right' },
     { type: 'custom-apiDocs', position: 'right' },
-    { type: 'custom-github', href: repoUrl || 'https://codeberg.org/Conduction', position: 'right' },
+    { type: 'custom-github', href: repoUrl || 'https://github.com/ConductionNL', position: 'right' },
     { type: 'localeDropdown', position: 'right' },
   ],
 });
@@ -439,6 +440,14 @@ const baseFooter = () => ({
  *   footer (per-property fallback: any of style/links/copyright the
  *     site omits keeps its brand default — pass `footer: { links: [...] }`
  *     to swap columns while inheriting the KvK/BTW copyright),
+ *   minigamesRoster (optional; [{id, label}] of the games this site
+ *     ships, when they are not the preset's default five. A label may
+ *     be a per-locale map, since themeConfig is never translated.)
+ *   minigamesShare (optional; {hashtag, url, prize, prizeHref,
+ *     prizeLinkLabel} passed to
+ *     the game-over dialog's share block. The hashtag defaults to
+ *     #IReadTheKit and the url to siteConfig.url; prize renders a line
+ *     under the share buttons, linked when prizeHref is given.)
  *   minigames (default true; set false to drop the brand canal-footer's
  *     boat-sinking + kade-cyclist mini-games on product pages while
  *     keeping the static skyline + canal decoration),
@@ -552,6 +561,17 @@ function createConfig(opts) {
           disableSwitch: false,
           respectPrefersColorScheme: true,
         },
+        /* The brand syntax theme. Without this, Docusaurus falls back to
+           palenight, which paints its own background over the
+           --ifm-pre-background brand.css sets and writes every token
+           colour as an inline style. See ./prism-theme.js for why that
+           cannot be fixed in CSS, and for the measured ratios. Both slots
+           take the same object because the kit declares one code-block
+           ground, dark on a light page as much as on a dark one. */
+        prism: {
+          theme: prismTheme,
+          darkTheme: prismTheme,
+        },
         navbar: Object.assign(baseNavbar(opts.title, opts.repoUrl), opts.navbar || {}),
         /* Per-property fallback so a site can override one slice of the
            footer (e.g. just `links`) and inherit the rest from the brand.
@@ -574,6 +594,8 @@ function createConfig(opts) {
            site opts out, while still keeping the static skyline +
            canal decoration. Default true preserves prior behaviour. */
         minigames: opts.minigames !== false,
+        minigamesShare: opts.minigamesShare,
+        minigamesRoster: opts.minigamesRoster,
         /* Footer brand block (the wordmark + tagline + triad + socials
            on the left of the canal-footer grid).
              undefined  -> wordmark = 'Conduction' (product-page default;
@@ -692,7 +714,7 @@ function createConfig(opts) {
          title / intro / route path. */
       [
         require.resolve('./plugins/features-page.js'),
-        opts.featuresPage || {},
+        Object.assign({repoUrl: opts.repoUrl}, opts.featuresPage || {}),
       ],
       ...(opts.plugins || []),
     ],
@@ -712,4 +734,8 @@ module.exports = {
   baseFooter,
   baseFooterLinks,
   baseFooterCopyright,
+  /* Exported so a site can extend it rather than replace it. Passing
+     themeConfig.prism wholesale silently drops every token this object
+     sets, and palenight is no longer behind it to catch the difference. */
+  prismTheme,
 };

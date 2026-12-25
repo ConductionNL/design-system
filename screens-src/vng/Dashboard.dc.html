@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>VNG werkplek: Nextcloud-dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#004488}a:hover{color:#3369a0}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:3px solid #004488;outline-offset:2px}
+.v-h{font-family:'Nunito Sans','Avenir',system-ui,sans-serif;color:#1a1a1a;font-weight:700;margin:0;line-height:1.2}
+.v-btn-out{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 24px 0 14px;border-radius:0 360px 360px 0;border:3px solid #004488;background:#ffffff;color:#004488;font:700 15px 'Nunito Sans','Avenir',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.v-btn-out:hover{background:#e7f7fe}
+.v-btn-out:focus-visible{outline:0;border-color:#ef6c00}
+.v-card{background:#ffffff;border:1px solid #dee2e6;box-sizing:border-box}
+.v-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #dee2e6;text-decoration:none;color:#1a1a1a}
+.v-row:hover{background:#f8f9fa;color:#1a1a1a}
+.v-w h2{font-size:18px;font-weight:400;text-transform:uppercase;letter-spacing:0.01em;color:#1a1a1a;margin:0}
+.v-w h2::before{content:"";display:block;width:48px;height:4px;border-radius:2px;background:#004488;margin-bottom:10px}
+.v-pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:#e1f5fe;color:#004488;font-size:13px;font-weight:700;line-height:18px;white-space:nowrap}
+.v-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.v-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+</style>
+</helmet>
+<div style="position: relative; overflow: hidden; font-family: 'Nunito Sans', 'Avenir', system-ui, sans-serif; color: #1a1a1a; background: #f8f9fa; min-height: 1280px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="dashboard" active="" create="uit" placeholder="Zoek in alle apps" hint-size="100%,72px"></dc-import>
+  <img src="/_blob/vng-emblem" alt="" aria-hidden="true" style="position: absolute; right: -160px; bottom: -80px; width: 760px; height: 396px; opacity: 0.08; pointer-events: none">
+  <main style="position: relative; z-index: 1; width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 40px 32px 48px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; color: #6a6a6a">vrijdag 12 december 2026</span>
+        <h1 class="v-h" style="font-size: 40px">Goedemorgen, Sanne</h1>
+        <span style="font-size: 16px; color: #495057">12 vragen op je naam, 4 termijnen deze week en om 11.00 uur het clusteroverleg fysiek domein.</span>
+      </div>
+      <button type="button" class="v-btn-out"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg>Widgets aanpassen</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start">
+      <sc-for list="{{ widgets }}" as="w" hint-placeholder-count="6">
+        <section aria-labelledby="{{ w.id }}" class="v-card v-w" style="padding: 20px 22px 10px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 8px">
+            <h2 id="{{ w.id }}">{{ w.title }}</h2>
+            <a href="{{ w.href }}" style="font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap">{{ w.more }}<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+          </div>
+          <sc-for list="{{ w.items }}" as="it" hint-placeholder-count="4">
+            <a href="{{ w.href }}" class="v-row">
+              <span style="{{ it.mark }}"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ it.title }}</span><span style="font-size: 13px; color: #6a6a6a">{{ it.meta }}</span></span>
+              <sc-if value="{{ it.hasTag }}" hint-placeholder-val="{{ false }}"><span class="v-pill">{{ it.tag }}</span></sc-if>
+            </a>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mark = (c) => 'flex: none; width: 4px; height: 36px; background: ' + c;
+    const it = (title, meta, c, tag) => ({ title, meta, mark: mark(c), tag: tag ?? '', hasTag: !!tag });
+    const B = '#004488', O = '#ef6c00', G = '#dee2e6', C = '#0277bd';
+    const widgets = [
+      { id: 'w1', title: 'Vragen op mijn naam', href: 'DqCase.dc.html', more: 'Alle 12', items: [
+        it('Vraag over leges onder de Omgevingswet', 'gemeente Berkelrode · wacht op aanvulling', O, 'Aanvulling'),
+        it('Kostendekkendheid legesverordening per cluster', 'gemeente Berkelrode · nieuw, nog niet toegewezen', B, 'Nieuw'),
+        it('Planschade of nadeelcompensatie bij bestemmingswijziging', 'gemeente Lindenmark · antwoord in concept', B),
+        it('Legesheffing bij een melding in plaats van vergunning', 'gemeente Oosterwolde-Zuid · wacht op collega', G),
+      ] },
+      { id: 'w2', title: 'Termijnen deze week', href: 'DqCase.dc.html', more: 'Planning', items: [
+        it('Participatie bij omgevingsplannen', 'antwoord voor maandag 15 december', O, 'Ma'),
+        it('Kostendekkendheid legesverordening', 'antwoord voor dinsdag 16 december', B, 'Di'),
+        it('Omgevingstafel en leges voor vooroverleg', 'antwoord voor woensdag 17 december', B, 'Wo'),
+        it('Vraag over leges onder de Omgevingswet', 'termijn staat stil tot de aanvulling', G),
+      ] },
+      { id: 'w3', title: 'Agenda', href: '#', more: 'Vandaag', items: [
+        it('Clusteroverleg fysiek domein', '11.00 tot 12.00 uur · Nassaulaan 2.14', C),
+        it('Dinsdagwebinar Gemeentefinanciën, voorbereiding', '14.00 tot 15.00 uur · Talk', C),
+        it('Afstemming Model APV 2027 met Juridische Zaken', '15.30 tot 16.00 uur · Talk', C),
+      ] },
+      { id: 'w4', title: 'Berichten', href: '#', more: 'Postvak', items: [
+        it('Noor van Dijk (Berkelrode): reactie op aanvulling', 'via Mijn VNG · 9.40 uur', B, 'Nieuw'),
+        it('Marijke de Boer: concept participatie-antwoord', 'Talk · 9.05 uur', B, 'Nieuw'),
+        it('Juridische Zaken: Model APV hoofdstuk 2 akkoord', 'E-mail · gisteren 17.20 uur', G),
+      ] },
+      { id: 'w5', title: 'Ledenbrieven in de maak', href: '#', more: 'Docs', items: [
+        it('Lbr. 26/072 Legesverordening 2027 en de Omgevingswet', 'concept · redactie klaar, naar directie op 15 december', B),
+        it('Lbr. 26/073 Participatie en het omgevingsplan', 'concept · wacht op bijdrage van Marijke', G),
+        it('Lbr. 26/071 Model APV 2027', 'verzonden 11 december · 2.140 keer geopend', C, 'Verzonden'),
+      ] },
+      { id: 'w6', title: 'Recente bestanden', href: '#', more: 'Bestanden', items: [
+        it('Antwoord Z-2026-04602 participatie.docx', 'bewerkt door jou · 9.30 uur', B),
+        it('Modelverordening leges 2027 toelichting.docx', 'gedeeld door Juridische Zaken · gisteren', G),
+        it('Clusteroverleg fysiek domein 12-12 agenda.md', 'bewerkt door Tom · gisteren', G),
+        it('Kostendekkendheid rekenmodel cluster 2.xlsx', 'bewerkt door jou · 10 december', G),
+      ] },
+    ];
+    return { widgets };
+  }
+}
+</script>
+</body>
+</html>

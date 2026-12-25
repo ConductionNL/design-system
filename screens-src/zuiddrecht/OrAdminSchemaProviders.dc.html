@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Open Register: schema-aanbieders beheren</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.sp{font-family:'Fira Sans',system-ui,sans-serif;color:#1b1c1d;background:#f5f6f8;font-size:14px;line-height:1.4}
+.sp h1{margin:0 0 12px;font-size:28px;font-weight:700;line-height:1.2}
+.sp .btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;box-sizing:border-box;border-radius:8px;border:1px solid #828a95;background:#ffffff;color:#1b1c1d;font:600 14px 'Fira Sans',sans-serif;white-space:nowrap}
+.sp .btn.primary{background:#3669a5;color:#ffffff;border-color:#3669a5}
+.sp .btn.ghost{border-color:transparent;background:transparent}
+.sp .nav{width:264px;flex:0 0 264px;background:#ffffff;border-right:1px solid #e4e6ea;padding:20px 14px;box-sizing:border-box}
+.sp .nav .group{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#5e6168;padding:0 10px 6px;margin-top:14px}
+.sp .nav a{display:block;padding:8px 10px;border-radius:8px;color:#1b1c1d;text-decoration:none}
+.sp .nav a[aria-current]{background:#eaf0f7;font-weight:600}
+.sp .main{flex:999 1 560px;padding:24px 28px;min-width:0;max-width:1240px;box-sizing:border-box}
+.sp .tabs{display:flex;gap:4px;border-bottom:1px solid #e4e6ea;margin-bottom:20px;flex-wrap:wrap}
+.sp .tabs button{font:inherit;background:none;border:0;padding:10px 14px;border-bottom:3px solid transparent;color:#5e6168}
+.sp .tabs button[aria-selected="true"]{color:#1b1c1d;border-color:#3669a5;font-weight:600}
+.sp .section{background:#ffffff;border:1px solid #e4e6ea;border-radius:12px;padding:18px 20px;margin-bottom:18px}
+.sp .section h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:12px}
+.sp .section h2 .right{margin-left:auto}
+.sp .section p.lead{margin:0 0 14px;color:#5e6168}
+.sp table{width:100%;border-collapse:collapse}
+.sp th,.sp td{text-align:left;padding:10px 12px;border-bottom:1px solid #e4e6ea;vertical-align:middle}
+.sp th{font-weight:600;color:#5e6168;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.sp .switch{width:38px;height:22px;border-radius:11px;background:#828a95;position:relative;display:inline-block;vertical-align:middle}
+.sp .switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#ffffff}
+.sp .switch.on{background:#3669a5}
+.sp .switch.on::after{left:19px}
+.sp .row-actions{display:flex;gap:4px;justify-content:flex-end}
+.sp .row-actions .btn{height:32px;padding:0 10px;font-size:13px}
+.sp .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:500}
+.sp .badge.warn{background:#fff4dc;color:#8a5a00}
+.sp .badge.ok{background:#e6f4ea;color:#1e6b3a}
+.sp .badge.err{background:#fde8e8;color:#9b1c1c}
+.sp .badge.neutral{background:#eef0f3;color:#5e6168}
+.sp .nightly{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 14px;margin:0 0 14px;background:#eaf0f7;border-radius:8px}
+.sp .nightly .txt{flex:1 1 320px}
+.sp .nightly small{color:#5e6168}
+.sp .states-head{padding:0 28px;margin:20px 0 0;color:#5e6168}
+.sp .dialog{margin:12px 28px 40px;width:720px;max-width:calc(100% - 56px);background:#ffffff;border-radius:12px;box-shadow:0 12px 40px rgba(27,28,29,.18);overflow:hidden}
+.sp .dialog header{display:flex;align-items:center;padding:18px 24px 0;gap:12px}
+.sp .dialog header h2{margin:0;font-size:20px;flex:1}
+.sp .dialog footer{display:flex;gap:10px;padding:14px 24px 20px;border-top:1px solid #e4e6ea;margin-top:12px}
+.sp .dialog footer .spacer{flex:1}
+.sp .body{padding:14px 24px 8px}
+.sp .field{margin-bottom:14px}
+.sp .label{display:block;font-size:12px;color:#5e6168;margin-bottom:4px}
+.sp .input{height:36px;border:1px solid #828a95;border-radius:6px;padding:0 10px;display:flex;align-items:center;background:#ffffff;box-sizing:border-box}
+.sp .input.ro{background:#f5f6f8;color:#5e6168}
+.sp .select{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 10px;border:1px solid #828a95;border-radius:6px;background:#ffffff;box-sizing:border-box}
+.sp .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sp .hint{color:#5e6168;font-size:12px;margin-top:4px}
+.sp .probe{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;background:#e6f4ea;color:#1e6b3a;margin:8px 0 4px}
+.sp code{font-family:ui-monospace,monospace;font-size:12px;background:#eef0f3;padding:1px 4px;border-radius:4px}
+.sp .muted{color:#5e6168}
+</style>
+</helmet>
+<div class="sp">
+  <dc-import name="DqHeader" app="Beheerinstellingen" placeholder="Zoek apps, bestanden of instellingen" user="Sanne Visser" initials="SV" role="Functioneel beheerder" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 900px">
+    <nav class="nav" aria-label="Instellingen">
+      <div class="group" style="margin-top: 0">Persoonlijk</div><a href="#">Persoonlijke informatie</a><a href="#">Beveiliging</a>
+      <div class="group">Beheer</div><a href="#">Basisinstellingen</a><a href="#">Delen</a><a href="#" aria-current="page">Open Register</a><a href="#">Thematiq</a><a href="#">Logboek</a>
+    </nav>
+    <main class="main">
+      <h1>Open Register</h1>
+      <div class="tabs" role="tablist"><button role="tab">Algemeen</button><button role="tab">Toegang</button><button role="tab">Flows en agenda's</button><button role="tab">Bewaren en logs</button><button role="tab">Zoeken en tekst</button><button role="tab">Meldingen</button><button role="tab">Cache en belasting</button><button role="tab" aria-selected="true">Integraties</button></div>
+
+      <section class="section" aria-labelledby="sp">
+        <h2 id="sp">Schema-aanbieders <span class="right"><button class="btn primary" type="button">Aanbieder toevoegen</button></span></h2>
+        <p class="lead">Van deze aanbieders kunnen gebruikers met schemarechten een schema importeren. Imports halen altijd live op. Er is geen offline kopie.</p>
+        <div class="nightly">
+          <span class="switch on" role="switch" aria-checked="true" aria-label="Elke nacht op updates controleren"></span>
+          <span class="txt"><b>Elke nacht op updates controleren</b><br><small>Staat standaard aan. Een nachtelijke taak vergelijkt je geïmporteerde schema's met de bron en markeert wat is gewijzigd. Er wordt niets overschreven zonder jouw akkoord.</small></span>
+          <span class="muted">Laatste run vandaag 03:00 · 4 schema's gemarkeerd</span>
+        </div>
+        <table aria-label="Schema-aanbieders">
+          <thead><tr><th>Aan</th><th>Aanbieder</th><th>Soort</th><th>Licentie</th><th>Sleutel</th><th>Laatste test</th><th>Nachtelijke controle</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><span class="switch on" role="switch" aria-checked="true" aria-label="Developer Overheid aan"></span></td><td><b>Developer Overheid (DON)</b><br><small class="muted">Vooraf ingesteld · bèta · 7 schema's</small></td><td>JSON Schema, GitHub-map</td><td>EUPL-1.2</td><td><span class="badge neutral">Geen (optioneel)</span></td><td><span class="badge ok">Bereikbaar</span> vandaag 08:40 · commit 9b2c4e1</td><td>03:00 · 7 gecontroleerd, 1 gemarkeerd</td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button></div></td></tr>
+            <tr><td><span class="switch on" role="switch" aria-checked="true" aria-label="GGM aan"></span></td><td><b>Gemeentelijk Gegevensmodel (GGM)</b><br><small class="muted">Vooraf ingesteld · Gemeente Delft · tag v3.0.0</small></td><td>GGM-release</td><td>EUPL-1.2</td><td><span class="badge neutral">GitHub-token uit Toegang</span></td><td><span class="badge ok">Bereikbaar</span> vandaag 08:40 · 146 diagrammen</td><td>03:00 · 11 gecontroleerd, 2 gemarkeerd</td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button></div></td></tr>
+            <tr><td><span class="switch on" role="switch" aria-checked="true" aria-label="schema.org aan"></span></td><td><b>schema.org</b><br><small class="muted">Vooraf ingesteld · versie 30.1</small></td><td>RDF-vocabulaire</td><td>CC BY-SA 3.0</td><td><span class="badge neutral">Niet nodig</span></td><td><span class="badge ok">Bereikbaar</span> vandaag 08:40</td><td>03:00 · 3 gecontroleerd, 1 gemarkeerd</td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button></div></td></tr>
+            <tr><td><span class="switch on" role="switch" aria-checked="true" aria-label="Objecttypen Zuiddrecht aan"></span></td><td><b>Objecttypen gemeente Zuiddrecht</b><br><small class="muted">Eigen · objecttypen.zuiddrecht.nl</small></td><td>Objecttypen API</td><td>EUPL-1.2</td><td><span class="badge ok">Token opgeslagen</span></td><td><span class="badge err">Niet bereikbaar</span> vandaag 08:40 · time-out na 30 s</td><td><span class="badge err">Overgeslagen</span> 03:00 · niet bereikbaar</td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button><button class="btn" type="button">Verwijderen</button></div></td></tr>
+            <tr><td><span class="switch" role="switch" aria-checked="false" aria-label="Open Formulieren uit"></span></td><td><b>Open Formulieren OpenAPI</b><br><small class="muted">Eigen · formulieren.zuiddrecht.nl/api/v2/</small></td><td>OpenAPI-document</td><td>EUPL-1.2</td><td><span class="badge neutral">Geen</span></td><td><span class="badge warn">Sleutel geweigerd</span> 20 dec · controleer de API-sleutel</td><td><span class="muted">Uit, aanbieder staat uit</span></td><td><div class="row-actions"><button class="btn" type="button">Testen</button><button class="btn" type="button">Bewerken</button><button class="btn" type="button">Verwijderen</button></div></td></tr>
+          </tbody>
+        </table>
+        <p class="hint" style="margin-top: 10px">Sleutels en tokens worden versleuteld bewaard en komen nooit in een export. Het GitHub-token voor DON en GGM staat onder Toegang, API-tokens.</p>
+      </section>
+
+      <section class="section"><h2>Gedeclareerde credential-aanbieders</h2><p class="lead">Bestaande sectie, ongewijzigd.</p></section>
+    </main>
+  </div>
+
+  <p class="states-head">Venster Aanbieder toevoegen (soort Objecttypen API, na Verbinding testen)</p>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <header><h2 id="add-title">Aanbieder toevoegen</h2><button class="btn ghost" type="button" aria-label="Sluiten">✕</button></header>
+    <div class="body">
+      <div class="two">
+        <div class="field"><span class="label">Soort</span><div class="select">Objecttypen API <span>▾</span></div><div class="hint">JSON Schema-URL · GitHub-map · OpenAPI-document · Objecttypen API · RDF-vocabulaire</div></div>
+        <div class="field"><span class="label">Naam</span><div class="input">Objecttypen gemeente Zuiddrecht</div></div>
+      </div>
+      <div class="field"><span class="label">Basis-URL</span><div class="input">https://objecttypen.zuiddrecht.nl</div><div class="hint">De aanbieder leest <code>/api/v2/objecttypes</code> en de versies per objecttype.</div></div>
+      <div class="field"><span class="label">Token</span><div class="input ro">Een token is opgeslagen · <a href="#" style="margin-left: 6px">Vervangen</a></div><div class="hint">Wordt alleen naar objecttypen.zuiddrecht.nl gestuurd, nooit naar een host waarnaar een schema verwijst.</div></div>
+      <div class="two">
+        <div class="field"><span class="label">Licentie</span><div class="select">EUPL-1.2 <span>▾</span></div></div>
+        <div class="field"><span class="label">Bronvermelding</span><div class="input">Gemeente Zuiddrecht, objecttypenregister</div></div>
+      </div>
+      <div class="field"><span class="label">Extra toegestane hosts voor verwijzingen</span><div class="input">schemas.zuiddrecht.nl</div><div class="hint">Een <code>$ref</code> naar een andere host wordt niet opgehaald en blijft een tekstveld met <code>x-source-ref</code>.</div></div>
+      <div class="probe" role="status">✓ Bereikbaar · Objecttypen API 2.4.1 · 38 objecttypen · 0,6 s</div>
+    </div>
+    <footer><button class="btn" type="button">Verbinding testen</button><span class="spacer"></span><button class="btn ghost" type="button">Annuleren</button><button class="btn primary" type="button">Opslaan</button></footer>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

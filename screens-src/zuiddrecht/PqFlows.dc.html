@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>pipelinq: flows</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<!-- Gedeelde flow-delen (decision 379): OrFlowOverviewTable. -->
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1200px; position: relative">
+  <dc-import name="DqHeader" app="Pipelinq" placeholder="Zoek tickets, contacten of afspraken" role="Klantcontactmedewerker" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="AppSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="pipelinq" primary="Nieuw verzoek" active="" settings="Geavanceerd" help="Hulp en uitleg" fold="open" fold-groups='[{"title":"Rapportages en automatisering","items":[["Rapportages","reports",false,"PqReports.dc.html"],["Flows","flows",false,"PqFlows.dc.html"]]},{"title":"De app inrichten","items":[["Pipelines","columns",false,"PqPipelines.dc.html"],["Diensten","grid",false,"PqServices.dc.html"],["Resources","source",false,"PqServices.dc.html"],["Koppelingen","plug",false,"PqIntegrations.dc.html"],["BI-export","export",false,"PqBiExport.dc.html"]]},{"title":"Over de app","items":[["Modules en meer","grid",false,"PqModules.dc.html"],["Marktplaats","store",false,"PqStore.dc.html"],["Functies en roadmap","roadmap",false,"PqRoadmap.dc.html"]]},{"title":"Instellingen","items":[["Persoonlijke instellingen","cog"],["Beheerinstellingen","admin",true,"PqAdmin.dc.html"]]}]' fold-active="Flows" groups="{{ nav }}" hint-size="264px,1952px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+<dc-import name="OrFlowOverviewTable" title="Flows" intro="8 van 9 flows die op objecten van Pipelinq draaien" rows="{{ rows }}" tabs='[["Alle", 9, true], ["Actief", 7], ["Gepauzeerd", 1], ["Concept", 1]]' filters='["Eigenaar: klantcontact"]' filter-count="1" footer="8 van 9 flows · Een gepauzeerde flow houdt zijn stappen en geschiedenis. Hij start weer als u hem aanzet." flow-href="PqFlow.dc.html" menu='["Bewerken", "Pauzeren", "Dupliceren", "Geschiedenis bekijken (25 uitvoeringen)", "Verwijderen"]'></dc-import>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = [
+      { title: '', items: [['Dashboard', 'dashboard'], ['Mijn werk', 'inbox', 5], ['Wachtrij', 'queue', 12]] },
+      { title: 'Klantcontact', items: [['Vragen en meldingen', 'chat'], ['Contactmomenten', 'phone'], ['Afspraken', 'cal']] },
+      { title: 'Relaties', items: [['Inwoners en bedrijven', 'people'], ['Organisaties', 'org']] },
+      { title: 'Verkoop', items: [['Leads', 'trend'], ['Pijplijn', 'pipeline'], ['Producten', 'products']] },
+      { title: 'Marketing', items: [['Campagnes', 'bullhorn'], ['Nieuwsbrieven', 'mail']] },
+    ];
+    const rows = [{"name": "Ontvangst bevestigen aan de inwoner", "does": "mailt de inwoner het ticketnummer en de verwachte antwoorddatum", "trigger": "Ticket aangemaakt", "trigMeta": "vragen en meldingen", "level": "success", "result": "Geslaagd", "when": "vandaag 08:41", "week": 184, "total": "2.310", "owner": "Pieter Jansen", "state": "gepauzeerd", "health": "paused"}, {"name": "Automatische escalatie: antwoordtermijn", "does": "zet prioriteit Hoog op een verzoek dat 24 uur op Nieuw staat", "trigger": "Op schema", "trigMeta": "elk uur", "level": "success", "result": "Geslaagd", "when": "vandaag 10:00", "week": 168, "total": "4.021", "owner": "Pieter Jansen", "state": "actief", "health": "success"}, {"name": "Lead opvolgen na 7 dagen", "does": "meldt een stilstaande lead bij de eigenaar, na 14 dagen bij diens leidinggevende", "trigger": "Op schema", "trigMeta": "elke ochtend 07:30", "level": "success", "result": "Geslaagd", "when": "vandaag 07:30", "week": 7, "total": "212", "owner": "Mirjam Koster", "state": "actief", "health": "success"}, {"name": "Woo-vraag overdragen aan dossiq", "does": "maakt een zaak van een Woo-vraag en koppelt de inwoner", "trigger": "Ticket aangemaakt", "trigMeta": "soort Woo-verzoek", "level": "alert", "result": "Mislukt", "when": "gisteren 16:12", "week": 3, "total": "25", "owner": "Pieter Jansen", "state": "actief", "health": "alert", "menuOpen": true}, {"name": "Afspraak herinneren", "does": "sms of e-mail een dag voor de afspraak", "trigger": "Op schema", "trigMeta": "elke avond 18:00", "level": "success", "result": "Geslaagd", "when": "gisteren 18:00", "week": 41, "total": "1.880", "owner": "Mirjam Koster", "state": "actief", "health": "success"}, {"name": "Nieuwsbrief na aanmelding", "does": "stuurt de welkomstmail en zet het contact in de lijst", "trigger": "Contactmoment vastgelegd", "trigMeta": "kanaal website", "level": "success", "result": "Geslaagd", "when": "vandaag 09:02", "week": 12, "total": "530", "owner": "Mirjam Koster", "state": "actief", "health": "success"}, {"name": "Ticket sluiten na 14 dagen stil", "does": "sluit een ticket dat op Wacht op inwoner staat zonder antwoord", "trigger": "Op schema", "trigMeta": "elke nacht 01:00", "level": "success", "result": "Geslaagd", "when": "vandaag 01:00", "week": 9, "total": "402", "owner": "Pieter Jansen", "state": "actief", "health": "success"}, {"name": "Kluis: deling melden", "does": "meldt de teamleider als een geheim buiten het team wordt gedeeld", "trigger": "Een deling is toegekend", "trigMeta": "Keepiq", "level": "none", "result": "Nog niet gedraaid", "when": "concept, versie 1", "week": 0, "total": "0", "owner": "", "state": "concept", "health": "none"}];
+
+    return { nav, rows };
+  }
+}
+</script>
+</body>
+</html>

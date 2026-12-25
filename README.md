@@ -25,7 +25,7 @@ This kit documents how Conduction looks, sounds, and behaves on every surface, w
 The kit is the visual spine for:
 
 - **`connext.conduction.nl`**, the ConNext public product site (primary surface)
-- **App UIs** built on Nextcloud (OpenRegister, OpenCatalogi, OpenConnector, DocuDesk, LaunchPad, etc.)
+- **App UIs** built on Nextcloud (OpenRegister, OpenCatalogi, Integriq, Filinq, LaunchPad, etc.)
 - **`docs.conduction.nl`**, technical documentation
 - **Presentations, offers, print**, the same palette, type, and hex motif apply
 
@@ -74,10 +74,10 @@ We shifted from *consultancy* to *product company*, and from *government-first* 
 
 This distinction holds across all communication:
 
-- **App** = software we build and ship. Concrete, installable. *OpenCatalogi*, *OpenRegister*, *DocuDesk*.
+- **App** = software we build and ship. Concrete, installable. *OpenCatalogi*, *OpenRegister*, *Filinq*.
 - **Solution** = what a customer achieves with one or more apps. *WOO compliance*, *zaakafhandeling*, *softwarecatalog*.
 
-Never write "our WOO app", there isn't one. Write "our WOO solution, built on OpenCatalogi and OpenConnector."
+Never write "our WOO app", there isn't one. Write "our WOO solution, built on OpenCatalogi and Integriq."
 
 ### CTA hierarchy, download-pressure, not upgrade-pressure
 
@@ -188,9 +188,11 @@ conduction-design-system/
 ├─ brand/
 │  ├─ tokens.json                     ← DTCG format (Style Dictionary, Tokens Studio)
 │  └─ assets/
-│     ├─ avatar-conduction.svg            ← cobalt, transparent bg
-│     ├─ avatar-conduction-on-white.svg   ← cobalt on white (default)
-│     └─ avatar-conduction-on-blue.svg    ← white on cobalt (inverse)
+│     ├─ avatar-conduction.svg            ← cobalt, transparent — canonical, use in layouts
+│     ├─ avatar-conduction-on-white.svg   ← square tile, white ground baked in
+│     └─ avatar-conduction-on-blue.svg    ← square tile, cobalt ground baked in
+│                                            tiles are for favicons, social avatars and app
+│                                            icons, where we do not own the background
 ├─ preview/
 │  ├─ index.html                      ← live overview of all design system cards
 │  ├─ type.html                       ← Figtree + IBM Plex Mono ramp
@@ -223,23 +225,32 @@ conduction-design-system/
 
 ## Local development
 
-The site is plain static HTML, no build step, no runtime. To work on it locally with the same paths as production (`https://designsystem.conduction.nl/` redirects to `preview/`), serve the folder over a local HTTP server. Don't open files via `file://`, the root redirect and a couple of relative paths only behave correctly under HTTP.
+The site is plain static HTML. The pages need no build step. It goes live at [identity.conduction.nl](https://identity.conduction.nl/), published from `preview/` on `main`.
 
-**Recommended, VS Code Live Server.** Install the [Live Server extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) (Ritwick Dey), then right-click [`index.html`](./index.html) → **"Open with Live Server"** (or click **"Go Live"** in the status bar). The browser opens at `http://127.0.0.1:5500/` and auto-reloads on every save.
-
-**One-line alternatives if you don't use VS Code:**
+Serve the repo root over HTTP. Opening files with `file://` breaks the root redirect, and serving `preview/` on its own breaks the `../../brand/` paths.
 
 ```bash
-python3 -m http.server 8000     # zero install on most Linux/macOS
-npx serve -l 8000               # if you have Node
-php -S localhost:8000           # if you have PHP
+python3 -m http.server 8000     # from the repo root, opens on http://localhost:8000/
+docker compose up kit           # Caddy on http://localhost:8090/ (set KIT_PORT to change the port)
 ```
 
-Then open `http://localhost:8000/`. Live reload only with VS Code's extension or `npx live-server`.
+For reload on save, use the VS Code [Live Server](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) extension: right-click [`index.html`](./index.html) and pick **Open with Live Server** (port 5500).
+
+Locally every path starts with `/preview/`. The live site serves `preview/` as its root, so it drops that part:
+
+| Page | Local | Live |
+|---|---|---|
+| The kit | `/preview/` | `/` |
+| Screens gallery | `/preview/screens/` | [`/screens/`](https://identity.conduction.nl/screens/) |
+| One board | `/preview/screens/board.html?id=dossiq/DqZaakTaken` | `/screens/board.html?id=dossiq/DqZaakTaken` |
+
+Add `?lang=en` to see a page in English.
 
 **Notes:**
-- Google Fonts (Figtree + IBM Plex Mono) are CDN-loaded by [`tokens.css`](./tokens.css). Offline they fall back to system fonts.
-- The site is published from `main` via GitHub Pages, push to `main` and changes go live within ~30 seconds.
+- Google Fonts (Figtree and IBM Plex Mono) load from a CDN through [`tokens.css`](./tokens.css). Offline they fall back to system fonts.
+- A merge to `main` that touches `preview/`, `brand/`, `tokens.css` or the other paths in [`.github/workflows/pages.yml`](./.github/workflows/pages.yml) deploys identity.conduction.nl.
+- The Docusaurus website that used to live in `sites/www` moved to [ConductionNL/conduction-website](https://github.com/ConductionNL/conduction-website) and serves www.conduction.nl.
+- To change a screen on /screens, read [Changing the screens](./screens-src/README.md).
 
 ---
 

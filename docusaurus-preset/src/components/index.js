@@ -60,6 +60,18 @@ export {default as Pipeline, PipelineStep, IconList} from './Pipeline/Pipeline.j
 export {default as FacetedFilters, FilterChip} from './FacetedFilters/FacetedFilters.jsx';
 export {default as CookieCli} from './CookieCli/CookieCli.jsx';
 export {default as GameModal} from './GameModal/GameModal.jsx';
+export {default as StampRush} from './StampRush/StampRush.jsx';
+export {default as DeadlineDefender} from './DeadlineDefender/DeadlineDefender.jsx';
+export {default as BlueprintRush} from './BlueprintRush/BlueprintRush.jsx';
+export {default as FullStack} from './FullStack/FullStack.jsx';
+export {default as HiddenGame} from './HiddenGame/HiddenGame.jsx';
+export {default as MonsterRun} from './MonsterRun/MonsterRun.jsx';
+export {default as DiceDuel} from './DiceDuel/DiceDuel.jsx';
+export {default as Reconcile} from './Reconcile/Reconcile.jsx';
+export {default as PipeFit} from './PipeFit/PipeFit.jsx';
+export {default as LockPick} from './LockPick/LockPick.jsx';
+export {default as PaintByTokens} from './PaintByTokens/PaintByTokens.jsx';
+export {default as Redaction} from './Redaction/Redaction.jsx';
 
 /* Diagram-set web-component React wrappers (cn-hex, cn-platform,
    cn-domain-tree, cn-pipeline, cn-side-box, cn-honeycomb-bg, cn-pair,
@@ -77,6 +89,11 @@ export {default as ComposeBlock} from './ComposeBlock/ComposeBlock.jsx';
 export {default as AppsGrid} from './AppsGrid/AppsGrid.jsx';
 export {default as AppMock} from './AppMock/AppMock.jsx';
 export {default as WidgetMock} from './WidgetMock/WidgetMock.jsx';
+export {default as ThemeSeamMock} from './ThemeSeamMock/ThemeSeamMock.jsx';
+export {default as FlowMock} from './FlowMock/FlowMock.jsx';
+export {default as LeafMock} from './LeafMock/LeafMock.jsx';
+export {default as BuildMock} from './BuildMock/BuildMock.jsx';
+export {default as KanbanMock} from './KanbanMock/KanbanMock.jsx';
 export {default as SidebarMock} from './SidebarMock/SidebarMock.jsx';
 export {default as MockScene} from './MockScene/MockScene.jsx';
 export {default as IntegrationIcon} from './IntegrationIcon/IntegrationIcon.jsx';

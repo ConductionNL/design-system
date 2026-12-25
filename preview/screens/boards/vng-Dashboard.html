@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nextcloud: dashboard</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:var(--sc-primary, #004488)}a:hover{color:#3369a0}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:3px solid var(--sc-primary, #004488);outline-offset:2px}
+.v-h{font-family:var(--sc-font, 'Nunito Sans'),'Avenir',system-ui,sans-serif;color:var(--sc-work-ink, #1a1a1a);font-weight:700;margin:0;line-height:1.2}
+.v-btn-out{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 24px 0 14px;border-radius:0 360px 360px 0;border:3px solid var(--sc-primary, #004488);background:#ffffff;color:var(--sc-primary, #004488);font:700 15px var(--sc-font, 'Nunito Sans'),'Avenir',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.v-btn-out:hover{background:var(--sc-primary-soft, #e7f7fe)}
+.v-btn-out:focus-visible{outline:0;border-color:var(--sc-accent, #ef6c00)}
+.v-card{background:#ffffff;border:1px solid var(--sc-work-line, #dee2e6);box-sizing:border-box}
+.v-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--sc-work-line, #dee2e6);text-decoration:none;color:var(--sc-work-ink, #1a1a1a)}
+.v-row:hover{background:var(--sc-work-ground, #f8f9fa);color:var(--sc-work-ink, #1a1a1a)}
+.v-w h2{font-size:18px;font-weight:400;text-transform:uppercase;letter-spacing:0.01em;color:var(--sc-work-ink, #1a1a1a);margin:0}
+.v-w h2::before{content:"";display:block;width:48px;height:4px;border-radius:2px;background:var(--sc-primary, #004488);margin-bottom:10px}
+.v-pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:var(--sc-primary-light, #e1f5fe);color:var(--sc-primary, #004488);font-size:13px;font-weight:700;line-height:18px;white-space:nowrap}
+.v-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.v-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+</style>
+<style>
+a{color:var(--sc-primary, #004488)}a:hover{color:#3369a0}
+:is(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid var(--sc-primary, #004488);outline-offset:2px}
+.v-h{font-family:var(--sc-font, 'Nunito Sans'),'Avenir',system-ui,sans-serif;color:var(--sc-work-ink, #1a1a1a);font-weight:700;margin:0;line-height:1.2}
+.v-btn,.v-btn-cta,.v-btn-out,.v-btn-3{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 24px 0 14px;border-radius:0 360px 360px 0;border:3px solid var(--sc-primary, #004488);background:var(--sc-primary, #004488);color:#ffffff;font:700 15px var(--sc-font, 'Nunito Sans'),'Avenir',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.v-btn:hover{background:#3369a0;color:#ffffff}
+.v-btn-cta{background:var(--sc-accent, #ef6c00);border-color:var(--sc-accent, #ef6c00);color:var(--sc-work-ink, #1a1a1a)}.v-btn-cta:hover{background:#f28933;color:var(--sc-work-ink, #1a1a1a)}
+.v-btn-out{background:#ffffff;color:var(--sc-primary, #004488)}.v-btn-out:hover{background:var(--sc-primary-soft, #e7f7fe);color:var(--sc-primary, #004488)}
+.v-btn-3{background:transparent;border-color:transparent;color:var(--sc-primary, #004488);border-radius:0}.v-btn-3:hover{background:var(--sc-primary-soft, #e7f7fe);color:var(--sc-primary, #004488)}
+:is(.v-btn,.v-btn-cta,.v-btn-out,.v-btn-3):focus-visible{outline:0;border-color:var(--sc-accent, #ef6c00)}
+.v-card{background:#ffffff;border:1px solid var(--sc-work-line, #dee2e6);box-sizing:border-box}
+.v-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:4px;background:var(--sc-work-ground, #f8f9fa);color:var(--sc-work-text, #495057);font-size:13px;line-height:18px;white-space:nowrap}
+.v-pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;background:var(--sc-primary-light, #e1f5fe);color:var(--sc-primary, #004488);font-size:13px;font-weight:700;line-height:18px;white-space:nowrap}
+.v-muted{color:var(--sc-work-muted, #6a6a6a)}
+.v-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--sc-work-line, #dee2e6)}
+.v-title{font-size:18px;font-weight:400;text-transform:uppercase;letter-spacing:0.01em;color:var(--sc-work-ink, #1a1a1a);margin:0}
+.v-title::before{content:"";display:block;width:48px;height:4px;border-radius:2px;background:var(--sc-primary, #004488);margin-bottom:12px}
+.v-tab{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 4px;margin-right:24px;font-size:15px;color:var(--sc-work-ink, #1a1a1a);text-decoration:none;box-shadow:inset 0 -4px 0 transparent}
+.v-tab[aria-selected="true"]{color:var(--sc-primary, #004488);font-weight:700;box-shadow:inset 0 -4px 0 var(--sc-primary, #004488)}
+.v-th{font-size:13px;font-weight:700;color:var(--sc-work-ink, #1a1a1a);text-align:left;padding:10px 14px;border-bottom:2px solid var(--sc-work-ink, #1a1a1a);background:#ffffff;white-space:nowrap}
+.v-td{font-size:15px;padding:12px 14px;border-bottom:1px solid var(--sc-work-line, #dee2e6);vertical-align:top;color:var(--sc-work-ink, #1a1a1a)}
+tbody tr:hover>.v-td{background:var(--sc-work-ground, #f8f9fa)}
+.v-status{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.v-status::before{content:"";width:8px;height:8px;border-radius:4px;background:currentColor}
+.v-field{height:40px;box-sizing:border-box;padding:0 14px;border:1px solid var(--sc-work-field, #75757c);border-radius:0;background:#ffffff;font:400 15px var(--sc-font, 'Nunito Sans'),'Avenir',system-ui,sans-serif;color:var(--sc-work-ink, #1a1a1a)}
+.v-field::placeholder{color:var(--sc-work-muted, #6a6a6a)}
+</style>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="Dashboard">
+
+<div style="position: relative; overflow: hidden; font-family: var(--sc-font, 'Nunito Sans'), 'Avenir', system-ui, sans-serif; color: var(--sc-work-ink, #1a1a1a); background: var(--sc-work-ground, #f8f9fa); min-height: 1280px; display: flex; flex-direction: column">
+  
+
+<header data-sc-header="app" style="font-family: var(--sc-font, 'Nunito Sans'), 'Avenir', system-ui, sans-serif; color: var(--sc-work-ink, #1a1a1a); width: 100%; box-sizing: border-box; background: #ffffff; border-bottom: 1px solid var(--sc-work-line, #dee2e6)">
+  <div style="min-height: 68px; padding: 0 20px 0 24px; display: flex; flex-wrap: nowrap; align-items: center; gap: 16px">
+    <div style="flex: 0 0 auto; display: flex; align-items: center; gap: 12px">
+      <a href="vng-LpToday.html" aria-label="VNG, Dashboard" style="display: flex; align-items: center; gap: 14px; min-height: 48px; color: var(--sc-work-ink, #1a1a1a); text-decoration: none">
+        <img src="../assets/vng/emblem.svg" alt="" style="height: 36px; width: 69px; flex: none" data-sc-logo="emblem">
+        <span style="display: flex; flex-direction: column; line-height: 1.15"><span data-sc-org style="font-size: 12px; color: var(--sc-work-muted, #6a6a6a); white-space: nowrap; letter-spacing: 0.04em; text-transform: uppercase">VNG</span><strong class="v-h" style="font-size: 17px; white-space: nowrap">Dashboard</strong></span>
+      </a>
+      <span aria-hidden="true" style="flex: none; width: 1px; height: 28px; background: var(--sc-work-line, #dee2e6)"></span>
+      <button type="button" aria-label="Alle apps" aria-haspopup="menu" aria-expanded="false" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 0; background: transparent; color: var(--sc-primary, #004488); display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="20" height="20" viewbox="0 0 24 24" fill="currentColor"><path d="M4,4h4v4H4V4z M10,4h4v4h-4V4z M16,4h4v4h-4V4z M4,10h4v4H4V10z M10,10h4v4h-4V10z M16,10h4v4h-4V10z M4,16h4v4H4V16z M10,16h4v4h-4V16z M16,16h4v4h-4V16z"></path></svg>
+      </button>
+      <nav aria-label="Vastgezette apps" style="display: flex; align-items: center; gap: 4px">
+        
+          <a href="vng-LpToday.html" aria-current="false" style="display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 0; font-size: 15px; text-decoration: none; white-space: nowrap; color: var(--sc-work-ink, #1a1a1a); font-weight: 400;">Vandaag</a>
+        
+          <a href="#" aria-current="false" style="display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 0; font-size: 15px; text-decoration: none; white-space: nowrap; color: var(--sc-work-ink, #1a1a1a); font-weight: 400;">Bestanden</a>
+        
+          <a href="vng-DqCase.html" aria-current="false" style="display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 0; font-size: 15px; text-decoration: none; white-space: nowrap; color: var(--sc-work-ink, #1a1a1a); font-weight: 400;">Dossiq</a>
+        
+          <a href="#" aria-current="false" style="display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 0; font-size: 15px; text-decoration: none; white-space: nowrap; color: var(--sc-work-ink, #1a1a1a); font-weight: 400;">Agenda</a>
+        
+          <a href="#" aria-current="false" style="display: inline-flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 0; font-size: 15px; text-decoration: none; white-space: nowrap; color: var(--sc-work-ink, #1a1a1a); font-weight: 400;">Talk</a>
+        
+      </nav>
+    </div>
+    <form role="search" style="flex: 1 1 200px; min-width: 160px; max-width: 420px; position: relative">
+      <label for="vng-zoek" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoeken</label>
+      <svg width="18" height="18" viewbox="0 0 24 24" fill="#6a6a6a" style="position: absolute; left: 16px; top: 11px;fill:var(--sc-work-muted, #6a6a6a)" aria-hidden="true"><path d="M9.5,3A6.5,6.5 0 0,1 16,9.5C16,11.11 15.41,12.59 14.44,13.73L14.71,14H15.5L20.5,19L19,20.5L14,15.5V14.71L13.73,14.44C12.59,15.41 11.11,16 9.5,16A6.5,6.5 0 0,1 3,9.5A6.5,6.5 0 0,1 9.5,3M9.5,5C7,5 5,7 5,9.5C5,12 7,14 9.5,14C12,14 14,12 14,9.5C14,7 12,5 9.5,5Z"></path></svg>
+      <input id="vng-zoek" type="search" class="v-field" placeholder="Zoek in alle apps" style="width: 100%; padding: 0 16px 0 44px; border-color: var(--sc-work-line, #dee2e6); border-radius: 360px">
+    </form>
+    <div style="flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; gap: 4px">
+      
+      <button type="button" aria-label="Meldingen, 3 nieuw" style="position: relative; width: 44px; height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--sc-work-ink, #1a1a1a); display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor"><path d="M10 21H14C14 22.1 13.1 23 12 23S10 22.1 10 21M21 19V20H3V19L5 17V11C5 7.9 7 5.2 10 4.3V4C10 2.9 10.9 2 12 2S14 2.9 14 4V4.3C17 5.2 19 7.9 19 11V17L21 19M17 11C17 8.2 14.8 6 12 6S7 8.2 7 11V18H17V11Z"></path></svg>
+        <span style="position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--sc-accent, #ef6c00); color: var(--sc-work-ink, #1a1a1a); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>
+      </button>
+      <button type="button" aria-label="Contacten" style="width: 44px; height: 44px; border: 0; border-radius: 0; background: transparent; color: var(--sc-work-ink, #1a1a1a); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewbox="0 0 24 24" fill="currentColor"><path d="M16 17V19H2V17S2 13 9 13 16 17 16 17M12.5 7.5A3.5 3.5 0 1 0 9 11A3.5 3.5 0 0 0 12.5 7.5M15.94 13A5.32 5.32 0 0 1 18 17V19H22V17S22 13.37 15.94 13M15 4A3.39 3.39 0 0 0 13.07 4.59A5 5 0 0 1 13.07 10.41A3.39 3.39 0 0 0 15 11A3.5 3.5 0 0 0 15 4Z"></path></svg></button>
+      <span aria-hidden="true" style="width: 1px; height: 28px; background: var(--sc-work-line, #dee2e6); margin: 0 6px"></span>
+      <button type="button" aria-label="Menu van Sanne Willems" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 4px; border: 0; border-radius: 0; background: transparent; font: 400 15px var(--sc-font, 'Nunito Sans'), 'Avenir', system-ui, sans-serif; color: var(--sc-work-ink, #1a1a1a); cursor: pointer">
+        <span style="width: 36px; height: 36px; border-radius: 18px; background: var(--sc-primary, #004488); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">SW</span>
+        <span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2"><strong style="font-size: 15px; font-weight: 700">Sanne Willems</strong><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">Adviseur Informatiecentrum</span></span>
+        <svg width="16" height="16" viewbox="0 0 24 24" fill="#6a6a6a" aria-hidden="true" style="fill:var(--sc-work-muted, #6a6a6a)"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+  <img src="../assets/vng/emblem.svg" alt="" aria-hidden="true" style="position: absolute; right: -160px; bottom: -80px; width: 760px; height: 396px; opacity: 0.08; pointer-events: none" data-sc-logo="emblem">
+  <main style="position: relative; z-index: 1; width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 40px 32px 48px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 15px; color: var(--sc-work-muted, #6a6a6a)">vrijdag 12 december 2026</span>
+        <h1 class="v-h" style="font-size: 40px">Goedemorgen, Sanne</h1>
+        <span style="font-size: 16px; color: var(--sc-work-text, #495057)">12 vragen op je naam, 4 termijnen deze week en om 11.00 uur het clusteroverleg fysiek domein.</span>
+      </div>
+      <button type="button" class="v-btn-out"><svg width="16" height="16" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z"></path></svg>Widgets aanpassen</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: start">
+      
+        <section aria-labelledby="w1" class="v-card v-w" style="padding: 20px 22px 10px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 8px">
+            <h2 id="w1">Vragen op mijn naam</h2>
+            <a href="vng-DqCase.html" style="font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap">Alle 12<svg width="14" height="14" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+          </div>
+          
+            <a href="vng-DqCase.html" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-accent, #ef6c00)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Vraag over leges onder de Omgevingswet</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">gemeente Berkelrode · wacht op aanvulling</span></span>
+              <span class="v-pill">Aanvulling</span>
+            </a>
+          
+            <a href="vng-DqCase.html" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-primary, #004488)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kostendekkendheid legesverordening per cluster</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">gemeente Berkelrode · nieuw, nog niet toegewezen</span></span>
+              <span class="v-pill">Nieuw</span>
+            </a>
+          
+            <a href="vng-DqCase.html" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-primary, #004488)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Planschade of nadeelcompensatie bij bestemmingswijziging</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">gemeente Lindenmark · antwoord in concept</span></span>
+              
+            </a>
+          
+            <a href="vng-DqCase.html" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-work-line, #dee2e6)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Legesheffing bij een melding in plaats van vergunning</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">gemeente Oosterwolde-Zuid · wacht op collega</span></span>
+              
+            </a>
+          
+        </section>
+      
+        <section aria-labelledby="w2" class="v-card v-w" style="padding: 20px 22px 10px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 8px">
+            <h2 id="w2">Termijnen deze week</h2>
+            <a href="vng-DqCase.html" style="font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap">Planning<svg width="14" height="14" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+          </div>
+          
+            <a href="vng-DqCase.html" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-accent, #ef6c00)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Participatie bij omgevingsplannen</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">antwoord voor maandag 15 december</span></span>
+              <span class="v-pill">Ma</span>
+            </a>
+          
+            <a href="vng-DqCase.html" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-primary, #004488)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kostendekkendheid legesverordening</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">antwoord voor dinsdag 16 december</span></span>
+              <span class="v-pill">Di</span>
+            </a>
+          
+            <a href="vng-DqCase.html" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-primary, #004488)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Omgevingstafel en leges voor vooroverleg</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">antwoord voor woensdag 17 december</span></span>
+              <span class="v-pill">Wo</span>
+            </a>
+          
+            <a href="vng-DqCase.html" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-work-line, #dee2e6)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Vraag over leges onder de Omgevingswet</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">termijn staat stil tot de aanvulling</span></span>
+              
+            </a>
+          
+        </section>
+      
+        <section aria-labelledby="w3" class="v-card v-w" style="padding: 20px 22px 10px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 8px">
+            <h2 id="w3">Agenda</h2>
+            <a href="#" style="font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap">Vandaag<svg width="14" height="14" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+          </div>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-highlight, #0277bd)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Clusteroverleg fysiek domein</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">11.00 tot 12.00 uur · Nassaulaan 2.14</span></span>
+              
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-highlight, #0277bd)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Dinsdagwebinar Gemeentefinanciën, voorbereiding</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">14.00 tot 15.00 uur · Talk</span></span>
+              
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-highlight, #0277bd)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Afstemming Model APV 2027 met Juridische Zaken</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">15.30 tot 16.00 uur · Talk</span></span>
+              
+            </a>
+          
+        </section>
+      
+        <section aria-labelledby="w4" class="v-card v-w" style="padding: 20px 22px 10px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 8px">
+            <h2 id="w4">Berichten</h2>
+            <a href="#" style="font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap">Postvak<svg width="14" height="14" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+          </div>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-primary, #004488)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Noor van Dijk (Berkelrode): reactie op aanvulling</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">via Mijn VNG · 9.40 uur</span></span>
+              <span class="v-pill">Nieuw</span>
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-primary, #004488)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Marijke de Boer: concept participatie-antwoord</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">Talk · 9.05 uur</span></span>
+              <span class="v-pill">Nieuw</span>
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-work-line, #dee2e6)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Juridische Zaken: Model APV hoofdstuk 2 akkoord</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">E-mail · gisteren 17.20 uur</span></span>
+              
+            </a>
+          
+        </section>
+      
+        <section aria-labelledby="w5" class="v-card v-w" style="padding: 20px 22px 10px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 8px">
+            <h2 id="w5">Ledenbrieven in de maak</h2>
+            <a href="#" style="font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap">Docs<svg width="14" height="14" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+          </div>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-primary, #004488)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Lbr. 26/072 Legesverordening 2027 en de Omgevingswet</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">concept · redactie klaar, naar directie op 15 december</span></span>
+              
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-work-line, #dee2e6)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Lbr. 26/073 Participatie en het omgevingsplan</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">concept · wacht op bijdrage van Marijke</span></span>
+              
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-highlight, #0277bd)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Lbr. 26/071 Model APV 2027</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">verzonden 11 december · 2.140 keer geopend</span></span>
+              <span class="v-pill">Verzonden</span>
+            </a>
+          
+        </section>
+      
+        <section aria-labelledby="w6" class="v-card v-w" style="padding: 20px 22px 10px; display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 8px">
+            <h2 id="w6">Recente bestanden</h2>
+            <a href="#" style="font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; white-space: nowrap">Bestanden<svg width="14" height="14" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg></a>
+          </div>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-primary, #004488)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Antwoord Z-2026-04602 participatie.docx</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">bewerkt door jou · 9.30 uur</span></span>
+              
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-work-line, #dee2e6)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Modelverordening leges 2027 toelichting.docx</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">gedeeld door Juridische Zaken · gisteren</span></span>
+              
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-work-line, #dee2e6)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Clusteroverleg fysiek domein 12-12 agenda.md</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">bewerkt door Tom · gisteren</span></span>
+              
+            </a>
+          
+            <a href="#" class="v-row">
+              <span style="flex: none; width: 4px; height: 36px; background: var(--sc-work-line, #dee2e6)"></span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Kostendekkendheid rekenmodel cluster 2.xlsx</span><span style="font-size: 13px; color: var(--sc-work-muted, #6a6a6a)">bewerkt door jou · 10 december</span></span>
+              
+            </a>
+          
+        </section>
+      
+    </div>
+  </main>
+</div>
+</div>
+</body>
+</html>

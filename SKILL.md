@@ -65,10 +65,10 @@ The locked policy lives in [`tokens.css`](./tokens.css) (2026-04, updated 2026-0
 |---|---|---|---|
 | **Cobalt** | `--c-blue-cobalt` | Brand chrome, the workspace itself | The workspace hex (Nextcloud), brand hexes, primary fills. Not a category. |
 | **Workspace blue** | `--c-workspace-500` (= `--c-nextcloud-blue`) | Nextcloud as platform | The single workspace hex in any platform diagram. Always solid `#0082C9`, never a gradient. |
-| **Lavender** | `--c-lavender-500` | Process / workflow | OpenConnector, Procest, ZaakAfhandelApp, anything orchestration-flavoured |
+| **Lavender** | `--c-lavender-500` | Process / workflow | Integriq, Dossiq, ZaakAfhandelApp, anything orchestration-flavoured |
 | **Mint** | `--c-mint-500` | Integrate / connect | Integration adapters, "stable" status pill, anything that signals *connected and OK* |
 | **Forest** | `--c-forest-500` | Data / trustworthy / NLDS-compliant | OpenRegister-flavoured hexes, register thumbnails, compliance-strong surfaces |
-| **Terracotta** | `--c-terracotta-500` | Documents / human work | DocuDesk-flavoured hexes, document thumbnails, human-craft surfaces |
+| **Terracotta** | `--c-terracotta-500` | Documents / human work | Filinq-flavoured hexes, document thumbnails, human-craft surfaces |
 | **Coral / KNVB orange** | `--c-orange-knvb` | Single-use accent (focus, hover, the *one* highlight per scene) | Capped at ~8% of any surface. Never as a primary fill. Never as a hex family. |
 | **Gold** | `--c-gold-500` | "Conduction Certified" trustmark | Reserved. Don't use for generic UI. |
 | **Gray** | `--c-gray-500` | Neutral surfaces, side-box chrome | Strokes, dividers, side-box bodies. Not a category. |
@@ -79,7 +79,7 @@ Banned as hex families: **coral, gold, gray, red-vermillion**. They have specifi
 
 Pulled from [`preview/diagrams/`](./preview/diagrams/) usage. The web components (`<cn-hex>`, `<cn-platform>`, `<cn-pipeline>`, `<cn-side-box>`, `<cn-honeycomb-bg>`, `<cn-domain-tree>`) handle the geometry; you pick the families and the count.
 
-- **Hexes = installable apps. Side-boxes = everything else.** A hex is a Conduction app (OpenRegister, DocuDesk). A side-box is a source, sink, integration, or external system. The shape is the hierarchy — hexes are the *thing*, side-boxes are *around the thing*.
+- **Hexes = installable apps. Side-boxes = everything else.** A hex is a Conduction app (OpenRegister, Filinq). A side-box is a source, sink, integration, or external system. The shape is the hierarchy — hexes are the *thing*, side-boxes are *around the thing*.
 - **One workspace hex per scene, max.** Cobalt is the workspace; if the scene shows multiple Nextcloud installs, federate them through side-boxes, don't duplicate the cobalt hex.
 - **One orange element per scene.** Same as Imagery rule. The orange is *the answer* of the scene — the active step, the new feature, the thing the eye should land on.
 - **Family count: 3–4 per scene.** A pipeline diagram with cobalt + lavender + mint + a coral accent is the canonical density. More than four families and the categories stop reading.
@@ -87,21 +87,15 @@ Pulled from [`preview/diagrams/`](./preview/diagrams/) usage. The web components
 - **Sizes**: `sm` for inline-density rows, `md` for canonical scenes, `lg` for hero illustrations. One size per scene.
 - **Shadows are 2D, never 3D.** `var(--shadow-2)` for lifted hexes, `var(--shadow-1)` for ambient. No drop-shadow blur > 16px, no "depth" rendering.
 
-## App glyphs — the canonical icon per app
+## App glyphs
 
-Defined in [`preview/apps.html`](./preview/apps.html). Every app gets one Lucide-style glyph, sized for a 24-viewBox, stroke-2. Use the **same** SVG paths everywhere the app appears (footer, app-grid, hero hex, app-page header, AppMock thumbnail). If an app's canonical glyph isn't in the table below, **canonicalize it in `apps.html` first**, then use it; never invent a per-page variant.
+The glyph is the app's real icon: its `img/app.svg` on the `development` branch. Use the same glyph everywhere the app appears.
 
-| App | Default fill | Glyph paths (viewBox 0 0 24 24, stroke 2) |
-|---|---|---|
-| **OpenCatalogi** | `--c-blue-cobalt` | layered-triangle: `M3 7l9-4 9 4-9 4-9-4z` + `M3 12l9 4 9-4` + `M3 17l9 4 9-4` |
-| **OpenRegister** | `--c-cobalt-700` | table: `<rect x="3" y="4" width="18" height="16" rx="2"/>` + `M3 9h18M9 4v16` |
-| **OpenConnector** | `--c-cobalt-700` | network: `<circle cx="6" cy="12" r="3"/>` + `<circle cx="18" cy="6" r="3"/>` + `<circle cx="18" cy="18" r="3"/>` + `M9 12h9M9 12l9-6M9 12l9 6` |
-| **DocuDesk** | `--c-blue-cobalt` | document: `M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z` + `M14 2v6h6M16 13H8M16 17H8M10 9H8` |
-| **LaunchPad** | white + cobalt outline (inverse) | 4-rect grid: `<rect 3,3 7×9/>` + `<rect 14,3 7×5/>` + `<rect 14,12 7×9/>` + `<rect 3,16 7×5/>` |
-
-**LaunchPad defaults to outline** (cobalt stroke on white) because it sits next to user content and shouldn't compete. Every other app defaults to a filled hex in cobalt or cobalt-700.
-
-The remaining apps in the catalogue — **DeciDesk, LarpingApp, NLDesign, OpenWoo, PipelinQ, Procest, SoftwareCatalog, ZaakAfhandelApp** — don't yet have a row in `apps.html`. When you build an artefact that needs one of these, **canonicalize the glyph in `apps.html` first** (one row, six treatments: hex-cobalt, hex-900, outline, square-cut, monogram, favicon), commit it, then reference it. Don't pick a Lucide icon by feel.
+- **Files.** Single-colour copies live in [`brand/assets/apps/glyphs/<id>.svg`](./brand/assets/apps/glyphs/), one per current app id, with `fill="currentColor"` on the root. Portaliq is the one exception. Its file is the store icon, because its `img/app.svg` is still the template placeholder.
+- **Preview.** [`preview/apps.html`](./preview/apps.html) shows all 21 apps in every treatment, as `g-<id>` symbols copied from those files.
+- **Code.** `docusaurus-preset/src/data/app-glyphs.json` feeds the `AppGlyph` component. It is generated by [`scripts/build-app-glyphs.mjs`](./scripts/build-app-glyphs.mjs), which also keeps the old app ids as aliases. Run it after any change to a glyph file.
+- **Never hand-draw a glyph.** When an app's icon changes, copy its new `img/app.svg` into the glyphs folder as a single-colour file. Set `fill="currentColor"` on the root, then remove the XML prolog, comments and `<g>` wrappers (the raw files use `fill="#fff"`, and the script refuses them). Update its symbol in `apps.html`, then run the script.
+- **Legacy keys.** Four keys in the JSON have no glyph file and are carried over from the existing JSON: `openanonymiser` (the ExApp, still used by the website), `deskdesk`, `financeq` and `purchaseq` (archived). Do not delete the JSON before running the script, or they are lost.
 
 ## Status palette
 
@@ -169,6 +163,16 @@ For one-off shapes that don't fit any class, inline-style with tokens. **If you 
 4. **Audit the orange.** Count `var(--c-orange-knvb)` references in the thumbnail. Cap at one.
 5. **Add a `.thumb-meta`** if a verbal hint helps (count, format list, version). Skip if the shapes carry the meaning.
 6. **Cross-check** against an existing tile in the same hub before committing — if your new thumbnail looks heavier or lighter than its neighbours, it'll read as broken.
+
+## Films
+
+Motion films (social reels, product explainers) are built in code, frame by frame, and live in [`preview/films/<slug>/`](./preview/films/), listed with their slides and videos on [identity.conduction.nl/movies](https://identity.conduction.nl/movies/). The engine is [`preview/films/_lib/`](./preview/films/_lib/); the capture, scoring and storyboard tools are in [`scripts/films/`](./scripts/films/).
+
+Follow the [`brand-film`](./.claude/skills/brand-film/SKILL.md) skill for every film: the context pack, one storyboard per direction (an audience and a use of the app), the modular film (shared opening, body, Built on Nextcloud, install board), the build, director notes and the brand review. Each film keeps a `sources.json` ledger of every asset, claim, reference and decision.
+
+The [`film`](./.claude/skills/film/SKILL.md) skill is the motion design method that goes with it: the five laws, the gated workflow, the 128 BPM / 24 fps grid, the named motion tokens in `_lib/motion.js`, one timeline per film (`_lib/timeline.js`), kinetic type timed to a voice (`_lib/scenes/kinetic.js`), the review rubric and `scripts/films/grid-check.mjs`. The public page is the Film section of the brand kit, [`preview/identity/film/`](./preview/identity/film/index.html).
+
+The brand rules apply to motion without exception: solid fills, pointy-top hexes that never rotate, one orange per scene, real app glyphs and marks only. The engine has no rotation and no gradient helper on purpose.
 
 ## When in doubt
 

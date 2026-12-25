@@ -1,0 +1,331 @@
+/**
+ * <Reconcile /> styles.
+ *
+ * Two columns that read like a statement beside a ledger. A picked-up
+ * payment says so in its pressed state as well as its border.
+ *
+ * Every colour comes from a semantic token, never the raw palette: a
+ * palette step cannot flip, so a cobalt-100 hairline stays pale on a
+ * dark ground and a cobalt-900 focus ring disappears into it. The
+ * three verdicts take the status trio — forest for a sheet cleared,
+ * coral for a fumble, red for money out of the door — which carry
+ * their own dark values.
+ */
+
+.rc {
+  border: 1px solid var(--conduction-color-alert-border);
+  border-radius: var(--radius-lg);
+  background: var(--conduction-color-surface-card);
+  padding: clamp(16px, 3vw, 28px);
+  font-family: var(--conduction-typography-font-family-body);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  font-family: var(--conduction-typography-font-family-code);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-orange-knvb);
+}
+
+.title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--conduction-color-text-strong);
+}
+
+.lede {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--conduction-color-text-body);
+}
+
+.hud {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  font-family: var(--conduction-typography-font-family-code);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.hudPill {
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--conduction-color-surface-subtle);
+  color: var(--conduction-color-text-strong);
+  white-space: nowrap;
+}
+
+/* What the run can still afford to get wrong. A bar rather than three
+   pips, because the mistakes are not worth the same as each other. */
+.marginTrack {
+  display: block;
+  width: 88px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--conduction-color-surface-sunken);
+  overflow: hidden;
+}
+.marginFill {
+  display: block;
+  height: 100%;
+  background: var(--conduction-color-status-success);
+  transition: width 200ms ease-out;
+}
+.marginLow { background: var(--conduction-color-status-error); }
+
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+  max-width: 720px;
+  padding: 8px;
+  margin: -8px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition: border-color 160ms ease, background 160ms ease;
+}
+@media (max-width: 700px) {
+  .sheet { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The beat, on the paperwork. A cleared statement goes green for its
+   half-second; anything that cost margin goes coral for longer, with
+   the rows themselves marked underneath. */
+.sheetClear {
+  border-color: var(--conduction-color-status-success);
+  background: var(--conduction-color-status-success-tint);
+}
+.sheetSlip {
+  border-color: var(--conduction-color-status-warning);
+  background: var(--conduction-color-status-warning-tint);
+}
+
+.column {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--conduction-color-surface-subtle);
+}
+
+.columnHead {
+  margin: 0 0 10px;
+  font-family: var(--conduction-typography-font-family-code);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--conduction-color-text-muted);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row { display: flex; gap: 6px; }
+
+/* A handled statement line is spent and steps back. A settled invoice
+   does not: it stays legible and clickable, because paying one twice
+   is the mistake this game is about and a greyed-out row would hand
+   that answer over. It is marked settled instead. */
+.rowDone {
+  display: flex;
+  gap: 6px;
+  opacity: 0.4;
+}
+.rowSettled {
+  display: flex;
+  gap: 6px;
+}
+.rowSettled .drop {
+  border-style: dashed;
+  background: var(--conduction-color-surface-sunken);
+}
+.rowSettled .amount { text-decoration: line-through; }
+
+.pick,
+.drop {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--conduction-color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--conduction-color-surface-card);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.pick:hover:not(:disabled),
+.drop:hover:not(:disabled) { border-color: var(--conduction-color-border-strong); }
+.pick:disabled,
+.drop:disabled { cursor: default; }
+.pick:focus-visible,
+.drop:focus-visible { outline: 2px solid var(--conduction-color-border-strong); outline-offset: 2px; }
+
+/* The payment in hand. */
+.picked {
+  border-color: var(--conduction-color-border-strong);
+  background: var(--conduction-color-surface-subtle);
+  box-shadow: inset 0 0 0 1px var(--conduction-color-border-strong);
+}
+
+/* What a beat marks on the sheet. Two classes deep so they outrank the
+   row's own resting state, including a settled invoice's dashes. */
+.mark_wrong .pick,
+.mark_wrong .drop {
+  border-style: solid;
+  border-color: var(--conduction-color-status-error);
+  background: var(--conduction-color-status-error-tint);
+  box-shadow: 0 0 0 1px var(--conduction-color-status-error);
+}
+.mark_right .pick,
+.mark_right .drop {
+  border-style: solid;
+  border-color: var(--conduction-color-status-success);
+  background: var(--conduction-color-status-success-tint);
+  box-shadow: 0 0 0 1px var(--conduction-color-status-success);
+}
+.mark_open .pick,
+.mark_open .drop {
+  border-style: solid;
+  border-color: var(--conduction-color-status-warning);
+  background: var(--conduction-color-status-warning-tint);
+}
+.mark_wrong .amount,
+.mark_wrong .ref { color: var(--conduction-color-status-error-ink); }
+.mark_right .amount,
+.mark_right .ref { color: var(--conduction-color-status-success-ink); }
+.mark_open .amount,
+.mark_open .ref { color: var(--conduction-color-status-warning-ink); }
+
+/* A marked row is never dimmed: the point of the beat is to read it. */
+.rowDone.mark_wrong,
+.rowDone.mark_right,
+.rowDone.mark_open { opacity: 1; }
+.mark_wrong .amount { text-decoration: none; }
+
+.amount {
+  font-family: var(--conduction-typography-font-family-code);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--conduction-color-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.ref {
+  font-family: var(--conduction-typography-font-family-code);
+  font-size: 11px;
+  color: var(--conduction-color-text-muted);
+}
+
+.flag {
+  padding: 9px 10px;
+  border: 1px solid var(--conduction-color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--conduction-color-surface-card);
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--conduction-color-text-body);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+.flag:hover:not(:disabled) {
+  border-color: var(--conduction-color-status-warning);
+  color: var(--conduction-color-status-warning-ink);
+}
+.flag:disabled { cursor: default; opacity: 0.6; }
+.flag:focus-visible { outline: 2px solid var(--conduction-color-border-strong); outline-offset: 2px; }
+
+.clock {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--conduction-color-surface-sunken);
+  overflow: hidden;
+  margin-top: 12px;
+  max-width: 720px;
+}
+.clockFill {
+  height: 100%;
+  background: var(--c-mint-500);
+  transition: width 100ms linear;
+}
+.clockLow { background: var(--c-orange-knvb); }
+
+.idle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--conduction-color-text-muted);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.start {
+  background: var(--c-blue-cobalt);
+  color: white;
+  border: 1px solid var(--c-blue-cobalt);
+  padding: 10px 18px;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+.start:hover { background: var(--c-cobalt-700); border-color: var(--c-cobalt-700); }
+/* Two rings, white halo: this button paints its own cobalt fill, where a
+   dark ring was 1.97:1. Halo 9.08:1 on the button, KNVB ring 3.01:1 on
+   the page behind it. */
+.start:focus-visible {
+  outline: 2px solid var(--conduction-color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--c-white);
+}
+
+.hint {
+  margin: 0;
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--conduction-color-text-muted);
+  max-width: 62ch;
+  min-height: 1.4em;
+}
+.hintGood { color: var(--conduction-color-status-success-ink); }
+.hintCost { color: var(--conduction-color-status-warning-ink); font-weight: 500; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One pulse on whatever the beat marked wrong: on a seven-line sheet
+     a bordered row is easy to read straight past. */
+  .mark_wrong .pick,
+  .mark_wrong .drop { animation: rcMark 620ms ease-out 2; }
+  @keyframes rcMark {
+    0%, 100% { box-shadow: 0 0 0 1px var(--conduction-color-status-error); }
+    50%      { box-shadow: 0 0 0 4px var(--conduction-color-status-error); }
+  }
+}

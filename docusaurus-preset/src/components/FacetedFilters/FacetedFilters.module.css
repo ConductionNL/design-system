@@ -5,6 +5,7 @@
 
 .filters {
   width: 240px;
+  max-width: 100%;
   font-family: var(--conduction-typography-font-family-body);
 }
 
@@ -19,7 +20,7 @@
   font-size: 11px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
   font-weight: 500;
   margin: 0 0 10px;
 }
@@ -39,10 +40,10 @@
   gap: 10px;
   align-items: center;
   font-size: 14px;
-  color: var(--c-cobalt-700);
+  color: var(--conduction-color-text-body);
   padding: 4px 0;
 }
-.facetList li:hover { color: var(--c-blue-cobalt); }
+.facetList li:hover { color: var(--conduction-color-text-default); }
 
 .facetList input[type="checkbox"] {
   appearance: none;
@@ -52,7 +53,7 @@
   border-radius: 3px;
   cursor: pointer;
   position: relative;
-  background: white;
+  background: var(--conduction-color-surface-card);
   transition: all 120ms;
 }
 .facetList input[type="checkbox"]:hover { border-color: var(--c-blue-cobalt); }
@@ -79,7 +80,7 @@
 .count {
   font-family: var(--conduction-typography-font-family-code);
   font-size: 11px;
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
 }
 
 .clearAll {
@@ -87,7 +88,7 @@
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--c-cobalt-400);
+  color: var(--conduction-color-text-muted);
   text-decoration: none;
   margin-top: 8px;
   border: none;
@@ -104,8 +105,8 @@
   align-items: center;
   gap: 6px;
   padding: 5px 8px 5px 12px;
-  background: var(--c-cobalt-50);
-  color: var(--c-cobalt-900);
+  background: var(--conduction-color-surface-subtle);
+  color: var(--conduction-color-text-strong);
   font-size: 13px;
   font-family: var(--conduction-typography-font-family-code);
   border-radius: var(--radius-pill);
@@ -118,8 +119,8 @@
   width: 18px;
   height: 18px;
   border: none;
-  background: var(--c-cobalt-100);
-  color: var(--c-cobalt-700);
+  background: var(--conduction-color-surface-sunken);
+  color: var(--conduction-color-text-body);
   border-radius: 50%;
   cursor: pointer;
   font-size: 14px;
@@ -130,4 +131,57 @@
 .chipRemove:hover {
   background: var(--c-orange-knvb);
   color: white;
+}
+
+/**
+ * Touch sizing.
+ *
+ * The checkbox itself stays 16px, because growing the box would change
+ * the desktop design. What changes is the hit area: the whole row
+ * becomes the target, which is both larger than 44px and the thing a
+ * visitor actually aims at. The label already toggles the checkbox, so
+ * stretching it across the row is what makes the row tappable.
+ *
+ * SC 2.5.8 (AA) requires 24x24; a 44px row clears it with margin.
+ */
+@media (max-width: 900px) {
+  .filters {
+    width: 100%;
+  }
+
+  .facet {
+    margin-bottom: 20px;
+  }
+
+  .facetList { gap: 0; }
+
+  .facetList li {
+    min-height: 44px;
+    padding: 0;
+    font-size: 15px;
+    column-gap: 12px;
+  }
+
+  .facetList label {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .clearAll {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  /* Removing a filter chip is a one-handed gesture; 18px is not a
+     target, so the chip grows and its remove button with it. */
+  .chip {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .chipRemove {
+    width: 24px;
+    height: 24px;
+    font-size: 16px;
+  }
 }

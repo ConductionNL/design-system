@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Conduction: het dashboard Vandaag van de werkplek in donkere modus</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#21468b}a:hover{color:#c64e0b}
+:is(a,button,input,select,[tabindex]):focus-visible{outline:2px solid #f36c21;outline-offset:2px;box-shadow:0 0 0 4px #0a172f}
+.cn-hex{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
+.cn-h{font-family:'Figtree',system-ui,sans-serif;color:#0a172f;font-weight:700;letter-spacing:-0.02em;margin:0;line-height:1.15}
+.cn-eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;font-weight:500;color:#4d69a4;margin:0}
+.cn-mono{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4}
+.cn-card{background:#ffffff;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box;display:flex;flex-direction:column}
+.cn-card-t{background:#eef2f8;border:1px solid #b6c2dd;border-radius:10px;box-sizing:border-box}
+.cn-wh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 12px}
+.cn-wh h2{font-size:16px;font-weight:700;color:#0a172f;margin:0;display:flex;align-items:center;gap:10px}
+.cn-wh h2 .cn-hex{width:12px;height:14px;background:#f36c21}
+.cn-more{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;text-decoration:none;white-space:nowrap}
+.cn-more:hover{color:#c64e0b}
+.cn-dots{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:6px;background:transparent;color:#4d69a4;cursor:pointer;padding:0}
+.cn-dots:hover{background:#eef2f8;color:#21468b}
+.cn-d .cn-dots{color:#b6c2dd}.cn-d .cn-dots:hover{background:#152d5c;color:#ffffff}
+.cn-btn,.cn-btn-2{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;border:1px solid #21468b;background:#21468b;color:#ffffff;font:600 14px 'Figtree',system-ui,sans-serif;text-decoration:none;white-space:nowrap;box-sizing:border-box;cursor:pointer}
+.cn-btn:hover{background:#1b3a75;border-color:#1b3a75;color:#ffffff}
+.cn-btn-2{background:#ffffff;border-color:#8095bd;color:#21468b}.cn-btn-2:hover{border-color:#21468b;background:#eef2f8;color:#21468b}
+.cn-chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;background:#dce3f0;color:#152d5c;font-size:12px;font-weight:600;white-space:nowrap}
+.cn-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.cn-status .cn-hex{width:10px;height:12px}
+.cn-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-row:hover{background:#eef2f8;color:#152d5c}
+.cn-row strong{color:#0a172f;font-weight:600;display:block}
+.cn-task{display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:10px 20px;border-top:1px solid #b6c2dd;font-size:14px}
+.cn-box{width:20px;height:20px;box-sizing:border-box;border:2px solid #8095bd;border-radius:4px;background:#ffffff;display:inline-flex;align-items:center;justify-content:center}
+.cn-box.on{background:#21468b;border-color:#21468b;color:#ffffff}
+.cn-ev{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 20px;border-top:1px solid #b6c2dd;font-size:14px;align-items:start}
+.cn-ev .t{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4;padding-top:2px}
+.cn-ev .b{display:flex;flex-direction:column;gap:2px;padding-left:12px;box-shadow:inset 3px 0 0 #21468b}
+.cn-ev .b.now{box-shadow:inset 3px 0 0 #c64e0b}
+.cn-kpi{padding:18px 20px;display:flex;flex-direction:column;gap:6px;text-decoration:none;color:#152d5c}
+.cn-kpi .v{font-size:30px;font-weight:700;letter-spacing:-0.02em;color:#0a172f;line-height:1.1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cn-kpi .v2{font-size:20px;font-weight:700;color:#8d1720;display:inline-flex;align-items:baseline;gap:5px}
+.cn-kpi .v2 small{font-size:13px;font-weight:600;color:#8d1720}
+.cn-kpi .v2 .sl{font-weight:400;color:#b6c2dd}
+.cn-kpi .go{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#21468b;margin-top:2px}
+.cn-kpi:hover .go{color:#c64e0b}
+.cn-issue{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;padding:11px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-issue:hover{background:#eef2f8;color:#152d5c}
+.cn-issue strong{color:#0a172f;font-weight:600;display:block}
+.cn-issue>span:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cn-issue .cn-mono{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cn-bar{display:flex;align-items:flex-end;gap:4px;height:64px}
+.cn-bar span{flex:1 1 0;background:#dce3f0}
+.cn-lead{display:grid;grid-template-columns:minmax(0,1fr) 170px 90px 220px;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-lead:hover{background:#eef2f8;color:#152d5c}
+.cn-lead strong{color:#0a172f;font-weight:600;display:block}
+.cn-lead .v{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#0a172f;text-align:right;white-space:nowrap}
+.cn-env{display:grid;grid-template-columns:minmax(0,1fr) 240px 150px 120px;gap:16px;align-items:center;padding:12px 20px;border-top:1px solid #b6c2dd;text-decoration:none;color:#152d5c;font-size:14px}
+.cn-env:hover{background:#eef2f8;color:#152d5c}
+.cn-env strong{color:#0a172f;font-weight:600;display:block}
+.cn-env .v{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#4d69a4;text-align:right;white-space:nowrap}
+.cn-kpi,.cn-card,.cn-card-t{animation:cn-in 320ms cubic-bezier(0.2,0,0,1) both}
+.cn-kpis>:nth-child(2){animation-delay:50ms}.cn-kpis>:nth-child(3){animation-delay:100ms}.cn-kpis>:nth-child(4){animation-delay:150ms}
+.cn-grid>:nth-child(1){animation-delay:200ms}.cn-grid>:nth-child(2){animation-delay:250ms}.cn-grid>:nth-child(3){animation-delay:300ms}.cn-grid>:nth-child(4){animation-delay:350ms}
+.cn-grid>:nth-child(5){animation-delay:400ms}.cn-grid>:nth-child(6){animation-delay:450ms}.cn-grid>:nth-child(7){animation-delay:500ms}.cn-grid>:nth-child(8){animation-delay:550ms}
+@keyframes cn-in{from{opacity:0;transform:translateY(8px)}}
+.cn-kpi{transition:transform 160ms cubic-bezier(0.2,0,0,1),border-color 160ms cubic-bezier(0.2,0,0,1)}
+.cn-kpi:hover{transform:translateY(-2px);border-color:#8095bd}
+section.cn-card,.cn-card-t{transition:border-color 160ms cubic-bezier(0.2,0,0,1)}
+section.cn-card:hover,.cn-card-t:hover{border-color:#8095bd}
+.cn-row,.cn-task,.cn-lead,.cn-env{transition:background-color 160ms cubic-bezier(0.2,0,0,1)}
+@media (prefers-reduced-motion:reduce){.cn-kpi,.cn-card,.cn-card-t{animation:none}.cn-kpi,.cn-card,.cn-card-t,.cn-row,.cn-task,.cn-lead,.cn-env{transition:none}.cn-kpi:hover{transform:none}}
+/* WCAG 2.5.8: a link outside running text is a 24px target */
+:where(a:not(p a)){display:inline-flex;align-items:center;min-height:24px;min-width:24px}
+/* Dark twin: the dark tokens of tokens.css. Ground cobalt-900, surface cobalt-800, sunken cobalt-700, primary cobalt-300 with cobalt-900 on it, text cobalt-100, strong white, muted cobalt-200, status in the -300 step. The workplace header stays cobalt, as on the other dark workplace boards. */
+body{background:#0a172f}
+</style>
+</helmet>
+<dc-import name="DarkThemeLp" hint-size="0,0"></dc-import>
+<helmet>
+<style>
+/* board-specific dark rules, after the shared DarkTheme parts */
+.cn-d .cn-card{background:#102246;border-color:#1b3a75}
+.cn-d .cn-btn:hover{background:#b6c2dd;border-color:#b6c2dd;color:#0a172f}
+.cn-d .cn-btn-2{background:transparent;color:#dce3f0;border-color:#8095bd}
+.cn-d .cn-btn-2:hover{background:#152d5c;color:#ffffff;border-color:#b6c2dd}
+.cn-d .cn-chip{background:#152d5c;color:#dce3f0}
+</style>
+</helmet>
+<div class="cn-d" style="font-family: 'Figtree', system-ui, sans-serif; color: #dce3f0; background: #0a172f; min-height: 1080px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="launchpad" active="Vandaag" placeholder="Zoek in de werkplek" hint-size="100%,64px"></dc-import>
+  <main id="inhoud" style="flex: 1 1 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box">
+    <dc-import name="TodayFirst" date="Vrijdag 12 december · week 50" name-of="Noor" summary="{{ summaryLine }}" primary="Naar mijn issues" primary-href="Shell.dc.html" secondary="Mijn agenda" items="{{ first }}" hint-size="100%,272px"></dc-import>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+      <h2 class="cn-h" style="font-size: 18px">Mijn werkplek</h2>
+      <button type="button" class="cn-btn-2" style="height: 36px; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10Z"></path></svg>Widgets</button>
+    </div>
+
+    <!-- One KPI row (Ruben, 20 Dec 2026): each figure opens the dashboard that carries its list (Service, Sales, Development). -->
+    <div class="cn-kpis" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px">
+      <sc-for list="{{ dash }}" as="k" hint-placeholder-count="4">
+        <a href="{{ k.href }}" class="cn-card cn-kpi" aria-label="{{ k.name }}">
+          <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><span class="cn-eyebrow">{{ k.label }}</span><span class="cn-status" style="color: {{ k.ink }}"><span class="cn-hex" style="background: {{ k.hex }}"></span>{{ k.state }}</span></span>
+          <span class="v" style="color: {{ k.vInk }}">{{ k.value }}<span class="v2"><span class="sl" aria-hidden="true">/</span>{{ k.value2 }}<small>{{ k.label2 }}</small></span></span>
+          <span style="font-size: 13px; color: #4d69a4">{{ k.note }}</span>
+          <span class="go">Dashboard {{ k.board }}<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4,11V13H16L10.5,18.5L11.92,19.92L19.84,12L11.92,4.08L10.5,5.5L16,11H4Z"></path></svg></span>
+        </a>
+      </sc-for>
+    </div>
+
+    <div class="cn-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: start">
+      <section class="cn-card" aria-labelledby="w-tasks">
+        <div class="cn-wh"><h2 id="w-tasks"><span class="cn-hex"></span>Mijn taken</h2><button type="button" class="cn-dots" aria-haspopup="menu" aria-expanded="false" aria-label="Acties voor Mijn taken"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button></div>
+        <sc-for list="{{ tasks }}" as="t" hint-placeholder-count="5">
+          <div class="cn-task"><span class="cn-box {{ t.cls }}" role="checkbox" aria-checked="{{ t.done }}" aria-label="{{ t.label }}"><sc-if value="{{ t.isDone }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></sc-if></span><span style="display: flex; flex-direction: column; gap: 1px"><span style="color: #0a172f; font-weight: 600; text-decoration: {{ t.deco }}">{{ t.label }}</span><span class="cn-mono">{{ t.ctx }}</span></span><span style="font-size: 13px; font-weight: {{ t.w }}; color: {{ t.ink }}; white-space: nowrap">{{ t.due }}</span></div>
+        </sc-for>
+        <div style="padding: 12px 20px; border-top: 1px solid #b6c2dd; display: flex; justify-content: center; margin-top: auto"><a href="#" class="cn-more">Alle taken</a></div>
+      </section>
+
+      <section class="cn-card" aria-labelledby="w-cal">
+        <div class="cn-wh"><h2 id="w-cal"><span class="cn-hex"></span>Vandaag</h2><button type="button" class="cn-dots" aria-haspopup="menu" aria-expanded="false" aria-label="Acties voor Vandaag"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button></div>
+        <sc-for list="{{ events }}" as="e" hint-placeholder-count="5">
+          <div class="cn-ev"><span class="t">{{ e.time }}</span><span class="b {{ e.cls }}"><strong style="color: #0a172f; font-weight: 600">{{ e.title }}</strong><span style="font-size: 13px; color: #4d69a4">{{ e.where }}</span></span></div>
+        </sc-for>
+        <div style="padding: 12px 20px; border-top: 1px solid #b6c2dd; display: flex; justify-content: center; margin-top: auto"><a href="#" class="cn-more">Agenda</a></div>
+      </section>
+
+      <!-- Mail: the Nextcloud Mail app's unread widget, read through Launchpad's own widget route (launchpad nc-widget mail-unread). -->
+      <section class="cn-card" aria-labelledby="w-mail">
+        <div class="cn-wh"><h2 id="w-mail"><span class="cn-hex"></span>Mail</h2><button type="button" class="cn-dots" aria-haspopup="menu" aria-expanded="false" aria-label="Acties voor Mail"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button></div>
+        <sc-for list="{{ mail }}" as="m" hint-placeholder-count="5">
+          <a href="#" class="cn-row" style="grid-template-columns: 36px 1fr auto"><span class="cn-hex" style="width: 36px; height: 41px; background: {{ m.bg }}; color: {{ m.ink }}; font-size: 12px; font-weight: 700">{{ m.initials }}</span><span style="min-width: 0"><strong style="font-weight: {{ m.w }}">{{ m.from }}</strong><span style="display: block; font-size: 13px; color: #4d69a4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ m.subject }}</span></span><span class="cn-mono">{{ m.time }}</span></a>
+        </sc-for>
+        <div style="padding: 12px 20px; border-top: 1px solid #b6c2dd; display: flex; justify-content: center"><a href="#" class="cn-more">Alle mail</a></div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = { open: ['In behandeling', '#8095bd', '#dce3f0'], you: ['Wacht op jou', '#f36c21', '#fab29c'], cust: ['Wacht op klant', '#b6c2dd', '#dce3f0'], new: ['Nieuw', '#b6c2dd', '#dce3f0'] };
+    const P = { high: ['Hoog', '#fab29c', '#fab29c', '#152d5c'], normal: ['Normaal', '#8095bd', '#dce3f0', '#152d5c'], low: ['Laag', '#b6c2dd', '#dce3f0', '#152d5c'] };
+    return {
+      // a card with a total and a part that is a problem draws the total in green and the problem after it in red (Ruben, 15 Dec 2026)
+      // one row (Ruben, 20 Dec 2026): Klanttickets and Omgevingen open Service, Leads opens Sales, Issues opens Development
+      dash: [
+        { label: 'Klanttickets', value: '6', value2: '2', label2: 'over de SLA', vInk: '#ffffff', note: 'open op jouw naam', state: 'Service', hex: '#8095bd', ink: '#dce3f0', href: 'LpService.dc.html', aria: '6 klanttickets open op jouw naam, waarvan 2 over de SLA', board: 'Service' },
+        { label: 'Leads', value: '17', value2: '3', label2: 'over de sluitdatum', vInk: '#ffffff', note: 'open in de pijplijn', state: 'Sales', hex: '#8095bd', ink: '#dce3f0', href: 'LpSales.dc.html', aria: '17 leads open in de pijplijn, waarvan 3 over de sluitdatum', board: 'Sales' },
+        { label: 'Omgevingen', value: '31', value2: '2', label2: 'met storing', vInk: '#7daa7c', note: 'actief bij klanten', state: 'Storing', hex: '#fab29c', ink: '#fab29c', href: 'LpService.dc.html', aria: '31 omgevingen, waarvan 2 met storing', board: 'Service' },
+        { label: 'Issues', value: '12', value2: '1', label2: 'over de deadline', vInk: '#ffffff', note: 'open issues', state: 'Development', hex: '#8095bd', ink: '#dce3f0', href: 'LpDevelopment.dc.html', aria: '12 open issues, waarvan 1 over de deadline', board: 'Development' }
+      ].map((k) => ({ ...k, name: k.label + ': ' + k.aria + '. Opent het dashboard ' + k.board })),
+      // Nextcloud Mail's unread widget: sender, subject, time; unread in bold
+      mail: [
+        ['Fatima El-Amrani', 'FE', 'Draaiboek upgrade: twee vragen over de back-up', '09:12', true],
+        ['Kees Jansen', 'KJ', 'SSO-koppeling Delft: testaccount staat klaar', '08:47', true],
+        ['Fenna Smit', 'FS', 'Agenda kwartaalgesprek Zuiddrecht', '08:05', true],
+        ['Servicedesk', 'SD', 'T-2026-0871 is beantwoord door de klant', 'gisteren', false],
+        ['Jules Bakker', 'JB', 'Releasenotes 2026.12 nagelezen', 'gisteren', false]
+      ].map(([from, initials, subject, time, unread]) => ({ from, initials, subject, time, w: unread ? '700' : '500', bg: unread ? '#8095bd' : '#152d5c', ink: unread ? '#0a172f' : '#dce3f0' })),
+      tasks: [
+        ['Draaiboek upgrade Zuiddrecht aanpassen', 'Zuiddrecht · bericht van Fatima', 'Vandaag', true, false],
+        ['Antwoord op T-2026-0871 nalezen', 'Zuiddrecht · OpenCatalogi', 'Vandaag', true, false],
+        ['Offerte Decidiq voorbereiden', 'Zuiddrecht · aanvraag van 12 dec', 'Maandag', false, false],
+        ['Kwartaalgesprek Delft inplannen', 'Gemeente Delft', 'Deze week', false, false],
+        ['Releasenotes 2026.12 naar klanten', 'Alle klanten', 'Gedaan', false, true]
+      ].map(([label, ctx, due, urgent, done]) => ({ label, ctx, due, done: done ? 'true' : 'false', isDone: done, cls: done ? 'on' : '', deco: done ? 'line-through' : 'none', w: urgent ? '700' : '500', ink: urgent ? '#fab29c' : '#b6c2dd' })),
+      first: [
+        { title: 'Woo-publicatie blijft hangen op indexeren', ref: 'I-2026-0871 · issue, hoog · wacht op jou', href: 'Shell.dc.html', severity: 'urgent' },
+        { title: 'Belafspraak Gemeente Delft: SSO-koppeling', ref: '10:30 · Talk', href: '#', severity: 'normal' },
+        { title: 'Installatie Dossiq bij Gemeente Zuiddrecht', ref: '14:00 tot 16:00', href: 'PqCustomer.dc.html', severity: 'normal' }
+      ],
+      events: [
+        ['09:00', 'Standup dienstverlening', 'Talk · 15 min', ''], ['10:30', 'Belafspraak Gemeente Delft', 'Talk · SSO-koppeling, met Kees', 'now'],
+        ['11:00', 'Kwartaalgesprek Gemeente Zuiddrecht', 'Stadhuis Zuiddrecht · Fatima, Fenna', ''], ['14:00', 'Installatie Dossiq bij Zuiddrecht', 'Installatievenster tot 16:00', ''], ['16:00', 'Weekafsluiting team', 'Kantoor Amsterdam', '']
+      ].map(([time, title, where, cls]) => ({ time, title, where, cls })),
+      // dossiq cases of the case type Issue: status (S), priority (P), the app it is about and the client who raised it
+      issues: [
+        ['Woo-publicatie blijft hangen op indexeren', 'I-2026-0871', 'OpenCatalogi', 'Zuiddrecht', 'you', 'high', 'Bug'],
+        ['Koppeling met het zaaksysteem geeft 502', 'I-2026-0866', 'Integriq', 'Zuiddrecht', 'you', 'high', 'Bug'],
+        ['SSO-koppeling voor nieuwe afdeling', 'I-2026-0863', 'Launchpad', 'Delft', 'cust', 'normal', 'Wijziging'],
+        ['Export van registers naar Excel', 'I-2026-0860', 'OpenRegister', 'Hoeksche Waard', 'you', 'low', 'Vraag']
+      ].map(([title, id, app, org, st, pr, kind]) => ({ title, id, app, org, kind, status: S[st][0], hex: S[st][1], ink: S[st][2], priority: P[pr][0], pHex: P[pr][1], pInk: P[pr][2], pTint: P[pr][3] })),
+      team: [
+        ['Jules Bakker', 'JB', 'Support Zuiddrecht en Delft', 'Beschikbaar', '#7daa7c', '#7daa7c'], ['Sam Pieters', 'SP', 'Koppeling zaaksysteem', 'In focus', '#8095bd', '#dce3f0'],
+        ['Fenna Smit', 'FS', 'Kwartaalgesprek Zuiddrecht', 'Onderweg', '#b6c2dd', '#dce3f0'], ['Noor de Vries', 'NV', 'Offerte Decidiq', 'Beschikbaar', '#7daa7c', '#7daa7c']
+      ].map(([name, initials, doing, state, sHex, sInk], i) => ({ name, initials, doing, state, sHex, sInk, bg: i === 3 ? '#8095bd' : '#152d5c', ink: i === 3 ? '#0a172f' : '#dce3f0' })),
+      summaryLine: 'Je hebt vandaag 2 klantgesprekken, 3 issues die op jou wachten en een installatie bij Gemeente Zuiddrecht.'
+    };
+  }
+}
+</script>
+</body>
+</html>

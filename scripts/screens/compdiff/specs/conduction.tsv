@@ -1,0 +1,49 @@
+# compdiff specs: the Conduction boards against the local workspace-demo setup `conduction`
+# (ConductionNL/workspace-demo, demos/conduction; ./demo up conduction, http://localhost:8810).
+# Row: board<TAB>route[<TAB>--flag<TAB>value]... ; runall.sh skips lines that start with #.
+# Users (password Conduction-demo-2026! for all):
+#   staff rows (no --login):   COMPDIFF_USER=noor COMPDIFF_PASSWORD=...
+#   --login fatima:            COMPDIFF_FATIMA_USER=fatima.elidrissi COMPDIFF_FATIMA_PASSWORD=...
+#   --login bram:              COMPDIFF_BRAM_USER=bram.koster COMPDIFF_BRAM_PASSWORD=...
+#   --login firstrun:          COMPDIFF_FIRSTRUN_USER=<an account that never opened the workplace> COMPDIFF_FIRSTRUN_PASSWORD=...
+#                              (not a member of conduction-dienstverlening, or the Team widget differs from the board)
+# Signed-in portal rows sign in through the portal form first (--steps, values env:COMPDIFF_<ROLE>_USER/_PASSWORD):
+# --login alone signs in to Nextcloud and leaves the portal on its sign-in page. See README.md.
+#   --login none:              a visitor, not signed in
+# Every row carries --base http://localhost:8810: change it when the demo runs elsewhere.
+#
+# Staff workplace
+conduction-LpToday	/apps/launchpad/	--base	http://localhost:8810
+conduction-Shell	/apps/pipelinq/clients	--base	http://localhost:8810	--chrome	header,nav	--skip-first-run	pipelinq
+# PqCustomer: a list row's link (cn-row-link, aria-label the client's name) is stretched over the row,
+# so a click on the row's text lands on the link and Playwright waits for the text forever; click the link.
+conduction-PqCustomer	/apps/pipelinq/clients	--base	http://localhost:8810	--steps	[{"click":"[data-testid=cn-row-link][aria-label='Gemeente Zuiddrecht']"},{"wait":1500}]
+conduction-FirstRun	/apps/launchpad/	--base	http://localhost:8810	--login	firstrun
+# keepiq credential handover is OFF in the demo (Ruben, 13 Dec): no hardening gate, no demo flag, so these
+# pages are not there yet. Uncomment when the gate opens; check the routes against keepiq's manifest then.
+#conduction-CnKqHandover	/apps/keepiq/handovers/new	--base	http://localhost:8810
+#conduction-CnKqHandovers	/apps/keepiq/handovers	--base	http://localhost:8810
+#conduction-CnKqRotationRequest	/apps/keepiq/handovers	--base	http://localhost:8810	--steps	[{"click":"text=Rotatieverzoek"},{"wait":1500}]
+#
+# Mijn Conduction (portaliq site mijn-conduction; signed-in pages live under /mijn, contributed pages under /mijn/<app>/<page>)
+conduction-PtSignIn	/apps/portaliq/site/mijn?portal=mijn-conduction	--base	http://localhost:8810	--login	none
+conduction-PtHome	/apps/portaliq/site/mijn?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_FATIMA_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_FATIMA_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/mijn?portal=mijn-conduction"}]
+conduction-PtHomeMkb	/apps/portaliq/site/mijn?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_BRAM_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_BRAM_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/mijn?portal=mijn-conduction"}]
+conduction-PtTickets	/apps/portaliq/site/mijn/pipelinq/organisationRequests?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_FATIMA_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_FATIMA_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/mijn/pipelinq/organisationRequests?portal=mijn-conduction"}]
+conduction-PtTicket	/apps/portaliq/site/mijn/pipelinq/organisationRequests?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_FATIMA_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_FATIMA_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/mijn/pipelinq/organisationRequests?portal=mijn-conduction"},{"click":"text=T-2026-0871"},{"wait":1500}]
+conduction-PtDocuments	/apps/portaliq/site/mijn/pipelinq/contracts?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_FATIMA_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_FATIMA_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/mijn/pipelinq/contracts?portal=mijn-conduction"}]
+conduction-PtMessages	/apps/portaliq/site/mijn/inbox?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_FATIMA_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_FATIMA_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/mijn/inbox?portal=mijn-conduction"}]
+conduction-PtEnvironment	/apps/portaliq/site/mijn/stackiq/clientEnvironments?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_FATIMA_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_FATIMA_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/mijn/stackiq/clientEnvironments?portal=mijn-conduction"}]
+conduction-PtTeam	/apps/portaliq/site/mijn/details?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_FATIMA_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_FATIMA_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/mijn/details?portal=mijn-conduction"}]
+conduction-PtRequest	/apps/portaliq/site/aanvragen?portal=mijn-conduction	--base	http://localhost:8810	--login	none	--steps	[{"fill":"[data-testid=site-signin-password-user]","value":"env:COMPDIFF_FATIMA_USER"},{"fill":"[data-testid=site-signin-password-password]","value":"env:COMPDIFF_FATIMA_PASSWORD"},{"clickIf":"[data-testid=site-account-signin-route]"},{"waitFor":"[data-testid=site-signout]"},{"goto":"/apps/portaliq/site/aanvragen?portal=mijn-conduction"}]
+# The credentials pages show their designed 'not available yet' state while the keepiq handover is off;
+# the boards draw the open state. Uncomment when the gate opens.
+#conduction-PtCredentials	/apps/portaliq/site/mijn/keepiq/credentialHandovers?portal=mijn-conduction	--base	http://localhost:8810	--login	fatima
+#conduction-PtCredentialReveal	/apps/portaliq/site/mijn/keepiq/credentialHandovers?portal=mijn-conduction	--base	http://localhost:8810	--login	fatima
+#conduction-PtCredentialRotate	/apps/portaliq/site/mijn/keepiq/credentialHandovers?portal=mijn-conduction	--base	http://localhost:8810	--login	fatima
+#conduction-PtCredentialDone	/apps/portaliq/site/mijn/keepiq/credentialHandovers?portal=mijn-conduction	--base	http://localhost:8810	--login	fatima
+#
+# Skipped, no live counterpart:
+#   conduction-Components, Header, Sidebar, AppMenu, PtHeader, PtFooter: parts sheets; their parts are measured inside the pages above
+#   conduction-SiteHeader, SiteFooter, Hero, Landing: the static website, not the workplace or a portal
+#   conduction-TodayFirst: the today-first hero, measured as part of LpToday

@@ -20,6 +20,12 @@
  *                        holding `docusaurus.config.js`)
  *   title        string  page title (default 'Features')
  *   intro        string  optional intro paragraph rendered above the grid
+ *   repoUrl      string  the app's repository (https://github.com/<org>/<repo>);
+ *                        defaults to the site's organizationName/projectName.
+ *                        A repo-relative docsUrl (`openspec/specs/<slug>/spec.md`)
+ *                        links to that file on `branch` there, because a
+ *                        relative href resolves under /features/ and 404s.
+ *   branch       string  branch for those links (default 'main')
  *   disable      boolean skip the plugin entirely (the consuming site can
  *                        keep the entry in `createConfig({featuresPage:
  *                        {disable: true}})` instead of yanking the plugin)
@@ -45,6 +51,30 @@ function loadFeatures(absPath) {
   }
 }
 
+/**
+ * The repository base URL for repo-relative docs links, or null when unknown.
+ */
+function repoBaseUrl(siteConfig = {}, options = {}) {
+  if (options.repoUrl) return String(options.repoUrl).replace(/\/+$/, '');
+  if (siteConfig.organizationName && siteConfig.projectName) {
+    return `https://github.com/${siteConfig.organizationName}/${siteConfig.projectName}`;
+  }
+  return null;
+}
+
+/**
+ * Point a repo-relative docsUrl at the file on GitHub. Absolute URLs and
+ * site paths (starting with '/') stay as they are; without a repo base the
+ * link is dropped rather than rendered as a 404.
+ */
+function resolveDocsUrl(docsUrl, repoBase, branch = 'main') {
+  if (!docsUrl) return docsUrl;
+  const url = String(docsUrl);
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith('/') || url.startsWith('#')) return url;
+  if (!repoBase) return undefined;
+  return `${repoBase}/blob/${branch}/${url.replace(/^\.\//, '')}`;
+}
+
 function featuresPagePlugin(context, options = {}) {
   if (options.disable === true) return {name: 'conduction-features-page'};
 
@@ -62,13 +92,20 @@ function featuresPagePlugin(context, options = {}) {
     ? path.resolve(context.siteDir, options.specsDir)
     : path.resolve(context.siteDir, '..', 'openspec', 'specs');
 
-  const features = extractFeatures(specsDir) || loadFeatures(absPath);
-  if (features === null) {
+  const extracted = extractFeatures(specsDir) || loadFeatures(absPath);
+  if (extracted === null) {
     /* Neither openspec/specs nor a committed features.json is available
        (e.g. the app has no done specs yet). Stay silent rather than
        build-fail. */
     return {name: 'conduction-features-page'};
   }
+
+  const repoBase = repoBaseUrl(context.siteConfig, options);
+  const branch = options.branch || 'main';
+  const features = extracted.map((f) => ({
+    ...f,
+    docsUrl: resolveDocsUrl(f.docsUrl, repoBase, branch),
+  }));
 
   const routePath = options.path || '/features';
   const title = options.title || 'Features';
@@ -97,3 +134,5 @@ function featuresPagePlugin(context, options = {}) {
 }
 
 module.exports = featuresPagePlugin;
+module.exports.resolveDocsUrl = resolveDocsUrl;
+module.exports.repoBaseUrl = repoBaseUrl;

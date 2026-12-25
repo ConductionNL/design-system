@@ -28,6 +28,7 @@ import {brandFor} from '../brand.jsx';
 import {useLazyScript} from '../../utils/lazyScript';
 import {useLazyStylesheet} from '../../utils/lazyStylesheet';
 import GameModal from '../../components/GameModal/GameModal';
+import ScoreCardLink from '../../components/GameModal/ScoreCardLink';
 
 function FooterLink({label, href, to}) {
   if (href) {
@@ -52,6 +53,15 @@ export default function Footer() {
      surfaced through createConfig() opts. See createConfig() in
      ../../index.js for the option semantics. */
   const minigamesOn = themeConfig.minigames !== false;
+  /* Campaign copy for the game-over dialog's share block (hashtag, a
+     prize line and where its rules live). A campaign is per site and
+     time-bound, so it lives in themeConfig rather than in the
+     component: the preset ships the mechanism, the site ships the
+     giveaway. */
+  const minigamesShare = themeConfig.minigamesShare || undefined;
+  /* The roster of games this site ships, when it is not the preset's
+     default five. Labels may be per-locale maps. */
+  const minigamesRoster = themeConfig.minigamesRoster || undefined;
   const footerBrand = themeConfig.footerBrand || null;
   /* legalLinks: opt-in/out of the Privacy / Terms / ISO links inside
      the legal-bar, and the two ISO 9001/27001 certification badges on
@@ -389,7 +399,7 @@ export default function Footer() {
                 </span>
               </div>
               <div className="socials">
-                <a href="https://codeberg.org/Conduction" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+                <a href="https://github.com/ConductionNL" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path className="filled" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.04 1.53 1.04.9 1.53 2.36 1.09 2.93.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.86v2.76c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/>
                   </svg>
@@ -419,6 +429,11 @@ export default function Footer() {
                   </svg>
                 </a>
               </div>
+              {/* Under the brand block, not in the legal bar: that bar
+                  is KvK, BTW, IBAN, Privacy and Terms, and a score
+                  card is none of those. Renders nothing until the
+                  visitor has found a game. */}
+              {minigamesOn && <ScoreCardLink games={minigamesRoster} />}
             </div>
 
             {links.map((column, i) => (
@@ -479,7 +494,7 @@ export default function Footer() {
           Only mounted when minigames are on so a product page doesn't
           carry the dialog DOM + listeners for an interaction it can't
           trigger. */}
-      {minigamesOn && <GameModal />}
+      {minigamesOn && <GameModal share={minigamesShare} games={minigamesRoster} />}
     </>
   );
 }

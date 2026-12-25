@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>filinq: beheerinstellingen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<dc-import name="NcAdminSettings" app="Filinq" max-width="1240px" app-icon="M12,1L3,5V11C3,16.55 6.84,21.74 12,23C17.16,21.74 21,16.55 21,11V5L12,1M12,7C13.4,7 14.8,8.1 14.8,9.5V11C15.4,11 16,11.6 16,12.3V15.8C16,16.4 15.4,17 14.7,17H9.2C8.6,17 8,16.4 8,15.7V12.2C8,11.6 8.6,11 9.2,11V9.5C9.2,8.1 10.6,7 12,7M12,8.2C11.2,8.2 10.5,8.7 10.5,9.5V11H13.5V9.5C13.5,8.7 12.8,8.2 12,8.2Z" apps="{{ apps }}" section="Algemeen" tabs="{{ tabs }}" scope="geldt voor de hele organisatie; sjablonen, dossiers en publicaties staan in de app zelf" role="Functioneel beheerder" sections="{{ sections }}" hint-size="100%,1760px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // /settings/admin/filinq#general: lib/Settings/FilinqAdmin.php mounts src/views/settings/Settings.vue
+    // (CnAdminSettingsShell, look board, tabs underline, the tab in the fragment, lazy). Fleet rule admin-settings-tabs
+    // (hydra, ADR-004 Settings, 29 Nov 2026): one page, seven tabs. Drawn: the tab Algemeen. The other tabs hold
+    // Detectie en anonimiseren (anonimiseren, soorten persoonsgegevens, detectie, grondslag per soort, toestemming,
+    // modelvulling), Documenten (OCR, PDF/A, verrijking en uploads, integriteit, definitieve documenten),
+    // Ondertekenen (aanbieder, waarmerk, apps die ondertekening vragen, identiteit van de ondertekenaar),
+    // Archiveren (archiefbeheer, Woo-weigeringsgronden, zaaksysteem en bronnen), Mail (mail ophalen,
+    // mailarchief importeren, documentwebhooks) and Privacy (verwerkingsregister AVG art. 30).
+    const apps = ['Dossiq', 'Openregister', 'Thematiq'];
+    const tabs = [['Algemeen', ''], ['Detectie en anonimiseren', ''], ['Documenten', ''], ['Ondertekenen', ''], ['Archiveren', ''], ['Mail', ''], ['Privacy', '']];
+    const sections = [
+      { name: 'Versie-informatie', desc: 'Over deze Filinq-installatie.', rows: [
+        { facts: [['Versie', '0.2.40'], ['Ingestelde versie', '0.2.40, bijgewerkt'], ['Ondersteuning', 'support@conduction.nl, voor een SLA sales@conduction.nl']] }
+      ] },
+      { name: 'Gegevensopslag', help: true, desc: 'Waar Filinq de toestemmingen voor publicatie bewaart.', rows: [
+        { pair: [{ label: 'Register', value: 'filinq', select: true }, { label: 'Schema', value: 'Toestemming voor publicatie', select: true }] },
+        { buttons: [['Opslaan', 'primary']] }
+      ] },
+      { name: 'Vertrouwelijkheidslabels', desc: 'Labels die al op bestanden staan, gelezen als signaal. Filinq blokkeert of lakt nooit op een label.', rows: [
+        { switch: 'Bestanden met een hoger label eerder analyseren', on: false, hint: 'Alleen de volgorde bij map- en batchanalyse; er wordt niets overgeslagen.' },
+        { area: 'Labels en hun niveau', value: '{ "Openbaar": 0, "Intern": 1, "Vertrouwelijk": 2, "Geheim": 3 }', rows: 3, hint: 'Een label dat hier niet staat, telt niet mee.' }
+      ] },
+      { name: 'Briefpapier en pagina-indeling', desc: 'Het briefpapier onder elk document dat Filinq maakt.', rows: [
+        { items: [['Gemeente Zuiddrecht, standaard, versie 4', 'In gebruik', '', 'Standaard'], ['Versie 3', 'tot 1 sep 2026', 'Terugzetten', '']] },
+        { buttons: [['Opslaan', 'primary'], ['Briefpapier wijzigen', '']] }
+      ] },
+      { name: 'Voorbeelddata bij de eerste keer', desc: 'Elke kaart laadt zijn eigen gegevens in één stap. De keuze wordt pas vastgelegd als het laden is gelukt.', rows: [
+        { items: [['Gemeente', '12 sjablonen, 40 documenten', '', 'Geladen'], ['Woo-verzoek', 'een dossier van 38 stukken', 'Laden', ''], ['Ondertekenen', '3 verzoeken en een map', 'Laden', '']] }
+      ] }
+    ];
+    return { apps, tabs, sections };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Rijkshuisstijl Launchpad: start van een afdelingshoofd</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#01689b}a:hover{color:#01496c}
+.r-sect{font-family:'Fira Sans',system-ui,sans-serif;color:#154273;font-weight:700;font-size:24px;line-height:1.25;margin:0}
+.r-bar{display:grid;grid-template-columns:170px 1fr 48px;align-items:center;gap:12px;font-size:14px;padding:7px 0}
+.r-bar .r-track{height:12px;background:#f1f5f9;position:relative}
+.r-bar .r-fill{position:absolute;left:0;top:0;height:12px}
+.r-bar .r-norm{position:absolute;top:-3px;width:2px;height:18px;background:#0f172a}
+.r-bar .r-n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.r-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #0f172a; background: #f8fafc; min-height: 1560px; display: flex; flex-direction: column">
+  <dc-import name="Header" app="Intranet" active="Intranet" create="uit" placeholder="Zoek op het intranet" user="Hans Koster" initials="HK" role="Afdelingshoofd" notifications="9" hint-size="100%,74px"></dc-import>
+  <div style="background: #ffffff; border-bottom: 1px solid #cbd5e1">
+    <div style="width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 44px 32px 32px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 16px; color: #334155">dinsdag 2 december 2026 · afdeling Informatie en Parlement, 14 medewerkers</span>
+        <h1 class="r-h" style="font-size: 40px">Goedemorgen, Hans</h1>
+        <span style="font-size: 20px">Er wachten 7 nota's op je paraaf, 2 termijnen van de afdeling lopen gevaar en de ministerstaf is donderdag.</span>
+      </div>
+      <div style="display: flex; gap: 12px">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="5">
+          <a href="{{ s.href }}" style="display: flex; flex-direction: column; gap: 2px; min-width: 118px; padding: 12px 16px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 0; text-decoration: none; color: #0f172a">
+            <strong class="r-h" style="font-size: 28px; color: {{ s.color }}">{{ s.value }}</strong>
+            <span style="font-size: 14px; color: #334155">{{ s.label }}</span>
+            <span style="font-size: 14px; color: {{ s.trendColor }}">{{ s.trend }}</span>
+          </a>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <main style="width: 100%; max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px">
+    <div style="display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="r-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="r-sect">Te paraferen</h2><a href="DqNota.dc.html" style="font-size: 14px; font-weight: 600">Alle 7 in Dossiq</a></div>
+        <sc-for list="{{ sign }}" as="n" hint-placeholder-count="5">
+          <a href="DqNota.dc.html" class="r-row" style="color: #0f172a; text-decoration: none">
+            <span style="flex: none; width: 4px; align-self: stretch; min-height: 36px; background: {{ n.color }}"></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ n.title }}</span><span style="font-size: 14px; color: #334155">{{ n.meta }}</span></span>
+            <span class="r-status" style="color: {{ n.color }}">{{ n.wait }}</span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="r-card" style="padding: 20px 22px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="r-sect">Werkvoorraad per medewerker</h2><span style="font-size: 14px; color: #334155">open items</span></div>
+        <sc-for list="{{ load }}" as="l" hint-placeholder-count="7">
+          <div class="r-bar"><span>{{ l.name }}</span><span class="r-track"><span class="r-fill" style="width: {{ l.w }}; background: {{ l.color }}"></span></span><span class="r-n">{{ l.n }}</span></div>
+        </sc-for>
+        <span style="font-size: 14px; color: #334155; margin-top: 6px">rood: meer dan 10 open items, de grens van de afdeling</span>
+      </section>
+      <section class="r-card" style="padding: 20px 22px 14px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="r-sect">Parafeertijd per stap</h2><span style="font-size: 14px; color: #334155">dagen, laatste 30 dagen</span></div>
+        <sc-for list="{{ lead }}" as="l" hint-placeholder-count="4">
+          <div class="r-bar"><span>{{ l.name }}</span><span class="r-track"><span class="r-fill" style="width: {{ l.w }}; background: {{ l.color }}"></span><span class="r-norm" style="left: {{ l.norm }}"></span></span><span class="r-n">{{ l.n }}</span></div>
+        </sc-for>
+        <span style="font-size: 14px; color: #334155; margin-top: 6px">de streep is de norm van 1 dag per stap; van opsteller tot minister gemiddeld 4,2 dagen</span>
+      </section>
+    </div>
+    <section class="r-card" style="overflow: hidden">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 22px 12px">
+        <h2 class="r-sect">Termijnen in gevaar <span style="color: #334155; font-weight: 400; font-size: 16px">4</span></h2>
+        <a href="DqKamervragen.dc.html" style="font-size: 14px; font-weight: 600">Alle Kamervragen van de afdeling</a>
+      </div>
+      <table class="r-tbl">
+        <colgroup><col style="width: 140px"><col><col style="width: 165px"><col style="width: 150px"><col style="width: 105px"><col style="width: 240px"></colgroup>
+        <thead><tr><th class="r-th">Nummer</th><th class="r-th">Onderwerp</th><th class="r-th">Behandelaar</th><th class="r-th">Termijn</th><th class="r-th">Nog</th><th class="r-th">Actie</th></tr></thead>
+        <tbody>
+          <sc-for list="{{ risks }}" as="r" hint-placeholder-count="4">
+            <tr><td class="r-td" style="font-variant-numeric: tabular-nums">{{ r.nr }}</td><td class="r-td"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600">{{ r.title }}</span><span style="font-size: 14px; color: #334155">{{ r.kind }}</span></span></td><td class="r-td">{{ r.who }}</td><td class="r-td">{{ r.due }}</td><td class="r-td"><span class="r-status" style="color: {{ r.color }}">{{ r.left }}</span></td><td class="r-td"><button type="button" class="r-btn-3" style="height: 34px; font-size: 14px">{{ r.action }}</button></td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </section>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+      <section class="r-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="r-sect">Vandaag in de afdeling</h2><span style="font-size: 14px; color: #334155">11 van 14 aanwezig</span></div>
+        <sc-for list="{{ team }}" as="m" hint-placeholder-count="7">
+          <div class="r-row">
+            <span style="width: 34px; height: 34px; border-radius: 17px; background: {{ m.bg }}; color: {{ m.fg }}; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; flex: none">{{ m.ini }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; font-weight: 600">{{ m.name }}</span><span style="font-size: 14px; color: #334155">{{ m.role }}</span></span>
+            <span class="r-status" style="color: {{ m.color }}">{{ m.state }}</span>
+          </div>
+        </sc-for>
+      </section>
+      <section class="r-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="r-sect">Agenda</h2><a href="#" style="font-size: 14px; font-weight: 600">Open agenda</a></div>
+        <sc-for list="{{ agenda }}" as="a" hint-placeholder-count="5">
+          <a href="#" class="r-row" style="color: #0f172a; text-decoration: none">
+            <span style="flex: none; width: 50px; font-size: 14px; font-weight: 600; color: #154273">{{ a.when }}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; font-weight: 600">{{ a.title }}</span><span style="font-size: 14px; color: #334155">{{ a.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+      <section class="r-card" style="padding: 20px 22px 8px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><h2 class="r-sect">Nieuws van het ministerie</h2><a href="LpToday.dc.html" style="font-size: 14px; font-weight: 600">Intranet</a></div>
+        <sc-for list="{{ news }}" as="n" hint-placeholder-count="4">
+          <a href="#" class="r-row" style="color: #0f172a; text-decoration: none">
+            <span style="flex: none; width: 4px; align-self: stretch; min-height: 36px; background: #154273"></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 16px; font-weight: 600">{{ n.title }}</span><span style="font-size: 14px; color: #334155">{{ n.meta }}</span></span>
+          </a>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const stats = [
+      ['7', 'parafen op mij', '#154273', '+2 sinds gisteren', '#334155', 'DqNota.dc.html'],
+      ['5', 'Kamervragen afdeling', '#007bc7', '2 binnen deze week', '#334155', 'DqKamervragen.dc.html'],
+      ['2', 'termijnen in gevaar', '#d52b1e', 'uitstelbericht overwegen', '#d52b1e', 'DqKamervragen.dc.html'],
+      ['4,2', 'dagen parafeerroute', '#154273', 'norm 4, vorige maand 5,1', '#39870c', 'DqNota.dc.html'],
+      ['11', 'van 14 aanwezig', '#154273', '2 verlof, 1 ziek', '#334155', '#']
+    ].map(([value, label, color, trend, trendColor, href]) => ({ value, label, color, trend, trendColor, href }));
+    const sign = [
+      ['Woo-besluit over de internetconsultatie', 'WOO-2026-088 · Femke de Wit · deelbesluit, 14 documenten', '#d52b1e', '2 dagen'],
+      ['Antwoorden Kamervragen toegankelijke overheidswebsites', '2026Z04512 · Wouter Dijkstra · termijn vrijdag 5 december', '#d52b1e', '1 dag'],
+      ['Nota reactie op advies toezichthouder', '2026-0469 · Daan Mulder · wetgevingstoets afgerond', '#007bc7', 'vandaag'],
+      ['Beslisnota subsidie digitale inclusie 2027', '2026-0466 · Lieke Brouwer · bedrag binnen mandaat', '#007bc7', 'vandaag'],
+      ['Memo stand van zaken uitvoeringstoets', '2026-0463 · Femke de Wit · ter kennisname DG', '#154273', 'gisteren']
+    ].map(([title, meta, color, wait]) => ({ title, meta, color, wait }));
+    const load = [['Wouter Dijkstra', 9], ['Daan Mulder', 7], ['Femke de Wit', 11], ['Lieke Brouwer', 6], ['Yasmin Bouzid', 12], ['Sophie van Leeuwen', 4]]
+      .map(([name, n]) => ({ name, n: String(n), w: Math.round(n / 14 * 100) + '%', color: n > 10 ? '#d52b1e' : '#154273' }));
+    const lead = [['naar afdelingshoofd', 1.1], ['naar directeur', 0.9], ['naar directeur-generaal', 1.4], ['naar minister', 0.8]]
+      .map(([name, d]) => ({ name, n: String(d).replace('.', ','), w: Math.round(d / 2 * 100) + '%', norm: '50%', color: d > 1 ? '#e17000' : '#39870c' }));
+    const risks = [
+      ['2026Z04512', 'Toegankelijke overheidswebsites', 'Kamervragen · termijn van drie weken', 'Wouter Dijkstra', 'vrijdag 5 december', '3 dagen', '#d52b1e', 'Uitstelbericht voorbereiden'],
+      ['2026Z04498', 'Kosten van de Wdto voor gemeenten', 'Kamervragen · termijn van drie weken', 'Yasmin Bouzid', 'maandag 8 december', '6 dagen', '#a65600', 'Voortgang vragen'],
+      ['2026-0471', 'Nota hoofdlijnen Wdto', 'nota · ministerstaf donderdag', 'Wouter Dijkstra', 'woensdag 3 december', '1 dag', '#d52b1e', 'Voortgang vragen'],
+      ['WOO-2026-088', 'Woo-verzoek over de internetconsultatie', 'Woo · vier weken, verlengd met twee', 'Femke de Wit', 'donderdag 11 december', '9 dagen', '#154273', 'Openen']
+    ].map(([nr, title, kind, who, due, left, color, action]) => ({ nr, title, kind, who, due, left, color, action }));
+    const team = [
+      ['WD', 'Wouter Dijkstra', 'senior beleidsmedewerker · Wdto', 'aanwezig', '#39870c', '#154273', '#ffffff'],
+      ['DM', 'Daan Mulder', 'juridisch adviseur Woo', 'aanwezig', '#39870c'],
+      ['FW', 'Femke de Wit', 'Woo-coördinator', 'in overleg tot 12:00', '#a65600'],
+      ['YB', 'Yasmin Bouzid', 'parlementair adviseur · Kamervragen', 'in de Kamer, 16:00', '#a65600'],
+      ['LB', 'Lieke Brouwer', 'subsidieadviseur', 'aanwezig', '#39870c'],
+      ['SL', 'Sophie van Leeuwen', 'communicatieadviseur', 'thuiswerkdag', '#154273']
+    ].map(([ini, name, role, state, color, bg, fg]) => ({ ini, name, role, state, color, bg: bg ?? '#dce3ea', fg: fg ?? '#154273' }));
+    const agenda = [
+      ['09:00', 'Bilateraal met de directeur', 'kamer B 3.10 · Annemiek Vos'],
+      ['11:00', 'Weekstart afdeling', 'kamer B 2.14 · hele afdeling'],
+      ['13:30', 'Parafen doornemen', 'eigen kamer · 7 nota\'s'],
+      ['15:00', 'Voorbespreking ministerstaf', 'kamer B 3.10 · directie Beleid'],
+      ['16:30', 'Gesprek verlof Yasmin', 'Talk']
+    ].map(([when, title, meta]) => ({ when, title, meta }));
+    const news = [
+      ['Internetconsultatie Wdto gesloten: 23 reacties', 'Wetgeving · vandaag'],
+      ['Parafeerroute in Dossiq vervangt de parafenmap', 'Organisatie · gisteren 16:10'],
+      ['Verhuizing naar de B-vleugel op 8 december', 'Facilitair · vrijdag'],
+      ['Ministerstaf van donderdag: agenda vastgesteld', 'Bureau SG · gisteren']
+    ].map(([title, meta]) => ({ title, meta }));
+    return { stats, sign, load, lead, risks, team, agenda, news };
+  }
+}
+</script>
+</body>
+</html>

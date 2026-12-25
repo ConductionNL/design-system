@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>launchpad: flows</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<!-- Gedeelde flow-delen (decision 379): OrFlowOverviewTable. -->
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1200px; position: relative">
+  <dc-import name="DqHeader" app="Launchpad" placeholder="Zoek dashboards, widgets en apps" role="Medewerker" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="LpSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" active="Flows" admin="true" hint-size="264px,1132px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+<dc-import name="OrFlowOverviewTable" title="Flows" intro="6 flows die op dashboards en aankondigingen van Launchpad draaien" rows="{{ rows }}" tabs='[["Alle", 6, true], ["Actief", 4], ["Gepauzeerd", 1], ["Concept", 1]]' filters='[]' filter-count="0" footer="6 van 6 flows · Een gepauzeerde flow houdt zijn stappen en geschiedenis. Hij start weer zodra je hem aanzet." flow-href="LpFlow.dc.html" menu='["Bewerken", "Pauzeren", "Dupliceren", "Geschiedenis bekijken (25 uitvoeringen)", "Verwijderen"]'></dc-import>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // /apps/launchpad/flows (manifest page Flows): an ordinary index over OpenRegister's flow store, scoped to
+    // launchpad (ADR-110 decision 4). A row opens LpFlow. Same shared table as every other app's flow list.
+    const rows = [
+      { name: 'Gedeeld dashboard gewijzigd: lezers melden', does: 'stuurt wie een gedeeld dashboard volgt een melding zodra de eigenaar een nieuwe versie opslaat', trigger: 'Dashboard opgeslagen', trigMeta: 'gedeelde dashboards', level: 'success', result: 'Geslaagd', when: 'vandaag 09:12', week: 42, total: '1.184', owner: 'Pieter Jansen', state: 'actief', health: 'success' },
+      { name: 'Aankondiging: leesbevestiging herinneren', does: 'herinnert na drie werkdagen wie een aankondiging met leesbevestiging nog niet bevestigde', trigger: 'Op schema', trigMeta: 'elke werkdag 08:00', level: 'success', result: 'Geslaagd', when: 'vandaag 08:00', week: 5, total: '312', owner: 'Marieke Jansen', state: 'actief', health: 'success' },
+      { name: 'Dashboard 90 dagen niet geopend: eigenaar vragen', does: 'vraagt de eigenaar of een dashboard dat 90 dagen niemand opende weg mag, en archiveert na 14 dagen zonder antwoord', trigger: 'Op schema', trigMeta: 'elke maandag 06:00', level: 'success', result: 'Geslaagd', when: 'maandag 06:00', week: 1, total: '38', owner: 'Pieter Jansen', state: 'actief', health: 'success' },
+      { name: 'Marktplaats: update beschikbaar melden', does: 'meldt beheer dat het VNG dashboardregister een nieuwere versie heeft van een geïnstalleerd sjabloon', trigger: 'Op schema', trigMeta: 'elke nacht 06:00', level: 'info', result: 'Niets te doen', when: 'vandaag 06:00', week: 7, total: '402', owner: 'Pieter Jansen', state: 'actief', health: 'success' },
+      { name: 'Nieuwe medewerker: startdashboard klaarzetten', does: 'kopieert het sjabloon Nieuwe medewerker naar een persoonlijk dashboard zodra iemand in de groep Medewerkers komt', trigger: 'Gebruiker aan groep toegevoegd', trigMeta: 'groep Medewerkers', level: 'warning', result: 'Met waarschuwing', when: 'gisteren 14:30', week: 3, total: '96', owner: 'Marieke Jansen', state: 'gepauzeerd', health: 'paused' },
+      { name: 'Kioskdashboard: storing op een tegel melden', does: 'meldt Facilitair wanneer een tegel op het kantinescherm langer dan 15 minuten een storing toont', trigger: 'Tegelstatus gewijzigd', trigMeta: 'kioskdashboards', level: 'none', result: 'Nog niet uitgevoerd', when: '', week: 0, total: '0', owner: 'Pieter Jansen', state: 'concept', health: 'none' }
+    ];
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

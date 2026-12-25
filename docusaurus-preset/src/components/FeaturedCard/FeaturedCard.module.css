@@ -20,10 +20,25 @@
 .card:hover { text-decoration: none; color: white; }
 
 @media (max-width: 900px) {
-  .card { grid-template-columns: 1fr; padding: var(--space-8); }
+  .card { grid-template-columns: minmax(0, 1fr); padding: var(--space-8); }
 }
 
 .body { min-width: 0; }
+
+/* Found, so the visual steps aside and the game takes its column. A
+   sibling selector rather than :has(), so the swap works everywhere;
+   an opener that is still unclicked carries a different value and
+   leaves the visual alone. */
+[data-hidden-game='found'] + .visual { display: none; }
+
+/* A game needs more of the card than a thumbnail does. Progressive: a
+   browser without :has() shows a narrower game, not a broken card. */
+.card:has([data-hidden-game='found']) {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+}
+@media (max-width: 900px) {
+  .card:has([data-hidden-game='found']) { grid-template-columns: minmax(0, 1fr); }
+}
 
 .eyebrow {
   display: inline-flex;
@@ -53,6 +68,11 @@
   line-height: 1.55;
   margin: 0 0 var(--space-6);
   max-width: 50ch;
+  /* `pre-line` keeps the paragraph breaks a summary written as a YAML
+     block scalar carries, while still collapsing runs of spaces. A
+     one-line summary is unaffected: with no newlines in the source
+     there is nothing to preserve. */
+  white-space: pre-line;
 }
 
 .metaBits {
@@ -91,15 +111,15 @@
   align-items: center;
   gap: 8px;
   padding: 12px 22px;
-  background: white;
-  color: var(--c-cobalt-900);
+  background: var(--conduction-color-surface-card);
+  color: var(--conduction-color-text-strong);
   font-weight: 600;
   font-size: 14px;
   border-radius: var(--radius-pill);
   text-decoration: none;
   transition: background 120ms ease;
 }
-.card:hover .cta { background: var(--c-cobalt-50); }
+.card:hover .cta { background: var(--conduction-color-surface-subtle); }
 
 .visual {
   display: flex;
@@ -108,6 +128,11 @@
   position: relative;
   min-height: 300px;
 }
+
+/* A passed-in visual gets the column to itself: no hex to frame, and
+   the node brings its own aspect ratio. */
+.visualNode { display: block; min-height: 0; }
+.visualNode > * { width: 100%; }
 
 .satellite {
   position: absolute;

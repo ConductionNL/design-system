@@ -32,11 +32,30 @@
  *     icon={<svg>...</svg>}
  *     iconColor="var(--c-blue-cobalt)"
  *     illustration={<AppMock app="launchpad" />}
+ *     game={<HiddenGame id="stamp-rush" unlock={...}><StampRush /></HiddenGame>}
  *   />
+ *
+ * `game` is the app's hidden mini-game. It shows nothing until the
+ * player finds it, and then takes the illustration's place: the hero
+ * widens that column and the mock steps aside.
  *
  * Each cta object also accepts `tone: "orange"` to flip the primary
  * (or secondary) variant to the KNVB-orange accent. Reserved for
  * product pages with an orange-leaning brand identity (launchpad).
+ *
+ * GitHub lives in the badge row, not the CTA row: the downloads
+ * counter links to the app's repository and a "View on GitHub" chip
+ * sits next to it (both new-tab). The URL comes from the `repoHref`
+ * prop when given; otherwise a GitHub-pointing `tertiaryCta` href is
+ * reused (and that tertiary is then dropped from the CTA row, so
+ * existing pages upgrade without edits); otherwise it falls back to
+ * https://github.com/ConductionNL/{appId}. The CTA row therefore
+ * normally holds just the primary + secondary pair; a non-GitHub
+ * tertiary still renders for compatibility.
+ *
+ * The counter is hidden below MIN_DISPLAYED_DOWNLOADS (see
+ * ../../data/app-downloads), so a newly published app shows the
+ * GitHub chip on its own rather than a number that undersells it.
  *
  * `background="cobalt"` paints the hero in a full-bleed cobalt panel
  * with white type — the product-page identity used on the
@@ -44,13 +63,13 @@
  * existing on-cream rendering used by the connext apps detail pages.
  */
 
-import React from 'react';
+import React, {useEffect, useRef} from 'react';
 import Head from '@docusaurus/Head';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import HexBullet from '../primitives/HexBullet';
 import Button from '../primitives/Button';
 import {deriveStability} from '../../theme/brand.jsx';
-import {downloadsForApp, formatDownloads} from '../../data/app-downloads';
+import {downloadsForApp, formatDownloads, showDownloads} from '../../data/app-downloads';
 import {APPS_REGISTRY, applicationCategoryFor} from '../../data/apps-registry';
 import AppGlyph, {hasAppGlyph} from '../AppGlyph/AppGlyph.jsx';
 import styles from './DetailHero.module.css';
@@ -81,12 +100,34 @@ export default function DetailHero({
   icon,
   iconColor,
   illustration,
+  game,
   className,
   appId,
   downloads,
   background,
+  repoHref,
 }) {
   const dlCount = downloads != null ? downloads : (appId ? downloadsForApp(appId) : 0);
+  /* A count under MIN_DISPLAYED_DOWNLOADS renders nowhere: not as the
+     chip, not in the JSON-LD. See showDownloads() for why. */
+  const showDlCount = showDownloads(dlCount);
+  /* GitHub repo link for the badge row. Priority: explicit `repoHref`
+     prop → a GitHub-pointing tertiaryCta (the old "View on GitHub"
+     ghost button, which this hero now renders as a meta-row chip
+     instead of a third CTA) → the ConductionNL org default for the
+     appId. Both the downloads counter and the "View on GitHub" chip
+     link here, in a new tab. */
+  const tertiaryIsRepo = Boolean(
+    tertiaryCta && typeof tertiaryCta.href === 'string' && tertiaryCta.href.includes('github.com')
+  );
+  const resolvedRepoHref = repoHref
+    || (tertiaryIsRepo ? tertiaryCta.href : undefined)
+    || (appId ? `https://github.com/ConductionNL/${appId}` : undefined);
+  /* A GitHub tertiary CTA is "moved up top": it renders as the meta-row
+     chip and disappears from the CTA row, which then holds just the
+     primary + secondary pair. Any other tertiary (docs, demo, ...)
+     keeps rendering as before for compatibility. */
+  const renderedTertiaryCta = tertiaryIsRepo ? null : tertiaryCta;
   const hasIllustration = Boolean(illustration);
   /* Default the title mark to the canonical app glyph (the same logo
      served on identity.conduction.nl/apps) when the caller doesn't pass
@@ -107,6 +148,58 @@ export default function DetailHero({
      {slug}.conduction.nl landings. Default (undefined) keeps the
      existing on-cream rendering used by connext apps detail pages. */
   const bgClass = background === 'cobalt' ? styles.bgCobalt : null;
+
+  /* A page whose knock spills money gets one coin per click, and each
+     coin is its own element with its own life.
+
+     That is the whole reason this is JavaScript rather than another
+     CSS rule keyed on data-knock. <HiddenGame> restarts that flag on
+     every click, which is right for the gavel — it should swing again
+     from the top — but wrong for money: Shillinq's riddle is five
+     clicks in a second or so, and a restarted animation drags the
+     coin that is still in the air back to the mark. Nothing ever
+     lands. A coin made on the click that throws it is untouched by
+     the next one.
+
+     <HiddenGame> only says a knock happened. What falls, how far and
+     for how long is this file's business, the same bargain the CSS
+     reactions keep. */
+  const iconRef = useRef(null);
+  const coinsRef = useRef(null);
+  useEffect(() => {
+    const icon = iconRef.current;
+    const layer = coinsRef.current;
+    if (!icon || !layer) return undefined;
+
+    /* No shower for anyone who asked not to be shown one. The click
+       still opens the game; it just does it quietly. */
+    const still = typeof window !== 'undefined'
+      && typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const onKnock = (e) => {
+      if (!e.detail || e.detail.react !== 'coins' || still) return;
+      const coin = document.createElement('i');
+      coin.className = styles.coin;
+      /* Every coin takes its own path, or five clicks drop the same
+         coin five times down the same line. */
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      coin.style.setProperty('--dx', `${dir * (14 + Math.random() * 30)}px`);
+      coin.style.setProperty('--dy', `${74 + Math.random() * 34}px`);
+      coin.style.setProperty('--spin', `${dir * (220 + Math.random() * 260)}deg`);
+      coin.style.setProperty('--tilt', `${(Math.random() - 0.5) * 16}deg`);
+      coin.addEventListener('animationend', () => coin.remove(), {once: true});
+      layer.appendChild(coin);
+    };
+
+    icon.addEventListener('connext:knock', onKnock);
+    return () => {
+      icon.removeEventListener('connext:knock', onKnock);
+      /* Leaving the page mid-shower should not leave coins behind in
+         a detached node that never finishes animating. */
+      while (layer.firstChild) layer.removeChild(layer.firstChild);
+    };
+  }, [game]);
 
   /* Reconcile the hero's badge row with the navbar version pill so
      they can't drift apart. When the caller doesn't pass `version`
@@ -159,7 +252,7 @@ export default function DetailHero({
     };
     if (taglineText) schema.description = taglineText;
     if (resolvedVersion) schema.softwareVersion = resolvedVersion.replace(/^v/, '');
-    if (dlCount > 0) {
+    if (showDlCount) {
       /* Surface install count as InteractionCounter rather than
          aggregateRating; downloads are not reviews. */
       schema.interactionStatistic = {
@@ -238,7 +331,7 @@ export default function DetailHero({
 
       <div className={styles.headInner}>
         <div className={styles.copy}>
-          {(resolvedStatus || resolvedVersion || locales || dlCount > 0) && (
+          {(resolvedStatus || resolvedVersion || locales || showDlCount || resolvedRepoHref) && (
             <div className={styles.badgeRow}>
               {resolvedStatus && (
                 <span className={styles.badge}>
@@ -248,17 +341,39 @@ export default function DetailHero({
               )}
               {resolvedVersion && <span className={[styles.badge, styles.versionBadge].join(' ')}>{resolvedVersion}</span>}
               {locales && <span className={[styles.badge, styles.versionBadge].join(' ')}>{locales}</span>}
-              {dlCount > 0 && (
-                <span
+              {showDlCount && (() => {
+                /* The downloads counter links to the repo when one
+                   resolves; a plain chip otherwise. */
+                const DlTag = resolvedRepoHref ? 'a' : 'span';
+                const dlLinkProps = resolvedRepoHref
+                  ? {href: resolvedRepoHref, target: '_blank', rel: 'noopener noreferrer'}
+                  : {};
+                return (
+                  <DlTag
+                    className={[styles.badge, styles.downloadsBadge].join(' ')}
+                    title="Total release-asset downloads from GitHub. Updated weekdays at 09:00."
+                    data-app-downloads={appId || ''}
+                    {...dlLinkProps}
+                  >
+                    <svg className={styles.downloadIcon} viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/>
+                    </svg>
+                    {formatDownloads(dlCount)} downloads
+                  </DlTag>
+                );
+              })()}
+              {resolvedRepoHref && (
+                <a
                   className={[styles.badge, styles.downloadsBadge].join(' ')}
-                  title="Total release-asset downloads from GitHub. Updated weekdays at 09:00."
-                  data-app-downloads={appId || ''}
+                  href={resolvedRepoHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <svg className={styles.downloadIcon} viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 3v12m0 0l-5-5m5 5l5-5M5 21h14"/>
+                  <svg className={styles.repoIcon} viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
                   </svg>
-                  {formatDownloads(dlCount)} downloads
-                </span>
+                  View on GitHub
+                </a>
               )}
             </div>
           )}
@@ -266,12 +381,30 @@ export default function DetailHero({
           {title && (
             <h1 className={styles.title}>
               {resolvedIcon && (
-                <span
-                  className={styles.titleIcon}
-                  style={{background: resolvedIconColor}}
-                  aria-hidden="true"
-                >
-                  {resolvedIcon}
+                /* The glyph doubles as a hiding place. <HiddenGame>
+                   attaches its click and hold unlocks to whatever
+                   carries this marker, so a page can hide a game
+                   behind its own logo without the hero knowing which
+                   game, or that there is one. */
+                <span className={styles.titleIconWrap}>
+                  <span
+                    ref={iconRef}
+                    className={styles.titleIcon}
+                    style={{background: resolvedIconColor}}
+                    data-hidden-target="app-glyph"
+                    aria-hidden="true"
+                  >
+                    {resolvedIcon}
+                  </span>
+                  {/* Where the coins land. Empty: each one is made on
+                      the click that throws it (see the effect above)
+                      and removed when it has fallen.
+
+                      It lives out here rather than in the hex because
+                      the hex is clip-path'd to its own outline —
+                      anything inside it is cut off at the edge, which
+                      is the one thing falling coins must not be. */}
+                  {game && <span ref={coinsRef} className={styles.coins} aria-hidden="true" />}
                 </span>
               )}
               <span className={styles.titleText}>{title}</span>
@@ -280,7 +413,7 @@ export default function DetailHero({
           {tagline && <p className={styles.tagline}>{tagline}</p>}
           {intro && <div className={styles.intro}>{intro}</div>}
 
-          {(primaryCta || secondaryCta || tertiaryCta) && (
+          {(primaryCta || secondaryCta || renderedTertiaryCta) && (
             <div className={styles.actions}>
               {primaryCta && (
                 <Button
@@ -306,27 +439,45 @@ export default function DetailHero({
                   {secondaryCta.label}
                 </Button>
               )}
-              {tertiaryCta && (
+              {renderedTertiaryCta && (
                 /* On a cobalt-bg hero the default ghost variant
                    (cobalt-700 text) disappears against the dark panel;
                    auto-switch to on-dark-tertiary (white text + white
                    border) so the CTA reads at parity with the primary
                    and secondary buttons. Sites can still pass an
-                   explicit `variant` to opt out. */
+                   explicit `variant` to opt out. GitHub-pointing
+                   tertiaries never reach this row: they render as the
+                   "View on GitHub" chip in the badge row instead. */
                 <Button
-                  variant={tertiaryCta.variant || (background === 'cobalt' ? 'on-dark-tertiary' : 'ghost')}
-                  href={tertiaryCta.href}
-                  icon={tertiaryCta.icon}
+                  variant={renderedTertiaryCta.variant || (background === 'cobalt' ? 'on-dark-tertiary' : 'ghost')}
+                  href={renderedTertiaryCta.href}
+                  icon={renderedTertiaryCta.icon}
                 >
-                  {tertiaryCta.label} →
+                  {renderedTertiaryCta.label} →
                 </Button>
               )}
             </div>
           )}
         </div>
 
-        {hasIllustration && (
-          <div className={styles.illustration}>{illustration}</div>
+        {/* The app's hidden mini-game, when it has one, and the mock
+            it takes the place of.
+
+            Both live in the same column. The game renders nothing at
+            all until somebody finds it, and once it is open the mock
+            gives way: the way in is up here (you knock on the logo in
+            this hero), so what you unlocked belongs where you were
+            already looking, not below the fold and not beside the
+            picture of the app. The swap is a sibling selector on
+            HiddenGame's own `data-hidden-game="found"`, so the mock
+            stays while a `link` opener is still sitting unclicked. */}
+        {(hasIllustration || game) && (
+          <div className={styles.visual}>
+            {game}
+            {hasIllustration && (
+              <div className={styles.illustration}>{illustration}</div>
+            )}
+          </div>
         )}
       </div>
     </section>

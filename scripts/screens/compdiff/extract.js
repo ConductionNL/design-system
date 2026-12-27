@@ -180,7 +180,7 @@ window.__compdiffExtract = function () {
 		// 285) is the page's, not the navigation's.
 		return (r.x < 250 && r.right < 300 && el.tagName !== 'H1') || r.bottom <= 70
 	}
-	const all = [...document.body.querySelectorAll('*')].filter((el) => !['SCRIPT', 'STYLE', 'LINK', 'META', 'svg', 'path', 'TR', 'TD', 'TH', 'THEAD', 'TBODY', 'BR', 'OPTION'].includes(el.tagName))
+	const all = [...document.body.querySelectorAll('*')].filter((el) => !['SCRIPT', 'STYLE', 'LINK', 'META', 'svg', 'path', 'TR', 'TD', 'TH', 'THEAD', 'TBODY', 'TFOOT', 'BR', 'OPTION'].includes(el.tagName))
 	// Tab strips: a tablist, or a nav of page links whose current page carries aria-current (nc-vue's page tabs, which
 	// navigate and so are links, not role=tab) laid out on one row. A breadcrumb trail is not a tab strip.
 	const isCurrent = (e) => e.getAttribute('aria-selected') === 'true' || /^(page|true|location)$/.test(e.getAttribute('aria-current') || '')

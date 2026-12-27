@@ -294,6 +294,27 @@ test('a control of the same size whose name goes on after its visible text pairs
 	assert.deepEqual([c.pairs.length, c.missing.length, c.extra.length], [0, 1, 1])
 })
 
+test('a per-row action named by its row on one side pairs with the same row\'s action, not the first in reading order', () => {
+	// Board: "Acties voor <file>" per row; Nextcloud names every row's menu just "Acties" (officeeu FilesList).
+	const el = (label, y) => ({ kind: 'button', label, inControl: null, container: 6, interactive: true, inRow: true, rect: { x: 1110, y, w: 40, h: 40 }, props: { h: 40, borderRadius: 8, background: 'rgb(255, 255, 255)', border: 0, fontSize: 13 } })
+	const files = ['Tekeningen', '01 Offerte', '02 Contract', '03 Migratie']
+	const B = files.map((f, i) => el(`Acties voor ${f}`, 193 + i * 55))
+	// The live rows sit 54px apart and start one row lower than the board's first (a row the board does not draw).
+	const L = [139, ...files.map((_, i) => 193 + i * 54)].map((y) => el('Acties', y))
+	const r = pairElements(B, L, 900)
+	assert.equal(r.pairs.length, 4)
+	for (const p of r.pairs) assert.ok(Math.abs(p.board.rect.y - p.live.rect.y) <= 4, `${p.board.label} at ${p.board.rect.y} paired with live at ${p.live.rect.y}`)
+	// A board button above the rows that no live button stands beside ("Acties voor de selectie", the live selection
+	// menu has another name) and is taken first does not take the first row's action.
+	const s = pairElements([el('Acties voor de selectie', 143), ...B], L.slice(1), 900)
+	assert.equal(s.pairs.filter((p) => p.board.label !== 'Acties voor de selectie').length, 4)
+	for (const p of s.pairs.filter((p) => p.board.label !== 'Acties voor de selectie')) assert.ok(Math.abs(p.board.rect.y - p.live.rect.y) <= 4, `${p.board.label} at ${p.board.rect.y} paired with live at ${p.live.rect.y}`)
+	// The selection head's menu does not take a row's action further down either (officeeu FilesGrid, whose board
+	// draws no per-tile actions): it is missing on live, not paired with a tile's "Acties" 250px lower.
+	const g = pairElements([el('Acties voor de selectie', 143)], [391, 391, 391, 640, 640].map((y) => el('Acties', y)), 900)
+	assert.equal(g.pairs.length, 0)
+})
+
 test('a tag in a list row does not stand for a chip outside the rows (an active-filter chip in the toolbar)', () => {
 	const tag = (label, x, y, h, inRow, background) => ({ kind: 'pill', label, inControl: null, interactive: false, inRow, container: inRow ? 6 : 5, rect: { x, y, w: 60, h }, props: { h, borderRadius: h / 2, border: 0, background, color: 'rgb(0, 0, 0)', fontSize: 13, fontWeight: 600, paddingLeft: 10, paddingRight: 10, icon: false, text: true, badge: false, gapNext: null } })
 	const chips = [tag('Soort: Verzoek', 713, 253, 30, false, 'rgb(234, 240, 247)'), tag('Status: Nieuw', 860, 253, 30, false, 'rgb(234, 240, 247)')]

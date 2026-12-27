@@ -347,14 +347,16 @@ function __compdiffChromeParts() {
 		brandTexts.sort((a, b) => a.y - b.y)
 		brandTexts.forEach((t, i) => add(brandTexts.length > 1 && i === brandTexts.length - 1 ? 'header: app name' : brandTexts.length > 1 ? 'header: organisation' : 'header: app name', t.el, { ...font(t.el), insetLeft: round(t.x - br.left) }, null))
 		const inBrand = (el) => brand && brand !== bar && brand.contains(el)
-		// The user menu: a round picture (initials or a photo) of 24 to 56px in the right part of the bar.
+		// The user menu: a round picture (initials or a photo) of 24 to 56px in the right part of the bar. A set that gives
+		// its avatars another item shape (Office EU's square tag) still names the element an avatar, so that name counts too.
+		const namedAvatar = (e) => /avatar/i.test(typeof e.className === 'string' ? e.className : e.getAttribute('class') || '')
 		const avatar = [...bar.querySelectorAll('*')].find((e) => {
 			if (!visible(e) || !onBar(e)) return false
 			const q = box(e), cs = getComputedStyle(e)
 			if (e.matches('button, a, [role=button], [role=link]') || (!e.querySelector('img') && !e.matches('img') && text(e).length > 3)) return false
 			// A round count on a button (a bell's red "4" pill of 24px) is a badge, not a picture of the user: initials are letters.
 			if (/^[0-9]+\+?$/.test(text(e).trim())) return false
-			return q.left >= br.left + br.width * 0.55 && q.width >= 24 && q.width <= 56 && Math.abs(q.width - q.height) <= 2 && px(cs.borderTopLeftRadius) >= q.width * 0.45 && (opaque(cs.backgroundColor) || e.querySelector('img') || e.matches('img') || cs.backgroundImage.startsWith('url('))
+			return q.left >= br.left + br.width * 0.55 && q.width >= 24 && q.width <= 56 && Math.abs(q.width - q.height) <= 2 && (px(cs.borderTopLeftRadius) >= q.width * 0.45 || namedAvatar(e)) && (opaque(cs.backgroundColor) || e.querySelector('img') || e.matches('img') || cs.backgroundImage.startsWith('url('))
 		}) || null
 		let userCtl = avatar && (avatar.closest('button, a, [role=button]') || avatar.parentElement)
 		if (avatar) {

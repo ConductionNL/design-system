@@ -1928,3 +1928,18 @@ test('a tab strip in a dialog head is the dialog content, not header actions', {
 	assert.equal(d.header.separator, 0)
 	assert.ok(d.content.gapBelowTitle < 30, String(d.content.gapBelowTitle))
 })
+
+test('a tinted table foot is part of its table, not a card of its own', { skip }, async () => {
+	// Nextcloud Files tints the whole tfoot under the list; a board tints its cells. Neither is a separate card.
+	const rows = Array.from({ length: 3 }, (_, i) => `<tr><td style="height:54px">Bestand ${i}</td><td>12 KB</td></tr>`).join('')
+	const foot = (onFoot) => `<div style="position:absolute;left:290px;top:140px;width:1133px;background:#fff;border:1px solid #e9eaeb">
+		<table style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;height:44px">Naam</th><th>Grootte</th></tr></thead>
+		<tbody>${rows}</tbody>
+		<tfoot style="${onFoot ? 'background:#fafafa' : ''}"><tr><td style="height:48px;${onFoot ? '' : 'background:#fafafa'}">6 bestanden · 4 mappen</td><td style="${onFoot ? '' : 'background:#fafafa'}">318 MB</td></tr></tfoot>
+		</table></div>`
+	for (const onFoot of [true, false]) {
+		const r = await measure(foot(onFoot))
+		const cards = r.components.filter((c) => c.role === 'card' && c.rect.h <= 60)
+		assert.deepEqual(cards.map((c) => c.rect), [], `tint on ${onFoot ? 'tfoot' : 'cells'}`)
+	}
+})

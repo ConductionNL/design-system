@@ -309,6 +309,10 @@ test('a per-row action named by its row on one side pairs with the same row\'s a
 	const s = pairElements([el('Acties voor de selectie', 143), ...B], L.slice(1), 900)
 	assert.equal(s.pairs.filter((p) => p.board.label !== 'Acties voor de selectie').length, 4)
 	for (const p of s.pairs.filter((p) => p.board.label !== 'Acties voor de selectie')) assert.ok(Math.abs(p.board.rect.y - p.live.rect.y) <= 4, `${p.board.label} at ${p.board.rect.y} paired with live at ${p.live.rect.y}`)
+	// The selection head's menu does not take a row's action further down either (officeeu FilesGrid, whose board
+	// draws no per-tile actions): it is missing on live, not paired with a tile's "Acties" 250px lower.
+	const g = pairElements([el('Acties voor de selectie', 143)], [391, 391, 391, 640, 640].map((y) => el('Acties', y)), 900)
+	assert.equal(g.pairs.length, 0)
 })
 
 test('a tag in a list row does not stand for a chip outside the rows (an active-filter chip in the toolbar)', () => {

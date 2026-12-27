@@ -454,11 +454,16 @@ export function pairElements (B = [], L = [], H = 2000, cards = []) {
 	// one side only ("Acties voor Logo Lindt.png" against Nextcloud's plain "Acties"), so the first in reading order is
 	// another row's button, and a board button taken first ("Acties voor de selectie") must not take a row's.
 	const dist = (x, b) => Math.abs(x.rect.x - b.rect.x) + Math.abs(x.rect.y - b.rect.y)
+	// A name that repeats three times or more on one side is a list's per-row action: it only stands for a button in
+	// the same row, never for the selection head's menu above the rows or a tile further down a grid.
+	const copies = (side, label) => side.filter((e) => norm(e.label) === norm(label)).length
+	const sameRow = (x, b) => Math.abs(x.rect.y - b.rect.y) <= Math.max(x.rect.h, b.rect.h)
+	const perRow = (x, b) => copies(L, x.label) >= 3 || copies(B, b.label) >= 3
 	const namedCand = []
 	for (const b of B) {
 		if (usedB.has(b) || !norm(b.label)) continue
 		for (const x of L) {
-			if (!usedL.has(x) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label) || (x.kind === 'button' && b.kind === 'button' && sameSize(x, b) && (extended(x.label, b.label) || extended(b.label, x.label))))) namedCand.push({ b, l: x, d: dist(x, b) })
+			if (!usedL.has(x) && (!perRow(x, b) || sameRow(x, b)) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label) || (x.kind === 'button' && b.kind === 'button' && sameSize(x, b) && (extended(x.label, b.label) || extended(b.label, x.label))))) namedCand.push({ b, l: x, d: dist(x, b) })
 		}
 	}
 	for (const { b, l } of namedCand.sort((p, q) => p.d - q.d)) {

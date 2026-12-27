@@ -450,10 +450,25 @@ export function pairElements (B = [], L = [], H = 2000, cards = []) {
 	// 2.5.3: "Deelnemen aan Overleg Havenpark" on a button that shows Deelnemen).
 	const sameSize = (x, y) => Math.abs(x.rect.w - y.rect.w) <= 8 && Math.abs(x.rect.h - y.rect.h) <= 4
 	const extended = (long, short) => { const a = (long || '').trim().toLowerCase(), b = (short || '').trim().toLowerCase(); return b.length >= 3 && a.startsWith(`${b} `) }
+	// Of several candidates, the nearest, decided over all of them at once: a list's per-row action names its row on
+	// one side only ("Acties voor Logo Lindt.png" against Nextcloud's plain "Acties"), so the first in reading order is
+	// another row's button, and a board button taken first ("Acties voor de selectie") must not take a row's.
+	const dist = (x, b) => Math.abs(x.rect.x - b.rect.x) + Math.abs(x.rect.y - b.rect.y)
+	// A name that repeats three times or more on one side is a list's per-row action: it only stands for a button in
+	// the same row, never for the selection head's menu above the rows or a tile further down a grid.
+	const copies = (side, label) => side.filter((e) => norm(e.label) === norm(label)).length
+	const sameRow = (x, b) => Math.abs(x.rect.y - b.rect.y) <= Math.max(x.rect.h, b.rect.h)
+	const perRow = (x, b) => copies(L, x.label) >= 3 || copies(B, b.label) >= 3
+	const namedCand = []
 	for (const b of B) {
 		if (usedB.has(b) || !norm(b.label)) continue
-		const l = L.find((x) => !usedL.has(x) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label) || (x.kind === 'button' && b.kind === 'button' && sameSize(x, b) && (extended(x.label, b.label) || extended(b.label, x.label)))))
-		if (l) { usedB.add(b); usedL.add(l); pairs.push({ board: b, live: l, by: 'label' }) }
+		for (const x of L) {
+			if (!usedL.has(x) && (!perRow(x, b) || sameRow(x, b)) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label) || (x.kind === 'button' && b.kind === 'button' && sameSize(x, b) && (extended(x.label, b.label) || extended(b.label, x.label))))) namedCand.push({ b, l: x, d: dist(x, b) })
+		}
+	}
+	for (const { b, l } of namedCand.sort((p, q) => p.d - q.d)) {
+		if (usedB.has(b) || usedL.has(l)) continue
+		usedB.add(b); usedL.add(l); pairs.push({ board: b, live: l, by: 'label' })
 	}
 	// An avatar shows a person's initials ("SV") and one side may name it by the person ("Sanne Verhoeven", its
 	// accessible name): one round badge or pill, whichever kind and label each side reports. Of several candidates, the

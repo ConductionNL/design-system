@@ -304,6 +304,11 @@ test('a per-row action named by its row on one side pairs with the same row\'s a
 	const r = pairElements(B, L, 900)
 	assert.equal(r.pairs.length, 4)
 	for (const p of r.pairs) assert.ok(Math.abs(p.board.rect.y - p.live.rect.y) <= 4, `${p.board.label} at ${p.board.rect.y} paired with live at ${p.live.rect.y}`)
+	// A board button above the rows that no live button stands beside ("Acties voor de selectie", the live selection
+	// menu has another name) and is taken first does not take the first row's action.
+	const s = pairElements([el('Acties voor de selectie', 143), ...B], L.slice(1), 900)
+	assert.equal(s.pairs.filter((p) => p.board.label !== 'Acties voor de selectie').length, 4)
+	for (const p of s.pairs.filter((p) => p.board.label !== 'Acties voor de selectie')) assert.ok(Math.abs(p.board.rect.y - p.live.rect.y) <= 4, `${p.board.label} at ${p.board.rect.y} paired with live at ${p.live.rect.y}`)
 })
 
 test('a tag in a list row does not stand for a chip outside the rows (an active-filter chip in the toolbar)', () => {

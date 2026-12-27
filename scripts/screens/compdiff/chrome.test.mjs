@@ -73,6 +73,26 @@ test('a round count badge of avatar size on the bell is not the avatar', { skip 
 	assert.equal(parts['header: icon button Meldingen'].props.badge, 'count')
 })
 
+test('a square avatar the set names an avatar is the avatar, with the menu button laid over its chip', { skip }, async () => {
+	const chip = '<nav style="position:relative"><span class="thematiq-user-chip" aria-hidden="true" style="display:flex;align-items:center;gap:10px"><span class="thematiq-user-chip__avatar" style="width:38px;height:38px;border-radius:12.5%;background:#ffe600;color:#020434;display:flex;align-items:center;justify-content:center;font-weight:700">YA</span><span><strong style="display:block">Youssef Achahbar</strong><span style="font-size:12px">Projectleider</span></span></span><button aria-label="Instellingenmenu" style="position:absolute;inset:0;border:0;background:none"></button></nav>'
+	const bar = HEADER.replace(/<button aria-label="Menu van Anna"[\s\S]*?<\/button>\n/, `${chip}\n`)
+	const r = await measure(bar)
+	const parts = Object.fromEntries(r.components.filter((c) => c.role === 'chrome').map((c) => [c.title, c]))
+	assert.equal(parts['header: avatar'].props.w, 38)
+	assert.equal(parts['header: avatar'].props.background, 'rgb(255, 230, 0)')
+	assert.equal(parts['header: user name'].props.fontWeight, 700)
+	assert.equal(parts['header: user role'].props.fontSize, 12)
+	// The stretched menu button is the user menu, not an extra icon button.
+	assert.equal(parts['header: icon button Instellingenmenu'], undefined)
+})
+
+test('a square picture that is not named an avatar is still not the avatar', { skip }, async () => {
+	const bar = HEADER.replace('width:36px;height:36px;border-radius:18px;', 'width:36px;height:36px;border-radius:4px;')
+	const r = await measure(bar)
+	const parts = Object.fromEntries(r.components.filter((c) => c.role === 'chrome').map((c) => [c.title, c]))
+	assert.equal(parts['header: avatar'], undefined)
+})
+
 test('without --chrome the top bar stays out of scope', { skip }, async () => {
 	const r = await measure(HEADER, false)
 	assert.equal(r.components.filter((c) => c.role === 'chrome').length, 0)

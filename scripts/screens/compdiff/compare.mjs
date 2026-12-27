@@ -452,7 +452,10 @@ export function pairElements (B = [], L = [], H = 2000, cards = []) {
 	const extended = (long, short) => { const a = (long || '').trim().toLowerCase(), b = (short || '').trim().toLowerCase(); return b.length >= 3 && a.startsWith(`${b} `) }
 	for (const b of B) {
 		if (usedB.has(b) || !norm(b.label)) continue
-		const l = L.find((x) => !usedL.has(x) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label) || (x.kind === 'button' && b.kind === 'button' && sameSize(x, b) && (extended(x.label, b.label) || extended(b.label, x.label)))))
+		// Of several candidates, the nearest: a list's per-row action names its row on one side only ("Acties voor
+		// Logo Lindt.png" against Nextcloud's plain "Acties"), so the first in reading order is another row's button.
+		const dist = (x) => Math.abs(x.rect.x - b.rect.x) + Math.abs(x.rect.y - b.rect.y)
+		const l = L.filter((x) => !usedL.has(x) && EGROUP[x.kind] === EGROUP[b.kind] && norm(x.inControl || '') === norm(b.inControl || '') && (named(x.label, b.label) || named(b.label, x.label) || (x.kind === 'button' && b.kind === 'button' && sameSize(x, b) && (extended(x.label, b.label) || extended(b.label, x.label))))).sort((x, y) => dist(x) - dist(y))[0]
 		if (l) { usedB.add(b); usedL.add(l); pairs.push({ board: b, live: l, by: 'label' }) }
 	}
 	// An avatar shows a person's initials ("SV") and one side may name it by the person ("Sanne Verhoeven", its

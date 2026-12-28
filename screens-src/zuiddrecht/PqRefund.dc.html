@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>pipelinq: retour, één terugbetaling met reden en bon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1560px">
+  <dc-import name="DqHeader" app="Pipelinq" placeholder="Zoek tickets, contacten of afspraken" role="Klantcontactmedewerker" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="AppSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" app="pipelinq" primary="Nieuw verzoek" active="" settings="Geavanceerd" help="Hulp en uitleg" fold="open" fold-groups='[{"title":"Rapportages en automatisering","items":[["Rapportages","reports",false,"PqReports.dc.html"],["Flows","flows",false,"PqFlows.dc.html"]]},{"title":"De app inrichten","items":[["Pipelines","columns",false,"PqPipelines.dc.html"],["Diensten","grid",false,"PqServices.dc.html"],["Resources","source",false,"PqServices.dc.html"],["Koppelingen","plug",false,"PqIntegrations.dc.html"],["BI-export","export",false,"PqBiExport.dc.html"]]},{"title":"Over de app","items":[["Modules en meer","grid",false,"PqModules.dc.html"],["Marktplaats","store",false,"PqStore.dc.html"],["Functies en roadmap","roadmap",false,"PqRoadmap.dc.html"]]},{"title":"Instellingen","items":[["Persoonlijke instellingen","cog"],["Beheerinstellingen","admin",true,"PqAdmin.dc.html"]]}]' fold-active="Modules en meer" groups="{{ nav }}" hint-size="264px,1492px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Retour RET-2026-0007</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">Afwijzen</button>
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #3669a5; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg>Bevestigen</button>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: #5e6168; min-width: 0"><span style="display: inline-block; padding: 3px 10px; border-radius: 12px; background: #fdf3dc; color: #7a4b00; font-size: 13px; font-weight: 600; white-space: nowrap">Wacht op bevestiging</span><nav aria-label="Kruimelpad" style="display: flex; gap: 8px"><a href="PqPointOfSale.dc.html">Kassa</a><span aria-hidden="true">/</span><a href="PqRefunds.dc.html">Retouren</a><span aria-hidden="true">/</span><span aria-current="page">RET-2026-0007</span></nav><span aria-hidden="true">·</span><span>aangemaakt 7 okt, 11:58 door Pieter Jansen</span></div>
+        </section>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start">
+          <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+            <section aria-labelledby="retour-gegevens" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 14px">
+              <h2 id="retour-gegevens" style="margin: 0; font-size: 17px; font-weight: 700">Retour</h2>
+              <dl style="margin: 0; display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 10px 16px; font-size: 15px">
+                <sc-for list="{{ facts }}" as="f" hint-placeholder-count="7">
+                  <dt style="color: #5e6168">{{ f.k }}</dt><dd style="margin: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{ f.v }}</span><sc-if value="{{ f.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5e6168">{{ f.sub }}</span></sc-if></dd>
+                </sc-for>
+              </dl>
+            </section>
+            <section aria-labelledby="retour-regels" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; overflow: hidden">
+              <div style="padding: 16px 24px 8px"><h2 id="retour-regels" style="margin: 0; font-size: 17px; font-weight: 700">Teruggenomen artikelen</h2></div>
+              <table style="border-collapse: collapse; width: 100%; font-size: 14px">
+                <thead><tr style="text-align: left; color: #5e6168"><th scope="col" style="padding: 8px 24px; font-weight: 600">Omschrijving</th><th scope="col" style="padding: 8px 12px; font-weight: 600; text-align: right">Aantal</th><th scope="col" style="padding: 8px 12px; font-weight: 600; text-align: right">Stukprijs</th><th scope="col" style="padding: 8px 12px; font-weight: 600">Terug in voorraad</th><th scope="col" style="padding: 8px 24px 8px 12px; font-weight: 600; text-align: right">Bedrag</th></tr></thead>
+                <tbody>
+                  <tr style="border-top: 1px solid #eef0f3"><td style="padding: 12px 24px">Afvalpas, extra</td><td style="padding: 12px; text-align: right; font-variant-numeric: tabular-nums">1</td><td style="padding: 12px; text-align: right; font-variant-numeric: tabular-nums">€ 12,50</td><td style="padding: 12px">Ja</td><td style="padding: 12px 24px 12px 12px; text-align: right; font-variant-numeric: tabular-nums">€ 12,50</td></tr>
+                </tbody>
+                <tfoot><tr style="border-top: 1px solid #e4e6ea; background: #fafbfc"><td colspan="4" style="padding: 12px 24px; font-weight: 600">Totaal retour, incl. 21% btw (€ 2,17)</td><td style="padding: 12px 24px 12px 12px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">€ 12,50</td></tr></tfoot>
+              </table>
+            </section>
+            <section aria-labelledby="retour-historie" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+              <h2 id="retour-historie" style="margin: 0; font-size: 17px; font-weight: 700">Historie</h2>
+              <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+                <li style="display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px"><time datetime="2026-10-07T11:58" style="color: #5e6168">7 okt, 11:58</time><span>Retour aangemaakt door Pieter Jansen op bon POS-2026-1043, reden Niet nodig.</span></li>
+                <li style="display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px"><time datetime="2026-10-07T11:58" style="color: #5e6168">7 okt, 11:58</time><span>Wacht op bevestiging door een leidinggevende.</span></li>
+              </ol>
+            </section>
+          </div>
+          <aside style="display: flex; flex-direction: column; gap: 20px">
+            <section aria-labelledby="retour-bon" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px">
+              <h2 id="retour-bon" style="margin: 0; font-size: 17px; font-weight: 700">Oorspronkelijke bon</h2>
+              <dl style="margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 12px; font-size: 14px">
+                <dt style="color: #5e6168">Kenmerk</dt><dd style="margin: 0"><a href="PqReceipt.dc.html" style="font-weight: 600">POS-2026-1043</a></dd>
+                <dt style="color: #5e6168">Datum</dt><dd style="margin: 0">7 okt 2026, 11:43</dd>
+                <dt style="color: #5e6168">Totaal</dt><dd style="margin: 0">€ 96,41</dd>
+                <dt style="color: #5e6168">Kassa</dt><dd style="margin: 0">Balie 2 · Pieter Jansen</dd>
+                <dt style="color: #5e6168">Betaald met</dt><dd style="margin: 0">Pin</dd>
+                <dt style="color: #5e6168">Klant</dt><dd style="margin: 0"><a href="PqCustomer.dc.html">Sanne de Vries</a></dd>
+              </dl>
+              <a href="PqReceipt.dc.html" style="align-self: flex-start; font-size: 14px; font-weight: 600">Bon openen</a>
+            </section>
+            <section aria-labelledby="retour-na" style="background: #eaf0f7; border: 1px solid #b9cbe2; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5">
+              <h2 id="retour-na" style="margin: 0; font-size: 15px; font-weight: 700; color: #234a78">Na bevestigen</h2>
+              <p style="margin: 0">De pinbetaling van € 12,50 gaat terug, de afvalpas gaat terug in de voorraad en er komt een ondertekende auditregel. Afwijzen vraagt een reden en laat de bon staan.</p>
+            </section>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const nav = [
+      { title: '', items: [['Dashboard', 'dashboard'], ['Mijn werk', 'inbox', 5], ['Wachtrij', 'queue', 12]] },
+      { title: 'Klantcontact', items: [['Vragen en meldingen', 'chat'], ['Contactmomenten', 'phone'], ['Afspraken', 'cal']] },
+      { title: 'Relaties', items: [['Inwoners en bedrijven', 'people'], ['Organisaties', 'org']] },
+      { title: 'Verkoop', items: [['Leads', 'trend'], ['Pijplijn', 'pipeline'], ['Producten', 'products']] },
+      { title: 'Marketing', items: [['Campagnes', 'bullhorn'], ['Nieuwsbrieven', 'mail']] },
+    ];
+    const facts = [
+      ['Kenmerk', 'RET-2026-0007', ''],
+      ['Oorspronkelijke bon', 'POS-2026-1043', '7 okt 2026 · € 96,41 · Balie 2'],
+      ['Reden', 'Niet nodig', 'Uit de lijst met retourredenen; de code reason-not-needed staat nergens in beeld'],
+      ['Toelichting', 'Inwoner had al een geldige afvalpas, de extra pas was niet nodig.', ''],
+      ['Bedrag', '€ 12,50', 'Terug naar Pin, de oorspronkelijke betaalwijze'],
+      ['Status', 'Wacht op bevestiging', ''],
+      ['Aangemaakt', '7 oktober 2026, 11:58', 'door Pieter Jansen, Balie 2']
+    ].map(([k, v, sub]) => ({ k, v, sub, hasSub: !!sub }));
+    return { nav, facts };
+  }
+}
+</script>
+</body>
+</html>

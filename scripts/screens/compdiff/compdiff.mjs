@@ -240,7 +240,8 @@ try {
 	const storage = account && args.storage ? `${args.storage}-${account.user.replace(/[^A-Za-z0-9_-]/g, '_')}.json` : null
 	let kept = null
 	try { kept = storage && fs.existsSync(storage) ? JSON.parse(fs.readFileSync(storage, 'utf8')) : null } catch { kept = null }
-	const lctx = await browser.newContext({ viewport: { width, height: boardHeight }, deviceScaleFactor: 1, locale: LOCALE, ...(kept ? { storageState: kept } : {}) })
+	// bypassCSP: the measuring script goes in as an inline script, which a strict policy (OpenProject's nonces) refuses.
+	const lctx = await browser.newContext({ viewport: { width, height: boardHeight }, deviceScaleFactor: 1, locale: LOCALE, bypassCSP: true, ...(kept ? { storageState: kept } : {}) })
 	// A board drawn on a fixed date: the live page's clock reads that moment (timers keep running).
 	if (clock) await lctx.clock.setFixedTime(clock)
 	const lpage = await lctx.newPage()

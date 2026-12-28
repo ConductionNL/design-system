@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>dossiq: goedkeuring vragen met een bericht aan de goedkeurders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.dq-field{box-sizing:border-box;width:100%;height:40px;padding:0 12px;border:1px solid #828a95;border-radius:8px;background:#ffffff;font:400 15px 'Fira Sans',sans-serif;color:#1b1c1d}
+.dq-label{font-size:14px;font-weight:600}
+.dq-opt{font-weight:400;color:#5e6168}
+.dq-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:8px;border:1px solid #828a95;background:#ffffff;color:#1b1c1d;font:600 14px 'Fira Sans',sans-serif;white-space:nowrap}
+.dq-btn-p{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:8px;border:0;background:#3669a5;color:#ffffff;font:600 14px 'Fira Sans',sans-serif;white-space:nowrap}
+.dq-dialog{background:#ffffff;border:1px solid #d6d9de;border-radius:12px;box-shadow:0 6px 18px rgba(27,28,29,0.08);display:flex;flex-direction:column}
+.dq-step{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#5e6168}
+.dq-step .n{width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:#eef0f3;color:#3d4047}
+.dq-step.on{color:#234a78}.dq-step.on .n{background:#3669a5;color:#ffffff}
+.dq-step.done .n{background:#e7f3ea;color:#1e6b2a}
+</style>
+</helmet>
+<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1300px">
+  <dc-import name="DqHeader" app="Dossiq" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="DqSidebar" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" active="Alle zaken" hint-size="264px,1232px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Goedkeuring vragen</h1>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: #5e6168; min-width: 0"><nav aria-label="Kruimelpad" style="display: flex; gap: 8px"><a href="DqCase.dc.html">Verlichting fietspad Lindelaan</a><span aria-hidden="true">/</span><a href="DqNextStep.dc.html">Volgende stap</a><span aria-hidden="true">/</span><span aria-current="page">Goedkeuring vragen</span></nav><span aria-hidden="true">·</span><span>de stap die opent als de behandelaar in Volgende stap kiest voor Vraag deze goedkeuring; de goedkeuring zelf loopt in decidiq</span></div>
+        </section>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start">
+          <section role="dialog" aria-labelledby="gk-titel" class="dq-dialog">
+            <div style="padding: 18px 24px 4px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; flex-wrap: wrap; gap: 16px"><span class="dq-step done"><span class="n"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span>Goedkeuring</span><span class="dq-step on" aria-current="step"><span class="n">2</span>Bericht aan de goedkeurders</span><span class="dq-step"><span class="n">3</span>Versturen</span></div>
+              <h2 id="gk-titel" style="margin: 0; font-size: 20px; font-weight: 700">Bericht aan de goedkeurders</h2>
+              <p style="margin: 0; font-size: 14px; color: #3d4047; line-height: 1.5">Schrijf wat de goedkeurders goedkeuren en waarom, zodat zij de zaak niet eerst hoeven te openen. Een sjabloon vult het bericht voor; u kunt het daarna nog aanpassen. Zonder bericht wordt de goedkeuring ook gevraagd.</p>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 14px; padding: 12px 24px 16px; flex: 1">
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px">
+                <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span class="dq-label">Goedkeuring</span><span style="font-size: 15px; padding: 9px 0">Besluit Woo-verzoek · stap 3 van het zaaktype</span></div>
+                <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span class="dq-label">Goedkeurders</span><span style="font-size: 15px; padding: 9px 0">Teamleider Woo en informatie, jurist · uit het zaaktype</span></div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                <label for="gk-sjabloon" class="dq-label">Sjabloon<span class="dq-opt"> (niet verplicht)</span></label>
+                <select id="gk-sjabloon" class="dq-field"><option selected>Besluit Woo-verzoek: samenvatting voor de goedkeurder</option><option>Besluit met weigeringsgrond</option><option>Geen sjabloon</option></select>
+                <span style="font-size: 13px; color: #5e6168">Sjablonen van soort goedkeuring voor zaaktype Woo-verzoek. De velden tussen accolades zijn al ingevuld uit de zaak.</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+                <label for="gk-bericht" class="dq-label">Bericht<span class="dq-opt"> (niet verplicht)</span></label>
+                <textarea id="gk-bericht" rows="9" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border: 1px solid #828a95; border-radius: 8px; background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d; line-height: 1.5; resize: vertical">Beste goedkeurders,
+
+Graag jullie akkoord op het conceptbesluit voor Woo-verzoek 2026-0110, Verlichting fietspad Lindelaan.
+
+Wat wordt goedgekeurd: het besluit om 9 van de 12 documenten openbaar te maken en 3 gedeeltelijk, op grond van artikel 5.1 lid 2 onder e Woo (persoonsgegevens).
+Waarom: de verzoeker vraagt alle adviezen en mails over de verlichting uit 2025 en 2026; de drie deels geweigerde stukken bevatten namen van omwonenden.
+Termijn: de uiterste beslisdatum is 1 november 2026.
+
+Het conceptbesluit en de inventarislijst staan bij de zaak onder Bestanden.</textarea>
+                <span style="font-size: 13px; color: #5e6168">Ingevuld uit het sjabloon; aangepast door u. Het bericht gaat mee in de goedkeuringsronde in decidiq en staat daar bij elke goedkeurder.</span>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #e4e6ea; border-radius: 8px; background: #f5f6f8"><svg width="16" height="16" viewBox="0 0 24 24" fill="#5e6168" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"></path></svg>Conceptbesluit 2026-0110.docx</span><span style="display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #e4e6ea; border-radius: 8px; background: #f5f6f8"><svg width="16" height="16" viewBox="0 0 24 24" fill="#5e6168" aria-hidden="true"><path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"></path></svg>Inventarislijst.xlsx</span><span style="color: #5e6168">Gekoppeld uit de zaak, niet gekopieerd.</span></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 10px; padding: 16px 24px; border-top: 1px solid #eef0f3">
+              <button type="button" class="dq-btn">Vorige</button>
+              <div style="display: flex; gap: 10px"><button type="button" class="dq-btn">Annuleren</button><button type="button" class="dq-btn-p"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2,21L23,12L2,3V10L17,12L2,14V21Z"></path></svg>Goedkeuring vragen</button></div>
+            </div>
+          </section>
+          <aside style="display: flex; flex-direction: column; gap: 20px">
+            <section aria-labelledby="gk-wat" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5">
+              <h2 id="gk-wat" style="margin: 0; font-size: 16px; font-weight: 700">Wat er gebeurt na versturen</h2>
+              <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; color: #3d4047"><li>decidiq opent een goedkeuringsronde met dit bericht; de goedkeurders zien het bovenaan hun verzoek.</li><li>Op de zaak komt onder Wat nu? de regel "Goedkeuring gevraagd, wacht op 2 goedkeurders".</li><li>De historie krijgt: Goedkeuring gevraagd door Pieter Jansen, met het bericht.</li></ul>
+            </section>
+            <section aria-labelledby="gk-leeg" style="background: #eaf0f7; border: 1px solid #b9cbe2; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5">
+              <h2 id="gk-leeg" style="margin: 0; font-size: 15px; font-weight: 700; color: #234a78">Zonder bericht</h2>
+              <p style="margin: 0">Laat u het bericht leeg, dan wordt de goedkeuring gevraagd zoals nu: zonder tekst. De knop blijft aan; er komt geen foutmelding.</p>
+            </section>
+            <section aria-labelledby="gk-geen" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5">
+              <h2 id="gk-geen" style="margin: 0; font-size: 15px; font-weight: 700">Geen sjabloon voor dit zaaktype</h2>
+              <p style="margin: 0; color: #3d4047">De keuze Sjabloon blijft weg en het bericht begint leeg. Sjablonen van soort goedkeuring beheert u bij het zaaktype, onder Sjablonen.</p>
+            </section>
+          </aside>
+        </div>
+        <section aria-label="Op de zaak, na het vragen" style="display: flex; flex-direction: column; gap: 14px; padding-top: 20px; border-top: 1px dashed #828a95">
+          <h2 style="margin: 0; font-size: 15px; font-weight: 600; color: #5e6168">Zo staat het op de zaak, na het vragen</h2>
+          <section aria-labelledby="watnu" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: 12px; box-shadow: inset 4px 0 0 #3669a5; padding: 20px 24px 20px 28px; display: flex; flex-wrap: wrap; gap: 16px 32px; align-items: center">
+            <div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px">
+              <h2 id="watnu" style="margin: 0; font-size: 13px; font-weight: 700; color: #234a78">Wat nu? Stap 3: besluit</h2>
+              <ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 15px">
+                <li style="display: flex; gap: 10px; align-items: center; color: #5e6168"><span style="width: 20px; height: 20px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; display: flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z"></path></svg></span>Conceptbesluit opgesteld</li>
+                <li style="display: flex; gap: 10px; align-items: center"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 2px solid #3669a5; display: flex"></span><span>Goedkeuring gevraagd op 9 okt, wacht op 2 goedkeurders · <a href="#">bericht bekijken</a></span></li>
+                <li style="display: flex; gap: 10px; align-items: center; color: #5e6168"><span style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 2px solid #c9ccd2; display: flex"></span>Besluit versturen aan de verzoeker</li>
+              </ul>
+            </div>
+            <div style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><button type="button" class="dq-btn" disabled style="color: #5e6168">Volgende stap</button><span style="font-size: 13px; color: #5e6168">Kan pas na de goedkeuring</span></div>
+          </section>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

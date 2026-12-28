@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { createRequire } from 'node:module'
 import { test } from 'node:test'
-import { accountFor, applyInjection, browserEnv, focusRingsOff, markIgnored, parkPointer, readInjection, readMethods, readPosts, resetScroll, routeId, sessionEntries, tableShape, leaveClosedSelect, loadingIndicators, retryOnce, chunks, signInForms, signInFormsAfterReplay, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
+import { accountFor, applyInjection, browserEnv, focusRingsOff, loginFields, LOGIN_FIELDS, markIgnored, parkPointer, readInjection, readMethods, readPosts, resetScroll, routeId, sessionEntries, tableShape, leaveClosedSelect, loadingIndicators, retryOnce, chunks, signInForms, signInFormsAfterReplay, trackRequests, waitForLoaded, waitForQuiet, waitForTables, waitForTransitions } from './live.mjs'
 
 const require = createRequire(import.meta.url)
 const CHROME = process.env.CHROME || '/opt/google/chrome/chrome'
@@ -355,4 +355,11 @@ test('a sign-in form is told apart from a change-password form and from a hidden
 	await withPage('<form style="display:none"><input name="user"><input type="password"></form><h1>Goedemorgen, Fatima</h1>', async (page) => {
 		assert.deepEqual(await page.evaluate(signInForms), [])
 	})
+})
+
+test('loginFields picks the sign-in form on the page, Nextcloud first', async () => {
+	const page = (present) => ({ locator: (selector) => ({ count: async () => (present.includes(selector) ? 1 : 0) }) })
+	assert.deepEqual(await loginFields(page(['#user', LOGIN_FIELDS[1].user])), LOGIN_FIELDS[0])
+	assert.deepEqual(await loginFields(page([LOGIN_FIELDS[1].user])), LOGIN_FIELDS[1])
+	assert.deepEqual(await loginFields(page([])), LOGIN_FIELDS[0])
 })

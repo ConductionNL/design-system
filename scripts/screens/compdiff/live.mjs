@@ -41,9 +41,33 @@ export function onLoginPage(page) {
 export async function logIn(page, base, account) {
 	await page.goto(base + '/login', { waitUntil: 'domcontentloaded', timeout: 180000 })
 	if (!onLoginPage(page)) return
-	await page.fill('#user', account.user, { timeout: 90000 })
-	await page.fill('#password', account.password, { timeout: 90000 })
-	await Promise.all([page.waitForURL((u) => !/\/login(\?|$)/.test(u.pathname + u.search), { waitUntil: 'commit', timeout: 180000 }), page.press('#password', 'Enter', { timeout: 90000 })])
+	const fields = await loginFields(page)
+	await page.fill(fields.user, account.user, { timeout: 90000 })
+	await page.fill(fields.password, account.password, { timeout: 90000 })
+	await Promise.all([page.waitForURL((u) => !/\/login(\?|$)/.test(u.pathname + u.search), { waitUntil: 'commit', timeout: 180000 }), page.press(fields.password, 'Enter', { timeout: 90000 })])
+}
+
+/**
+ * The account and password fields of the sign-in pages compdiff knows, on /login: Nextcloud's, then OpenProject's
+ * (its page also holds a hidden copy of the form in the top bar, hence :visible).
+ */
+export const LOGIN_FIELDS = [
+	{ user: '#user', password: '#password' },
+	{ user: 'input[name="username"]:visible', password: 'input[name="password"]:visible' },
+]
+
+/**
+ * The fields of the sign-in form on the page: the first of LOGIN_FIELDS whose account field is there, else
+ * Nextcloud's, so a page that is still loading waits for those as before.
+ *
+ * @param {object} page A playwright page.
+ * @return {Promise<{user: string, password: string}>} The selectors of the account and password fields.
+ */
+export async function loginFields(page) {
+	for (const fields of LOGIN_FIELDS) {
+		if (await page.locator(fields.user).count() > 0) return fields
+	}
+	return LOGIN_FIELDS[0]
 }
 
 /**

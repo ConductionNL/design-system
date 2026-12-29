@@ -1943,3 +1943,15 @@ test('a tinted table foot is part of its table, not a card of its own', { skip }
 		assert.deepEqual(cards.map((c) => c.rect), [], `tint on ${onFoot ? 'tfoot' : 'cells'}`)
 	}
 })
+
+test('a bare search input inside a taller pill that draws it is measured as the pill', { skip }, async () => {
+	const pill = (input) => `<div style="position:absolute;left:0;top:200px;width:1200px;height:56px;background:#21468b"><div class="search" style="position:absolute;left:400px;top:6px;width:320px;height:44px;box-sizing:border-box;padding:13px 16px;border-radius:22px;background:#fff;display:flex;align-items:center"><input type="search" aria-label="Search" ${input} style="flex:1;height:18px;border:0;outline:0;background:transparent;padding:0;font-size:14px"></div></div>`
+	const all = (await measure(pill(''))).elements
+	const f = all.find((e) => e.kind === 'field')
+	assert.ok(f, JSON.stringify(all.map((e) => [e.kind, e.label, e.props && e.props.h])))
+	assert.equal(f.props.h, 44)
+	assert.equal(f.props.borderRadius, 22)
+	// A wrapper that hugs the field within 12px stays the field's own box, as before.
+	const hug = await measure('<div style="position:absolute;left:400px;top:300px;width:320px;height:40px;box-sizing:border-box;padding:2px;border-radius:8px;background:#fff"><input aria-label="Naam" style="width:100%;height:36px;border:0;background:transparent;padding:0"></div>')
+	assert.equal(hug.elements.find((e) => e.kind === 'field').props.h, 36)
+})

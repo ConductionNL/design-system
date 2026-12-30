@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: backlogs of the portfolio Digital Schleswig-Holstein, filtered on the value stream Digital workplace, SAFe portfolio and ART backlogs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-vb-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1380px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" show="Delivery|Team planner" active="Backlogs" project="Digital Schleswig-Holstein" kind="Portfolio" count="21" links="Overview=PfPortfolioPage.dc.html|Work items=PfPortfolioWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html|Roadmaps=PfPortfolioRoadmaps.dc.html|Budgets=PfPortfolioBudgets.dc.html|PI planner=PfPortfolioPiPlanning.dc.html|Wiki=PfWaysOfWorkingDw.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1351px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Backlogs</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <a href="PfPortfolios.dc.html" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path></svg>PI planner</a>
+              <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Epic</button>
+            </div>
+          </div>
+          <span style="margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168">Backlogs the SAFe way, filtered on the value stream label Digital workplace: the portfolio backlog holds the epics with this label, ranked by WSJF; each release train has its own backlog of features. Stories stay in the team backlogs of the teams' projects.</span>
+        </section>
+
+        <div role="list" aria-label="Backlog levels" style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px">
+          <sc-for list="{{ levels }}" as="v" hint-placeholder-count="3">
+            <div role="listitem" style="flex: 1 1 200px; display: flex; align-items: center; gap: 12px">
+              <div style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; border: 1px solid #e4e6ea; border-left: 4px solid {{ v.color }}">
+                <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{ v.color }}">{{ v.level }}</span>
+                <span style="font-size: 15px; font-weight: 700">{{ v.title }}</span>
+                <span style="font-size: 13px; color: #5e6168">{{ v.meta }}</span>
+              </div>
+              <sc-if value="{{ v.arrow }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#828a95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></sc-if>
+            </div>
+          </sc-for>
+        </div>
+
+        <section aria-labelledby="h-pf" style="{{ card }}">
+          <div style="{{ cardHead }}">
+            <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-pf" style="{{ h2 }}">Portfolio backlog<span style="{{ pill }}">{{ epicCount }}</span></h2><span style="font-size: 13px; color: #5e6168">Epics of Digital workplace, ranked by WSJF. The top ones go to a release train at the next PI planning.</span></div>
+            <a href="PfPortfolioBoards.dc.html" style="{{ link }}">Release train board</a>
+          </div>
+          <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+            <thead>
+              <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                <sc-for list="{{ epicCols }}" as="c" hint-placeholder-count="11"><th scope="col" title="{{ c.help }}" style="padding: 10px 12px; font-size: 13px; font-weight: 600; white-space: nowrap; text-align: {{ c.align }}">{{ c.label }}</th></sc-for>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ epics }}" as="e" hint-placeholder-count="6">
+                <tr class="op-vb-row" style="border-top: 1px solid #eef0f3">
+                  <td style="padding: 10px 12px; font-weight: 700; color: #5e6168">{{ e.rank }}</td>
+                  <td style="padding: 10px 12px; white-space: nowrap"><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ e.id }}</a></td>
+                  <td style="padding: 10px 12px"><span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 15px; font-weight: 600">{{ e.title }}</span><span style="font-size: 12px; color: #5e6168">{{ e.note }}</span></span></td>
+                  <td style="padding: 10px 12px; white-space: nowrap"><span style="display: inline-flex; padding: 1px 10px; border-radius: 10px; background: {{ e.bg }}; color: {{ e.ink }}; font-size: 12px; font-weight: 700">{{ e.state }}</span></td>
+                  <td style="padding: 10px 12px; text-align: right; color: #3d4047">{{ e.bv }}</td>
+                  <td style="padding: 10px 12px; text-align: right; color: #3d4047">{{ e.tc }}</td>
+                  <td style="padding: 10px 12px; text-align: right; color: #3d4047">{{ e.rr }}</td>
+                  <td style="padding: 10px 12px; text-align: right; color: #3d4047">{{ e.size }}</td>
+                  <td style="padding: 10px 12px; text-align: right; font-weight: 700; color: {{ e.wsjfInk }}">{{ e.wsjf }}</td>
+                  <td style="padding: 10px 12px; white-space: nowrap; color: #3d4047">{{ e.art }}</td>
+                  <td style="padding: 10px 12px; white-space: nowrap"><a href="{{ e.goalHref }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ e.goal }}</a></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          <div style="padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168">WSJF = cost of delay / job size, where cost of delay is business value + time criticality + risk reduction. Done epics leave the backlog: E-12 closed in PI 26.3.</div>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start">
+          <sc-for list="{{ arts }}" as="a" hint-placeholder-count="2">
+            <section aria-label="{{ a.title }}" style="{{ a.cardStyle }}">
+              <div style="{{ cardHead }}">
+                <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{ a.color }}">ART backlog</span><h2 style="{{ h2 }}">{{ a.title }}<span style="{{ pill }}">{{ a.count }}</span></h2><span style="font-size: 13px; color: #5e6168">{{ a.meta }}</span></div>
+                <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none"><span style="font-size: 13px; font-weight: 700; color: {{ a.capInk }}">{{ a.cap }}</span><span style="display: block; width: 120px; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ a.capPct }}; height: 100%; background: {{ a.color }}"></span></span></span>
+              </div>
+              <sc-for list="{{ a.parts }}" as="p" hint-placeholder-count="2">
+                <div style="padding: 7px 20px; background: #f5f6f8; border-top: 1px solid #eef0f3; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #3d4047; display: flex; justify-content: space-between"><span>{{ p.title }}</span><span style="font-weight: 600; letter-spacing: 0; text-transform: none; color: #5e6168">{{ p.sum }}</span></div>
+                <sc-for list="{{ p.rows }}" as="f" hint-placeholder-count="4">
+                  <div class="op-vb-row" style="display: grid; grid-template-columns: 22px 64px minmax(0, 1fr) 40px; gap: 10px; align-items: center; padding: 8px 20px; border-top: 1px solid #eef0f3">
+                    <span style="font-size: 12px; font-weight: 700; color: #828a95">{{ f.rank }}</span>
+                    <a href="{{ f.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ f.id }}</a>
+                    <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.title }}</span><span style="display: flex; flex-wrap: wrap; gap: 4px 8px; font-size: 12px; color: #5e6168"><span>{{ f.epic }}</span><span>{{ f.team }}</span><span style="font-weight: 600; color: {{ f.stateInk }}">{{ f.state }}</span></span></span>
+                    <span title="Story points" style="justify-self: end; min-width: 30px; height: 26px; padding: 0 8px; box-sizing: border-box; border: 1px solid #d6d9de; border-radius: var(--sc-radius, 6px); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{ f.points }}</span>
+                  </div>
+                </sc-for>
+              </sc-for>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168"><span>Team backlogs:</span><sc-for list="{{ a.teams }}" as="t" hint-placeholder-count="2"><a href="{{ t.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.name }}</a></sc-for></div>
+            </section>
+          </sc-for>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Backlogs of the portfolio Digital Schleswig-Holstein, filtered on the value stream Digital workplace, the SAFe way. The portfolio backlog ranks the epics of the value
+    // stream by WSJF; each agile release train (a subproject) has an ART backlog of features, split into what it
+    // committed to in PI 26.4 and what is ready or refining for the next PI. Stories live in the team backlogs.
+    const STATE = { Implementing: ['#e3f1f3', '#1d5e66'], 'Portfolio backlog': ['#fff4de', '#7a4f00'], Analyzing: ['#fcedf3', '#a3215a'], Reviewing: ['#eaf0f7', '#234a78'], Funnel: ['#f0f1f3', '#3d4047'] };
+    // [id, title, note, state, business value, time criticality, risk reduction, job size, release train, goal]
+    const epics = [
+      ['E-19', 'Release 16.5', '5 of 7 features done', 'Implementing', 34, 21, 21, 5, 'Workplace ART', 'G-1'],
+      ['E-22', 'Nextcloud folders for every project', 'Ready, waits for a WIP slot', 'Portfolio backlog', 13, 8, 6, 2, 'Workplace ART', 'G-1'],
+      ['E-28', 'Federated sign-on for all municipalities', 'Lean business case in review', 'Analyzing', 21, 21, 15, 5, 'Identity ART', 'G-2'],
+      ['E-31', 'AI search across projects', 'Idea from the Lyon review', 'Funnel', 21, 8, 12, 5, 'Not yet', 'G-4'],
+      ['E-33', 'Video meetings in the workplace', 'Replaces the licensed video tool', 'Funnel', 13, 13, 9, 5, 'Not yet', 'G-1'],
+      ['E-34', 'Offline mobile app', 'Raised by the field offices', 'Reviewing', 13, 8, 15, 8, 'Not yet', 'G-4']
+    ].map(([id, title, note, state, bv, tc, rr, size, art, goal], i) => {
+      const wsjf = (bv + tc + rr) / size;
+      return { rank: i + 1, id, title, note, state, bv, tc, rr, size, art, goal, wsjf: wsjf.toFixed(1), wsjfInk: wsjf >= 10 ? '#1e6b2a' : '#3d4047', bg: STATE[state][0], ink: STATE[state][1], goalHref: goal === 'G-1' ? 'PfPortfolioGoalFull.dc.html' : '#' };
+    });
+    const epicCols = [['#', '', 'left'], ['ID', '', 'left'], ['Epic', '', 'left'], ['State', '', 'left'], ['BV', 'Business value', 'right'], ['TC', 'Time criticality', 'right'], ['RR', 'Risk reduction and opportunity enablement', 'right'], ['Size', 'Job size', 'right'], ['WSJF', 'Weighted shortest job first', 'right'], ['Release train', '', 'left'], ['Goal', '', 'left']]
+      .map(([label, help, align]) => ({ label, help, align }));
+    // ART backlogs: features as [id, title, epic, team, points, state]
+    const F_STATE = { 'in development': '#1d5e66', 'in review': '#1e6b2a', 'new': '#3d4047', 'ready': '#1e6b2a', 'refining': '#7a4f00' };
+    const feature = ([id, title, epic, team, points, state], i) => ({ rank: i + 1, id, title, epic: 'Epic ' + epic, team, points, state: state.charAt(0).toUpperCase() + state.slice(1), stateInk: F_STATE[state], href: id === '#58412' ? 'OpWorkPackageSplit.dc.html' : '#' });
+    const part = (title, rows) => {
+      const list = rows.map(feature);
+      return { title, rows: list, sum: list.length + ' features, ' + rows.reduce((s, r) => s + r[4], 0) + ' points' };
+    };
+    const arts = [
+      { title: 'Workplace ART', color: '#6b3fa0', meta: 'RTE Jonas Weber · Team Lyon, Team Core', planned: 214, capacity: 230,
+        parts: [
+          part('Committed to PI 26.4', [['#58412', 'Nextcloud folders on rollout', 'E-19', 'Team Lyon', 13, 'in development'], ['#58390', 'Single sign-on through Keycloak', 'E-19', 'Team Lyon', 8, 'in review'], ['#58488', 'Board counts after a filter', 'E-19', 'Team Core', 5, 'in development'], ['F-61', 'Phase 3 sites', 'E-19', 'Team Lyon', 13, 'new'], ['F-71', 'WIP limits on boards', 'E-19', 'Team Core', 8, 'new']]),
+          part('Next PI, 27.1', [['F-87', 'Project folder templates', 'E-22', 'Team Lyon', 13, 'ready'], ['F-88', 'Folder permissions in sync', 'E-22', 'Team Core', 8, 'refining']])
+        ],
+        teams: [['Team Lyon', 'OpBacklogs.dc.html'], ['Team Core', '#']] },
+      { title: 'Identity ART', color: '#4a3f8f', meta: 'RTE Lars Jensen · Team Identity', planned: 96, capacity: 90,
+        parts: [
+          part('Committed to PI 26.4', [['F-120', 'Federation with the district Keycloaks', 'E-28', 'Team Identity', 21, 'in development'], ['F-121', 'Role mapping per district', 'E-28', 'Team Identity', 13, 'in development'], ['F-122', 'Login audit trail', 'E-28', 'Team Identity', 8, 'new']]),
+          part('Next PI, 27.1', [['F-123', 'Self-service account recovery', 'E-28', 'Team Identity', 13, 'refining'], ['F-124', 'Single logout', 'E-28', 'Team Identity', 5, 'ready']])
+        ],
+        teams: [['Team Identity', '#']] }
+    ].map((a) => ({
+      ...a, count: a.parts.reduce((s, p) => s + p.rows.length, 0),
+      cardStyle: 'background: #ffffff; border: 1px solid #e4e6ea; border-top: 4px solid ' + a.color + '; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cap: a.planned + ' of ' + a.capacity + ' points in PI 26.4' + (a.planned > a.capacity ? ', over' : ''),
+      capInk: a.planned > a.capacity ? '#a30000' : '#1b1c1d', capPct: Math.min(100, Math.round(a.planned / a.capacity * 100)) + '%',
+      teams: a.teams.map(([name, href]) => ({ name, href }))
+    }));
+    const levels = [
+      ['Portfolio', 'Portfolio backlog', epics.length + ' epics, in this portfolio', '#005b77', true],
+      ['Release trains', 'ART backlogs', arts.length + ' trains, ' + arts.reduce((s, a) => s + a.count, 0) + ' features', '#538b28', true],
+      ['Teams', 'Team backlogs', 'Stories and tasks, in the teams’ projects', '#08a5df', false]
+    ].map(([level, title, meta, color, arrow]) => ({ level, title, meta, color, arrow }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; text-decoration: none; ";
+    return {
+      levels, epics, epicCols, arts, epicCount: epics.length,
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px; white-space: nowrap',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

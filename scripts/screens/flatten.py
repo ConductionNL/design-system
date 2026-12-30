@@ -384,9 +384,11 @@ class Flattener:
         declared = json.loads(s.group(1).replace('&amp;', '&').replace('&#39;', "'"))
         defaults = {k: v.get('default') for k, v in declared.items() if isinstance(v, dict) and 'default' in v}
         js = ('class DCLogic{constructor(p){this.props=p;this.state={}} setState(){} forceUpdate(){}}\n' + s.group(2) +
-              '\nconst c=new Component(JSON.parse(process.argv[1]));if(c.state===undefined)c.state={};'
+              '\nconst c=new Component(JSON.parse(process.argv[process.argv.length-1]));if(c.state===undefined)c.state={};'
               'process.stdout.write(JSON.stringify(c.renderVals(),(k,v)=>typeof v==="function"?undefined:v))')
-        r = subprocess.run(['node', '-e', js, json.dumps({**defaults, **props})], capture_output=True, text=True, timeout=60)
+        # The script goes in on stdin: a long board overflows the command line as `node -e` (32 k on Windows).
+        r = subprocess.run(['node', '-', json.dumps({**defaults, **props})], input=js, capture_output=True, text=True,
+                           encoding='utf-8', timeout=60)
         if r.returncode:
             raise RuntimeError(f'{file}: {r.stderr[-400:]}')
         return json.loads(r.stdout), text
@@ -437,6 +439,10 @@ class Flattener:
                 val = f'{self.asset_prefix}{logo}.svg'
             elif k == 'href' and val.endswith('.dc.html') and '/' not in val:
                 val = self.link_name(val[:-8]) + '.html'
+            elif k == 'href' and '/' not in val and re.match(r'^[A-Za-z0-9]+\.dc\.html[?#]', val):
+                # a page with a query or a fragment: the work package or project it opens
+                name, rest = val.split('.dc.html', 1)
+                val = self.link_name(name) + '.html' + rest
             elif k == 'style':
                 val = self.css(val)
             elif self.tokenize and k in SVG_PAINT and self.palette.hex.fullmatch(val.strip()):

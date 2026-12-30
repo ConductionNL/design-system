@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: agile release train Workplace ART, with its teams</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-rt-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1541px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Overview" project="Workplace ART" kind="Release train" count="14" links="Overview=PfReleaseTrain.dc.html|Work items=OpAllWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html|Roadmaps=PfPortfolioRoadmaps.dc.html|PI planner=PfPiPlanning.dc.html|Wiki=PfWaysOfWorkingArt.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1490px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Workplace ART</h1>
+              <span title="Custom field Portfolio level" style="padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-size: 13px; font-weight: 700">Agile release train</span>
+              <span style="padding: 2px 10px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 13px; font-weight: 700">PI 26.4 · iteration I1</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <a href="PfPortfolios.dc.html" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path></svg>PI planner</a>
+              <a href="PfCreateProject.dc.html" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Team</a>
+            </div>
+          </div>
+          <span style="color: #5e6168">A long-lived team of agile teams that serves the value stream Digital workplace, one of the two trains of the Workplace solution train under the portfolio. The teams plan together every program increment and deliver on one cadence. A train has no project, no finish date and no budget of its own; it spends its share of the portfolio's lean budget, within the guardrail of Digital workplace.</span>
+        </section>
+
+        <!-- An Overview holds only widgets under its head (10 November 2026, ADR 0039). -->
+<dc-import name="OpWidgets" hint-size="0,0"></dc-import>
+        <div class="op-widgets" data-cols="10" data-store="op-release-train-layout" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 20px; align-items: start">
+          <section data-key="train_teams" class="op-w" aria-labelledby="h-teams" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-teams" style="{{ h2 }}">Scrum teams<span style="{{ pill }}">{{ teamCount }}</span></h2><span style="font-size: 13px; color: #5e6168">Long-lived and multidisciplinary, subprojects of this train</span></div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+                <sc-for list="{{ teams }}" as="t" hint-placeholder-count="2">
+                  <div style="{{ t.cell }}">
+                    <div style="display: flex; align-items: center; gap: 10px">
+                      <span style="font-weight: 600; color: var(--sc-link, #3669a5); font-size: 14px">{{ t.id }}</span>
+                      <span style="flex: none; width: 28px; height: 28px; border-radius: var(--sc-radius, 6px); background: {{ t.color }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ t.initials }}</span>
+                      <span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><a href="{{ t.href }}" style="font-size: 16px; font-weight: 700; color: #1b1c1d; text-decoration: none">{{ t.name }}</a><span style="font-size: 12px; color: #5e6168">Scrum team · {{ t.mix }}</span></span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+                      <sc-for list="{{ t.stats }}" as="s" hint-placeholder-count="3"><span style="display: flex; flex-direction: column; padding: 6px 8px; border-radius: var(--sc-radius, 6px); background: #f5f6f8; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5e6168">{{ s.label }}</span><span style="font-size: 15px; font-weight: 700; color: {{ s.ink }}">{{ s.value }}</span></span></sc-for>
+                    </div>
+                    <span style="font-size: 13px; color: #3d4047"><strong>{{ t.sprint }}</strong> · {{ t.goal }}</span>
+                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+                      <sc-for list="{{ t.members }}" as="m" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: {{ m.bg }}; color: {{ m.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ m.initials }}</span><span style="flex: 1; display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 14px; font-weight: 600">{{ m.name }}</span><span style="font-size: 12px; color: #5e6168">{{ m.role }}</span></span></li></sc-for>
+                    </ul>
+                    <span style="font-size: 13px; color: #5e6168">Delivers for: {{ t.works }}</span>
+                    <a href="{{ t.backlog }}" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Team backlog</a>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          <section data-key="attributes" class="op-w" aria-labelledby="h-attr" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-attr" style="{{ h2 }}">Project attributes</h2><a href="OpProjectInformation.dc.html" style="{{ link }}">Edit</a></div>
+              <dl style="margin: 0; padding: 0 20px 14px; display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px 10px; font-size: 14px">
+                <sc-for list="{{ attrs }}" as="a" hint-placeholder-count="8"><dt style="color: #5e6168">{{ a.label }}</dt><dd style="margin: 0; font-weight: 600">{{ a.value }}</dd></sc-for>
+              </dl>
+            </section>
+          <section data-key="pi_objectives" class="op-w" aria-labelledby="h-obj" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-obj" style="{{ h2 }}">PI objectives, PI 26.4</h2><span style="font-size: 13px; color: #5e6168">Business value set by the business owners at PI planning</span></div>
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 90px 100px; gap: 10px; padding: 8px 20px; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>Objective</span><span>Team</span><span style="text-align: right">Planned BV</span><span style="text-align: right">Actual</span></div>
+              <sc-for list="{{ objectives }}" as="o" hint-placeholder-count="4">
+                <div class="op-rt-row" style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 90px 100px; gap: 10px; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><sc-if value="{{ o.stretch }}" hint-placeholder-val="{{ false }}"><span style="flex: none; padding: 0 6px; border-radius: 8px; background: #f0f1f3; font-size: 11px; font-weight: 700; color: #3d4047">stretch</span></sc-if><span>{{ o.text }}</span></span><span style="color: #3d4047">{{ o.team }}</span><span style="text-align: right">{{ o.planned }}</span><span style="text-align: right; font-weight: 700; color: {{ o.ink }}">{{ o.actual }}</span></div>
+              </sc-for>
+            </section>
+          <section data-key="hierarchy" class="op-w" aria-labelledby="h-tree" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-tree" style="{{ h2 }}">Project hierarchy</h2></div>
+              <ul style="list-style: none; margin: 0; padding: 0 20px 14px; display: flex; flex-direction: column; gap: 4px">
+                <sc-for list="{{ tree }}" as="n" hint-placeholder-count="5">
+                  <li style="{{ n.style }}"><span style="flex: none; width: 8px; height: 8px; border-radius: 2px; background: {{ n.color }}"></span><a href="{{ n.href }}" style="flex: 1; min-width: 0; font-weight: {{ n.weight }}; color: #1b1c1d; text-decoration: none">{{ n.name }}</a><span style="font-size: 12px; color: #5e6168">{{ n.level }}</span></li>
+                </sc-for>
+              </ul>
+            </section>
+          <section data-key="pi_features" class="op-w" aria-labelledby="h-feat" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-feat" style="{{ h2 }}">Features in PI 26.4<span style="{{ pill }}">{{ featureCount }}</span></h2><a href="PfPortfolioBacklogs.dc.html" style="{{ link }}">ART backlog</a></div>
+              <div style="display: grid; grid-template-columns: 80px minmax(0, 1fr) 70px 110px 60px 140px; gap: 10px; padding: 8px 20px; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Feature</span><span>Epic</span><span>Team</span><span>When</span><span>Status</span></div>
+              <sc-for list="{{ features }}" as="f" hint-placeholder-count="5">
+                <div class="op-rt-row" style="display: grid; grid-template-columns: 80px minmax(0, 1fr) 70px 110px 60px 140px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                  <a href="{{ f.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ f.id }}</a>
+                  <span style="display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><span style="font-weight: 600">{{ f.title }}</span><sc-if value="{{ f.dep }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #a30000">{{ f.dep }}</span></sc-if></span>
+                  <span style="color: #005b77; font-weight: 600">{{ f.epic }}</span>
+                  <span style="color: #3d4047">{{ f.team }}</span>
+                  <span style="color: #3d4047">{{ f.when }}</span>
+                  <span style="display: inline-flex; align-items: center; gap: 8px"><span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ f.fill }}; box-shadow: 0 0 0 2px {{ f.ring }}"></span>{{ f.status }}</span>
+                </div>
+              </sc-for>
+            </section>
+          <section data-key="milestones" class="op-w" aria-labelledby="h-ms" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-ms" style="{{ h2 }}">Milestones</h2><a href="PfPortfolioRoadmaps.dc.html" style="{{ link }}">Roadmap</a></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{ milestones }}" as="m" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 12px; padding: 9px 20px; border-top: 1px solid #eef0f3"><span style="flex: none; width: 10px; height: 10px; transform: rotate(45deg); background: #e8a33d"></span><span style="flex: 1; display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 14px; font-weight: 600">{{ m.title }}</span><span style="font-size: 12px; color: #5e6168">{{ m.meta }}</span></span><span style="font-size: 13px; font-weight: 600; white-space: nowrap">{{ m.date }}</span></li></sc-for>
+              </ul>
+            </section>
+        </div>
+        <dc-import name="OpOverviewWidgets" kinds="train" project="Workplace ART" status="At risk" start="project_health" hint-size="100%,60px"></dc-import>
+
+        <section data-op-deps="31" aria-label="Dependencies"></section>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1541}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The agile release train Workplace ART: a subproject of the Workplace solution train under the portfolio, labelled
+    // with the value stream Digital workplace (ADR 0014), with its long-lived teams as subprojects under it (ADR 0012).
+    // The train shows what SAFe asks of an ART: PI progress and objectives, the teams with their sprint and load, the
+    // features of the PI, roles and milestones. No budget and no finish date: the train spends its share of the
+    // portfolio's lean budget, within the guardrail of its value stream.
+    // Scrum teams are multidisciplinary: people join from their home team (the teams of Hours).
+    const P = { OB: ['Olivia Brandt', '#eaf0f7', '#234a78', 'Delivery'], TA: ['Tom Achterberg', '#e7f3ea', '#1e6b2a', 'Platform'], PR: ['Priya Raman', '#e8e6f6', '#4a3f8f', 'Platform'], LJ: ['Lars Jensen', '#f0f1f3', '#3d4047', 'Platform'], HV: ['Henrik Vogel', '#fcefe6', '#8a4a12', 'Web and UX'], JK: ['Jana Köhler', '#e3f1f3', '#1d5e66', 'Field and data'], NV: ['Nina Vogt', '#e7f3ea', '#1e6b2a', 'Platform'] };
+    const member = ([k, role]) => ({ name: P[k][0], initials: k, bg: P[k][1], ink: P[k][2], role: role + ' · from ' + P[k][3] });
+    const mixOf = (keys) => keys.length + ' people from ' + new Set(keys.map((k) => P[k][3])).size + ' teams';
+    const stat = (label, value, ink) => ({ label, value, ink: ink || '#1b1c1d' });
+    const teams = [
+      { id: '#61', name: 'Team Lyon', initials: 'TL', color: '#234a78', method: 'Scrum', href: 'PfTeam.dc.html', backlog: 'OpBacklogs.dc.html',
+        stats: [stat('Velocity', '17'), stat('Sprint load', '19 of 24'), stat('Capacity', '42 of 48')],
+        sprint: 'Sprint 21, 12 to 23 Oct', goal: 'Lyon signs in through Keycloak and the folders are linked',
+        members: [['OB', 'Product owner'], ['TA', 'Scrum master and developer'], ['PR', 'Developer'], ['HV', 'UX designer']].map(member), mix: mixOf(['OB', 'TA', 'PR', 'HV']),
+        works: 'the PM² project Northwind rollout Lyon (ends 2 Nov) and epic E-19' },
+      { id: '#62', name: 'Team Core', initials: 'TC', color: '#3d4047', method: 'Scrum', href: 'PfTeamCore.dc.html', backlog: 'PfTeamCore.dc.html',
+        stats: [stat('Velocity', '24'), stat('Sprint load', '27 of 24', '#a30000'), stat('Capacity', '51 of 50', '#a30000')],
+        sprint: 'Sprint 21, 12 to 23 Oct', goal: 'Board counts are right after a filter, release notes 16.5 ready',
+        members: [['NV', 'Scrum master'], ['PR', 'Developer'], ['LJ', 'Developer'], ['JK', 'Data specialist']].map(member), mix: mixOf(['NV', 'PR', 'LJ', 'JK']),
+        works: 'the OpenProject product, epics E-19 and E-12' }
+    ].map((t, i) => ({ ...t, cell: 'padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #eef0f3' + (i ? '; border-left: 1px solid #eef0f3' : '') }));
+    const tiles = [
+      { label: 'PI 26.4', value: '30 %', sub: '64 of 214 points done, iteration I1', ink: '#1b1c1d' },
+      { label: 'Predictability', value: '86 %', sub: 'business value delivered, target 80 %', ink: '#1e6b2a' },
+      { label: 'Scrum teams', value: String(teams.length), sub: '7 people from 4 home teams, 1 team over capacity', ink: '#1b1c1d' },
+      { label: 'Features in PI', value: '7', sub: '1 dependency across teams', ink: '#7a4f00' }
+    ];
+    const objectives = [['Lyon phase 2 live for 1,200 users', 'Team Lyon', 10, 'on track', false], ['Release 16.5 with SSO and folder links', 'Team Core', 9, '9', false], ['Burndown chart in Backlogs', 'Team Core', 7, 'in progress', false], ['WIP limits and quick filters on boards', 'Team Core', 5, 'planned', true]]
+      .map(([text, team, planned, actual, stretch]) => ({ text, team, planned, actual, stretch, ink: actual === 'on track' || /^\d/.test(actual) ? '#1e6b2a' : '#3d4047' }));
+    const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'] };
+    const features = [
+      ['#58412', 'Nextcloud folders on rollout', 'E-19', 'Team Lyon', 'I1', 'new', '', 'OpWorkPackageSplit.dc.html'],
+      ['#58390', 'Single sign-on through Keycloak', 'E-19', 'Team Lyon', 'I2', 'in review', 'Needs #58488 from Team Core', '#'],
+      ['#58488', 'Board counts after a filter', 'E-19', 'Team Core', 'I1', 'in development', '', '#'],
+      ['#58471', 'Release notes 16.5', 'E-19', 'Team Core', 'I1', 'in review', '', '#'],
+      ['F-61', 'Phase 3 sites', 'E-19', 'Team Lyon', 'I3', 'new', '', '#'],
+      ['F-71', 'WIP limits on boards', 'E-19', 'Team Core', 'I4', 'new', '', '#'],
+      ['F-72', 'Quick filters for boards', 'E-19', 'Team Core', 'I5', 'new', '', '#']
+    ].map(([id, title, epic, team, when, st, dep, href]) => ({ id, title, epic, team, when, dep, href, status: st.charAt(0).toUpperCase() + st.slice(1), fill: STATUS[st][0], ring: STATUS[st][1] }));
+    const attrs = [['Portfolio level', 'Release train'], ['Parent', 'Workplace solution train'], ['Way of working', 'SAFe, Scrum teams'], ['Cadence', 'PI of 10 weeks and IP'], ['Next PI planning', '8 January 2027'], ['RTE', 'Jonas Weber'], ['Product management', 'Hauke Jessen'], ['System architect', 'Lars Jensen'], ['Business owner', 'Anke Petersen'], ['Value stream', 'Digital workplace (a label)'], ['Budget', 'Share of the portfolio lean budget, guardrail Digital workplace: € 168.4k of € 230k']]
+      .map(([label, value]) => ({ label, value }));
+    const tree = [['Digital Schleswig-Holstein', 'Portfolio', 0, '#6b3fa0', 'PfPortfolioPage.dc.html', false], ['Workplace solution train', 'Solution train', 1, '#2b4c7e', 'PfSolutionTrain.dc.html', false], ['Workplace ART', 'Release train', 2, '#6b3fa0', '#', true], ['Team Lyon', 'Scrum team', 3, '#234a78', 'PfTeam.dc.html', false], ['Team Core', 'Scrum team', 3, '#3d4047', 'PfTeamCore.dc.html', false]]
+      .map(([name, level, depth, color, href, on]) => ({ name, level, color, href, weight: on ? 700 : 600,
+        style: 'display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px ' + (8 + depth * 18) + 'px; border-radius: var(--sc-radius, 6px); font-size: 14px; background: ' + (on ? '#eaf0f7' : 'transparent') }));
+    const milestones = [['Release 16.5', 'Team Core, epic E-19', '23 Oct'], ['Go-live Lyon phase 2', 'Team Lyon, Northwind rollout Lyon', '2 Nov'], ['System demo PI 26.4', 'All teams, end of every iteration', '18 Dec'], ['PI planning 27.1', 'Two days, all teams of the train', '8 Jan']]
+      .map(([title, meta, date]) => ({ title, meta, date }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; ";
+    return {
+      tiles, teams, objectives, features, attrs, tree, milestones, teamCount: teams.length, featureCount: features.length,
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

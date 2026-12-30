@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: PI planning of the Workplace ART</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+<script src="op-agile.js"></script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1544px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="PI planner" project="Workplace ART" kind="Release train" count="14" links="Overview=PfReleaseTrain.dc.html|Work items=OpAllWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html|Roadmaps=PfPortfolioRoadmaps.dc.html|PI planner=PfPiPlanning.dc.html|Wiki=PfWaysOfWorkingArt.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1532px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">PI planning, PI 26.4</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnSecondary }}">Plan PI 27.1</button>
+              <a href="OpAllBoards.dc.html" style="{{ btnSecondary }}">Program board</a>
+              <button type="button" style="{{ btnPrimary }}">Add feature</button>
+            </div>
+          </div>
+          <span style="; max-width: 900px; margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168">Planned on 8 and 9 October by Jonas Weber with both Scrum teams and the business owners. Features sit on the team and iteration that delivers them; each cell shows the load against the capacity of that sprint. The next PI planning, for PI 27.1, is on 8 January.</span>
+        </section>
+
+        <section aria-labelledby="h-grid" style="{{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-grid" style="{{ h2 }}">Features by team and iteration</h2><span style="font-size: 13px; color: #5e6168">Points planned of capacity · red: over capacity</span></div>
+          <div style="overflow-x: auto; padding: 0 20px 18px">
+            <div data-op-board style="display: grid; grid-template-columns: 140px repeat(6, minmax(130px, 1fr)); gap: 8px; min-width: 960px">
+              <span></span>
+              <sc-for list="{{ iterations }}" as="i" hint-placeholder-count="6"><span style="display: flex; flex-direction: column; padding: 6px 8px; border-radius: 6px; background: #fafbfc; font-size: 13px"><strong>{{ i.name }}</strong><span style="color: #5e6168">{{ i.dates }}</span></span></sc-for>
+              <sc-for list="{{ teams }}" as="t" hint-placeholder-count="3">
+                <span style="display: flex; flex-direction: column; gap: 2px; padding: 8px 6px"><a href="{{ t.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none">{{ t.name }}</a><span style="font-size: 12px; color: #5e6168">{{ t.sub }}</span></span>
+                <sc-for list="{{ t.cells }}" as="c" hint-placeholder-count="6">
+                  <div data-drop-iter="{{ c.iter }}" data-drop-iter-due="{{ c.due }}" data-drop-lane="{{ t.name }}" style="{{ c.box }}">
+                    <span style="font-size: 12px; font-weight: 700; color: {{ c.loadInk }}">{{ c.load }}</span>
+                    <sc-for list="{{ c.items }}" as="f" hint-placeholder-count="2"><span data-wi="{{ f.wi }}" data-lane="{{ t.name }}" style="{{ f.style }}"><strong style="color: {{ f.ink }}">{{ f.id }}</strong> {{ f.name }}</span></sc-for>
+                  </div>
+                </sc-for>
+              </sc-for>
+            </div>
+          </div>
+        </section>
+
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+          <section aria-labelledby="h-obj" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 id="h-obj" style="{{ h2 }}">PI objectives</h2><span style="font-size: 13px; color: #5e6168">Business value set by the business owners, 1 to 10</span></div>
+            <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr) 70px 70px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>Team</span><span>Objective</span><span>Planned</span><span>Actual</span></div>
+            <sc-for list="{{ objectives }}" as="o" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr) 70px 70px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                <span style="color: #3d4047">{{ o.team }}</span><span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600">{{ o.text }}</span><span style="font-size: 12px; color: {{ o.kindInk }}">{{ o.kind }}</span></span><span>{{ o.planned }}</span><span style="color: #5e6168">{{ o.actual }}</span>
+              </div>
+            </sc-for>
+          </section>
+
+          <section aria-labelledby="h-dep" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 id="h-dep" style="{{ h2 }}">Dependencies</h2><a href="PfSolutionTrain.dc.html" style="{{ link }}">Across trains</a></div>
+            <sc-for list="{{ deps }}" as="d" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                <span style="display: flex; justify-content: space-between; gap: 10px"><strong>{{ d.what }}</strong><span style="{{ d.chip }}">{{ d.state }}</span></span>
+                <span style="color: #5e6168; font-size: 13px">{{ d.from }} → {{ d.to }} · needed in {{ d.when }}</span>
+              </div>
+            </sc-for>
+          </section>
+        </div>
+
+        <section aria-labelledby="h-roam" style="{{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-roam" style="{{ h2 }}">PI risks, ROAMed</h2><span style="font-size: 13px; color: #5e6168">Every risk of the PI ends in one column: resolved, owned, accepted or mitigated</span></div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0 20px 18px">
+            <sc-for list="{{ roam }}" as="r" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--sc-radius, 8px); background: {{ r.bg }}">
+                <span style="font-size: 13px; font-weight: 700; color: {{ r.ink }}">{{ r.name }} · {{ r.count }}</span>
+                <sc-for list="{{ r.items }}" as="x" hint-placeholder-count="2"><span style="display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 6px; background: #ffffff; border: 1px solid #e4e6ea; font-size: 13px"><strong>{{ x.text }}</strong><span style="color: #5e6168">{{ x.note }}</span></span></sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-labelledby="h-vote" style="{{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-vote" style="{{ h2 }}">Confidence vote</h2><span style="font-size: 13px; color: #5e6168">Fist of five at the end of PI planning, 9 October</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 24px; padding: 0 20px 18px">
+            <sc-for list="{{ votes }}" as="v" hint-placeholder-count="3">
+              <span style="display: flex; flex-direction: column; gap: 4px; min-width: 180px"><span style="font-size: 13px; color: #5e6168">{{ v.who }}</span><span style="font-size: 26px; font-weight: 700; color: {{ v.ink }}">{{ v.score }}</span><span style="display: flex; gap: 3px">
+                <sc-for list="{{ v.bars }}" as="b" hint-placeholder-count="5"><span style="{{ b }}"></span></sc-for></span><span style="font-size: 13px; color: #3d4047">{{ v.note }}</span></span>
+            </sc-for>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1544}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // PI planning of the Workplace ART, PI 26.4 (planned on 8 and 9 October): the program board as a grid of Scrum teams
+    // by iterations, with load against capacity per sprint, then the PI objectives with business value, dependencies,
+    // the PI risks on a ROAM board and the confidence vote. Sprint goals and loads match the Sprints pages of both teams.
+    const iterations = [['I1', '12 to 23 Oct'], ['I2', '26 Oct to 6 Nov'], ['I3', '9 to 20 Nov'], ['I4', '23 Nov to 4 Dec'], ['I5', '7 to 18 Dec'], ['IP', '21 Dec to 8 Jan']].map(([name, dates]) => ({ name, dates }));
+    const KIND = { F: ['#e9f2e3', '#538b28'], M: ['#e7f3ea', '#2f9e44'], E: ['#f0f1f3', '#3d4047'] };
+    const item = ([kind, id, name]) => ({ id, name, ink: KIND[kind][1], style: 'display: block; padding: 5px 7px; border-radius: 5px; background: #ffffff; border: 1px solid #e4e6ea; border-left: 3px solid ' + KIND[kind][1] + '; font-size: 12px; line-height: 1.3' });
+    // [team, sub, href, capacity, [[load, items], ...6]]
+    const T = [
+      ['Team Lyon', 'Scrum · PO Olivia Brandt', 'PfTeam.dc.html', 24, [[19, [['F', '#58390', 'Single sign-on through Keycloak'], ['F', '#58412', 'Link project folders']]], [21, [['M', 'M', 'Go-live Lyon phase 2, 2 Nov']]], [14, [['F', 'F-61', 'Phase 3 site list and folder sharing']]], [10, [['F', 'F-63', 'Link the mail archive']]], [6, [['E', 'EN', 'Hardening']]], [0, [['E', 'IP', 'Innovation, PI planning 27.1']]]]],
+      ['Team Core', 'Scrum · PO Hauke Jessen', 'PfTeamCore.dc.html', 24, [[27, [['F', '#58488', 'Board counts after a filter'], ['M', 'M', 'Release 16.5, 23 Oct']]], [24, [['F', 'R16.6', 'Release 16.5 out, start of 16.6'], ['F', '#58502', 'Mail archive']]], [20, [['F', 'F-71', 'WIP limits on boards']]], [18, [['F', 'F-72', 'Quick filters']]], [12, [['F', 'F-70', 'Burndown chart in Backlogs']]], [0, [['E', 'IP', 'Innovation, PI planning 27.1']]]]]
+    ];
+    const teams = T.map(([name, sub, href, cap, cells]) => ({ name, sub, href, cells: cells.map(([load, items], i) => {
+      const over = load > cap, ip = i === 5;
+      // Drag (9 November 2026, op-twin.js): a feature moves between the iterations of its team; the store keeps it.
+      return { iter: ['I1', 'I2', 'I3', 'I4', 'I5', 'IP'][i], due: ['23 Oct', '6 Nov', '20 Nov', '4 Dec', '18 Dec', '8 Jan'][i], load: ip ? 'no sprint load' : load + ' of ' + cap + ' points', loadInk: over ? '#a30000' : '#5e6168', items: items.map(item).map((f) => ({ ...f, wi: /^([A-Z]+-\d|#\d{5}$)/.test(f.id) ? f.id : '' })),
+        box: 'display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 6px; min-height: 90px; background: ' + (over ? '#fcedec' : ip ? '#f5f6f8' : '#fafbfc') + '; border: 1px solid ' + (over ? '#f2b8b5' : '#eef0f3') };
+    }) }));
+    const objectives = [
+      ['Lyon', 'Lyon signs in with single sign-on and has its folders linked', 'Committed', 10, 'on track'], ['Lyon', 'Phase 2 live for all departments on 2 November', 'Committed', 10, 'on track'], ['Lyon', 'Mail archive linked from work items', 'Uncommitted', 6, '-'],
+      ['Core', 'Release 16.5 with single sign-on', 'Committed', 10, 'at risk'], ['Core', 'Burndown chart in Backlogs', 'Committed', 7, '-'], ['Core', 'WIP limits and quick filters', 'Uncommitted', 5, '-']
+    ].map(([team, text, kind, planned, actual]) => ({ team, text, kind, planned: String(planned), actual, kindInk: kind === 'Committed' ? '#234a78' : '#5e6168' }));
+    const DS = { Planned: ['#e7f3ea', '#1e6b2a'], 'At risk': ['#fff4de', '#7a4f00'], Late: ['#fcedec', '#a30000'] };
+    const deps = [
+      ['Keycloak realm per district', 'Identity ART', 'Team Lyon, #58390', 'I2, by 6 Nov', 'At risk'],
+      ['Board counts after a filter for the system demo', 'Team Core', 'Both teams', 'I1, by 23 Oct', 'Planned'],
+      ['Mail archive feature before the link from work items', 'Team Core, #58502', 'Team Lyon, F-63', 'I2, by 6 Nov', 'Planned'],
+      ['Audit log format agreed', 'Solution architect', 'Both trains', 'I3, by 4 Dec', 'Late']
+    ].map(([what, from, to, when, state]) => ({ what, from, to, when, state, chip: 'padding: 0 8px; border-radius: 9px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + DS[state][0] + '; color: ' + DS[state][1] }));
+    const roam = [
+      ['Resolved', '#e7f3ea', '#1e6b2a', [['Shared test environment with the Identity ART', 'Second environment ready since 5 Oct']]],
+      ['Owned', '#eaf0f7', '#234a78', [['District realms arrive late', 'Lars Jensen follows it weekly in the solution sync']]],
+      ['Accepted', '#f0f1f3', '#3d4047', [['Districts run different Keycloak versions', 'One version agreed for 2027']]],
+      ['Mitigated', '#fff4de', '#7a4f00', [['Team Core over capacity in I1', 'Burndown chart moved to I5'], ['Go-live during the I2 sprint', 'Hardening sprint I5 keeps room']]]
+    ].map(([name, bg, ink, items]) => ({ name, bg, ink, count: String(items.length), items: items.map(([text, note]) => ({ text, note })) }));
+    const bar = (on) => 'display: inline-block; width: 18px; height: 8px; border-radius: 3px; background: ' + (on ? '#3669a5' : '#e4e6ea');
+    const votes = [['Workplace ART', '3.8', 'Confident, with the realms as the open question', 4], ['Team Lyon', '4.0', 'Go-live is planned with room', 4], ['Team Core', '3.5', 'I1 is over capacity', 3]]
+      .map(([who, score, note, n]) => ({ who, score, note, ink: Number(score) >= 3.8 ? '#1e6b2a' : '#7a4f00', bars: [1, 2, 3, 4, 5].map((k) => bar(k <= n)) }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      iterations, teams, objectives, deps, roam, votes,
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); display: flex; flex-direction: column; overflow: hidden',
+      cardHead: 'display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 20px 10px',
+      h2: 'margin: 0; font-size: 17px; font-weight: 700',
+      link: 'font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

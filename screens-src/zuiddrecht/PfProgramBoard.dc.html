@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: program board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display: flex; flex-direction: column; gap: 14px; font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 13px; color: #3d4047">
+    <span style="font-size: 14px; color: #5e6168">PI 26.4 · 5 iterations of two weeks and an innovation and planning iteration. The Workplace solution train leads with the capabilities its two ARTs build; each train's band carries its milestones.</span>
+    <span style="flex: 1"></span>
+    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 2px; background: #d9eedd; border-left: 3px solid #538b28"></span>Feature</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 2px; background: #fcedec; border-left: 3px solid #ab0000"></span>Has a dependency</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 2px; background: #e8eef7; border-left: 3px solid #2b4c7e"></span>Capability</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #e8a33d"></span>Milestone</span>
+    <button type="button" data-dep-toggle="[data-dep-lines]" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 1px solid #cc0000; border-radius: 16px; background: #ffffff; color: #a30000; font: 700 13px 'Fira Sans', sans-serif; cursor: pointer">Show dependencies</button>
+  </div>
+  <div style="overflow-x: auto"><div data-op-board data-dep-lines="off" style="min-width: 1180px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+    <div style="display: grid; grid-template-columns: 190px repeat(6, minmax(0, 1fr)); background: #fafbfc; border-bottom: 1px solid #eef0f3">
+      <span style="padding: 10px 14px; font-size: 13px; font-weight: 700; color: #5e6168">Program board</span>
+      <sc-for list="{{ iterations }}" as="it" hint-placeholder-count="6"><span style="padding: 8px 10px; border-left: 1px solid #eef0f3; display: flex; flex-direction: column; line-height: 1.25; background: {{ it.bg }}"><span style="font-size: 13px; font-weight: 700">{{ it.name }}</span><span style="font-size: 12px; color: #5e6168">{{ it.dates }}</span></span></sc-for>
+    </div>
+    <sc-for list="{{ boardRows }}" as="t" hint-placeholder-count="10">
+      <sc-if value="{{ t.isBand }}" hint-placeholder-val="{{ false }}">
+        <div style="{{ t.rowStyle }}">
+          <span style="{{ t.headStyle }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ t.color }}"></span><a href="{{ t.href }}" style="color: #1b1c1d; text-decoration: none">{{ t.name }}</a></span><span style="font-size: 12px; color: #5e6168">{{ t.sub }}</span></span>
+          <sc-for list="{{ t.cells }}" as="m" hint-placeholder-count="6"><span style="padding: 6px 10px; border-left: 1px solid #eef0f3; font-size: 12px; font-weight: 600; color: #7a4f00; display: flex; align-items: center; gap: 6px"><sc-if value="{{ m.text }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex: none; width: 9px; height: 9px; transform: rotate(45deg); background: #e8a33d"></span></sc-if>{{ m.text }}</span></sc-for>
+        </div>
+      </sc-if>
+      <sc-if value="{{ t.isTeam }}" hint-placeholder-val="{{ true }}">
+        <div style="{{ t.rowStyle }}">
+          <span style="{{ t.headStyle }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{ t.color }}"></span>{{ t.name }}</span><span style="font-size: 12px; color: #5e6168">{{ t.project }}</span><span style="font-size: 12px; color: #5e6168">{{ t.load }}</span></span>
+          <sc-for list="{{ t.cells }}" as="c" hint-placeholder-count="6">
+            <div data-drop-iter="{{ c.iter }}" data-drop-iter-due="{{ c.due }}" data-drop-lane="{{ t.name }}" style="padding: 6px; border-left: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 4px; min-height: 56px; background: {{ c.bg }}">
+              <sc-for list="{{ c.features }}" as="f" hint-placeholder-count="1"><a href="{{ f.href }}" title="{{ f.title }}" data-wi="{{ f.wi }}" data-lane="{{ t.name }}" style="display: flex; flex-direction: column; gap: 1px; padding: 5px 7px; border-radius: 5px; background: {{ f.tint }}; border-left: 3px solid {{ f.color }}; text-decoration: none; color: #1b1c1d; font-size: 12px; line-height: 1.3"><span style="font-weight: 700; color: {{ f.ink }}">{{ f.ref }}</span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ f.title }}</span><sc-if value="{{ f.dep }}" hint-placeholder-val="{{ false }}"><span style="font-weight: 600; color: #a30000">{{ f.dep }}</span></sc-if></a></sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </sc-for>
+  </div></div>
+  <section aria-labelledby="h-pb-deps" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 20px"><h2 id="h-pb-deps" style="margin: 0; font-size: 16px; font-weight: 700">Dependencies on the board <span style="margin-left: 6px; padding: 0 8px; border-radius: 10px; background: #fcedec; color: #a30000; font-size: 12px">{{ depCount }}</span></h2><a href="PfTimelines.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px">Timelines</a></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 160px 140px 100px; gap: 12px; padding: 8px 20px; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>Card and what it needs</span><span>Team</span><span>Iteration</span><span>State</span></div>
+<sc-for list="{{ deps }}" as="d" hint-placeholder-count="5">
+  <div style="display: grid; grid-template-columns: minmax(0, 1fr) 160px 140px 100px; gap: 12px; align-items: center; padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+    <span style="display: flex; flex-direction: column; line-height: 1.3"><a href="{{ d.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ d.what }}</a><span style="font-size: 12px; color: #a30000">{{ d.how }}</span></span>
+    <span style="color: #3d4047">{{ d.who }}</span><span style="color: #3d4047">{{ d.when }}</span><span><span style="{{ d.style }}">{{ d.state }}</span></span>
+  </div>
+</sc-for>
+  </section>
+  <div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px">
+    <section aria-label="PI objectives" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px 80px 80px; gap: 10px; padding: 10px 14px; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>PI objectives</span><span>Train</span><span>Team</span><span style="text-align: right">Planned BV</span><span style="text-align: right">Actual BV</span></div>
+      <sc-for list="{{ allObjectives }}" as="o" hint-placeholder-count="9">
+        <div class="op-pf-row" style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 120px 80px 80px; gap: 10px; padding: 9px 14px; border-top: 1px solid #eef0f3; font-size: 14px"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><sc-if value="{{ o.stretch }}" hint-placeholder-val="{{ false }}"><span style="flex: none; padding: 0 6px; border-radius: 8px; background: #f0f1f3; font-size: 11px; font-weight: 700; color: #3d4047">stretch</span></sc-if><span style="min-width: 0">{{ o.text }}</span></span><span style="color: #3d4047">{{ o.train }}</span><span style="color: #3d4047">{{ o.team }}</span><span style="text-align: right">{{ o.planned }}</span><span style="text-align: right; font-weight: 700; color: {{ o.ink }}">{{ o.actual }}</span></div>
+      </sc-for>
+      <sc-for list="{{ arts }}" as="a" hint-placeholder-count="3"><div style="padding: 7px 14px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168"><strong style="color: #3d4047">{{ a.name }}.</strong> {{ a.predict }}</div></sc-for>
+    </section>
+    <section aria-label="PI burndown" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14px; font-weight: 700">PI burndown</span><span style="font-size: 12px; color: #5e6168">share of story points left, per train</span></div>
+      <svg viewBox="0 0 300 140" width="100%" height="140" role="img" aria-label="{{ burnLabel }}">
+        <line x1="30" y1="10" x2="290" y2="120" style="stroke: #b3b8bf; stroke-dasharray: 4 4"></line>
+        <line x1="30" y1="120" x2="290" y2="120" style="stroke: #e4e6ea"></line>
+        <sc-for list="{{ arts }}" as="a" hint-placeholder-count="3"><polyline points="{{ a.burn }}" style="fill: none; stroke: {{ a.color }}; stroke-width: 2.5"></polyline></sc-for>
+        <text x="30" y="136" style="font: 11px 'Fira Sans', sans-serif; fill: #5e6168">I1</text><text x="282" y="136" style="font: 11px 'Fira Sans', sans-serif; fill: #5e6168">IP</text>
+      </svg>
+      <sc-for list="{{ arts }}" as="a" hint-placeholder-count="3"><span style="display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: #3d4047"><span style="flex: none; width: 14px; height: 3px; border-radius: 2px; background: {{ a.color }}; transform: translateY(-3px)"></span><span><strong>{{ a.name }}</strong> · {{ a.burnNote }}</span></span></sc-for>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1380,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The program board of PI 26.4 (9 November 2026): one board for every train, shared by Portfolios (Release trains)
+    // and the global Boards (Program board), so both show the same board and a drag on one shows on the other.
+    // Release trains: iterations of PI 26.4; I1 is now.
+    const iterations = [['I1', '12 to 23 Oct'], ['I2', '26 Oct to 6 Nov'], ['I3', '9 to 20 Nov'], ['I4', '23 Nov to 4 Dec'], ['I5', '7 to 18 Dec'], ['IP', '21 Dec to 8 Jan']].map(([name, dates], i) => ({ name, dates, bg: i === 0 ? '#f4f8fc' : i === 5 ? '#fafbfc' : 'transparent' }));
+    // In the colours of the Boards program board: a feature green, a feature with a dependency red, a capability blue,
+    // innovation and planning grey. The team keeps its colour in its lane head.
+    const feat = (ref, title, color, tint, dep, href) => {
+      const kind = ref === 'IP' ? ['#5e6168', '#f0f1f3'] : /^C-/.test(ref) ? ['#2b4c7e', '#e8eef7'] : dep ? ['#ab0000', '#fcedec'] : ['#538b28', '#d9eedd'];
+      return { ref, title, color: kind[0], tint: kind[1], ink: dep ? '#a30000' : ref === 'IP' ? '#3d4047' : /^C-/.test(ref) ? '#2b4c7e' : '#3d6b2a', dep: dep || '', href: href || '#' };
+    };
+    const F = { blue: ['#3669a5', '#eaf0f7'], grey: ['#5e6168', '#f0f1f3'], purple: ['#6b3fa0', '#f1ecf8'], green: ['#2e7d5b', '#e7f3ea'], teal: ['#1d6f7a', '#e3f1f3'] };
+    // Drag (9 November 2026, op-twin.js): a feature moves between the iterations of its own team; the store keeps the
+    // iteration and its last day as the due date, for the work item and every other board.
+    const ITER = [['I1', '23 Oct'], ['I2', '6 Nov'], ['I3', '20 Nov'], ['I4', '4 Dec'], ['I5', '18 Dec'], ['IP', '8 Jan']];
+    const row = (cells) => cells.map((list, i) => ({ bg: i === 0 ? '#f9fbfd' : 'transparent', iter: ITER[i][0], due: ITER[i][1],
+      features: list.map((f) => ({ ...f, wi: /^([A-Z]+-\d|#\d{5}$)/.test(f.ref) && f.ref !== 'IP' ? f.ref : '' })) }));
+    const arts = [
+      { key: 'workplace', name: 'Workplace ART', color: '#6b3fa0', href: 'PfReleaseTrain.dc.html', sub: 'Release train · RTE Jonas Weber · 2 teams', inSolution: true,
+        milestones: ['Release 16.5, 23 Oct', 'Go-live Lyon, 2 Nov', '', 'Steering, 30 Nov', 'PI demo, 18 Dec', 'PI planning 27.1'].map((text) => ({ text })),
+        teams: [
+          { name: 'Team Lyon', project: 'Scrum team · for Northwind rollout Lyon', color: '#3669a5', load: '42 of 48 points', cells: row([[feat('#58412', 'Nextcloud folders on rollout', ...F.blue, '', 'OpWorkPackageSplit.dc.html'), feat('#58440', 'OIDC client settings', ...F.blue)], [feat('#58390', 'Single sign-on, Keycloak', ...F.blue, 'Needs Core #58488')], [feat('F-61', 'Phase 3 sites', ...F.blue)], [feat('F-63', 'Mail archive link', ...F.blue)], [], [feat('IP', 'Hackathon and planning', ...F.grey)]]) },
+          { name: 'Team Core', project: 'Scrum team · OpenProject product', color: '#8a8f98', load: '51 of 50 points, over', cells: row([[feat('#58488', 'Board counts after filter', ...F.grey), feat('#58471', 'Release notes 16.5', ...F.grey)], [feat('#58502', 'Mail archive for work items', ...F.grey)], [feat('F-70', 'Burndown chart', ...F.grey)], [feat('F-71', 'WIP limits on boards', ...F.grey)], [feat('F-72', 'Quick filters', ...F.grey)], [feat('IP', 'Planning 27.1', ...F.grey)]]) }
+        ],
+        objectives: [['Lyon phase 2 live for 1,200 users', 'Team Lyon', 10, 'on track', false], ['Release 16.5 with SSO and folder links', 'Team Core', 9, '9', false], ['Burndown chart in Backlogs', 'Team Core', 7, 'in progress', false], ['WIP limits and quick filters on boards', 'Team Core', 5, 'planned', true]],
+        predict: 'Predictability so far 86 %. 1 dependency across teams: #58390 needs #58488 from Team Core.',
+        points: 214, burn: '30,10 82,34 134,52', burnLabel: 'Burndown of the Workplace ART: 214 points at the start, 150 left after one iteration',
+        burnNote: '150 of 214 points left after I1, a little ahead of the ideal line.' },
+      { key: 'identity', name: 'Identity ART', color: '#4a3f8f', href: '#', sub: 'Release train · RTE Lars Jensen · 1 team', inSolution: true,
+        milestones: ['', 'Realms for C-4, 6 Nov', '', '', '', 'PI planning 27.1'].map((text) => ({ text })),
+        teams: [
+          { name: 'Team Identity', project: 'Scrum team · federated sign-on', color: '#4a3f8f', load: '24 of 20 points, over in I2', cells: row([[feat('F-80', 'Realm template', ...F.purple)], [feat('F-81', 'District realms for C-4', ...F.purple, 'Team Lyon waits for it')], [feat('F-82', 'Realms, districts 1 to 4', ...F.purple)], [feat('F-83', 'Realms, districts 5 to 8', ...F.purple)], [feat('F-84', 'Realms, districts 9 to 11', ...F.purple)], [feat('IP', 'Planning 27.1', ...F.grey)]]) }
+        ],
+        objectives: [['Realms for the first districts (C-4)', 'Team Identity', 10, 'at risk', false], ['All 11 districts on one sign-on', 'Team Identity', 8, 'planned', true]],
+        predict: 'Predictability so far 78 %. Team Identity is over capacity in I2 and I3; moving half of C-6 to PI 27.1 is the scenario on Timelines.',
+        points: 98, burn: '30,10 82,40 134,60', burnLabel: '', burnNote: '78 of 98 points left after I1, behind the ideal line.' },
+      { key: 'citizen', name: 'Citizen ART', color: '#2e7d5b', href: '#', sub: 'Release train · RTE Henrik Vogel · label Citizen services', inSolution: false,
+        milestones: ['', 'Sprint 4 review, 23 Oct', 'Beta Flensburg, 13 Nov', '', 'Launch Kiel, 14 Dec', 'PI planning 27.1'].map((text) => ({ text })),
+        teams: [
+          { name: 'Team Kiel', project: 'Scrum team · for Website relaunch Kiel', color: '#8a63c4', load: 'flow load 6, limit 8', cells: row([[feat('#72101', 'New search on the homepage', ...F.purple)], [feat('#72110', 'Page templates', ...F.purple, 'Needs UX designer role')], [feat('F-140', 'Content migration 2', ...F.purple)], [feat('F-141', 'Accessibility pass', ...F.purple, 'Needs Flensburg F-90')], [feat('F-142', 'Launch', ...F.purple)], [feat('IP', 'Planning 27.1', ...F.grey)]]) },
+          { name: 'Team Flensburg', project: 'Scrum team · citizen portal', color: '#3f9a6b', load: '30 of 36 points', cells: row([[feat('#73012', 'Login on mobile Safari', ...F.green)], [feat('#73020', 'Accessibility audit', ...F.green)], [feat('F-90', 'Forms toolkit', ...F.green)], [feat('F-91', 'Beta feedback', ...F.green)], [], [feat('IP', 'Planning 27.1', ...F.grey)]]) }
+        ],
+        objectives: [['Kiel website live with new search', 'Team Kiel', 10, 'at risk', false], ['Portal beta in Flensburg', 'Team Flensburg', 8, 'on track', false], ['Accessible forms toolkit shared', 'Team Flensburg', 6, 'planned', true]],
+        predict: 'Predictability so far 74 %. 2 dependencies: an open UX designer role, and the forms toolkit for the Kiel accessibility pass.',
+        points: 132, burn: '30,10 82,44 134,62', burnLabel: 'Burndown of the Citizen ART: 132 points at the start, 104 left after one iteration',
+        burnNote: '104 of 132 points left after I1, behind the ideal line.' },
+      { key: 'grid', name: 'Grid ART', color: '#1d6f7a', href: '#', sub: 'Release train · RTE Jana Köhler · label Grid and infrastructure', inSolution: false,
+        milestones: ['', 'Phase 1 report, 30 Oct', '', 'Survey district 5, 27 Nov', '', 'PI planning 27.1'].map((text) => ({ text })),
+        teams: [
+          { name: 'Team Field', project: 'Scrum team · for Netzausbau Nord', color: '#1d8a99', load: '24 of 28 points', cells: row([[feat('#61204', 'Field survey, district 4', ...F.teal)], [feat('#61210', 'Phase 1 report', ...F.teal)], [feat('F-150', 'Survey district 5', ...F.teal)], [feat('F-151', 'Route planning', ...F.teal)], [feat('F-152', 'Permits', ...F.teal)], [feat('IP', 'Planning 27.1', ...F.grey)]]) },
+          { name: 'Team GIS', project: 'Scrum team · maps and cable data', color: '#1d6f7a', load: 'flow load 3, limit 4', cells: row([[feat('#61199', 'Map export cable layer', ...F.teal, '3 days late')], [feat('F-110', 'Outage map, first cut', ...F.teal)], [], [feat('F-111', 'Cable data import', ...F.teal, 'Waits for epic E-27')], [], [feat('IP', 'Planning 27.1', ...F.grey)]]) }
+        ],
+        objectives: [['Phase 1 report delivered', 'Team Field', 10, 'on track', false], ['Outage map in test', 'Team GIS', 7, 'planned', false]],
+        predict: 'Predictability so far 91 %. 1 dependency: cable data import waits for the Cable data platform epic.',
+        points: 96, burn: '30,10 82,36 134,56', burnLabel: 'Burndown of the Grid ART: 96 points at the start, 72 left after one iteration',
+        burnNote: '72 of 96 points left after I1, on the ideal line.' }
+    ].map((a) => ({
+      ...a,
+      objectives: a.objectives.map(([text, team, planned, actual, stretch]) => ({ text, team, planned, actual, stretch, ink: actual === 'at risk' ? '#a30000' : actual === 'on track' || /^\d/.test(actual) ? '#1e6b2a' : '#3d4047' }))
+    }));
+    // One program board (9 November 2026): the Workplace solution train first, with the capabilities it plans across
+    // its ARTs, then its ARTs one step in, then the trains outside it. A band names the train and carries its milestones.
+    const band = (name, sub, color, href, milestones, indent) => ({ isBand: true, isTeam: false, name, sub, color, href, cells: milestones,
+      rowStyle: 'display: grid; grid-template-columns: 190px repeat(6, minmax(0, 1fr)); border-top: 1px solid #e4e6ea; background: ' + (indent ? '#f9f8fd' : '#f5f6f8'),
+      headStyle: 'padding: 8px 14px 8px ' + (14 + indent * 14) + 'px; display: flex; flex-direction: column; gap: 1px; line-height: 1.3' });
+    const lane = (t, indent) => ({ ...t, isBand: false, isTeam: true,
+      rowStyle: 'display: grid; grid-template-columns: 190px repeat(6, minmax(0, 1fr)); border-top: 1px solid #eef0f3',
+      headStyle: 'padding: 10px 14px 10px ' + (14 + indent * 14) + 'px; display: flex; flex-direction: column; gap: 2px; line-height: 1.3' });
+    const CAP = ['#2b4c7e', '#e8eef7'];
+    const capabilities = { name: 'Capabilities', project: 'Workplace solution train · STE Maren Clausen', color: '#2b4c7e', load: 'C-4 to C-6, value stream Digital workplace',
+      cells: row([[feat('C-4', 'One sign-on, first districts', ...CAP)], [feat('C-4', 'Realms live, Lyon on SSO', ...CAP, 'Identity ART to Workplace ART')], [feat('C-5', 'Shared project folders', ...CAP)], [feat('C-6', 'District realms', ...CAP, 'Over capacity, see Timelines')], [feat('C-6', 'District realms', ...CAP)], [feat('IP', 'Solution demo, PI planning', ...F.grey)]]) };
+    const boardRows = [
+      band('Workplace solution train', 'Solution train · Workplace ART and Identity ART · label Digital workplace', '#2b4c7e', 'PfSolutionTrain.dc.html', ['', 'Realms for C-4, 6 Nov', '', '', 'Solution demo, 18 Dec', 'PI planning 27.1'].map((text) => ({ text })), 0),
+      lane(capabilities, 0),
+      ...arts.flatMap((a) => [band(a.name, a.sub, a.color, a.href, a.milestones, a.inSolution ? 1 : 0), ...a.teams.map((t) => lane(t, a.inSolution ? 1 : 0))])
+    ];
+    const allObjectives = arts.flatMap((a) => a.objectives.map((o) => ({ ...o, train: a.name })));
+    const burnLabel = 'PI burndown per train: ' + arts.map((a) => a.name + ' ' + a.points + ' points at the start').join(', ');
+    // Dependencies on the board: every card that needs something from another team or train, with its iteration.
+    const DS = { risk: ['At risk', '#fff4de', '#7a4f00'], late: ['Late', '#fcedec', '#a30000'] };
+    const deps = boardRows.filter((r) => r.isTeam).flatMap((r) => r.cells.flatMap((c) => c.features.filter((f) => f.dep).map((f) => ({ f, team: r.name, iter: c.iter, due: c.due }))))
+      .map(({ f, team, iter, due }) => { const st = /late|over/i.test(f.dep) ? 'late' : 'risk';
+        return { what: f.ref + ' ' + f.title, how: f.dep, who: team, when: iter + ', by ' + due, href: f.href, state: DS[st][0], style: 'display: inline-flex; padding: 1px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: ' + DS[st][1] + '; color: ' + DS[st][2] }; });
+    return { iterations, boardRows, allObjectives, arts, burnLabel, deps, depCount: String(deps.length) };
+  }
+}
+</script>
+</body>
+</html>

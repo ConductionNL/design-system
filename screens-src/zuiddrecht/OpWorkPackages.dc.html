@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OpenProject twin: work packages</title>
+<title>OpenProject twin: work items</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,23 +12,69 @@
 <style>
 body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
+.op-filter-btn[aria-expanded="true"]{background:#eaf0f7!important;border-color:#234a78!important}
+.op-view:hover{background:#eef0f3!important}
+.op-view[aria-pressed="true"]{background:#eaf0f7!important;color:#234a78!important;font-weight:600!important}
+.op-view:focus-visible,.op-filter-btn:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
 </style>
+<script>
+/* Work items, Filter: the button opens the filter panel. A saved view sets the filters it stands for; Apply turns
+   the filters into the Active chips and the count on the button; a chip's x, Clear all and Reset change them back.
+   Escape or a click outside closes the panel. */
+(function () {
+  function start() {
+    function panel() { return document.getElementById('wp-filter'); }
+    function btn() { return document.querySelector('.op-filter-btn'); }
+    function show(on) { panel().style.display = on ? 'block' : 'none'; btn().setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    function selects() { return Array.prototype.slice.call(document.querySelectorAll('.op-filter-val')); }
+    function set(map) { selects().forEach(function (s) { s.value = map[s.dataset.filter] || 'Any'; }); }
+    function chips() {
+      var on = selects().filter(function (s) { return s.value !== 'Any'; });
+      document.querySelector('.op-active-filters').innerHTML = on.map(function (s) {
+        var label = s.getAttribute('aria-label') + ': ' + s.value;
+        return '<span style="display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 12px;border-radius:15px;background:#eaf0f7;color:#234a78;font-weight:600">' + label + '<button type="button" class="op-chip-remove" data-filter="' + s.dataset.filter + '" aria-label="Remove filter: ' + label + '" style="width:22px;height:22px;border:0;border-radius:11px;background:transparent;color:#234a78;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span>';
+      }).join('') || '<span style="color:#5e6168">none</span>';
+      var count = document.querySelector('.op-filter-count');
+      count.textContent = on.length;
+      count.style.display = on.length ? 'inline-flex' : 'none';
+    }
+    function parse(str) { var m = {}; (str || '').split(';').forEach(function (p) { var kv = p.split('='); if (kv[0]) m[kv[0]] = kv[1]; }); return m; }
+    var applied = { status: 'open' };
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-filter-btn')) { var open = panel().style.display === 'none'; if (open) set(applied); show(open); return; }
+      var view = e.target.closest('.op-view');
+      if (view) {
+        Array.prototype.forEach.call(document.querySelectorAll('.op-view'), function (v) { v.setAttribute('aria-pressed', v === view ? 'true' : 'false'); });
+        set(parse(view.dataset.filters));
+        return;
+      }
+      if (e.target.closest('.op-filter-apply')) { applied = {}; selects().forEach(function (s) { if (s.value !== 'Any') applied[s.dataset.filter] = s.value; }); chips(); show(false); btn().focus(); return; }
+      if (e.target.closest('.op-filter-close')) { show(false); btn().focus(); return; }
+      if (e.target.closest('.op-filter-reset')) { set({ status: 'open' }); return; }
+      var rm = e.target.closest('.op-chip-remove');
+      if (rm) { delete applied[rm.dataset.filter]; set(applied); chips(); return; }
+      if (e.target.closest('.op-filter-clear')) { e.preventDefault(); applied = {}; set(applied); chips(); return; }
+      if (panel() && panel().style.display !== 'none' && !e.target.closest('#wp-filter')) show(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel() && panel().style.display !== 'none') { show(false); btn().focus(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </helmet>
-<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1360px">
-  <dc-import name="OpHeader" current="Work packages" hint-size="100%,68px"></dc-import>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1340px">
+  <dc-import name="OpHeader" current="Work items" hint-size="100%,68px"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
-    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Work packages" open="Work packages" current="All open" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Work items" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
         <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
-            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work packages</h1>
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work items</h1>
             <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
-              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>
-              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Create</button>
-            </div>
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>            </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><nav aria-label="Breadcrumb" style="font-size: 14px; color: #5e6168; display: flex; gap: 8px"><a href="OpHome.dc.html" style="color: #5e6168; text-decoration: none">Northwind rollout Voorbeeldzaken</a><span aria-hidden="true">/</span><span aria-current="page">Work packages</span></nav><span aria-hidden="true">·</span><span style="font-size: 14px">9 open, grouped by status</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168"><span style="font-size: 14px">9 open, grouped by status</span></div>
         </section>
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
           <button type="button" aria-pressed="true" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 0; background: #1b1c1d; color: #ffffff">All open<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #3d4047; color: #ffffff">9</span></button>
@@ -36,8 +82,40 @@ a{color:#3669a5}a:hover{color:#234a78}
           <button type="button" aria-pressed="false" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Due this week<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #e4e6ea; color: #3d4047">4</span></button>
           <button type="button" aria-pressed="false" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Closed<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #e4e6ea; color: #3d4047">1</span></button>
           <span style="flex: 1"></span>
-          <button type="button" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></svg>Filter<span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #3669a5; color: #ffffff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">1</span></button>
-          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">Group by<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Group by" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Status</option><option>Type</option><option>Assignee</option><option>Version</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
+          <span style="position: relative; display: inline-flex">
+          <button type="button" class="op-filter-btn" aria-expanded="false" aria-controls="wp-filter" aria-haspopup="dialog" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></svg>Filter<span class="op-filter-count" style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #3669a5; color: #ffffff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">1</span></button>
+          <div id="wp-filter" role="dialog" aria-label="Filter work items" style="display: none; position: absolute; top: 44px; right: 0; z-index: 30; width: 720px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18); overflow: hidden">
+            <div style="display: grid; grid-template-columns: 230px minmax(0, 1fr)">
+              <nav aria-label="Saved views" style="padding: 14px 12px; background: #fafbfc; border-right: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 12px">
+                <sc-for list="{{ views }}" as="g" hint-placeholder-count="4">
+                  <div style="display: flex; flex-direction: column; gap: 2px">
+                    <span style="padding: 0 8px 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ g.label }}</span>
+                    <sc-for list="{{ g.items }}" as="v" hint-placeholder-count="3">
+                      <button type="button" class="op-view" aria-pressed="{{ v.on }}" data-filters="{{ v.filters }}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 32px; padding: 0 8px; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: left; cursor: pointer">{{ v.name }}<span style="font-size: 12px; color: #5e6168">{{ v.count }}</span></button>
+                    </sc-for>
+                  </div>
+                </sc-for>
+                <button type="button" style="margin-top: auto; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; font: 600 13px 'Fira Sans', sans-serif; color: var(--sc-link, #3669a5); cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Save this view</button>
+              </nav>
+              <div style="padding: 14px 18px; display: flex; flex-direction: column; gap: 12px">
+                <span style="font-size: 14px; font-weight: 700">Filters</span>
+                <sc-for list="{{ filters }}" as="f" hint-placeholder-count="6">
+                  <label style="display: grid; grid-template-columns: 90px 110px minmax(0, 1fr); align-items: center; gap: 8px; font-size: 14px; color: #3d4047">{{ f.label }}
+                    <select aria-label="{{ f.label }}, how" style="height: 34px; padding: 0 6px; border: 1px solid #d6d9de; border-radius: var(--sc-radius, 6px); background: #ffffff; font: 400 13px 'Fira Sans', sans-serif; color: #3d4047"><option>{{ f.op }}</option><option>is not</option></select>
+                    <select class="op-filter-val" data-filter="{{ f.key }}" aria-label="{{ f.label }}" style="height: 34px; padding: 0 8px; border: 1px solid #828a95; border-radius: var(--sc-radius, 6px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"><sc-for list="{{ f.options }}" as="o" hint-placeholder-count="4"><option value="{{ o.v }}">{{ o.v }}</option></sc-for></select>
+                  </label>
+                </sc-for>
+                <div style="display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid #eef0f3">
+                  <button type="button" class="op-filter-reset" style="height: 36px; padding: 0 12px; border: 0; background: transparent; font: 600 14px 'Fira Sans', sans-serif; color: var(--sc-link, #3669a5); cursor: pointer">Reset</button>
+                  <span style="flex: 1"></span>
+                  <button type="button" class="op-filter-close" style="height: 36px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer">Cancel</button>
+                  <button type="button" class="op-filter-apply" style="height: 36px; padding: 0 14px; border: 1px solid var(--sc-action-deep, #234a78); border-radius: var(--sc-radius, 8px); background: var(--sc-action, #3669a5); font: 600 14px 'Fira Sans', sans-serif; color: #ffffff; cursor: pointer">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          </span>
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">Group by<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Group by" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Status</option><option>Type</option><option>Assignee</option><option>Release</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
           <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eef0f3">
             <button type="button" aria-pressed="true" aria-label="Table" title="Table" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; box-shadow: 0 1px 2px rgba(27,28,29,0.12)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></button>
             <button type="button" aria-pressed="false" aria-label="Board" title="Board" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14M15 5v14"></path></svg></button>
@@ -51,8 +129,8 @@ a{color:#3669a5}a:hover{color:#234a78}
             <input type="search" placeholder="Search subject or #id" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 38px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
           </form>
           <span style="color: #5e6168; margin-left: 6px">Active:</span>
-          <span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 12px; border-radius: 15px; background: #eaf0f7; color: #234a78; font-weight: 600">Status: open<button type="button" aria-label="Remove filter: Status: open" style="width: 22px; height: 22px; border: 0; border-radius: 11px; background: transparent; color: #234a78; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span>
-          <a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5)">Clear all</a>
+          <span class="op-active-filters" style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px"><span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 6px 0 12px; border-radius: 15px; background: #eaf0f7; color: #234a78; font-weight: 600">Status: open<button type="button" class="op-chip-remove" data-filter="status" aria-label="Remove filter: Status: open" style="width: 22px; height: 22px; border: 0; border-radius: 11px; background: transparent; color: #234a78; display: inline-flex; align-items: center; justify-content: center; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></span></span>
+          <a href="#" class="op-filter-clear" style="font-weight: 600; color: var(--sc-link, #3669a5)">Clear all</a>
         </div>
         <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
           <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
@@ -71,8 +149,8 @@ a{color:#3669a5}a:hover{color:#234a78}
                   <tr style="border-top: 1px solid #eef0f3; line-height: 20px">
                     <td style="padding: 12px 16px"><input type="checkbox" aria-label="Select #{{ r.id }}" style="width: 18px; height: 18px; margin: 0; display: block; accent-color: #3669a5"></td>
                     <td style="padding: 12px 16px; white-space: nowrap"><a href="{{ r.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ r.id }}</a></td>
-                    <td style="padding: 12px 16px; white-space: nowrap"><span style="display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ r.typeColor }}">{{ r.type }}</span></td>
                     <td style="padding: 12px 16px"><a href="{{ r.href }}" style="display: block; font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ r.subject }}</a></td>
+                    <td style="padding: 12px 16px; white-space: nowrap"><span style="display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ r.typeColor }}">{{ r.type }}</span></td>
                     <td style="padding: 12px 16px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: {{ r.fill }}; box-shadow: 0 0 0 2px {{ r.ring }}"></span>{{ r.status }}</span></td>
                     <td style="padding: 12px 16px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 10px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">{{ r.initials }}</span>{{ r.assignee }}</span></td>
                     <td style="padding: 12px 16px; white-space: nowrap; font-weight: {{ r.prioWeight }}">{{ r.priority }}</td>
@@ -89,28 +167,29 @@ a{color:#3669a5}a:hover{color:#234a78}
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1340}}'>
 class Component extends DCLogic {
   renderVals() {
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df', MILESTONE: '#35c53f' };
     const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'], 'closed': ['#dee2e6', '#adb5bd'] };
     const wps = [
-      [58440, 'TASK', 'Send OIDC client settings to the ministry', 'new', 'Tom Achterberg', 'normal', '16 Oct'],
+      [58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'new', 'Tom Achterberg', 'normal', '30 Oct'],
       [58441, 'TASK', 'Move kick-off to the afternoon', 'new', 'Olivia Brandt', 'normal', ''],
       [58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', 'Olivia Brandt', 'high', '13 Oct'],
-      [58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'in development', 'Tom Achterberg', 'normal', '30 Oct'],
+      [58440, 'TASK', 'Send OIDC client settings to Lyon', 'in development', 'Tom Achterberg', 'normal', '16 Oct'],
       [58231, 'BUG', 'Gantt PDF export drops trailing columns', 'in development', 'Priya Raman', 'high', '14 Oct'],
       [57990, 'EPIC', 'Release 16.5 scope', 'in review', 'Olivia Brandt', 'normal', '23 Oct'],
       [58390, 'FEATURE', 'Single sign-on through Keycloak', 'in review', 'Tom Achterberg', 'normal', '23 Oct'],
       [58102, 'BUG', 'Folder link breaks on rename', 'on hold', 'Priya Raman', 'normal', ''],
       [58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', 'Olivia Brandt', 'normal', '16 Oct']
     ];
-    const cols = ['ID', 'Type', 'Subject', 'Status', 'Assignee', 'Priority', 'Due date'].map((label) => ({ label, caret: label === 'ID' ? '#5e6168' : '#828a95' }));
+    const cols = ['ID', 'Subject', 'Type', 'Status', 'Assignee', 'Priority', 'Due date'].map((label) => ({ label, caret: label === 'ID' ? '#5e6168' : '#828a95' }));
+    // New first, with #58412 at the top of the list; it opens in the split view (OpWorkPackageSplit).
     const order = ['new', 'in development', 'in review', 'on hold', 'needs clarification'];
     const groups = order.map((s) => {
       const rows = wps.filter((w) => w[3] === s).map(([id, type, subject, status, assignee, priority, due]) => ({
         id, type, subject, status, assignee, priority, due,
-        href: id === 58412 ? 'OpWorkPackage.dc.html' : '#',
+        href: id === 58412 ? 'OpWorkPackageSplit.dc.html' : '#',
         typeColor: TYPE[type], fill: STATUS[status][0], ring: STATUS[status][1],
         initials: assignee.split(' ').map((w) => w[0]).join(''),
         prioWeight: priority === 'high' ? 600 : 400,
@@ -118,7 +197,23 @@ class Component extends DCLogic {
       }));
       return { title: s.charAt(0).toUpperCase() + s.slice(1), count: rows.length, fill: STATUS[s][0], ring: STATUS[s][1], rows };
     });
-    return { cols, groups };
+    // Filter: the saved views (once a list under Work items in the project menu) and the filters they set.
+    // data-filters is "key=value;key=value"; a filter not named is Any.
+    const views = [
+      ['Default', [['All open', 9, 'status=open', true], ['Latest activity', 9, 'status=open'], ['Recently created', 10, ''], ['Overdue', 2, 'status=open;due=overdue']]],
+      ['Favourites', [['Milestones', 1, 'type=Milestone']]],
+      ['Public', [['Created by me', 5, ''], ['Assigned to me', 4, 'status=open;assignee=Me']]],
+      ['Private', [['Tasks', 4, 'status=open;type=Task']]]
+    ].map(([label, items]) => ({ label, items: items.map(([name, count, filters, on]) => ({ name, count, filters, on: on ? 'true' : 'false' })) }));
+    const filters = [
+      ['status', 'Status', 'is', ['open', 'Any', 'new', 'in development', 'in review', 'on hold', 'needs clarification', 'closed']],
+      ['type', 'Type', 'is', ['Any', 'Task', 'Feature', 'Bug', 'Epic', 'Milestone']],
+      ['assignee', 'Assignee', 'is', ['Any', 'Me', 'Tom Achterberg', 'Priya Raman']],
+      ['priority', 'Priority', 'is', ['Any', 'high', 'normal', 'low']],
+      ['due', 'Due date', 'is', ['Any', 'overdue', 'this week', 'next week', 'none']],
+      ['release', 'Release', 'is', ['Any', '16.5', '16.6']]
+    ].map(([key, label, op, options]) => ({ key, label, op, options: options.map((v) => ({ v })) }));
+    return { cols, groups, views, filters };
   }
 }
 </script>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: goal G-1 opened beside the work items of the portfolio Digital Schleswig-Holstein, filtered on the value stream Digital workplace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-vg-row:hover{background:#fafbfc}
+.op-vg-fold{cursor:pointer}
+.op-vg-fold:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-vg-fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+</style>
+<script>
+/* Goal panel: the chevron on an item in Underlying work items folds everything below it (its descendants carry its
+   id in data-path). */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var f = e.target.closest('.op-vg-fold');
+      if (!f) return;
+      f.setAttribute('aria-expanded', f.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
+      var folded = Array.prototype.filter.call(document.querySelectorAll('.op-vg-fold'), function (b) { return b.getAttribute('aria-expanded') === 'false'; }).map(function (b) { return b.dataset.id; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-path]'), function (r) {
+        var path = r.dataset.path ? r.dataset.path.split(' ') : [];
+        r.style.display = path.some(function (p) { return folded.indexOf(p) !== -1; }) ? 'none' : 'flex';
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1616px">
+  <dc-import name="OpHeader" current="Work items" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" show="Delivery|Team planner" active="Work items" project="Digital Schleswig-Holstein" kind="Portfolio" count="21" links="Overview=PfPortfolioPage.dc.html|Work items=PfPortfolioWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html|Roadmaps=PfPortfolioRoadmaps.dc.html|Budgets=PfPortfolioBudgets.dc.html|PI planner=PfPortfolioPiPlanning.dc.html|Wiki=PfWaysOfWorkingDw.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1586px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; gap: 20px; align-items: flex-start; box-sizing: border-box; width: 100%">
+        <section aria-label="Work items" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 0">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work items</h1>
+            <span style="margin-top: 6px; font-size: 15px; line-height: 22px; color: #5e6168">17 work items of the portfolio, children under their parent</span>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table style="border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 15px; line-height: 20px">
+              <colgroup><col style="width: 84px"><col style="width: 108px"><col><col style="width: 160px"></colgroup>
+              <thead>
+                <tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 12px 16px; font-size: 14px; font-weight: 600">ID</th><th scope="col" style="padding: 12px 16px; font-size: 14px; font-weight: 600">Type</th><th scope="col" style="padding: 12px 16px; font-size: 14px; font-weight: 600">Subject</th><th scope="col" style="padding: 12px 16px; font-size: 14px; font-weight: 600">Status</th></tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+                  <tr style="border-top: 1px solid #eef0f3; background: #f5f6f8"><th scope="rowgroup" colspan="4" style="padding: 8px 16px; text-align: left; font-size: 13px; font-weight: 700; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 10px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: {{ g.color }}"></span>{{ g.title }}<span style="font-weight: 400; color: #5e6168">{{ g.count }}</span></span></th></tr>
+                  <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="5">
+                    <tr class="op-vg-row" aria-current="{{ r.current }}" style="border-top: 1px solid #eef0f3; background: {{ r.bg }}">
+                      <td style="padding: 11px 16px; white-space: nowrap; box-shadow: {{ r.edge }}"><a href="{{ r.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.id }}</a></td>
+                      <td style="padding: 11px 16px; white-space: nowrap"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ r.typeColor }}">{{ r.type }}</span></td>
+                      <td style="padding: 11px 16px; overflow: hidden"><a href="{{ r.href }}" title="{{ r.subject }}" style="display: block; padding-left: {{ r.indent }}; font-size: 15px; font-weight: {{ r.weight }}; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.subject }}</a></td>
+                      <td style="padding: 11px 16px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="flex: none; display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: {{ r.fill }}; box-shadow: 0 0 0 2px {{ r.ring }}"></span>{{ r.status }}</span></td>
+                    </tr>
+                  </sc-for>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>17 of 17</span><span>1 open in the side panel</span></div>
+          </div>
+        </section>
+
+        <aside aria-label="Goal G-1" style="flex: 0 0 480px; width: 480px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); box-sizing: border-box; display: flex; flex-direction: column">
+          <div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6b3fa0">Goal</span><a href="PfPortfolioGoalFull.dc.html" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">G-1</a>
+              <span style="padding: 0 6px; border-radius: 8px; background: #f1ecf8; font-size: 11px; font-weight: 700; color: #4a3f8f">main goal</span>
+              <span style="flex: 1"></span>
+              <a href="PfPortfolioGoalFull.dc.html" style="{{ btnSmall }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path></svg>Full view</a>
+              <a href="PfPortfolioWorkItems.dc.html" aria-label="Close the work item panel" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; box-sizing: border-box; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></a>
+            </div>
+            <h2 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25">Digital sovereignty</h2>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+              <button type="button" aria-haspopup="listbox" aria-label="Status: in development, change" style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 0; border-radius: var(--sc-radius, 8px); background: #66d9e8; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">in development<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <span style="font-size: 13px; color: #5e6168">Digital Schleswig-Holstein · 2026 to 2027</span>
+            </div>
+            <dc-import name="OpTabs" hint-size="0,0"></dc-import><div role="tablist" data-reorder="work-item" aria-label="Work item sections" style="display: flex; gap: 4px; border-bottom: 1px solid #828a95; padding: 0 4px; margin-top: 6px">
+              <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ t.selected }}" style="{{ t.style }}">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ true }}"><span style="padding: 0 6px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #e4e6ea; color: #3d4047">{{ t.count }}</span></sc-if></button></sc-for>
+            </div>
+          </div>
+          <div role="tabpanel" aria-label="Overview" style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+            <p style="margin: 0">Civil servants of the state work on open, self-hosted software: OpenProject, Nextcloud, mail and video in one workplace, with no new proprietary licences. Digital workplace owns this goal; Citizen services contributes through sign-on.</p>
+
+            <section aria-labelledby="vg-kr" style="display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid #eef0f3">
+              <h3 id="vg-kr" style="{{ h3 }}">Key results</h3>
+              <sc-for list="{{ krs }}" as="k" hint-placeholder-count="2">
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 14px"><span><span style="font-weight: 600; color: #6b3fa0">{{ k.id }}</span> {{ k.text }}</span><span style="flex: none; font-weight: 700">{{ k.now }}</span></div>
+                  <span style="display: block; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ k.pct }}; height: 100%; background: {{ k.bar }}"></span></span>
+                </div>
+              </sc-for>
+            </section>
+
+            <section aria-labelledby="vg-tree" style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #eef0f3">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 id="vg-tree" style="{{ h3 }}">Underlying work items<span style="{{ pill }}">{{ treeCount }}</span></h3><button type="button" style="height: 30px; padding: 0 10px; border: 0; background: transparent; font: 600 13px 'Fira Sans', sans-serif; color: var(--sc-link, #3669a5); cursor: pointer">+ Child</button></div>
+              <div style="display: flex; flex-direction: column; border: 1px solid #eef0f3; border-radius: var(--sc-radius, 8px); overflow: hidden">
+                <sc-for list="{{ tree }}" as="n" hint-placeholder-count="7">
+                  <div data-path="{{ n.path }}" style="display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 10px 4px {{ n.indent }}; border-top: {{ n.edge }}; font-size: 14px">
+                    <sc-if value="{{ n.hasKids }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-vg-fold" data-id="{{ n.id }}" aria-expanded="true" aria-label="{{ n.foldLabel }}" style="flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
+                    <sc-if value="{{ n.leaf }}" hint-placeholder-val="{{ true }}"><span style="flex: none; width: 22px"></span></sc-if>
+                    <span style="flex: none; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ n.typeColor }}">{{ n.type }}</span>
+                    <a href="{{ n.href }}" style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ n.id }}</a>
+                    <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ n.subject }}</span><span style="font-size: 12px; color: #5e6168">{{ n.meta }}</span></span>
+                    <span title="{{ n.status }}" style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ n.fill }}; box-shadow: 0 0 0 2px {{ n.ring }}"></span>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+
+            <section aria-labelledby="vg-rel" style="display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid #eef0f3">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 id="vg-rel" style="{{ h3 }}">Dependencies<span style="{{ pill }}">{{ relCount }}</span></h3><button type="button" style="height: 30px; padding: 0 10px; border: 0; background: transparent; font: 600 13px 'Fira Sans', sans-serif; color: var(--sc-link, #3669a5); cursor: pointer">+ Relation</button></div>
+              <sc-for list="{{ relations }}" as="d" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--sc-radius, 8px); background: {{ d.bg }}; border-left: 3px solid {{ d.line }}">
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px"><a href="{{ d.fromHref }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ d.from }}</a><span style="padding: 0 6px; border-radius: 8px; background: #ffffff; font-size: 12px; font-weight: 700; color: {{ d.ink }}">{{ d.kind }}</span><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ d.to }}</a></span>
+                  <span style="font-size: 14px; font-weight: 600">{{ d.subject }}</span>
+                  <span style="font-size: 12px; color: {{ d.noteInk }}">{{ d.note }}</span>
+                </div>
+              </sc-for>
+            </section>
+
+            <section aria-labelledby="vg-details" style="display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid #eef0f3">
+              <h3 id="vg-details" style="{{ h3 }}">Details</h3>
+              <dl style="margin: 0; display: grid; grid-template-columns: 124px 1fr; gap: 8px 12px; font-size: 14px">
+                <sc-for list="{{ details }}" as="a" hint-placeholder-count="5"><dt style="color: #5e6168">{{ a.label }}</dt><dd style="margin: 0; font-weight: 600">{{ a.value }}</dd></sc-for>
+              </dl>
+            </section>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1616}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Goal G-1 opened in the side panel beside the work items of the portfolio Digital Schleswig-Holstein, filtered on the value stream Digital workplace. The panel shows the
+    // key results, every work item under the goal (key results, the epics that serve them and their features) and the
+    // dependencies of that work, inside and outside this portfolio.
+    const TYPE = { GOAL: '#6b3fa0', 'KEY RESULT': '#8a63c4', EPIC: '#005b77', FEATURE: '#538b28', RISK: '#c92a2a' };
+    const STATUS = {
+      'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'],
+      'needs clarification': ['#fcc2d7', '#f977a6'], 'closed': ['#dee2e6', '#adb5bd'],
+      'owned': ['#ffc078', '#ff9d2e'], 'mitigated': ['#d3f9d8', '#8ff09c']
+    };
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    // The list on the left: the same work items as the portfolio's work items page.
+    const list = [
+      ['goal', 'G-1', 'GOAL', 'Digital sovereignty', 'in development', 0],
+      ['goal', 'KR-1.1', 'KEY RESULT', '2,000 civil servants on the open workplace', 'in development', 1],
+      ['goal', 'KR-1.2', 'KEY RESULT', 'No new proprietary licences in 2026', 'closed', 1],
+      ['goal', 'G-2', 'GOAL', 'Citizens online first', 'in development', 0],
+      ['goal', 'KR-2.2', 'KEY RESULT', 'One sign-on for staff of all 11 districts', 'in development', 1],
+      ['goal', 'G-4', 'GOAL', 'Work smarter with less', 'new', 0],
+      ['goal', 'KR-4.1', 'KEY RESULT', 'Find any document in under 30 seconds', 'new', 1],
+      ['epic', 'E-19', 'EPIC', 'Release 16.5', 'in development', 0],
+      ['epic', '#58412', 'FEATURE', 'Nextcloud folders on rollout', 'new', 1],
+      ['epic', '#58390', 'FEATURE', 'Single sign-on through Keycloak', 'in review', 1],
+      ['epic', 'E-22', 'EPIC', 'Nextcloud folders for every project', 'new', 0],
+      ['epic', 'E-28', 'EPIC', 'Federated sign-on for all municipalities', 'needs clarification', 0],
+      ['epic', 'F-120', 'FEATURE', 'Federation with the district Keycloaks', 'new', 1],
+      ['epic', 'E-31', 'EPIC', 'AI search across projects', 'new', 0],
+      ['epic', 'E-12', 'EPIC', 'Gantt export rewrite', 'closed', 0],
+      ['risk', 'R-3', 'RISK', 'Team Core is over its points in I1', 'owned', 0],
+      ['risk', 'R-5', 'RISK', 'District Keycloaks run different versions', 'mitigated', 0]
+    ].map(([kind, id, type, subject, status, depth]) => {
+      const open = id === 'G-1';
+      return {
+        kind, id, type, subject, status: cap(status), fill: STATUS[status][0], ring: STATUS[status][1], typeColor: TYPE[type],
+        indent: depth ? '18px' : '0', weight: depth ? 500 : 600, current: open ? 'true' : 'false',
+        bg: open ? '#eaf0f7' : '#ffffff', edge: open ? 'inset 3px 0 0 #3669a5' : 'none',
+        href: open ? 'PfPortfolioGoal.dc.html' : id === '#58412' ? 'OpWorkPackageSplit.dc.html' : '#'
+      };
+    });
+    const groups = [['goal', 'Strategic goals and key results', '#6b3fa0'], ['epic', 'Epics and features', '#005b77'], ['risk', 'Risks of PI 26.4', '#c92a2a']]
+      .map(([kind, title, color]) => { const rows = list.filter((r) => r.kind === kind); return { title, color, rows, count: rows.length }; });
+    const krs = [['KR-1.1', '2,000 civil servants on the open workplace', 1240, 2000, '1,240 of 2,000'], ['KR-1.2', 'No new proprietary licences in 2026', 1, 1, 'met']]
+      .map(([id, text, now, target, label]) => ({ id, text, now: label, pct: Math.round(now / target * 100) + '%', bar: now >= target ? '#2f9e44' : '#3669a5' }));
+    // Underlying work items: [id, type, subject, status, meta, path of ancestors below G-1]
+    const nodes = [
+      ['KR-1.1', 'KEY RESULT', '2,000 civil servants on the open workplace', 'in development', 'Olivia Brandt · Workplace ART', []],
+      ['E-19', 'EPIC', 'Release 16.5', 'in development', 'Workplace ART · PI 26.4', ['KR-1.1']],
+      ['#58412', 'FEATURE', 'Nextcloud folders on rollout', 'new', 'Team Lyon · I1', ['KR-1.1', 'E-19']],
+      ['#58390', 'FEATURE', 'Single sign-on through Keycloak', 'in review', 'Team Lyon · I2', ['KR-1.1', 'E-19']],
+      ['E-22', 'EPIC', 'Nextcloud folders for every project', 'new', 'Workplace ART · PI 27.1', ['KR-1.1']],
+      ['KR-1.2', 'KEY RESULT', 'No new proprietary licences in 2026', 'closed', 'Anke Petersen', []],
+      ['E-12', 'EPIC', 'Gantt export rewrite', 'closed', 'Workplace ART · PI 26.3', ['KR-1.2']]
+    ];
+    const tree = nodes.map(([id, type, subject, status, meta, path], i) => {
+      const hasKids = nodes.some((n) => n[5][n[5].length - 1] === id);
+      return {
+        id, type, subject, meta, status: cap(status), fill: STATUS[status][0], ring: STATUS[status][1], typeColor: TYPE[type],
+        path: path.join(' '), indent: (10 + path.length * 20) + 'px', edge: i ? '1px solid #eef0f3' : '0',
+        hasKids, leaf: !hasKids, foldLabel: 'Fold ' + id, href: id === '#58412' ? 'OpWorkPackageSplit.dc.html' : '#'
+      };
+    });
+    // Dependencies of the work under this goal: [from, relation, to, subject of to, note, tone]
+    const TONE = { block: ['#fcedec', '#c92a2a', '#a30000'], wait: ['#fff4de', '#e8a33d', '#7a4f00'], info: ['#f5f6f8', '#b3b8bf', '#3d4047'] };
+    const relations = [
+      ['#58390', 'blocked by', '#58488', 'Board counts after a filter', 'Team Core, OpenProject core · in development, due in I1', 'block'],
+      ['KR-1.1', 'requires', 'KR-2.2', 'One sign-on for staff of all 11 districts', 'Goal G-2, Identity ART · 3 of 11 districts, at risk', 'wait'],
+      ['E-22', 'follows', 'E-19', 'Release 16.5', 'Starts when Release 16.5 is done, 23 October', 'info'],
+      ['G-1', 'relates to', 'G-4', 'Work smarter with less', 'Shares the open workplace with AI search (E-31)', 'info']
+    ].map(([from, kind, to, subject, note, tone]) => ({
+      from, kind, to, subject, note, fromHref: from === '#58390' ? '#' : '#',
+      bg: TONE[tone][0], line: TONE[tone][1], ink: TONE[tone][2], noteInk: tone === 'block' ? '#a30000' : '#5e6168'
+    }));
+    const details = [['Owner', 'Anke Petersen'], ['Accountable', 'Olivia Brandt'], ['Portfolio', 'Digital Schleswig-Holstein'], ['Value stream', 'Digital workplace'], ['Horizon', '2026 to 2027'], ['Review', 'Every PI, next on 18 December']]
+      .map(([label, value]) => ({ label, value }));
+    const tabBase = "display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 34px; padding: 8px 10px; margin-bottom: -1px; border: 1px solid #828a95; border-bottom: none; border-radius: var(--sc-radius, 8px) var(--sc-radius, 8px) 0 0; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; background: #eef0f3; white-space: nowrap; ";
+    const tabs = [['Overview', ''], ['Activity', 8], ['Files', 1], ['Relations', relations.length]].map(([label, count]) => {
+      const on = label === 'Overview';
+      return { label, count, hasCount: count !== '', selected: on ? 'true' : 'false', style: tabBase + (on ? 'background: #ffffff; border-bottom: 1px solid #ffffff; font-weight: 700;' : '') };
+    });
+    return {
+      groups, krs, tree, relations, details, tabs, treeCount: tree.length, relCount: relations.length,
+      h3: 'margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168; display: inline-flex; align-items: center',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center',
+      btnSmall: "display: inline-flex; align-items: center; gap: 8px; height: 34px; box-sizing: border-box; padding: 0 12px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; text-decoration: none"
+    };
+  }
+}
+</script>
+</body>
+</html>

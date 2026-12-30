@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: requests for new work, scored and approved</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-req{cursor:pointer}
+.op-req:hover{border-color:#828a95!important}
+.op-req[aria-pressed="true"]{border-color:#3669a5!important;box-shadow:0 0 0 1px #3669a5}
+.op-req:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+</style>
+<script>
+/* Requests: a card opens its request with the form and the scoring on the right. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest('.op-req');
+      if (!c) return;
+      document.querySelectorAll('.op-req').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+      document.querySelectorAll('.op-req-detail').forEach(function (d) { d.style.display = d.dataset.id === c.dataset.id ? 'flex' : 'none'; });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1280px">
+  <dc-import name="OpHeader" current="Portfolios" hint-size="100%,68px"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <span style="font-size: 13px; color: #5e6168"><a href="PfPortfolios.dc.html" style="color: var(--sc-link, #3669a5); text-decoration: none">Portfolios</a> / Requests</span>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Requests</h1>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <dc-import name="OpFilter" facets="Portfolio=Digital Schleswig-Holstein,Customer rollouts|Kind=Project,Epic" hint-size="96px,40px"></dc-import>
+          <a href="PfDecisions.dc.html" style="{{ btnSecondary }}">Decisions</a>
+          <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New request</button>
+        </div>
+      </div>
+      <span style="color: #5e6168; max-width: 900px">New work starts as a request: a project for a classic portfolio or an epic with a value stream label for a train. The portfolio manager scores it with WSJF (business value, time criticality and risk reduction, divided by job size), and when it is ready the request goes to Decisions for the portfolio owner or the portfolio board.</span>
+    </section>
+
+    <div style="display: flex; gap: 20px; align-items: flex-start">
+      <div style="flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+        <sc-for list="{{ columns }}" as="col" hint-placeholder-count="5">
+          <section aria-label="{{ col.name }}" style="display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--sc-radius-lg, 10px); background: #eceef1; min-height: 420px">
+            <span style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #3d4047"><span>{{ col.name }}</span><span>{{ col.count }}</span></span>
+            <sc-for list="{{ col.cards }}" as="c" hint-placeholder-count="2">
+              <button type="button" class="op-req" data-id="{{ c.id }}" aria-pressed="{{ c.pressed }}" data-filter-row data-f-portfolio="{{ c.portfolio }}" data-f-kind="{{ c.kind }}" style="display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 10px 12px; border: 1px solid #d6d9de; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+                <span style="display: flex; justify-content: space-between; gap: 6px; font-size: 12px"><strong style="color: var(--sc-link, #3669a5)">{{ c.id }}</strong><span style="{{ c.kindStyle }}">{{ c.kind }}</span></span>
+                <strong style="font-size: 14px; line-height: 1.3">{{ c.name }}</strong>
+                <span style="font-size: 12px; color: #5e6168">{{ c.portfolio }}</span>
+                <span style="font-size: 12px; color: {{ c.scoreInk }}; font-weight: 700">{{ c.score }}</span>
+              </button>
+            </sc-for>
+          </section>
+        </sc-for>
+      </div>
+
+      <div style="flex: 0 0 400px; display: flex; flex-direction: column">
+        <sc-for list="{{ requests }}" as="r" hint-placeholder-count="1">
+          <aside class="op-req-detail" data-id="{{ r.id }}" aria-label="{{ r.id }} {{ r.name }}" style="display: {{ r.display }}; flex-direction: column; gap: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px">
+            <span style="display: flex; flex-direction: column; gap: 4px"><span style="{{ r.kindStyle }}">{{ r.kind }} · {{ r.id }}</span><h2 style="margin: 0; font-size: 19px; font-weight: 700; line-height: 1.3">{{ r.name }}</h2><span style="font-size: 13px; color: #5e6168">{{ r.portfolio }} · asked by {{ r.by }} · {{ r.stage }}</span></span>
+            <dl style="margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 6px 12px; font-size: 14px">
+              <sc-for list="{{ r.form }}" as="f" hint-placeholder-count="5"><dt style="color: #5e6168">{{ f.label }}</dt><dd style="margin: 0">{{ f.value }}</dd></sc-for>
+            </dl>
+            <div style="display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Scoring, WSJF</span>
+              <sc-for list="{{ r.scores }}" as="s" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 10px; font-size: 14px"><span style="flex: 1">{{ s.label }}</span><span style="display: inline-flex; gap: 2px">
+                <sc-for list="{{ s.dots }}" as="d" hint-placeholder-count="10"><span style="{{ d }}"></span></sc-for></span><strong style="width: 22px; text-align: right">{{ s.value }}</strong></span></sc-for>
+              <span style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #eef0f3; font-size: 14px"><span>{{ r.formula }}</span><strong style="color: #234a78">{{ r.wsjf }}</strong></span>
+            </div>
+            <div style="padding: 10px 14px; border-radius: var(--sc-radius, 8px); background: #f5f6f8; font-size: 14px"><strong>Next.</strong> {{ r.next }}</div>
+            <span style="display: flex"><a href="{{ r.actionHref }}" style="{{ btnPrimary }}">{{ r.action }}</a></span>
+          </aside>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Requests (intake), opened from Portfolios and Decisions: new projects and epics on a board from New to Approved or
+    // Rejected. Each is scored with WSJF; when ready it goes to Decisions. REQ-8 (Malmo Energi) waits for Olivia there.
+    const COLS = ['New', 'Scoring', 'Ready for decision', 'Approved', 'Rejected'];
+    const KIND = { Project: ['#fbf3e4', '#7a4f00'], Epic: ['#e3f1f3', '#1d5e66'] };
+    // [id, name, kind, portfolio, by, column, scores [bv, tc, rr, size] or null, form, next, action, href]
+    const R = [
+      ['REQ-12', 'Grid portal for Stadtwerke Kassel', 'Project', 'Customer rollouts', 'Jana Köhler', 'New', null, [['Problem', 'Field staff cannot see the cable data on site'], ['Users', 'About 60'], ['Budget asked', 'Not known yet'], ['Wanted from', 'Spring 2027']], 'Ask Jana for the budget and the sponsor before scoring.', 'Ask for details', '#'],
+      ['REQ-11', 'Find any document in under 30 seconds', 'Epic', 'Digital Schleswig-Holstein', 'Anke Petersen', 'New', null, [['Problem', 'Staff search several archives'], ['Goal', 'G-4, KR-4.1'], ['Budget asked', 'Share of the lean budget'], ['Wanted from', 'PI 27.2']], 'Score it at the next portfolio sync; it depends on Records archive migration.', 'Start scoring', '#'],
+      ['REQ-10', 'Public outage map', 'Epic', 'Digital Schleswig-Holstein', 'Maren Clausen', 'Scoring', [6, 4, 5, 5], [['Problem', 'Citizens call the hotline during outages'], ['Goal', 'G-3, KR-3.2'], ['Budget asked', '€ 38k of the lean budget'], ['Wanted from', 'PI 27.1']], 'Waits for the cable data import of Team GIS; score time criticality again in December.', 'Finish scoring', '#'],
+      ['REQ-9', 'Book appointments online', 'Epic', 'Digital Schleswig-Holstein', 'Jens Hansen', 'Ready for decision', [8, 8, 5, 5], [['Problem', '214 votes on the service desk'], ['Goal', 'G-2, KR-2.1'], ['Budget asked', '€ 45k, under the guardrail'], ['Wanted from', 'PI 27.1']], 'Under the € 50k guardrail, so the epic owner may start it: plan it at PI planning 27.1.', 'Open PI planning', 'PfPiPlanning.dc.html'],
+      ['REQ-8', 'Malmo Energi pilot', 'Project', 'Customer rollouts', 'Olivia Brandt', 'Ready for decision', [8, 5, 4, 5], [['Problem', 'Malmo Energi wants OpenProject and Nextcloud for 120 users'], ['Users', '120'], ['Budget asked', '€ 86k, fixed'], ['Wanted from', '1 February 2027'], ['Sponsor', 'Malmo Energi, IT director']], 'Ask for changes: the brief has no business case yet. Approve once Malmo confirms the budget.', 'Open in Decisions', 'PfDecisions.dc.html'],
+      ['REQ-6', 'Website relaunch Kiel', 'Project', 'Customer rollouts', 'Olivia Brandt', 'Approved', [7, 6, 3, 5], [['Approved', '14 August by the portfolio board'], ['Budget', '€ 140k, fixed']], 'Running as a project since August.', 'Open the project', 'PfProjects.dc.html'],
+      ['REQ-5', 'Chat app for the districts', 'Epic', 'Digital Schleswig-Holstein', 'Jens Hansen', 'Rejected', [3, 2, 1, 8], [['Rejected', '2 July by the portfolio board'], ['Reason', 'Nextcloud Talk covers the need']], 'Closed.', 'Open in the decision log', 'PfDecisions.dc.html']
+    ];
+    const wsjf = (s) => s ? Math.round((s[0] + s[1] + s[2]) / s[3] * 10) / 10 : null;
+    const kindStyle = (k) => 'padding: 0 7px; border-radius: 8px; font-size: 11px; font-weight: 700; background: ' + KIND[k][0] + '; color: ' + KIND[k][1];
+    const dot = (on) => 'display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: ' + (on ? '#3669a5' : '#e4e6ea');
+    const SEL = 'REQ-8';
+    const columns = COLS.map((name) => {
+      const cards = R.filter((r) => r[5] === name).map(([id, rname, kind, portfolio, , , s]) => ({ id, name: rname, kind, portfolio, kindStyle: kindStyle(kind), pressed: id === SEL ? 'true' : 'false',
+        score: s ? 'WSJF ' + wsjf(s) : 'not scored', scoreInk: s ? '#234a78' : '#5e6168' }));
+      return { name, cards, count: String(cards.length) };
+    });
+    const requests = R.map(([id, name, kind, portfolio, by, stage, s, form, next, action, actionHref]) => ({
+      id, name, kind, portfolio, by, stage, next, action, actionHref, kindStyle: kindStyle(kind), display: id === SEL ? 'flex' : 'none',
+      form: form.map(([label, value]) => ({ label, value })),
+      scores: s ? [['Business value', s[0]], ['Time criticality', s[1]], ['Risk reduction', s[2]], ['Job size', s[3]]].map(([label, value]) => ({ label, value: String(value), dots: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => dot(k <= value)) })) : [],
+      formula: s ? '(' + s[0] + ' + ' + s[1] + ' + ' + s[2] + ') / ' + s[3] : 'Not scored yet', wsjf: s ? String(wsjf(s)) : '-'
+    }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      columns, requests,
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

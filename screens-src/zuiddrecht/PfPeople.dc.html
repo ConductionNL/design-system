@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: people, their profiles and roles</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-pp-row:hover{background:#fafbfc}
+.op-pp-row:focus-visible{outline:2px solid #3669a5;outline-offset:-2px}
+.op-pp-chip{height:32px;padding:0 12px;border:1px solid #d6d9de;border-radius:16px;background:#ffffff;color:#3d4047;font:600 13px 'Fira Sans',sans-serif;cursor:pointer}
+.op-pp-chip[aria-pressed="true"]{background:#234a78;border-color:#234a78;color:#ffffff}
+.op-pp-chip:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-sv{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #d5d9de;border-radius:16px;background:#ffffff;font:700 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer}
+.op-sv span{font-size:12px;font-weight:700;padding:0 6px;border-radius:9px;background:#eef0f3;color:#3d4047}
+.op-sv[aria-pressed="true"]{background:#234a78;border-color:#234a78;color:#ffffff}
+.op-sv[aria-pressed="true"] span{background:rgba(255,255,255,0.2);color:#ffffff}
+.op-team-member:hover{border-color:#b3b8bf!important}
+</style>
+<script>
+/* People: a row opens that person's profile below the table (click, Enter or Space); the chips filter the rows on
+   data-tags. Sorting comes from OpSort. */
+(function () {
+  // My role from the account menu (People#my-role) opens that tab.
+  function myRole() { if (location.hash === '#my-role') { var t = document.getElementById('tab-role'); if (t) t.click(); } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(myRole, 0); }); else setTimeout(myRole, 0);
+  window.addEventListener('hashchange', myRole);
+  // The saved view under Filter and the search together (10 November 2026: the round labels became saved views): a row
+  // shows when it has the view's tag and every word of the search is in it.
+  function apply() {
+    var sv = document.querySelector('.op-sv[aria-pressed="true"]'), f = sv ? sv.dataset.view.split(':')[1] : 'all', n = 0;
+    var box = document.getElementById('pp-search'), words = box ? box.value.toLowerCase().trim().split(/\s+/).filter(Boolean) : [];
+    Array.prototype.forEach.call(document.querySelectorAll('.op-pp-row'), function (r) {
+      var text = r.textContent.toLowerCase();
+      var on = (f === 'all' || (' ' + r.dataset.tags + ' ').indexOf(' ' + f + ' ') !== -1) && words.every(function (w) { return text.indexOf(w) !== -1; });
+      r.style.display = on ? '' : 'none'; if (on) n++;
+    });
+    var out = document.getElementById('pp-count'); if (out) out.textContent = n + (n === 1 ? ' person' : ' people');
+  }
+  function start() {
+    document.addEventListener('input', function (e) { if (e.target && e.target.id === 'pp-search') apply(); });
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest('.op-sv');
+      if (c) {
+        var again = c.getAttribute('aria-pressed') === 'true';
+        Array.prototype.forEach.call(document.querySelectorAll('.op-sv'), function (o) { o.setAttribute('aria-pressed', o === c && !again ? 'true' : 'false'); });
+        var all = document.getElementById('tab-all'); if (all && all.getAttribute('aria-selected') !== 'true') all.click();
+        apply();
+        return;
+      }
+      if (e.target.closest('.op-to-mine')) { var t = document.getElementById('tab-mine'); if (t) t.click(); return; }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1673px">
+  <dc-import name="OpHeader" current="People" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">People</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <dc-import name="OpFilter" views="{{ savedViews }}" facets="Home team=Delivery and projects,Platform,Field and data,Web and UX,Management,External" hint-size="96px,40px"></dc-import>
+          <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>
+          <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Invite person</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Everyone in your projects and their roles</span><span title="Cost rates and booked cost come from Finances. Only people with the role Manager or Finance see them." style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #fff4de; color: #7a4f00; font-size: 13px; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>Manager view: rates and cost visible</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+        <sc-for list="{{ insights }}" as="t" hint-placeholder-count="3">
+          <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+            <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+            <span style="color: #5e6168">{{ t.sub }}</span>
+            <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+            <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+          </section>
+        </sc-for>
+      </div>
+    </section>
+
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+    <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de">
+      <div role="tablist" aria-label="People views" style="display: flex; gap: 2px; min-width: max-content">
+        <button type="button" role="tab" class="op-tab" id="tab-all" aria-selected="true" aria-controls="panel-all" style="{{ tabBtn }}">All<span style="{{ pill }}">{{ peopleCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-teams" aria-selected="false" aria-controls="panel-teams" style="{{ tabBtn }}">Teams<span style="{{ pill }}">{{ teamCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-mine" aria-selected="false" aria-controls="panel-mine" style="{{ tabBtn }}">My team</button>
+        <button type="button" role="tab" class="op-tab" id="tab-role" aria-selected="false" aria-controls="panel-role" style="{{ tabBtn }}">My role</button>
+      </div>
+    </div>
+    <div role="tabpanel" id="panel-all" data-panel="all" aria-labelledby="tab-all" style="display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+      <label style="position: relative; display: inline-flex; align-items: center"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search people, roles or projects</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 10px; color: var(--sc-work-muted, #5e6168); pointer-events: none"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input id="pp-search" type="search" placeholder="Search people, roles or projects" autocomplete="off" style="width: 280px; height: 36px; box-sizing: border-box; padding: 0 12px 0 34px; border: 1px solid var(--sc-work-field, #c9ced6); border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif; color: var(--sc-work-ink, #1b1c1d); background: #ffffff"></label>
+      
+      <span id="pp-count" aria-live="polite" style="margin-left: auto; font-size: 14px; color: #5e6168">{{ countText }}</span>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+        <thead>
+          <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+            <sc-for list="{{ cols }}" as="c" hint-placeholder-count="7"><th scope="col" style="padding: 12px 14px; font-weight: 600; white-space: nowrap; text-align: {{ c.align }}">{{ c.label }}</th></sc-for>
+          </tr>
+        </thead>
+        <tbody>
+          <sc-for list="{{ people }}" as="p" hint-placeholder-count="13">
+            <tr class="op-pp-row" data-filter-row data-f-home-team="{{ p.homeKey }}" data-key="{{ p.key }}" data-tags="{{ p.tags }}" style="border-top: 1px solid #eef0f3">
+              <td style="padding: 10px 8px 10px 16px; white-space: nowrap"><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ p.id }}</a></td>
+              <td data-sort="{{ p.name }}" style="padding: 10px 14px"><span style="display: inline-flex; align-items: center; gap: 10px"><sc-if value="{{ p.hasPhoto }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" alt="" width="32" height="32" style="flex: none; width: 32px; height: 32px; border-radius: 16px; display: block"></sc-if><sc-if value="{{ p.noPhoto }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 32px; height: 32px; border-radius: 16px; background: {{ p.bg }}; color: {{ p.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ p.initials }}</span></sc-if><span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-weight: 600">{{ p.name }}</span><span style="font-size: 12px; color: #5e6168">{{ p.title }}</span></span></span></td>
+              <td style="padding: 10px 14px; white-space: nowrap; color: #3d4047">{{ p.home }}</td>
+              <td data-sort="{{ p.roleCount }}" style="padding: 10px 14px"><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ p.chips }}" as="r" hint-placeholder-count="2"><span style="{{ r.style }}">{{ r.text }}</span></sc-for></span></td>
+              <td data-sort="{{ p.allocN }}" style="padding: 10px 14px; white-space: nowrap"><span style="display: flex; flex-direction: column; gap: 3px; min-width: 96px"><span style="font-size: 14px; font-weight: 600; color: {{ p.allocInk }}">{{ p.alloc }}</span><span style="display: block; height: 5px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ p.allocW }}; height: 100%; background: {{ p.allocBar }}"></span></span></span></td>
+              <td style="padding: 10px 14px; white-space: nowrap; text-align: right; color: #3d4047">{{ p.rate }}</td>
+              <td style="padding: 10px 16px 10px 14px; white-space: nowrap; text-align: right; font-weight: 600">{{ p.cost }}</td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>{{ footer }}</span><span>Roles come from the members of each project; profile fields from the person’s profile.</span></div>
+    </div>
+
+    <!-- No person panel under the list (10 November 2026, ADR 0039): your own is on My role. -->
+    </div>
+
+    <div role="tabpanel" id="panel-teams" data-panel="teams" aria-labelledby="tab-teams" style="display: none; flex-direction: column; gap: 14px">
+      <span style="color: #5e6168">The home teams: where people belong, whatever project, train or Scrum team they work in.</span>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+        <sc-for list="{{ teams }}" as="t" hint-placeholder-count="6">
+          <section aria-label="{{ t.name }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+            <img src="{{ t.picture }}" alt="Team picture of {{ t.name }}" width="600" height="72" style="display: block; width: 100%; height: 72px; object-fit: cover">
+            <div style="padding: 10px 14px 12px; display: flex; flex-direction: column; gap: 6px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 16px; font-weight: 700">{{ t.name }}</h2><span style="font-size: 13px; color: #5e6168; white-space: nowrap">{{ t.countText }}</span></div>
+              <span style="font-size: 13px; line-height: 18px; color: #3d4047">{{ t.about }}</span>
+              <span style="font-size: 13px; color: #5e6168">{{ t.facts }}</span>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px">
+                <sc-for list="{{ t.members }}" as="m" hint-placeholder-count="3">
+                  <li style="display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 17px"><img src="{{ m.photo }}" alt="" width="22" height="22" style="flex: none; width: 22px; height: 22px; border-radius: 11px; display: block"><span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><span style="font-weight: 600">{{ m.name }}</span><span style="font-size: 12px; color: #5e6168">{{ m.title }}</span></span></li>
+                </sc-for>
+              </ul>
+              <sc-if value="{{ t.isMine }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-to-mine" style="align-self: flex-start; border: 0; background: none; padding: 0; font: 600 14px 'Fira Sans', sans-serif; color: var(--sc-link, #3669a5); cursor: pointer">Your team: open My team</button></sc-if>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-mine" data-panel="mine" aria-labelledby="tab-mine" style="display: none; flex-direction: column; gap: 20px">
+      <section aria-label="{{ mine.name }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <img src="{{ mine.picture }}" alt="Team picture of {{ mine.name }}" width="1200" height="200" style="display: block; width: 100%; height: 200px; object-fit: cover">
+        <div style="padding: 18px 22px 20px; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(280px, 1fr); gap: 24px">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <span style="font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #5e6168">Your home team</span>
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">{{ mine.name }}</h2>
+            <p style="margin: 0; color: #3d4047">{{ mine.about }}</p>
+            <p style="margin: 0; color: #3d4047">{{ mine.mission }}</p>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 8px 12px; font-size: 14px; align-content: start">
+            <sc-for list="{{ mine.facts }}" as="x" hint-placeholder-count="6"><dt style="color: #5e6168">{{ x.label }}</dt><dd style="margin: 0; font-weight: 600">{{ x.value }}</dd></sc-for>
+          </dl>
+        </div>
+      </section>
+      <section aria-label="Members" style="display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700">Members <span style="{{ pill }}">{{ mine.count }}</span></h2>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{ mine.members }}" as="m" hint-placeholder-count="6">
+            <div class="op-team-member" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; align-items: center; gap: 12px"><img src="{{ m.photo }}" alt="" width="48" height="48" style="flex: none; width: 48px; height: 48px; border-radius: 24px; display: block"><span style="display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><strong>{{ m.name }}</strong><span style="font-size: 13px; color: #5e6168">{{ m.title }} · {{ m.location }}</span></span></div>
+              <span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ m.chips }}" as="r" hint-placeholder-count="2"><span style="{{ r.style }}">{{ r.text }}</span></sc-for></span>
+              <span style="display: flex; flex-direction: column; gap: 3px; font-size: 13px"><span style="color: {{ m.allocInk }}; font-weight: 600">{{ m.alloc }} allocated, next two weeks</span><span style="height: 4px; border-radius: 2px; background: #eef0f3; overflow: hidden"><span style="display: block; height: 100%; width: {{ m.allocW }}; background: {{ m.allocBar }}"></span></span></span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px">
+        <section aria-label="What the team works on" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+          <h2 style="margin: 0; padding: 14px 18px; font-size: 16px; font-weight: 700; border-bottom: 1px solid #eef0f3">What the team works on</h2>
+          <ul style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{ mine.work }}" as="w" hint-placeholder-count="5"><li style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 18px; border-top: {{ w.line }}; font-size: 14px"><a href="{{ w.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ w.where }}</a><span style="color: #5e6168">{{ w.who }}</span></li></sc-for>
+          </ul>
+        </section>
+        <section aria-label="This week" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+          <h2 style="margin: 0; padding: 14px 18px; font-size: 16px; font-weight: 700; border-bottom: 1px solid #eef0f3">This week in the team</h2>
+          <ul style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{ mine.week }}" as="w" hint-placeholder-count="4"><li style="display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 10px 18px; border-top: {{ w.line }}; font-size: 14px"><span style="color: #5e6168">{{ w.when }}</span><span>{{ w.what }}</span></li></sc-for>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- My role (10 November 2026, ADR 0039): what was My page, under People. Your profile, roles and finance as the All tab shows a person,
+         then your figures, your activity and your week. The account menu leads here. -->
+    <div role="tabpanel" id="panel-role" data-panel="role" aria-labelledby="tab-role" style="display: none; flex-direction: column; gap: 20px">
+    <sc-for list="{{ meList }}" as="p" hint-placeholder-count="1">
+      <section class="op-pp-me" aria-label="Your profile" style="display: flex; flex-direction: column; gap: 16px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 20px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px">
+          <sc-if value="{{ p.hasPhoto }}" hint-placeholder-val="{{ true }}"><img src="{{ p.photo }}" alt="Profile picture of {{ p.name }}" width="56" height="56" style="flex: none; width: 56px; height: 56px; border-radius: 28px; display: block"></sc-if>
+          <sc-if value="{{ p.noPhoto }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 56px; height: 56px; border-radius: 28px; background: {{ p.bg }}; color: {{ p.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700">{{ p.initials }}</span></sc-if>
+          <span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 20px; font-weight: 700">{{ p.name }}</span><span style="color: #5e6168">{{ p.title }} · {{ p.home }}</span></span>
+          <span style="flex: 1"></span>
+          <a href="OpAccount.dc.html" style="{{ btnSecondaryLink }}">Edit profile</a>
+          <a href="PfResources.dc.html" style="{{ btnSecondaryLink }}">Hours</a>
+        </div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start">
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0; font-size: 15px; font-weight: 700">Profile</h2>
+            <dl style="margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 10px; font-size: 14px">
+              <sc-for list="{{ p.profile }}" as="f" hint-placeholder-count="7"><dt style="color: #5e6168">{{ f.label }}</dt><dd style="margin: 0; font-weight: 600">{{ f.value }}</dd></sc-for>
+            </dl>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0; font-size: 15px; font-weight: 700">Roles in projects and teams</h2>
+            <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid #eef0f3; border-radius: var(--sc-radius, 8px)">
+              <sc-for list="{{ p.roles }}" as="r" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-top: {{ r.line }}; font-size: 14px"><span style="flex: none; width: 8px; height: 8px; border-radius: 2px; background: {{ r.color }}"></span><span style="flex: 1; display: flex; flex-direction: column; line-height: 1.25"><span style="font-weight: 600">{{ r.role }}</span><a href="{{ r.href }}" style="font-size: 12px; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.where }}</a></span><span style="font-size: 12px; color: #5e6168">{{ r.since }}</span></li></sc-for>
+            </ul>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <h2 style="margin: 0; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700">Finance<span style="padding: 1px 8px; border-radius: 10px; background: #fff4de; color: #7a4f00; font-size: 11px; font-weight: 700">Managers only</span></h2>
+            <dl style="margin: 0; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 10px; font-size: 14px">
+              <sc-for list="{{ p.finance }}" as="f" hint-placeholder-count="5"><dt style="color: #5e6168">{{ f.label }}</dt><dd style="margin: 0; font-weight: 600">{{ f.value }}</dd></sc-for>
+            </dl>
+          </div>
+        </div>
+      </section>
+    </sc-for>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+      <sc-for list="{{ meTiles }}" as="t" hint-placeholder-count="4">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 18px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 26px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="font-size: 13px; color: #5e6168">{{ t.sub }}</span>
+        </section>
+      </sc-for>
+    </div>
+    <div style="display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start">
+        <section aria-labelledby="h-act" style="{{ meCard }}">
+          <div style="{{ meCardHead }}"><h2 id="h-act" style="{{ meH2 }}">My activity</h2><a href="OpProjectActivity.dc.html" style="{{ meLink }}">All activity</a></div>
+          <ul style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{ meActivity }}" as="a" hint-placeholder-count="6"><li style="display: flex; gap: 12px; padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><span style="flex: none; width: 90px; color: #5e6168">{{ a.when }}</span><span style="flex: 1; display: flex; flex-direction: column; line-height: 1.35"><span>{{ a.what }}</span><span style="font-size: 12px; color: #5e6168">{{ a.where }}</span></span></li></sc-for>
+          </ul>
+        </section>
+        <section aria-labelledby="h-week" style="{{ meCard }}">
+          <div style="{{ meCardHead }}"><h2 id="h-week" style="{{ meH2 }}">My week</h2><a href="PfResources.dc.html" style="{{ meLink }}">My hours</a></div>
+          <ul style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{ meWeek }}" as="w" hint-placeholder-count="5"><li style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><span style="font-weight: 600">{{ w.day }}</span><span style="color: #3d4047; text-align: right">{{ w.what }}</span></li></sc-for>
+          </ul>
+        </section>
+    </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1673}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // People, from the global menu: everyone in your projects. A person's profile (title, home team, location,
+    // working time, skills) is theirs; their roles come from the members of each project, train and Scrum team,
+    // because everything is a project (ADR 0012). Olivia is a manager, so she also sees the cost rate and what each
+    // person booked this quarter (from Finances); without that role the last two columns and the Finance box are hidden.
+    const KIND = { project: ['#fbf3e4', '#7a4f00', '#c98a12'], team: ['#eaf0f7', '#234a78', '#3669a5'], train: ['#f1ecf8', '#4a3f8f', '#6b3fa0'], stream: ['#e9f2e3', '#2b5f1a', '#2f9e44'] };
+    const HREF = { 'Northwind rollout Lyon': 'OpProjectOverview.dc.html', 'Team Lyon': 'PfTeam.dc.html', 'Team Core': 'PfTeamCore.dc.html', 'Workplace ART': 'PfReleaseTrain.dc.html', 'Workplace solution train': 'PfSolutionTrain.dc.html', 'Digital workplace': 'PfPortfolioPage.dc.html', 'Data centre move Kiel': 'PfProgramme.dc.html', 'Server migration Kiel': 'PfProjectWaterfall.dc.html', 'Records archive migration': 'PfProjectPm2.dc.html' };
+    // [id, name, title, home team, avatar colours, location, working time, skills, line manager, roles [role, where, kind, since], allocated % (null: not planned), rate, Q3 hours, tags]
+    const raw = [
+      [101, 'Olivia Brandt', 'Delivery lead', 'Delivery and projects', ['#eaf0f7', '#234a78'], 'Kiel', '36 h, Monday to Friday', 'PM², SAFe, customer rollouts', 'Anke Petersen', [['Project manager', 'Northwind rollout Lyon', 'project', 'Mar 2026'], ['Product owner', 'Team Lyon', 'team', 'Jan 2026']], 75, 95, 352, 'lead scrum'],
+      [102, 'Tom Achterberg', 'Senior developer', 'Platform', ['#e7f3ea', '#1e6b2a'], 'Kiel', '40 h', 'Ruby, Keycloak, OpenID Connect', 'Lars Jensen', [['Scrum master', 'Team Lyon', 'team', 'Mar 2026'], ['Developer', 'Team Lyon', 'team', 'Mar 2026']], 100, 90, 470, 'scrum'],
+      [103, 'Priya Raman', 'Developer', 'Platform', ['#e8e6f6', '#4a3f8f'], 'Hamburg, remote', '40 h', 'Ruby, PDF export, testing', 'Lars Jensen', [['Developer', 'Team Lyon', 'team', 'Mar 2026'], ['Developer', 'Team Core', 'team', 'Jan 2026'], ['Developer', 'Netzausbau Nord', 'project', 'Sep 2026']], 100, 85, 431, 'scrum'],
+      [104, 'Lars Jensen', 'System architect', 'Platform', ['#eef5e8', '#2b5f1a'], 'Kiel', '40 h', 'Architecture, Keycloak, Rails', 'Anke Petersen', [['System architect', 'Workplace ART', 'train', 'Jan 2026'], ['Solution architect', 'Workplace solution train', 'train', 'Oct 2026'], ['Release train engineer', 'Identity ART', 'train', 'Apr 2026'], ['Developer', 'Team Core', 'team', 'Jan 2026']], 75, 98, 400, 'lead scrum'],
+      [105, 'Jana Köhler', 'GIS engineer', 'Field and data', ['#e3f1f3', '#1d5e66'], 'Husum', '40 h', 'QGIS, cable data, surveying', 'Maren Clausen', [['Project manager', 'Netzausbau Nord', 'project', 'Feb 2026'], ['Release train engineer', 'Grid ART', 'train', 'Apr 2026'], ['Data specialist', 'Team Core', 'team', 'Jun 2026'], ['Member', 'Website relaunch Kiel', 'project', 'Aug 2026']], 125, 80, 466, 'lead scrum over'],
+      [106, 'Henrik Vogel', 'UX designer', 'Web and UX', ['#fcefe6', '#8a4a12'], 'Flensburg', '32 h, Monday to Thursday', 'Figma, accessibility, page templates', 'Jens Hansen', [['UX designer', 'Team Lyon', 'team', 'Mar 2026'], ['Release train engineer', 'Citizen ART', 'train', 'Apr 2026'], ['Member', 'Citizen portal Flensburg', 'project', 'May 2026']], 63, 75, 288, 'lead scrum'],
+      [107, 'Bernd Krüger', 'Program manager', 'Delivery and projects', ['#fbf3e4', '#7a4f00'], 'Kiel', '40 h', 'PRINCE2, MSP, data centres', 'Anke Petersen', [['Program manager', 'Data centre move Kiel', 'project', 'May 2026'], ['Project manager', 'Server migration Kiel', 'project', 'May 2026']], 100, 92, 470, 'lead'],
+      [108, 'Petra Lange', 'Project manager', 'Delivery and projects', ['#f3eef4', '#6a3f6f'], 'Schleswig', '36 h', 'PM², records management, tenders', 'Anke Petersen', [['Project manager', 'Records archive migration', 'project', 'Jun 2026'], ['Project manager', 'Scanning and indexing', 'project', 'Jul 2026'], ['Project manager', 'Archive system tender', 'project', 'Sep 2026']], 56, 88, 380, 'lead'],
+      [109, 'Anke Petersen', 'Head of digital workplace', 'Management', ['#234a78', '#ffffff'], 'Kiel', '40 h', 'Strategy, budgets', 'State CIO', [['Business owner', 'Digital workplace', 'stream', 'Jan 2026'], ['Executive, project board', 'Server migration Kiel', 'project', 'May 2026'], ['Goal owner, G-1', 'Digital sovereignty', 'stream', 'Jan 2026']], null, 110, 120, 'lead'],
+      [110, 'Jens Hansen', 'Head of citizen services', 'Management', ['#3f9a6b', '#ffffff'], 'Kiel', '40 h', 'Service design, procurement', 'State CIO', [['Business owner', 'Citizen services', 'stream', 'Jan 2026'], ['Senior user, project board', 'Server migration Kiel', 'project', 'May 2026']], null, 105, 96, 'lead'],
+      [111, 'Maren Clausen', 'Head of infrastructure', 'Management', ['#1d8a99', '#ffffff'], 'Kiel', '40 h', 'Infrastructure, SAFe, assurance', 'State CIO', [['Business owner', 'Grid and infrastructure', 'stream', 'Jan 2026'], ['Solution train engineer', 'Workplace solution train', 'train', 'Oct 2026'], ['Project assurance', 'Server migration Kiel', 'project', 'May 2026']], 50, 100, 210, 'lead'],
+      [112, 'Sven Möller', 'Data centre operator', 'External, Kieler Rechenzentrum', ['#f0f1f3', '#3d4047'], 'Kiel', 'By contract', 'Racks, power, networks', 'Supplier contract RZ-2026-04', [['Senior supplier, project board', 'Server migration Kiel', 'project', 'May 2026'], ['Project manager', 'Network migration', 'project', 'Jun 2026']], 80, 120, 300, 'lead external'],
+      [113, 'Marc Dubois', 'Project owner, Ville de Lyon', 'External, customer', ['#f0f1f3', '#3d4047'], 'Lyon', 'Not planned', 'Customer side', 'Ville de Lyon', [['Project owner, steering committee', 'Northwind rollout Lyon', 'project', 'Mar 2026']], null, null, 0, 'external'],
+      // Product roles on one person, the train and the Scrum master of Team Core on their own people, so no one wears three hats.
+      [114, 'Hauke Jessen', 'Product manager', 'Delivery and projects', ['#eaf0f7', '#234a78'], 'Kiel', '40 h', 'Product management, WSJF, OpenProject', 'Anke Petersen', [['Product owner', 'Team Core', 'team', 'Jan 2026'], ['Product management', 'Workplace ART', 'train', 'Jan 2026'], ['Solution management', 'Workplace solution train', 'train', 'Oct 2026']], 90, 95, 400, 'lead scrum'],
+      [115, 'Jonas Weber', 'Release train engineer', 'Delivery and projects', ['#f1ecf8', '#4a3f8f'], 'Kiel', '40 h', 'SAFe, facilitation, flow metrics', 'Anke Petersen', [['Release train engineer', 'Workplace ART', 'train', 'Oct 2026']], 80, 92, 300, 'lead'],
+      [116, 'Nina Vogt', 'Agile coach', 'Platform', ['#e7f3ea', '#1e6b2a'], 'Kiel', '32 h, Monday to Thursday', 'Scrum, Kanban, team coaching', 'Lars Jensen', [['Scrum master', 'Team Core', 'team', 'Oct 2026']], 50, 80, 150, 'scrum']
+    ];
+    const k = (n) => '€ ' + (Math.round(n / 100) / 10).toLocaleString('en-GB') + 'k';
+    // Profile pictures: illustrated portraits drawn as SVG (no photos of real people). [background, skin, hair colour,
+    // hair style, shirt, glasses]. Three people have not added a picture and keep their initials.
+    const LOOK = {
+      101: ['#dbe7f5', '#f1c7a5', '#7a4a2a', 'long', '#234a78', false], 102: ['#e2f0e5', '#e8b48f', '#2b2118', 'short', '#2f6b3a', true],
+      103: ['#ebe7f7', '#a8714e', '#1b1410', 'bun', '#6b3fa0', false], 104: ['#e9f2e3', '#f3d0b4', '#c9a26b', 'short', '#3d4047', true],
+      105: ['#e3f1f3', '#f0c4a0', '#a3522a', 'bob', '#1d5e66', false], 106: ['#fbeee4', '#d99c74', '#4a3426', 'curly', '#8a4a12', false],
+      107: ['#fbf3e4', '#eebc98', '#8a8f98', 'bald', '#7a4f00', true], 108: ['#f3eef4', '#f4d2b8', '#3a2a22', 'long', '#6a3f6f', true],
+      109: ['#e8eef7', '#e6b08a', '#5e6168', 'bob', '#234a78', false], 111: ['#e3f1f3', '#c98b62', '#14100d', 'short', '#1d8a99', false]
+    };
+    const portrait = ([bg, skin, hair, style, shirt, glasses]) => {
+      const HAIR = {
+        short: '<path d="M18 27c0-10 6-15 14-15s14 5 14 15c-3-5-8-7-14-7s-11 2-14 7z" fill="' + hair + '"/>',
+        long: '<path d="M16 46c-2-14 1-34 16-34s18 20 16 34c-3-2-4-8-4-14 0-6-5-11-12-11s-12 5-12 11c0 6-1 12-4 14z" fill="' + hair + '"/>',
+        bun: '<circle cx="32" cy="9" r="6" fill="' + hair + '"/><path d="M18 28c0-10 6-15 14-15s14 5 14 15c-4-6-9-8-14-8s-10 2-14 8z" fill="' + hair + '"/>',
+        bob: '<path d="M17 38c-2-16 4-26 15-26s17 10 15 26c-2-2-3-7-3-12-3 2-8 3-12-1-4 4-9 3-12 1 0 5-1 10-3 12z" fill="' + hair + '"/>',
+        curly: '<g fill="' + hair + '"><circle cx="22" cy="18" r="6"/><circle cx="30" cy="13" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="44" cy="20" r="5"/><circle cx="19" cy="25" r="4"/><circle cx="45" cy="27" r="4"/></g>',
+        bald: '<path d="M19 30c0-3 1-5 2-6M45 30c0-3-1-5-2-6" stroke="' + hair + '" stroke-width="3" stroke-linecap="round" fill="none"/>'
+      };
+      const glass = glasses ? '<g fill="none" stroke="#1b1c1d" stroke-width="1.6"><circle cx="26.5" cy="31" r="4"/><circle cx="37.5" cy="31" r="4"/><path d="M30.5 31h3"/></g>' : '';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="' + bg + '"/>'
+        + '<path d="M12 64c1-12 9-18 20-18s19 6 20 18z" fill="' + shirt + '"/><rect x="28" y="40" width="8" height="8" rx="3" fill="' + skin + '"/>'
+        + '<ellipse cx="32" cy="30" rx="12" ry="14" fill="' + skin + '"/>' + HAIR[style]
+        + '<circle cx="27" cy="31" r="1.4" fill="#1b1c1d"/><circle cx="37" cy="31" r="1.4" fill="#1b1c1d"/><path d="M28 38c2 2 6 2 8 0" stroke="#7a3b2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + glass + '</svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
+    const people = raw.map(([id, name, title, home, colours, location, time, skills, manager, roles, alloc, rate, hours, tags], i) => {
+      const cost = rate ? rate * hours : 0;
+      const over = alloc !== null && alloc > 100;
+      return {
+        key: 'u' + id, id: 'U-' + id, name, title, home, homeKey: /^External/.test(home) ? 'External' : home,
+        hasPhoto: !!LOOK[id], noPhoto: !LOOK[id], photo: LOOK[id] ? portrait(LOOK[id]) : '', initials: ini(name), bg: colours[0], ink: colours[1], tags,
+        selected: i === 0 ? 'true' : 'false', detailDisplay: i === 0 ? 'flex' : 'none', roleCount: roles.length,
+        chips: roles.map(([role, where, kind]) => ({ text: role + ' · ' + where, style: 'display: inline-flex; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: ' + KIND[kind][0] + '; color: ' + KIND[kind][1] })),
+        alloc: alloc === null ? 'Not planned' : alloc + ' %', allocN: alloc === null ? -1 : alloc, allocW: Math.min(alloc || 0, 100) + '%',
+        allocInk: over ? '#a30000' : alloc === null ? '#5e6168' : '#1b1c1d', allocBar: over ? '#ab0000' : '#3669a5',
+        rate: rate ? '€ ' + rate + ' an hour' : '–', cost: cost ? k(cost) : '–', costN: cost,
+        profile: [['Job title', title], ['Home team', home], ['Line manager', manager], ['Location', location], ['Working time', time], ['Skills', skills], ['E-mail', name.toLowerCase().replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ /g, '.') + (/External/.test(home) ? '@partner.test' : '@northwind-projects.test')]]
+          .map(([label, value]) => ({ label, value })),
+        roles: roles.map(([role, where, kind, since], j) => ({ role, where, since: 'since ' + since, color: KIND[kind][2], href: HREF[where] || '#', line: j ? '1px solid #eef0f3' : '0' })),
+        finance: (rate ? [['Cost rate', '€ ' + rate + ' an hour' + (/External/.test(home) ? ', by contract' : '')], ['Hours, Q3', hours + ' h'], ['Cost, Q3', k(cost)], ['Allocated', alloc === null ? 'Not planned' : alloc + ' % of the next two weeks'], ['Charged to', roles.filter((r) => r[2] !== 'stream').map((r) => r[1]).slice(0, 3).join(', ')]] : [['Cost rate', 'None: customer, not charged'], ['Hours, Q3', 'Not booked']])
+          .map(([label, value]) => ({ label, value }))
+      };
+    });
+    const count = (t) => people.filter((p) => (' ' + p.tags + ' ').includes(' ' + t + ' ')).length;
+    const filters = [['all', 'All ' + people.length], ['scrum', 'In a Scrum team ' + count('scrum')], ['lead', 'Leads a project, train or team ' + count('lead')], ['over', 'Over capacity ' + count('over')], ['external', 'External ' + count('external')]]
+      .map(([key, label]) => ({ key, label, pressed: key === 'all' ? 'true' : 'false' }));
+    const total = people.reduce((s, p) => s + p.costN, 0);
+    // Saved views under Filter (10 November 2026): what were the round labels above the table.
+    const savedViews = [['scrum', 'In a Scrum team', 'People in a Scrum team'], ['lead', 'Leads a project, train or team', 'People who lead a project, a train or a team'], ['over', 'Over capacity', 'Allocated over 100 % in the next two weeks'], ['external', 'External', 'Suppliers and customers']]
+      .map(([key, name, title]) => ({ name, view: 'tag:' + key, count: String(count(key)), title }));
+    // Teams and My team (10 November 2026): the home teams with a picture of their people, and Olivia's own team.
+    const TEAM_INFO = {
+      'Delivery and projects': ['Runs the customer rollouts, the program and its projects, and the product roles of the trains.', 'Anke Petersen', 'Kiel, third floor', ['#dbe7f5', '#234a78']],
+      'Platform': ['Builds and runs OpenProject, Keycloak and the integrations; its developers work in Team Lyon and Team Core.', 'Lars Jensen', 'Kiel and remote', ['#e2f0e5', '#1e6b2a']],
+      'Field and data': ['Surveys, cable data and maps for the grid projects.', 'Maren Clausen', 'Husum', ['#e3f1f3', '#1d5e66']],
+      'Web and UX': ['Design, accessibility and the pages citizens see.', 'Jens Hansen', 'Flensburg', ['#fbeee4', '#8a4a12']],
+      'Management': ['The heads of the value streams, business owners in the portfolio.', 'State CIO', 'Kiel', ['#ebe7f7', '#4a3f8f']],
+      'External': ['Suppliers and customers who work in our projects.', 'By contract', 'Kiel and Lyon', ['#f0f1f3', '#3d4047']]
+    };
+    const photoOf = (p) => p.hasPhoto ? p.photo : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="' + p.bg + '"/><text x="32" y="39" text-anchor="middle" font-family="Fira Sans,sans-serif" font-size="20" font-weight="700" fill="' + p.ink + '">' + p.initials + '</text></svg>');
+    const groupPicture = (members, colours, w, h) => {
+      const size = Math.round(h * 0.62), step = Math.round(size * 0.78), x0 = Math.round((w - (members.length - 1) * step - size) / 2), y = h - size - Math.round(h * 0.12);
+      const faces = members.map((m, i) => '<image href="' + photoOf(m).replace(/"/g, '&quot;') + '" x="' + (x0 + i * step) + '" y="' + (y + (i % 2 ? 6 : 0)) + '" width="' + size + '" height="' + size + '"/>').join('');
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid slice"><rect width="' + w + '" height="' + h + '" fill="' + colours[0] + '"/>'
+        + '<circle cx="' + (w * 0.12) + '" cy="' + (h * 0.2) + '" r="' + (h * 0.5) + '" fill="#ffffff" opacity=".35"/><circle cx="' + (w * 0.9) + '" cy="' + (h * 0.95) + '" r="' + (h * 0.6) + '" fill="' + colours[1] + '" opacity=".12"/>'
+        + '<rect x="0" y="' + (h - Math.round(h * 0.16)) + '" width="' + w + '" height="' + Math.round(h * 0.16) + '" fill="' + colours[1] + '" opacity=".18"/>' + faces + '</svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
+    const MY_HOME = 'Delivery and projects';
+    const teams = Object.keys(TEAM_INFO).map((name) => {
+      const list = people.filter((p) => p.homeKey === name), info = TEAM_INFO[name];
+      return { name, about: info[0], facts: 'Lead ' + info[1] + ' · ' + info[2], isMine: name === MY_HOME, countText: list.length + (list.length === 1 ? ' person' : ' people'),
+        picture: groupPicture(list, info[3], 600, 72), members: list.map((p) => ({ name: p.name, title: p.title, photo: photoOf(p) })) };
+    });
+    const myList = people.filter((p) => p.homeKey === MY_HOME), myInfo = TEAM_INFO[MY_HOME];
+    const workMap = {};
+    myList.forEach((p) => p.roles.forEach((r) => { (workMap[r.where] = workMap[r.where] || { href: r.href, who: [] }).who.push(p.name.split(' ')[0]); }));
+    const mine = {
+      name: MY_HOME, about: myInfo[0], count: String(myList.length),
+      mission: 'We bring the plan and the people together: every rollout, program and train has someone from this team who keeps its promises in view.',
+      picture: groupPicture(myList, myInfo[3], 1200, 200),
+      facts: [['Lead', myInfo[1]], ['Location', myInfo[2]], ['Members', myList.length + ' people'], ['Team meeting', 'Monday 09:30, Nextcloud Talk'], ['Channel', '#delivery-and-projects'], ['Mailbox', 'delivery@northwind.example']].map(([label, value]) => ({ label, value })),
+      members: myList.map((p) => ({ name: p.name, title: p.title, location: p.profile.find((x) => x.label === 'Location').value, photo: photoOf(p), chips: p.chips, alloc: p.alloc, allocW: p.allocW, allocInk: p.allocInk, allocBar: p.allocBar })),
+      work: Object.keys(workMap).map((where, i) => ({ where, href: workMap[where].href, who: workMap[where].who.join(', '), line: i ? '1px solid #eef0f3' : '0' })),
+      week: [['Mon 12 Oct', 'Team meeting at 09:30; Olivia leads the Lyon kick-off'], ['Wed 14 Oct', 'Bernd at the stage assessment of Server migration Kiel'], ['Thu 15 Oct', 'Jonas facilitates the ART sync'], ['Fri 16 Oct', 'Petra is away; hours in by 17:00']].map(([when, what], i) => ({ when, what, line: i ? '1px solid #eef0f3' : '0' }))
+    };
+    const cols = [['ID', 'left'], ['Person', 'left'], ['Home team', 'left'], ['Roles in projects and teams', 'left'], ['Allocated, 2 weeks', 'left'], ['Cost rate', 'right'], ['Cost, Q3', 'right']].map(([label, align]) => ({ label, align }));
+    // Insights, behind the sparkle next to the title: each tile is a fact from this page plus advice generated by AI.
+    const insights = [
+      { label: 'Over capacity', value: String(count('over')), sub: 'Jana Köhler', ink: '#a30000', advice: 'Jana runs Netzausbau Nord, leads the Grid ART and works in Team Core. Hand one role to someone else, as Tom did with the Scrum master role in Team Core.', action: 'Open Hours', href: 'PfResources.dc.html' },
+      { label: 'Many roles', value: '4 people', sub: 'with four roles or more', ink: '#7a4f00', advice: 'Olivia, Lars and Jana each hold four roles across projects and trains. Check that no decision waits on one person, especially around the PI planning of 8 January.', action: 'Filter on leads', href: '#' },
+      { label: 'Cost, Q3', value: k(total), sub: 'of the people in your projects', ink: '#1b1c1d', advice: 'Sven Möller’s supplier hours are the most expensive per hour. Check the contract hours against the work packages of Server migration Kiel before the next invoice.', action: 'Open Finances', href: 'PfFinances.dc.html' }
+    ];
+    const meTiles = [
+      { label: 'Roles', value: '2', sub: 'in a project and the Scrum team that delivers it', ink: '#1b1c1d' },
+      { label: 'Open work items', value: '5', sub: '3 due this week, 1 mention', ink: '#7a4f00' },
+      { label: 'Allocated', value: '75 %', sub: 'of the next two weeks', ink: '#1b1c1d' },
+      { label: 'Logged this week', value: '2.5 h', sub: 'of 36 h, Monday so far', ink: '#1b1c1d' }
+    ];
+    const meActivity = [
+      ['Today, 09:40', 'Commented on #58412 Link Nextcloud project folders', 'Team Lyon, Sprint 21'],
+      ['Today, 07:40', 'Posted news: Lyon is go for 2 November', 'Northwind rollout Lyon'],
+      ['Fri 9 Oct', 'Agreed the PI 26.4 objectives of Team Lyon with Hauke Jessen', 'Team Lyon'],
+      ['Fri 9 Oct', 'Commented on the scope of Release 16.5', 'Team Core'],
+      ['Thu 8 Oct', 'Logged 7 h on three work items', 'Northwind rollout Lyon, Workplace ART'],
+      ['Mon 5 Oct', 'Wrote the Ways of working page of Team Lyon', 'Wiki, Team Lyon']
+    ].map(([when, what, where]) => ({ when, what, where }));
+    const meWeek = [['Mon', 'Daily Scrum, ART sync'], ['Tue', 'Demo Malmo Energi, 11:00'], ['Wed', 'Release 16.5 scope review'], ['Thu', 'Rollout review Lyon, 14:00'], ['Fri', 'Kassel quote due, sprint review']]
+      .map(([day, what]) => ({ day, what }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      meList: [people[0]], meTiles, meActivity, meWeek,
+      meCard: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      meCardHead: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px',
+      meH2: 'margin: 0; font-size: 16px; font-weight: 700', meLink: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px',
+      people, filters, cols, insights, countText: people.length + ' people', savedViews, teams, mine, peopleCount: String(people.length), teamCount: String(teams.length),
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer",
+      footer: people.length + ' people in ' + new Set(people.map((p) => p.home)).size + ' home teams · ' + people.reduce((s, p) => s + p.roleCount, 0) + ' roles · cost in Q3 ' + k(total),
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnSecondaryLink: btn.replace('height: 40px', 'height: 34px') + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: a project's module page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-pp-card{background:#ffffff;border:1px solid #e4e6ea;border-radius:var(--sc-radius-lg, 10px);min-width:0}
+.op-pp-h{margin:0;padding:12px 16px;border-bottom:1px solid #eef0f3;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#5e6168;display:flex;justify-content:space-between;gap:10px}
+.op-pp-row{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid #eef0f3;font-size:14px;min-width:0}
+.op-pp-row:first-child{border-top:0}
+.op-pp-type{flex:none;width:96px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.op-pp-key{flex:none;width:64px;font-weight:700;color:#3669a5;text-decoration:none}
+.op-pp-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1b1c1d;text-decoration:none}
+.op-pp-pill{flex:none;padding:1px 10px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+.op-pp-chip{display:inline-flex;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+.op-pp-empty{padding:12px 16px;color:#5e6168;font-size:14px;margin:0}
+.op-pp-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.op-pp-fact{background:#ffffff;border:1px solid #e4e6ea;border-radius:var(--sc-radius-lg, 10px);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+</style>
+<script>
+/* A project's module pages (9 November 2026, ADR 0039): Backlogs, Delivery, Roadmaps, Team planner, Hours, Budgets,
+   Activity, Meetings, Wiki and Logs of any project of the registry (?p=1&m=delivery), from its work items and those of
+   the projects under it. The project menu leads here for every project without a page of its own for that module;
+   Digital Schleswig-Holstein keeps its portfolio backlog, budgets and roadmap pages. Statuses are the store's. */
+(function () {
+  var TYPE = { Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58', Epic: '#005b77', Capability: '#2b4c7e', Feature: '#538b28', 'User story': '#1a67a3', Milestone: '#2f9e44',
+    Deliverable: '#c98a12', Bug: '#ab0000', Task: '#08a5df', Impediment: '#d9480f', 'Retro action': '#4a3f8f', Risk: '#b5700b', Issue: '#cc0000', Decision: '#3d4047',
+    'Change request': '#6b5fc7', 'Service request': '#0082c9', Mandate: '#7a4f00', Enabler: '#5e6168', Dependency: '#234a78' };
+  var COL = { 'New': ['#e3f4ef', '#0f6b4e'], 'In development': ['#e0f4f7', '#0a6574'], 'In review': ['#e7f6e9', '#1e6b2a'], 'On hold': ['#fff1df', '#8a4b00'], 'Done': ['#eef0f3', '#3d4047'] };
+  var MODULES = { stageboard: 'Boards', sprints: 'Sprints', pi: 'PI planner', workitems: 'Work items', backlogs: 'Backlogs', delivery: 'Delivery', roadmaps: 'Roadmaps', teamplanner: 'Team planner', hours: 'Hours', budgets: 'Budgets', activity: 'Activity', meetings: 'Meetings', wiki: 'Wiki', documents: 'Documents', logs: 'Logs', members: 'Members', settings: 'Project settings' };
+  var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  function el(tag, attrs, kids) { var e = document.createElement(tag); for (var k in attrs || {}) { var v = attrs[k]; if (v === null || v === undefined) continue; if (k === 'text') e.textContent = v; else if (k === 'html') e.innerHTML = v; else if (k === 'style') e.style.cssText = v; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } (kids || []).forEach(function (c) { if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
+  function pill(col) { var c = COL[col] || COL.New; return el('span', { class: 'op-pp-pill', style: 'background:' + c[0] + ';color:' + c[1], text: col }); }
+  function card(title, note, body) { var s = el('section', { class: 'op-pp-card' }, [el('h2', { class: 'op-pp-h' }, [title, note ? el('span', { style: 'font-weight:400;text-transform:none;letter-spacing:0', text: note }) : null])]); var b = el('div'); body.forEach(function (n) { b.appendChild(n); }); if (!body.length) b.appendChild(el('p', { class: 'op-pp-empty', text: 'Nothing yet.' })); s.appendChild(b); return s; }
+  // A row in fixed columns, the same on every list of the page: key, title, type, project, a value, status.
+  // ---- Classic work (10 November 2026, ADR 0039): a program or project that runs Waterfall, PM², PRINCE2 or by
+  // contract has no sprints. Its Boards is the board of the work packages of a phase, by the state the project manager
+  // and the team give them: Authorised, In progress, Completed, Accepted. Its Backlogs is the work breakdown: a tree of
+  // deliverables and work packages, each with its phase, owner and date. Risks, issues, decisions and changes stay in Logs.
+  function classic(p) { return !!p && /^(Program|Project|Subproject)$/.test(p.kind) && /^(Waterfall|PM²|PRINCE2)$/.test(p.way || ''); }
+  var LOGTYPES = ['Risk', 'Issue', 'Decision', 'Change request', 'Retro action', 'Impediment', 'Goal', 'Key result', 'Sprint change', 'Dependency'];
+  function phasesOf(p) { return /PM²/.test(p.way || '') ? ['Initiating', 'Planning', 'Executing', 'Closing'] : ['Initiation', 'Design', 'Build', 'Handover']; }
+  function today() { return OPT.ec ? new Date(2026, 10, 12) : new Date(2026, 9, 12); }
+  // The phase of a work package: by its date against today (the plan runs now in the third phase); done work without a
+  // date sits in the second, open work without one in the third.
+  function phaseIdx(it) {
+    var d = date(it.due), t = today();
+    if (!d) return it.column === 'Done' ? 1 : 2;
+    if (d < new Date(t.getTime() - 45 * 864e5)) return 0;
+    if (d < t) return 1;
+    if (d <= new Date(t.getTime() + 60 * 864e5)) return 2;
+    return 3;
+  }
+  var STATES = [['Authorised', 'New', '#eaf0f7', '#234a78'], ['In progress', 'In development', '#e0f4f7', '#0a6574'], ['Completed', 'In review', '#fff4de', '#7a4f00'], ['Accepted', 'Done', '#e7f3ea', '#1e6b2a']];
+  function stateOf(it) { return it.column === 'Done' ? 3 : it.column === 'In review' ? 2 : it.column === 'New' ? 0 : 1; }
+  function packages(items) { return items.filter(function (it) { return LOGTYPES.indexOf(it.type) === -1; }); }
+  function ini(n) { return String(n || '?').split(' ').filter(Boolean).map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
+  function owner(name, size) {
+    if (!name) return el('span', { style: 'color:#5e6168', text: '–' });
+    return el('span', { style: 'display:inline-flex;align-items:center;gap:8px;min-width:0' }, [
+      el('span', { title: name, style: 'flex:none;width:' + size + 'px;height:' + size + 'px;border-radius:' + (size / 2) + 'px;background:#eaf0f7;color:#234a78;display:inline-flex;align-items:center;justify-content:center;font-size:' + (size > 24 ? 11 : 10) + 'px;font-weight:700', text: ini(name) }),
+      el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: name })]);
+  }
+  var SBS = {};
+  function stageBoard(p, items) {
+    var ph = phasesOf(p), S = SBS[p.id] || (SBS[p.id] = { phase: 2 }), list = packages(items);
+    var per = ph.map(function (_, i) { return list.filter(function (it) { return phaseIdx(it) === i; }); });
+    var tabs = el('div', { role: 'tablist', 'aria-label': 'Phase', style: 'display:flex;flex-wrap:wrap;gap:8px' }, ph.map(function (name, i) {
+      var on = i === S.phase;
+      return el('button', { type: 'button', role: 'tab', 'aria-selected': String(on), onclick: function () { S.phase = i; render(); },
+        style: "display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;font:600 14px 'Fira Sans',sans-serif;cursor:pointer;border:1px solid " + (on ? '#3669a5' : '#d6d9de') + ';background:' + (on ? '#eaf0f7' : '#ffffff') + ';color:' + (on ? '#234a78' : '#1b1c1d'),
+        html: (i + 1) + '. ' + name + (i === 2 ? ' <span style="font-weight:400;color:#5e6168">· now</span>' : '') + ' <span style="padding:0 7px;border-radius:10px;background:#eef0f3;color:#3d4047;font-size:12px">' + per[i].length + '</span>' });
+    }));
+    var cards = per[S.phase];
+    var cols = el('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;align-items:start' }, STATES.map(function (st, si) {
+      var mine = cards.filter(function (it) { return stateOf(it) === si; });
+      var col = el('section', { 'aria-label': st[0], 'data-state': String(si), style: 'background:#f0f1f3;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:160px' }, [
+        el('h2', { style: 'margin:0 0 2px;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700' }, [
+          el('span', { style: 'display:inline-flex;align-items:center;gap:8px' }, [el('span', { style: 'width:10px;height:10px;border-radius:5px;background:' + st[3] }), st[0]]),
+          el('span', { style: 'padding:0 8px;border-radius:10px;background:#ffffff;font-size:12px;color:#3d4047', text: String(mine.length) })])]
+        .concat(mine.map(function (it) {
+          var sel = el('select', { 'aria-label': 'State of ' + it.key, style: "height:28px;border:1px solid #d6d9de;border-radius:6px;font:400 12px 'Fira Sans',sans-serif;background:#ffffff" });
+          STATES.forEach(function (s2, k) { var o = el('option', { value: String(k), text: s2[0] }); if (k === si) o.selected = true; sel.appendChild(o); });
+          sel.addEventListener('change', function () { OPT.set(it.key, { status: STATES[Number(sel.value)][1] }); });
+          var d = date(it.due), late = d && si < 3 && d < today();
+          var c = el('article', { draggable: 'true', 'data-key': it.key, style: 'background:#ffffff;border:1px solid #e4e6ea;border-left:3px solid ' + (TYPE[it.type] || '#828a95') + ';border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;cursor:grab' }, [
+            el('span', { style: 'display:flex;justify-content:space-between;gap:8px;font-size:12px' }, [
+              el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'font-weight:700;color:#3669a5;text-decoration:none', text: it.key }),
+              el('span', { style: 'font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + (TYPE[it.type] || '#3d4047'), text: it.type })]),
+            el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'font-size:14px;color:#1b1c1d;text-decoration:none;line-height:1.35', text: it.title }),
+            String(it.project) !== String(p.id) ? el('span', { style: 'font-size:12px;color:#5e6168', text: (OPT.project(it.project) || {}).name }) : null,
+            el('span', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px' }, [owner(it.assignee, 22),
+              el('span', { style: 'flex:none;color:' + (late ? '#ab0000' : '#3d4047') + ';font-weight:' + (late ? 700 : 400), text: d ? fmt(d) : 'no date' })]),
+            sel]);
+          c.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', it.key); c.style.opacity = '.5'; });
+          c.addEventListener('dragend', function () { c.style.opacity = '1'; });
+          return c;
+        })).concat(mine.length ? [] : [el('p', { style: 'margin:0;padding:10px 4px;font-size:13px;color:#5e6168', text: 'No work package here.' })]));
+      col.addEventListener('dragover', function (e) { e.preventDefault(); col.style.outline = '2px dashed #3669a5'; });
+      col.addEventListener('dragleave', function () { col.style.outline = ''; });
+      col.addEventListener('drop', function (e) { e.preventDefault(); col.style.outline = ''; var k = e.dataTransfer.getData('text/plain'); if (k) OPT.set(k, { status: st[1] }); });
+      return col;
+    }));
+    var note = el('p', { style: 'margin:0;font-size:13px;color:#5e6168', text: 'The project manager authorises a work package, the team manager reports it completed, and the project manager accepts it. Drag a card, or pick its state. ' + cards.length + ' work packages in ' + ph[S.phase] + '; risks, issues, decisions and changes are in Logs.' });
+    return [tabs, cols, note];
+  }
+  var WBS = {};
+  function workBreakdown(p, items) {
+    var ph = phasesOf(p), S = WBS[p.id] || (WBS[p.id] = { folded: {} }), list = packages(items), inSet = {};
+    list.forEach(function (it) { inSet[it.key] = 1; });
+    function kids(k) { return list.filter(function (it) { return it.parent === k; }).sort(function (a, b) { return OPT.byKey(a.key, b.key); }); }
+    var tbody = el('tbody');
+    var chev = function (open) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' + (open ? 0 : -90) + 'deg)"><path d="m6 9 6 6 6-6"></path></svg>'; };
+    var TD = 'padding:7px 10px;white-space:nowrap';
+    function add(it, code, depth) {
+      var k = kids(it.key), open = !S.folded[it.key], d = date(it.due), si = stateOf(it), st = STATES[si], pi = phaseIdx(it);
+      var fold = k.length ? el('button', { type: 'button', 'aria-expanded': String(open), 'aria-label': (open ? 'Fold ' : 'Unfold ') + it.key, onclick: function () { S.folded[it.key] = open; render(); }, style: 'flex:none;width:22px;height:22px;padding:0;border:0;border-radius:4px;background:transparent;color:#3d4047;cursor:pointer;display:inline-flex;align-items:center;justify-content:center', html: chev(open) }) : el('span', { style: 'flex:none;width:22px' });
+      tbody.appendChild(el('tr', { style: 'border-top:1px solid #eef0f3' }, [
+        el('td', { style: TD + ';padding-left:20px;color:#5e6168;font-variant-numeric:tabular-nums', text: code }),
+        el('td', { style: 'padding:7px 10px 7px ' + (10 + depth * 28) + 'px' }, [el('span', { style: 'display:flex;align-items:center;gap:6px;min-width:0' }, [fold,
+          el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'flex:none;font-weight:700;color:#3669a5;text-decoration:none', text: it.key }),
+          el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'min-width:0;color:#1b1c1d;text-decoration:none;font-weight:' + (depth ? 400 : 600), text: it.title })])]),
+        el('td', { style: TD + ';font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + (TYPE[it.type] || '#3d4047'), text: it.type === 'Epic' || it.type === 'Deliverable' || it.type === 'Feature' && !depth ? 'Deliverable' : it.type === 'Milestone' ? 'Milestone' : 'Work package' }),
+        el('td', { style: TD }, [el('span', { style: 'display:inline-flex;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;background:' + (pi === 2 ? '#eaf0f7' : '#f0f1f3') + ';color:' + (pi === 2 ? '#234a78' : '#3d4047'), text: (pi + 1) + '. ' + ph[pi] })]),
+        el('td', { style: TD }, [owner(it.assignee, 26)]),
+        el('td', { style: TD + ';color:' + (d && si < 3 && d < today() ? '#ab0000' : d ? '#1b1c1d' : '#5e6168'), text: d ? fmt(d) : 'no date' }),
+        el('td', { style: TD + ';padding-right:20px' }, [el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:9px;height:9px;border-radius:50%;background:' + st[3] }), st[0]])])]));
+      if (open) k.forEach(function (c, i) { add(c, code + '.' + (i + 1), depth + 1); });
+    }
+    // The project's own work first, then each project under it as a branch of the tree.
+    var n = 0;
+    (function walk(id, prefix, depth) {
+      var q = OPT.project(id); if (!q) return;
+      var tops = list.filter(function (it) { return String(it.project) === String(id) && !inSet[it.parent]; }).sort(function (a, b) { return OPT.byKey(a.key, b.key); });
+      if (String(id) !== String(p.id)) {
+        tbody.appendChild(el('tr', { style: 'border-top:1px solid #e4e6ea;background:#f5f6f8' }, [
+          el('td', { style: TD + ';padding-left:20px;font-weight:700;color:#3d4047', text: prefix }),
+          el('th', { scope: 'rowgroup', colspan: '6', style: 'padding:7px 20px 7px 10px;text-align:left;font-weight:400' }, [el('span', { style: 'color:#5e6168', text: q.kind + ' · ' }), el('a', { href: OPT.projectHref(q.id), 'data-no-link': '', style: 'font-weight:700;color:#1b1c1d;text-decoration:none', text: q.name })])]));
+      }
+      tops.forEach(function (it, i) { n++; add(it, (prefix ? prefix + '.' : '') + (i + 1), depth); });
+      OPT.subprojects(id).forEach(function (s, j) { walk(s.id, (prefix ? prefix + '.' : '') + (tops.length + j + 1), depth); });
+    })(p.id, '', 0);
+    if (!list.length) tbody.appendChild(el('tr', {}, [el('td', { colspan: '7', style: 'padding:14px 20px;color:#5e6168', text: 'No deliverables or work packages in ' + p.name + ' yet.' })]));
+    var tr = el('tr', { style: 'background:#fafbfc;color:#5e6168;font-size:13px;text-align:left' }, ['WBS', 'Deliverable or work package', 'Kind', 'Phase', 'Owner', 'Date', 'State'].map(function (t, i) {
+      return el('th', { scope: 'col', style: 'padding:8px ' + (i === 6 ? '20px 8px 10px' : i === 0 ? '10px 8px 20px' : '10px') + ';white-space:nowrap;font-weight:700', text: t });
+    }));
+    var done = list.filter(function (it) { return it.column === 'Done'; }).length;
+    return [el('section', { 'aria-label': 'Work breakdown', style: 'background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;overflow:hidden' }, [
+      el('div', { style: 'overflow-x:auto' }, [el('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' }, [el('thead', {}, [tr]), tbody])]),
+      el('p', { style: 'margin:0;padding:8px 20px;border-top:1px solid #e4e6ea;background:#fafbfc;color:#3d4047;font-size:14px', text: list.length + ' deliverables and work packages, ' + done + ' accepted. The breakdown is the scope baseline: new work comes in through an approved change request in Logs.' })])];
+  }
+
+  var GRID = 'display:grid;grid-template-columns:80px minmax(0,1fr) 120px 200px 130px 120px;gap:12px;align-items:center;padding:8px 16px;border-top:1px solid #eef0f3;font-size:14px';
+  function row(it, right, pid) {
+    return el('div', { class: 'op-pm-row', style: GRID }, [
+      el('a', { class: 'op-pp-key', style: 'width:auto', href: OPT.itemHref(it.key), 'data-no-link': '', text: it.key }),
+      el('a', { class: 'op-pp-title', href: OPT.itemHref(it.key), 'data-no-link': '', title: it.title, text: it.title }),
+      el('span', { class: 'op-pp-type', style: 'width:auto;color:' + (TYPE[it.type] || '#3d4047'), text: it.type }),
+      el('span', { style: 'font-size:12px;color:#5e6168;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: String(it.project) !== String(pid) ? (OPT.project(it.project) || {}).name : '' }),
+      el('span', { style: 'font-size:13px;color:#3d4047;text-align:right;white-space:nowrap', text: right === undefined ? '' : right }),
+      el('span', { style: 'text-align:right' }, [pill(it.column)])]);
+  }
+  function date(d) {
+    d = String(d || ''); var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d); if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+    m = /(\d{1,2}) ([A-Z][a-z]{2})(?: (\d{4}))?/.exec(d); if (m && MON[m[2]] !== undefined) return new Date(m[3] ? +m[3] : (MON[m[2]] < 6 ? 2027 : 2026), MON[m[2]], +m[1]);
+    m = /^I(\d)$/.exec(d); if (m) return new Date(2026, 9, 23 + (m[1] - 1) * 14);
+    // a month and year (Dec 2027) is the last day of that month (12 November 2026)
+    m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(d); if (m && MON[m[1]] !== undefined) return new Date(+m[2], MON[m[1]] + 1, 0);
+    return null;
+  }
+  function fmt(d) { return d ? d.getDate() + ' ' + Object.keys(MON)[d.getMonth()] + (d.getFullYear() !== 2026 ? ' ' + d.getFullYear() : '') : '–'; }
+  function hash(s) { var n = 7; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 9973; return n; }
+  var TODAY = new Date(2026, 9, 12);
+  function people(items) { var o = {}; items.forEach(function (it) { if (it.assignee && /^[A-ZÀ-Ž][^ ]+ [A-ZÀ-Ž]/.test(it.assignee) && it.assignee.length < 30) (o[it.assignee] = o[it.assignee] || []).push(it); }); return o; }
+
+  var PMWI = {};
+  // Delivery (9 November 2026): per project its tab.
+  var DVS = {};
+  function dvState(id) { return DVS[id] || (DVS[id] = { tab: 'overview' }); }
+  // Meetings (9 November 2026): per project its tab, the Filter and the meeting that is open.
+  var MTS = {};
+  function mtState(id) { return MTS[id] || (MTS[id] = { tab: 'up', f: {}, panel: false, open: null }); }
+  // One meeting, opened from the list: its agenda, participants and details.
+  function meetingOne(p, items, S) {
+      var portfolio = /Portfolio/.test(p.kind), train = /train/.test(p.kind), team = /team/i.test(p.kind);
+      var series = portfolio ? [['Portfolio sync', 'Thursday', '10:00 to 11:00', 'Weekly, Thursday 10:00'], ['Portfolio board', 'Thursday 29 Oct', '14:00 to 16:00', 'Monthly'], ['Lean portfolio review', 'Tuesday 3 Nov', '13:00 to 14:30', 'Every PI']]
+        : train ? [['ART sync', 'Wednesday', '11:00 to 11:45', 'Weekly, Wednesday 11:00'], ['System demo', 'Friday 23 Oct', '14:00 to 15:30', 'Every iteration'], ['PI planning 27.1', '8 January', 'two days', 'Every PI']]
+        : team ? [['Sprint review', 'Friday 23 Oct', '14:00 to 15:00', 'Every sprint'], ['Retrospective', 'Friday 23 Oct', '15:30 to 16:30', 'Every sprint'], ['Daily scrum', 'every day', '09:15 to 09:30', 'Daily']]
+        : [['Project board', 'Monday 19 Oct', '10:00 to 11:00', 'Every other Monday'], ['Stage gate', 'Monday 30 Nov', '14:00 to 15:30', 'At each gate'], ['Weekly status', 'Friday', '09:00 to 09:30', 'Weekly, Friday 09:00']];
+      var q0 = OPT.project(S.open.q) || p; if (q0 !== p) { p = q0; items = OPT.itemsOf(q0.id, false); }
+      var pick = 0; series.forEach(function (s, i) { if (s[0] === S.open.title) pick = i; });
+      var m = series[pick] || [S.open.title, '', '', 'Every ' + S.open.title.toLowerCase()];
+      var WD1 = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO1 = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], dd = new Date(S.open.day);
+      m = [S.open.title, WD1[dd.getDay()] + ' ' + dd.getDate() + ' ' + MO1[dd.getMonth()].slice(0, 3), S.open.from + ' to ' + S.open.to, m[3]];
+      var agendaItems = (S.open.keys || []).map(function (k) { var it = OPT.item(k); if (it) it.key = k; return it; }).filter(Boolean);
+      var ppl = Object.keys(people(items)).slice(0, 5); if (p.lead && ppl.indexOf(p.lead) === -1) ppl.unshift(p.lead);
+      var list = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px' }, series.map(function (s, i) { var b = el('button', { type: 'button', 'aria-pressed': String(i === pick), style: "height:32px;padding:0 14px;border-radius:16px;border:1px solid " + (i === pick ? '#234a78' : '#d6d9de') + ";background:" + (i === pick ? '#234a78' : '#ffffff') + ";color:" + (i === pick ? '#ffffff' : '#1b1c1d') + ";font:600 13px 'Fira Sans',sans-serif;cursor:pointer", text: s[0] + ' · ' + s[1] }); b.addEventListener('click', function () { try { sessionStorage.setItem('op-pm-meeting-' + p.id, String(i)); } catch (e) {} render(); }); return b; }));
+      var head = el('div', { style: 'display:flex;flex-direction:column;gap:6px' }, [el('h2', { style: 'margin:0;font-size:24px;font-weight:700', text: m[0] + ', ' + p.name }), el('div', { style: 'display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:14px;color:#3d4047' }, [el('span', { text: '▦ ' + m[1] + ', ' + m[2] }), el('span', { text: '▷ Online, Nextcloud Talk' }), el('span', { style: 'padding:1px 10px;border-radius:10px;background:#eef0f3;font-size:12px;font-weight:700', text: 'Agenda open' })])]);
+      var mins = 0;
+      var agenda = agendaItems.map(function (it, i) {
+        var dur = [5, 15, 10, 15, 10][i]; mins += dur;
+        var col = { New: ['#e3f4ef', '#0f6b4e'], 'In development': ['#e0f4f7', '#0a6574'], 'In review': ['#e7f6e9', '#1e6b2a'], 'On hold': ['#fff1df', '#8a4b00'] }[it.column] || ['#eef0f3', '#3d4047'];
+        var chip = el('span', { style: 'display:inline-flex;align-items:center;gap:6px;padding:2px 8px;border-radius:6px;background:#f5f6f8;font-size:12px' }, [el('span', { style: 'font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + (TYPE[it.type] || '#3d4047'), text: it.type }), el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'color:#3669a5;font-weight:700;text-decoration:none', text: it.key }), el('span', { style: 'padding:0 6px;border-radius:8px;background:' + col[0] + ';color:' + col[1], text: it.column })]);
+        return el('div', { style: 'display:grid;grid-template-columns:56px minmax(0,1fr) 40px;gap:12px;padding:16px;border-top:1px solid #eef0f3' }, [
+          el('span', { style: 'display:flex;flex-direction:column;align-items:center;line-height:1.2' }, [el('strong', { style: 'font-size:18px;font-weight:400', text: String(i + 1) }), el('span', { style: 'font-size:12px;color:#5e6168', text: dur + ' min' })]),
+          el('div', { style: 'display:flex;flex-direction:column;gap:6px;min-width:0' }, [el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px' }, [el('strong', { style: 'font-weight:600', text: it.title }), chip]),
+            el('span', { style: 'font-size:14px;color:#3d4047', text: it.desc && it.desc !== it.title ? it.desc : 'Decide the next step.' }),
+            i % 2 ? el('div', { style: 'padding:8px 12px;border-left:3px solid #234a78;background:#f5f6f8;border-radius:0 8px 8px 0;font-size:14px' }, [el('span', { style: 'font-size:12px;font-weight:700;letter-spacing:.06em;color:#3d4047;margin-right:8px', text: 'OUTCOME' }), 'Agreed; ' + (it.assignee || p.lead) + ' follows up before the next ' + m[0].toLowerCase() + '.']) : null,
+            el('span', { style: 'font-size:12px;color:#5e6168', text: 'Presenter: ' + (it.assignee || p.lead) })]),
+          el('span', { style: 'width:32px;height:32px;border:1px solid #828a95;border-radius:8px;display:inline-flex;align-items:center;justify-content:center', text: '···' })]);
+      });
+      var left = el('section', { class: 'op-pp-card' }, [el('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:14px 16px' }, [el('strong', { style: 'font-size:16px', text: 'Agenda' }), el('span', { style: 'font-size:13px;color:#5e6168', text: agenda.length + ' items · ' + mins + ' of 60 minutes planned' })])].concat(agenda).concat([el('div', { style: 'display:flex;gap:10px;padding:16px;border-top:1px solid #eef0f3' }, [el('span', { style: "display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;background:#234a78;color:#fff;font-weight:700", text: '+ Add agenda item' }), el('span', { style: 'display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:8px;border:1px solid #828a95;font-weight:700', text: 'Add work item' })])]));
+      var right = el('div', { style: 'display:flex;flex-direction:column;gap:16px' }, [
+        el('section', { class: 'op-pp-card' }, [el('div', { style: 'display:flex;justify-content:space-between;padding:14px 16px;font-size:16px;font-weight:700' }, ['Participants', el('span', { style: 'font-weight:400;font-size:14px;color:#3669a5', text: 'Edit' })])].concat(ppl.map(function (n, i) { return el('div', { style: 'display:flex;justify-content:space-between;gap:10px;padding:10px 16px;border-top:1px solid #eef0f3;font-size:14px' }, [el('span', { style: 'display:flex;flex-direction:column' }, [el('span', { text: n }), el('span', { style: 'font-size:12px;color:#5e6168', text: i === 0 ? 'Chair, ' + p.name : p.name })]), el('span', { style: 'font-size:13px;color:' + (i === ppl.length - 1 ? '#5e6168' : '#1b1c1d'), text: i === ppl.length - 1 ? 'No reply yet' : 'Accepted' })]); }))),
+        el('section', { class: 'op-pp-card' }, [el('div', { style: 'padding:14px 16px;font-size:16px;font-weight:700', text: 'Details' })].concat([['Series', m[3]], ['Author', p.lead], ['Previous', m[0] + ', a week ago'], ['Mail', 'Invitation sent, linked to the ' + p.name + ' thread']].map(function (r) { return el('div', { style: 'display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;padding:6px 16px;font-size:14px' }, [el('span', { style: 'color:#5e6168', text: r[0] }), el('span', { text: r[1] || '–' })]); })))]);
+      return [head, el('div', { style: 'display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;align-items:start' }, [left, right])];
+    }
+
+  // Roadmaps (9 November 2026): per project its tab, how far the scale moved, the Filter and what is folded.
+  var RMS = {};
+  function S0open(p) { return !!(MTS[p.id] && MTS[p.id].open); }
+  function rmState(id) { return RMS[id] || (RMS[id] = { tab: 'roadmap', off: 0, types: {}, items: true, folded: {}, panel: false }); }
+  var HBTN = "display:inline-flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 14px;border:1px solid #828a95;border-radius:8px;background:#ffffff;font:700 14px 'Fira Sans',sans-serif;color:#1b1c1d;white-space:nowrap;cursor:pointer";
+  // Buttons beside a page's title, per module.
+  var HEAD = {
+    delivery: function (p) {
+      function b(html, primary) { return el('button', { type: 'button', style: HBTN + (primary ? ';border-color:#234a78;background:#3669a5;color:#ffffff' : ''), html: html }); }
+      return [b('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg>Filter'),
+        b('Open Forgejo'), b('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New release', true)];
+    },
+    meetings: function (p) {
+      var S = mtState(p.id);
+      function b(fn, html, primary) { var x = el('button', { type: 'button', style: HBTN + (primary ? ';border-color:#234a78;background:#3669a5;color:#ffffff' : ''), html: html }); x.addEventListener('click', fn); return x; }
+      if (S.open) return [b(function () { S.open = null; render(); }, '‹ All meetings')];
+      var n = Object.keys(S.f).filter(function (k) { return S.f[k]; }).length;
+      return [b(function () { S.panel = !S.panel; render(); }, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg>Filter' + (n ? ' <span style="padding:0 7px;border-radius:10px;background:#3669a5;color:#ffffff;font-size:12px">' + n + '</span>' : '')),
+        b(function () {}, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Subscribe in Nextcloud Calendar'),
+        b(function () {}, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New meeting', true)];
+    },
+    roadmaps: function (p) {
+      var S = rmState(p.id), step = S.tab === 'roadmap' ? 4 : 3;
+      function b(label, fn, html) { var x = el('button', { type: 'button', style: HBTN, html: html || null, text: html ? null : label }); x.addEventListener('click', fn); return x; }
+      var n = Object.keys(S.types).filter(function (t) { return S.types[t]; }).length + (S.items ? 0 : 1);
+      var out = [];
+      if (S.tab !== 'gantt') {
+        var piHref = /train/i.test(p.kind) ? OPT.page('PfProjectModule', 'p=' + p.id + '&m=pi') : OPT.page(OPT.ec ? OPT.pfx + 'PiPlanner' : 'PfPiPlanning');
+        if (OPT.min) piHref = OPT.pfx + 'Timelines' + (/\.dc\.html$/.test(location.pathname) ? '.dc.html' : '.html');
+        var pl = el('a', { href: piHref, style: HBTN + ';text-decoration:none', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>' + (OPT.min ? 'Timelines' : 'PI planner') });
+        var ms = b('Milestone', function () { if (OPT.create) OPT.create(); }, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Milestone'); ms.style.borderColor = '#234a78'; ms.style.background = '#3669a5'; ms.style.color = '#ffffff';
+        return [b('Filter', function () { S.panel = !S.panel; render(); }, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg>Filter' + (n ? ' <span style="padding:0 7px;border-radius:10px;background:#3669a5;color:#ffffff;font-size:12px">' + n + '</span>' : '')), pl, ms];
+      }
+      if (S.tab !== 'milestones') out.push(b('Filter', function () { S.panel = !S.panel; render(); }, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg>Filter' + (n ? ' <span style="padding:0 7px;border-radius:10px;background:#3669a5;color:#ffffff;font-size:12px">' + n + '</span>' : '')));
+      if (S.tab !== 'milestones') out.push(b('Earlier', function () { S.off -= step; render(); }), b('Today', function () { S.off = 0; render(); }), b('Later', function () { S.off += step; render(); }));
+      out.push(b('Export PDF', function () { window.print(); }, '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>Export PDF'));
+      return out;
+    }
+  };
+  var R = {
+    // Members and Project settings of every project (9 November 2026): its own people and its own facts, never another project's.
+    members: function (p, items) {
+      var ppl = people(items), names = Object.keys(ppl);
+      if (p.lead && names.indexOf(p.lead) === -1) names.unshift(p.lead);
+      names.sort(function (a, b) { return (b === p.lead) - (a === p.lead) || a.localeCompare(b); });
+      var GR = 'display:grid;grid-template-columns:minmax(0,1fr) 220px 140px 140px;gap:12px;align-items:center;padding:10px 16px;border-top:1px solid #eef0f3;font-size:14px';
+      var head = el('div', { style: GR + ';background:#fafbfc;font-size:12px;font-weight:600;color:#5e6168;border-top:0' }, ['Name', 'Role', 'Open work items', 'Done'].map(function (t) { return el('span', { text: t }); }));
+      var rows = names.map(function (n) {
+        var mine = ppl[n] || [], open = mine.filter(function (it) { return it.column !== 'Done'; }).length;
+        var ini = n.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2);
+        return el('div', { style: GR }, [
+          el('span', { style: 'display:flex;align-items:center;gap:10px;font-weight:600' }, [el('span', { style: 'width:28px;height:28px;border-radius:50%;background:hsl(' + (hash(n) % 360) + ',45%,88%);color:#1b1c1d;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700', text: ini }), n]),
+          el('span', { text: n === p.lead ? (/team/i.test(p.kind) ? 'Product owner' : /train/i.test(p.kind) ? 'Release train engineer' : /Portfolio/.test(p.kind) ? 'Portfolio manager' : 'Project lead') : 'Member' }),
+          el('span', { text: String(open) }), el('span', { text: String(mine.length - open) })]);
+      });
+      return [el('div', { class: 'op-pp-facts' }, [['Members', String(names.length)], ['Open work items', String(items.filter(function (it) { return it.column !== 'Done'; }).length)], ['Lead', p.lead || '–']].map(function (f) { return el('div', { class: 'op-pp-fact' }, [el('span', { text: f[0] }), el('strong', { text: f[1] })]); })),
+        card('Members', names.length + ' people in ' + p.name, [head].concat(rows.length ? rows : [el('p', { style: 'padding:12px 16px;color:#5e6168', text: 'No members yet.' })]))];
+    },
+    settings: function (p) {
+      var chain = OPT.ancestors ? OPT.ancestors(p.id) : [], kids = OPT.subprojects(p.id);
+      var facts = [['Name', p.name], ['Identifier', String(p.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')], ['Kind', p.kind], ['Way of working', p.way || '–'],
+        ['Parent', chain.length ? chain[chain.length - 1].name : '–'], ['Subprojects', kids.length ? kids.map(function (q) { return q.name; }).join(', ') : 'None'], ['Lead', p.lead || '–'], ['Status', p.status || '–']];
+      var GR = 'display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;padding:10px 16px;border-top:1px solid #eef0f3;font-size:14px';
+      return [card('Project information', 'name, place and status of ' + p.name, facts.map(function (f) { return el('div', { style: GR }, [el('span', { style: 'color:#5e6168', text: f[0] }), el('strong', { style: 'font-weight:600', text: f[1] })]); })),
+        card('Description', '', [el('p', { style: 'padding:12px 16px;margin:0;line-height:1.5', text: p.desc || (p.name + ' is a ' + String(p.kind).toLowerCase() + '.') })])];
+    },
+    // filled by op-agile.js: the sprint board, report and flow of a team; the PI, cadence, backlog and more of a train
+    sprints: function () { return [el('div', { 'data-agile-host': 'sprints', style: 'display:flex;flex-direction:column;gap:16px' })]; },
+    pi: function () { return [el('div', { 'data-agile-host': 'pi', style: 'display:flex;flex-direction:column;gap:16px' })]; },
+    workitems: function (p) {
+      // Work items of a project as the global Work items page draws them (9 November 2026, ADR 0039): search, a Filter
+      // with type, status and assignee, and one table with ID, subject, type, status, assignee, priority, start and due
+      // date; under a head row for the project every work item sits one step in under its parent, and one from a
+      // project below says which. Closed work is hidden until Closed is on in the Filter. Every column sorts.
+      var S = PMWI[p.id] || (PMWI[p.id] = { q: '', f: { Type: {}, Status: {}, Assignee: {} }, folded: {}, sort: null, dir: 1, panel: false });
+      var RING = { 'New': '#7bf4cc', 'In development': '#21c8de', 'In review': '#8ff09c', 'On hold': '#ff9d2e', 'Done': '#adb5bd' };
+      var LEN = { Epic: 42, Capability: 35, Feature: 14, 'User story': 7, Task: 4, Bug: 3, Deliverable: 21, Request: 10, 'Service request': 2, Impediment: 2, 'Retro action': 10, Milestone: 0, Enabler: 14 };
+      var all = OPT.itemsOf(p.id, true).map(function (it) {
+        var raw = String((OPT.changes(it.key) || {}).status || it.status || 'new'), d = date(it.due), done = it.column === 'Done';
+        var st = /clarification/i.test(raw) ? 'Needs clarification' : done && /closed/i.test(raw) ? 'Closed' : it.column;
+        var start = d && LEN[it.type] !== undefined && LEN[it.type] > 0 ? new Date(d.getTime() - LEN[it.type] * 864e5) : null;
+        var late = !done && d && d < TODAY, soon = !done && d && d >= TODAY && d - TODAY <= 4 * 864e5;
+        return { it: it, key: it.key, status: st, ring: /clarification/i.test(st) ? '#f977a6' : RING[it.column] || RING.New, done: done, d: d, start: start, late: late, soon: soon,
+          dueLabel: d ? fmt(d) : it.due ? String(it.due) : 'no date', who: it.assignee || '', prio: it.priority || 'normal' };
+      });
+      var byK = {}; all.forEach(function (w) { byK[w.key] = w; });
+      function facetOf(w, f) { return f === 'Type' ? w.it.type : f === 'Status' ? (w.done ? 'Closed' : w.status) : (w.who || 'Unassigned'); }
+      function on(f) { return Object.keys(S.f[f]).filter(function (v) { return S.f[f][v]; }); }
+      function passes(w) {
+        var t = S.q.trim().toLowerCase();
+        if (t && (w.key + ' ' + w.it.title + ' ' + w.who + ' ' + w.it.type).toLowerCase().indexOf(t) === -1) return false;
+        var st = on('Status');
+        if (st.length ? st.indexOf(facetOf(w, 'Status')) === -1 : w.done) return false;
+        return ['Type', 'Assignee'].every(function (f) { var o = on(f); return !o.length || o.indexOf(facetOf(w, f)) !== -1; });
+      }
+      var shown = all.filter(passes), inSet = {}; shown.forEach(function (w) { inSet[w.key] = 1; });
+      var VAL = { id: function (w) { return w.key; }, subject: function (w) { return w.it.title.toLowerCase(); }, type: function (w) { return Object.keys(TYPE).indexOf(w.it.type); },
+        status: function (w) { return ['New', 'In development', 'In review', 'On hold', 'Needs clarification', 'Done', 'Closed'].indexOf(w.status); }, assignee: function (w) { return w.who || '~'; },
+        priority: function (w) { return w.prio === 'high' ? 0 : 1; }, start: function (w) { return w.start ? w.start.getTime() : 9e15; }, due: function (w) { return w.d ? w.d.getTime() : 9e15; } };
+      function order(a, b) {
+        if (S.sort) { var x = VAL[S.sort](a), y = VAL[S.sort](b); if (x < y) return -S.dir; if (x > y) return S.dir; }
+        return OPT.byKey(a.key, b.key);
+      }
+      function kidsOf(k) { return shown.filter(function (w) { return w.it.parent === k; }).sort(order); }
+      var tops = shown.filter(function (w) { return !inSet[w.it.parent]; }).sort(order);
+      var inTree = {}; (function walk0(id) { inTree[Number(id)] = 1; OPT.subprojects(id).forEach(function (q) { walk0(q.id); }); })(p.id);
+      tops.forEach(function (w) { if (!inTree[Number(w.it.project)]) w.it = Object.assign({}, w.it, { project: p.id }); });
+
+      var BTN = "display:inline-flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 14px;border-radius:8px;font:700 14px 'Fira Sans',sans-serif;white-space:nowrap;cursor:pointer;";
+      // search and Filter
+      var box = el('input', { id: 'wi-search', type: 'search', placeholder: 'Search by ID, subject or person', 'aria-label': 'Search work items', style: "width:100%;height:40px;box-sizing:border-box;padding:0 12px 0 36px;border:1px solid #828a95;border-radius:8px;background:#ffffff;font:400 14px 'Fira Sans',sans-serif;color:#1b1c1d" });
+      box.value = S.q;
+      var search = el('form', { role: 'search', style: 'flex:0 1 360px;min-width:220px;position:relative' }, [
+        el('span', { style: 'position:absolute;left:12px;top:12px;display:flex', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg>' }), box]);
+      search.addEventListener('submit', function (e) { e.preventDefault(); });
+      var nOn = on('Type').length + on('Status').length + on('Assignee').length;
+      var fbtn = el('button', { type: 'button', 'aria-expanded': String(S.panel), style: BTN + 'border:1px solid ' + (nOn ? '#3669a5' : '#828a95') + ';background:' + (nOn ? '#eaf0f7' : '#ffffff') + ';color:#1b1c1d',
+        html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"></path></svg>Filter' + (nOn ? ' <span style="padding:0 7px;border-radius:10px;background:#3669a5;color:#ffffff;font-size:12px">' + nOn + '</span>' : '') });
+      fbtn.addEventListener('click', function () { S.panel = !S.panel; render(); });
+      var bar = el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:10px' }, [search, fbtn]);
+      var out = [bar];
+      if (S.panel) {
+        var facets = el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:16px 20px;background:#ffffff;border:1px solid #e4e6ea;border-radius:10px' });
+        ['Type', 'Status', 'Assignee'].forEach(function (f) {
+          var counts = {}; all.forEach(function (w) { var v = facetOf(w, f); counts[v] = (counts[v] || 0) + 1; });
+          var vals = Object.keys(counts).sort(function (a, b) { return f === 'Type' ? Object.keys(TYPE).indexOf(a) - Object.keys(TYPE).indexOf(b) : f === 'Status' ? VAL.status({ status: a }) - VAL.status({ status: b }) : a.localeCompare(b); });
+          var col = el('fieldset', { style: 'margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:6px' }, [el('legend', { style: 'padding:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5e6168', text: f })]);
+          vals.forEach(function (v) {
+            var cb = el('input', { type: 'checkbox' }); cb.checked = !!S.f[f][v];
+            cb.addEventListener('change', function () { S.f[f][v] = cb.checked; render(); });
+            col.appendChild(el('label', { style: 'display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer' }, [cb, el('span', { style: 'flex:1', text: v }), el('span', { style: 'font-size:12px;color:#5e6168', text: String(counts[v]) })]));
+          });
+          facets.appendChild(col);
+        });
+        var clear = el('button', { type: 'button', style: 'align-self:end;justify-self:start;border:0;background:none;color:#3669a5;font:600 14px Fira Sans,sans-serif;cursor:pointer', text: 'Clear the filter' });
+        clear.addEventListener('click', function () { S.f = { Type: {}, Status: {}, Assignee: {} }; render(); });
+        facets.appendChild(clear); out.push(facets);
+      }
+      var tid = null;
+      box.addEventListener('input', function () { S.q = box.value; clearTimeout(tid); tid = setTimeout(function () { render(); var b2 = document.getElementById('wi-search'); if (b2) { b2.focus(); b2.setSelectionRange(b2.value.length, b2.value.length); } }, 150); });
+
+      // the table
+      var COLS = [['ID', 'id'], ['Subject', 'subject'], ['Type', 'type'], ['Status', 'status'], ['Assignee', 'assignee'], ['Priority', 'priority'], ['Start date', 'start'], ['Due date', 'due']];
+      var tr = el('tr', { style: 'background:#fafbfc;color:#5e6168;font-size:13px;text-align:left' });
+      COLS.forEach(function (c) {
+        var b = el('button', { type: 'button', 'aria-label': 'Sort by ' + c[0], style: 'display:inline-flex;align-items:center;gap:2px;padding:0;border:0;background:none;font:700 13px Fira Sans,sans-serif;color:#5e6168;cursor:pointer',
+          html: c[0] + '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="opacity:' + (S.sort === c[1] ? 1 : .35) + ';transform:rotate(' + (S.sort === c[1] && S.dir < 0 ? 180 : 0) + 'deg)"><path d="M7 14l5-5 5 5z"></path></svg>' });
+        b.addEventListener('click', function () { if (S.sort === c[1]) S.dir = -S.dir; else { S.sort = c[1]; S.dir = 1; } render(); });
+        tr.appendChild(el('th', { scope: 'col', 'aria-sort': S.sort === c[1] ? (S.dir > 0 ? 'ascending' : 'descending') : 'none', style: 'padding:8px ' + (c[1] === 'id' ? '10px 8px 20px' : c[1] === 'due' ? '20px 8px 10px' : '10px') + ';white-space:nowrap;text-align:left' }, [b]));
+      });
+      var tbody = el('tbody', { class: 'op-wi-body' });
+      var chev = function (open) { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' + (open ? 0 : -90) + 'deg)"><path d="m6 9 6 6 6-6"></path></svg>'; };
+      // one group per project, in the order of the tree, as the global page: a chain stands in the project of its top
+      var porder = []; (function walk(id) { porder.push(Number(id)); OPT.subprojects(id).forEach(function (q) { walk(q.id); }); })(p.id);
+      var count = 0;
+      function add(w, depth, gid, gOpen) {
+        count++;
+        var kids = kidsOf(w.key), open = !S.folded[w.key], it = w.it, from = String(it.project) !== String(gid) ? (OPT.project(it.project) || {}).name : '';
+        var fold = null;
+        if (kids.length) { fold = el('button', { type: 'button', class: 'op-wi-fold', 'aria-expanded': String(open), 'aria-label': (open ? 'Fold ' : 'Unfold ') + w.key, style: 'flex:none;width:22px;height:22px;padding:0;border:0;border-radius:4px;background:transparent;color:#3d4047;cursor:pointer;display:inline-flex;align-items:center;justify-content:center', html: chev(open) }); fold.addEventListener('click', function () { S.folded[w.key] = open; render(); }); }
+        else fold = el('span', { style: 'flex:none;width:22px' });
+        var ini = (w.who || '?').split(' ').map(function (x) { return x[0]; }).join('').slice(0, 2);
+        var row2 = el('tr', { class: 'op-wi-row', 'data-key': w.key, style: 'border-top:1px solid #eef0f3' + (gOpen ? '' : ';display:none') }, [
+          el('td', { style: 'padding:7px 10px 7px 20px;white-space:nowrap' }, [el('a', { href: OPT.itemHref(w.key), 'data-no-link': '', style: 'font-size:14px;font-weight:700;color:#3669a5;text-decoration:none', text: w.key })]),
+          el('td', { style: 'padding:7px 10px 7px ' + (10 + depth * 42) + 'px' }, [el('span', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0' }, [fold,
+            el('span', { style: 'min-width:0', text: it.title }),
+            from ? el('span', { style: 'flex:none;margin-left:6px;padding:1px 7px;border-radius:10px;background:#eef0f3;color:#3d4047;font-size:11px;white-space:nowrap', text: from }) : null])]),
+          el('td', { style: 'padding:7px 10px;white-space:nowrap;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + (TYPE[it.type] || '#3d4047'), text: it.type }),
+          el('td', { style: 'padding:7px 10px;white-space:nowrap' }, [el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:9px;height:9px;border-radius:50%;background:' + w.ring }), el('span', { 'data-wi': w.key, 'data-wi-field': 'status', text: w.status })])]),
+          el('td', { style: 'padding:7px 10px;white-space:nowrap' }, [w.who ? el('span', { style: 'display:inline-flex;align-items:center;gap:8px' }, [el('span', { title: w.who, style: 'flex:none;width:28px;height:28px;border-radius:14px;background:#eaf0f7;color:#234a78;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700', text: ini }), w.who]) : el('span', { style: 'color:#5e6168', text: '–' })]),
+          el('td', { style: 'padding:7px 10px;white-space:nowrap;font-weight:' + (w.prio === 'high' ? 600 : 400), text: w.prio }),
+          el('td', { style: 'padding:7px 10px;white-space:nowrap;color:' + (w.start ? '#1b1c1d' : '#5e6168'), text: w.start ? fmt(w.start) : 'no date' }),
+          el('td', { style: 'padding:7px 20px 7px 10px;white-space:nowrap;color:' + (w.late ? '#ab0000' : w.soon ? '#7a4f00' : w.d ? '#1b1c1d' : '#5e6168') + ';font-weight:' + (w.late || w.soon ? 600 : 400), text: w.dueLabel })]);
+        tbody.appendChild(row2);
+        if (open) kids.forEach(function (c) { add(c, depth + 1, gid, gOpen); });
+      }
+      function under(k) { return kidsOf(k).reduce(function (n, c) { return n + 1 + under(c.key); }, 0); }
+      porder.forEach(function (gid) {
+        var mine = tops.filter(function (w) { return Number(w.it.project) === gid; }); if (!mine.length) return;
+        var g = OPT.project(gid) || {}, gOpen = !S.folded['#g' + gid], n = mine.reduce(function (s, w) { return s + 1 + under(w.key); }, 0);
+        var gb = el('button', { type: 'button', 'aria-expanded': String(gOpen), 'aria-label': 'Fold or unfold ' + g.name + ', ' + n + ' work items', style: 'flex:none;width:22px;height:22px;padding:0;border:0;border-radius:4px;background:transparent;color:#3d4047;cursor:pointer;display:inline-flex;align-items:center;justify-content:center', html: chev(gOpen) });
+        gb.addEventListener('click', function () { S.folded['#g' + gid] = gOpen; render(); });
+        tbody.appendChild(el('tr', { class: 'op-wi-ghead', style: 'border-top:1px solid #e4e6ea;background:#f5f6f8' }, [
+          el('td', { style: 'padding:7px 10px 7px 20px' }, [el('a', { href: OPT.projectHref(gid), 'data-no-link': '', style: 'font-weight:700;color:#3669a5;text-decoration:none', text: '#' + gid })]),
+          el('th', { scope: 'rowgroup', colspan: '7', style: 'padding:7px 20px 7px 10px;text-align:left;font-weight:400' }, [el('span', { style: 'display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px' }, [gb,
+            el('span', { style: 'color:#5e6168', text: g.kind + (g.way && g.way !== g.kind ? ' · ' + g.way : '') }),
+            el('a', { href: OPT.projectHref(gid), 'data-no-link': '', style: 'font-weight:700;color:#1b1c1d;text-decoration:none', text: g.name }),
+            el('span', { style: 'color:#5e6168', text: '· ' + n + (n === 1 ? ' item' : ' items') })])])]));
+        mine.forEach(function (w) { add(w, 0, gid, gOpen); });
+      });
+      if (!shown.length) tbody.appendChild(el('tr', {}, [el('td', { colspan: '8', style: 'padding:14px 20px;color:#5e6168', text: S.q || nOn ? 'No work item matches.' : 'No open work items in ' + p.name + '.' })]));
+      var nClosed = all.filter(function (w) { return w.done; }).length, open0 = all.length - nClosed;
+      var subs = OPT.subprojects(p.id).length;
+      tbody.appendChild(el('tr', { class: 'op-wi-foot', style: 'border-top:1px solid #e4e6ea;background:#fafbfc' }, [el('td', { style: 'padding:7px 10px 7px 20px' }), el('td', { colspan: '7', style: 'padding:7px 20px 7px 10px;color:#3d4047',
+        text: (S.q || nOn ? 'Showing ' + shown.length + ' of ' + all.length + ' work items' : 'Showing ' + open0 + ' open work items in ' + p.name + (subs ? ' and the projects under it' : '') + (nClosed ? ' (Closed in the Filter adds ' + nClosed + ' closed ones)' : '')) + ', top down, each child one step in under its parent.' })]));
+      out.push(el('section', { 'aria-label': 'Work items', style: 'background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;display:flex;flex-direction:column;overflow:hidden' }, [
+        el('div', { style: 'overflow-x:auto' }, [el('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' }, [el('thead', {}, [tr]), tbody])])]));
+      return out;
+    },
+    stageboard: function (p, items) { return stageBoard(p, items); },
+    backlogs: function (p, items) {
+      if (classic(p)) return workBreakdown(p, items);
+      var open = items.filter(function (it) { return it.column !== 'Done'; });
+      var lvl = [['Epics and requests', ['Epic', 'Request', 'Mandate', 'Capability']], ['Features', ['Feature', 'Enabler']], ['Stories, tasks and bugs', ['User story', 'Task', 'Bug']]];
+      return lvl.map(function (l) {
+        var list = open.filter(function (it) { return l[1].indexOf(it.type) !== -1; }).sort(function (a, b) { return hash(b.key) % 20 - hash(a.key) % 20; });
+        return card(l[0], list.length + ' open, by rank', list.map(function (it, i) { return row(it, '#' + (i + 1), p.id); }));
+      }).filter(function (c, i) { return !(/team/i.test(p.kind) && i === 0); }); // a team keeps no epics
+    },
+    delivery: function (p) {
+      // Delivery of a project as the global Delivery page draws it (9 November 2026, ADR 0039): the tabs Overview,
+      // Releases, Code, Pipelines, Packages and Tests with their counts; Overview is the table by train, team and
+      // project for the project and the projects under it. Repositories, pipelines and tests are Forgejo's, shown here
+      // from the plan: a waterfall or PRINCE2 project delivers through cut-overs and has no pipeline.
+      var S = dvState(p.id), TD = OPT.ec ? new Date(2026, 10, 12) : TODAY;
+      var rows = [], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      (function walk(id, level) {
+        var q = OPT.project(id); if (!q) return;
+        var own = OPT.itemsOf(id, false), classic = /Waterfall|PRINCE2|PM²/.test(q.way || '') && !/Agile/.test(q.way || ''), h = hash(q.name);
+        var rel = own.filter(function (it) { return (it.type === 'Milestone' || /release|go-live|cut-over|launch/i.test(it.title)) && date(it.due) && date(it.due) >= TD; }).sort(function (a, b) { return date(a.due) - date(b.due); })[0];
+        var state = classic ? (h % 2 ? 'No pipeline' : 'Rehearsal planned') : ['Healthy', 'Healthy', '1 failing', 'Running'][h % 4];
+        var started = !classic && state !== 'Running' || h % 3 === 0;
+        rows.push({ q: q, level: level, classic: classic, rel: rel, relLabel: rel ? rel.title + ' · ' + WD[date(rel.due).getDay()] + ' ' + fmt(date(rel.due)) : '–',
+          prs: classic ? 0 : h % 7, state: state, tests: started && !classic ? 70 + h % 28 : null, alerts: state === '1 failing' ? 1 : 0,
+          deploys: classic ? 'Cut-overs' : /Kanban/.test(q.way || '') ? 'Twice a week' : /team|train/i.test(q.kind) || /Scrum|SAFe/.test(q.way || '') ? 'Every 2 weeks' : 'Monthly',
+          prod: classic ? (h % 2 ? 'old system' : 'None yet') : (h % 3 ? (q.code || q.name.split(' ')[0]).toLowerCase() + '-' + (1 + h % 3) + '.' + (h % 9) : 'None yet'),
+          repo: (OPT.ec ? 'digit/' : 'schleswig-holstein/') + q.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') });
+        OPT.subprojects(id).forEach(function (c) { walk(c.id, level + 1); });
+      })(p.id, 0);
+      var rels = []; rows.forEach(function (r) { OPT.itemsOf(r.q.id, false).filter(function (it) { return it.type === 'Milestone' || /release|go-live|cut-over|launch/i.test(it.title); }).forEach(function (it) { rels.push({ it: it, q: r.q }); }); });
+      var code = rows.filter(function (r) { return !r.classic; }), pipes = code.filter(function (r) { return r.state !== 'No pipeline'; }), tests = code.filter(function (r) { return r.tests !== null; });
+      var counts = { overview: null, releases: rels.length, code: code.length, pipelines: pipes.length * 2, packages: code.length, tests: tests.length };
+      var out = [];
+      var tabs = el('div', { role: 'tablist', style: 'display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #e4e6ea' });
+      [['overview', 'Overview'], ['releases', 'Releases'], ['code', 'Code'], ['pipelines', 'Pipelines'], ['packages', 'Packages'], ['tests', 'Tests']].forEach(function (t) {
+        var on = S.tab === t[0];
+        var b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(on), style: "display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:0;border-bottom:2px solid " + (on ? '#3669a5' : 'transparent') + ";margin-bottom:-1px;background:transparent;font:" + (on ? 700 : 400) + " 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer" }, [t[1], counts[t[0]] === null ? null : el('span', { style: 'padding:0 7px;border-radius:10px;background:#eef0f3;font-size:12px;font-weight:400', text: String(counts[t[0]]) })]);
+        b.addEventListener('click', function () { S.tab = t[0]; render(); });
+        tabs.appendChild(b);
+      });
+      out.push(tabs);
+      var TH = 'padding:10px 12px;text-align:left;font-size:13px;font-weight:700;color:#3d4047;background:#fafbfc;white-space:nowrap', TDc = 'padding:10px 12px;border-top:1px solid #eef0f3;vertical-align:middle';
+      function table(title, note, head, body, foot) {
+        var t = el('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' }, [el('thead', {}, [el('tr', {}, head.map(function (x) { return el('th', { style: TH + (x[1] ? ';text-align:right' : ''), text: x[0] }); }))]), el('tbody', {}, body)]);
+        return el('section', { style: 'background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;overflow:hidden' }, [
+          el('div', { style: 'padding:16px 20px 10px;display:flex;flex-direction:column;gap:2px' }, [el('strong', { style: 'font-size:15px', text: title }), note ? el('span', { style: 'font-size:12px;color:#5e6168', text: note }) : null]),
+          el('div', { style: 'overflow-x:auto' }, [t]), foot ? el('p', { style: 'margin:0;padding:10px 20px 14px;font-size:12px;color:#3d4047;border-top:1px solid #eef0f3', text: foot }) : null]);
+      }
+      function pname(q, sub) { return el('a', { href: OPT.projectHref(q.id), 'data-no-link': '', style: 'color:#3669a5;text-decoration:none', text: q.name }); }
+      function dot(state) { var c = /failing/.test(state) ? '#ab0000' : /Healthy|passed/.test(state) ? '#2f9e44' : /Running|Rehearsal/.test(state) ? '#c98a12' : '#adb5bd'; return el('span', { style: 'display:inline-flex;align-items:center;gap:6px;white-space:nowrap' }, [el('span', { style: 'width:9px;height:9px;border-radius:50%;background:' + c }), state]); }
+      var BADGE = ['#6b3fa0', '#3d4047', '#234a78', '#2e7d5b', '#1d6f7a', '#c98a12', '#7a6a58', '#b5700b'];
+      if (S.tab === 'overview') {
+        out.push(table('Delivery by train, team and project', rows.length > 1 ? 'Each row opens that project\u2019s own Delivery pages; trains add up their teams' : 'Its row opens its own Delivery pages',
+          [['ID'], ['Train, team or project'], ['Next release'], ['Open pull requests', 1], ['Pipelines'], ['Tests passed', 1], ['Alerts', 1], ['Deploys'], ['In production']],
+          rows.map(function (r) {
+            var ini = r.q.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase();
+            return el('tr', { 'data-filter-row': '' }, [el('td', { style: TDc + ';padding-left:20px' }, [el('a', { href: OPT.projectHref(r.q.id), 'data-no-link': '', style: 'color:#3669a5;text-decoration:none', text: '#' + r.q.id })]),
+              el('td', { style: TDc + ';padding-left:' + (12 + r.level * 22) + 'px' }, [el('span', { style: 'display:flex;align-items:center;gap:10px' }, [el('span', { style: 'flex:none;width:22px;height:22px;border-radius:5px;background:' + BADGE[r.q.id % 8] + ';color:#ffffff;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center', text: ini }),
+                el('span', { style: 'display:flex;flex-direction:column;line-height:1.25' }, [pname(r.q), el('span', { style: 'font-size:12px;color:#5e6168', text: [r.q.kind, r.q.way].filter(Boolean).join(' · ') })])])]),
+              el('td', { style: TDc, text: r.relLabel }), el('td', { style: TDc + ';text-align:right', text: r.prs ? String(r.prs) : '–' }), el('td', { style: TDc }, [dot(r.state)]),
+              el('td', { style: TDc + ';text-align:right;color:' + (r.tests !== null ? '#2f7d3a' : '#3d4047'), text: r.tests !== null ? r.tests + ' %' : 'Not started' }),
+              el('td', { style: TDc + ';text-align:right', text: r.alerts ? String(r.alerts) : '–' }), el('td', { style: TDc, text: r.deploys }),
+              el('td', { style: TDc + ';padding-right:20px' }, [el('span', { style: 'padding:2px 8px;border-radius:10px;background:' + (/None|old/.test(r.prod) ? '#eef0f3' : '#e7f6e9') + ";font:600 12px ui-monospace,Consolas,monospace;white-space:nowrap", text: r.prod })])]);
+          }), (OPT.ec ? 'Pipelines come from Forgejo; alerts are the failed tests of the last run.' : 'Classic projects deliver through cut-overs and rollouts; pipelines come from Forgejo; alerts are the failed tests of the last run.')));
+      } else if (S.tab === 'releases') {
+        out.push(table('Releases', null, [['Release'], ['Project'], ['Status'], ['Target date']], rels.sort(function (a, b) { return (date(a.it.due) || 9e15) - (date(b.it.due) || 9e15); }).map(function (x) {
+          return el('tr', {}, [el('td', { style: TDc + ';padding-left:20px' }, [el('a', { href: OPT.itemHref(x.it.key), 'data-no-link': '', style: 'color:#1b1c1d;text-decoration:none', text: x.it.title })]), el('td', { style: TDc }, [pname(x.q)]), el('td', { style: TDc }, [pill(x.it.column)]), el('td', { style: TDc, text: date(x.it.due) ? WD[date(x.it.due).getDay()] + ' ' + fmt(date(x.it.due)) : '–' })]); })));
+      } else if (S.tab === 'code') {
+        out.push(table('Repositories', 'In Forgejo, one per team or project', [['Repository'], ['Project'], ['Default branch'], ['Open pull requests', 1], ['Last commit']], code.map(function (r) {
+          return el('tr', {}, [el('td', { style: TDc + ";padding-left:20px;font:600 13px ui-monospace,Consolas,monospace", text: r.repo }), el('td', { style: TDc }, [pname(r.q)]), el('td', { style: TDc + ";font:13px ui-monospace,Consolas,monospace", text: 'main' }), el('td', { style: TDc + ';text-align:right', text: String(r.prs) }), el('td', { style: TDc, text: (1 + hash(r.repo) % 5) + ' hours ago' })]); })));
+      } else if (S.tab === 'pipelines') {
+        var runs = []; pipes.forEach(function (r) { runs.push([r, r.state]); runs.push([r, 'passed']); });
+        out.push(table('Pipeline runs', 'The last two runs of every repository', [['Run'], ['Repository'], ['Project'], ['State'], ['Started']], runs.map(function (x, i) {
+          return el('tr', {}, [el('td', { style: TDc + ';padding-left:20px', text: '#' + (120 + hash(x[0].repo) % 80 - i % 2) }), el('td', { style: TDc + ";font:13px ui-monospace,Consolas,monospace", text: x[0].repo }), el('td', { style: TDc }, [pname(x[0].q)]), el('td', { style: TDc }, [dot(x[1] === 'passed' ? 'Passed' : x[1])]), el('td', { style: TDc, text: i % 2 ? 'yesterday' : 'today' })]); })));
+      } else if (S.tab === 'packages') {
+        out.push(table('Packages', 'Container images and packages in Forgejo', [['Package'], ['Project'], ['Version'], ['Published']], code.map(function (r) {
+          return el('tr', {}, [el('td', { style: TDc + ";padding-left:20px;font:600 13px ui-monospace,Consolas,monospace", text: r.repo.split('/')[1] }), el('td', { style: TDc }, [pname(r.q)]), el('td', { style: TDc + ";font:13px ui-monospace,Consolas,monospace", text: /None/.test(r.prod) ? '0.' + (1 + hash(r.repo) % 9) + '.0' : r.prod.replace(/^[a-z0-9]+-/, '') }), el('td', { style: TDc, text: (1 + hash(r.repo) % 12) + ' days ago' })]); })));
+      } else {
+        out.push(table('Test runs', 'The last run of every repository with tests', [['Run'], ['Project'], ['Passed', 1], ['When']], tests.map(function (r) {
+          return el('tr', {}, [el('td', { style: TDc + ';padding-left:20px', text: 'Regression, ' + r.repo.split('/')[1] }), el('td', { style: TDc }, [pname(r.q)]), el('td', { style: TDc + ';text-align:right;color:#2f7d3a', text: r.tests + ' %' }), el('td', { style: TDc, text: 'today' })]); })));
+      }
+      return out;
+    },
+    roadmaps: function (p) {
+      // Roadmaps of a project as the global Timelines page draws it (9 November 2026, ADR 0039): the tabs Roadmap
+      // (weeks), Gantt (months) and Milestones, for the project and the projects under it. A head row per project, its
+      // work items under it top down, each a bar from its start to its due date in the colour of its type; a milestone
+      // is a diamond; the red line is today. Earlier, Today and Later move the scale; the Filter picks types.
+      var S = rmState(p.id), TD = OPT.ec ? new Date(2026, 10, 12) : TODAY, DAY = 864e5;
+      var LEN = { Epic: 42, Capability: 35, Feature: 14, 'User story': 7, Task: 4, Bug: 3, Deliverable: 21, Request: 10, 'Service request': 2, Impediment: 2, 'Retro action': 10, Enabler: 14, Risk: 10, Issue: 5, Decision: 5, 'Change request': 10, Goal: 120, 'Key result': 60 };
+      var out = [];
+      // the Filter's panel
+      var all = OPT.itemsOf(p.id, true);
+      if (S.panel) {
+        var counts = {}; all.forEach(function (it) { counts[it.type] = (counts[it.type] || 0) + 1; });
+        var col = el('fieldset', { style: 'margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px 18px' }, [el('legend', { style: 'padding:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5e6168', text: 'Type' })]);
+        Object.keys(TYPE).filter(function (t) { return counts[t]; }).forEach(function (t) {
+          var cb = el('input', { type: 'checkbox' }); cb.checked = !!S.types[t];
+          cb.addEventListener('change', function () { S.types[t] = cb.checked; render(); });
+          col.appendChild(el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer' }, [cb, t, el('span', { style: 'font-size:12px;color:#5e6168', text: String(counts[t]) })]));
+        });
+        var showItems = el('input', { type: 'checkbox' }); showItems.checked = S.items;
+        showItems.addEventListener('change', function () { S.items = showItems.checked; render(); });
+        out.push(el('div', { style: 'display:flex;flex-direction:column;gap:12px;padding:16px 20px;background:#ffffff;border:1px solid #e4e6ea;border-radius:10px' }, [
+          el('label', { style: 'display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;cursor:pointer' }, [showItems, 'Show work items under their project']), col]));
+      }
+      // the tabs
+      var tabs = el('div', { role: 'tablist', style: 'display:flex;gap:4px;border-bottom:1px solid #e4e6ea' });
+      [['roadmap', 'Roadmap'], ['gantt', 'Gantt'], ['milestones', 'Milestones']].forEach(function (t) {
+        var on = S.tab === t[0];
+        var b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(on), style: "height:40px;padding:0 12px;border:0;border-bottom:2px solid " + (on ? '#3669a5' : 'transparent') + ";margin-bottom:-1px;background:transparent;font:" + (on ? 700 : 400) + " 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer", text: t[1] });
+        b.addEventListener('click', function () { S.tab = t[0]; S.off = 0; render(); });
+        tabs.appendChild(b);
+      });
+      out.push(tabs);
+
+      // the work items with their bars
+      var porder = []; (function walk(id) { porder.push(Number(id)); OPT.subprojects(id).forEach(function (q) { walk(q.id); }); })(p.id);
+      var typeOn = Object.keys(S.types).filter(function (t) { return S.types[t]; });
+      var list = all.filter(function (it) { return !typeOn.length || typeOn.indexOf(it.type) !== -1; }).map(function (it) {
+        var due = date(it.due), ms = it.type === 'Milestone';
+        var from = due ? (ms ? due : new Date(due.getTime() - (LEN[it.type] || 7) * DAY)) : null;
+        return { it: it, key: it.key, due: due, from: from, ms: ms };
+      });
+      if (S.tab === 'roadmap') {
+        // The Roadmap as the portfolio's (PfPortfolioRoadmaps, 9 November 2026): by program increment, the current one
+        // committed and later ones a forecast; a section for the project and one for each project right under it, each
+        // with its milestones on top and its work as bars from the increment it starts in to the one it ends in.
+        // The ministry (12 November 2026) plans in phases and waves, not in program increments: the same columns, its own buckets.
+        var PIS = OPT.min ? [['Phases 1 to 3', new Date(2026, 0, 12), new Date(2026, 8, 30)], ['Pilot', new Date(2026, 9, 1), new Date(2026, 10, 30)], ['Wave 1', new Date(2026, 11, 1), new Date(2027, 2, 31)], ['Wave 2', new Date(2027, 3, 1), new Date(2027, 8, 30)], ['Switch-off', new Date(2027, 9, 1), new Date(2027, 11, 17)]]
+          : [['PI 26.3', new Date(2026, 6, 20), new Date(2026, 9, 9)], ['PI 26.4', new Date(2026, 9, 12), new Date(2027, 0, 8)], ['PI 27.1', new Date(2027, 0, 11), new Date(2027, 3, 2)], ['PI 27.2', new Date(2027, 3, 5), new Date(2027, 5, 25)], ['PI 27.3', new Date(2027, 5, 28), new Date(2027, 8, 17)]];
+        var col = function (d) { if (d < PIS[0][1]) return 0; for (var c = 0; c < PIS.length; c++) if (d <= new Date(PIS[c][2].getTime() + 2 * DAY)) return c; return PIS.length - 1; };
+        var cur = col(TD), NAMEW = 260, ROW = 'display:grid;grid-template-columns:' + NAMEW + 'px repeat(' + PIS.length + ',minmax(0,1fr));align-items:stretch;border-top:1px solid #eef0f3';
+        var fmtR = function (d) { return d.getDate() + ' ' + Object.keys(MON)[d.getMonth()]; };
+        var legend = el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:13px;color:#3d4047' }, [
+          el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:24px;height:8px;border-radius:3px;background:#234a78' }), 'Committed']),
+          el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:22px;height:6px;border:1px dashed #5e6168;border-radius:3px' }), 'Forecast']),
+          el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:24px;height:8px;border-radius:3px;background:#c9cdd3' }), 'Done']),
+          el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:10px;height:10px;transform:rotate(45deg);background:#e8a33d' }), 'Milestone']),
+          el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:2px;height:14px;background:#cc4b1b' }), 'Today, ' + fmtR(TD)])]);
+        out.push(legend);
+        var card = el('section', { 'aria-label': 'Roadmap by program increment', style: 'position:relative;background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;overflow:hidden;font-size:14px' });
+        card.appendChild(el('div', { style: ROW.replace('border-top:1px solid #eef0f3', '') + ';background:#fafbfc' }, [el('span', { style: 'padding:10px 16px;font-size:13px;color:#5e6168', text: 'Work item' })].concat(PIS.map(function (pi, i) {
+          return el('span', { style: 'display:flex;flex-direction:column;padding:8px 12px;border-left:1px solid #e4e6ea;font-size:13px;line-height:1.3;background:' + (i === cur ? '#eef3fa' : 'transparent') }, [el('strong', { style: 'font-weight:' + (i === cur ? 700 : 600), text: pi[0] }), el('span', { style: 'color:#5e6168;font-size:12px', text: fmtR(pi[1]) + ' to ' + fmtR(pi[2]) })]);
+        }))));
+        var BIG = ['Goal', 'Key result', 'Epic', 'Capability', 'Request', 'Feature', 'Enabler', 'Deliverable'];
+        var groups = [{ q: p, items: OPT.itemsOf(p.id, false) }].concat(OPT.subprojects(p.id).map(function (q) { return { q: q, items: OPT.itemsOf(q.id, true) }; }));
+        var LEVEL_LINE = { Portfolio: '#2b4c7e', 'Release train': '#6b3fa0', 'Solution train': '#6b3fa0', 'Scrum team': '#1a67a3', 'Scrum team': '#1a67a3' };
+        groups.forEach(function (g, gi) {
+          var q = g.q, open = !S.folded['pi' + q.id];
+          var all = g.items.filter(function (it) { return !typeOn.length || typeOn.indexOf(it.type) !== -1; });
+          var marks = all.filter(function (it) { return it.type === 'Milestone' && date(it.due); });
+          var work = all.filter(function (it) { return BIG.indexOf(it.type) !== -1; });
+          if (!work.length) work = all.filter(function (it) { return /User story|Task|Bug/.test(it.type); });
+          work = work.map(function (it) { var due = date(it.due), from = due ? new Date(due.getTime() - ({ Epic: 84, Capability: 70, Feature: 28, Goal: 180, 'Key result': 120, Request: 30, Deliverable: 42, Enabler: 28 }[it.type] || 10) * DAY) : null; return { it: it, a: from ? col(from) : null, b: due ? col(due) : null }; })
+            .sort(function (x, y) { return (x.a === null ? 99 : x.a) - (y.a === null ? 99 : y.a) || OPT.byKey(x.it.key, y.it.key); });
+          if (!work.length && !marks.length && gi) return;
+          var line = LEVEL_LINE[q.kind] || '#3d4047';
+          var fb = el('button', { type: 'button', 'aria-expanded': String(open), 'aria-label': (open ? 'Fold ' : 'Unfold ') + q.name, style: 'flex:none;width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;color:#3d4047;display:inline-flex;align-items:center;justify-content:center', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:rotate(' + (open ? 0 : -90) + 'deg)"><path d="m6 9 6 6 6-6"></path></svg>' });
+          fb.addEventListener('click', function () { S.folded['pi' + q.id] = open; render(); });
+          card.appendChild(el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 14px;border-top:1px solid #e4e6ea;border-left:4px solid ' + line + ';background:#f5f6f8' }, [fb,
+            el('span', { style: 'font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5e6168', text: q.kind || 'Project' }),
+            el('a', { href: OPT.projectHref(q.id), 'data-no-link': '', style: 'font-weight:700;font-size:15px;color:#1b1c1d;text-decoration:none', text: gi ? q.name : q.name + ' roadmap' }),
+            el('span', { style: 'padding:0 7px;border-radius:10px;background:#ffffff;border:1px solid #e4e6ea;font-size:12px', text: String(work.length) }),
+            el('span', { style: 'font-size:13px;color:#5e6168', text: [q.lead ? 'Lead ' + q.lead : '', q.way || ''].filter(Boolean).join(' · ') })]));
+          if (!open) return;
+          if (marks.length) {
+            card.appendChild(el('div', { style: ROW + ';background:#fffbf0' }, [el('span', { style: 'display:flex;flex-direction:column;padding:8px 16px;line-height:1.3' }, [el('span', { style: 'font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#b5700b', text: 'Milestones' }), el('span', { text: gi ? 'Milestones of ' + q.name : 'Project milestones' })])].concat(PIS.map(function (pi, i) {
+              var here = marks.filter(function (m) { return col(date(m.due)) === i; });
+              return el('span', { style: 'display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 10px;border-left:1px solid #f0f1f3;font-size:12px' }, here.slice(0, 3).map(function (m) {
+                var d = date(m.due), done = m.column === 'Done';
+                var a = el('a', { href: OPT.itemHref(m.key), 'data-no-link': '', title: m.key + ' ' + m.title, style: 'display:inline-flex;align-items:center;gap:6px;color:#1b1c1d;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, [el('span', { style: 'flex:none;width:9px;height:9px;transform:rotate(45deg);background:' + (done ? '#2f9e44' : d < TD ? '#8a8f98' : '#e8a33d') }), m.title + ', ' + fmtR(d)]);
+                return a;
+              }).concat(here.length > 3 ? [el('span', { style: 'color:#5e6168', text: '+' + (here.length - 3) + ' more' })] : []));
+            }))));
+          }
+          work.slice(0, 14).forEach(function (w) {
+            var it = w.it, c = TYPE[it.type] || '#3d4047', done = it.column === 'Done', committed = !done && w.a !== null && w.a <= cur;
+            var lane = el('span', { style: 'grid-column:2 / span ' + PIS.length + ';display:grid;grid-template-columns:repeat(' + PIS.length + ',minmax(0,1fr));align-items:center;padding:6px 0;background-image:linear-gradient(to right,' + PIS.map(function (x, i) { return 'transparent ' + (i * 100 / PIS.length) + '%,transparent calc(' + ((i + 1) * 100 / PIS.length) + '% - 1px),#f0f1f3 calc(' + ((i + 1) * 100 / PIS.length) + '% - 1px),#f0f1f3 ' + ((i + 1) * 100 / PIS.length) + '%'; }).join(',') + ')' });
+            if (w.a === null) lane.appendChild(el('span', { style: 'grid-column:1 / span 2;padding-left:10px;font-size:12px;color:#5e6168', text: 'no dates yet' }));
+            else lane.appendChild(el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', title: it.key + ' ' + it.title + (done ? ', done' : committed ? ', committed' : ', forecast'),
+              style: 'grid-column:' + (w.a + 1) + ' / ' + (w.b + 2) + ';margin:0 6px;height:22px;box-sizing:border-box;padding:0 10px;border-radius:4px;display:flex;align-items:center;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;'
+                + (done ? 'background:#c9cdd3;color:#3d4047' : committed ? 'background:' + c + ';color:#ffffff' : 'border:1px dashed ' + c + ';background:' + c + '14;color:' + c),
+              text: it.key + ' · ' + (done ? 'done' : String(it.status || it.column).toLowerCase()) }));
+            card.appendChild(el('div', { style: ROW }, [el('span', { style: 'display:flex;flex-direction:column;justify-content:center;padding:6px 16px;line-height:1.3;min-width:0' }, [
+              el('span', { style: 'font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + c, text: it.type + ' ' + it.key }),
+              el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'color:#1b1c1d;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', title: it.title, text: it.title })]), lane]));
+          });
+          if (work.length > 14) card.appendChild(el('p', { style: 'margin:0;padding:8px 16px;border-top:1px solid #eef0f3;font-size:12px;color:#5e6168', text: (work.length - 14) + ' more on the Gantt chart' }));
+        });
+        var frac = (cur + Math.max(0, Math.min(1, (TD - PIS[cur][1]) / (PIS[cur][2] - PIS[cur][1])))) / PIS.length;
+        card.appendChild(el('span', { 'aria-hidden': 'true', style: 'position:absolute;top:0;bottom:0;left:calc(' + NAMEW + 'px + (100% - ' + NAMEW + 'px) * ' + frac.toFixed(4) + ');width:2px;background:#cc4b1b;pointer-events:none' }));
+        out.push(card);
+        return out;
+      }
+      if (S.tab === 'milestones') {
+        var mss = list.filter(function (w) { return w.ms; }).sort(function (a, b) { return (a.due || 9e15) - (b.due || 9e15); });
+        var GR = 'display:grid;grid-template-columns:90px minmax(0,1fr) 220px 120px 140px;gap:12px;align-items:center;padding:8px 20px;border-top:1px solid #eef0f3;font-size:14px';
+        var rows = [el('div', { style: GR + ';background:#fafbfc;font-size:13px;font-weight:700;color:#5e6168;border-top:0' }, ['ID', 'Milestone', 'Project', 'Date', 'Status'].map(function (t) { return el('span', { text: t }); }))];
+        var month = '';
+        mss.forEach(function (w) {
+          var mo = w.due ? Object.keys(MON)[w.due.getMonth()] + ' ' + w.due.getFullYear() : 'No date';
+          if (mo !== month) { month = mo; rows.push(el('div', { style: 'padding:6px 20px;background:#f5f6f8;border-top:1px solid #e4e6ea;font-size:13px;font-weight:700;color:#3d4047', text: mo })); }
+          var late = w.due && w.due < TD && w.it.column !== 'Done';
+          rows.push(el('div', { style: GR }, [el('a', { href: OPT.itemHref(w.key), 'data-no-link': '', style: 'font-weight:700;color:#3669a5;text-decoration:none', text: w.key }),
+            el('span', { style: 'display:flex;align-items:center;gap:8px' }, [el('span', { style: 'flex:none;width:10px;height:10px;transform:rotate(45deg);background:#234a78' }), w.it.title]),
+            el('span', { style: 'color:#5e6168', text: (OPT.project(w.it.project) || {}).name || '' }),
+            el('span', { style: 'color:' + (late ? '#ab0000' : '#1b1c1d') + ';font-weight:' + (late ? 600 : 400), text: w.due ? fmt(w.due) : '–' }), el('span', {}, [pill(w.it.column)])]));
+        });
+        if (!mss.length) rows.push(el('p', { class: 'op-pp-empty', text: 'No milestones in ' + p.name + '.' }));
+        out.push(el('section', { 'aria-label': 'Milestones', style: 'background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;overflow:hidden' }, rows));
+        return out;
+      }
+      var weeks = S.tab === 'roadmap', units = [], UW = weeks ? 77 : 120;
+      if (weeks) {
+        var mon = new Date(TD.getTime() - ((TD.getDay() + 6) % 7) * DAY - 7 * DAY + S.off * 7 * DAY);
+        for (var i = 0; i < 22; i++) { var d0 = new Date(mon.getTime() + i * 7 * DAY); units.push({ from: d0, to: new Date(d0.getTime() + 7 * DAY), label: d0.getDate() + ' ' + Object.keys(MON)[d0.getMonth()] }); }
+      } else {
+        for (var j = 0; j < 14; j++) { var m0 = new Date(TD.getFullYear(), TD.getMonth() - 2 + S.off + j, 1); units.push({ from: m0, to: new Date(m0.getFullYear(), m0.getMonth() + 1, 1), label: Object.keys(MON)[m0.getMonth()] }); }
+      }
+      var A = units[0].from, Z = units[units.length - 1].to, W = units.length * UW;
+      function X(d) { return (d - A) / (Z - A) * W; }
+      var GRID = 'background-image:repeating-linear-gradient(to right,transparent 0,transparent ' + (UW - 1) + 'px,#eef0f3 ' + (UW - 1) + 'px,#eef0f3 ' + UW + 'px)';
+      var todayX = TD >= A && TD < Z ? X(TD) : null;
+      var STK = 'position:sticky;background:#ffffff;z-index:1;';
+      function lane(content) {
+        var c = el('div', { style: 'position:relative;width:' + W + 'px;height:32px;' + GRID }, content);
+        if (todayX !== null) c.appendChild(el('span', { 'aria-hidden': 'true', style: 'position:absolute;top:0;bottom:0;left:' + todayX + 'px;width:1px;background:#cc0000' }));
+        return el('td', { style: 'padding:0;border-top:1px solid #eef0f3' }, [c]);
+      }
+      function bar(w) {
+        if (!w.due) return [el('span', { style: 'position:absolute;left:6px;top:9px;font-size:11px;color:#5e6168', text: 'no dates' })];
+        if (w.due < A) return [el('span', { style: 'position:absolute;left:6px;top:9px;font-size:11px;color:#5e6168', text: '‹ due ' + fmt(w.due) + ', before this view' })];
+        if (w.from >= Z) return [el('span', { style: 'position:absolute;right:6px;top:9px;font-size:11px;color:#5e6168', text: 'from ' + fmt(w.from) + ', after this view ›' })];
+        var c = TYPE[w.it.type] || '#3d4047';
+        if (w.ms) return [el('span', { title: w.key + ' ' + w.it.title + ', ' + fmt(w.due), style: 'position:absolute;top:10px;left:' + (X(w.due) - 6) + 'px;width:12px;height:12px;transform:rotate(45deg);background:#234a78' })];
+        var x1 = Math.max(0, X(w.from)), x2 = Math.min(W, X(new Date(w.due.getTime() + DAY)));
+        return [el('a', { href: OPT.itemHref(w.key), 'data-no-link': '', title: w.key + ' ' + w.it.title + ', to ' + fmt(w.due), style: 'position:absolute;top:7px;height:18px;left:' + x1 + 'px;width:' + Math.max(8, x2 - x1) + 'px;box-sizing:border-box;padding:0 5px;border:1px solid ' + c + ';border-left:4px solid ' + c + ';border-radius:3px;background:' + (w.it.column === 'Done' ? '#f5f6f8' : '#ffffff') + ';color:#1b1c1d;font-size:11px;font-weight:600;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none', text: w.key + ' ' + w.it.title })];
+      }
+      var head1 = el('tr', {}, [el('th', { colspan: '2', style: STK + 'left:0;background:#fafbfc;border-right:1px solid #e4e6ea' }), el('th', { style: 'padding:0;background:#fafbfc' }, [(function () {
+        var row = el('div', { style: 'position:relative;width:' + W + 'px;height:24px' }), yr = null;
+        units.forEach(function (u, k) { var y = u.from.getFullYear(); if (y !== yr) { yr = y; row.appendChild(el('span', { style: 'position:absolute;top:4px;left:' + (k * UW) + 'px;padding-left:6px;' + (k ? 'border-left:1px solid #3d4047;' : '') + 'font-size:12px;font-weight:700;color:#1b1c1d', text: String(y) })); } });
+        return row; })()])]);
+      var head2 = el('tr', {}, [el('th', { style: STK + 'left:0;width:70px;min-width:70px;padding:6px 10px 6px 20px;background:#fafbfc;font-size:12px;font-weight:400;color:#5e6168;text-align:left', text: 'ID' }),
+        el('th', { style: STK + 'left:100px;width:330px;min-width:330px;padding:6px 10px;background:#fafbfc;border-right:1px solid #e4e6ea;font-size:12px;font-weight:400;color:#5e6168;text-align:left', text: 'Project, with its work items' }),
+        el('th', { style: 'padding:0;background:#fafbfc' }, [el('div', { style: 'display:flex;width:' + W + 'px' }, units.map(function (u) { return el('span', { style: 'flex:none;width:' + UW + 'px;box-sizing:border-box;padding:6px;border-left:1px solid #eef0f3;font-size:12px;font-weight:400;color:#5e6168;text-align:left', text: u.label }); }))])]);
+      var tbody = el('tbody');
+      var byP = {}; list.forEach(function (w) { (byP[w.it.project] = byP[w.it.project] || []).push(w); });
+      var keys = {}; list.forEach(function (w) { keys[w.key] = w; });
+      porder.forEach(function (pid) {
+        var own = byP[pid] || [], q = OPT.project(pid) || {}; if (!own.length && pid !== Number(p.id)) return;
+        var open = !S.folded[pid], dated = own.filter(function (w) { return w.due; });
+        var pf = dated.length ? new Date(Math.min.apply(null, dated.map(function (w) { return w.from.getTime(); }))) : null, pt = dated.length ? new Date(Math.max.apply(null, dated.map(function (w) { return w.due.getTime(); }))) : null;
+        var fb = el('button', { type: 'button', 'aria-expanded': String(open), 'aria-label': (open ? 'Fold ' : 'Unfold ') + q.name, style: 'flex:none;width:22px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;color:#3d4047;display:inline-flex;align-items:center;justify-content:center', html: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform:rotate(' + (open ? 0 : -90) + 'deg)"><path d="M7 10l5 5 5-5z"/></svg>' });
+        fb.addEventListener('click', function () { S.folded[pid] = open; render(); });
+        var span = pf && pt < Z && pt >= A || pf && pf < Z && pf >= A ? [el('span', { style: 'position:absolute;top:7px;height:18px;left:' + Math.max(0, X(pf)) + 'px;width:' + Math.max(8, Math.min(W, X(pt)) - Math.max(0, X(pf))) + 'px;border-radius:3px;background:#e8eef6' })] : [];
+        tbody.appendChild(el('tr', { style: 'background:#ffffff' }, [
+          el('td', { style: STK + 'left:0;padding:0 10px 0 20px;border-top:1px solid #e4e6ea' }, [el('a', { href: OPT.projectHref(pid), 'data-no-link': '', style: 'font-weight:700;color:#3669a5;text-decoration:none', text: '#' + pid })]),
+          el('td', { style: STK + 'left:100px;padding:0 10px;border-top:1px solid #e4e6ea;border-right:1px solid #e4e6ea' }, [el('span', { style: 'display:flex;align-items:center;gap:6px;min-width:0' }, [fb,
+            el('a', { href: OPT.projectHref(pid), 'data-no-link': '', style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:#1b1c1d;text-decoration:none', text: q.name }),
+            el('span', { style: 'margin-left:auto;flex:none;padding:1px 8px;border-radius:10px;background:#fff3dc;color:#7a4f00;font-size:12px', text: q.kind || 'Project' })])]),
+          lane(span)]));
+        if (!open || !S.items) return;
+        function add(w, depth) {
+          var kids = own.filter(function (c) { return c.it.parent === w.key; });
+          tbody.appendChild(el('tr', { class: 'op-wi-row' }, [
+            el('td', { style: STK + 'left:0;padding:0 10px 0 20px;border-top:1px solid #eef0f3;white-space:nowrap' }, [el('a', { href: OPT.itemHref(w.key), 'data-no-link': '', style: 'color:#3669a5;text-decoration:none', text: w.key })]),
+            el('td', { style: STK + 'left:100px;padding:0 10px 0 ' + (10 + depth * 18) + 'px;border-top:1px solid #eef0f3;border-right:1px solid #e4e6ea' }, [el('span', { style: 'display:flex;align-items:center;gap:8px;min-width:0' }, [
+              el('span', { style: 'min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px', title: w.it.title, text: w.it.title }),
+              el('span', { style: 'flex:none;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + (TYPE[w.it.type] || '#3d4047'), text: w.it.type })])]),
+            lane(bar(w))]));
+          kids.forEach(function (c) { add(c, depth + 1); });
+        }
+        own.filter(function (w) { return !own.some(function (o) { return o.key === w.it.parent; }); }).forEach(function (w) { add(w, 0); });
+      });
+      out.push(el('section', { 'aria-label': S.tab === 'roadmap' ? 'Roadmap' : 'Gantt', style: 'background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;overflow:hidden' }, [
+        el('div', { style: 'overflow-x:auto' }, [el('table', { style: 'border-collapse:separate;border-spacing:0;font-size:14px' }, [el('thead', {}, [head1, head2]), tbody])])]));
+      return out;
+    },
+    teamplanner: function (p, items) {
+      var open = items.filter(function (it) { return it.column !== 'Done'; }), ppl = people(open), names = Object.keys(ppl).sort();
+      var monday = new Date(TODAY.getTime() - ((TODAY.getDay() + 6) % 7) * 864e5);
+      var weeks = [0, 1, 2, 3, 4, 5].map(function (w) { return new Date(monday.getTime() + w * 7 * 864e5); });
+      var EST = { Epic: 16, Capability: 16, Feature: 10, 'User story': 6, Deliverable: 8, Task: 4, Bug: 4, Milestone: 1, Goal: 2, 'Key result': 2 };
+      function week(it) { var d = date(it.due); if (!d) return -1; if (d < monday) return 0; for (var i = 0; i < 6; i++) if (d < new Date(weeks[i].getTime() + 7 * 864e5)) return i; return 6; }
+      var G = 'display:grid;grid-template-columns:200px repeat(6,minmax(0,1fr));gap:8px;padding:10px 16px;border-top:1px solid #eef0f3;align-items:start';
+      var head = el('div', { style: G + ';background:#fafbfc;border-top:0;font-size:12px;font-weight:700;color:#5e6168' }, [el('span', { text: 'Person' })].concat(weeks.map(function (w, i) { return el('span', { text: (i === 0 ? 'This week · ' : 'Week of ') + fmt(w) }); })));
+      var overbooked = 0, late = 0, room = [];
+      var rows = names.map(function (n) {
+        var cap = 24 + hash(n + 'c') % 16, cells = [];
+        var r = el('div', { style: G }, [el('span', { style: 'display:flex;flex-direction:column;line-height:1.3' }, [el('strong', { style: 'font-size:14px', text: n }), el('span', { style: 'font-size:12px;color:#5e6168', text: cap + ' h a week · ' + ppl[n].length + ' open' })])]);
+        weeks.forEach(function (w, i) {
+          var list = ppl[n].filter(function (it) { return week(it) === i; }), hours = list.reduce(function (s, it) { return s + (EST[it.type] || 4); }, 0);
+          if (hours > cap) overbooked++; if (i === 1 && hours < cap / 3) room.push(n);
+          var cell = el('div', { style: 'display:flex;flex-direction:column;gap:4px;min-width:0' }, [
+            el('span', { title: hours + ' of ' + cap + ' h planned', style: 'display:flex;align-items:center;gap:6px;font-size:11px;color:' + (hours > cap ? '#a30000' : '#5e6168') }, [el('span', { style: 'flex:1 1 auto;height:6px;border-radius:3px;background:#eef0f3;overflow:hidden;display:block' }, [el('span', { style: 'display:block;height:100%;width:' + Math.min(100, hours / cap * 100) + '%;background:' + (hours > cap ? '#cc0000' : hours > cap * 0.8 ? '#c98a12' : '#2f9e44') })]), el('span', { text: hours + ' h' })])]);
+          list.forEach(function (it) { var isLate = date(it.due) < TODAY; if (isLate) late++;
+            cell.appendChild(el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', title: it.key + ' ' + it.title + ' · due ' + fmt(date(it.due)), style: 'display:block;padding:4px 6px;border-radius:5px;font-size:12px;line-height:1.3;text-decoration:none;color:#1b1c1d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:' + (isLate ? '#fcedec' : '#eaf0f7') + ';border-left:3px solid ' + (isLate ? '#cc0000' : (TYPE[it.type] || '#3669a5')), text: (isLate ? 'Late · ' : '') + it.key + ' ' + it.title })); });
+          r.appendChild(cell);
+        });
+        return r;
+      });
+      var undated = open.filter(function (it) { return !date(it.due); });
+      return [el('div', { class: 'op-pp-facts' }, [['People', String(names.length)], ['Overbooked weeks', String(overbooked)], ['Late work items', String(late)], ['Room next week', room.length ? room.slice(0, 2).join(', ') + (room.length > 2 ? ' +' + (room.length - 2) : '') : 'nobody'], ['Without a date', String(undated.length)]].map(function (f) { return el('div', { class: 'op-pp-fact' }, [el('span', { style: 'font-size:12px;color:#5e6168', text: f[0] }), el('strong', { style: 'font-size:18px', text: f[1] })]); })),
+        el('div', { style: 'display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:#3d4047' }, [['#2f9e44', 'Room'], ['#c98a12', 'Almost full'], ['#cc0000', 'Overbooked or late']].map(function (k) { return el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:14px;height:6px;border-radius:3px;background:' + k[0] }), k[1]]); })),
+        card('Team planner', 'open work per person and week, against their capacity; the first week also holds what is late', [head].concat(rows)),
+        card('Without a date', undated.length + ' open work items to plan', undated.slice(0, 15).map(function (it) { return row(it, it.assignee || '', p.id); }))];
+    },
+    hours: function (p, items) {
+      var ppl = people(items), names = Object.keys(ppl).sort();
+      var DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], start = new Date(TODAY.getTime() - ((TODAY.getDay() + 6) % 7 + 7) * 864e5);
+      var ACT = ['Development', 'Meeting', 'Review', 'Analysis', 'Testing', 'Management'];
+      var sheet = names.map(function (n) {
+        var cap = 16 + hash(n + 'c') % 25, d = DAYS.map(function (x, i) { var h = (hash(n + i) % 9); return h; });
+        var logged = d.reduce(function (s, v) { return s + (v || 0); }, 0);
+        return { n: n, cap: cap, d: d, logged: logged, items: ppl[n] };
+      });
+      var total = sheet.reduce(function (s, r) { return s + r.logged; }, 0), cap = sheet.reduce(function (s, r) { return s + r.cap; }, 0);
+      var over = sheet.filter(function (r) { return r.logged > r.cap; }).length;
+      var cell = 'text-align:right;font-variant-numeric:tabular-nums';
+      var G = 'display:grid;grid-template-columns:minmax(0,1fr) repeat(5,64px) 80px 90px 160px;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid #eef0f3;font-size:14px';
+      var head = el('div', { style: G + ';background:#fafbfc;font-size:12px;font-weight:700;color:#5e6168;border-top:0' }, [el('span', { text: 'Person' })].concat(DAYS.map(function (x, i) { return el('span', { style: cell, text: x + ' ' + new Date(start.getTime() + i * 864e5).getDate() }); })).concat([el('span', { style: cell, text: 'Logged' }), el('span', { style: cell, text: 'Capacity' }), el('span', { text: 'Load' })]));
+      var rows = sheet.map(function (r) {
+        var pct = Math.min(100, r.logged / r.cap * 100), late = r.logged > r.cap;
+        return el('div', { style: G }, [el('span', { style: 'display:flex;flex-direction:column;line-height:1.3;min-width:0' }, [el('strong', { text: r.n }), el('span', { style: 'font-size:12px;color:#5e6168', text: r.items.length + ' work items here' })])]
+          .concat(r.d.map(function (v) { return el('span', { style: cell + ';color:' + (v === null ? '#b3b8bf' : v === 0 ? '#a30000' : '#1b1c1d'), text: v === null ? '·' : v + ' h' }); }))
+          .concat([el('strong', { style: cell, text: r.logged + ' h' }), el('span', { style: cell + ';color:#5e6168', text: r.cap + ' h' }),
+            el('span', { style: 'display:flex;align-items:center;gap:8px' }, [el('span', { style: 'flex:1 1 auto;height:8px;border-radius:4px;background:#eef0f3;overflow:hidden;display:block' }, [el('span', { style: 'display:block;height:100%;width:' + pct + '%;background:' + (late ? '#cc0000' : '#3669a5') })]), el('span', { style: 'font-size:12px;color:' + (late ? '#a30000' : '#5e6168'), text: Math.round(r.logged / r.cap * 100) + '%' })])]));
+      });
+      var byProject = {}; items.forEach(function (it) { var q = (OPT.project(it.project) || {}).name || '–'; byProject[q] = (byProject[q] || 0) + 1 + hash(it.key) % 4; });
+      var pmax = Math.max.apply(null, Object.keys(byProject).map(function (k) { return byProject[k]; }).concat([1]));
+      var projRows = Object.keys(byProject).sort(function (a, b) { return byProject[b] - byProject[a]; }).slice(0, 10).map(function (q) { return el('div', { style: 'display:grid;grid-template-columns:minmax(140px,1fr) minmax(60px,140px) 56px;gap:12px;align-items:center;padding:8px 16px;border-top:1px solid #eef0f3;font-size:14px' }, [el('span', { text: q }), el('span', { style: 'height:8px;border-radius:4px;background:#eef0f3;overflow:hidden;display:block' }, [el('span', { style: 'display:block;height:100%;width:' + (byProject[q] / pmax * 100) + '%;background:#6b3fa0' })]), el('strong', { style: 'text-align:right', text: byProject[q] + ' h' })]); });
+      var entries = items.filter(function (it) { return it.assignee && ppl[it.assignee]; }).sort(function (a, b) { return hash(b.key) - hash(a.key); }).slice(0, 12).map(function (it, i) {
+        var h = 1 + hash(it.key) % 6, state = i < 3 ? ['Waiting', '#fff4de', '#7a4f00'] : ['Approved', '#e7f6e9', '#1e6b2a'];
+        return el('div', { style: 'display:grid;grid-template-columns:90px 140px 80px minmax(0,1fr) 110px 60px 100px;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid #eef0f3;font-size:14px' }, [
+          el('span', { style: 'font-size:12px;color:#5e6168', text: i < 4 ? 'Today' : i < 8 ? 'Yesterday' : DAYS[i % 5] }), el('span', { text: it.assignee }),
+          el('a', { class: 'op-pp-key', style: 'width:auto', href: OPT.itemHref(it.key), 'data-no-link': '', text: it.key }), el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: it.title }),
+          el('span', { style: 'font-size:13px;color:#3d4047', text: ACT[hash(it.key + 'a') % ACT.length] }), el('strong', { style: 'text-align:right', text: h + ' h' }),
+          el('span', { class: 'op-pp-pill', style: 'justify-self:end;background:' + state[1] + ';color:' + state[2], text: state[0] })]);
+      });
+      return [el('div', { class: 'op-pp-facts' }, [['Logged last week', total + ' h'], ['Capacity', cap + ' h'], ['Load', Math.round(total / Math.max(1, cap) * 100) + '%'], ['Over capacity', String(over) + (over === 1 ? ' person' : ' people')], ['Waiting for approval', '3 entries']].map(function (f) { return el('div', { class: 'op-pp-fact' }, [el('span', { style: 'font-size:12px;color:#5e6168', text: f[0] }), el('strong', { style: 'font-size:18px', text: f[1] })]); })),
+        card('Timesheet', 'last week, ' + fmt(start) + ' to ' + fmt(new Date(start.getTime() + 4 * 864e5)) + ' · ' + names.length + ' people in ' + p.name + ' and the projects under it', [head].concat(rows)),
+        el('div', { style: 'display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);gap:16px;align-items:start' }, [
+          card('Latest time entries', 'with their work item and activity; three wait for approval', entries),
+          card('Hours per project', 'last week, the ten with most', projRows)])];
+    },
+    budgets: function (p, items) {
+      if (/team/i.test(p.kind)) {
+        // A team has no budget of its own (ADR 0012): its hours count for the projects and epics it delivers for.
+        var forP = {}; items.forEach(function (it) { var top = OPT.ancestors(it.key)[0] || it.parent; var t = top && OPT.item(top); var q2 = t ? (OPT.project(t.project) || {}).name : null; if (q2 && q2 !== p.name) forP[q2] = (forP[q2] || 0) + 2 + hash(it.key) % 5; });
+        return [el('div', { class: 'op-pp-card', style: 'padding:16px 20px;font-size:15px;line-height:1.55' }, [el('strong', { text: p.name + ' has no budget of its own.' }), el('p', { style: 'margin:6px 0 0;color:#3d4047', text: 'A ' + p.kind.toLowerCase() + ' is long-lived and paid from the budgets of what it delivers for. Its hours count there, at the rate of each member.' })]),
+          card('Hours booked for', 'this PI, on the work the team delivers', Object.keys(forP).map(function (q2) { return el('div', { class: 'op-pp-row' }, [el('strong', { style: 'flex:1 1 auto', text: q2 }), el('span', { style: 'flex:none;width:120px;font-size:13px;text-align:right', text: forP[q2] * 8 + ' h' }), el('span', { style: 'flex:none;width:140px;font-size:13px;text-align:right;color:#5e6168', text: '€ ' + Math.round(forP[q2] * 8 * 95 / 100) / 10 + 'k at € 95/h' })]); }))];
+      }
+      var kids = OPT.subprojects(p.id).concat([p]);
+      return [card('Budgets', 'planned and spent per project', kids.map(function (q) { var pl = 80 + hash(q.name) % 900, sp = Math.round(pl * (0.3 + (hash(q.name + 's') % 70) / 100)); return el('div', { class: 'op-pp-row' }, [el('a', { href: OPT.projectHref(q.id), style: 'flex:1 1 auto;font-weight:700;text-decoration:none', text: q.name }), el('span', { style: 'flex:none;width:200px;font-size:13px', text: '€ ' + sp + 'k of € ' + pl + 'k' }), el('span', { style: 'flex:none;width:200px;height:8px;border-radius:4px;background:#eef0f3;overflow:hidden;display:block' }, [el('span', { style: 'display:block;height:100%;width:' + Math.min(100, sp / pl * 100) + '%;background:' + (sp > pl * 0.9 ? '#cc0000' : '#3669a5') })])]); }))];
+    },
+    activity: function (p, items) {
+      var KIND = { item: ['Work items', 'M3 6h18M3 12h18M3 18h12', '#eef0f3'], meeting: ['Meetings', 'M3 7h13v10H3zM16 10l5-3v10l-5-3', '#f1ecf8'], wiki: ['Wiki', 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z', '#e7f3ea'], time: ['Spent time', 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0', '#e7f3ea'] };
+      var off = {}; try { off = JSON.parse(localStorage.getItem('op-pm-activity-off') || '{}'); } catch (e) {}
+      var ev = [];
+      items.forEach(function (it) { var c = OPT.changes(it.key); if (c) ev.push({ k: 'item', d: new Date(c.at), it: it, who: 'You', what: 'Updated', lines: Object.keys(c).filter(function (x) { return x !== 'at'; }).map(function (x) { return (x === 'status' ? 'Status' : x) + ' changed to ' + c[x]; }) }); });
+      var STATES = ['New', 'In development', 'In review', 'On hold', 'Done'];
+      items.slice().sort(function (a, b) { return hash(b.key) - hash(a.key); }).slice(0, 14).forEach(function (it, i) {
+        var day = Math.floor(i / 3), d = new Date(TODAY.getTime() - day * 864e5); d.setHours(16 - (i % 3) * 3, (hash(it.key) % 6) * 10);
+        var from = STATES[Math.max(0, STATES.indexOf(it.column) - 1)];
+        ev.push({ k: 'item', d: d, it: it, who: it.assignee || p.lead, what: 'Updated', lines: [from !== it.column ? 'Status changed from ' + from.toLowerCase() + ' to ' + String(it.column).toLowerCase() : 'Description changed'], note: i % 4 === 0 ? 'Can someone check this before the next ' + (/train|team/i.test(p.kind) ? 'sync' : 'review') + '? @' + (p.lead || 'the lead') : '' });
+        if (i % 5 === 1) { var d2 = new Date(d.getTime() - 3600e3); ev.push({ k: 'time', d: d2, title: (1 + hash(it.key) % 4) + ' h on ' + it.key, who: it.assignee || p.lead, what: 'Logged', lines: [it.title] }); }
+      });
+      [['meeting', (/Portfolio/.test(p.kind) ? 'Portfolio sync' : /train/.test(p.kind) ? 'ART sync' : 'Project review'), 'Created', 'Thursday, 10:00, ' + (4 + hash(p.name) % 5) + ' participants', 1], ['wiki', 'Ways of working', 'Edited', 'Version ' + (3 + hash(p.name) % 6) + ': meetings and board updated', 0]].forEach(function (x) {
+        var d = new Date(TODAY.getTime() - x[4] * 864e5); d.setHours(9, 40); ev.push({ k: x[0], d: d, title: x[1], who: p.lead, what: x[2], lines: [x[3]] });
+      });
+      ev.sort(function (a, b) { return b.d - a.d; });
+      var chips = el('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:8px' }, [el('span', { style: 'font-size:14px;color:#5e6168', text: 'Show' })]);
+      Object.keys(KIND).forEach(function (k) {
+        var b = el('button', { type: 'button', 'aria-pressed': String(!off[k]), style: "display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid " + (off[k] ? '#d6d9de' : '#234a78') + ";border-radius:15px;background:" + (off[k] ? '#ffffff' : '#eaf0f7') + ";font:600 13px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer", html: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="' + KIND[k][1] + '"/></svg>' + KIND[k][0] });
+        b.addEventListener('click', function () { off[k] = !off[k]; try { localStorage.setItem('op-pm-activity-off', JSON.stringify(off)); } catch (e) {} render(); });
+        chips.appendChild(b);
+      });
+      var out = [chips];
+      var lastDay = '', box = null;
+      ev.filter(function (e) { return !off[e.k]; }).forEach(function (e) {
+        var dayName = e.d.toDateString() === TODAY.toDateString() ? 'Today, ' + fmt(e.d) : e.d.toDateString() === new Date(TODAY.getTime() - 864e5).toDateString() ? 'Yesterday, ' + fmt(e.d) : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][e.d.getDay()] + ' ' + fmt(e.d);
+        if (dayName !== lastDay) { out.push(el('h3', { style: 'margin:8px 0 0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3d4047', text: dayName })); box = el('section', { class: 'op-pp-card' }); out.push(box); lastDay = dayName; }
+        var K = KIND[e.k], head = el('div', { style: 'font-size:15px' });
+        if (e.it) { head.appendChild(el('span', { style: 'font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + (TYPE[e.it.type] || '#3d4047'), text: e.it.type + ' ' })); head.appendChild(el('a', { href: OPT.itemHref(e.it.key), 'data-no-link': '', style: 'color:#1b1c1d;text-decoration:none;font-weight:600', text: e.it.key + ' ' + e.it.title })); }
+        else { head.appendChild(el('span', { style: 'font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#6b3fa0', text: K[0].replace(/s$/, '') + ' ' })); head.appendChild(el('strong', { style: 'font-weight:600', text: e.title })); }
+        var body = el('div', { style: 'display:flex;flex-direction:column;gap:4px;min-width:0;flex:1' }, [head, el('span', { style: 'font-size:13px;color:#5e6168', text: e.what + ' by ' + (e.who || 'someone') + ' at ' + String(e.d.getHours()).padStart(2, '0') + ':' + String(e.d.getMinutes()).padStart(2, '0') })]);
+        e.lines.forEach(function (l) { body.appendChild(el('span', { style: 'font-size:14px;color:#1b1c1d', text: '◦ ' + l })); });
+        if (e.note) body.appendChild(el('div', { style: 'margin-top:4px;padding:8px 12px;border-radius:8px;background:#f5f6f8;font-size:14px', text: e.note }));
+        box.appendChild(el('div', { style: 'display:flex;gap:14px;padding:14px 16px;border-top:1px solid #eef0f3' }, [el('span', { style: 'flex:none;width:30px;height:30px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:' + K[2], html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3d4047" stroke-width="2" aria-hidden="true"><path d="' + K[1] + '"/></svg>' }), body]));
+      });
+      return out;
+    },
+    meetings: function (p, items) {
+      // Meetings of a project as the global Meetings page draws them (9 November 2026, ADR 0039): Upcoming, Past and
+      // Calendar, by day, a card per meeting with its time, agenda, project, place and people, Join for a video call and
+      // Open for the rest; Open shows the meeting with its agenda, participants and details. The meetings are those of
+      // the project and the projects under it, from the series of each kind of project.
+      var S = mtState(p.id);
+      if (S.open) return meetingOne(p, items, S);
+      var TD = OPT.ec ? new Date(2026, 10, 12) : TODAY, DAY = 864e5;
+      var ids = [Number(p.id)].concat(OPT.subprojects(p.id).map(function (q) { return Number(q.id); })); // the project and those right under it
+      function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+      var DOT = ['#234a78', '#3d4047', '#1d6f7a', '#6b3fa0', '#c98a12', '#2e7d5b', '#7a6a58', '#0082c9'];
+      // [title, weekday (1 Monday), from, to, every n weeks, phase, place]
+      function series(q) {
+        var k = q.kind || '';
+        if (/Portfolio/.test(k)) return [['Portfolio sync', 4, '10:00', '11:00', 1, 0, 'Video call'], ['Portfolio board', 1, '14:00', '16:00', 4, 1, 'Room 3.02'], ['Lean portfolio review', 2, '13:00', '14:30', 6, 3, 'Room 3.02']];
+        if (/train/i.test(k)) return [['ART sync', 3, '11:00', '11:45', 1, 0, 'Video call'], ['System demo', 5, '14:00', '15:30', 2, 1, 'Video call'], ['Inspect and adapt', 4, '13:00', '15:00', 6, 4, 'Room 2.14']];
+        if (/team/i.test(k)) return [['Backlog refinement', 3, '10:00', '11:00', 1, 0, 'Video call'], ['Sprint review', 5, '14:00', '15:00', 2, 1, 'Video call'], ['Retrospective', 5, '15:30', '16:30', 2, 1, 'Room 1.08'], ['Sprint planning', 1, '09:30', '11:00', 2, 0, 'Room 1.08']];
+        if (/Program/.test(k)) return [['Program board', 2, '10:00', '11:30', 2, 0, 'Room 3.02'], ['Weekly status', 5, '09:00', '09:30', 1, 0, 'Video call']];
+        return [['Project board', 1, '10:00', '11:00', 2, 0, 'Room 2.14'], ['Weekly status', 5, '09:00', '09:30', 1, 0, 'Video call']];
+      }
+      var mon0 = addDays(TD, -((TD.getDay() + 6) % 7));
+      var all = [];
+      ids.forEach(function (pid, pi) {
+        var q = OPT.project(pid); if (!q) return;
+        var own = OPT.itemsOf(pid, false).filter(function (it) { return it.column !== 'Done'; });
+        var ppl = Object.keys(people(own)).length + 2;
+        series(q).slice(0, pid === Number(p.id) ? 9 : 1).forEach(function (s, si) {
+          for (var w = -2; w <= 2; w++) {
+            if (((w + s[5]) % s[4] + s[4]) % s[4]) continue;
+            var day = addDays(mon0, w * 7 + s[1] - 1);
+            var n = (hash(q.name + s[0] + w) % 4) + 1, keys = own.slice().sort(function (a, b) { return hash(a.key + w) - hash(b.key + w); }).slice(0, Math.min(n, 3)).map(function (it) { return it.key; });
+            all.push({ day: day, from: s[2], to: s[3], title: s[0] + (ids.length > 1 || true ? '' : ''), q: q, dot: DOT[pid % DOT.length], place: s[6], people: ppl + (si % 3), n: keys.length || 1, keys: keys, series: si });
+          }
+        });
+      });
+      all.sort(function (a, b) { return a.day - b.day || a.from.localeCompare(b.from); });
+      var pass = function (m) { var on = Object.keys(S.f).filter(function (k) { return S.f[k]; }); return !on.length || on.indexOf(m.q.name) !== -1 || on.indexOf(m.title) !== -1; };
+      var up = all.filter(function (m) { return m.day >= TD && pass(m); }), past = all.filter(function (m) { return m.day < TD && pass(m); }).reverse();
+      var out = [];
+      if (S.panel) {
+        var facets = el('div', { style: 'display:flex;flex-wrap:wrap;gap:24px;padding:16px 20px;background:#ffffff;border:1px solid #e4e6ea;border-radius:10px' });
+        [['Project', all.map(function (m) { return m.q.name; })], ['Meeting', all.map(function (m) { return m.title; })]].forEach(function (f) {
+          var vals = f[1].filter(function (v, i, a) { return a.indexOf(v) === i; });
+          if (vals.length < 2) return;
+          var col = el('fieldset', { style: 'margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:6px' }, [el('legend', { style: 'padding:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5e6168', text: f[0] })]);
+          vals.forEach(function (v) { var cb = el('input', { type: 'checkbox' }); cb.checked = !!S.f[v]; cb.addEventListener('change', function () { S.f[v] = cb.checked; render(); }); col.appendChild(el('label', { style: 'display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer' }, [cb, v])); });
+          facets.appendChild(col);
+        });
+        out.push(facets);
+      }
+      var tabs = el('div', { role: 'tablist', style: 'display:flex;gap:4px;border-bottom:1px solid #e4e6ea' });
+      [['up', 'Upcoming', up.length], ['past', 'Past', past.length], ['cal', 'Calendar', null]].forEach(function (t) {
+        var on = S.tab === t[0];
+        var b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(on), style: "display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:0;border-bottom:2px solid " + (on ? '#3669a5' : 'transparent') + ";margin-bottom:-1px;background:transparent;font:" + (on ? 700 : 400) + " 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer" }, [t[1], t[2] === null ? null : el('span', { style: 'padding:0 7px;border-radius:10px;background:#eef0f3;font-size:12px;font-weight:400', text: String(t[2]) })]);
+        b.addEventListener('click', function () { S.tab = t[0]; render(); });
+        tabs.appendChild(b);
+      });
+      out.push(tabs);
+      var WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      function dayHead(d) { var diff = Math.round((d - TD) / DAY); return (diff === 0 ? 'Today, ' : diff === 1 ? 'Tomorrow, ' : diff === -1 ? 'Yesterday, ' : '') + WD[d.getDay()] + ' ' + d.getDate() + ' ' + MONTH[d.getMonth()]; }
+      if (S.tab === 'cal') {
+        var first = new Date(TD.getFullYear(), TD.getMonth(), 1), start = new Date(first.getTime() - ((first.getDay() + 6) % 7) * DAY);
+        var grid = el('div', { style: 'display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;overflow:hidden' });
+        ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].forEach(function (d) { grid.appendChild(el('div', { style: 'padding:8px 10px;background:#fafbfc;font-size:12px;font-weight:700;color:#5e6168;border-bottom:1px solid #e4e6ea', text: d })); });
+        for (var c = 0; c < 35; c++) {
+          var d = new Date(start.getTime() + c * DAY), inM = d.getMonth() === TD.getMonth(), isT = d.toDateString() === TD.toDateString();
+          var cell = el('div', { style: 'min-height:96px;padding:6px 8px;border-top:1px solid #eef0f3;border-left:' + (c % 7 ? '1px solid #eef0f3' : '0') + ';display:flex;flex-direction:column;gap:4px;background:' + (inM ? '#ffffff' : '#fafbfc') }, [
+            el('span', { style: 'font-size:12px;font-weight:' + (isT ? 700 : 400) + ';color:' + (isT ? '#ffffff' : inM ? '#1b1c1d' : '#5e6168') + ';' + (isT ? 'align-self:flex-start;padding:0 6px;border-radius:9px;background:#3669a5' : ''), text: String(d.getDate()) })]);
+          all.filter(function (m) { return pass(m) && m.day.toDateString() === d.toDateString(); }).forEach(function (m) { cell.appendChild(el('span', { title: m.title + ', ' + m.q.name, style: 'padding:2px 6px;border-left:3px solid ' + m.dot + ';border-radius:3px;background:#f5f6f8;font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', text: m.from + ' ' + m.title })); });
+          grid.appendChild(cell);
+        }
+        out.push(el('h2', { style: 'margin:0;font-size:18px;font-weight:700', text: MONTH[TD.getMonth()] + ' ' + TD.getFullYear() }), grid);
+        return out;
+      }
+      var list = S.tab === 'up' ? up : past, cur = '', box = null;
+      list.forEach(function (m, i) {
+        var key = m.day.toDateString();
+        if (key !== cur) { cur = key; out.push(el('h2', { style: 'margin:8px 0 0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#3d4047', text: dayHead(m.day) })); box = el('div', { style: 'background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;overflow:hidden' }); out.push(box); }
+        var video = m.place === 'Video call' && S.tab === 'up';
+        var btn = el('button', { type: 'button', style: "flex:none;height:32px;padding:0 12px;border:1px solid #828a95;border-radius:8px;background:#ffffff;font:700 13px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer", text: video ? 'Join' : 'Open' });
+        btn.addEventListener('click', function () { S.open = { title: m.title, q: m.q.id, day: m.day.getTime(), from: m.from, to: m.to, place: m.place, series: m.series, keys: m.keys }; render(); window.scrollTo(0, 0); });
+        box.appendChild(el('div', { style: 'display:grid;grid-template-columns:110px minmax(0,1fr) 260px 80px;gap:16px;align-items:center;padding:16px;' + (box.childNodes.length ? 'border-top:1px solid #eef0f3' : '') }, [
+          el('span', { style: 'font-size:15px', text: m.from + ' to ' + m.to }),
+          el('div', { style: 'display:flex;flex-direction:column;min-width:0' }, [el('span', { style: 'font-size:15px', text: m.title }),
+            el('span', { style: 'font-size:12px;color:#5e6168', text: m.n + (m.n === 1 ? ' agenda item' : ' agenda items') + (m.keys.length ? ' · ' + m.keys.join(', ') : '') })]),
+          el('div', { style: 'display:flex;flex-direction:column;gap:2px;font-size:12px;color:#5e6168' }, [el('span', { style: 'display:flex;align-items:center;gap:6px;color:#1b1c1d' }, [el('span', { style: 'width:9px;height:9px;border-radius:2px;background:' + m.dot }), m.q.name]), m.place + ' · ' + m.people + ' people']),
+          el('span', { style: 'text-align:right' }, [btn])]));
+      });
+      if (!list.length) out.push(el('p', { class: 'op-pp-empty', text: S.tab === 'up' ? 'No meetings in the next weeks.' : 'No past meetings.' }));
+      return out;
+    },
+    wiki: function (p, items) {
+      var goals = items.filter(function (it) { return it.type === 'Goal' || it.type === 'Key result'; }), epics = items.filter(function (it) { return /Epic|Capability|Deliverable|Feature/.test(it.type); }).slice(0, 4);
+      var kids = OPT.subprojects(p.id), open = items.filter(function (it) { return /Risk|Issue|Decision/.test(it.type) && it.column !== 'Done'; }).slice(0, 3);
+      var PAGES = [
+        [/Portfolio/.test(p.kind) ? 'Portfolio charter' : 'Project charter', function () { return [
+          el('p', { text: p.desc || (p.name + ' is a ' + p.kind.toLowerCase() + '.') }),
+          el('h3', { text: 'Goals' }), el('ul', {}, (goals.length ? goals : epics).slice(0, 5).map(function (g) { return el('li', {}, [g.title + ', tracked in ', el('a', { href: OPT.itemHref(g.key), 'data-no-link': '', text: g.key }), '.']); })),
+          epics[0] ? embed(epics[0]) : null,
+          el('h3', { text: kids.length ? 'What sits under it' : 'Who is involved' }),
+          table(kids.length ? ['Name', 'Kind', 'Lead', 'Status'] : ['Person', 'Role', 'Work items', ''], kids.length ? kids.map(function (q) { return [q.name, q.kind, q.lead || '–', q.status]; }) : Object.keys(people(items)).slice(0, 6).map(function (n, i) { return [n, i ? 'Member' : 'Lead', String(people(items)[n].length), '']; })),
+          el('h3', { text: 'Open questions' }), el('p', {}, open.length ? open.reduce(function (acc, it, i) { acc.push((i ? ' ' : '') + it.title + ': see '); acc.push(el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', text: it.key })); acc.push('.'); return acc; }, []) : ['None at the moment.'])]; }],
+        ['Ways of working', function () { return [el('p', { text: p.name + ' works with ' + (p.way || 'its own method') + '. This page says how decisions are made and where to find what.' }), el('h3', { text: 'Rhythm' }), el('ul', {}, ['A sync every week, with the board open', 'A review at the end of every iteration or stage', 'Decisions recorded in Logs, with the date and who took them'].map(function (t) { return el('li', { text: t }); })), el('h3', { text: 'Definition of done' }), el('p', { text: 'Reviewed, tested, documented and accepted by the owner of the work item.' })]; }],
+        ['Meeting notes', function () { return [el('p', { text: 'Notes of the last meetings; the agenda lives in Meetings.' })].concat(open.map(function (it) { return embed(it); })); }],
+        ['Glossary', function () { return [table(['Word', 'Meaning'], [['Epic', 'A large piece of work, decided at portfolio level'], ['Feature', 'Work a train delivers within a PI'], ['Tolerance', 'How far a stage may run over before it is escalated'], ['Guardrail', 'A rule on how the lean budget may be spent']])]; }]
+      ];
+      // A project with wiki pages of its own in the registry (p.wiki, 12 November 2026) shows those, then its meeting
+      // notes: [title, [blocks]], a block being ['p', text], ['h', heading], ['ul', [lines]], ['table', [head], [[cells]]]
+      // or ['wi', key], a work item embedded with its live state.
+      if (p.wiki && p.wiki.length) PAGES = p.wiki.map(function (w) { return [w[0], function () { return w[1].map(function (b) {
+        if (b[0] === 'h') return el('h3', { text: b[1] });
+        if (b[0] === 'ul') return el('ul', {}, b[1].map(function (t) { return el('li', { text: t }); }));
+        if (b[0] === 'table') return table(b[1], b[2]);
+        if (b[0] === 'wi') { var it = OPT.item(b[1]); return it ? embed(it) : null; }
+        return el('p', { text: b[1] });
+      }); }]; }).concat(PAGES.filter(function (x) { return x[0] === 'Meeting notes'; }));
+      function embed(it) { return el('div', { style: 'display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border-left:3px solid ' + (TYPE[it.type] || '#538b28') + ';background:#f5f6f8;border-radius:0 8px 8px 0;margin:8px 0' }, [el('span', { style: 'display:flex;flex-direction:column;gap:2px' }, [el('span', { style: 'font-size:12px;font-weight:700;color:' + (TYPE[it.type] || '#3d4047'), text: it.type.toUpperCase() + ' ' + it.key + ' · ' + it.column }), el('strong', { style: 'font-weight:600', text: it.title }), el('span', { style: 'font-size:12px;color:#5e6168', text: (it.assignee || '–') + ' · due ' + (it.due || '–') })]), el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', text: 'Open' })]); }
+      function table(head, rows) { return el('table', { style: 'width:100%;border-collapse:collapse;border:1px solid #e4e6ea;border-radius:8px;font-size:14px;margin:6px 0' }, [el('thead', {}, [el('tr', { style: 'background:#fafbfc' }, head.map(function (h2) { return el('th', { style: 'text-align:left;padding:10px 14px;font-weight:700', text: h2 }); }))]), el('tbody', {}, rows.map(function (r) { return el('tr', { style: 'border-top:1px solid #eef0f3' }, r.map(function (c) { return el('td', { style: 'padding:10px 14px', text: c }); })); }))]); }
+      var pick = 0; try { pick = +(sessionStorage.getItem('op-pm-wiki-' + p.id) || 0); } catch (e) {}
+      var pg = PAGES[pick] || PAGES[0];
+      var bar = el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center' }, PAGES.map(function (x, i) { var b = el('button', { type: 'button', 'aria-pressed': String(i === pick), style: "height:32px;padding:0 14px;border-radius:16px;border:1px solid " + (i === pick ? '#234a78' : '#d6d9de') + ";background:" + (i === pick ? '#234a78' : '#ffffff') + ";color:" + (i === pick ? '#ffffff' : '#1b1c1d') + ";font:600 13px 'Fira Sans',sans-serif;cursor:pointer", text: x[0] }); b.addEventListener('click', function () { try { sessionStorage.setItem('op-pm-wiki-' + p.id, String(i)); } catch (e) {} render(); }); return b; }));
+      var page = el('article', { class: 'op-pp-card', style: 'padding:24px 28px;font-size:15px;line-height:1.6' }, [el('h2', { style: 'margin:0;font-size:26px;font-weight:700', text: pg[0] }), el('div', { style: 'font-size:12px;color:#5e6168;padding-bottom:12px;border-bottom:1px solid #eef0f3;margin-bottom:12px', text: 'Version ' + (3 + hash(pg[0] + p.name) % 7) + ' · last edited by ' + (p.lead || 'the lead') + ' · History · Watch' })].concat(pg[1]()).concat([el('div', { style: 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid #eef0f3;font-size:13px;color:#5e6168' }, ['Related pages'].concat(PAGES.filter(function (x) { return x !== pg; }).map(function (x) { return el('span', { style: 'padding:4px 10px;border-radius:6px;background:#eaf0f7;color:#234a78', text: x[0] }); })))]));
+      Array.prototype.forEach.call(page.querySelectorAll('h3'), function (h3) { h3.style.cssText = 'margin:18px 0 6px;font-size:18px'; });
+      return [el('div', { style: 'display:flex;justify-content:space-between;gap:12px;align-items:center' }, [bar, el('span', { style: 'display:flex;gap:8px' }, [el('span', { style: 'display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid #828a95;border-radius:8px;font-weight:700', text: 'Edit page' }), el('span', { style: 'display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:8px;background:#234a78;color:#fff;font-weight:700', text: '+ New page' })])]), page];
+    },
+    // Documents (11 November 2026, ADR 0039): the documents of the project, as OpenProject's Documents module keeps them,
+    // with their category, who added them, when and how big; what a project of its kind usually holds.
+    documents: function (p, items) {
+      var lead = p.lead || 'Olivia Brandt', k = p.kind || 'Project';
+      var SETS = {
+        Portfolio: [['Portfolio charter', 'pdf', 'Charter'], ['Strategy ' + (OPT.ec ? '2026-2028' : '2026'), 'docx', 'Strategy'], ['Lean budget and guardrails', 'xlsx', 'Budget'], ['Portfolio board minutes, 19 October', 'pdf', 'Minutes'], ['Ways of working', 'pdf', 'Guide']],
+        Program: [['Program mandate', 'pdf', 'Charter'], ['Benefits register', 'xlsx', 'Plan'], ['Tranche plan', 'pdf', 'Plan'], ['Program board minutes, 12 November', 'pdf', 'Minutes'], ['Highlight report, October', 'pdf', 'Report']],
+        'Release train': [['PI 26.4 objectives', 'pdf', 'Plan'], ['ART roadmap', 'pptx', 'Plan'], ['Inspect and adapt notes, PI 26.3', 'docx', 'Minutes'], ['Definition of done of the train', 'pdf', 'Agreement']],
+        'Solution train': [['Solution intent', 'docx', 'Specification'], ['PI 26.4 solution objectives', 'pdf', 'Plan'], ['Solution roadmap', 'pptx', 'Plan']],
+        'Scrum team': [['Team working agreement', 'docx', 'Agreement'], ['Definition of done', 'pdf', 'Agreement'], ['Sprint review notes, sprint 20', 'pdf', 'Minutes'], ['Retrospective actions', 'xlsx', 'Minutes']],
+        'Scrum team': [['Team working agreement', 'docx', 'Agreement'], ['Service levels', 'pdf', 'Agreement'], ['Flow review notes', 'pdf', 'Minutes']],
+        'Simple project': [['Notes', 'docx', 'Notes'], ['Checklist', 'xlsx', 'Plan']]
+      };
+      // a project's own documents in the registry (p.docs) come first (12 November 2026)
+      var set = p.docs || SETS[k] || [['Project charter', 'pdf', 'Charter'], ['Project handbook', 'docx', 'Plan'], ['Schedule', 'xlsx', 'Plan'], ['Status report, October', 'pdf', 'Report'], ['Steering committee minutes, 30 October', 'pdf', 'Minutes'], ['Supplier contract', 'pdf', 'Contract']];
+      var EXTC = { pdf: ['#fcedec', '#a30000'], docx: ['#eaf0f7', '#234a78'], xlsx: ['#e7f3ea', '#1e6b2a'], pptx: ['#fff1df', '#8a4b00'] };
+      var DAYS = [3, 9, 14, 20, 27, 34], MONTHS = ['Sep', 'Oct', 'Nov'];
+      var rows = set.map(function (d, i) {
+        var h = hash(p.id + d[0]), day = 1 + (h % 27), mon = MONTHS[(h >> 3) % 3], size = d[1] === 'pdf' ? (180 + h % 900) + ' KB' : (40 + h % 300) + ' KB';
+        var c = EXTC[d[1]];
+        return el('tr', { style: 'border-top:1px solid #eef0f3' }, [
+          el('td', { style: 'padding:10px 16px' }, [el('span', { style: 'display:inline-flex;align-items:center;gap:10px' }, [
+            el('span', { style: 'flex:none;width:38px;height:22px;border-radius:4px;background:' + c[0] + ';color:' + c[1] + ';font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-transform:uppercase', text: d[1] }),
+            el('a', { href: '#', 'data-no-link': '', style: 'font-weight:600;color:#1b1c1d;text-decoration:none', text: d[0] + '.' + d[1] })])]),
+          el('td', { style: 'padding:10px 16px;color:#3d4047', text: d[2] }),
+          el('td', { style: 'padding:10px 16px;color:#3d4047', text: i % 3 === 2 ? (p.lead === 'Olivia Brandt' ? 'Tom Achterberg' : 'Olivia Brandt') : lead }),
+          el('td', { style: 'padding:10px 16px;white-space:nowrap;color:#3d4047', text: day + ' ' + mon }),
+          el('td', { style: 'padding:10px 16px;white-space:nowrap;text-align:right;color:#5e6168', text: size })]);
+      });
+      var head = el('tr', { style: 'background:#fafbfc;color:#5e6168;font-size:13px;text-align:left' }, ['Document', 'Category', 'Added by', 'Updated', 'Size'].map(function (t, i) { return el('th', { scope: 'col', style: 'padding:10px 16px;font-weight:600' + (i === 4 ? ';text-align:right' : ''), text: t }); }));
+      var table = el('section', { class: 'op-pp-card', style: 'overflow:hidden' }, [el('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' }, [el('thead', {}, [head]), el('tbody', {}, rows)]),
+        el('div', { style: 'padding:10px 16px;border-top:1px solid #eef0f3;font-size:13px;color:#5e6168', text: rows.length + ' documents in ' + p.name + '. Files of a work item stay with that work item; documents belong to the project.' })]);
+      return [table];
+    },
+    logs: function (p, items) {
+      var LV = ['Low', 'Medium', 'High'], LC = { Low: ['#e7f3ea', '#1e6b2a'], Medium: ['#fff4de', '#7a4f00'], High: ['#fcedec', '#a30000'] };
+      var ROAM = { Done: 'Resolved', 'On hold': 'Accepted', 'In review': 'Mitigated' };
+      var risks = items.filter(function (it) { return it.type === 'Risk'; }).map(function (it) { var l = hash(it.key) % 3, i = hash(it.key + 'i') % 3; return { it: it, l: l, i: i, rating: (l + 1) * (i + 1), roam: ROAM[it.column] || 'Owned' }; }).sort(function (a, b) { return b.rating - a.rating; });
+      var issues = items.filter(function (it) { return it.type === 'Issue'; }), decisions = items.filter(function (it) { return it.type === 'Decision'; }), changes = items.filter(function (it) { return it.type === 'Change request'; });
+      var openR = risks.filter(function (r) { return r.roam === 'Owned'; });
+      var tab = 'Risks'; try { tab = sessionStorage.getItem('op-pm-logs-' + p.id) || 'Risks'; } catch (e) {}
+      var tiles = el('div', { class: 'op-pp-facts' }, [['Open risks', openR.length, risks.length + ' in the log, ' + (risks.length - openR.length) + ' mitigated or accepted', '#1b1c1d'], ['Open issues', issues.filter(function (x) { return x.column !== 'Done'; }).length, issues.length + ' in the log', '#a30000'], ['Decisions waiting', decisions.filter(function (x) { return x.column !== 'Done'; }).length, 'in Decisions, with documents', '#a30000'], ['Changes waiting', changes.filter(function (x) { return x.column !== 'Done'; }).length, changes.length + ' in the log', '#a30000']].map(function (f) { return el('div', { class: 'op-pp-fact', style: 'padding:16px' }, [el('span', { style: 'font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5e6168', text: f[0] }), el('strong', { style: 'font-size:28px;font-weight:400;color:' + (f[1] ? f[3] : '#1b1c1d'), text: String(f[1]) }), el('span', { style: 'font-size:13px;color:#3d4047', text: f[2] })]); }));
+      var tabsBar = el('div', { role: 'tablist', style: 'display:flex;gap:4px;border-bottom:1px solid #e4e6ea' }, [['Risks', risks.length], ['Issues', issues.length], ['Decisions', decisions.length], ['Changes', changes.length]].map(function (t) { var on = t[0] === tab; var b = el('button', { type: 'button', role: 'tab', 'aria-selected': String(on), style: "display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;margin-bottom:-1px;border:0;border-bottom:2px solid " + (on ? '#3669a5' : 'transparent') + ";background:transparent;font:" + (on ? 700 : 400) + " 14px 'Fira Sans',sans-serif;cursor:pointer" }, [t[0], el('span', { style: 'min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e4e6ea;font-size:12px;display:inline-flex;align-items:center;justify-content:center', text: String(t[1]) })]); b.addEventListener('click', function () { try { sessionStorage.setItem('op-pm-logs-' + p.id, t[0]); } catch (e) {} render(); }); return b; }));
+      var out = [tiles, tabsBar];
+      function pill(t, c) { return el('span', { style: 'display:inline-flex;padding:1px 10px;border-radius:10px;font-size:12px;font-weight:700;background:' + c[0] + ';color:' + c[1], text: t }); }
+      function grid(cols, head, rows) { var G = 'display:grid;grid-template-columns:' + cols + ';gap:12px;align-items:center;padding:10px 16px;font-size:14px'; return el('section', { class: 'op-pp-card' }, [el('div', { style: G + ';background:#fafbfc;font-weight:700;color:#3d4047' }, head.map(function (h2) { return el('span', { text: h2 }); }))].concat(rows.map(function (r) { return el('div', { style: G + ';border-top:1px solid #eef0f3' }, r); }))); }
+      function key(it) { return el('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'color:#3669a5;text-decoration:none', text: it.key }); }
+      if (tab === 'Risks') {
+        var cells = [];
+        for (var row = 2; row >= 0; row--) for (var c = 0; c < 3; c++) { var sc = (row + 1) * (c + 1), here = risks.filter(function (r) { return r.i === row && r.l === c; }); cells.push(el('span', { style: 'width:58px;height:44px;border-radius:6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;font-size:11px;border:1px solid ' + (sc >= 6 ? '#e8a0a0' : sc >= 3 ? '#e8c27a' : '#9fd1a9') + ';background:' + (sc >= 6 ? '#fcedec' : sc >= 3 ? '#fff4de' : '#e7f3ea'), text: here.map(function (r) { return r.it.key; }).join(' ') })); }
+        var matrix = el('div', { style: 'display:grid;grid-template-columns:70px repeat(3,58px);gap:4px;align-items:center;font-size:11px;color:#5e6168' }, [el('span'), el('span', { style: 'text-align:center', text: 'Low' }), el('span', { style: 'text-align:center', text: 'Medium' }), el('span', { style: 'text-align:center', text: 'High' })].concat([0, 1, 2].reduce(function (acc, r) { acc.push(el('span', { text: ['High impact', 'Medium impact', 'Low impact'][r] })); return acc.concat(cells.slice(r * 3, r * 3 + 3)); }, [])));
+        var top = risks[0];
+        out.push(el('section', { class: 'op-pp-card', style: 'display:flex;flex-wrap:wrap;gap:24px;align-items:center;padding:20px' }, [matrix, el('div', { style: 'display:flex;flex-direction:column;gap:6px;font-size:14px' }, [el('strong', { text: 'Likelihood against impact' }), el('span', { text: top ? top.it.key + ' is the highest open risk: ' + top.it.title.toLowerCase() + '.' : 'No risks in the log.' }), el('span', { style: 'display:flex;gap:14px;font-size:12px' }, [['#fcedec', 'act now'], ['#fff4de', 'watch'], ['#e7f3ea', 'accept']].map(function (k) { return el('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [el('span', { style: 'width:12px;height:12px;border-radius:3px;background:' + k[0] + ';border:1px solid #c9ccd1' }), k[1]]); }))])]));
+        out.push(grid('70px minmax(0,2fr) 140px 100px 100px 70px 110px minmax(0,1.4fr) 80px', ['ID', 'Risk', 'Owner', 'Likelihood', 'Impact', 'Rating', 'ROAM', 'Response', 'Review'], risks.map(function (r) { return [key(r.it), el('span', { text: r.it.title }), el('span', { text: r.it.assignee || '–' }), pill(LV[r.l], LC[LV[r.l]]), pill(LV[r.i], LC[LV[r.i]]), el('span', { text: String(r.rating) }), pill(r.roam, ['#eaf0f7', '#234a78']), el('span', { style: 'font-size:13px', text: r.roam === 'Resolved' ? 'Closed' : r.roam === 'Accepted' ? 'Accepted at the last board' : 'Reduce: ' + (r.it.desc && r.it.desc !== r.it.title ? r.it.desc.slice(0, 60) : 'owner works on a measure') }), el('span', { text: r.it.due || '–' })]; })));
+        out.push(el('p', { style: 'margin:0;font-size:13px;color:#5e6168', text: 'Rating is likelihood times impact, from 1 to 9. ROAM: resolved, owned, accepted or mitigated.' }));
+      } else {
+        var list = tab === 'Issues' ? issues : tab === 'Decisions' ? decisions : changes;
+        out.push(grid('70px minmax(0,2fr) 160px 120px minmax(0,1.4fr) 110px', ['ID', tab.replace(/s$/, ''), 'Owner', 'Due', 'Note', 'State'], list.map(function (it) { return [key(it), el('span', { text: it.title }), el('span', { text: it.assignee || '–' }), el('span', { text: it.due || '–' }), el('span', { style: 'font-size:13px;color:#3d4047', text: it.desc && it.desc !== it.title ? it.desc.slice(0, 80) : '–' }), pill(it.column, it.column === 'Done' ? ['#eef0f3', '#3d4047'] : ['#fff4de', '#7a4f00'])]; })));
+        if (!list.length) out.push(el('p', { class: 'op-pp-empty', text: 'Nothing in this log yet.' }));
+      }
+      return out;
+    }
+  };
+  function render() {
+    // A board of the gallery can pick the project and module with data-pm-default="p=600&m=wiki" (12 November 2026).
+    var pd = document.querySelector('[data-pm-default]'), d0 = new URLSearchParams(pd ? pd.getAttribute('data-pm-default') : '');
+    var q = new URLSearchParams(location.search), id = q.get('p') || d0.get('p') || '1', m = MODULES[q.get('m')] ? q.get('m') : MODULES[d0.get('m')] ? d0.get('m') : 'delivery';
+    var p = OPT.project(id), main = document.getElementById('op-pm-main'); if (!main) return;
+    if ((m === 'sprints' || m === 'pi') && main.querySelector('[data-agile-host]')) return; // op-agile keeps its own state TODAY = OPT.ec ? new Date(2026, 10, 12) : new Date(2026, 9, 12);
+    if (!p) { main.innerHTML = ''; main.appendChild(el('p', { class: 'op-pp-empty', text: 'There is no project #' + id + '.' })); return; }
+    document.title = MODULES[m] + ' · ' + p.name + ' · OpenProject';
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch strong'), function (s) { s.textContent = p.name; });
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch span span:first-child'), function (s) { if (!s.querySelector('*')) s.textContent = p.kind; });
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch > span:first-child'), function (s) { s.textContent = p.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); });
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-nav-li'), function (li) {
+      // only the current module is marked; the others keep the menu's own colours
+      var a = li.querySelector('a'), on = li.getAttribute('data-label') === MODULES[m]; if (!a || !on) return;
+      a.style.background = '#eaf0f7'; a.style.color = '#234a78'; a.style.fontWeight = '600'; a.setAttribute('aria-current', 'page');
+    });
+    if (OPT.navFor) OPT.navFor(p.id);
+    main.innerHTML = '';
+    // The head of every page in a project: the title, and under it one sentence on what the page holds (9 November 2026).
+    var under = OPT.subprojects(p.id).length ? p.name + ' and the projects under it' : p.name;
+    var SUB = { members: 'The people of ' + p.name + ', their role and the work items they hold.', settings: 'The name, place in the hierarchy, way of working and status of ' + p.name + '.',
+      sprints: 'The sprints of ' + p.name + ': the board of the running sprint, the report of every sprint and the flow of its work.',
+      pi: 'The program increment of ' + p.name + ': its iterations and objectives, the cadence of its teams, the ART backlog, the board, predictability, risks and rules.',
+      workitems: 'All work items of ' + under + '.',
+      backlogs: classic(p) ? 'The work breakdown of ' + under + ': its deliverables and the work packages under them, with their phase, owner and date.' : 'The open work of ' + under + ', ranked per level: epics and requests, features, then stories, tasks and bugs.',
+      stageboard: 'The work packages of ' + under + ' per phase, by their state: authorised, in progress, completed and accepted.',
+      delivery: 'Code, pipelines, packages, tests and releases of ' + under + ', from Forgejo next to the plan.',
+      roadmaps: OPT.min ? 'Roadmaps by phase and wave: the roadmap of ' + p.name + (OPT.subprojects(p.id).length ? ' and of each project under it' : '') + ', its gates and milestones on top. The pilot is committed, the waves are planned, the switch-off is a forecast.'
+        : 'Roadmaps by program increment: the roadmap of ' + p.name + (OPT.subprojects(p.id).length ? ' and of each project under it' : '') + ', its milestones on top. PI 26.4 is committed, later PIs are a forecast.',
+      teamplanner: 'Who works on what in ' + under + ', week by week, against their capacity: who has room, who is overbooked and what is late.',
+      hours: 'The hours logged in ' + under + ' last week, per person and day against capacity, with the latest entries and the hours per project.',
+      budgets: /team/i.test(p.kind) ? 'What the hours of ' + p.name + ' cost, booked on the projects and epics it delivers for.' : 'Planned and spent per project in ' + under + '.',
+      activity: 'Everything that changed in ' + under + ', newest first.',
+      meetings: S0open(p) ? 'A meeting of ' + p.name + ' with its agenda, participants and the work items on it.' : 'The meetings of ' + under + ', with their agenda and minutes.',
+      wiki: 'The pages of ' + p.name + ': its charter, its ways of working, meeting notes and the words it uses.',
+      documents: 'The documents of ' + p.name + ': charters, plans, reports and minutes, kept with the project.',
+      logs: 'The risks, issues, decisions and changes of ' + under + '. The ' + (/Portfolio/.test(p.kind) ? 'portfolio board' : 'project board') + ' reviews them at every sync.' };
+    var h1 = el('h1', { style: 'margin:0;font-size:28px;font-weight:700;line-height:1.2', text: MODULES[m] });
+    if (m === 'workitems') {
+      var B2 = "display:inline-flex;align-items:center;gap:8px;height:40px;box-sizing:border-box;padding:0 14px;border-radius:8px;font:700 14px 'Fira Sans',sans-serif;white-space:nowrap;cursor:pointer;";
+      var nw = el('button', { type: 'button', style: B2 + 'border:1px solid #234a78;background:#3669a5;color:#ffffff', text: 'New work item' }); nw.addEventListener('click', function () { if (OPT.create) OPT.create(); });
+      h1 = el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px' }, [h1, el('div', { style: 'flex:none;display:flex;flex-wrap:wrap;gap:10px' }, [el('button', { type: 'button', style: B2 + 'border:1px solid #828a95;background:#ffffff;color:#1b1c1d', text: 'Export' }), nw])]);
+    }
+    if (HEAD[m]) h1 = el('div', { style: 'display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px' }, [h1, el('div', { style: 'flex:none;display:flex;flex-wrap:wrap;gap:10px' }, HEAD[m](p))]);
+    var tight = m === 'workitems' || !!HEAD[m];
+    main.appendChild(el('section', { style: 'display:flex;flex-direction:column;gap:' + (tight ? 6 : 12) + 'px;padding:4px 0' + (tight ? ' 8px' : '') }, [h1, el('span', { style: 'color:#5e6168;font-size:15px;line-height:22px', text: SUB[m] })]));
+    var items = OPT.itemsOf(p.id, true);
+    R[m](p, items).forEach(function (n) { main.appendChild(n); });
+  }
+  function go() { if (!window.OPT) return setTimeout(go, 30); render(); OPT.on(render); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<script src="op-agile.js"></script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1200px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" show="PI planner|Sprints" active="" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1200px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main id="op-pm-main" style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; width: 100%"></main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Filled in the browser from the registry (op-registry.js) and the store (op-twin.js), for the project in the address.
+    return {};
+  }
+}
+</script>
+</body>
+</html>

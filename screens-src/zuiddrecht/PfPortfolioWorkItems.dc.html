@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: work items of the portfolio Digital Schleswig-Holstein</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-vw-chip,.op-vw-fold{cursor:pointer}
+.op-vw-chip[aria-pressed="true"]{background:#1b1c1d!important;border-color:#1b1c1d!important;color:#ffffff!important}
+.op-vw-chip:focus-visible,.op-vw-fold:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-vw-row:hover{background:#fafbfc}
+.op-vw-fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+</style>
+<script>
+/* Work items of a portfolio: the saved views show one kind of work (goals with their key results, epics, requests,
+   risks); the chevron on a goal folds its key results in and out; the search keeps the rows that match. */
+(function () {
+  function apply() {
+    var on = document.querySelector('.op-vw-chip[aria-pressed="true"]');
+    var kind = on ? on.dataset.kind : 'all';
+    var words = ((document.getElementById('pw-search') || {}).value || '').trim().toLowerCase();
+    var folded = Array.prototype.filter.call(document.querySelectorAll('.op-vw-fold'), function (b) { return b.getAttribute('aria-expanded') === 'false'; }).map(function (b) { return b.dataset.id; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vw-kind]'), function (r) {
+      var hide = (kind !== 'all' && r.dataset.vwKind !== kind) || (r.dataset.parent && folded.indexOf(r.dataset.parent) !== -1)
+        || (words && r.classList.contains('op-vw-row') && r.textContent.toLowerCase().indexOf(words) === -1);
+      r.style.display = hide ? 'none' : '';
+    });
+  }
+  function start() {
+    document.addEventListener('input', function (e) { if (e.target.id === 'pw-search') apply(); });
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest('.op-vw-chip');
+      if (c) {
+        Array.prototype.forEach.call(document.querySelectorAll('.op-vw-chip'), function (b) { b.setAttribute('aria-pressed', b === c ? 'true' : 'false'); });
+        apply();
+        return;
+      }
+      var f = e.target.closest('.op-vw-fold');
+      if (f) {
+        f.setAttribute('aria-expanded', f.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
+        apply();
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1220px">
+  <dc-import name="OpHeader" current="Work items" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" show="Delivery|Team planner" active="Work items" project="Digital Schleswig-Holstein" kind="Portfolio" count="21" links="Overview=PfPortfolioPage.dc.html|Work items=PfPortfolioWorkItems.dc.html|Wiki=PfWaysOfWorkingDsh.dc.html|Budgets=PfFinances.dc.html|Roadmaps=PfTimelines.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1472px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work items</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>
+              <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Work item</button>
+            </div>
+          </div>
+          <div style="margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168">The portfolio's own work items: its strategic goals with their key results, the epics on the portfolio board, the requests waiting for the portfolio board, and the risks the board owns.</div>
+        </section>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <form role="search" style="flex: 0 1 360px; min-width: 220px; position: relative" onsubmit="return false">
+            <label for="pw-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search work items</label>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg>
+            <input id="pw-search" type="search" placeholder="Search by ID, subject or person" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+          </form>
+          <span style="flex: 1"></span>
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">Group by<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Group by" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Type, with hierarchy</option><option>Value stream</option><option>Status</option><option>Strategic goal</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
+        </div>
+        <div role="group" aria-label="Saved views" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+          <span style="font-size: 14px; color: #5e6168; margin-right: 4px">Saved views</span>
+          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="4"><button type="button" class="op-vw-chip" data-kind="{{ c.kind }}" aria-pressed="{{ c.on }}" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">{{ c.label }}<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #e4e6ea; color: #3d4047">{{ c.count }}</span></button></sc-for>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+          <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+            <thead>
+              <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                <sc-for list="{{ cols }}" as="c" hint-placeholder-count="7"><th scope="col" style="padding: 12px 16px; font-size: 14px; font-weight: 600; white-space: nowrap">{{ c.label }}</th></sc-for>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ groups }}" as="g" hint-placeholder-count="3">
+                <tr data-vw-kind="{{ g.kind }}" style="border-top: 1px solid #eef0f3; background: #f5f6f8"><th scope="rowgroup" colspan="7" style="padding: 8px 16px; text-align: left; font-size: 13px; font-weight: 700; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 10px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: {{ g.color }}"></span>{{ g.title }}<span style="font-weight: 400; color: #5e6168">{{ g.count }}</span></span></th></tr>
+                <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="5">
+                  <tr class="op-vw-row" data-vw-kind="{{ g.kind }}" data-parent="{{ r.parent }}" style="border-top: 1px solid #eef0f3">
+                    <td style="padding: 11px 16px; white-space: nowrap"><a href="{{ r.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.id }}</a></td>
+                    <td style="padding: 11px 16px">
+                      <span style="display: flex; align-items: center; gap: 6px; padding-left: {{ r.indent }}">
+                        <sc-if value="{{ r.hasKids }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-vw-fold" data-id="{{ r.id }}" aria-expanded="true" aria-label="{{ r.foldLabel }}" style="flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
+                        <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><a href="{{ r.href }}" style="font-size: 15px; font-weight: {{ r.weight }}; color: #1b1c1d; text-decoration: none">{{ r.subject }}</a><sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{ r.noteInk }}">{{ r.note }}</span></sc-if></span>
+                      </span>
+                    </td>
+                    <td style="padding: 11px 16px; white-space: nowrap"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ r.typeColor }}">{{ r.type }}</span></td>
+                    <td style="padding: 11px 16px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: {{ r.fill }}; box-shadow: 0 0 0 2px {{ r.ring }}"></span>{{ r.status }}</span></td>
+                    <td style="padding: 11px 16px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 10px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">{{ r.initials }}</span>{{ r.owner }}</span></td>
+                    <td style="padding: 11px 16px; white-space: nowrap; color: #3d4047">{{ r.art }}</td>
+                    <td style="padding: 11px 16px; white-space: nowrap; color: #3d4047">{{ r.when }}</td>
+                  </tr>
+                </sc-for>
+              </sc-for>
+            </tbody>
+          </table>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>{{ total }} work items of the portfolio, key results under their goal</span><span>Features live in the release trains, stories and tasks in the teams, work packages in the projects</span></div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1220}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Work items of the portfolio Digital Schleswig-Holstein (8 November 2026), as the EC's OpEcDcWorkItems: only the
+    // portfolio's own work. Goals and key results are work items with check-ins (ADR 0029); epics carry a value stream
+    // label (ADR 0014); requests wait for the portfolio board (PfIntake). The trains, programs and projects it funds
+    // are not work items: Overview shows them in Portfolio items.
+    const TYPE = { GOAL: '#6b3fa0', 'KEY RESULT': '#8a63c4', EPIC: '#005b77', REQUEST: '#3d4047', RISK: '#c92a2a' };
+    const STATUS = {
+      'on track': ['#d3f9d8', '#8ff09c'], 'at risk': ['#ffc078', '#ff9d2e'], 'planned': ['#e4e6ea', '#c9cdd3'],
+      'implementing': ['#66d9e8', '#21c8de'], 'analysing': ['#c3fae8', '#7bf4cc'], 'funnel': ['#e4e6ea', '#c9cdd3'],
+      'ready for decision': ['#d0bfff', '#9775fa'], 'owned': ['#ffc078', '#ff9d2e']
+    };
+    // [kind, id, type, subject, note, status, owner, value stream, when, parent]
+    const items = [
+      ['goal', 'G-1', 'GOAL', 'Digital sovereignty', '81 % · moved by Digital workplace, Data centre move Kiel', 'on track', 'Anke Petersen', '', 'Dec 2026', ''],
+      ['goal', 'KR-1.1', 'KEY RESULT', '2,000 civil servants on the open workplace', '1,640 of 2,000', 'on track', 'Maren Clausen', '', 'Dec 2026', 'G-1'],
+      ['goal', 'KR-1.2', 'KEY RESULT', 'No new proprietary licences in 2026', 'Held so far', 'on track', 'Anke Petersen', '', 'Dec 2026', 'G-1'],
+      ['goal', 'G-2', 'GOAL', 'Citizens online first', '53 % · moved by Citizen services, Workplace solution train', 'at risk', 'Jens Hansen', '', 'Jun 2027', ''],
+      ['goal', 'KR-2.1', 'KEY RESULT', '80 % of services online', '58 %, behind plan', 'at risk', 'Henrik Vogel', '', 'Jun 2027', 'G-2'],
+      ['goal', 'KR-2.2', 'KEY RESULT', 'One sign-on for staff of all 11 districts', '4 of 11 districts', 'at risk', 'Lars Jensen', '', 'Mar 2027', 'G-2'],
+      ['goal', 'G-3', 'GOAL', 'Grid ready for 2030', '30 % · moved by Grid and infrastructure', 'on track', 'Maren Clausen', '', 'Dec 2029', ''],
+      ['goal', 'KR-3.1', 'KEY RESULT', '5 districts surveyed', '2 of 5', 'on track', 'Jana Köhler', '', 'Jun 2027', 'G-3'],
+      ['goal', 'KR-3.2', 'KEY RESULT', 'Outage map public', 'In the Grid ART, PI 26.4', 'on track', 'Jana Köhler', '', 'Dec 2026', 'G-3'],
+      ['goal', 'G-4', 'GOAL', 'Work smarter with less', '9 % · starts with Records archive migration', 'planned', 'Anke Petersen', '', 'Dec 2027', ''],
+      ['goal', 'KR-4.1', 'KEY RESULT', 'Find any document in under 30 seconds', 'Not started', 'planned', 'Petra Lange', '', 'Dec 2027', 'G-4'],
+      ['epic', 'E-19', 'EPIC', 'One sign-on and project folders', 'Serves G-1, G-2 · Workplace solution train', 'implementing', 'Olivia Brandt', 'Digital workplace', 'PI 26.4', ''],
+      ['epic', 'E-28', 'EPIC', 'Federated sign-on for all municipalities', 'Serves G-2 · Identity ART', 'implementing', 'Lars Jensen', 'Digital workplace', 'PI 26.4', ''],
+      ['epic', 'E-22', 'EPIC', 'Nextcloud folders for every project', 'Serves G-1 · portfolio backlog', 'analysing', 'Olivia Brandt', 'Digital workplace', 'PI 27.1', ''],
+      ['epic', 'E-20', 'EPIC', 'Citizen portal relaunch', 'Serves G-2 · Citizen ART', 'implementing', 'Henrik Vogel', 'Citizen services', 'PI 26.4', ''],
+      ['epic', 'E-35', 'EPIC', 'Citizen app for permits', 'Serves G-2 · funnel', 'funnel', 'Jens Hansen', 'Citizen services', '–', ''],
+      ['epic', 'E-26', 'EPIC', 'Grid outage map', 'Serves G-3 · Grid ART', 'implementing', 'Jana Köhler', 'Grid and infrastructure', 'PI 26.4', ''],
+      ['epic', 'E-27', 'EPIC', 'Cable data platform', 'Serves G-3 · portfolio backlog', 'analysing', 'Maren Clausen', 'Grid and infrastructure', 'PI 27.1', ''],
+      ['request', 'REQ-9', 'REQUEST', 'Book appointments online', 'Epic for Citizen services · € 45k, under the guardrail · WSJF 4.2', 'ready for decision', 'Jens Hansen', 'Citizen services', 'Board 19 Oct', ''],
+      ['risk', 'R-3', 'RISK', 'Server migration Kiel ends stage 3 18 days late', 'Exception to the portfolio board; the program end date holds', 'owned', 'Bernd Krüger', '', '12 Nov', ''],
+      ['risk', 'R-4', 'RISK', 'Citizen services spends past its guardrail in PI 27.1', 'Watch: € 69.1k of € 159k, two epics waiting', 'owned', 'Jens Hansen', 'Citizen services', 'PI 27.1', '']
+    ].map(([kind, id, type, subject, note, status, owner, vs, when, parent]) => ({ kind, id, type, subject, note, status, owner, art: vs || '–', when, parent }));
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    const rows = items.map((w) => {
+      const hasKids = items.some((x) => x.parent === w.id);
+      return {
+        ...w, status: w.status.charAt(0).toUpperCase() + w.status.slice(1), fill: STATUS[w.status][0], ring: STATUS[w.status][1],
+        typeColor: TYPE[w.type], initials: ini(w.owner), hasKids, foldLabel: 'Fold ' + w.id,
+        indent: w.parent ? '54px' : hasKids ? '0' : '30px', weight: w.parent ? 500 : 600,
+        noteInk: /behind|Exception|Watch/.test(w.note) ? '#a30000' : '#5e6168',
+        href: 'OpWorkPackage.dc.html'
+      };
+    });
+    const groups = [['goal', 'Strategic goals and key results', '#6b3fa0'], ['epic', 'Epics on the portfolio board', '#005b77'],
+      ['request', 'Requests for the portfolio board', '#3d4047'], ['risk', 'Risks the portfolio board owns', '#c92a2a']]
+      .map(([kind, title, color]) => {
+        const list = rows.filter((r) => r.kind === kind);
+        return { kind, title, color, rows: list, count: list.length };
+      });
+    const chips = [['all', 'All', rows.length, true], ['goal', 'Goals and key results', groups[0].count], ['epic', 'Epics', groups[1].count],
+      ['request', 'Requests', groups[2].count], ['risk', 'Risks', groups[3].count]]
+      .map(([kind, label, count, on]) => ({ kind, label, count, on: on ? 'true' : 'false' }));
+    const cols = ['ID', 'Subject', 'Type', 'Status', 'Owner', 'Value stream', 'When'].map((label) => ({ label }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; ";
+    return {
+      groups, chips, cols, total: rows.length,
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

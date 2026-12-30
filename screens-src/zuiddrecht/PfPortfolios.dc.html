@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: portfolios, scaled agile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-pf-card:hover{border-color:#b3b8bf!important}
+.op-pf-row:hover{background:#fafbfc}
+.op-pf-filter,.op-art-btn{cursor:pointer}
+.op-pf-filter[aria-pressed="true"]{background:#234a78!important;border-color:#234a78!important;color:#ffffff!important}
+.op-art-btn[aria-pressed="true"]{background:#ffffff!important;color:#1b1c1d!important;box-shadow:0 1px 2px rgba(27,28,29,0.12)}
+.op-pf-filter:focus-visible,.op-art-btn:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-epic.is-dim{opacity:.28}
+.op-pf-item:hover,.op-pf-child:hover{background:#fafbfc}
+.op-pf-exp,.op-group-toggle,.op-pf-all{cursor:pointer}
+.op-pf-exp:focus-visible,.op-group-toggle:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-pf-exp svg,.op-group-toggle svg{transition:transform .15s}
+.op-pf-exp[aria-expanded="false"] svg,.op-group-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.op-pf-decide summary{list-style:none}
+.op-pf-decide summary::-webkit-details-marker{display:none}
+.op-pf-decide summary:focus-visible,.op-pf-act:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-pf-act:hover{background:#f5f6f8!important}
+</style>
+<script>
+/* Portfolios: portfolio items open and close their hierarchy; the quick filters on the portfolio board dim the epics
+   that do not match (all pressed filters must match); the release train buttons switch the program board; the goal
+   scope shows the goals of other portfolios too. */
+(function () {
+  function kids(item) { return Array.prototype.slice.call(document.querySelectorAll('tr.op-pf-child[data-item="' + item + '"]')); }
+  function setItem(item, open) {
+    Array.prototype.forEach.call(document.querySelectorAll('.op-pf-exp[data-item="' + item + '"]'), function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+    kids(item).forEach(function (c) { c.style.display = open ? '' : 'none'; });
+  }
+  function start() {
+    document.addEventListener('click', function (e) {
+      // Decide: a decision on a portfolio item is proposed for the portfolio board; the row shows it. A click
+      // anywhere else closes an open Decide menu.
+      var act = e.target.closest('.op-pf-act');
+      Array.prototype.forEach.call(document.querySelectorAll('details.op-pf-decide[open]'), function (d) { if (!d.contains(e.target) || act) d.removeAttribute('open'); });
+      if (act) {
+        var chip = act.closest('td').querySelector('.op-pf-decided');
+        chip.textContent = act.dataset.act;
+        chip.style.display = 'inline-flex';
+        return;
+      }
+      var req = e.target.closest('.op-pf-req');
+      if (req) { req.closest('.op-pf-request').innerHTML = '<span>' + req.dataset.act + '.</span>'; return; }
+      // The quick filters of the portfolio board live in PfPortfolioBoard.
+      var gg = e.target.closest('.op-goal-group');
+      if (gg) {
+        var ggOpen = gg.getAttribute('aria-expanded') !== 'true';
+        gg.setAttribute('aria-expanded', ggOpen ? 'true' : 'false');
+        gg.querySelector('.op-chevron').style.transform = ggOpen ? '' : 'rotate(-90deg)';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-in-goal-group="' + gg.dataset.goalGroup + '"]'), function (r) { r.style.display = ggOpen ? (r.classList.contains('op-pf-row') ? 'grid' : 'block') : 'none'; });
+        return;
+      }
+      var g = e.target.closest('.op-goal-scope');
+      if (g) {
+        Array.prototype.forEach.call(document.querySelectorAll('.op-goal-scope'), function (b) { b.setAttribute('aria-pressed', b === g ? 'true' : 'false'); });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-goal-scope="other"]'), function (r) { r.style.display = g.dataset.scope === 'all' ? 'grid' : 'none'; });
+        return;
+      }
+      // Portfolio backlog: an item (chevron or name) opens its hierarchy, the rows of its release trains and projects;
+      // a group header folds its items; Expand all opens or closes every item.
+      var x = e.target.closest('.op-pf-exp');
+      if (x) { setItem(x.dataset.item, x.getAttribute('aria-expanded') !== 'true'); return; }
+      var gt = e.target.closest('.op-group-toggle');
+      if (gt) {
+        var gOpen = gt.getAttribute('aria-expanded') !== 'true';
+        gt.setAttribute('aria-expanded', gOpen ? 'true' : 'false');
+        Array.prototype.forEach.call(document.querySelectorAll('tr.op-pf-item[data-group="' + gt.dataset.group + '"]'), function (r) {
+          r.style.display = gOpen ? '' : 'none';
+          var b = r.querySelector('.op-pf-exp');
+          kids(r.dataset.item).forEach(function (c) { c.style.display = gOpen && b.getAttribute('aria-expanded') === 'true' ? '' : 'none'; });
+        });
+        return;
+      }
+      var all = e.target.closest('.op-pf-all');
+      if (all) {
+        var aOpen = all.dataset.open === 'true';
+        Array.prototype.forEach.call(document.querySelectorAll('tr.op-pf-item'), function (r) { setItem(r.dataset.item, aOpen); });
+        all.dataset.open = aOpen ? 'false' : 'true';
+        all.textContent = aOpen ? 'Collapse all' : 'Expand all';
+        return;
+      }
+      var a = e.target.closest('.op-art-btn');
+      if (a) {
+        Array.prototype.forEach.call(document.querySelectorAll('.op-art-btn'), function (b) { b.setAttribute('aria-pressed', b === a ? 'true' : 'false'); });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-art-panel]'), function (p) { p.style.display = p.dataset.artPanel === a.dataset.art ? 'flex' : 'none'; });
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1160px">
+  <dc-import name="OpHeader" current="Portfolios" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <span style="display: inline-flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Portfolios</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></span>
+        </div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <dc-import name="OpFilter" facets="Portfolio=Digital Schleswig-Holstein,Customer rollouts,Product,Internal|Value stream=Digital workplace,Citizen services,Grid and infrastructure,No value stream|Way of working=Agile,Waterfall,PM²,PM²-Agile,Agifall|Status=On track,At risk,Off track" hint-size="96px,40px"></dc-import>
+          <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>
+          <a href="PfCreateProject.dc.html" style="{{ btnPrimaryLink }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Portfolio item</a>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Every portfolio with its items and projectmanagement method.</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+    <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de">
+      <div role="tablist" aria-label="Portfolio views" data-reorder="op-portfolios" style="display: flex; gap: 2px; min-width: max-content">
+        <button type="button" role="tab" class="op-tab" id="tab-streams" aria-selected="true" aria-controls="panel-streams" style="{{ tabBtn }}">All<span style="{{ pill }}">{{ backlogCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-goals" aria-selected="false" aria-controls="panel-goals" style="{{ tabBtn }}">Strategic goals<span style="{{ pill }}">{{ goalCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-kanban" aria-selected="false" aria-controls="panel-kanban" style="{{ tabBtn }}">Portfolio board<span style="{{ pill }}">{{ epicCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-arts" aria-selected="false" aria-controls="panel-arts" style="{{ tabBtn }}">Release trains<span style="{{ pill }}">3</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-programs" aria-selected="false" aria-controls="panel-programs" style="{{ tabBtn }}">Programs<span style="{{ pill }}">{{ programCount }}</span></button>      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-streams" data-panel="streams" aria-labelledby="tab-streams" style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: -6px">
+        <form role="search" style="flex: 0 1 360px; min-width: 220px; position: relative">
+          <label for="pf-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search in this list</label>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg>
+          <input id="pf-search" type="search" placeholder="Search by name, train or project" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+        </form>
+        <span class="op-pf-request" style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 6px 4px 12px; border: 1px solid #f0d9a8; border-radius: var(--sc-radius, 8px); background: #fffaf0; font-size: 14px; color: #3d4047"><span><strong>2 requests</strong> wait for a decision: Backup site Flensburg (M-7) and Malmo Energi pilot</span><button type="button" class="op-pf-req" data-act="2 requests approved, they go to Reviewing" style="{{ btnCompact }}">Approve</button><button type="button" class="op-pf-req" data-act="2 requests declined, the requesters are told" style="{{ btnCompact }}">Decline</button></span>
+        <span style="flex: 1"></span>
+        <button type="button" class="op-pf-all" data-open="true" style="{{ btnCompact }}">Expand all</button>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+            <thead>
+              <tr style="text-align: left; color: #5e6168; background: #fafbfc; font-size: 13px">
+                <sc-for list="{{ pfCols }}" as="c" hint-placeholder-count="7"><th scope="col" style="padding: 8px 10px; font-weight: 700; white-space: nowrap; text-align: {{ c.align }}">{{ c.label }}</th></sc-for>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ pfGroups }}" as="g" hint-placeholder-count="2">
+                <tr style="border-top: 1px solid #e4e6ea; background: #f5f6f8"><th scope="rowgroup" colspan="4" style="padding: 6px 10px 6px 14px; text-align: left; font-size: 14px; font-weight: 400; color: #3d4047"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><button type="button" class="op-group-toggle" aria-expanded="true" data-group="{{ g.key }}" aria-label="{{ g.foldLabel }}" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; color: #3d4047; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><a href="{{ g.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none">{{ g.idText }}{{ g.title }}</a></span></th><td style="padding: 6px 10px; white-space: nowrap"><sc-if value="{{ g.hasOwner }}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 10px"><img src="{{ g.pic }}" alt="" width="32" height="32" style="flex: none; width: 32px; height: 32px; border-radius: 16px; display: block"><span style="display: flex; flex-direction: column; line-height: 1.25"><span>{{ g.owner }}</span><span style="font-size: 12px; color: #5e6168">Portfolio owner</span></span></span></sc-if><sc-if value="{{ g.noOwner }}" hint-placeholder-val="{{ false }}"><span style="color: #5e6168">not in a portfolio</span></sc-if></td><td colspan="3"></td></tr>
+                <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="5">
+                  <tr class="{{ r.cls }}" data-filter-row data-f-way-of-working="{{ r.way }}" data-f-value-stream="{{ r.stream }}" data-f-portfolio="{{ r.portfolio }}" data-f-status="{{ r.status }}" data-group="{{ g.key }}" data-item="{{ r.item }}" data-level="{{ r.level }}" style="{{ r.rowStyle }}">
+                    <td style="padding: 6px 10px 6px 20px; white-space: nowrap; width: 1%"><a href="{{ r.idHref }}" style="font-size: 14px; font-weight: 700; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.id }}</a></td>
+                    <td data-sort="{{ r.name }}" style="padding: 6px 10px; max-width: 380px">
+                      <span style="{{ r.indent }}">
+                        <sc-if value="{{ r.noExpand }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; width: 24px"></span></sc-if>
+                        <sc-if value="{{ r.canExpand }}" hint-placeholder-val="{{ true }}"><button type="button" class="op-pf-exp" data-item="{{ r.item }}" aria-expanded="{{ r.open }}" aria-label="{{ r.expLabel }}" style="flex: none; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></sc-if>
+                        <span data-pm-name="{{ r.name }}" data-pm-kind="{{ r.pmKind }}" data-pm-way="{{ r.pmWay }}" aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: #f1efe8; color: #5f5e5a"></span>
+                        <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3">
+                          <a href="{{ r.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }}</a>
+                          <span title="{{ r.note }}" style="font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.note }}</span>
+                        </span>
+                      </span>
+                    </td>
+                    <td style="padding: 6px 10px; white-space: nowrap"><span title="Custom field Portfolio level" style="{{ r.labelStyle }}">{{ r.label }}</span></td>
+                    <td style="padding: 6px 10px"><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ r.ways }}" as="m" hint-placeholder-count="1"><span style="{{ m.chip }}">{{ m.name }}</span></sc-for></span></td>
+                    <td data-sort="{{ r.lead }}" style="padding: 6px 10px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 10px"><img src="{{ r.pic }}" alt="" width="32" height="32" style="flex: none; width: 32px; height: 32px; border-radius: 16px; display: block"><span style="display: flex; flex-direction: column; line-height: 1.25"><span>{{ r.lead }}</span><span style="font-size: 12px; color: #5e6168">{{ r.leadRole }}</span></span></span></td>
+                    <td style="padding: 6px 10px; min-width: 170px"><a href="{{ r.budgetHref }}" style="display: flex; align-items: center; gap: 8px; color: #1b1c1d; text-decoration: none"><span style="flex: none; width: 56px; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ r.pct }}; height: 100%; background: {{ r.barColor }}"></span></span><span style="font-size: 13px; white-space: nowrap">{{ r.budget }}</span></a></td>
+                    <td title="{{ r.measure }}" style="padding: 6px 10px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: {{ r.chipBg }}; color: {{ r.chipInk }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ r.chipDot }}"></span>{{ r.status }}</span></td>
+                    <td title="{{ r.goalList }}" style="padding: 6px 20px 6px 10px; text-align: right">{{ r.goals }}</td>
+                  </tr>
+                </sc-for>
+              </sc-for>
+            </tbody>
+                      </table>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>{{ pfFooter }}</span></div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-goals" data-panel="goals" aria-labelledby="tab-goals" style="display: none; flex-direction: column; gap: 12px">
+      <span style="margin-top: -6px; font-size: 14px; color: #5e6168">The strategic goals of each portfolio, their key results, and the trains, programs and projects that move them. Fold a portfolio to see the others.</span>
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 0.9fr) 110px; gap: 16px; padding: 10px 16px; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Goal</span><span>Key results</span><span>Delivered by</span><span>Status</span></div>
+        <sc-for list="{{ goalGroups }}" as="gg" hint-placeholder-count="4">
+          <div style="border-top: 1px solid #eef0f3; background: #f5f6f8; padding: 6px 12px"><span style="display: inline-flex; align-items: center; gap: 8px; font: 700 13px 'Fira Sans', sans-serif; color: #3d4047"><button type="button" class="op-goal-group" aria-expanded="true" data-goal-group="{{ gg.key }}" aria-label="{{ gg.foldLabel }}" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; color: #3d4047; cursor: pointer"><svg class="op-chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><span style="font-weight: 600; color: #5e6168">#{{ gg.id }}</span><a href="{{ gg.href }}" style="color: var(--sc-link, #3669a5); text-decoration: none">{{ gg.title }}</a><span style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{ gg.count }}</span><span style="font-weight: 400; color: #5e6168">Portfolio owner {{ gg.owner }}</span></span></div>
+          <sc-if value="{{ gg.empty }}" hint-placeholder-val="{{ false }}"><div data-in-goal-group="{{ gg.key }}" style="padding: 12px 16px 12px 84px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">No strategic goals yet. <a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Add a goal</a></div></sc-if>
+          <sc-for list="{{ gg.goals }}" as="g" hint-placeholder-count="4">
+          <div class="op-pf-row" data-in-goal-group="{{ gg.key }}" style="display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 0.9fr) 110px; gap: 16px; align-items: start; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px">
+            <a href="{{ g.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; line-height: 1.5">{{ g.id }}</a>
+            <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; line-height: 1.3"><a href="{{ g.href }}" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ g.name }}</a><span style="font-size: 12px; color: #5e6168">{{ g.meta }}</span></span>
+            <span style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+              <sc-for list="{{ g.krs }}" as="k" hint-placeholder-count="2">
+                <span style="display: flex; flex-direction: column; gap: 3px"><span style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px"><span style="color: #3d4047">{{ k.text }}</span><span style="flex: none; font-weight: 700; color: {{ k.ink }}">{{ k.now }}</span></span><span style="display: block; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ k.pct }}; height: 100%; background: {{ k.bar }}"></span></span></span>
+              </sc-for>
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+              <span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ g.by }}" as="b" hint-placeholder-count="2"><a href="{{ b.href }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 1px 8px; border: 1px solid #e4e6ea; border-radius: 10px; font-size: 12px; font-weight: 600; color: #1b1c1d; text-decoration: none"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{ b.color }}"></span>{{ b.name }}</a></sc-for></span>
+              <span style="font-size: 12px; color: #5e6168">{{ g.epics }}</span>
+            </span>
+            <span><span style="display: inline-flex; padding: 1px 10px; border-radius: 10px; background: {{ g.bg }}; color: {{ g.ink }}; font-size: 12px; font-weight: 700">{{ g.status }}</span></span>
+          </div>
+          </sc-for>
+        </sc-for>
+        <div style="padding: 10px 16px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168">A goal is a work item of type Goal in the portfolio project, with its key results as children. Each train, program and project shows the goals it serves; epics link to one goal. The same goals as on Goals.</div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-kanban" data-panel="kanban" aria-labelledby="tab-kanban" style="display: none; flex-direction: column; gap: 12px">
+      <dc-import name="PfPortfolioBoard" scope="all" hint-size="100%,760px"></dc-import>
+    </div>
+
+    <div role="tabpanel" id="panel-arts" data-panel="arts" aria-labelledby="tab-arts" style="display: none; flex-direction: column; gap: 14px">
+      <dc-import name="PfProgramBoard" hint-size="100%,1400px"></dc-import>
+    </div>
+
+    <div role="tabpanel" id="panel-programs" data-panel="programs" aria-labelledby="tab-programs" style="display: none; flex-direction: column; gap: 14px">
+      <span style="font-size: 14px; color: #5e6168; margin-top: -6px">Classic work: a program is a project with projects below it. It owns the benefits and the shared budget; each project reports its stage, SPI and CPI.</span>
+      <sc-for list="{{ programs }}" as="g" hint-placeholder-count="1">
+        <section aria-label="{{ g.name }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 14px 18px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0">
+              <span style="flex: none; width: 28px; height: 28px; border-radius: var(--sc-radius, 6px); background: {{ g.color }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ g.initials }}</span>
+              <span style="display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; color: #5e6168">{{ g.id }}</span><a href="{{ g.href }}" style="font-size: 16px; font-weight: 700; color: var(--sc-link, #3669a5); text-decoration: none">{{ g.name }}</a><span style="padding: 0 8px; border-radius: 9px; background: #fbf3e4; color: #7a4f00; font-size: 12px; font-weight: 700">Program</span></span><span style="font-size: 13px; color: #5e6168">{{ g.note }}</span></span>
+            </span>
+            <dl style="margin: 0; display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 13px">
+              <sc-for list="{{ g.facts }}" as="f" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; line-height: 1.3"><dt style="color: #5e6168">{{ f.label }}</dt><dd style="margin: 0; font-weight: 700; color: {{ f.ink }}">{{ f.value }}</dd></div></sc-for>
+            </dl>
+          </div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 70px 70px 170px 150px; gap: 10px; padding: 8px 18px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Project</span><span>Stage</span><span>SPI</span><span>CPI</span><span>Budget</span><span>Project manager</span></div>
+          <sc-for list="{{ g.projects }}" as="p" hint-placeholder-count="2">
+            <div class="op-pf-row" style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 170px 70px 70px 170px 150px; gap: 10px; align-items: center; padding: 9px 18px; border-top: 1px solid #eef0f3; font-size: 14px">
+              <span style="color: #5e6168">{{ p.id }}</span>
+              <span style="display: flex; flex-direction: column; line-height: 1.3; padding-left: 16px"><a href="{{ p.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ p.name }}</a><span style="font-size: 12px; color: #5e6168">{{ p.method }}</span></span>
+              <span style="color: #3d4047">{{ p.stage }}</span>
+              <span style="font-weight: 700; color: {{ p.spiInk }}">{{ p.spi }}</span>
+              <span style="font-weight: 700; color: {{ p.cpiInk }}">{{ p.cpi }}</span>
+              <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px">{{ p.budget }}</span><span style="height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ p.pct }}; height: 100%; background: #3669a5"></span></span></span>
+              <span style="color: #3d4047">{{ p.manager }}</span>
+            </div>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Portfolios, from the global menu: scaled agile (SAFe) over the projects of a portfolio. The portfolio holds the
+    // lean budget, split per value stream (a label) as guardrails; agile release trains (ARTs) sit under the portfolio
+    // and run teams across projects in program increments (PIs);
+    // the portfolio board moves epics with WIP limits and WSJF. The agile roadmap of OpenProject (query 7733) feeds
+    // swimlanes, WIP limits, quick filters, sprints and the burndown.
+    const PRJ = {
+      NRL: ['Northwind rollout Lyon', '#3669a5', 'OpProjectOverview.dc.html', 'Scrum'],
+      OC: ['OpenProject core', '#8a8f98', '#', 'Scrum'],
+      WK: ['Website relaunch Kiel', '#8a63c4', '#', 'Kanban'],
+      BF: ['Citizen portal Flensburg', '#3f9a6b', '#', 'Scrum'],
+      NN: ['Netzausbau Nord', '#1d8a99', '#', 'Agifall']
+    };
+    const flow = (vel, time, load, pred) => [
+      ['Velocity', vel[0], vel[1], 'Features delivered per PI', '#1b1c1d'],
+      ['Flow time', time[0], time[1], 'Days from start to done for a feature', '#1b1c1d'],
+      ['Flow load', load[0], load[1], 'Features in progress now', load[2] || '#1b1c1d'],
+      ['Predictability', pred[0], pred[1], 'Actual against planned business value', pred[2] || '#1b1c1d']
+    ].map(([label, value, trend, help, ink]) => ({ label, value, trend, help, ink }));
+    const CHIP = 'display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 700; ';
+    const streams = [
+      ['Digital workplace', 'Every civil servant works in one place: projects, files, mail and meetings.', '#3669a5', 'Workplace ART · Identity ART', ['NRL', 'OC'], '€ 236.9k', '€ 330k', 72, '4 epics, 1 implementing', flow(['14', '+2 on last PI'], ['38 d', '−4 d'], ['22', 'over the limit of 18', '#a30000'], ['86 %', 'target 80 %'])],
+      ['Citizen services', 'Citizens find and finish their business online, in one portal.', '#3f9a6b', 'Citizen ART', ['WK', 'BF'], '€ 69.1k', '€ 159k', 43, '4 epics, 1 implementing', flow(['9', 'same as last PI'], ['45 d', '+3 d'], ['14', 'limit 16'], ['74 %', 'below target', '#7a4f00'])],
+      ['Grid and infrastructure', 'The northern grid gets ready for the energy transition.', '#1d8a99', 'Grid ART', ['NN'], '€ 98.6k', '€ 340k', 29, '3 epics, 1 implementing', flow(['6', '+1 on last PI'], ['52 d', '−6 d'], ['9', 'limit 10'], ['91 %', 'target 80 %'])]
+    ].map(([name, goal, color, art, prj, spent, budget, pct, epics, fl], i) => ({
+      name, goal, color, art, spent, budget, pct: pct + '%', epics, flow: fl, kind: 'Value stream · a label', budgetLabel: 'Guardrail of the lean budget',
+      chipStyle: CHIP + 'background: #f1ecf8; color: #4a3f8f', chipIcon: 'M4 15h16M6 15V9a6 6 0 0 1 12 0v6M8 19h.01M16 19h.01',
+      // A value stream is a label on trains and epics (ADR 0014); the twin draws the label view of Digital workplace.
+      href: i === 0 ? 'PfPortfolioPage.dc.html' : '#', budgetHref: i === 0 ? 'PfPortfolioBudgets.dc.html' : '#',
+      goals: ['G-1 Digital sovereignty, G-2 and G-4', 'G-2 Citizens online first and G-4', 'G-3 Grid ready for 2030'][i],
+      projects: prj.map((k) => ({ name: PRJ[k][0], color: PRJ[k][1], href: PRJ[k][2], method: PRJ[k][3] }))
+    }));
+    // Portfolio backlog, laid out like Projects: one compact row per portfolio item, grouped by way of working. An item
+    // opens its hierarchy: for a value stream its release trains (subprojects) with the teams' projects under them, for
+    // a classic item its projects. Trains carry a guardrail of the lean budget and flow; classic items a fixed budget, SPI and CPI.
+    const STATUS = {
+      'On track': ['#d3f9d8', '#1e6b2a', '#2f8a3e', '#3669a5'], 'At risk': ['#fff4de', '#7a4f00', '#c98a12', '#c98a12'],
+      'Off track': ['#fcedec', '#a30000', '#cc0000', '#cc0000']
+    };
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
+    // Items: [group, key, name, colour, note, lead, lead role, status, spent, budget text, budget %, figure, figure note,
+    //   figure colour, next, page, budget page, children [kind, name, initials, colour, note, lead, status, progress, page]]
+    const items = [
+      // Trains sit directly under the portfolio; the value stream they serve is a label, and their money is the share
+      // of the portfolio's lean budget that the value stream's guardrail allows (ADR 0014).
+      ['agile', 'ST', 'Workplace solution train', '#2b4c7e', 'Solution train · value stream Digital workplace · 2 release trains · serves G-1, G-2 and G-4', 'Maren Clausen', 'Solution train engineer', 'At risk', '€ 236.9k', 'of € 330k guardrail', 72, 'Flow load 22', 'over the limit of 18 · velocity 14', '#a30000', 'PI 26.4 ends 20 Dec', 'PfSolutionTrain.dc.html', 'PfPortfolioBudgets.dc.html', [
+        ['Release train', 'Workplace ART', 'WA', '#6b3fa0', '2 teams · PI 26.4 30 % done', 'Jonas Weber', 'On track', 30, 'PfReleaseTrain.dc.html'],
+        ['Scrum team', 'Team Lyon', 'TL', '#234a78', '4 people from 3 teams · delivers the project Northwind rollout Lyon', 'Olivia Brandt', 'On track', 62, 'PfTeam.dc.html', 1],
+        ['Scrum team', 'Team Core', 'TC', '#3d4047', '4 people from 2 teams · builds the OpenProject product', 'Hauke Jessen', 'At risk', 80, 'PfTeamCore.dc.html', 1],
+        ['Release train', 'Identity ART', 'IA', '#4a3f8f', '1 team · PI 26.4 18 % done', 'Lars Jensen', 'At risk', 18, '#'],
+        ['Scrum team', 'Team Identity', 'TI', '#1d6f7a', 'Federated sign-on for the districts', 'Lars Jensen', 'At risk', 18, '#', 1]]],
+      ['agile', 'CA', 'Citizen ART', '#2e7d5b', 'Release train · value stream Citizen services · serves G-2 and G-4', 'Henrik Vogel', 'Release train engineer', 'At risk', '€ 69.1k', 'of € 159k guardrail', 43, 'Predictability 74 %', 'below the target of 80 % · velocity 9', '#7a4f00', 'PI 26.4 ends 20 Dec', '#', '#', [
+        ['Scrum team', 'Team Kiel', 'TK', '#6b3fa0', 'Kanban board · delivers the project Website relaunch Kiel', 'Jana Köhler', 'At risk', 45, '#'],
+        ['Scrum team', 'Team Flensburg', 'TF', '#2e7d5b', 'Runs the citizen portal', 'Henrik Vogel', 'On track', 58, '#']]],
+      ['agile', 'GA', 'Grid ART', '#1d6f7a', 'Release train · value stream Grid and infrastructure · serves G-3', 'Jana Köhler', 'Release train engineer', 'On track', '€ 98.6k', 'of € 340k guardrail', 29, 'Predictability 91 %', 'target 80 % · velocity 6', '#1b1c1d', 'PI 26.4 ends 20 Dec', '#', '#', [
+        ['Scrum team', 'Team Field', 'FD', '#005b77', 'Delivers the project Netzausbau Nord', 'Jana Köhler', 'At risk', 35, '#'],
+        ['Scrum team', 'Team GIS', 'TG', '#1d6f7a', 'Kanban board · maps and cable data', 'Jana Köhler', 'On track', 40, '#']]],
+      ['classic', 'DC', 'Data centre move Kiel', '#c98a12', 'Program · 2 projects · serves G-1', 'Bernd Krüger', 'Program manager', 'At risk', '€ 412.0k', 'of € 1.2m fixed', 34, 'SPI 0.94 · CPI 1.03', '2 weeks behind · 3 open risks', '#7a4f00', 'Gate 3, 12 Nov', 'PfProgramme.dc.html', '#', [
+        ['Project', 'Server migration Kiel', 'SM', '#c98a12', 'Waterfall, PRINCE2 · stage 3 of 5, Build', 'Bernd Krüger', 'At risk', 34, 'PfProjectWaterfall.dc.html'],
+        ['Project', 'Network migration', 'NM', '#a3741a', 'Waterfall · stage 2 of 4, Design', 'Sven Möller', 'On track', 25, '#']]],
+      ['classic', 'RA', 'Records archive migration', '#7a6a58', 'Project · 2 subprojects · serves G-4', 'Petra Lange', 'Project manager', 'Off track', '€ 88.5k', 'of € 260k fixed', 34, 'SPI 1.00 · CPI 0.91', 'over budget · 1 open risk', '#a30000', 'Gate 2, 30 Nov', 'PfProjectPm2.dc.html', '#', [
+        ['Subproject', 'Scanning and indexing', 'SI', '#7a6a58', 'PM² · Planning, ready for executing on 30 Nov', 'Petra Lange', 'Off track', 30, '#'],
+        ['Subproject', 'Archive system tender', 'AT', '#8f7f6c', 'Waterfall · tender out until 30 Nov', 'Petra Lange', 'On track', 50, '#']]],
+      // The other portfolios, as grouped on Projects: customer projects, the product and internal work.
+      ['classic', 'NRL', 'Northwind rollout Lyon', '#234a78', 'Project · delivered by Team Lyon · Ville de Lyon', 'Olivia Brandt', 'Project manager', 'On track', '€ 82.0k', 'of € 140k fixed', 59, 'SPI 1.00 · CPI 1.02', 'phase 2, Executing', '#1e6b2a', 'Go-live, 2 Nov', 'OpProjectOverview.dc.html', 'PfFinances.dc.html', []],
+      ['classic', 'NN', 'Netzausbau Nord', '#005b77', 'Project · delivered by Team Field · Stadtwerke Nord', 'Jana Köhler', 'Project manager', 'At risk', '€ 98.0k', 'of € 280k fixed', 35, 'SPI 0.95 · CPI 1.06', '1 work item 3 days late', '#7a4f00', 'Phase 1 report, 30 Oct', 'PfProjectAgifall.dc.html', 'PfFinances.dc.html', []],
+      ['agile', 'OC', 'OpenProject core', '#3d4047', 'Project · built by Team Core · 1 subproject', 'Tom Achterberg', 'Project manager', 'At risk', '€ 110.3k', 'of € 150k lean', 74, 'Velocity 24', 'Release 16.5 scope at risk', '#7a4f00', 'Release 16.5, 23 Oct', '#', 'PfFinances.dc.html', [
+        ['Subproject', 'Gantt export rewrite', 'GX', '#6b5fc7', 'Scrum · Team Core', 'Priya Raman', 'On track', 20, '#']]],
+      ['classic', 'PLT', 'Project lead training Kassel', '#c98a12', 'Project · internal', 'Olivia Brandt', 'Project manager', 'Off track', '€ 11.2k', 'of € 10k fixed', 100, 'CPI 0.89', 'over budget · quote open', '#a30000', 'Quote, 16 Oct', '#', 'PfFinances.dc.html', []],
+      // Work in no portfolio (10 November 2026): Gina's project, a simple project, under Uncategorized.
+      ['classic', 'GP', "Gina's project", '#5f5e5a', 'Simple project · my own list: the team day in December', 'Olivia Brandt', 'Project admin', 'On track', '–', 'no budget', 0, '', '', '#1e6b2a', 'Team day, 10 Dec', 'PfProject.dc.html?p=742', '#', []]
+    ];
+    // Each item's portfolio and way of working (a label in the table, not a group).
+    const PORTFOLIO_OF = { ST: 'Digital Schleswig-Holstein', CA: 'Digital Schleswig-Holstein', GA: 'Digital Schleswig-Holstein', DC: 'Digital Schleswig-Holstein', RA: 'Digital Schleswig-Holstein', NRL: 'Customer rollouts', NN: 'Customer rollouts', OC: 'Product', PLT: 'Internal', GP: 'Uncategorized' };
+    const WAY = { ST: 'Agile · SAFe', CA: 'Agile · SAFe', GA: 'Agile · SAFe', DC: 'Waterfall · PRINCE2', RA: 'PM²', NRL: 'PM²-Agile', NN: 'Agifall', OC: 'Agile · Scrum', PLT: 'Waterfall', GP: 'Simple · Task list' };
+    // Each portfolio is a project with its own ID and page (PfPortfolioPage); the grey bar links to it.
+    const PF_PAGE = { 'Digital Schleswig-Holstein': [1, 'PfPortfolioPage.dc.html'], 'Customer rollouts': [2, 'PfPortfolioPageCr.dc.html'], Product: [3, 'PfPortfolioPageProduct.dc.html'], Internal: [4, 'PfPortfolioPageInternal.dc.html'], Uncategorized: ['', '#'] };
+    // The strategic goals each item serves (Strategic goals tab); Product has no goals yet.
+    const GOAL = { ST: 'G-1 · G-2 · G-4', CA: 'G-2 · G-4', GA: 'G-3', DC: 'G-1', RA: 'G-4', NRL: 'G-5', NN: 'G-5', OC: 'none yet', PLT: 'G-6', GP: 'none yet' };
+    const OWNER_OF = {'Digital Schleswig-Holstein': 'Anke Petersen', 'Customer rollouts': 'Olivia Brandt', Product: 'Tom Achterberg', Internal: 'Henrik Vogel', Uncategorized: '' };
+    // Every row starts with its OpenProject ID (portfolio items, release trains, teams and projects are all projects).
+    // Agile items are trains with long-lived teams (their value stream is a label, ADR 0014); classic items hold
+    // temporary projects (ADR 0012).
+    const ID = { ST: 30, CA: 33, GA: 34, DC: 21, RA: 22, 'Workplace solution train': 30, 'Workplace ART': 31, 'Identity ART': 32, 'Citizen ART': 33, 'Grid ART': 34,
+      'Team Lyon': 61, 'Team Core': 62, 'Team Identity': 63, 'Team Kiel': 64, 'Team Flensburg': 65, 'Team Field': 66, 'Team GIS': 67,
+      'Server migration Kiel': 51, 'Network migration': 52, 'Scanning and indexing': 53, 'Archive system tender': 54,
+      NRL: 41, NN: 42, OC: 44, PLT: 46, GP: 742, 'Gantt export rewrite': 45 };
+    const badge = (bg, size) => 'flex: none; width: ' + size + 'px; height: ' + size + 'px; border-radius: var(--sc-radius, 6px); background: ' + bg + '; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: ' + (size > 24 ? 11 : 10) + 'px; font-weight: 700';
+    // A picture as the icon, set in the project settings, as on Projects; the initials stay for screen readers but are
+    // not drawn. Drawn on a 40 by 40 canvas: [background, drawing].
+    const PIC = {
+      ST: ['#dbe7f5', '<rect x="7" y="11" width="26" height="16" rx="2" fill="#234a78"/><rect x="9" y="13" width="22" height="12" fill="#ffffff"/><path d="M4 30h32l-3 3H7z" fill="#3669a5"/><path d="M12 22l4-4 3 3 5-5 4 4" fill="none" stroke="#3669a5" stroke-width="2"/>'],
+      CA: ['#e7f3ea', '<path d="M6 16l14-8 14 8z" fill="#2e7d5b"/><rect x="8" y="16" width="24" height="3" fill="#3f9a6b"/><path d="M10 19v11M16 19v11M24 19v11M30 19v11" stroke="#3f9a6b" stroke-width="3"/><rect x="6" y="30" width="28" height="4" fill="#2e7d5b"/>'],
+      GA: ['#e3f1f3', '<path d="M20 4l-7 32h3l4-17 4 17h3z" fill="#1d6f7a"/><path d="M11 12h18M13 19h14" stroke="#1d6f7a" stroke-width="2"/><path d="M2 12q9 6 9 0M29 12q9 6 9 0" fill="none" stroke="#3d4047" stroke-width="1"/>'],
+      DC: ['#fbf3e4', '<rect x="6" y="8" width="12" height="26" rx="2" fill="#7a4f00"/><rect x="22" y="8" width="12" height="26" rx="2" fill="#c98a12"/><path d="M9 13h6M9 18h6M9 23h6M25 13h6M25 18h6M25 23h6" stroke="#fbf3e4" stroke-width="2"/><circle cx="15" cy="29" r="1.5" fill="#6fd17a"/><circle cx="31" cy="29" r="1.5" fill="#6fd17a"/>'],
+      RA: ['#efe9e1', '<rect x="5" y="22" width="14" height="12" rx="1" fill="#a07e55"/><rect x="21" y="22" width="14" height="12" rx="1" fill="#b8956a"/><rect x="13" y="9" width="14" height="12" rx="1" fill="#c9a77a"/><path d="M10 26h4M26 26h4M18 13h4" stroke="#efe9e1" stroke-width="2"/>'],
+      WA: ['#f1ecf8', '<rect x="6" y="12" width="28" height="15" rx="4" fill="#6b3fa0"/><rect x="9" y="15" width="6" height="5" rx="1" fill="#efe6fa"/><rect x="17" y="15" width="6" height="5" rx="1" fill="#efe6fa"/><rect x="25" y="15" width="6" height="5" rx="1" fill="#efe6fa"/><path d="M4 32h32" stroke="#5e6168" stroke-width="2"/><circle cx="12" cy="29" r="2" fill="#3d4047"/><circle cx="28" cy="29" r="2" fill="#3d4047"/>']
+    };
+    const picBadge = (key, bg, size) => !PIC[key] ? badge(bg, size) : badge(bg, size).replace('color: #ffffff', 'color: transparent') + '; background: ' + PIC[key][0] + ' url(\'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="' + PIC[key][0] + '"/>' + PIC[key][1] + '</svg>') + '\') center / cover no-repeat; box-shadow: inset 0 0 0 1px rgba(27,28,29,0.08)';
+    // Laid out like Portfolios of the European Commission (OpEcPortfolios): one line per item with a grey note, the
+    // owner with a portrait, the ways of working as chips, a short budget bar, the status and the number of goals.
+    // Each owner gets an illustrated portrait drawn from their name, as on the EC pages.
+    const BG = ['#dbe7f5', '#e2f0e5', '#ebe7f7', '#e3f1f3', '#fbeee4', '#fbf3e4', '#f3eef4', '#f0f1f3'];
+    const SKIN = ['#f1c7a5', '#e8b48f', '#a8714e', '#f3d0b4', '#d99c74', '#c98b62', '#eebc98', '#f4d2b8'];
+    const HAIR = ['#7a4a2a', '#2b2118', '#1b1410', '#c9a26b', '#a3522a', '#4a3426', '#8a8f98', '#3a2a22', '#5e6168'];
+    const STYLE = ['short', 'long', 'bun', 'bob', 'curly', 'short', 'bald'];
+    const SHIRT = ['#234a78', '#2f6b3a', '#6b3fa0', '#3d4047', '#1d5e66', '#8a4a12', '#7a4f00', '#6a3f6f'];
+    const portrait = (pname) => {
+      const h = [...pname].reduce((s, c, i) => s + c.charCodeAt(0) * (i + 7), 0);
+      const pick = (list, k) => list.at(Math.floor(h / k) % list.length);
+      const hair = pick(HAIR, 3), skin = pick(SKIN, 5);
+      const HS = {
+        short: '<path d="M18 27c0-10 6-15 14-15s14 5 14 15c-3-5-8-7-14-7s-11 2-14 7z" fill="' + hair + '"/>',
+        long: '<path d="M16 46c-2-14 1-34 16-34s18 20 16 34c-3-2-4-8-4-14 0-6-5-11-12-11s-12 5-12 11c0 6-1 12-4 14z" fill="' + hair + '"/>',
+        bun: '<circle cx="32" cy="9" r="6" fill="' + hair + '"/><path d="M18 28c0-10 6-15 14-15s14 5 14 15c-4-6-9-8-14-8s-10 2-14 8z" fill="' + hair + '"/>',
+        bob: '<path d="M17 38c-2-16 4-26 15-26s17 10 15 26c-2-2-3-7-3-12-3 2-8 3-12-1-4 4-9 3-12 1 0 5-1 10-3 12z" fill="' + hair + '"/>',
+        curly: '<g fill="' + hair + '"><circle cx="22" cy="18" r="6"/><circle cx="30" cy="13" r="6"/><circle cx="38" cy="14" r="6"/><circle cx="44" cy="20" r="5"/><circle cx="19" cy="25" r="4"/><circle cx="45" cy="27" r="4"/></g>',
+        bald: '<path d="M19 30c0-3 1-5 2-6M45 30c0-3-1-5-2-6" stroke="' + hair + '" stroke-width="3" stroke-linecap="round" fill="none"/>'
+      };
+      const glasses = Math.floor(h / 13) % 3 === 0 ? '<g fill="none" stroke="#1b1c1d" stroke-width="1.6"><circle cx="26.5" cy="31" r="4"/><circle cx="37.5" cy="31" r="4"/><path d="M30.5 31h3"/></g>' : '';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="' + pick(BG, 1) + '"/><path d="M12 64c1-12 9-18 20-18s19 6 20 18z" fill="' + pick(SHIRT, 7) + '"/><rect x="28" y="40" width="8" height="8" rx="3" fill="' + skin + '"/><ellipse cx="32" cy="30" rx="12" ry="14" fill="' + skin + '"/>' + HS[pick(STYLE, 11)] + '<circle cx="27" cy="31" r="1.4" fill="#1b1c1d"/><circle cx="37" cy="31" r="1.4" fill="#1b1c1d"/><path d="M28 38c2 2 6 2 8 0" stroke="#7a3b2a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' + glasses + '</svg>';
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
+    // Ways of working as chips, in the colours of the EC pages.
+    const WINK = { SAFe: '#6b3fa0', Scrum: '#3669a5', Kanban: '#2f9e44', PRINCE2: '#a3741a', Waterfall: '#a3741a', 'PM²': '#7a6a58', 'PM²-Agile': '#234a78', Agifall: '#c98a12', 'Task list': '#5f5e5a' };
+    const wayChip = (m) => ({ name: m, chip: 'display: inline-block; padding: 0 8px; border-radius: 9px; font-size: 12px; font-weight: 700; white-space: nowrap; background: #f0f1f3; color: ' + WINK[m] });
+    const WAYS = { ST: ['SAFe', 'Scrum'], CA: ['SAFe', 'Scrum', 'Kanban'], GA: ['SAFe', 'Scrum', 'Kanban'], DC: ['PRINCE2'], RA: ['PM²'], NRL: ['PM²-Agile'], NN: ['Agifall'], OC: ['Scrum'], PLT: ['Waterfall'], GP: ['Task list'] };
+    const childWay = (kind, cnote) => kind === 'Solution train' || kind === 'Release train' ? 'SAFe' : /Kanban/.test(cnote) ? 'Kanban' : kind === 'Scrum team' || /^Scrum/.test(cnote) ? 'Scrum' : /PRINCE2/.test(cnote) ? 'PRINCE2' : /^PM²/.test(cnote) ? 'PM²' : 'Waterfall';
+    const barOf = (pct) => pct >= 100 ? '#cc0000' : pct > 83 ? '#c98a12' : '#3669a5';
+    // A value stream is a label a train carries (ADR 0014): read from the item's note; classic items have none.
+    const streamOf = (note) => ((/value stream ([^·]+?)\s*(·|$)/.exec(note) || [])[1] || 'No value stream').trim();
+    // The Label column (9 November 2026), as on Projects: what each row is, in the colours of Projects.
+    const LABEL = { Program: ['#fbe9f1', '#8a1f4f'], Project: ['#fbf3e4', '#7a4f00'], Subproject: ['#fbf3e4', '#7a4f00'], Portfolio: ['#e5f1f4', '#005b77'],
+      'Solution train': ['#e8eef7', '#2b4c7e'], 'Release train': ['#f1ecf8', '#5a2f8a'], 'Scrum team': ['#eaf0f7', '#234a78'], 'Simple project': ['#f1efe8', '#5f5e5a'] };
+    const labelOf = (label) => ({ label, labelStyle: 'display: inline-flex; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: ' + (LABEL[label] || LABEL.Project)[0] + '; color: ' + (LABEL[label] || LABEL.Project)[1] });
+    // The note under a name leaves out the way of working: Label and Ways of working say it (10 November 2026).
+    const noWay = (note) => note.split(' · ').filter((part) => !/^((Agile|Classic|Hybrid|Waterfall|PRINCE2|PM²|PM²-Agile|Agifall|Scrum|Kanban|Kanban board|SAFe|Lean)(, )?)+$/i.test(part.trim())).join(' · ');
+    // Nor does it say the label (10 November 2026): what the row is (solution train, ART, team, program, project) and
+    // its value stream, a label too, stand in the Label column.
+    const KINDS = /^(Portfolio|Program|Project|Subproject|Solution train|Release train|Agile release train|ART|Scrum team|Simple project)$/i;
+    const noLabel = (note) => note.split(' · ').filter((part) => !KINDS.test(part.trim()) && !/^value stream /i.test(part.trim())).join(' · ');
+    const rowsOf = (it) => {
+      const [group, key, name, color, note, lead, leadRole, status, spent, budgetText, pct, figure, figureSub, figInk, next, page, budgetPage, children] = it;
+      // Shallow by default: one row per funded item; trains, teams and subprojects show when you open an item.
+      const open = false;
+      const S = STATUS[status];
+      const goalIds = GOAL[key] === 'none yet' ? [] : GOAL[key].split(' · ');
+      const item = {
+        id: '#' + ID[key], idHref: page, goals: String(goalIds.length), goalList: goalIds.join(', ') || 'No goal yet',
+        ...labelOf(note.split(' · ')[0]),
+        cls: 'op-pf-item', item: key, level: 0, isItem: true, isChild: false, canExpand: children.length > 0, noExpand: children.length === 0, open: open ? 'true' : 'false', expLabel: 'Show what is inside ' + name,
+        rowStyle: 'border-top: 1px solid #eef0f3', indent: 'display: flex; align-items: center; gap: 8px',
+        way: WAY[key].split(' · ')[0], ways: WAYS[key].map(wayChip), stream: streamOf(note), portfolio: PORTFOLIO_OF[key],
+        name, note: noLabel(noWay(note.replace(/ · serves .*$/, ''))), pmKind: note.split(' · ')[0], pmWay: WAY[key], lead, leadRole, pic: portrait(lead), status, chipBg: S[0], chipInk: S[1], chipDot: S[2],
+        budget: budgetText === 'no budget' ? '–' : spent + ' of ' + budgetText.replace(/^of /, '').replace(/ (guardrail|fixed|lean)$/, ''), pct: Math.min(100, pct) + '%', barColor: barOf(pct), budgetHref: budgetPage,
+        measure: figure + ' · ' + figureSub, href: page, hasPage: page !== '#'
+      };
+      const kids = children.map(([kind, cname, cini, ccolor, cnote, clead, cstatus, cpct, cpage, depth]) => {
+        const C = STATUS[cstatus];
+        return {
+          id: '#' + ID[cname], idHref: cpage, goals: '', goalList: '',
+          // depth: 0 directly under the item, 1 a level deeper (a train in a solution train, a team in a train), 2 deeper still.
+          // Each level starts 24 px past its parent's text (8 November 2026), so a train inside a solution train reads as inside it.
+          ...labelOf(kind),
+          cls: 'op-pf-child', item: key, level: 1 + (depth || 0), isItem: false, isChild: true, canExpand: false, noExpand: false, open: 'false', expLabel: '',
+          rowStyle: 'border-top: 1px solid #f0f1f3; background: #fcfcfd; display: ' + (open ? 'table-row' : 'none'),
+          indent: 'display: flex; align-items: center; gap: 8px; padding-left: ' + (32 + 24 * (1 + (depth || 0))) + 'px',
+          way: WAY[key].split(' · ')[0], ways: [wayChip(childWay(kind, cnote))], stream: streamOf(note), portfolio: PORTFOLIO_OF[key], name: cname, note: noLabel(noWay(cnote)), pmKind: kind, pmWay: childWay(kind, cnote), lead: clead, pic: portrait(clead),
+          leadRole: kind === 'Solution train' ? 'Solution train engineer' : kind === 'Release train' ? 'Release train engineer' : kind === 'Scrum team' ? 'Product owner' : 'Project lead',
+          status: cstatus, chipBg: C[0], chipInk: C[1], chipDot: C[2], budget: cpct + ' % done', pct: cpct + '%', barColor: '#3669a5', budgetHref: cpage,
+          measure: kind, href: cpage, hasPage: false
+        };
+      });
+      return [item, ...kids];
+    };
+    // Grouped by portfolio: the grey bar names the portfolio and folds it; the way of working is a label per item.
+    const pfGroups = ['Digital Schleswig-Holstein', 'Customer rollouts', 'Product', 'Internal', 'Uncategorized'].map((title) => {
+      const list = items.filter((it) => PORTFOLIO_OF[it[1]] === title);
+      // The portfolio's row (9 November 2026): #1 and its name, its owner in the Owner column, no count.
+      return { key: title.toLowerCase().replace(/[^a-z]+/g, '-'), title, owner: OWNER_OF[title], pic: portrait(OWNER_OF[title]), count: list.length, countText: list.length + (list.length === 1 ? ' item' : ' items'), rows: list.flatMap(rowsOf),
+        id: String(PF_PAGE[title][0]), idText: PF_PAGE[title][0] ? '#' + PF_PAGE[title][0] + ' ' : '', hasOwner: !!OWNER_OF[title], noOwner: !OWNER_OF[title], href: PF_PAGE[title][1], foldLabel: 'Fold or unfold ' + title };
+    });
+    // Ways of working before the owner (9 November 2026).
+    const pfCols = [['ID', 'left'], ['Portfolio item', 'left'], ['Label', 'left'], ['Ways of working', 'left'], ['Owner', 'left'], ['Budget 2026', 'left'], ['Status', 'left'], ['Goals', 'right']].map(([label, align]) => ({ label, align }));
+    // Decide, per portfolio item: each choice is proposed for the next portfolio board.
+    const decisions = [
+      ['Move budget', 'Shift money to or from another item', '#1b1c1d', 'Budget move proposed'],
+      ['Re-baseline', 'New scope, dates or budget', '#1b1c1d', 'Re-baseline proposed'],
+      ['Pause', 'Keep the team, stop new work', '#1b1c1d', 'Pause proposed'],
+      ['Stop', 'End the item, release its budget', '#a30000', 'Stop proposed']
+    ].map(([label, help, ink, done]) => ({ label, help, ink, done }));
+    // Insights, behind the sparkle next to the title: each tile is a fact from this page plus advice generated by AI.
+    const tiles = [
+      { label: 'Portfolio items', value: String(items.length), sub: 'in 4 portfolios, agile and classic', ink: '#1b1c1d', advice: 'The mandate Backup site Flensburg still waits in the Funnel of the kanban. Decide at the next portfolio sync whether it gets a business case or leaves the funnel.', action: 'Open the portfolio board', href: '#' },
+      { label: 'Need attention', value: '4', sub: '3 at risk, 1 off track', ink: '#7a4f00', advice: 'Server migration Kiel runs about two weeks behind (SPI 0.94) and its time tolerance is forecast out. Expect the exception report before 5 November and plan the board decision.', action: 'Open Server migration Kiel', href: 'PfProjectWaterfall.dc.html' },
+      { label: 'Budget spent, Digital Schleswig-Holstein', value: '€ 905.1k', sub: 'of € 2.29m: € 829k lean, € 1.46m fixed', ink: '#1b1c1d', advice: 'Archive system tender spends faster than it delivers (CPI 0.91). At this rate its fixed budget runs out before the tender closes: ask for a new forecast.', action: 'Open Finances', href: 'PfFinances.dc.html' }
+    ];
+    const backlogCount = items.length;
+    const kinds = (k) => items.reduce((s, it) => s + it[17].filter((c) => c[0] === k).length, 0);
+    const pfFooter = items.length + ' items in ' + pfGroups.length + ' portfolios · ' + kinds('Solution train') + ' solution train, ' + kinds('Release train') + ' release trains with ' + kinds('Scrum team') + ' Scrum teams · ' + kinds('Project') + ' projects and ' + kinds('Subproject') + ' subprojects';
+    // Strategic goals: [id, name, owner, portfolio (null: this one), key results [text, now, target, label], delivered by
+    // (stream index or project name), epics, status]. Goals are work items of type Goal in the portfolio project.
+    const GST = { track: ['On track', '#e7f3ea', '#1e6b2a'], risk: ['At risk', '#fff4de', '#7a4f00'], planned: ['Planned', '#f0f1f3', '#3d4047'] };
+    const TRAIN_BY = [['Workplace solution train', '#2b4c7e', 'PfSolutionTrain.dc.html'], ['Citizen ART', '#2e7d5b', '#'], ['Grid ART', '#1d6f7a', '#']];
+    const goals = [
+      // Moved by: the trains, programs and projects that deliver it (a value stream is only a label on a train).
+      ['G-1', 'Digital sovereignty', 'Anke Petersen', null, [['2,000 civil servants on the open workplace', 1240, 2000], ['No new proprietary licences in 2026', 1, 1, 'met']], [0, 'Data centre move Kiel'], 'Epics E-19, E-22, E-12', 'track'],
+      ['G-2', 'Citizens online first', 'Jens Hansen', null, [['80 % of services online', 63, 80, '63 %'], ['One sign-on for staff of all 11 districts', 3, 11]], [1, 0], 'Epics E-20, E-35, E-28', 'risk'],
+      ['G-3', 'Grid ready for 2030', 'Maren Clausen', null, [['5 districts surveyed', 3, 5], ['Outage map public', 0, 1, 'not started']], [2], 'Epics E-21, E-27, E-26', 'track'],
+      ['G-4', 'Work smarter with less', 'Anke Petersen', null, [['Find any document in under 30 seconds', 0, 1, 'not started'], ['Accessible forms in every service', 2, 12]], [0, 'Records archive migration'], 'Epics E-31, E-29, E-14', 'planned'],
+      ['G-5', 'Ten customer rollouts live in 2026', 'Olivia Brandt', 'Customer rollouts', [['Rollouts live', 6, 10]], ['Northwind rollout Lyon', 'Website relaunch Kiel'], 'Classic portfolio, no value streams', 'track'],
+      ['G-6', 'Every project lead trained', 'Henrik Vogel', 'Internal', [['Project leads certified', 14, 20]], ['Project lead training Kassel'], 'Classic portfolio, no value streams', 'risk']
+    ].map(([id, name, owner, portfolio, krs, by, epicsText, st]) => ({
+      id, name, epics: epicsText, scope: portfolio ? 'other' : 'this', display: portfolio ? 'none' : 'grid', portfolio: portfolio || 'Digital Schleswig-Holstein',
+      href: id === 'G-1' ? 'PfPortfolioGoalFull.dc.html' : '#',
+      meta: (portfolio ? portfolio + ' · ' : '') + 'Owner ' + owner,
+      status: GST[st][0], bg: GST[st][1], ink: GST[st][2],
+      krs: krs.map(([text, now, target, label]) => {
+        const pct = Math.round(now / target * 100);
+        return { text, pct: pct + '%', now: label || now.toLocaleString('en') + ' of ' + target.toLocaleString('en'), bar: pct >= 100 ? '#2f9e44' : '#3669a5', ink: pct ? '#1b1c1d' : '#5e6168' };
+      }),
+      by: by.map((b) => typeof b === 'number' ? { name: TRAIN_BY[b][0], color: TRAIN_BY[b][1], href: TRAIN_BY[b][2] } : { name: b, color: b === 'Data centre move Kiel' ? '#c98a12' : b === 'Records archive migration' ? '#7a6a58' : '#8a8f98', href: { 'Northwind rollout Lyon': 'OpProjectOverview.dc.html', 'Data centre move Kiel': 'PfProgramme.dc.html', 'Records archive migration': 'PfProjectPm2.dc.html' }[b] || '#' })
+    }));
+    // Goals grouped by portfolio, like the All tab: a grey bar per portfolio that folds its goals.
+    const goalGroups = ['Digital Schleswig-Holstein', 'Customer rollouts', 'Product', 'Internal'].map((title) => {
+      const gs = goals.filter((g) => g.portfolio === title);
+      return { title, key: 'goals-' + title.toLowerCase().replace(/[^a-z]+/g, '-'), owner: OWNER_OF[title], count: String(gs.length), goals: gs, empty: !gs.length,
+        id: String(PF_PAGE[title][0]), idText: PF_PAGE[title][0] ? '#' + PF_PAGE[title][0] + ' ' : '', hasOwner: !!OWNER_OF[title], noOwner: !OWNER_OF[title], href: PF_PAGE[title][1], foldLabel: 'Fold or unfold the goals of ' + title };
+    });
+    // The grey bar of each portfolio sums it up, so a folded portfolio still tells you how it is doing: money spent
+    // against its budget, the items that need attention, and its goals on track.
+    const money = (s) => { const m = /€ ([\d.]+)(k|m)/.exec(s); return m ? +m[1] * (m[2] === 'm' ? 1000 : 1) : 0; };
+    const fmt = (v) => v >= 1000 ? '€ ' + (v / 1000).toFixed(2).replace(/\.?0+$/, '') + 'm' : '€ ' + (Math.round(v * 10) / 10) + 'k';
+    pfGroups.forEach((g) => {
+      const list = items.filter((it) => PORTFOLIO_OF[it[1]] === g.title);
+      const attn = list.filter((it) => it[7] !== 'On track').length;
+      const gs = goals.filter((x) => x.portfolio === g.title), ok = gs.filter((x) => x.status === 'On track').length;
+      Object.assign(g, {
+        spent: fmt(list.reduce((s, it) => s + money(it[8]), 0)), budget: fmt(list.reduce((s, it) => s + money(it[9]), 0)),
+        attn: attn ? attn + ' of ' + list.length + ' need attention' : 'all on track', attnInk: attn ? '#7a4f00' : '#1e6b2a',
+        goalsText: gs.length ? ok + ' of ' + gs.length + ' goals on track' : 'no goals yet', goalInk: !gs.length ? '#5e6168' : ok === gs.length ? '#1e6b2a' : '#7a4f00'
+      });
+    });
+    const CARD = 'display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; border-radius: 6px; background: #ffffff; border: 1px solid #e4e6ea; text-decoration: none; color: #1b1c1d; ';
+    // Portfolio board: one swimlane per portfolio item, agile and classic, like the portfolio backlog. Agile lanes carry
+    // epics with WSJF; classic lanes carry project mandates, projects and subprojects with SPI, CPI or their PM² phase.
+    // The columns hold for both: an idea or mandate, its business case in review, analysis or initiation, approved
+    // and waiting, running, done. WIP limits count all work in a column.
+    // Epics: [id, title, lane (0, 1, 2), column, WSJF, note, tags]
+    const COLS = [['Funnel', 0], ['Reviewing', 3], ['Analyzing', 3], ['Portfolio backlog', 5], ['Implementing', 6], ['Done', 0]];
+    const epicRows = [
+      ['E-31', 'AI search across projects', 0, 0, 8.2, 'Idea from the Lyon review', 'mine'],
+      ['E-35', 'Citizen app for permits', 1, 0, 6.1, 'Raised by Flensburg', ''],
+      ['E-28', 'Federated sign-on for all municipalities', 0, 1, 11.4, 'Lean business case in review', 'mine high'],
+      ['E-27', 'Cable data platform', 2, 2, 9.0, 'Blocked: data owner unclear', 'blocked'],
+      ['E-29', 'Accessible forms toolkit', 1, 2, 7.3, 'Spike running', ''],
+      ['E-22', 'Nextcloud folders for every project', 0, 3, 13.5, 'Ready, waits for a WIP slot', 'mine high'],
+      ['E-26', 'Grid outage map', 2, 3, 8.8, 'Ready', ''],
+      ['E-19', 'Release 16.5', 0, 4, 15.2, '#57990 · 5 of 7 features done', 'mine high'],
+      ['E-20', 'Citizen portal relaunch', 1, 4, 12.0, 'Sprint 4 of 6', 'high'],
+      ['E-21', 'Netzausbau phase 1', 2, 4, 10.4, 'Report due 30 October', 'high'],
+      ['E-12', 'Gantt export rewrite', 0, 5, 9.6, 'Done in PI 26.3', ''],
+      ['E-14', 'Search on the Kiel website', 1, 5, 7.9, 'Done in PI 26.3', '']
+    ].map(([id, title, s, c, wsjf, note, tags]) => ({ id, title, s, c, note, tags: tags + ' agile', label: 'EPIC ' + id, score: 'WSJF ' + wsjf.toFixed(1), scoreHelp: 'Weighted shortest job first',
+      wsjfInk: wsjf >= 10 ? '#1e6b2a' : '#3d4047', typeInk: '#005b77', noteInk: tags.indexOf('blocked') !== -1 ? '#a30000' : '#5e6168', href: '#',
+      cardStyle: CARD + 'box-shadow: inset 3px 0 0 #005b77' }));
+    // Classic work: [id, type, title, lane (3 program, 4 project), column, score, score colour, note, page]
+    const classicRows = [
+      ['M-7', 'MANDATE', 'Backup site Flensburg', 3, 0, 'Business case due', '#3d4047', 'Project mandate from the CIO office', '#'],
+      ['#51', 'PROJECT', 'Server migration Kiel', 3, 4, 'SPI 0.94', '#7a4f00', 'Stage 3 of 5, Build · gate 12 Nov', 'PfProjectWaterfall.dc.html'],
+      ['#52', 'PROJECT', 'Network migration', 3, 4, 'SPI 1.02', '#1e6b2a', 'Stage 2 of 4, Design', '#'],
+      ['#53', 'SUBPROJECT', 'Scanning and indexing', 4, 2, 'PM² Planning', '#3d4047', 'Ready for executing on 30 Nov', '#'],
+      ['#54', 'SUBPROJECT', 'Archive system tender', 4, 4, 'CPI 0.91', '#a30000', 'Over budget · tender out until 30 Nov', '#']
+    ].map(([id, type, title, s, c, score, ink, note, href]) => ({ id, title, s, c, note, tags: 'classic' + (/CPI 0\.9|over/i.test(score + note) ? ' blocked' : ''), label: type + ' ' + id, score, scoreHelp: 'Schedule or cost against the baseline, or the PM² phase',
+      wsjfInk: ink, typeInk: '#7a4f00', noteInk: /Over budget/.test(note) ? '#a30000' : '#5e6168', href, cardStyle: CARD + 'box-shadow: inset 3px 0 0 #c98a12' }));
+    const epics = [...epicRows, ...classicRows];
+    const kcols = COLS.map(([name, limit], i) => {
+      const n = epics.filter((e) => e.c === i).length;
+      const at = limit && n >= limit, over = limit && n > limit;
+      return { name, wip: limit ? n + ' / ' + limit : String(n), wipHelp: limit ? 'Work in progress, limit ' + limit : 'No WIP limit', wipBg: over ? '#fcedec' : at ? '#fff4de' : '#eceef1', wipInk: over ? '#a30000' : at ? '#7a4f00' : '#3d4047' };
+    });
+    // A swimlane per portfolio item: its trains (each with its value stream label), its program and its project.
+    const laneHeads = [['Solution train', 'Workplace solution train', 'Workplace ART · Identity ART · label Digital workplace', '#2b4c7e'], ['Release train', 'Citizen ART', 'label Citizen services', '#2e7d5b'], ['Release train', 'Grid ART', 'label Grid and infrastructure', '#1d6f7a'], ['Program', 'Data centre move Kiel', '2 projects · waterfall', '#c98a12'], ['Project', 'Records archive migration', '2 subprojects · PM² and waterfall', '#7a6a58']];
+    const lanes = laneHeads.map(([kind, name, art, color], si) => ({ kind, name, art, color, cells: COLS.map((_, ci) => ({ epics: epics.filter((e) => e.s === si && e.c === ci) })) }));
+    const filters = [['mine', 'My epics'], ['high', 'WSJF 10 or more'], ['blocked', 'Blocked or at risk'], ['classic', 'Classic work']].map(([tag, label]) => ({ tag, label }));
+    // Release trains: iterations of PI 26.4; I1 is now.
+    const iterations = [['I1', '12 to 23 Oct'], ['I2', '26 Oct to 6 Nov'], ['I3', '9 to 20 Nov'], ['I4', '23 Nov to 4 Dec'], ['I5', '7 to 18 Dec'], ['IP', '21 Dec to 8 Jan']].map(([name, dates], i) => ({ name, dates, bg: i === 0 ? '#f4f8fc' : i === 5 ? '#fafbfc' : 'transparent' }));
+    const feat = (ref, title, color, tint, dep, href) => ({ ref, title, color, tint, dep: dep || '', href: href || '#' });
+    const F = { blue: ['#3669a5', '#eaf0f7'], grey: ['#5e6168', '#f0f1f3'], purple: ['#6b3fa0', '#f1ecf8'], green: ['#2e7d5b', '#e7f3ea'], teal: ['#1d6f7a', '#e3f1f3'] };
+    // Drag (9 November 2026, op-twin.js): a feature moves between the iterations of its own team; the store keeps the
+    // iteration and its last day as the due date, for the work item and every other board.
+    const ITER = [['I1', '23 Oct'], ['I2', '6 Nov'], ['I3', '20 Nov'], ['I4', '4 Dec'], ['I5', '18 Dec'], ['IP', '8 Jan']];
+    const row = (cells) => cells.map((list, i) => ({ bg: i === 0 ? '#f9fbfd' : 'transparent', iter: ITER[i][0], due: ITER[i][1],
+      features: list.map((f) => ({ ...f, wi: /^([A-Z]+-\d|#\d{5}$)/.test(f.ref) && f.ref !== 'IP' ? f.ref : '' })) }));
+    const arts = [
+      { key: 'workplace', name: 'Workplace ART', color: '#6b3fa0', href: 'PfReleaseTrain.dc.html', sub: 'Release train · RTE Jonas Weber · 2 teams', inSolution: true,
+        milestones: ['Release 16.5, 23 Oct', 'Go-live Lyon, 2 Nov', '', 'Steering, 30 Nov', 'PI demo, 18 Dec', 'PI planning 27.1'].map((text) => ({ text })),
+        teams: [
+          { name: 'Team Lyon', project: 'Scrum team · for Northwind rollout Lyon', color: '#3669a5', load: '42 of 48 points', cells: row([[feat('#58412', 'Nextcloud folders on rollout', ...F.blue, '', 'OpWorkPackageSplit.dc.html'), feat('#58440', 'OIDC client settings', ...F.blue)], [feat('#58390', 'Single sign-on, Keycloak', ...F.blue, 'Needs Core #58488')], [feat('F-61', 'Phase 3 sites', ...F.blue)], [feat('F-63', 'Mail archive link', ...F.blue)], [], [feat('IP', 'Hackathon and planning', ...F.grey)]]) },
+          { name: 'Team Core', project: 'Scrum team · OpenProject product', color: '#8a8f98', load: '51 of 50 points, over', cells: row([[feat('#58488', 'Board counts after filter', ...F.grey), feat('#58471', 'Release notes 16.5', ...F.grey)], [feat('#58502', 'Mail archive for work items', ...F.grey)], [feat('F-70', 'Burndown chart', ...F.grey)], [feat('F-71', 'WIP limits on boards', ...F.grey)], [feat('F-72', 'Quick filters', ...F.grey)], [feat('IP', 'Planning 27.1', ...F.grey)]]) }
+        ],
+        objectives: [['Lyon phase 2 live for 1,200 users', 'Team Lyon', 10, 'on track', false], ['Release 16.5 with SSO and folder links', 'Team Core', 9, '9', false], ['Burndown chart in Backlogs', 'Team Core', 7, 'in progress', false], ['WIP limits and quick filters on boards', 'Team Core', 5, 'planned', true]],
+        predict: 'Predictability so far 86 %. 1 dependency across teams: #58390 needs #58488 from Team Core.',
+        points: 214, burn: '30,10 82,34 134,52', burnLabel: 'Burndown of the Workplace ART: 214 points at the start, 150 left after one iteration',
+        burnNote: '150 of 214 points left after I1, a little ahead of the ideal line.' },
+      { key: 'identity', name: 'Identity ART', color: '#4a3f8f', href: '#', sub: 'Release train · RTE Lars Jensen · 1 team', inSolution: true,
+        milestones: ['', 'Realms for C-4, 6 Nov', '', '', '', 'PI planning 27.1'].map((text) => ({ text })),
+        teams: [
+          { name: 'Team Identity', project: 'Scrum team · federated sign-on', color: '#4a3f8f', load: '24 of 20 points, over in I2', cells: row([[feat('F-80', 'Realm template', ...F.purple)], [feat('F-81', 'District realms for C-4', ...F.purple, 'Team Lyon waits for it')], [feat('F-82', 'Realms, districts 1 to 4', ...F.purple)], [feat('F-83', 'Realms, districts 5 to 8', ...F.purple)], [feat('F-84', 'Realms, districts 9 to 11', ...F.purple)], [feat('IP', 'Planning 27.1', ...F.grey)]]) }
+        ],
+        objectives: [['Realms for the first districts (C-4)', 'Team Identity', 10, 'at risk', false], ['All 11 districts on one sign-on', 'Team Identity', 8, 'planned', true]],
+        predict: 'Predictability so far 78 %. Team Identity is over capacity in I2 and I3; moving half of C-6 to PI 27.1 is the scenario on Timelines.',
+        points: 98, burn: '30,10 82,40 134,60', burnLabel: '', burnNote: '78 of 98 points left after I1, behind the ideal line.' },
+      { key: 'citizen', name: 'Citizen ART', color: '#2e7d5b', href: '#', sub: 'Release train · RTE Henrik Vogel · label Citizen services', inSolution: false,
+        milestones: ['', 'Sprint 4 review, 23 Oct', 'Beta Flensburg, 13 Nov', '', 'Launch Kiel, 14 Dec', 'PI planning 27.1'].map((text) => ({ text })),
+        teams: [
+          { name: 'Team Kiel', project: 'Scrum team · for Website relaunch Kiel', color: '#8a63c4', load: 'flow load 6, limit 8', cells: row([[feat('#72101', 'New search on the homepage', ...F.purple)], [feat('#72110', 'Page templates', ...F.purple, 'Needs UX designer role')], [feat('F-140', 'Content migration 2', ...F.purple)], [feat('F-141', 'Accessibility pass', ...F.purple, 'Needs Flensburg F-90')], [feat('F-142', 'Launch', ...F.purple)], [feat('IP', 'Planning 27.1', ...F.grey)]]) },
+          { name: 'Team Flensburg', project: 'Scrum team · citizen portal', color: '#3f9a6b', load: '30 of 36 points', cells: row([[feat('#73012', 'Login on mobile Safari', ...F.green)], [feat('#73020', 'Accessibility audit', ...F.green)], [feat('F-90', 'Forms toolkit', ...F.green)], [feat('F-91', 'Beta feedback', ...F.green)], [], [feat('IP', 'Planning 27.1', ...F.grey)]]) }
+        ],
+        objectives: [['Kiel website live with new search', 'Team Kiel', 10, 'at risk', false], ['Portal beta in Flensburg', 'Team Flensburg', 8, 'on track', false], ['Accessible forms toolkit shared', 'Team Flensburg', 6, 'planned', true]],
+        predict: 'Predictability so far 74 %. 2 dependencies: an open UX designer role, and the forms toolkit for the Kiel accessibility pass.',
+        points: 132, burn: '30,10 82,44 134,62', burnLabel: 'Burndown of the Citizen ART: 132 points at the start, 104 left after one iteration',
+        burnNote: '104 of 132 points left after I1, behind the ideal line.' },
+      { key: 'grid', name: 'Grid ART', color: '#1d6f7a', href: '#', sub: 'Release train · RTE Jana Köhler · label Grid and infrastructure', inSolution: false,
+        milestones: ['', 'Phase 1 report, 30 Oct', '', 'Survey district 5, 27 Nov', '', 'PI planning 27.1'].map((text) => ({ text })),
+        teams: [
+          { name: 'Team Field', project: 'Scrum team · for Netzausbau Nord', color: '#1d8a99', load: '24 of 28 points', cells: row([[feat('#61204', 'Field survey, district 4', ...F.teal)], [feat('#61210', 'Phase 1 report', ...F.teal)], [feat('F-150', 'Survey district 5', ...F.teal)], [feat('F-151', 'Route planning', ...F.teal)], [feat('F-152', 'Permits', ...F.teal)], [feat('IP', 'Planning 27.1', ...F.grey)]]) },
+          { name: 'Team GIS', project: 'Scrum team · maps and cable data', color: '#1d6f7a', load: 'flow load 3, limit 4', cells: row([[feat('#61199', 'Map export cable layer', ...F.teal, '3 days late')], [feat('F-110', 'Outage map, first cut', ...F.teal)], [], [feat('F-111', 'Cable data import', ...F.teal, 'Waits for epic E-27')], [], [feat('IP', 'Planning 27.1', ...F.grey)]]) }
+        ],
+        objectives: [['Phase 1 report delivered', 'Team Field', 10, 'on track', false], ['Outage map in test', 'Team GIS', 7, 'planned', false]],
+        predict: 'Predictability so far 91 %. 1 dependency: cable data import waits for the Cable data platform epic.',
+        points: 96, burn: '30,10 82,36 134,56', burnLabel: 'Burndown of the Grid ART: 96 points at the start, 72 left after one iteration',
+        burnNote: '72 of 96 points left after I1, on the ideal line.' }
+    ].map((a) => ({
+      ...a,
+      objectives: a.objectives.map(([text, team, planned, actual, stretch]) => ({ text, team, planned, actual, stretch, ink: actual === 'at risk' ? '#a30000' : actual === 'on track' || /^\d/.test(actual) ? '#1e6b2a' : '#3d4047' }))
+    }));
+    // One program board (9 November 2026): the Workplace solution train first, with the capabilities it plans across
+    // its ARTs, then its ARTs one step in, then the trains outside it. A band names the train and carries its milestones.
+    const band = (name, sub, color, href, milestones, indent) => ({ isBand: true, isTeam: false, name, sub, color, href, cells: milestones,
+      rowStyle: 'display: grid; grid-template-columns: 190px repeat(6, minmax(0, 1fr)); border-top: 1px solid #e4e6ea; background: ' + (indent ? '#f9f8fd' : '#f5f6f8'),
+      headStyle: 'padding: 8px 14px 8px ' + (14 + indent * 14) + 'px; display: flex; flex-direction: column; gap: 1px; line-height: 1.3' });
+    const lane = (t, indent) => ({ ...t, isBand: false, isTeam: true,
+      rowStyle: 'display: grid; grid-template-columns: 190px repeat(6, minmax(0, 1fr)); border-top: 1px solid #eef0f3',
+      headStyle: 'padding: 10px 14px 10px ' + (14 + indent * 14) + 'px; display: flex; flex-direction: column; gap: 2px; line-height: 1.3' });
+    const CAP = ['#2b4c7e', '#e8eef7'];
+    const capabilities = { name: 'Capabilities', project: 'Workplace solution train · STE Maren Clausen', color: '#2b4c7e', load: 'C-4 to C-6, value stream Digital workplace',
+      cells: row([[feat('C-4', 'One sign-on, first districts', ...CAP)], [feat('C-4', 'Realms live, Lyon on SSO', ...CAP, 'Identity ART to Workplace ART')], [feat('C-5', 'Shared project folders', ...CAP)], [feat('C-6', 'District realms', ...CAP, 'Over capacity, see Timelines')], [feat('C-6', 'District realms', ...CAP)], [feat('IP', 'Solution demo, PI planning', ...F.grey)]]) };
+    const boardRows = [
+      band('Workplace solution train', 'Solution train · Workplace ART and Identity ART · label Digital workplace', '#2b4c7e', 'PfSolutionTrain.dc.html', ['', 'Realms for C-4, 6 Nov', '', '', 'Solution demo, 18 Dec', 'PI planning 27.1'].map((text) => ({ text })), 0),
+      lane(capabilities, 0),
+      ...arts.flatMap((a) => [band(a.name, a.sub, a.color, a.href, a.milestones, a.inSolution ? 1 : 0), ...a.teams.map((t) => lane(t, a.inSolution ? 1 : 0))])
+    ];
+    const allObjectives = arts.flatMap((a) => a.objectives.map((o) => ({ ...o, train: a.name })));
+    const burnLabel = 'PI burndown per train: ' + arts.map((a) => a.name + ' ' + a.points + ' points at the start').join(', ');
+    // Programs: the classic counterpart of the Release trains tab. A program is a project with projects below it
+    // (ADR 0012); the same figures as on the program overview.
+    const perf = (v) => (v < 0.95 ? '#a30000' : v < 1 ? '#7a4f00' : '#1e6b2a');
+    const programs = [
+      ['#21', 'Data centre move Kiel', 'DC', '#c98a12', 'PfProgramme.dc.html', 'Waterfall, projects in PRINCE2 · serves G-1 · program manager Bernd Krüger',
+        [['Tranche', '2 of 3', '#1b1c1d'], ['Budget', '€ 412.0k of € 1.2m', '#1b1c1d'], ['Benefits on track', '3 of 4', '#7a4f00'], ['Next', 'Review 3 Dec', '#1b1c1d']],
+        [['#51', 'Server migration Kiel', 'PfProjectWaterfall.dc.html', 'Waterfall (PRINCE2)', 'Stage 3 of 5, Build', 0.94, 1.03, 274, 900, 'Bernd Krüger'],
+          ['#52', 'Network migration', '#', 'Waterfall', 'Stage 2 of 4, Design', 1.02, 0.98, 97, 220, 'Sven Möller']]]
+    ].map(([id, name, initials, color, href, note, facts, projects]) => ({ id, name, initials, color, href, note,
+      facts: facts.map(([label, value, ink]) => ({ label, value, ink })),
+      projects: projects.map(([pid, pname, phref, method, stage, spi, cpi, spent, budget, manager]) => ({ id: pid, name: pname, href: phref, method, stage, manager,
+        spi: spi.toFixed(2), cpi: cpi.toFixed(2), spiInk: perf(spi), cpiInk: perf(cpi), budget: '€ ' + spent + 'k of € ' + budget + 'k', pct: Math.round(spent / budget * 100) + '%' })) }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; ";
+    return {
+      boardRows, allObjectives, burnLabel, streams, pfGroups, pfCols, pfFooter, tiles, backlogCount, goals, goalGroups, goalCount: goals.length, kcols, lanes, filters, iterations, arts, epicCount: epics.length,
+      programs, programCount: programs.length, decisions,
+      decideBtn: "display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 8px 0 12px; box-sizing: border-box; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer",
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff',
+      btnPrimaryLink: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff; text-decoration: none',
+      btnCompact: btn.replace('height: 40px', 'height: 32px').replace('padding: 0 14px', 'padding: 0 12px') + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnCompactLink: btn.replace('height: 40px', 'height: 32px').replace('padding: 0 14px', 'padding: 0 12px') + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; text-decoration: none'
+    };
+  }
+}
+</script>
+</body>
+</html>

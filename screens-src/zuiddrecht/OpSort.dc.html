@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: sortable tables</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.op-sort-th{cursor:pointer;user-select:none;white-space:nowrap}
+.op-sort-th:hover{color:#1b1c1d}
+.op-sort-th:focus-visible{outline:2px solid #3669a5;outline-offset:-2px}
+.op-sort-th .op-sort-ico{display:inline-block;margin-left:4px;vertical-align:-2px;opacity:.35}
+.op-sort-th[aria-sort="ascending"],.op-sort-th[aria-sort="descending"]{color:#1b1c1d}
+.op-sort-th[aria-sort="ascending"] .op-sort-ico,.op-sort-th[aria-sort="descending"] .op-sort-ico{opacity:1}
+.op-sort-th[aria-sort="descending"] .op-sort-ico{transform:rotate(180deg)}
+</style>
+<script>
+/* Sortable tables: every table with class op-sortable sorts by a column when you click its header (or press Enter or
+   Space on it), first ascending, then descending. A header without text is not sortable.
+   - Rows between two group header rows (a th with scope rowgroup) stay in their group.
+   - A row with data-level deeper than the row before it belongs to that row: the hierarchy is kept, and children are
+     sorted among themselves under their parent.
+   - The value of a cell is its data-sort attribute, or its text: amounts (€, k, m), percentages, hours and IDs sort as
+     numbers, dates like 14 Oct as dates, the rest as text; an empty cell or a dash goes last. */
+(function () {
+  var MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  function value(cell) {
+    if (!cell) return null;
+    var s = cell.getAttribute('data-sort');
+    if (s === null) s = (cell.innerText || '').trim().split('\n')[0].trim();
+    if (!s || s === '-' || s === '–' || s === '—') return null;
+    var d = /(\d{1,2}) (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?(?: (\d{4}))?/i.exec(s);
+    if (d) return (+(d[3] || 2026)) * 10000 + MON[d[2].toLowerCase()] * 100 + +d[1];
+    var n = /^[#€\s+]*([−-])?\s*€?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|m)?/i.exec(s);
+    if (n) { var v = parseFloat(n[2].replace(/,/g, '')) * (/k/i.test(n[3] || '') ? 1e3 : /m/i.test(n[3] || '') ? 1e6 : 1); return n[1] ? -v : v; }
+    return s.toLowerCase();
+  }
+  function cmp(a, b, dir) {
+    if (a === null && b === null) return 0;
+    if (a === null) return 1;
+    if (b === null) return -1;
+    if (typeof a !== typeof b) { a = String(a); b = String(b); }
+    return (a < b ? -1 : a > b ? 1 : 0) * dir;
+  }
+  function sortTable(table, col, dir) {
+    Array.prototype.forEach.call(table.tBodies, function (body) {
+      var rows = Array.prototype.slice.call(body.rows);
+      if (!body.dataset.sortNumbered) { rows.forEach(function (r, i) { r.dataset.sortI = i; }); body.dataset.sortNumbered = '1'; }
+      var out = [], seg = [];
+      function flush() {
+        // Build the tree of this group from data-level, sort it, and write it out depth first.
+        var root = { kids: [] }, stack = [{ level: -1, node: root }];
+        seg.forEach(function (r) {
+          var lv = +(r.dataset.level || 0);
+          while (stack[stack.length - 1].level >= lv) stack.pop();
+          var node = { row: r, kids: [] };
+          stack[stack.length - 1].node.kids.push(node);
+          stack.push({ level: lv, node: node });
+        });
+        (function walk(n) {
+          n.kids.sort(function (x, y) { return dir ? cmp(value(x.row.cells[col]), value(y.row.cells[col]), dir) || x.row.dataset.sortI - y.row.dataset.sortI : x.row.dataset.sortI - y.row.dataset.sortI; });
+          n.kids.forEach(function (k) { out.push(k.row); walk(k); });
+        })(root);
+        seg = [];
+      }
+      rows.forEach(function (r) {
+        if (r.querySelector('th[scope="rowgroup"]')) { flush(); out.push(r); } else seg.push(r);
+      });
+      flush();
+      out.forEach(function (r) { body.appendChild(r); });
+    });
+  }
+  function decorate(table) {
+    if (table.dataset.sortReady) return;
+    table.dataset.sortReady = '1';
+    var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+    if (!head) return;
+    Array.prototype.forEach.call(head.cells, function (th) {
+      if (!th.textContent.trim() || th.querySelector('input')) return;
+      th.classList.add('op-sort-th');
+      th.setAttribute('tabindex', '0');
+      th.setAttribute('aria-sort', 'none');
+      th.insertAdjacentHTML('beforeend', '<svg class="op-sort-ico" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 14l5-5 5 5z"></path></svg>');
+    });
+  }
+  function activate(th) {
+    var table = th.closest('table'), row = th.parentElement;
+    var col = Array.prototype.indexOf.call(row.cells, th);
+    var dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+    Array.prototype.forEach.call(row.cells, function (c) { if (c.classList.contains('op-sort-th')) c.setAttribute('aria-sort', 'none'); });
+    th.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending');
+    sortTable(table, col, dir);
+  }
+  function start() {
+    (function wait(n) {
+      var t = document.querySelectorAll('table.op-sortable');
+      Array.prototype.forEach.call(t, decorate);
+      if (n < 40) setTimeout(function () { wait(n + 1); }, 100);
+    })(0);
+    document.addEventListener('click', function (e) { var th = e.target.closest('th.op-sort-th'); if (th) activate(th); });
+    document.addEventListener('keydown', function (e) {
+      var th = e.target.closest && e.target.closest('th.op-sort-th');
+      if (th && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); activate(th); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Nothing to draw: this component only brings the style and the script for sortable tables (see the helmet).
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: onboarding, home with the welcome</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-ob-dim{position:fixed;inset:0;background:rgba(27,28,29,0.5);z-index:40}
+.op-ob-on{position:relative;z-index:41;box-shadow:0 0 0 4px #ffffff,0 0 0 8px #f59f00!important;border-radius:10px}
+.op-ob-tip{position:absolute;z-index:42;width:320px;background:#ffffff;border-radius:10px;box-shadow:0 16px 40px rgba(27,28,29,0.3);padding:16px 18px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+.op-ob-tip::before{content:"";position:absolute;top:-8px;left:28px;width:16px;height:16px;background:#ffffff;transform:rotate(45deg)}
+.op-ob-tip.is-left::before{top:22px;left:-8px}
+.op-ob-btn{cursor:pointer}
+.op-ob-btn:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-ob-check[aria-checked="true"] .op-ob-box{background:#1e6b2a;border-color:#1e6b2a;color:#ffffff}
+.op-ob-check[aria-checked="true"] .op-ob-label{text-decoration:line-through;color:#5e6168}
+</style>
+<script>
+/* Onboarding: a welcome dialog (on Home) and a tour of tips. Each tip highlights its element (data-ob-target) and
+   sits beside it; Next, Back and Skip move through the tips of this page, and the last Next goes to the next
+   onboarding page. The checklist ticks off when you click an item. Skip tour closes the tour for this page. */
+(function () {
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  var steps = [], i = 0;
+  function clear() { $$('.op-ob-on').forEach(function (e) { e.classList.remove('op-ob-on'); }); }
+  function show(n) {
+    var tip = $('#ob-tip'), dim = $('#ob-dim'); if (!tip) return;
+    clear();
+    if (n < 0 || n >= steps.length) { tip.style.display = 'none'; dim.style.display = 'none'; return; }
+    i = n;
+    var s = steps[n], t = document.querySelector('[data-ob-target="' + s.target + '"]');
+    dim.style.display = 'block'; tip.style.display = 'flex';
+    $('#ob-step').textContent = 'Tip ' + (n + 1) + ' of ' + steps.length;
+    $('#ob-title').textContent = s.title; $('#ob-text').textContent = s.text;
+    $('#ob-back').style.visibility = n ? 'visible' : 'hidden';
+    $('#ob-next').textContent = n === steps.length - 1 ? (s.nextLabel || 'Done') : 'Next';
+    if (!t) return;
+    t.classList.add('op-ob-on');
+    var r = t.getBoundingClientRect(), x = r.left + window.scrollX, y = r.top + window.scrollY;
+    var left = s.side === 'right';
+    tip.classList.toggle('is-left', left);
+    tip.style.left = (left ? x + r.width + 18 : Math.min(x, document.documentElement.clientWidth - 340)) + 'px';
+    tip.style.top = (left ? y : y + r.height + 16) + 'px';
+  }
+  function start() {
+    var data = $('#ob-steps'); if (!data) return;
+    try { steps = JSON.parse(data.dataset.steps); } catch (e) { steps = []; }
+    // Home offers the tour in a banner and waits; the other pages show their first tip.
+    var welcome = $('#ob-welcome');
+    if (!welcome) setTimeout(function () { show(0); }, 300);
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-ob-start')) { welcome.style.display = 'none'; show(0); return; }
+      if (e.target.closest('.op-ob-later')) { welcome.style.display = 'none'; return; }
+      if (e.target.closest('#ob-next')) {
+        // The next page goes through a link, so the gallery moves to that board (OpHeader); on its own the board
+        // file next to this one opens.
+        if (i === steps.length - 1 && steps[i].nextHref) {
+          var a = document.createElement('a'); a.href = steps[i].nextHref.replace('.dc.html', '.html'); a.style.display = 'none';
+          document.body.appendChild(a); a.click(); a.remove(); return;
+        }
+        show(i + 1); return;
+      }
+      if (e.target.closest('#ob-back')) { show(i - 1); return; }
+      if (e.target.closest('#ob-skip')) { show(-1); return; }
+      var c = e.target.closest('.op-ob-check');
+      if (c) { c.setAttribute('aria-checked', c.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+        var done = $$('.op-ob-check[aria-checked="true"]').length, all = $$('.op-ob-check').length;
+        $('#ob-progress').textContent = done + ' of ' + all + ' done'; $('#ob-bar').style.width = Math.round(done / all * 100) + '%'; }
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { show(-1); if (welcome) welcome.style.display = 'none'; } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 50); }); else setTimeout(start, 50);
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 560px; position: relative">
+  <dc-import name="OpHeader" current="{{ cur }}" user="Lena Schröder" role="Project manager, new" initials="LS" unread="1" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <sc-if value="{{ isProject }}" hint-placeholder-val="{{ false }}">
+      <div data-ob-target="menu" style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch; background: #ffffff"><dc-import name="OpNav" active="Overview" project="Northwind rollout Lyon" count="10" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,720px"></dc-import></div>
+    </sc-if>
+    <sc-if value="{{ isAccount }}" hint-placeholder-val="{{ false }}">
+      <nav aria-label="Account settings" style="flex: 0 0 240px; width: 240px; box-sizing: border-box; margin: 24px 0 24px 28px; align-self: flex-start; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 8px; display: flex; flex-direction: column; gap: 2px; font-size: 15px">
+        <sc-for list="{{ accountMenu }}" as="m" hint-placeholder-count="6"><a href="#" aria-current="{{ m.current }}" style="{{ m.style }}">{{ m.label }}</a></sc-for>
+      </nav>
+    </sc-if>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; width: 100%;">
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 13px; color: #5e6168">{{ crumb }}</span>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 12px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">{{ title }}</h1><span style="padding: 2px 10px; border-radius: 12px; background: #fff4de; color: #7a4f00; font-size: 13px; font-weight: 700">First week</span></div>
+            <sc-if value="{{ isProjects }}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 10px"><span data-ob-target="filter" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></svg>Filter</span><span data-ob-target="new" style="{{ btnPrimary }}">+ New project</span></span></sc-if>
+          </div>
+          <span style="; max-width: 900px; margin-top: 6px; font-size: 15px; line-height: 22px; color: #5e6168">{{ intro }}</span>
+        </section>
+
+        <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+          <div id="ob-welcome" role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; border-radius: var(--sc-radius, 8px); background: #eaf0f7; color: #234a78; font-size: 14px">
+            <span style="flex: 1 1 auto"><strong>Welcome, Lena.</strong> New here? A short tour shows you around.</span>
+            <button type="button" class="op-ob-btn op-ob-start" style="{{ btnLink }}">Take the tour</button>
+            <button type="button" class="op-ob-btn op-ob-later" aria-label="Dismiss" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: #234a78"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+          </div>
+          <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; align-items: start">
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+              <section data-ob-target="work" aria-label="My work items" style="{{ card }}"><div style="{{ cardHead }}"><h2 style="{{ h2 }}">My work items</h2><a href="#" style="{{ link }}">All 2</a></div><sc-for list="{{ homeWork }}" as="r" hint-placeholder-count="2"><div style="{{ rowStyle }}"><span style="display: flex; flex-direction: column; line-height: 1.3"><strong style="font-weight: 600">{{ r.a }}</strong><span style="font-size: 12px; color: #5e6168">{{ r.b }}</span></span><span style="font-size: 13px; color: #3d4047">{{ r.c }}</span></div></sc-for></section>
+              <section data-ob-target="projects" aria-label="My projects" style="{{ card }}"><div style="{{ cardHead }}"><h2 style="{{ h2 }}">My projects</h2><a href="OpOnboardingProjects.dc.html" style="{{ link }}">All</a></div><sc-for list="{{ homeProjects }}" as="r" hint-placeholder-count="2"><div style="{{ rowStyle }}"><span style="display: flex; flex-direction: column; line-height: 1.3"><strong style="font-weight: 600">{{ r.a }}</strong><span style="font-size: 12px; color: #5e6168">{{ r.b }}</span></span><span style="font-size: 13px; color: #3d4047">{{ r.c }}</span></div></sc-for></section>
+              <section aria-label="Coming up" style="{{ card }}"><div style="{{ cardHead }}"><h2 style="{{ h2 }}">Coming up</h2></div><sc-for list="{{ homeMeet }}" as="r" hint-placeholder-count="2"><div style="{{ rowStyle }}"><span style="display: flex; flex-direction: column; line-height: 1.3"><strong style="font-weight: 600">{{ r.a }}</strong><span style="font-size: 12px; color: #5e6168">{{ r.b }}</span></span><span style="font-size: 13px; color: #3d4047">{{ r.c }}</span></div></sc-for></section>
+              <section aria-label="Project news" style="{{ card }}"><div style="{{ cardHead }}"><h2 style="{{ h2 }}">Project news</h2></div><div style="padding: 12px 18px; font-size: 14px; color: #3d4047">Welcome Lena to Northwind rollout Lyon. She takes over the project lead from Olivia Brandt on 1 December.</div></section>
+            </div>
+            <section data-ob-target="checklist" aria-labelledby="h-check" style="{{ card }}">
+              <div style="{{ cardHead }}"><span style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-check" style="{{ h2 }}">Getting started</h2><span id="ob-progress" style="font-size: 13px; color: #5e6168">{{ checkDone }}</span></span></div>
+              <div style="height: 6px; margin: 0 18px 8px; border-radius: 3px; background: #eef0f3; overflow: hidden"><div id="ob-bar" style="{{ checkBar }}"></div></div>
+              <sc-for list="{{ checklist }}" as="c" hint-placeholder-count="6"><button type="button" role="checkbox" class="op-ob-btn op-ob-check" aria-checked="{{ c.done }}" style="display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 9px 18px; border: 0; border-top: 1px solid #eef0f3; background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: left"><span class="op-ob-box" style="flex: none; width: 18px; height: 18px; margin-top: 1px; border: 2px solid #828a95; border-radius: 5px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">✓</span><span style="display: flex; flex-direction: column; line-height: 1.3"><span class="op-ob-label" style="font-weight: 600">{{ c.label }}</span><span style="font-size: 12px; color: #5e6168">{{ c.sub }}</span></span></button></sc-for>
+            </section>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isProjects }}" hint-placeholder-val="{{ false }}">
+          <section aria-label="Projects" style="{{ card }}">
+            <div style="display: grid; grid-template-columns: 60px minmax(0, 1fr) 150px 160px 110px; gap: 12px; padding: 10px 18px; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Name</span><span>Label</span><span>Lead</span><span>Status</span></div>
+            <sc-for list="{{ projectRows }}" as="p" hint-placeholder-count="5">
+              <div data-ob-target="{{ p.target }}" style="display: grid; grid-template-columns: 60px minmax(0, 1fr) 150px 160px 110px; gap: 12px; align-items: center; padding: 10px 18px; border-top: 1px solid #eef0f3; font-size: 14px; background: #ffffff"><span style="font-weight: 600; color: var(--sc-link, #3669a5)">#{{ p.id }}</span><span style="{{ p.nameStyle }}"><strong style="font-weight: 600">{{ p.name }}</strong><span style="font-size: 12px; color: #5e6168">{{ p.note }}</span></span><span><span style="{{ p.labelStyle }}">{{ p.label }}</span></span><span>{{ p.lead }}</span><span><span style="{{ p.statusStyle }}">{{ p.status }}</span></span></div>
+            </sc-for>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{ isProject }}" hint-placeholder-val="{{ false }}">
+          <section data-ob-target="phases" aria-label="Project phases" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 style="{{ h2 }}">Project phases <span style="padding: 1px 10px; border-radius: 10px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 700">PM²-Agile</span></h2><span style="font-size: 13px; color: #5e6168">Delivered by Team Lyon, in sprints</span></div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 0 18px 16px"><sc-for list="{{ phases }}" as="ph" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 4px"><span style="{{ ph.bar }}"></span><strong style="font-size: 14px">{{ ph.name }}</strong><span style="font-size: 12px; color: #5e6168">{{ ph.note }}</span></div></sc-for></div>
+          </section>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+            <section data-ob-target="items" aria-label="Work items" style="{{ card }}"><div style="{{ cardHead }}"><h2 style="{{ h2 }}">Work items</h2><a href="#" style="{{ link }}">All 10</a></div><div style="padding: 0 18px 16px; display: flex; flex-direction: column; gap: 8px"><span style="font-size: 26px; font-weight: 700">9 <span style="font-size: 14px; font-weight: 400; color: #5e6168">open of 10</span></span><span style="display: flex; height: 10px; border-radius: 5px; overflow: hidden"><span style="width: 33%; background: #7bf4cc"></span><span style="width: 22%; background: #21c8de"></span><span style="width: 22%; background: #8ff09c"></span><span style="width: 23%; background: #ff9d2e"></span></span></div></section>
+            <section aria-label="Members" style="{{ card }}"><div style="{{ cardHead }}"><h2 style="{{ h2 }}">Members</h2><a href="#" style="{{ link }}">All 7</a></div><sc-for list="{{ members }}" as="m" hint-placeholder-count="3"><div style="{{ rowStyle }}"><span style="display: flex; flex-direction: column; line-height: 1.3"><strong style="font-weight: 600">{{ m.a }}</strong><span style="font-size: 12px; color: #5e6168">{{ m.b }}</span></span></div></sc-for></section>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isAccount }}" hint-placeholder-val="{{ false }}">
+          <section data-ob-target="avatar" aria-label="Profile" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 style="{{ h2 }}">Profile</h2></div>
+            <div style="display: flex; gap: 18px; align-items: center; padding: 0 18px 16px"><span style="flex: none; width: 64px; height: 64px; border-radius: 32px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">LS</span><span style="display: flex; flex-direction: column; gap: 6px"><strong>Lena Schröder</strong><span style="font-size: 13px; color: #5e6168">lena.schroeder@northwind-projects.eu · Project manager</span><span style="{{ btnSecondary }}">Upload a picture</span></span></div>
+          </section>
+          <section data-ob-target="language" aria-label="Language and region" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 style="{{ h2 }}">Language and region</h2></div>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 18px 16px"><sc-for list="{{ region }}" as="f" hint-placeholder-count="3"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">{{ f.label }}<span style="{{ field }}">{{ f.value }}</span></label></sc-for></div>
+          </section>
+          <section data-ob-target="notify" aria-label="Notifications" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 style="{{ h2 }}">Notifications</h2></div>
+            <sc-for list="{{ notify }}" as="n" hint-placeholder-count="4"><div style="{{ rowStyle }}"><span style="display: flex; flex-direction: column; line-height: 1.3"><strong style="font-weight: 600">{{ n.a }}</strong><span style="font-size: 12px; color: #5e6168">{{ n.b }}</span></span><span style="{{ n.toggle }}"><span style="{{ n.knob }}"></span></span></div></sc-for>
+          </section>
+        </sc-if>
+      </main>
+    </div>
+  </div>
+
+  <div id="ob-dim" class="op-ob-dim" style="display: none"></div>
+  <div id="ob-tip" class="op-ob-tip" role="dialog" aria-labelledby="ob-title" style="display: none">
+    <span id="ob-step" style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7a4f00">Tip</span>
+    <strong id="ob-title" style="font-size: 16px"></strong>
+    <span id="ob-text" style="color: #3d4047"></span>
+    <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 4px"><button type="button" id="ob-skip" class="op-ob-btn" style="{{ btnLink }}">Skip tour</button><span style="display: flex; gap: 8px"><button type="button" id="ob-back" class="op-ob-btn" style="{{ btnSecondarySm }}">Back</button><button type="button" id="ob-next" class="op-ob-btn" style="{{ btnPrimarySm }}">Next</button></span></span>
+  </div>
+  <div id="ob-steps" data-steps="{{ stepsJson }}" hidden></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"page":{"editor":"text","default":"home"},"$preview":{"width":1440,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Onboarding of a new user, Lena Schröder, project manager in her first week (prop page: home, projects, project,
+    // account). Home opens with a welcome and a getting-started checklist; every page has a short tour of tips that
+    // highlight one element each, with Back, Next and Skip; the last tip leads to the next page of the tour.
+    const page = ['projects', 'project', 'account'].includes(this.props.page) ? this.props.page : 'home';
+    const tip = (target, title, text, side, nextHref, nextLabel) => ({ target, title, text, side: side || 'below', nextHref: nextHref || '', nextLabel: nextLabel || '' });
+    const STEPS = {
+      home: [tip('work', 'Your work, in one place', 'Work items assigned to you, from every project and team. Click one to open it beside the list.'),
+        tip('projects', 'Your projects', 'The projects you are a member of. Northwind rollout Lyon is yours from 1 December.'),
+        tip('checklist', 'Getting started', 'Five small steps for your first week. Tick them off as you go.', 'below', 'OpOnboardingProjects.dc.html', 'Next: Projects')],
+      projects: [tip('label', 'Everything is a project', 'Portfolios, programs, projects, trains and teams are all projects. The label says what kind it is.'),
+        tip('filter', 'Find your way', 'Filter by way of working, lead or status. Save a filter as your own view.'),
+        tip('new', 'Start a project', 'New project starts from a template that fits the way of working, with its menu, wiki and roles.', 'below', 'OpOnboardingProject.dc.html', 'Next: your project')],
+      project: [tip('menu', 'The project menu', 'Everything of this project: work items, boards, roadmap, meetings, wiki and logs. Only what the project uses is shown.', 'right'),
+        tip('phases', 'Phases and gates', 'Northwind rollout Lyon runs in PM² phases. The steering committee passes each gate.'),
+        tip('items', 'The work', 'Open work items by status. Team Lyon plans them in sprints.', 'below', 'OpOnboardingAccount.dc.html', 'Next: your account')],
+      account: [tip('avatar', 'Show who you are', 'Upload a picture, so the team recognises you in boards and comments.'),
+        tip('language', 'Language and time zone', 'Dates, times and the interface follow these settings.'),
+        tip('notify', 'Stay informed, not flooded', 'Choose what you are told about by mail. Mentions and your own work items are on by default.', 'below', 'OpOnboarding.dc.html', 'Finish the tour')]
+    };
+    const S = {
+      home: ['Home', 'Home', 'Good morning, Lena', 'Your first day. The welcome and a short tour show you around.'],
+      projects: ['Projects', 'Projects', 'Projects', 'Every project you can see, with its label, lead and status.'],
+      project: ['Project', 'Customer rollouts / Northwind rollout Lyon', 'Northwind rollout Lyon', 'Your project: a PM²-Agile rollout for Ville de Lyon, delivered by Team Lyon.'],
+      account: ['', 'Account settings', 'Account settings', 'Your profile, language and notifications.']
+    }[page];
+    const LABEL = { Portfolio: ['#e5f1f4', '#005b77'], Program: ['#fbf3e4', '#7a4f00'], Project: ['#fbf3e4', '#7a4f00'], 'Release train': ['#f1ecf8', '#5a2f8a'], 'Scrum team': ['#eaf0f7', '#234a78'] };
+    const ST = { 'On track': ['#d3f9d8', '#1e6b2a'], 'At risk': ['#fff4de', '#7a4f00'] };
+    const pill = (c) => 'display: inline-flex; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; background: ' + c[0] + '; color: ' + c[1];
+    const projectRows = [[41, 'Northwind rollout Lyon', 'PM²-Agile · yours from 1 December', 'Project', 'Olivia Brandt', 'On track', 0], [21, 'Data centre move Kiel', 'Waterfall program · 2 projects', 'Program', 'Bernd Krüger', 'At risk', 0], [51, 'Server migration Kiel', 'PRINCE2 · stage 3 of 5', 'Project', 'Bernd Krüger', 'At risk', 1], [31, 'Workplace ART', 'Release train · 2 Scrum teams', 'Release train', 'Jonas Weber', 'On track', 0], [61, 'Team Lyon', 'Scrum team · delivers Northwind rollout Lyon', 'Scrum team', 'Olivia Brandt', 'On track', 1]]
+      .map(([id, name, note, label, lead, status, level], i) => ({ id: String(id), name, note, label, lead, status, target: i === 0 ? 'label' : 'row' + i, labelStyle: pill(LABEL[label]), statusStyle: pill(ST[status]), nameStyle: 'display: flex; flex-direction: column; line-height: 1.3; padding-left: ' + level * 24 + 'px' }));
+    const row = ([a, b, c]) => ({ a, b, c: c || '' });
+    const checklist = [['Read the Ways of working of your project', 'Wiki of Northwind rollout Lyon', true], ['Take the tour', 'Two minutes', true], ['Upload a picture', 'Account settings', false], ['Set your notifications', 'Account settings', false], ['Log your first hours', 'by Friday 17:00', false]]
+      .map(([label, sub, done]) => ({ label, sub, done: done ? 'true' : 'false' }));
+    const done = checklist.filter((c) => c.done === 'true').length;
+    const toggle = (on) => ({ toggle: 'flex: none; position: relative; width: 40px; height: 22px; border-radius: 11px; background: ' + (on ? '#234a78' : '#b3b8bf'), knob: 'position: absolute; top: 3px; left: ' + (on ? '21px' : '3px') + '; width: 16px; height: 16px; border-radius: 8px; background: #ffffff' });
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    const sm = "display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: var(--sc-radius, 8px); font: 600 13px 'Fira Sans', sans-serif; cursor: pointer; ";
+    return {
+      cur: S[0], crumb: S[1], title: S[2], intro: S[3],
+      isHome: page === 'home', isProjects: page === 'projects', isProject: page === 'project', isAccount: page === 'account',
+      stepsJson: JSON.stringify(STEPS[page]),
+      homeWork: [['#58441 Move kick-off to the afternoon', 'Northwind rollout Lyon', 'no date'], ['#58616 Hand phase 2 over to operations', 'Northwind rollout Lyon', 'Dec']].map(row),
+      homeProjects: [['Northwind rollout Lyon', 'Project · PM²-Agile', 'On track'], ['Team Lyon', 'Scrum team', 'Sprint 21']].map(row),
+      homeMeet: [['Introduction with Olivia Brandt', 'Handover of Northwind rollout Lyon', 'Today 14:00'], ['Sprint review, Team Lyon', 'Sprint 21', 'Fri 23 Oct']].map(row),
+      checklist, checkDone: done + ' of ' + checklist.length + ' done', checkBar: 'height: 100%; width: ' + Math.round(done / checklist.length * 100) + '%; background: #1e6b2a',
+      welcome: [['1', 'Home', 'Your work, projects and meetings at a glance.'], ['2', 'Projects', 'Everything is a project with a label: find yours.'], ['3', 'Your project', 'Its menu, phases and work, and the people in it.']].map(([n, title, text]) => ({ n, title, text })),
+      projectRows,
+      phases: [['Initiating', 'Done', '#2f9e44'], ['Planning', 'Done', '#2f9e44'], ['Executing', 'Now, Sprint 21 of 23', '#3669a5'], ['Closing', 'Planned 9 Nov', '#e4e6ea']].map(([name, note, c]) => ({ name, note, bar: 'display: block; height: 6px; border-radius: 3px; background: ' + c })),
+      members: [['Olivia Brandt', 'Project manager until 30 November'], ['Lena Schröder', 'Project manager from 1 December'], ['Tom Achterberg', 'Developer, Team Lyon']].map(([a, b]) => ({ a, b })),
+      accountMenu: ['Profile', 'Language and region', 'Notifications', 'Access tokens', 'Two-factor authentication', 'Interface'].map((label, i) => ({ label, current: i === 0 ? 'page' : 'false', style: 'display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; ' + (i === 0 ? 'background: #eaf0f7; color: #234a78; font-weight: 600' : 'color: #1b1c1d; font-weight: 500') })),
+      region: [['Language', 'English'], ['Time zone', 'Europe/Berlin'], ['Date format', '12 October 2026']].map(([label, value]) => ({ label, value })),
+      notify: [['Mentions', 'When someone mentions you'], ['My work items', 'Assigned to me or accountable'], ['Watched work items', 'Changes to what you watch'], ['Daily summary', 'One mail at 08:00']].map(([a, b], i) => ({ a, b, ...toggle(i < 2 || i === 3) })),
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px',
+      rowStyle: 'display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 18px; border-top: 1px solid #eef0f3; font-size: 14px',
+      field: "display: flex; align-items: center; height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 15px 'Fira Sans', sans-serif",
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff',
+      btnSecondarySm: sm + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimarySm: sm + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff',
+      btnLink: "border: 0; background: transparent; padding: 0; font: 600 14px 'Fira Sans', sans-serif; color: var(--sc-link, #3669a5); cursor: pointer"
+    };
+  }
+}
+</script>
+</body>
+</html>

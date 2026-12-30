@@ -12,13 +12,20 @@
 <style>
 body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
+.op-note-view:hover{background:#f5f6f8!important}
+.op-note-view[aria-selected="true"]{background:#eaf0f7!important;color:#234a78!important;font-weight:600!important}
+.op-note-view:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
 </style>
 </helmet>
-<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1000px">
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1090px">
   <dc-import name="OpHeader" current="Notifications" unread="4" hint-size="100%,68px"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
     <nav aria-label="Notification filters" style="flex: 0 0 264px; width: 264px; box-sizing: border-box; background: #ffffff; border-right: 1px solid #e4e6ea; padding: 20px 14px; display: flex; flex-direction: column; gap: 20px; font-size: 15px">
-      <button type="button" style="flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 15px 'Fira Sans', sans-serif"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Mark all as read</button>
+      <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+      <div role="tablist" data-reorder="notifications" aria-label="Notifications views" aria-orientation="vertical" style="display: flex; flex-direction: column; gap: 2px">
+        <button type="button" role="tab" class="op-tab op-note-view" id="tab-inbox" aria-selected="true" aria-controls="panel-inbox" style="{{ viewBtn }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ inboxIcon }}"></path></svg><span style="flex: 1; text-align: left">Notifications</span><span style="{{ inboxPill }}">4</span></button>
+        <button type="button" role="tab" class="op-tab op-note-view" id="tab-activity" aria-selected="false" aria-controls="panel-activity" style="{{ viewBtn }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg><span style="flex: 1; text-align: left">Activity</span><span style="font-size: 12px; color: #5e6168">all projects</span></button>
+      </div>
       <sc-for list="{{ menu }}" as="g" hint-placeholder-count="2">
         <div style="display: flex; flex-direction: column; gap: 2px">
           <span style="padding: 0 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ g.title }}</span>
@@ -32,18 +39,36 @@ a{color:#3669a5}a:hover{color:#234a78}
       </div>
     </nav>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
         <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
-          <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Notifications</h1>
-          <span style="color: #5e6168">One list for OpenProject and Nextcloud. 4 unread, newest first.</span>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+            <span style="display: inline-flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Notifications</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></span>
+            <span style="display: inline-flex; flex-wrap: wrap; gap: 10px"><dc-import name="OpFilter" facets="Product=OpenProject,Nextcloud|Reason=Mentioned,Shared,Status changed,Date alert,Invited,Replied" hint-size="96px,40px"></dc-import>
+            <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Mark all as read</button></span>
+          </div>        </section>
+
+        <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+            <sc-for list="{{ insights }}" as="t" hint-placeholder-count="3">
+              <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+                <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+                <span style="color: #5e6168">{{ t.sub }}</span>
+                <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+                <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+              </section>
+            </sc-for>
+          </div>
         </section>
 
+        <div role="tabpanel" id="panel-inbox" data-panel="inbox" aria-labelledby="tab-inbox" style="display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
           <button type="button" aria-pressed="true" style="{{ chipOn }}">All<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #3d4047; color: #ffffff">7</span></button>
           <button type="button" aria-pressed="false" style="{{ chipOff }}">OpenProject<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #e4e6ea; color: #3d4047">4</span></button>
           <button type="button" aria-pressed="false" style="{{ chipOff }}">Nextcloud<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #e4e6ea; color: #3d4047">3</span></button>
           <span style="flex: 1"></span>
-          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">Group by<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Group by" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Day</option><option>Work package</option><option>Product</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">Group by<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Group by" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Day</option><option>Work item</option><option>Product</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
         </div>
 
         <sc-for list="{{ days }}" as="d" hint-placeholder-count="2">
@@ -68,12 +93,18 @@ a{color:#3669a5}a:hover{color:#234a78}
             </ul>
           </section>
         </sc-for>
+        </div>
+
+        <div role="tabpanel" id="panel-activity" data-panel="activity" aria-labelledby="tab-activity" style="display: none; flex-direction: column; gap: 20px">
+          <dc-import name="OpActivityFeed" days="1" hint-size="100%,760px"></dc-import>
+          <a href="#" style="align-self: center; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Show older activity</a>
+        </div>
       </main>
     </div>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1097}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1090}}'>
 class Component extends DCLogic {
   renderVals() {
     const btn = "display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d";
@@ -91,12 +122,12 @@ class Component extends DCLogic {
       talk: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'
     };
     const base = 'display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; ';
-    const active = 'Inbox';
+    const active = 'Notifications';
     const pill = (alert) => 'min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; ' + (alert ? 'background: #cc0000; color: #ffffff;' : 'background: #eaf0f7; color: #234a78;');
     const item = ([label, icon, count, alert]) => ({ label, icon: I[icon], count: count ?? '', hasCount: !!count, countStyle: pill(!!alert), current: label === active ? 'page' : 'false', style: base + (label === active ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;') });
     const menu = [
-      { title: 'OpenProject', items: [['Inbox', 'inbox', 4], ['Mentioned', 'mention', 2], ['Assigned to me', 'assigned'], ['Watching', 'watched'], ['Date alerts', 'dates', 1, true]] },
-      { title: 'Nextcloud', items: [['Files', 'files', 1], ['Calendar', 'calendar', 1], ['Talk', 'talk']] }
+      { title: 'From OpenProject', items: [['Mentioned', 'mention', 2], ['Assigned to me', 'assigned'], ['Watching', 'watched'], ['Date alerts', 'dates', 1, true]] },
+      { title: 'From Nextcloud', items: [['Files', 'files', 1], ['Calendar', 'calendar', 1], ['Talk', 'talk']] }
     ].map((g) => ({ title: g.title, items: g.items.map(item) }));
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
     const prod = (p) => 'padding: 1px 8px; border-radius: var(--sc-radius, 8px); font-size: 12px; font-weight: 600; ' + (p === 'OpenProject' ? 'background: #eaf0f7; color: #234a78;' : 'background: #f0f1f3; color: #3d4047;');
@@ -104,18 +135,26 @@ class Component extends DCLogic {
     const mk = (o) => ({ ...o, initials: o.by.split(' ').map((w) => w[0]).join('').toUpperCase(), productStyle: prod(o.product), rowStyle: row(o.unread), dot: o.unread ? '#3669a5' : 'transparent', weight: o.unread ? 700 : 600, hasWp: !!o.wp, typeColor: TYPE[o.type] || '' });
     const days = [
       { title: 'Today, Monday 12 October', items: [
-        mk({ unread: true, by: 'Tom Achterberg', title: 'Tom Achterberg mentioned you', product: 'OpenProject', text: '"@Olivia the folder link now survives a rename of the project. Can you check it against the Voorbeeldzaken plan before Thursday?"', type: 'FEATURE', wp: 58412, status: 'in development', where: 'Northwind rollout Voorbeeldzaken · activity', time: '09:12', action: 'Reply' }),
-        mk({ unread: true, by: 'Bas Hendriks', title: 'Bas Hendriks shared a file with you', product: 'Nextcloud', text: 'Rollout-plan-phase-2-signed.pdf in OpenProject / Northwind rollout Voorbeeldzaken / Contracts', type: '', wp: '', status: '', where: 'Files', time: '08:40', action: 'Open file' }),
-        mk({ unread: true, by: 'Priya Raman', title: 'Priya Raman changed the status to in review', product: 'OpenProject', text: 'Gantt PDF export drops trailing columns: fix verified against the Kassel export of 14 weeks.', type: 'BUG', wp: 58231, status: 'in review', where: 'Northwind rollout Voorbeeldzaken · status', time: '08:05', action: 'Open' }),
+        mk({ unread: true, by: 'Tom Achterberg', title: 'Tom Achterberg mentioned you', product: 'OpenProject', text: '"@Olivia the folder link now survives a rename of the project. Can you check it against the Lyon plan before Thursday?"', type: 'FEATURE', wp: 58412, status: 'new', where: 'Northwind rollout Lyon · activity', time: '09:12', action: 'Reply' }),
+        mk({ unread: true, by: 'Marc Dubois', title: 'Marc Dubois shared a file with you', product: 'Nextcloud', text: 'Rollout-plan-phase-2-signed.pdf in OpenProject / Northwind rollout Lyon / Contracts', type: '', wp: '', status: '', where: 'Files', time: '08:40', action: 'Open file' }),
+        mk({ unread: true, by: 'Priya Raman', title: 'Priya Raman changed the status to in review', product: 'OpenProject', text: 'Gantt PDF export drops trailing columns: fix verified against the Kassel export of 14 weeks.', type: 'BUG', wp: 58231, status: 'in review', where: 'Northwind rollout Lyon · status', time: '08:05', action: 'Open' }),
         mk({ unread: true, by: 'Date alert', title: 'Due in two days', product: 'OpenProject', text: 'Gantt PDF export drops trailing columns is due on Wednesday 14 October.', type: 'BUG', wp: 58231, status: 'in review', where: 'Date alert', time: '07:00', action: 'Open' })
       ] },
       { title: 'Friday 9 October', items: [
-        mk({ unread: false, by: 'Tom Achterberg', title: 'Tom Achterberg invited you to a meeting', product: 'Nextcloud', text: 'Rollout review Voorbeeldzaken, phase 2 · Thursday 15 October, 14:00 to 15:00 · video call', type: 'FEATURE', wp: 58412, status: 'in development', where: 'Calendar', time: '16:20', action: 'Accept' }),
-        mk({ unread: false, by: 'Tom Achterberg', title: 'Tom Achterberg mentioned you', product: 'OpenProject', text: '"@Olivia I have attached the Keycloak realm export, the Voorbeeldzaken client is in there."', type: 'FEATURE', wp: 58390, status: 'in review', where: 'Northwind rollout Voorbeeldzaken · activity', time: '11:48', action: 'Reply' }),
+        mk({ unread: false, by: 'Tom Achterberg', title: 'Tom Achterberg invited you to a meeting', product: 'Nextcloud', text: 'Rollout review Lyon, phase 2 · Thursday 15 October, 14:00 to 15:00 · video call', type: 'FEATURE', wp: 58412, status: 'new', where: 'Calendar', time: '16:20', action: 'Accept' }),
+        mk({ unread: false, by: 'Tom Achterberg', title: 'Tom Achterberg mentioned you', product: 'OpenProject', text: '"@Olivia I have attached the Keycloak realm export, the Lyon client is in there."', type: 'FEATURE', wp: 58390, status: 'in review', where: 'Northwind rollout Lyon · activity', time: '11:48', action: 'Reply' }),
         mk({ unread: false, by: 'Tom Achterberg', title: 'Tom Achterberg replied in Scope for release 16.5', product: 'Nextcloud', text: '"Fine by me, let us lock the scope on the 23rd."', type: 'EPIC', wp: 57990, status: 'in review', where: 'Talk', time: '10:02', action: 'Open' })
       ] }
     ];
-    return { chipOn, chipOff, btnCompact: btn, menu, days };
+    // Notifications and Activity are the two views (tabs, OpTabs); the reasons below filter the list.
+    const viewBtn = "display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 0 10px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; font: 500 15px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer";
+    // Insights, behind the sparkle next to the title: each tile is a fact from this list plus advice generated by AI.
+    const insights = [
+      { label: 'Mentions', value: '2', sub: 'both from Tom Achterberg', ink: '#1b1c1d', advice: 'Tom asks you to check the folder link before Thursday. Answer today: the Lyon rollout review on Thursday depends on it.', action: 'Open #58412', href: 'OpWorkPackageSplit.dc.html' },
+      { label: 'Due soon', value: '1', sub: '#58231, due Wednesday', ink: '#7a4f00', advice: 'The Gantt export fix is in review and due in two days. A quick review today keeps it on time for the scope review on Wednesday.', action: 'Open #58231', href: '#' },
+      { label: 'Waiting for you', value: '1 invite', sub: 'Rollout review Lyon, Thursday 14:00', ink: '#1b1c1d', advice: 'Accept or decline the meeting, so Tom knows who comes and can plan the agenda in time.', action: 'Open the invite', href: '#' }
+    ];
+    return { chipOn, chipOff, btnCompact: btn, menu, days, viewBtn, inboxIcon: I.inbox, inboxPill: pill(false), insights };
   }
 }
 </script>

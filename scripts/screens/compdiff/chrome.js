@@ -373,12 +373,26 @@ function __compdiffChromeParts() {
 		// A control laid over the avatar (Nextcloud's menu button under a drawn user chip) is the user menu too.
 		const overAvatar = (el) => { if (!avatar) return false; const a = box(avatar), q = box(el), cx = a.left + a.width / 2, cy = a.top + a.height / 2; return q.left <= cx && q.right >= cx && q.top <= cy && q.bottom >= cy }
 		const inUser = (el) => (userCtl && userCtl.contains(el)) || overAvatar(el)
+		// A bare search field (no ground and no border of its own) inside a taller box that draws it is measured as that box.
+		// OpenProject's header search is an 18px transparent input several levels inside a 44px round pill. The box must
+		// hold this field alone, enclose it, and stay field-sized (at most 64px high, 160px wider), so the bar is never it.
+		const bareSearchFrame = (field) => {
+			const r0 = box(field)
+			if (opaque(getComputedStyle(field).backgroundColor) || borderOf(field).width) return field
+			for (let e = field.parentElement, i = 0; e && e !== bar && i < 6; e = e.parentElement, i++) {
+				const q = box(e)
+				if (q.height > 64 || q.width > r0.width + 160 || q.left > r0.left + 1 || q.top > r0.top + 1 || q.right < r0.right - 1 || q.bottom < r0.bottom - 1) return field
+				if (e.querySelectorAll('input:not([type=hidden]), textarea, select').length > 1) return field
+				if (opaque(getComputedStyle(e).backgroundColor) || borderOf(e).width) return e
+			}
+			return field
+		}
 		// The search: a search field, or a control that opens one (named Zoeken or Search).
 		const field = [...bar.querySelectorAll('input[type=search], [role=search] input, [role=searchbox], input[type=text]')].find((f) => visible(f) && onBar(f))
 		const searchBtn = field ? null : [...bar.querySelectorAll('button, a, [role=button]')].find((b) => visible(b) && onBar(b) && /^(zoek|search|doorzoek|unified search)/i.test((b.getAttribute('aria-label') || text(b) || b.title || '').trim()))
 		const search = field || searchBtn
 		if (search) {
-			const frame = field ? (() => { let f = field; for (let e = field.parentElement, i = 0; e && i < 3; e = e.parentElement, i++) { const q = box(e); if (borderOf(e).width && Math.abs(q.height - box(field).height) <= 12) f = e } return f })() : search
+			const frame = field ? (() => { let f = field; for (let e = field.parentElement, i = 0; e && i < 3; e = e.parentElement, i++) { const q = box(e); if (borderOf(e).width && Math.abs(q.height - box(field).height) <= 12) f = e } return f === field ? bareSearchFrame(field) : f })() : search
 			const cs = getComputedStyle(field || search)
 			// A field and a button drawn as a field (Nextcloud's unified search) look the same: the box, the placeholder or
 			// label's type and where its text starts are measured, not which element it is.

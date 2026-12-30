@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OpenProject twin: backlogs</title>
+<title>OpenProject twin: backlogs of a Scrum team</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,89 +12,423 @@
 <style>
 body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
+.op-bl-row:hover{background:#fafbfc}
+.op-bl-row.is-picked{background:#f4f8fc}
+.op-bl-row input,.op-bl-head input{width:16px;height:16px;margin:0;accent-color:#234a78}
+.op-bl-btn{cursor:pointer}
+.op-bl-btn:hover{background:#f5f6f8!important}
+.op-bl-btn:focus-visible,.op-bl-view:focus-visible,#bl-search:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-bl-view{cursor:pointer}
+.op-bl-view[aria-pressed="true"]{background:#ffffff!important;color:#1b1c1d!important;box-shadow:0 1px 2px rgba(27,28,29,0.12)}
+.op-bl-fold{cursor:pointer}
+.op-bl-fold:hover{background:#f5f6f8!important}
+.op-bl-fold:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-bl-fold svg.op-chevron{transition:transform .15s}
+.op-bl-fold[aria-expanded="false"] svg.op-chevron{transform:rotate(-90deg)}
+.op-bl-vote[aria-pressed="true"]{background:#234a78!important;color:#ffffff!important;border-color:#234a78!important}
 </style>
+<script>
+/* Backlogs: tick rows to move them together to a sprint or the product backlog (the totals and capacity bars follow);
+   Move to top puts a product backlog item first and numbers the order again; Split replaces #58412 by its three
+   stories; Agree in the estimation round sets the points of #58610; the search box and the funnel filter hide rows;
+   Order / By feature shows the product backlog ranked or grouped under its epics and features. */
+(function () {
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function totals() {
+    $$('[data-list]').forEach(function (sec) {
+      var rows = $$('tbody tr.op-bl-row', sec).filter(function (r) { return !r.dataset.hiddenSplit && r.dataset.splitChild !== '1'; });
+      var pts = rows.reduce(function (a, r) { var p = parseInt(r.dataset.points, 10); return a + (isNaN(p) ? 0 : p); }, 0);
+      var sum = $('.op-bl-sum', sec); if (sum) sum.textContent = rows.length + (rows.length === 1 ? ' item · ' : ' items · ') + pts + ' points';
+      var cap = parseInt(sec.dataset.capacity, 10);
+      if (cap) {
+        var over = pts > cap, bar = $('.op-bl-bar', sec), load = $('.op-bl-load', sec);
+        if (bar) { bar.style.width = Math.min(100, Math.round(pts / cap * 100)) + '%'; bar.style.background = over ? '#ab0000' : '#3669a5'; }
+        if (load) { load.textContent = pts + ' of ' + cap + ' points' + (over ? ', over capacity' : ''); load.style.color = over ? '#a30000' : '#3d4047'; }
+      }
+    });
+    var ranks = $$('[data-list="pb"] tbody tr.op-bl-row').filter(function (r) { return !r.dataset.hiddenSplit && r.dataset.splitChild !== '1'; });
+    ranks.forEach(function (r, i) { var c = $('.op-bl-rank', r); if (c) c.textContent = String(i + 1); });
+  }
+  function picked() { return $$('tr.op-bl-row input[type=checkbox]:checked').map(function (i) { return i.closest('tr'); }); }
+  function bulk() {
+    var p = picked(), bar = $('#bl-bulk');
+    bar.style.display = p.length ? 'flex' : 'none';
+    $('#bl-bulk-count').textContent = p.length + (p.length === 1 ? ' item selected' : ' items selected');
+    $$('tr.op-bl-row').forEach(function (r) { r.classList.toggle('is-picked', !!$('input:checked', r)); });
+  }
+  function search() {
+    var q = ($('#bl-search').value || '').trim().toLowerCase();
+    $$('tr.op-bl-row').forEach(function (r) {
+      if (r.dataset.hiddenSplit || r.dataset.splitChild === '1') return;
+      var hit = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
+      r.dataset.searchHide = hit ? '' : '1';
+      r.style.display = hit ? '' : 'none';
+    });
+  }
+  function start() {
+    if (!$('#bl-root')) return;
+    totals();
+    document.addEventListener('change', function (e) {
+      if (e.target.closest('tr.op-bl-row') && e.target.type === 'checkbox') { bulk(); return; }
+      var all = e.target.closest('.op-bl-head input[type=checkbox]');
+      if (all) { $$('tbody tr.op-bl-row input[type=checkbox]', all.closest('[data-list]')).forEach(function (i) { if (i.closest('tr').style.display !== 'none') i.checked = all.checked; }); bulk(); }
+    });
+    document.addEventListener('input', function (e) { if (e.target.id === 'bl-search') search(); });
+    // Split confirms in the dialog, whose close handler stops the click, so it listens while capturing.
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.op-bl-split-do')) return;
+      var feature = $('tr.op-bl-row[data-id="58412"]');
+      if (feature) { feature.style.display = 'none'; feature.dataset.hiddenSplit = '1'; }
+      $$('tr[data-split-child="1"]').forEach(function (r) { r.style.display = ''; r.dataset.splitChild = 'done'; });
+      var s = $('#bl-split-state'); if (s) s.textContent = 'Split into #58690, #58691 and #58692';
+      totals();
+    }, true);
+    document.addEventListener('click', function (e) {
+      var fold = e.target.closest('.op-bl-fold');
+      if (fold) {
+        var open = fold.getAttribute('aria-expanded') !== 'true';
+        fold.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var body = document.getElementById(fold.getAttribute('aria-controls'));
+        if (body) body.style.display = open ? 'block' : 'none';
+        return;
+      }
+      var v = e.target.closest('.op-bl-view');
+      if (v) {
+        $$('.op-bl-view').forEach(function (b) { b.setAttribute('aria-pressed', b === v ? 'true' : 'false'); });
+        $$('[data-bl-view]').forEach(function (el) { el.style.display = el.dataset.blView === v.dataset.view ? 'flex' : 'none'; });
+        return;
+      }
+      if (e.target.closest('#bl-move')) {
+        var to = $('[data-list="' + $('#bl-move-to').value + '"] tbody');
+        picked().forEach(function (r) { $('input', r).checked = false; to.appendChild(r); });
+        bulk(); totals();
+        $('#bl-msg').textContent = 'Moved. The totals and capacity are updated.';
+        return;
+      }
+      if (e.target.closest('#bl-clear')) { picked().forEach(function (r) { $('input', r).checked = false; }); bulk(); return; }
+      var top = e.target.closest('.op-bl-top');
+      if (top) { var row = top.closest('tr'), body = row.parentNode; body.insertBefore(row, body.firstElementChild); totals(); top.focus(); return; }
+      var vote = e.target.closest('.op-bl-vote');
+      if (vote) { $$('.op-bl-vote').forEach(function (b) { b.setAttribute('aria-pressed', b === vote ? 'true' : 'false'); }); return; }
+      if (e.target.closest('.op-bl-agree')) {
+        var row58610 = $('tr.op-bl-row[data-id="58610"]');
+        if (row58610) {
+          row58610.dataset.points = '8';
+          $('.op-bl-pts', row58610).textContent = '8';
+          var rd = $('.op-bl-ready', row58610); rd.textContent = 'Ready'; rd.style.background = '#e7f3ea'; rd.style.color = '#1e6b2a';
+          $('.op-bl-why', row58610).textContent = '';
+        }
+        $('#bl-poker-msg').textContent = '#58610 is estimated at 8 points and ready to plan.';
+        totals();
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </helmet>
-<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1025px">
+<div id="bl-root" class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1000px">
   <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpTabs" hint-size="0,0"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
-    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Backlogs" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Backlogs" project="Team Lyon" kind="Scrum team" count="24" links="{{ navLinks }}" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1600px"></dc-import></div>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
-        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
-            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Backlogs</h1>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Backlogs</h1>
+              <dc-import name="OpInsights" hint-size="24px,24px"></dc-import>
+              <span style="padding: 2px 10px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 13px; font-weight: 700">Team Lyon · Scrum team</span>
+            </div>
             <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
-              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 5-6"></path></svg>Burndown</button>
-              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New sprint</button>
+              <a href="PfSprints.dc.html" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-4 4 4 5-6"></path></svg>Burndown on Sprints</a>
+              <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New sprint</button>
             </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><nav aria-label="Breadcrumb" style="font-size: 14px; color: #5e6168; display: flex; gap: 8px"><a href="OpHome.dc.html" style="color: #5e6168; text-decoration: none">Northwind rollout Voorbeeldzaken</a><span aria-hidden="true">/</span><span aria-current="page">Backlogs</span></nav><span aria-hidden="true">·</span><span>Sprint 21 is running, 19 story points planned, velocity last sprint 17</span></div>
+          <span style="margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168">The sprints of PI 26.4 and the product backlog of Team Lyon, ordered by the product owner Olivia Brandt. Drag a row or tick rows to move them; capacity counts the hours people are away.</span>
         </section>
-        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
-          <sc-for list="{{ lists }}" as="l" hint-placeholder-count="2">
-            <section aria-labelledby="{{ l.hid }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3">
-                <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><h2 id="{{ l.hid }}" style="margin: 0; font-size: 16px; font-weight: 700">{{ l.title }}</h2><span style="font-size: 13px; color: #5e6168">{{ l.meta }}</span></div>
-                <div style="display: flex; align-items: center; gap: 8px">
-                  <span style="padding: 3px 10px; border-radius: var(--sc-radius, 8px); font-size: 13px; font-weight: 600; background: #eaf0f7; color: #234a78; white-space: nowrap">{{ l.points }} points</span>
-                  <button type="button" aria-label="Actions for {{ l.title }}" aria-haspopup="menu" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2"></path></svg></button>
-                </div>
+
+        <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Forecast from the velocity of the last four sprints, with advice generated by AI. Check it before you act.</span></div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+            <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+              <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 16px; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+                <span style="font-size: 22px; font-weight: 700; line-height: 1.3; color: {{ t.ink }}">{{ t.value }}</span>
+                <span style="font-size: 13px; color: #5e6168">{{ t.sub }}</span>
+                <span style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #1b1c1d"><svg width="15" height="15" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+              </section>
+            </sc-for>
+          </div>
+        </section>
+
+        <div role="search" aria-label="Find work items" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <label style="position: relative; flex: 0 1 320px; min-width: 200px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search the backlogs</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.3-4.3"></path></svg><input id="bl-search" type="search" placeholder="Search by ID or subject" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d"></label>
+          <dc-import name="OpFilter" facets="Type=Feature,User story,Task,Bug|Assignee=Olivia Brandt,Tom Achterberg,Priya Raman,Henrik Vogel|Label=Keycloak,Nextcloud,Mail,Customer,Go-live,Phase 3|Ready=Ready,Not ready" hint-size="96px,40px"></dc-import>
+          <span style="flex: 1"></span>
+          <span style="font-size: 14px; font-weight: 600; color: #3d4047">Product backlog</span>
+          <div role="group" aria-label="Product backlog view" style="display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eceef1">
+            <button type="button" class="op-bl-view" data-view="order" aria-pressed="true" style="{{ viewBtn }}">In order</button>
+            <button type="button" class="op-bl-view" data-view="tree" aria-pressed="false" style="{{ viewBtn }}">By epic and feature</button>
+          </div>
+        </div>
+
+        <div id="bl-bulk" role="region" aria-label="Selected items" style="display: none; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--sc-radius-lg, 10px); background: #234a78; color: #ffffff; font-size: 14px">
+          <strong id="bl-bulk-count">0 items selected</strong>
+          <label style="display: inline-flex; align-items: center; gap: 8px">Move to<select id="bl-move-to" style="height: 34px; padding: 0 8px; border: 0; border-radius: var(--sc-radius, 6px); font: 400 14px 'Fira Sans', sans-serif"><sc-for list="{{ moveTargets }}" as="o" hint-placeholder-count="4"><option value="{{ o.key }}">{{ o.label }}</option></sc-for></select></label>
+          <button type="button" id="bl-move" style="height: 34px; padding: 0 12px; border: 1px solid #ffffff; border-radius: var(--sc-radius, 6px); background: #ffffff; color: #234a78; font: 600 14px 'Fira Sans', sans-serif; cursor: pointer">Move</button>
+          <button type="button" id="bl-clear" style="height: 34px; padding: 0 12px; border: 1px solid #ffffff; border-radius: var(--sc-radius, 6px); background: transparent; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif; cursor: pointer">Clear selection</button>
+        </div>
+        <span id="bl-msg" role="status" style="margin-top: -12px; font-size: 13px; color: #1e6b2a"></span>
+
+        <div data-op-board style="display: contents">
+        <sc-for list="{{ lists }}" as="l" hint-placeholder-count="4">
+          <section data-list="{{ l.key }}" data-capacity="{{ l.capacity }}" aria-labelledby="h-{{ l.key }}" style="{{ l.sectionStyle }}">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 14px 20px">
+              <button type="button" class="op-bl-fold" aria-expanded="{{ l.expanded }}" aria-controls="bl-body-{{ l.key }}" style="display: flex; align-items: flex-start; gap: 8px; min-width: 0; margin: -4px 0 -4px -8px; padding: 4px 8px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; font: inherit; color: inherit; text-align: left">
+                <svg class="op-chevron" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+                <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                  <h2 id="h-{{ l.key }}" style="margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px">{{ l.title }}<span style="{{ l.stateStyle }}">{{ l.state }}</span></h2>
+                  <span style="font-size: 13px; color: #5e6168">{{ l.meta }}</span>
+                </span>
+              </button>
+              <div style="display: flex; align-items: center; gap: 14px">
+                <sc-if value="{{ l.hasCapacity }}" hint-placeholder-val="{{ true }}">
+                  <span style="display: flex; flex-direction: column; gap: 4px; width: 220px"><span class="op-bl-load" style="font-size: 13px; font-weight: 600; color: #3d4047">{{ l.load }}</span><span style="display: block; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span class="op-bl-bar" style="{{ l.barStyle }}"></span></span><span style="font-size: 12px; color: #5e6168">{{ l.away }}</span></span>
+                </sc-if>
+                <span class="op-bl-sum" style="font-size: 13px; color: #5e6168; white-space: nowrap">{{ l.sum }}</span>
               </div>
-              <sc-if value="{{ l.hasGoal }}" hint-placeholder-val="{{ true }}"><div style="padding: 12px 20px; border-bottom: 1px solid #eef0f3; background: #fafbfc; color: #3d4047"><strong>Sprint goal:</strong> {{ l.goal }}</div></sc-if>
-              <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+            </div>
+            <div id="bl-body-{{ l.key }}" style="{{ l.bodyStyle }}">
+            <sc-if value="{{ l.hasGoal }}" hint-placeholder-val="{{ true }}"><div style="padding: 10px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 14px; color: #3d4047"><strong>Sprint goal:</strong> {{ l.goal }}</div></sc-if>
+            <div data-bl-view="order" style="display: flex; flex-direction: column">
+              <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
                 <thead>
-                  <tr style="text-align: left; color: #5e6168; background: #fafbfc">
-                    <th scope="col" style="padding: 12px 8px 12px 16px; width: 1%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Drag handle</span></th>
-                    <th scope="col" style="padding: 12px 12px; font-weight: 600; white-space: nowrap">ID</th>
-                    <th scope="col" style="padding: 12px 12px; font-weight: 600">Subject</th>
-                    <th scope="col" style="padding: 12px 12px; font-weight: 600; white-space: nowrap">Status</th>
-                    <th scope="col" style="padding: 12px 16px 12px 12px; font-weight: 600; white-space: nowrap; text-align: right">Points</th>
+                  <tr class="op-bl-head" style="text-align: left; color: #5e6168; background: #fafbfc; border-top: 1px solid #eef0f3">
+                    <th scope="col" style="padding: 10px 6px 10px 16px; width: 1%"><input type="checkbox" aria-label="Select all in {{ l.title }}"></th>
+                    <th scope="col" style="padding: 10px 6px; width: 1%; font-weight: 600">{{ l.rankHead }}</th>
+                    <th scope="col" style="padding: 10px 8px; font-weight: 600">ID</th>
+                    <th scope="col" style="padding: 10px 8px; font-weight: 600">Subject</th>
+                    <th scope="col" style="padding: 10px 8px; font-weight: 600">Assignee</th>
+                    <th scope="col" style="padding: 10px 8px; font-weight: 600">Label</th>
+                    <th scope="col" style="padding: 10px 8px; font-weight: 600">Status</th>
+                    <th scope="col" style="padding: 10px 8px; font-weight: 600" title="Definition of ready">Ready</th>
+                    <th scope="col" style="padding: 10px 8px; font-weight: 600">{{ l.valueHead }}</th>
+                    <th scope="col" style="padding: 10px 8px; font-weight: 600; text-align: right">Points</th>
+                    <th scope="col" style="padding: 10px 16px 10px 4px; width: 1%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody data-drop-iter="{{ l.title }}">
                   <sc-for list="{{ l.rows }}" as="r" hint-placeholder-count="5">
-                    <tr style="border-top: 1px solid #eef0f3">
-                      <td style="padding: 12px 4px 12px 14px; color: #828a95" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01"></path></svg></td>
-                      <td style="padding: 12px 12px; white-space: nowrap"><a href="{{ r.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ r.id }}</a></td>
-                      <td style="padding: 5px 12px; min-width: 0"><span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ r.typeColor }}">{{ r.type }}</span><a href="{{ r.href }}" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ r.subject }}</a></span></td>
-                      <td style="padding: 12px 12px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: {{ r.fill }}; box-shadow: 0 0 0 2px {{ r.ring }}"></span>{{ r.status }}</span></td>
-                      <td style="padding: 5px 16px 5px 12px; white-space: nowrap; text-align: right"><button type="button" aria-label="Story points for #{{ r.id }}: {{ r.points }}, change" style="min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d">{{ r.points }}</button></td>
+                    <tr class="op-bl-row" data-wi="{{ r.id }}" data-id="{{ r.id }}" data-points="{{ r.points }}" data-split-child="{{ r.splitChild }}" data-filter-row data-f-type="{{ r.typeName }}" data-f-assignee="{{ r.assignee }}" data-f-label="{{ r.label }}" data-f-ready="{{ r.ready }}" style="{{ r.rowStyle }}">
+                      <td style="padding: 8px 6px 8px 16px"><input type="checkbox" aria-label="Select #{{ r.id }}"></td>
+                      <td class="op-bl-rank" style="padding: 8px 6px; font-weight: 700; color: #5e6168; text-align: right">{{ r.rank }}</td>
+                      <td style="padding: 8px; white-space: nowrap"><a href="{{ r.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ r.id }}</a></td>
+                      <td style="padding: 6px 8px; min-width: 220px"><span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ r.typeColor }}">{{ r.type }}</span><a href="{{ r.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ r.subject }}</a><span style="font-size: 12px; color: #5e6168">in {{ r.parent }}</span></span></td>
+                      <td style="padding: 8px"><span title="{{ r.assignee }}" style="{{ r.avatar }}">{{ r.initials }}</span></td>
+                      <td style="padding: 8px; white-space: nowrap"><span style="{{ r.labelStyle }}">{{ r.label }}</span></td>
+                      <td style="padding: 8px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="{{ r.dot }}"></span>{{ r.status }}</span></td>
+                      <td style="padding: 6px 8px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span class="op-bl-ready" style="{{ r.readyStyle }}">{{ r.ready }}</span><span class="op-bl-why" style="font-size: 12px; color: #7a4f00">{{ r.why }}</span><span style="font-size: 12px; color: #5e6168">{{ r.ac }}</span></span></td>
+                      <td style="padding: 8px; white-space: nowrap"><span style="{{ r.valueStyle }}">{{ r.value }}</span></td>
+                      <td style="padding: 6px 8px; text-align: right"><button type="button" class="op-bl-btn op-bl-pts" aria-label="Story points for #{{ r.id }}, change" style="min-width: 34px; height: 32px; padding: 0 8px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d">{{ r.pointsLabel }}</button></td>
+                      <td style="padding: 6px 16px 6px 4px; white-space: nowrap"><sc-if value="{{ r.canTop }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-bl-btn op-bl-top" aria-label="Move #{{ r.id }} to the top" title="Move to top" style="{{ iconBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14M12 20V9M7 13l5-5 5 5"></path></svg></button></sc-if><sc-if value="{{ r.canSplit }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-bl-btn" data-modal-open="split" aria-label="Split #{{ r.id }} into stories" title="Split" style="{{ iconBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M8 3H3v5M12 22v-8.3a4 4 0 0 0-1.2-2.9L3 3M21 3l-7.8 7.8a4 4 0 0 0-1.2 2.9"></path></svg></button></sc-if></td>
                     </tr>
                   </sc-for>
                 </tbody>
               </table>
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>{{ l.footer }}</span><button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add story</button></div>
-            </section>
-          </sc-for>
+            </div>
+            <sc-if value="{{ l.isPb }}" hint-placeholder-val="{{ false }}">
+              <div data-bl-view="tree" style="display: none; flex-direction: column; border-top: 1px solid #eef0f3">
+                <sc-for list="{{ tree }}" as="n" hint-placeholder-count="8">
+                  <div style="{{ n.style }}"><span style="{{ n.kindStyle }}">{{ n.kind }}</span><span style="font-weight: 600; color: var(--sc-link, #3669a5)">{{ n.id }}</span><span style="flex: 1 1 auto; min-width: 0; font-weight: {{ n.weight }}">{{ n.title }}</span><span style="{{ n.readyStyle }}">{{ n.ready }}</span><span style="width: 76px; text-align: right; font-size: 13px; color: #3d4047">{{ n.points }}</span></div>
+                </sc-for>
+              </div>
+            </sc-if>
+            </div>
+          </section>
+        </sc-for>
         </div>
-        <section aria-labelledby="h-burn" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 id="h-burn" style="margin: 0; font-size: 16px; font-weight: 700">Sprint 21 burndown</h2><span style="font-size: 13px; color: #5e6168">Day 1 of 10 · 19 points left · 2 points per day needed</span></div>
-          <svg width="100%" height="120" viewBox="0 0 1080 120" preserveAspectRatio="none" role="img" aria-label="Burndown: 19 points planned, ideal line to zero on 23 October, actual line at 19 on day 1" style="display: block">
-            <path d="M40 12H1070M40 56H1070M40 100H1070" stroke="#eef0f3" stroke-width="1"></path>
-            <path d="M40 12L1070 100" stroke="#828a95" stroke-width="1.5" stroke-dasharray="6 4"></path>
-            <path d="M40 12L143 12" stroke="#3669a5" stroke-width="2.5" stroke-linecap="round"></path>
-            <circle cx="143" cy="12" r="4" fill="#3669a5"></circle>
-          </svg>
-          <div style="display: flex; justify-content: space-between; font-size: 12px; color: #5e6168; padding: 0 2px"><span>12 Oct</span><span>14 Oct</span><span>16 Oct</span><span>19 Oct</span><span>21 Oct</span><span>23 Oct</span></div>
-        </section>
+
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+          <section aria-labelledby="h-refine" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-refine" style="{{ h2 }}">Refinement</h2><span style="font-size: 13px; color: #5e6168">Next: Wed 14 October, 10:00 to 11:00, with Henrik Vogel</span></div><a href="OpMeetings.dc.html" style="{{ link }}">Meetings</a></div>
+            <sc-for list="{{ refine }}" as="f" hint-placeholder-count="4">
+              <div style="display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ f.id }}</a><span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600">{{ f.subject }}</span><span id="{{ f.stateId }}" style="font-size: 12px; color: #7a4f00">{{ f.missing }}</span></span><span style="font-size: 13px; font-weight: 600; color: #3d4047; white-space: nowrap">{{ f.next }}</span></div>
+            </sc-for>
+            <div style="padding: 14px 20px 16px; border-top: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 10px">
+              <strong style="font-size: 14px">Estimation round for #58610, Link the mail archive from a work item</strong>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                <sc-for list="{{ poker }}" as="p" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 16px; background: #f5f6f8; font-size: 13px"><span style="{{ p.avatar }}">{{ p.initials }}</span>{{ p.name }}<strong style="font-size: 15px">{{ p.vote }}</strong></span></sc-for>
+              </div>
+              <div role="group" aria-label="Your vote" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center">
+                <span style="font-size: 13px; color: #5e6168; margin-right: 4px">Your vote</span>
+                <sc-for list="{{ cards }}" as="c" hint-placeholder-count="7"><button type="button" class="op-bl-btn op-bl-vote" aria-pressed="{{ c.pressed }}" style="width: 38px; height: 46px; border: 1px solid #828a95; border-radius: 6px; background: #ffffff; font: 700 15px 'Fira Sans', sans-serif; color: #1b1c1d">{{ c.n }}</button></sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><button type="button" class="op-bl-agree" style="{{ btnPrimary }}">Agree on 8 points</button><span id="bl-poker-msg" role="status" style="font-size: 13px; font-weight: 600; color: #1e6b2a"></span></div>
+            </div>
+          </section>
+          <section aria-labelledby="h-dor" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 id="h-dor" style="{{ h2 }}">Definition of ready</h2><a href="PfWaysOfWorkingLyon.dc.html" style="{{ link }}">Ways of working</a></div>
+            <span style="display: block; padding: 0 20px; font-size: 14px; color: #3d4047">An item goes into a sprint only when all of these hold. Not ready items show what is missing.</span>
+            <ul style="margin: 0; padding: 10px 20px 16px 40px; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+              <sc-for list="{{ dor }}" as="d" hint-placeholder-count="6"><li>{{ d }}</li></sc-for>
+            </ul>
+          </section>
+        </div>
       </main>
+    </div>
+  </div>
+  <div class="op-modal" data-modal="split" style="display: none; position: fixed; inset: 0; z-index: 50; background: rgba(27,28,29,0.45); align-items: flex-start; justify-content: center; padding: 96px 24px 24px; box-sizing: border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="dlg-split" style="width: 100%; max-width: 600px; background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="dlg-split" style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3">Split #58412 into stories</h2><span style="font-size: 14px; color: #5e6168">Link Nextcloud project folders on rollout, 13 points. The feature stays as the parent.</span></div>
+        <button type="button" class="op-modal-close" aria-label="Close" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <div style="padding: 12px 24px 16px; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{ splitStories }}" as="s" hint-placeholder-count="3">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 10px; align-items: center"><input type="text" value="{{ s.subject }}" aria-label="Story {{ s.n }}" style="height: 38px; box-sizing: border-box; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif"><input type="text" value="{{ s.points }}" aria-label="Points of story {{ s.n }}" style="height: 38px; box-sizing: border-box; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif; text-align: right"></div>
+        </sc-for>
+        <span style="font-size: 13px; color: #5e6168">Each story is 8 points or less, so it can meet the definition of ready.</span>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid #eef0f3">
+        <button type="button" class="op-modal-close" style="{{ btnSecondary }}">Cancel</button>
+        <button type="button" class="op-modal-close op-bl-split-do" style="{{ btnPrimary }}">Split into 3 stories</button>
+      </div>
     </div>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1025}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1600}}'>
 class Component extends DCLogic {
   renderVals() {
-    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
+    // Backlogs of Team Lyon, a Scrum team (ADR 0012). The sprints of PI 26.4 that are planned (S21 running, S22, S23)
+    // with capacity after absences, and the product backlog ranked by the product owner with business value. Every
+    // row shows type, parent, assignee, label, status, ready against the definition of ready (with what is missing and
+    // the number of acceptance criteria) and points. Above: the velocity forecast. Below: refinement with an estimation
+    // round, and the definition of ready. Same items as the team page and Sprints. Today is Monday 12 October.
+    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', 'USER STORY': '#1a67a3', TASK: '#08a5df', BUG: '#ab0000' };
     const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
-    const row = ([id, type, subject, status, points]) => ({ id, type, subject, status, points, typeColor: TYPE[type], fill: STATUS[status][0], ring: STATUS[status][1], href: id === 58412 ? 'OpWorkPackage.dc.html' : '#' });
+    const PEOPLE = { 'Olivia Brandt': ['#eaf0f7', '#234a78'], 'Tom Achterberg': ['#e7f3ea', '#1e6b2a'], 'Priya Raman': ['#e8e6f6', '#4a3f8f'], 'Henrik Vogel': ['#fbf3e4', '#7a4f00'] };
+    const LABEL = { Keycloak: ['#e3f1f3', '#1d5e66'], Nextcloud: ['#eaf0f7', '#234a78'], Mail: ['#f1ecf8', '#5a2f8a'], Customer: ['#e7f3ea', '#1e6b2a'], 'Go-live': ['#fff4de', '#7a4f00'], 'Phase 3': ['#f0f1f3', '#3d4047'] };
+    const VALUE = { High: ['#e7f3ea', '#1e6b2a'], Medium: ['#eaf0f7', '#234a78'], Low: ['#f0f1f3', '#3d4047'] };
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const pill = (bg, ink) => 'display: inline-flex; align-self: flex-start; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + bg + '; color: ' + ink;
+    // [id, type, subject, parent, assignee, label, status, missing ('' is ready), acceptance criteria, points, value]
+    const row = (inPb) => ([id, type, subject, parent, who, label, status, why, ac, points, value, extra], i) => ({
+      id, type, subject, parent, assignee: who, label, status: cap(status), why, points: points === '?' ? '' : String(points), pointsLabel: String(points),
+      typeColor: TYPE[type], typeName: type === 'USER STORY' ? 'User story' : cap(type.toLowerCase()), initials: ini(who), href: id === 58412 ? 'OpWorkPackage.dc.html' : 'OpWorkPackageOpen.dc.html',
+      avatar: 'display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 13px; font-size: 11px; font-weight: 700; background: ' + PEOPLE[who][0] + '; color: ' + PEOPLE[who][1],
+      labelStyle: pill(LABEL[label][0], LABEL[label][1]),
+      dot: 'display: inline-block; width: 10px; height: 10px; border-radius: 5px; background: ' + STATUS[status][0] + '; box-shadow: 0 0 0 2px ' + STATUS[status][1],
+      ready: why ? 'Not ready' : 'Ready', readyStyle: why ? pill('#fff4de', '#7a4f00') : pill('#e7f3ea', '#1e6b2a'),
+      ac: ac ? ac + (ac === 1 ? ' acceptance criterion' : ' acceptance criteria') : 'No acceptance criteria',
+      value: inPb ? value : '', valueStyle: inPb ? pill(VALUE[value][0], VALUE[value][1]) : '',
+      rank: inPb && !(extra && extra.child) ? String(i + 1) : '', canTop: inPb && !(extra && extra.child), canSplit: id === 58412,
+      splitChild: extra && extra.child ? '1' : '',
+      rowStyle: 'border-top: 1px solid #eef0f3' + (extra && extra.child ? '; display: none' : '')
+    });
+    const s21 = [[58440, 'TASK', 'Send OIDC client settings to Lyon', 'Feature #58390', 'Tom Achterberg', 'Keycloak', 'in development', '', 2, 3],
+      [58390, 'FEATURE', 'Single sign-on through Keycloak', 'Epic E-19, Workplace ART', 'Tom Achterberg', 'Keycloak', 'in review', '', 4, 8],
+      [58231, 'BUG', 'Gantt PDF export drops trailing columns', 'Northwind rollout Lyon', 'Priya Raman', 'Customer', 'in development', '', 3, 5],
+      [58455, 'TASK', 'Prepare demo for Malmo Energi', 'Customer rollouts', 'Olivia Brandt', 'Customer', 'new', '', 1, 2],
+      [58301, 'TASK', 'Quote for project lead training Kassel', 'Project lead training Kassel', 'Olivia Brandt', 'Customer', 'needs clarification', 'Waits for the customer', 1, 1]];
+    const s22 = [[58650, 'TASK', 'Go-live checklist for Lyon', 'Northwind rollout Lyon', 'Olivia Brandt', 'Go-live', 'new', '', 3, 5],
+      [58521, 'USER STORY', 'Share the folder with the project members', 'Feature #58412', 'Henrik Vogel', 'Nextcloud', 'new', '', 3, 5],
+      [58663, 'USER STORY', 'Folder per site without a network share', 'Feature #58412', 'Priya Raman', 'Nextcloud', 'new', '', 2, 5],
+      [58662, 'USER STORY', 'Go-live date on the project overview', 'Northwind rollout Lyon', 'Tom Achterberg', 'Go-live', 'new', '', 2, 3],
+      [58651, 'TASK', 'Hypercare rota for the go-live week', 'Northwind rollout Lyon', 'Tom Achterberg', 'Go-live', 'new', '', 1, 2],
+      [58441, 'TASK', 'Move kick-off to the afternoon', 'Northwind rollout Lyon', 'Olivia Brandt', 'Customer', 'new', '', 1, 1]];
+    const s23 = [[58600, 'USER STORY', 'Site list for phase 3', 'Feature F-61', 'Olivia Brandt', 'Phase 3', 'new', '', 3, 5],
+      [58601, 'USER STORY', 'Folder sharing for the phase 3 sites', 'Feature F-61', 'Henrik Vogel', 'Phase 3', 'new', '', 2, 5],
+      [58602, 'TASK', 'Kick-off invitations for phase 3', 'Feature F-61', 'Olivia Brandt', 'Phase 3', 'new', '', 1, 2],
+      [58603, 'TASK', 'Training slot for the Lyon administrators', 'Feature F-61', 'Priya Raman', 'Phase 3', 'new', '', 1, 2]];
+    const pb = [[58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'Epic E-19, Workplace ART', 'Tom Achterberg', 'Nextcloud', 'new', 'Too big: split below 8 points', 4, 13, 'High'],
+      [58690, 'USER STORY', 'Create the project folder from the template', 'Feature #58412', 'Tom Achterberg', 'Nextcloud', 'new', '', 2, 5, 'High', { child: true }],
+      [58691, 'USER STORY', 'Keep the link when a folder is renamed', 'Feature #58412', 'Priya Raman', 'Nextcloud', 'new', '', 2, 5, 'High', { child: true }],
+      [58692, 'USER STORY', 'Folder name follows the work item subject', 'Feature #58412', 'Henrik Vogel', 'Nextcloud', 'new', '', 1, 3, 'High', { child: true }],
+      [58610, 'USER STORY', 'Link the mail archive from a work item', 'Feature F-63', 'Priya Raman', 'Mail', 'new', 'Not estimated yet', 3, '?', 'High'],
+      [58102, 'BUG', 'Folder link breaks on rename', 'Feature #58412', 'Priya Raman', 'Nextcloud', 'on hold', 'No steps to reproduce yet', 0, 3, 'Medium'],
+      [58611, 'USER STORY', 'Search the mail archive from OpenProject', 'Feature F-63', 'Tom Achterberg', 'Mail', 'new', '', 3, 5, 'Medium'],
+      [58615, 'USER STORY', 'Load test the Lyon realm', 'Feature F-64', 'Tom Achterberg', 'Keycloak', 'new', '', 2, 3, 'Medium'],
+      [58616, 'TASK', 'Hand phase 2 over to operations', 'Northwind rollout Lyon', 'Olivia Brandt', 'Customer', 'new', '', 1, 2, 'Low']];
+    const sumOf = (rows) => rows.reduce((a, r) => a + (typeof r[9] === 'number' ? r[9] : 0), 0);
+    const ranked = (rows) => { let n = 0; return rows.map((r) => (r[11] && r[11].child ? [r, -1] : [r, n++])); };
+    const STATE = { running: ['Running', '#eaf0f7', '#234a78'], planned: ['Planned', '#f0f1f3', '#3d4047'], pb: ['Ordered by value', '#f0f1f3', '#3d4047'] };
+    const list = (key, title, state, meta, goal, capacity, away, rows) => {
+      const inPb = key === 'pb', visible = rows.filter((r) => !(r[11] && r[11].child)), pts = sumOf(visible), over = capacity && pts > capacity;
+      return {
+        // Sprint 21 and the product backlog start open; the sprints after it start folded.
+        expanded: state === 'planned' ? 'false' : 'true', bodyStyle: state === 'planned' ? 'display: none' : 'display: block',
+        key, title, meta, goal, hasGoal: !!goal, isPb: inPb, capacity: capacity ? String(capacity) : '', hasCapacity: !!capacity, away,
+        state: STATE[state][0], stateStyle: pill(STATE[state][1], STATE[state][2]),
+        load: capacity ? pts + ' of ' + capacity + ' points' + (over ? ', over capacity' : '') : '',
+        barStyle: 'display: block; height: 100%; width: ' + (capacity ? Math.min(100, Math.round(pts / capacity * 100)) : 0) + '%; background: ' + (over ? '#ab0000' : '#3669a5'),
+        sum: visible.length + ' items · ' + pts + ' points', rankHead: inPb ? '#' : '', valueHead: inPb ? 'Value' : '',
+        sectionStyle: 'background: #ffffff; border: 1px solid ' + (state === 'running' ? '#3669a5' : '#e4e6ea') + '; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+        rows: ranked(rows).map(([r, i]) => row(inPb)(r, i))
+      };
+    };
     const lists = [
-      { hid: 'h-sprint', title: 'Sprint 21', meta: '12 to 23 October · 5 stories', points: 19, hasGoal: true, goal: 'Voorbeeldzaken can sign in through Keycloak and the Gantt export is fixed before the review on 15 October.', footer: '5 stories, 19 points, 0 done',
-        rows: [[58440, 'TASK', 'Send OIDC client settings to the ministry', 'new', 3], [58390, 'FEATURE', 'Single sign-on through Keycloak', 'in review', 8], [58231, 'BUG', 'Gantt PDF export drops trailing columns', 'in development', 5], [58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', 2], [58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', 1]].map(row) },
-      { hid: 'h-product', title: 'Product backlog', meta: 'Ordered by priority, drag into a sprint', points: 17, hasGoal: false, goal: '', footer: '4 stories, 17 points',
-        rows: [[58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'in development', 13], [58102, 'BUG', 'Folder link breaks on rename', 'on hold', 3], [58441, 'TASK', 'Move kick-off to the afternoon', 'new', 1], [57990, 'EPIC', 'Release 16.5 scope', 'in review', '-']].map(row) }
+      list('s21', 'Sprint 21', 'running', '12 to 23 October · day 1 of 10 · iteration I1', 'Lyon signs in through Keycloak and the project folders are linked before the review on 15 October.', 24, 'Henrik off Thu 22 and Fri 23 Oct, counted', s21),
+      list('s22', 'Sprint 22', 'planned', '26 October to 6 November · iteration I2', 'Go-live Lyon phase 2 on 2 November.', 22, 'Tom off Fri 6 Nov: 22 instead of 24', s22),
+      list('s23', 'Sprint 23', 'planned', '9 to 20 November · iteration I3', 'Phase 3 site list and folder sharing.', 24, 'Everyone in', s23),
+      list('pb', 'Product backlog', 'pb', 'Ranked by Olivia Brandt; plan from the top. Move to top or drag to change the order.', '', 0, '', pb)
     ];
-    return { lists };
+    const moveTargets = [['s21', 'Sprint 21'], ['s22', 'Sprint 22'], ['s23', 'Sprint 23'], ['pb', 'Product backlog']].map(([key, label]) => ({ key, label }));
+    // By epic and feature: the product backlog under its parents, a level further in per step.
+    const node = (level, kind, id, title, points, ready) => ({
+      kind, id, title, points, ready: ready === null ? '' : ready ? 'Ready' : 'Not ready', weight: level < 2 ? 700 : 400,
+      readyStyle: ready === null ? 'display: none' : ready ? pill('#e7f3ea', '#1e6b2a') : pill('#fff4de', '#7a4f00'),
+      kindStyle: 'flex: none; width: 82px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: ' + (TYPE[kind.toUpperCase()] || '#5e6168'),
+      style: 'display: flex; align-items: center; gap: 10px; padding: 8px 20px 8px ' + (20 + level * 24) + 'px; border-top: 1px solid #eef0f3; font-size: 14px' + (level === 0 ? '; background: #fafbfc' : '')
+    });
+    const tree = [
+      node(0, 'Epic', 'E-19', 'Workplace collaboration, Workplace ART', '24 points', null),
+      node(1, 'Feature', '#58412', 'Link Nextcloud project folders on rollout', '13 points', false),
+      node(2, 'Bug', '#58102', 'Folder link breaks on rename', '3 points', false),
+      node(1, 'Feature', 'F-63', 'Mail archive links', '5 points + ?', null),
+      node(2, 'User story', '#58610', 'Link the mail archive from a work item', 'not estimated', false),
+      node(2, 'User story', '#58611', 'Search the mail archive from OpenProject', '5 points', true),
+      node(1, 'Feature', 'F-64', 'Hardening, PI objectives met', '3 points', null),
+      node(2, 'User story', '#58615', 'Load test the Lyon realm', '3 points', true),
+      node(0, 'Project', 'NR', 'Northwind rollout Lyon, no feature', '2 points', null),
+      node(1, 'Task', '#58616', 'Hand phase 2 over to operations', '2 points', true)
+    ];
+    // Forecast from velocity: the average of the last four sprints (S17 to S20: 15, 18, 16, 17).
+    const readyPts = sumOf(pb.filter((r) => !r[7] && !(r[11] && r[11].child)));
+    const tiles = [
+      { label: 'Velocity', value: '17 points', sub: 'average of the last four sprints', ink: '#1b1c1d', advice: 'Plan Sprint 22 and 23 at about 17 to 19 points; Sprint 22 at 21 leaves little room for the go-live week.' },
+      { label: 'Ready to plan', value: readyPts + ' points', sub: (readyPts / 17).toFixed(1) + ' sprints of ready work; aim for 2', ink: '#a30000', advice: 'Split #58412 and agree on points for #58610 at refinement on Wednesday: that adds 21 points of ready work.' },
+      { label: 'Go-live 2 November', value: 'On track', sub: 'all 6 go-live items in Sprint 22, 21 of 22 points', ink: '#1e6b2a', advice: 'Tom is off on 6 November. Keep the hypercare rota with someone else that day.' },
+      { label: 'Feature #58412', value: 'Sprint 24', sub: 'expected done, once it is split into stories', ink: '#1b1c1d', advice: 'Two of its stories are already in Sprint 22. Plan the other three in Sprint 23 to finish a sprint earlier.' }
+    ];
+    const refine = [
+      ['58412', 'Link Nextcloud project folders on rollout', 'Too big at 13 points', 'Split, see the row', 'bl-split-state'],
+      ['58610', 'Link the mail archive from a work item', 'Not estimated yet', 'Estimation round below', ''],
+      ['58102', 'Folder link breaks on rename', 'No steps to reproduce', 'Priya asks Lyon', ''],
+      ['58301', 'Quote for project lead training Kassel', 'Waits for the customer', 'In Sprint 21, on hold', '']
+    ].map(([id, subject, missing, next, stateId]) => ({ id, subject, missing, next, stateId: stateId || 'bl-r-' + id }));
+    const poker = [['Olivia Brandt', 8], ['Tom Achterberg', 8], ['Priya Raman', 5], ['Henrik Vogel', 8]]
+      .map(([name, vote]) => ({ name, vote: String(vote), initials: ini(name), avatar: 'display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 12px; font-size: 10px; font-weight: 700; background: ' + PEOPLE[name][0] + '; color: ' + PEOPLE[name][1] }));
+    const cards = ['1', '2', '3', '5', '8', '13', '?'].map((n) => ({ n, pressed: n === '8' ? 'true' : 'false' }));
+    const splitStories = [['Create the project folder from the template', 5], ['Keep the link when a folder is renamed', 5], ['Folder name follows the work item subject', 3]].map(([subject, points], i) => ({ subject, points: String(points), n: String(i + 1) }));
+    const dor = ['A clear subject and the user it is for', 'Acceptance criteria written on the work item', 'Estimated at 8 points or less', 'Dependencies known and planned', 'Designs attached when users see it', 'The project or epic it serves is set'];
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      lists, moveTargets, tree, tiles, refine, poker, cards, splitStories, dor,
+      navLinks: 'Overview=PfTeam.dc.html|Backlogs=OpBacklogs.dc.html|Sprints=PfSprints.dc.html|Boards=OpBoards.dc.html|Wiki=PfWaysOfWorkingLyon.dc.html',
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column',
+      cardHead: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px; white-space: nowrap',
+      viewBtn: "display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; border-radius: var(--sc-radius, 6px); font: 600 14px 'Fira Sans', sans-serif; background: transparent; color: #3d4047",
+      iconBtn: 'display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; color: #3d4047',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
   }
 }
 </script>

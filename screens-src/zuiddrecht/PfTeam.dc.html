@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: team page, Team Lyon</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-tm-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1528px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Overview" project="{{ name }}" kind="Scrum team" count="{{ itemCount }}" links="{{ navLinks }}" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1480px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">{{ name }}</h1>
+              <span title="Custom field Portfolio level" style="padding: 2px 10px; border-radius: 12px; background: #e3f1f3; color: #1d5e66; font-size: 13px; font-weight: 700">Scrum team</span>
+              <span style="padding: 2px 10px; border-radius: 12px; background: #f0f1f3; color: #3d4047; font-size: 13px; font-weight: 600">Long-lived, no finish date</span>
+              <span style="padding: 2px 10px; border-radius: 12px; background: #f0f1f3; color: #3d4047; font-size: 13px; font-weight: 600">{{ mix }}</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <a href="OpBoards.dc.html" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14M15 5v14"></path></svg>Sprint board</a>
+              <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Story</button>
+            </div>
+          </div>
+          <span style="color: #5e6168">{{ intro }}</span>
+        </section>
+
+        <!-- An Overview holds only widgets under its head (10 November 2026, ADR 0039). -->
+<dc-import name="OpWidgets" hint-size="0,0"></dc-import>
+        <div class="op-widgets" data-cols="10" data-store="op-team-{{ teamKey }}-layout" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 20px; align-items: start">
+          <section data-key="current_sprint" class="op-w" aria-labelledby="h-sprint" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-sprint" style="{{ h2 }}">{{ sprintName }}<span style="{{ pill }}">{{ sprintCount }}</span></h2><span style="font-size: 13px; color: #5e6168">{{ sprintMeta }}</span></div><a href="OpBoards.dc.html" style="{{ link }}">Sprint board</a></div>
+              <div style="padding: 10px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; color: #3d4047; font-size: 14px"><strong>Sprint goal:</strong> {{ goal }}</div>
+              <div style="display: grid; grid-template-columns: 76px 100px minmax(0, 1fr) 150px 140px 56px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Type</span><span>Subject</span><span>Status</span><span>Assignee</span><span style="text-align: right">Points</span></div>
+              <sc-for list="{{ sprint }}" as="w" hint-placeholder-count="6">
+                <div class="op-tm-row" style="display: grid; grid-template-columns: 76px 100px minmax(0, 1fr) 150px 140px 56px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                  <a href="{{ w.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ w.id }}</a>
+                  <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ w.typeColor }}">{{ w.type }}</span>
+                  <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ w.subject }}</span><span style="font-size: 12px; color: #5e6168">{{ w.from }}</span></span>
+                  <span style="display: inline-flex; align-items: center; gap: 8px"><span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ w.fill }}; box-shadow: 0 0 0 2px {{ w.ring }}"></span>{{ w.status }}</span>
+                  <span style="color: #3d4047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ w.assignee }}</span>
+                  <span style="justify-self: end; min-width: 30px; height: 26px; padding: 0 8px; box-sizing: border-box; border: 1px solid #d6d9de; border-radius: var(--sc-radius, 6px); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{ w.points }}</span>
+                </div>
+              </sc-for>
+              <div style="display: flex; justify-content: space-between; gap: 12px; padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168"><span>{{ sprintFooter }}</span><span style="font-weight: 600; color: {{ loadInk }}">{{ loadText }}</span></div>
+            </section>
+          <section data-key="team_members" class="op-w" aria-labelledby="h-members" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-members" style="{{ h2 }}">Members</h2><span style="font-size: 12px; color: #5e6168">Multidisciplinary: people join from their home team</span></div><span style="font-size: 13px; color: #5e6168">Hours this sprint</span></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{ members }}" as="m" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 10px; padding: 9px 20px; border-top: 1px solid #eef0f3"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; background: {{ m.bg }}; color: {{ m.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ m.initials }}</span><span style="flex: 1; display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><span style="font-size: 14px; font-weight: 600">{{ m.name }}</span><span style="font-size: 12px; color: #5e6168">{{ m.role }} · from <a href="PfResources.dc.html" style="color: var(--sc-link, #3669a5); text-decoration: none">{{ m.home }}</a></span></span><span style="font-size: 13px; font-weight: 600; color: {{ m.hoursInk }}">{{ m.hours }}</span></li></sc-for>
+              </ul>
+              <div style="padding: 10px 20px 14px; border-top: 1px solid #eef0f3"><button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add people from any team</button></div>
+            </section>
+          <section data-key="burndown" class="op-w" aria-labelledby="h-burn" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-burn" style="{{ h2 }}">Burndown, {{ sprintName }}</h2><span style="font-size: 13px; color: #5e6168">{{ burnNote }}</span></div>
+              <div style="padding: 0 20px 14px">
+                <svg viewBox="0 0 700 180" width="100%" height="180" role="img" aria-label="{{ burnLabel }}" style="display: block">
+                  <path d="M40 20H690M40 70H690M40 120H690M40 160H690" style="stroke: #eef0f3; stroke-width: 1"></path>
+                  <path d="M40 20L690 160" style="stroke: #828a95; stroke-width: 1.5; stroke-dasharray: 6 4"></path>
+                  <polyline points="{{ lastSprint }}" style="fill: none; stroke: #c9cdd3; stroke-width: 2"></polyline>
+                  <polyline points="{{ burn }}" style="fill: none; stroke: #3669a5; stroke-width: 3"></polyline>
+                  <text x="34" y="24" text-anchor="end" style="font: 11px 'Fira Sans', sans-serif; fill: #5e6168">{{ points }}</text>
+                  <text x="34" y="164" text-anchor="end" style="font: 11px 'Fira Sans', sans-serif; fill: #5e6168">0</text>
+                </svg>
+                <div style="display: flex; justify-content: space-between; padding-left: 40px; font-size: 12px; color: #5e6168"><span>12 Oct</span><span>14 Oct</span><span>16 Oct</span><span>19 Oct</span><span>21 Oct</span><span>23 Oct</span></div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 12px; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; height: 3px; background: #3669a5"></span>This sprint</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; height: 0; border-top: 2px dashed #828a95"></span>Ideal</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; height: 2px; background: #c9cdd3"></span>Sprint 20, for comparison</span></div>
+              </div>
+            </section>
+          <section data-key="velocity" class="op-w" aria-labelledby="h-vel" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-vel" style="{{ h2 }}">Velocity</h2><span style="font-size: 13px; color: #5e6168">Points done per sprint</span></div>
+              <div style="display: flex; align-items: flex-end; gap: 10px; height: 110px; padding: 0 20px 6px">
+                <sc-for list="{{ velocity }}" as="v" hint-placeholder-count="5"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%"><span style="font-size: 12px; font-weight: 700">{{ v.points }}</span><span style="{{ v.bar }}"></span><span style="font-size: 11px; color: #5e6168">{{ v.name }}</span></div></sc-for>
+              </div>
+              <div style="padding: 8px 20px 14px; font-size: 13px; color: #5e6168">{{ velocityNote }}</div>
+            </section>
+          <section data-key="sprint_backlog" class="op-w" aria-labelledby="h-backlog" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-backlog" style="{{ h2 }}">Team backlog<span style="{{ pill }}">{{ backlogCount }}</span></h2><span style="font-size: 13px; color: #5e6168">Ordered by the product owner. Stories come from the ART's features and from the projects the team delivers for.</span></div><a href="{{ backlogHref }}" style="{{ link }}">All backlogs</a></div>
+              <sc-for list="{{ backlog }}" as="w" hint-placeholder-count="5">
+                <div class="op-tm-row" style="display: grid; grid-template-columns: 22px 76px 100px minmax(0, 1fr) 90px 56px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                  <span style="font-size: 12px; font-weight: 700; color: #828a95">{{ w.rank }}</span>
+                  <a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ w.id }}</a>
+                  <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ w.typeColor }}">{{ w.type }}</span>
+                  <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ w.subject }}</span><span style="font-size: 12px; color: #5e6168">{{ w.from }}</span></span>
+                  <span style="font-size: 12px; font-weight: 700; color: {{ w.readyInk }}">{{ w.ready }}</span>
+                  <span style="justify-self: end; min-width: 30px; height: 26px; padding: 0 8px; box-sizing: border-box; border: 1px solid #d6d9de; border-radius: var(--sc-radius, 6px); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{ w.points }}</span>
+                </div>
+              </sc-for>
+            </section>
+          <section data-key="delivers_for" class="op-w" aria-labelledby="h-for" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-for" style="{{ h2 }}">Delivers for</h2></div>
+              <ul style="list-style: none; margin: 0; padding: 0 20px 14px; display: flex; flex-direction: column; gap: 8px">
+                <sc-for list="{{ deliversFor }}" as="d" hint-placeholder-count="2"><li style="display: flex; flex-direction: column; line-height: 1.3"><a href="{{ d.href }}" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ d.name }}</a><span style="font-size: 12px; color: #5e6168">{{ d.note }}</span></li></sc-for>
+              </ul>
+            </section>
+          <section data-key="impediments" class="op-w" aria-labelledby="h-imp" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-imp" style="{{ h2 }}">Impediments</h2><span style="font-size: 13px; color: #5e6168">{{ impNote }}</span></div>
+              <ul style="list-style: none; margin: 0; padding: 0 20px 14px; display: flex; flex-direction: column; gap: 10px">
+                <sc-for list="{{ impediments }}" as="m" hint-placeholder-count="2"><li style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span style="display: flex; justify-content: space-between; gap: 8px"><strong style="font-size: 14px">{{ m.text }}</strong><span style="{{ m.chip }}">{{ m.state }}</span></span><span style="font-size: 12px; color: #5e6168">{{ m.note }}</span></li></sc-for>
+              </ul>
+            </section>
+          <section data-key="coming_up" class="op-w" aria-labelledby="h-events" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-events" style="{{ h2 }}">Coming up</h2><a href="OpMeetings.dc.html" style="{{ link }}">Meetings</a></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{ events }}" as="e" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 12px; padding: 8px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><span style="flex: 1; font-weight: 600">{{ e.title }}</span><span style="font-size: 13px; color: #5e6168; white-space: nowrap">{{ e.when }}</span></li></sc-for>
+              </ul>
+            </section>
+        </div>
+        <dc-import name="OpOverviewWidgets" kinds="team" project="{{ name }}" status="On track" start="project_health" hint-size="100%,60px"></dc-import>
+
+        <section data-op-deps="" aria-label="Dependencies"></section>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"team":{"editor":"text","default":"lyon"},"$preview":{"width":1440,"height":1528}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The page of a long-lived Scrum team (ADR 0012): a subproject of its release train, with no finish date and no budget.
+    // It shows the current sprint with its goal, the burndown, the team backlog, members, velocity, who the team
+    // delivers for and the coming Scrum events. The team prop picks the team (lyon or core); PfTeamCore wraps this page.
+    const key = (this.props.team ?? 'lyon') === 'core' ? 'core' : 'lyon';
+    const TYPE = { FEATURE: '#538b28', 'USER STORY': '#1a67a3', TASK: '#08a5df', BUG: '#ab0000' };
+    const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'closed': ['#dee2e6', '#adb5bd'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
+    // People and their home team (the teams of Hours). A Scrum team is multidisciplinary: its members
+    // come from different home teams.
+    const P = { OB: ['Olivia Brandt', '#eaf0f7', '#234a78', 'Delivery'], TA: ['Tom Achterberg', '#e7f3ea', '#1e6b2a', 'Platform'], PR: ['Priya Raman', '#e8e6f6', '#4a3f8f', 'Platform'], LJ: ['Lars Jensen', '#f0f1f3', '#3d4047', 'Platform'], HV: ['Henrik Vogel', '#fcefe6', '#8a4a12', 'Web and UX'], JK: ['Jana Köhler', '#e3f1f3', '#1d5e66', 'Field and data'], NV: ['Nina Vogt', '#e7f3ea', '#1e6b2a', 'Platform'] };
+    const T = {
+      lyon: {
+        name: 'Team Lyon', method: 'Scrum', capacity: 24, velocity: [15, 18, 16, 17],
+        intro: 'Product owner Olivia Brandt. The team delivers the PM²-Agile project Northwind rollout Lyon and features of epic E-19 for the Workplace ART. It stays together after the rollout ends.',
+        goal: 'Lyon signs in through Keycloak and the project folders are linked before the review on 15 October.',
+        sprint: [['#58440', 'TASK', 'Send OIDC client settings to Lyon', 'in development', 'Tom Achterberg', 3, 'Northwind rollout Lyon'], ['#58390', 'FEATURE', 'Single sign-on through Keycloak', 'in review', 'Tom Achterberg', 8, 'Epic E-19, Workplace ART'], ['#58231', 'BUG', 'Gantt PDF export drops trailing columns', 'in development', 'Priya Raman', 5, 'Northwind rollout Lyon'], ['#58455', 'TASK', 'Prepare demo for Malmo Energi', 'new', 'Olivia Brandt', 2, 'Northwind rollout Lyon'], ['#58301', 'TASK', 'Quote for project lead training Kassel', 'needs clarification', 'Olivia Brandt', 1, 'Project lead training Kassel']],
+        burn: '40,20 105,20', last: '40,24 105,40 170,52 235,66 300,80 365,92 430,108 495,122 560,134 625,148 690,160',
+        backlog: [['#58521', 'USER STORY', 'Share the folder with the project members', 'Feature #58412', 'ready', 5], ['#58600', 'USER STORY', 'Site list for phase 3', 'Feature F-61', 'ready', 5], ['#58610', 'USER STORY', 'Link the mail archive from a work item', 'Feature F-63', 'refining', 8], ['#58102', 'BUG', 'Folder link breaks on rename', 'Northwind rollout Lyon', 'on hold', 3], ['#58441', 'TASK', 'Move kick-off to the afternoon', 'Northwind rollout Lyon', 'ready', 1]],
+        members: [['OB', 'Product owner', '24 h'], ['TA', 'Scrum master and developer', '62 h', true], ['PR', 'Developer', '22 h'], ['HV', 'UX designer', '16 h']],
+        deliversFor: [['Northwind rollout Lyon', 'PM²-Agile project, Executing, ends 2 November', 'OpProjectOverview.dc.html'], ['Epic E-19 Release 16.5', 'Through the Workplace ART, PI 26.4', 'PfPortfolioBacklogs.dc.html']],
+        events: [['Daily scrum', 'every day, 09:15'], ['Sprint review with Lyon', 'Thu 15 Oct, 14:00'], ['Sprint review and retrospective', 'Fri 23 Oct'], ['PI planning 27.1', '8 January']]
+      },
+      core: {
+        name: 'Team Core', method: 'Scrum', capacity: 24, velocity: [22, 25, 23, 24],
+        intro: 'Product owner Hauke Jessen, Scrum master Nina Vogt. The team builds the OpenProject product for the Workplace ART: Release 16.5 now, the agile roadmap items after it.',
+        goal: 'Board counts are right after a filter and the release notes for 16.5 are ready.',
+        sprint: [['#58488', 'FEATURE', 'Board counts after a filter', 'in development', 'Priya Raman', 8, 'Epic E-19, Workplace ART'], ['#58531', 'TASK', 'Fix the count query for filtered boards', 'in development', 'Priya Raman', 5, 'Feature #58488'], ['#58532', 'TASK', 'Regression tests for board filters', 'new', 'Lars Jensen', 3, 'Feature #58488'], ['#58471', 'TASK', 'Release notes for 16.5', 'in review', 'Olivia Brandt', 3, 'Epic E-19'], ['#58560', 'USER STORY', 'Burndown chart: data per day', 'in development', 'Lars Jensen', 5, 'Feature F-70'], ['#58561', 'USER STORY', 'Burndown chart: draw the chart', 'new', 'Lars Jensen', 3, 'Feature F-70']],
+        burn: '40,20 105,30', last: '40,20 105,34 170,40 235,56 300,70 365,86 430,96 495,112 560,126 625,140 690,152',
+        backlog: [['#58620', 'USER STORY', 'WIP limit per board column', 'Feature F-71', 'ready', 5], ['#58621', 'USER STORY', 'Show a column over its WIP limit', 'Feature F-71', 'ready', 3], ['#58630', 'USER STORY', 'Quick filters on agile boards', 'Feature F-72', 'refining', 8], ['#58502', 'FEATURE', 'Mail archive for work items', 'OpenProject product', 'refining', 13], ['#58640', 'TASK', 'Upgrade the test runners', 'Enabler', 'ready', 2]],
+        members: [['NV', 'Scrum master', '16 h'], ['PR', 'Developer', '20 h'], ['LJ', 'Developer', '64 h', true], ['JK', 'Data specialist', '12 h']],
+        deliversFor: [['The OpenProject product', 'Release 16.5 on 23 October, then 16.6', '#'], ['Epics E-19 and E-12', 'Through the Workplace ART, PI 26.4', 'PfPortfolioBacklogs.dc.html']],
+        events: [['Daily scrum', 'every day, 09:30'], ['Release 16.5', 'Fri 23 Oct'], ['Sprint review and retrospective', 'Fri 23 Oct'], ['PI planning 27.1', '8 January']]
+      }
+    }[key];
+    const sprint = T.sprint.map(([id, type, subject, status, assignee, points, from]) => ({ id, type, subject, assignee, points, from, typeColor: TYPE[type], status: status.charAt(0).toUpperCase() + status.slice(1), fill: STATUS[status][0], ring: STATUS[status][1], href: id === '#58412' ? 'OpWorkPackageSplit.dc.html' : '#' }));
+    const points = T.sprint.reduce((s, w) => s + w[5], 0), done = T.sprint.filter((w) => w[3] === 'closed').reduce((s, w) => s + w[5], 0);
+    const over = points > T.capacity;
+    const avg = Math.round(T.velocity.reduce((a, b) => a + b, 0) / T.velocity.length);
+    const READY = { ready: '#1e6b2a', refining: '#7a4f00', 'on hold': '#a30000' };
+    const backlog = T.backlog.map(([id, type, subject, from, ready, pts], i) => ({ rank: i + 1, id, type, subject, from, points: pts, ready: ready.charAt(0).toUpperCase() + ready.slice(1), readyInk: READY[ready], typeColor: TYPE[type] }));
+    const members = T.members.map(([k, role, hours, high]) => ({ name: P[k][0], initials: k, bg: P[k][1], ink: P[k][2], home: P[k][3], role, hours, hoursInk: high ? '#a30000' : '#1b1c1d' }));
+    const mix = members.length + ' people from ' + new Set(members.map((m) => m.home)).size + ' home teams';
+    const maxV = Math.max(...T.velocity, points);
+    const velocity = [...T.velocity.map((v, i) => ['S' + (17 + i), v, false]), ['S21', points, true]].map(([name, v, now]) => ({ name, points: now ? v + ' planned' : v,
+      bar: 'display: block; width: 100%; height: ' + Math.round(v / maxV * 70) + 'px; border-radius: 4px 4px 0 0; ' + (now ? 'background: repeating-linear-gradient(45deg, #eaf0f7, #eaf0f7 4px, #c9d9ec 4px, #c9d9ec 8px); border: 1px dashed #3669a5' : 'background: #3669a5') }));
+    const tiles = [
+      { label: 'Sprint 21', value: 'Day 1 of 10', sub: '12 to 23 October', ink: '#1b1c1d' },
+      { label: 'Planned', value: points + ' points', sub: done + ' done · capacity ' + T.capacity, ink: over ? '#a30000' : '#1b1c1d' },
+      { label: 'Velocity', value: String(avg), sub: 'average of the last 4 sprints', ink: '#1b1c1d' },
+      { label: 'Team backlog', value: String(backlog.length), sub: backlog.filter((b) => b.ready === 'Ready').length + ' ready for the next sprint', ink: '#1b1c1d' }
+    ];
+    const deliversFor = T.deliversFor.map(([name, note, href]) => ({ name, note, href }));
+    const events = T.events.map(([title, when]) => ({ title, when }));
+    const page = key === 'core' ? 'PfTeamCore.dc.html' : 'PfTeam.dc.html';
+    // Impediments: what blocks the team, owned by the Scrum master until it is gone.
+    const IMP = {
+      lyon: [['Lyon test realm not reachable from our network', 'Raised by Priya, 9 Oct · Tom asks Lyon IT for a VPN route', 'Open'], ['Redirect URIs for single sign-on not sent yet', 'Lyon sends them by Fri 16 Oct · waits for #58390', 'Open'], ['No meeting room for the review with Lyon', 'Booked Nextcloud Talk instead', 'Solved']],
+      core: [['Build pipeline takes 25 minutes', 'Retrospective action #58671 · Lars caches the test runners', 'Open'], ['Test data for 16.5 not refreshed', 'Refreshed by Jana on 8 Oct', 'Solved']]
+    }[key];
+    const IS = { Open: ['#fff4de', '#7a4f00'], Solved: ['#e7f3ea', '#1e6b2a'] };
+    const impediments = IMP.map(([text, note, state]) => ({ text, note, state, chip: 'flex: none; padding: 0 8px; border-radius: 9px; font-size: 12px; font-weight: 700; background: ' + IS[state][0] + '; color: ' + IS[state][1] }));
+    const impNote = IMP.filter((m) => m[2] === 'Open').length + ' open, owned by the Scrum master';
+    const btn ="display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      name: T.name, teamName: T.name, teamKey: key, method: T.method, mix, intro: T.intro, goal: T.goal, tiles, sprint, backlog, members, velocity, deliversFor, events, impediments, impNote,
+      sprintName: 'Sprint 21', sprintCount: sprint.length, sprintMeta: '12 to 23 October · ' + points + ' points planned against a capacity of ' + T.capacity,
+      sprintFooter: sprint.length + ' items, ' + done + ' of ' + points + ' points done', loadText: over ? (points - T.capacity) + ' points over capacity' : (T.capacity - points) + ' points of room', loadInk: over ? '#a30000' : '#1e6b2a',
+      points, burn: T.burn, lastSprint: T.last, burnNote: 'Day 1 of 10 · ' + (points - done) + ' points left',
+      burnLabel: 'Burndown of Sprint 21: ' + points + ' points planned, ' + (points - done) + ' left on day 1',
+      backlogCount: backlog.length, backlogHref: key === 'lyon' ? 'OpBacklogs.dc.html' : '#', itemCount: String(sprint.length + backlog.length),
+      velocityNote: 'Sprint 21 is planned at ' + points + ' points; the average is ' + avg + '.',
+      navLinks: 'Overview=' + page + '|Backlogs=' + (key === 'lyon' ? 'OpBacklogs.dc.html' : page) + '|Sprints=' + (key === 'core' ? 'PfSprintsCore.dc.html' : 'PfSprints.dc.html') + '|Boards=OpBoards.dc.html|Wiki=' + (key === 'core' ? 'PfWaysOfWorkingCore.dc.html' : 'PfWaysOfWorkingLyon.dc.html'),
+      crumb: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none',
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px; white-space: nowrap',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

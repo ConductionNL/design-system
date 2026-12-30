@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: all work items</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+.op-sv-row>*{flex:none}.op-sv-row::-webkit-scrollbar{display:none}
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-wi-row:hover{background:#fafbfc}
+.op-wi-toggle{cursor:pointer}
+.op-wi-toggle:hover{color:#1b1c1d}
+.op-wi-toggle:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-wi-toggle svg{transition:transform .15s}
+.op-wi-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.op-wi-fold{cursor:pointer}
+.op-wi-fold:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-wi-fold svg{transition:transform .15s}
+.op-wi-fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.op-sort{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;margin:-2px -4px;border:0;border-radius:4px;background:transparent;font:700 13px 'Fira Sans',sans-serif;color:#5e6168;cursor:pointer;white-space:nowrap}
+.op-sort:hover{color:#1b1c1d;background:#eceef1}
+.op-sort:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-sort svg{opacity:.35}
+th[aria-sort="ascending"] .op-sort,th[aria-sort="descending"] .op-sort{color:#1b1c1d}
+th[aria-sort="ascending"] .op-sort svg,th[aria-sort="descending"] .op-sort svg{opacity:1}
+th[aria-sort="descending"] .op-sort svg{transform:rotate(180deg)}
+.op-sv{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #d5d9de;border-radius:16px;background:#ffffff;font:700 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer}
+.op-sv span{font-size:12px;font-weight:700;padding:0 6px;border-radius:9px;background:#eef0f3;color:#3d4047}
+.op-sv[aria-pressed="true"]{background:#234a78;border-color:#234a78;color:#ffffff}
+.op-sv[aria-pressed="true"] span{background:rgba(255,255,255,0.2);color:#ffffff}
+.op-sv:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-sv-out{display:none !important}
+</style>
+<script>
+/* Saved views, in the Filter (8 November 2026), as on the work items of the European Commission: a view shows its own list (panel:<key>), one type
+   (type:<Type>), what is under one work item (under:<id>), or a set of work items (keys:<id,id>: the current sprint
+   or the current PI) in All open. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.op-sv');
+      if (!b) return;
+      // A view pressed again lets go: the list shows everything the Filter lets through (8 November 2026).
+      var again = b.getAttribute('aria-pressed') === 'true';
+      Array.prototype.forEach.call(document.querySelectorAll('.op-sv'), function (o) { o.setAttribute('aria-pressed', o === b && !again ? 'true' : 'false'); });
+      var v = again ? ['panel', 'open'] : b.dataset.view.split(':'), kind = v[0], arg = v[1];
+      var panel = kind === 'panel' ? arg : 'open';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-wi-panel]'), function (p) { p.style.display = p.dataset.wiPanel === panel ? 'flex' : 'none'; });
+      Array.prototype.forEach.call(document.querySelectorAll('tr.op-wi-row'), function (r) {
+        var out = kind === 'type' ? r.dataset.fType !== arg : kind === 'keys' ? arg.split(',').indexOf(r.dataset.key) === -1 : kind === 'under' ? !(r.dataset.key === arg || (' ' + (r.dataset.ancAll || '') + ' ').indexOf(' ' + arg + ' ') !== -1) : false;
+        r.classList.toggle('op-sv-out', out);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Work items: grouped by project, sort by any column, and fold.
+   - A column header sorts the rows, first ascending, then descending. Sorting keeps the hierarchy: the top rows of
+     each project are sorted and every work item stays under its parent (the last id in its data-path, always in the
+     same project), sorted among its siblings.
+   - The toggle in a project row folds that project; the chevron on a work item folds what is under it. */
+(function () {
+  var state = { grouped: true, key: '', dir: 1 };
+  function rowsOf(body) { return Array.prototype.slice.call(body.querySelectorAll('tr.op-wi-row')); }
+  function parentOf(r) { var p = r.dataset.path ? r.dataset.path.split(' ') : []; return p.length ? p[p.length - 1] : ''; }
+  function val(r, key) { var v = r.getAttribute('data-s-' + key) || ''; return /^-?\d+(\.\d+)?$/.test(v) ? +v : v.toLowerCase(); }
+  function cmp(a, b) {
+    if (!state.key) return +a.dataset.i - +b.dataset.i;
+    var x = val(a, state.key), y = val(b, state.key);
+    if (typeof x !== typeof y) { x = String(x); y = String(y); }
+    var c = x < y ? -1 : x > y ? 1 : 0;
+    return c * state.dir || +a.dataset.i - +b.dataset.i;
+  }
+  function hidden(body, r) {
+    if (state.grouped) {
+      var g = body.querySelector('.op-wi-toggle[data-group="' + r.dataset.group + '"]');
+      if (g && g.getAttribute('aria-expanded') === 'false') return true;
+    }
+    return (r.dataset.path ? r.dataset.path.split(' ') : []).some(function (p) {
+      var f = body.querySelector('.op-wi-fold[data-id="' + p + '"]');
+      return f && f.getAttribute('aria-expanded') === 'false';
+    });
+  }
+  function render(body) {
+    var rows = rowsOf(body), heads = Array.prototype.slice.call(body.querySelectorAll('tr.op-wi-ghead'));
+    if (!body.dataset.numbered) { rows.forEach(function (r, i) { r.dataset.i = i; }); body.dataset.numbered = '1'; }
+    // A parent counts only within the same project: the group a row sits in.
+    var inGroup = function (r, key) { return rows.some(function (p) { return p.dataset.key === key && p.dataset.group === r.dataset.group; }); };
+    var isTop = function (r) { return !inGroup(r, parentOf(r)); };
+    function add(r) { body.appendChild(r); rows.filter(function (c) { return c.dataset.group === r.dataset.group && !isTop(c) && parentOf(c) === r.dataset.key; }).sort(cmp).forEach(add); }
+    heads.forEach(function (h) { body.appendChild(h); rows.filter(function (r) { return r.dataset.group === h.dataset.group && isTop(r); }).sort(cmp).forEach(add); });
+    Array.prototype.forEach.call(body.querySelectorAll('tr.op-wi-foot'), function (f) { body.appendChild(f); });
+    rows.forEach(function (r) { r.style.display = hidden(body, r) ? 'none' : ''; });
+  }
+  function renderAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('tbody.op-wi-body'), render);
+    Array.prototype.forEach.call(document.querySelectorAll('th[data-sort]'), function (th) {
+      th.setAttribute('aria-sort', th.dataset.sort === state.key ? (state.dir > 0 ? 'ascending' : 'descending') : 'none');
+    });
+  }
+  // Moving work items (op-twin.js, 12 November 2026) calls this after it changed a row's place.
+  window.opWiRender = renderAll;
+  function start() {
+    (function wait() { if (document.querySelector('tbody.op-wi-body')) renderAll(); else setTimeout(wait, 50); })();
+    document.addEventListener('click', function (e) {
+      var s = e.target.closest('.op-sort');
+      if (s) {
+        var key = s.closest('th').dataset.sort;
+        if (state.key === key) state.dir = -state.dir; else { state.key = key; state.dir = 1; }
+        renderAll();
+        return;
+      }
+      var t = e.target.closest('.op-wi-toggle, .op-wi-fold');
+      if (!t) return;
+      t.setAttribute('aria-expanded', t.getAttribute('aria-expanded') !== 'true' ? 'true' : 'false');
+      render(t.closest('tbody'));
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 3114px">
+  <dc-import name="OpHeader" current="Work items" hint-size="100%,68px"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work items</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <button type="button" style="{{ btnSecondary }}">Export</button>
+          <button type="button" style="{{ btnPrimary }}">New work item</button>
+        </div>
+      </div>
+      <span style="color: #5e6168; max-width: 920px">All work items across all your projects.</span>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+      <form role="search" style="flex: 0 1 360px; min-width: 220px; position: relative">
+        <label for="wi-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search work items</label>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg>
+        <input id="wi-search" type="search" placeholder="Search by ID, subject or person" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+      </form>
+      <dc-import name="OpFilter" align="left" views="{{ savedViews }}" facets="Type=Goal,Key result,Request,Epic,Capability,Feature,User story,Milestone,Deliverable,Task,Bug,Impediment,Retro action,Risk,Issue,Decision,Change request,Service request|Status=All open@state,!Closed@state,New,In development,In review,On hold,Needs clarification|Priority=High,Normal|Start date=Started,This week,Later,No start date" hint-size="96px,40px"></dc-import>
+    </div>
+
+    <sc-for list="{{ views }}" as="v" hint-placeholder-count="4">
+      <div data-wi-panel="{{ v.key }}" style="display: {{ v.display }}; flex-direction: column; gap: 14px">
+        <section aria-label="{{ v.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); display: flex; flex-direction: column; overflow: hidden">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+            <thead>
+              <tr style="background: #fafbfc; color: #5e6168; font-size: 13px; text-align: left">
+                <sc-for list="{{ cols }}" as="c" hint-placeholder-count="7"><th scope="col" data-sort="{{ c.key }}" aria-sort="none" style="{{ c.thStyle }}"><button type="button" class="op-sort" aria-label="Sort by {{ c.label }}">{{ c.label }}<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 14l5-5 5 5z"></path></svg></button></th></sc-for>
+              </tr>
+            </thead>
+            <tbody class="op-wi-body">
+              <sc-for list="{{ v.groups }}" as="g" hint-placeholder-count="3">
+                <tr class="op-wi-ghead" data-group="{{ g.key }}" style="border-top: 1px solid #e4e6ea; background: #f5f6f8">
+                  <td style="padding: 7px 10px 7px 20px"><a href="{{ g.href }}" style="{{ link }}">{{ g.id }}</a></td>
+                  <th scope="rowgroup" colspan="7" style="padding: 7px 20px 7px 10px; text-align: left; font-weight: 400"><span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px"><button type="button" class="op-wi-toggle" aria-expanded="true" data-group="{{ g.key }}" aria-label="Fold or unfold {{ g.title }}, {{ g.count }} work items" style="flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><a href="{{ g.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none">{{ g.title }}</a> <span style="color: #5e6168">{{ g.line }}</span></span></th>
+                </tr>
+                <sc-for list="{{ g.rows }}" as="w" hint-placeholder-count="3">
+                  <tr class="op-wi-row" data-filter-row data-f-type="{{ w.typeName }}" data-f-status="{{ w.status }}" data-f-state="{{ w.state }}" data-f-priority="{{ w.prioName }}" data-f-start-date="{{ w.startGroup }}" data-group="{{ g.key }}" data-path="{{ w.path }}" data-anc-all="{{ w.ancAll }}" data-key="{{ w.key }}" data-s-id="{{ w.sId }}" data-s-subject="{{ w.subject }}" data-s-type="{{ w.typeRank }}" data-s-status="{{ w.statusRank }}" data-s-assignee="{{ w.assignee }}" data-s-priority="{{ w.prioRank }}" data-s-start="{{ w.startSort }}" data-s-due="{{ w.dueSort }}" style="border-top: 1px solid #eef0f3">
+                    <td style="padding: 7px 10px 7px 20px; white-space: nowrap"><a href="{{ w.href }}" style="{{ link }}">{{ w.idLabel }}</a></td>
+                    <td style="{{ w.subjectCell }}"><span style="display: flex; align-items: center; gap: 4px; min-width: 0"><sc-if value="{{ w.hasKids }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-wi-fold" data-id="{{ w.key }}" aria-expanded="true" aria-label="{{ w.foldLabel }}" style="flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></sc-if><sc-if value="{{ w.spacer }}" hint-placeholder-val="{{ false }}"><span style="flex: none; width: 22px"></span></sc-if><a href="{{ w.href }}" title="{{ w.subject }}" style="color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ w.subject }}</a><sc-if value="{{ w.from }}" hint-placeholder-val="{{ false }}"><span title="In another project" style="flex: none; margin-left: 6px; padding: 0 7px; border-radius: 8px; background: #f0f1f3; color: #5e6168; font-size: 11px; font-weight: 600; white-space: nowrap">{{ w.from }}</span></sc-if></span></td>
+                    <td style="padding: 7px 10px; white-space: nowrap; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ w.typeColor }}">{{ w.type }}</td>
+                    <td style="padding: 7px 10px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 9px; height: 9px; border-radius: 50%; background: {{ w.ring }}"></span><span data-wi="{{ w.key }}" data-wi-field="status">{{ w.status }}</span></span></td>
+                    <td style="padding: 7px 10px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span title="{{ w.assignee }}" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ w.initials }}</span>{{ w.assignee }}</span></td>
+                    <td style="padding: 7px 10px; white-space: nowrap; font-weight: {{ w.prioWeight }}">{{ w.priority }}</td>
+                    <td style="padding: 7px 10px; white-space: nowrap; color: {{ w.startColor }}">{{ w.startLabel }}</td>
+                    <td style="padding: 7px 20px 7px 10px; white-space: nowrap; color: {{ w.dueColor }}; font-weight: {{ w.dueWeight }}">{{ w.dueLabel }}</td>
+                  </tr>
+                </sc-for>
+              </sc-for>
+              <tr class="op-wi-foot" style="border-top: 1px solid #e4e6ea; background: #fafbfc"><td style="padding: 7px 10px 7px 20px"></td><td colspan="7" style="padding: 7px 20px 7px 10px; color: #3d4047">{{ v.footer }}</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3114}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Work items, from the global menu: every open work item across projects and portfolios, with its status. The
+    // portfolio items (goals and key results in the portfolio, epics in its trains, labelled by value stream) come first, with the project
+    // work under them; work that belongs to no portfolio item follows per project. The tabs filter and list flat.
+    // Today is Monday 12 October (day 12); due days count in October, 32 and up is November.
+    // Every type with an ID is a work item (Administration, Work item types): the same colours as there.
+    const KEY_PREFIX = { EPIC: 'E', FEATURE: 'F', 'USER STORY': 'US', TASK: 'T', BUG: 'B', MILESTONE: 'M', DELIVERABLE: 'DL', IMPEDIMENT: 'IM', 'RETRO ACTION': 'RA', 'SERVICE REQUEST': 'SD', REQUEST: 'REQ', CAPABILITY: 'C', RISK: 'R', ISSUE: 'I', DECISION: 'D', 'CHANGE REQUEST': 'CR', 'SPRINT CHANGE': 'SC' };
+    const TYPE = { GOAL: '#6b3fa0', 'KEY RESULT': '#8a63c4', REQUEST: '#7a6a58', EPIC: '#005b77', CAPABILITY: '#2b4c7e', FEATURE: '#538b28', 'USER STORY': '#1a67a3', MILESTONE: '#2f9e44', DELIVERABLE: '#c98a12', BUG: '#ab0000', TASK: '#08a5df',
+      IMPEDIMENT: '#d9480f', 'RETRO ACTION': '#4a3f8f', RISK: '#e8a33d', ISSUE: '#cc0000', DECISION: '#3d4047', 'CHANGE REQUEST': '#6b5fc7', 'SERVICE REQUEST': '#0082c9' };
+    const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'], 'closed': ['#e9ecef', '#adb5bd'] };
+    // Every type of the registry has a colour (12 November 2026).
+    Object.entries({ 'SERVICE REQUEST': '#0082c9', IMPEDIMENT: '#d9480f', 'RETRO ACTION': '#4a3f8f', RISK: '#b5700b', ISSUE: '#cc0000', DECISION: '#3d4047', 'CHANGE REQUEST': '#6b5fc7', MANDATE: '#2b4c7e', 'SPRINT CHANGE': '#6b3fa0' }).forEach(([k, v]) => { if (!TYPE[k]) TYPE[k] = v; });
+    const ORDER = ['new', 'in development', 'in review', 'on hold', 'needs clarification', 'closed'];
+    // [name, initials, colour, link, ID, label, way of working, portfolio]: the project row says what it is, as on the
+    // work items of the European Commission. The IDs are those of Projects and Portfolios.
+    const PROJECTS = {
+      DSH: ['Digital Schleswig-Holstein', 'DS', '#6b3fa0', 'PfPortfolioPage.dc.html', '#1', 'Portfolio', 'SAFe', ''],
+      DW: ['Workplace solution train', 'ST', '#2b4c7e', 'PfSolutionTrain.dc.html', '#30', 'Solution train', 'SAFe', 'Digital Schleswig-Holstein'],
+      CSV: ['Citizen ART', 'CA', '#2e7d5b', '#', '#33', 'Release train', 'SAFe', 'Digital Schleswig-Holstein'],
+      GI: ['Grid ART', 'GA', '#1d6f7a', '#', '#34', 'Release train', 'SAFe', 'Digital Schleswig-Holstein'],
+      NRL: ['Northwind rollout Lyon', 'NR', '#234a78', 'OpWorkPackages.dc.html', '#41', 'Project', 'PM²-Agile', 'Customer rollouts'],
+      OC: ['OpenProject core', 'OC', '#3d4047', '#', '#44', 'Project', 'Scrum', 'Product'],
+      NN: ['Netzausbau Nord', 'NN', '#005b77', '#', '#42', 'Project', 'Agifall', 'Customer rollouts'],
+      PLT: ['Project lead training Kassel', 'PT', '#c98a12', '#', '#46', 'Project', 'Waterfall', 'Internal'],
+      WK: ['Website relaunch Kiel', 'WK', '#6b3fa0', '#', '#47', 'Project', 'Scrum', 'Customer rollouts'],
+      BF: ['Citizen portal Flensburg', 'BF', '#2e7d5b', '#', '#48', 'Project', 'Scrum', 'Customer rollouts'],
+      WART: ['Workplace ART', 'WA', '#6b3fa0', 'PfReleaseTrain.dc.html', '#31', 'Release train', 'SAFe', 'Digital Schleswig-Holstein'],
+      DCM: ['Data centre move Kiel', 'DC', '#c98a12', 'PfProgramme.dc.html', '#21', 'Program', 'Waterfall', 'Digital Schleswig-Holstein'],
+      RAM: ['Records archive migration', 'RA', '#7a6a58', 'PfProjectPm2.dc.html', '#22', 'Project', 'PM²', 'Digital Schleswig-Holstein'],
+      SDK: ['Service desk', 'SD', '#0082c9', 'PfServiceDesk.dc.html', '#570', 'Project', 'Kanban', ''],
+      // Added from the registry, 12 November 2026.
+      CR: ['Customer rollouts', 'CR', '#3d4047', '#', '#2', 'Portfolio', 'Mixed', ''],
+      PRD: ['Product', 'PR', '#3d4047', '#', '#3', 'Portfolio', 'Scrum', ''],
+      INT: ['Internal', 'IN', '#3d4047', '#', '#4', 'Portfolio', 'Waterfall', ''],
+      IA: ['Identity ART', 'IA', '#3d4047', '#', '#32', 'Release train', 'SAFe', 'Digital Schleswig-Holstein'],
+      MEP: ['Malmo Energi pilot', 'ME', '#3d4047', '#', '#43', 'Project', 'Waterfall', 'Customer rollouts'],
+      GX: ['Gantt export rewrite', 'GX', '#3d4047', '#', '#45', 'Subproject', 'Scrum', 'Product'],
+      SMK: ['Server migration Kiel', 'SM', '#3d4047', '#', '#51', 'Project', 'Waterfall', 'Digital Schleswig-Holstein'],
+      NM: ['Network migration', 'NM', '#3d4047', '#', '#52', 'Project', 'Waterfall', 'Digital Schleswig-Holstein'],
+      SI: ['Scanning and indexing', 'SI', '#3d4047', '#', '#53', 'Subproject', 'PM²', 'Digital Schleswig-Holstein'],
+      AT: ['Archive system tender', 'AT', '#3d4047', '#', '#54', 'Subproject', 'Waterfall', 'Digital Schleswig-Holstein'],
+      TLY: ['Team Lyon', 'TL', '#3d4047', '#', '#61', 'Scrum team', 'Scrum', 'Digital Schleswig-Holstein'],
+      TCO: ['Team Core', 'TC', '#3d4047', '#', '#62', 'Scrum team', 'Scrum', 'Digital Schleswig-Holstein'],
+      TID: ['Team Identity', 'TI', '#3d4047', '#', '#63', 'Scrum team', 'Scrum', 'Digital Schleswig-Holstein'],
+      TKI: ['Team Kiel', 'TK', '#3d4047', '#', '#64', 'Scrum team', 'Kanban', 'Digital Schleswig-Holstein'],
+      TFL: ['Team Flensburg', 'TF', '#3d4047', '#', '#65', 'Scrum team', 'Scrum', 'Digital Schleswig-Holstein'],
+      TFI: ['Team Field', 'TF', '#3d4047', '#', '#66', 'Scrum team', 'Scrum', 'Digital Schleswig-Holstein'],
+      TGI: ['Team GIS', 'TG', '#3d4047', '#', '#67', 'Scrum team', 'Kanban', 'Digital Schleswig-Holstein'],
+      GP: ['Gina\'s project', 'GP', '#3d4047', '#', '#742', 'Simple project', 'Task list', '']
+    };
+    const NP = Object.keys(PROJECTS).length;
+    const TODAY = 12, ME = 'Olivia Brandt';
+    const LEN = { EPIC: 42, CAPABILITY: 35, FEATURE: 14, 'USER STORY': 7, TASK: 4, BUG: 3, DELIVERABLE: 21, REQUEST: 10, 'SERVICE REQUEST': 2, IMPEDIMENT: 2, 'RETRO ACTION': 10, 'CHANGE REQUEST': 7, MILESTONE: 0, ISSUE: 5 };
+    const dayLabel = (d) => d <= 0 ? (30 + d) + ' Sep' : d <= 31 ? d + ' Oct' : d <= 61 ? (d - 31) + ' Nov' : (d - 61) + ' Dec';
+    const startOf = (type, day) => {
+      if (day === null || LEN[type] === undefined) return { startLabel: 'no date', startSort: 999, startGroup: 'No start date', startColor: '#5e6168' };
+      const d = day - LEN[type];
+      return { startLabel: dayLabel(d), startSort: d, startGroup: d <= TODAY ? 'Started' : d <= 16 ? 'This week' : 'Later', startColor: '#1b1c1d' };
+    };
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    // [project, id, type, subject, status, assignee, priority, due day (null: no date), due label, parent]
+    // From the registry of projects and work items (op-registry.js), 12 November 2026: every work item, 244.
+    const items = [
+      ['DSH', 'G-1', 'GOAL', 'Digital sovereignty', 'in development', 'Anke Petersen', 'high', null, '2026 to 2027', ''],
+      ['DSH', 'G-2', 'GOAL', 'Citizens online first', 'in development', 'Jens Hansen', 'high', null, '2026 to 2027', ''],
+      ['DSH', 'G-3', 'GOAL', 'Grid ready for 2030', 'in development', 'Maren Clausen', 'normal', null, '2026 to 2030', ''],
+      ['DSH', 'G-4', 'GOAL', 'Work smarter with less', 'new', 'Anke Petersen', 'normal', null, '2026 to 2027', ''],
+      ['CR', 'G-5', 'GOAL', 'Ten customer rollouts live in 2026', 'in development', ME, 'normal', null, '2026', ''],
+      ['INT', 'G-6', 'GOAL', 'Every project lead trained', 'on hold', 'Henrik Vogel', 'normal', null, '2026', ''],
+      ['DSH', 'KR-1.1', 'KEY RESULT', '2,000 civil servants on the open workplace', 'in development', ME, 'normal', null, 'Jun 2027', 'G-1'],
+      ['DSH', 'KR-1.2', 'KEY RESULT', 'No new proprietary licences in 2026', 'in development', 'Anke Petersen', 'normal', null, 'Dec 2026', 'G-1'],
+      ['DSH', 'KR-2.1', 'KEY RESULT', '80 % of services online', 'in development', 'Jens Hansen', 'normal', null, 'Dec 2026', 'G-2'],
+      ['DSH', 'KR-2.2', 'KEY RESULT', 'One sign-on for staff of all 11 districts', 'on hold', 'Jens Hansen', 'normal', null, 'Mar 2027', 'G-2'],
+      ['DSH', 'KR-3.1', 'KEY RESULT', '5 districts surveyed', 'in development', 'Jana Köhler', 'normal', null, 'Jun 2027', 'G-3'],
+      ['DSH', 'KR-3.2', 'KEY RESULT', 'Outage map public', 'in development', 'Maren Clausen', 'normal', null, 'Dec 2026', 'G-3'],
+      ['DSH', 'KR-4.1', 'KEY RESULT', 'Find any document in under 30 seconds', 'new', 'Anke Petersen', 'normal', null, 'Dec 2027', 'G-4'],
+      ['DSH', 'KR-4.2', 'KEY RESULT', 'Accessible forms in every service', 'new', 'Anke Petersen', 'normal', null, '2027', 'G-4'],
+      ['CR', 'KR-5.1', 'KEY RESULT', 'Ten rollouts live', 'in development', ME, 'normal', null, '2026', 'G-5'],
+      ['INT', 'KR-6.1', 'KEY RESULT', 'Project leads certified', 'on hold', 'Henrik Vogel', 'normal', null, '', 'G-6'],
+      ['DSH', 'REQ-5', 'REQUEST', 'Chat app for the districts', 'new', 'Jens Hansen', 'normal', -90, '2 Jul', ''],
+      ['CR', 'REQ-6', 'REQUEST', 'Website relaunch Kiel', 'closed', ME, 'normal', -47, '14 Aug', ''],
+      ['CR', 'REQ-8', 'REQUEST', 'Malmo Energi pilot', 'in review', ME, 'normal', null, '', ''],
+      ['DSH', 'REQ-9', 'REQUEST', 'Book appointments online', 'in review', 'Jens Hansen', 'high', null, 'Board, 19 Oct', ''],
+      ['DSH', 'REQ-10', 'REQUEST', 'Public outage map', 'in review', 'Maren Clausen', 'normal', null, '', ''],
+      ['DSH', 'REQ-11', 'REQUEST', 'Find any document in under 30 seconds', 'new', 'Anke Petersen', 'normal', null, '', ''],
+      ['CR', 'REQ-12', 'REQUEST', 'Grid portal for Stadtwerke Kassel', 'new', 'Jana Köhler', 'normal', null, '', ''],
+      ['OC', 'E-12', 'EPIC', 'Gantt export rewrite', 'closed', 'Priya Raman', 'normal', null, 'PI 26.3', ''],
+      ['CSV', 'E-14', 'EPIC', 'Search on the Kiel website', 'closed', 'Jana Köhler', 'normal', null, 'PI 26.3', 'KR-2.1'],
+      ['WART', 'E-19', 'EPIC', 'Release 16.5: one sign-on and project folders', 'in development', ME, 'high', 23, '23 Oct', 'KR-1.1'],
+      ['CSV', 'E-20', 'EPIC', 'Citizen portal relaunch', 'in development', 'Henrik Vogel', 'high', 51, '20 Nov', 'KR-2.1'],
+      ['GI', 'E-21', 'EPIC', 'Netzausbau phase 1', 'in development', 'Jana Köhler', 'high', 30, '30 Oct', 'KR-3.1'],
+      ['DW', 'E-22', 'EPIC', 'Nextcloud folders for every project', 'new', ME, 'normal', null, 'PI 27.1', 'KR-1.1'],
+      ['IA', 'E-24', 'EPIC', 'Federated sign-on for all 11 districts', 'in development', 'Anke Petersen', 'normal', null, 'PI 27.1', 'KR-2.2'],
+      ['DSH', 'E-26', 'EPIC', 'Grid outage map', 'in development', 'Jana Köhler', 'normal', null, 'PI 26.4', ''],
+      ['GI', 'E-27', 'EPIC', 'Cable data platform', 'in development', 'Jana Köhler', 'normal', null, 'PI 27.1', 'KR-3.2'],
+      ['DSH', 'E-28', 'EPIC', 'Federated sign-on for all municipalities', 'in development', 'Lars Jensen', 'normal', null, 'PI 26.4', ''],
+      ['CSV', 'E-29', 'EPIC', 'Accessible forms toolkit', 'in development', 'Henrik Vogel', 'normal', null, 'PI 27.1', 'KR-4.2'],
+      ['DSH', 'E-31', 'EPIC', 'AI search across projects', 'new', '', 'normal', null, '', ''],
+      ['DSH', 'E-33', 'EPIC', 'Video meetings in the workplace', 'new', '', 'normal', null, '', ''],
+      ['DSH', 'E-34', 'EPIC', 'Offline mobile app', 'in review', '', 'normal', null, '', ''],
+      ['DSH', 'E-35', 'EPIC', 'Citizen app for permits', 'new', 'Jens Hansen', 'normal', null, '–', ''],
+      ['CSV', 'E-36', 'EPIC', 'New website for Kiel', 'in development', 'Jana Köhler', 'normal', 45, '14 Nov', 'KR-2.1'],
+      ['NRL', 'E-990', 'EPIC', 'Release 16.5 scope', 'in review', ME, 'normal', 23, '23 Oct', 'E-19'],
+      ['DW', 'C-4', 'CAPABILITY', 'One sign-on', 'in development', 'Maren Clausen', 'high', 37, '6 Nov', 'E-19'],
+      ['DW', 'C-5', 'CAPABILITY', 'Project folders that follow the project', 'closed', '', 'normal', 23, 'I1', 'E-19'],
+      ['DW', 'C-6', 'CAPABILITY', 'Federated sign-on for all 11 districts', 'closed', '', 'normal', 51, 'I3', 'E-24'],
+      ['DW', 'C-7', 'CAPABILITY', 'Shared audit log for both products', 'closed', '', 'normal', 65, 'I4', 'E-24'],
+      ['DW', 'C-8', 'CAPABILITY', 'Mail archive linked to work items', 'closed', '', 'normal', 79, 'I5', 'E-22'],
+      ['TFL', 'F-26', 'FEATURE', 'Book appointments online', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TFL', 'F-27', 'FEATURE', 'Citizen account on the portal', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TFL', 'F-28', 'FEATURE', 'Forms in plain language', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TFL', 'F-29', 'FEATURE', 'Status of a request', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TFI', 'F-30', 'FEATURE', 'Field reports on the tablet', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TFI', 'F-31', 'FEATURE', 'Grid map for the crews', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TFI', 'F-32', 'FEATURE', 'Outage notices', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TFI', 'F-33', 'FEATURE', 'Spare parts per site', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TID', 'F-34', 'FEATURE', 'Single sign-on for the portal', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TID', 'F-35', 'FEATURE', 'Roles from the directory', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TID', 'F-36', 'FEATURE', 'Two factors for administrators', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TID', 'F-37', 'FEATURE', 'Leavers lose access the same day', 'new', '', 'normal', null, 'PI 26.4', ''],
+      ['TLY', 'F-61', 'FEATURE', 'Phase 3 sites', 'new', ME, 'normal', 51, 'I3', 'E-19'],
+      ['TLY', 'F-63', 'FEATURE', 'Mail archive link', 'new', 'Tom Achterberg', 'normal', 65, 'I4', 'E-22'],
+      ['TLY', 'F-64', 'FEATURE', 'Hardening', 'new', 'Tom Achterberg', 'normal', 79, 'I5', 'E-19'],
+      ['TCO', 'F-70', 'FEATURE', 'Burndown chart in Backlogs', 'in development', 'Lars Jensen', 'normal', 51, 'I3', 'E-19'],
+      ['TCO', 'F-71', 'FEATURE', 'WIP limits on boards', 'new', 'Priya Raman', 'normal', 65, 'I4', 'E-19'],
+      ['TCO', 'F-72', 'FEATURE', 'Quick filters for boards', 'new', 'Priya Raman', 'normal', 79, 'I5', 'E-19'],
+      ['TCO', 'F-73', 'FEATURE', 'Audit trail in Backlogs', 'new', 'Lars Jensen', 'normal', 79, 'I5', 'E-24'],
+      ['TID', 'F-80', 'FEATURE', 'Realm template', 'closed', 'Lars Jensen', 'normal', 23, 'I1', 'C-4'],
+      ['TID', 'F-81', 'FEATURE', 'District realms for C-4', 'in development', 'Aylin Demir', 'normal', 37, 'I2', 'C-4'],
+      ['TID', 'F-82', 'FEATURE', 'Realms, districts 1 to 4', 'in development', 'Lars Jensen', 'normal', 51, 'I3', 'C-6'],
+      ['TID', 'F-83', 'FEATURE', 'Realms, districts 5 to 8', 'new', 'Aylin Demir', 'normal', 65, 'I4', 'C-6'],
+      ['TID', 'F-84', 'FEATURE', 'Realms, districts 9 to 11', 'new', 'Aylin Demir', 'normal', 79, 'I5', 'C-6'],
+      ['TCO', 'F-85', 'FEATURE', 'Audit log format', 'needs clarification', 'Lars Jensen', 'normal', 65, 'I4', 'C-7'],
+      ['TID', 'F-86', 'FEATURE', 'Audit log retention', 'new', 'Lars Jensen', 'normal', 65, 'I4', 'C-7'],
+      ['TLY', 'F-87', 'FEATURE', 'Project folder templates', 'new', 'Tom Achterberg', 'normal', null, 'PI 27.1', 'E-22'],
+      ['TCO', 'F-88', 'FEATURE', 'Folder permissions in sync', 'new', 'Priya Raman', 'normal', null, 'PI 27.1', 'E-22'],
+      ['TFL', 'F-90', 'FEATURE', 'Forms toolkit', 'new', 'Henrik Vogel', 'normal', 51, 'I3', 'E-29'],
+      ['TFL', 'F-91', 'FEATURE', 'Beta feedback', 'new', 'Henrik Vogel', 'normal', 65, 'I4', 'E-20'],
+      ['WK', 'F-101', 'FEATURE', 'New search on the homepage', 'in development', 'Jana Köhler', 'normal', 28, '28 Oct', 'E-36'],
+      ['TGI', 'F-110', 'FEATURE', 'Outage map, first cut', 'in development', 'Jana Köhler', 'normal', 37, 'I2', 'E-26'],
+      ['TGI', 'F-111', 'FEATURE', 'Cable data import', 'on hold', 'Jana Köhler', 'normal', 65, 'I4', 'E-27'],
+      ['TID', 'F-118', 'FEATURE', 'Keycloak 26 upgrade', 'closed', 'Aylin Demir', 'normal', null, 'PI 26.3', 'C-4'],
+      ['TID', 'F-120', 'FEATURE', 'Federation with the district Keycloaks', 'in development', 'Lars Jensen', 'normal', 51, 'I3', 'E-28'],
+      ['TID', 'F-121', 'FEATURE', 'Role mapping per district', 'in development', 'Aylin Demir', 'normal', 37, 'I2', 'E-28'],
+      ['TID', 'F-122', 'FEATURE', 'Login audit trail', 'new', 'Aylin Demir', 'normal', 65, 'I4', 'E-28'],
+      ['TID', 'F-123', 'FEATURE', 'Self-service account recovery', 'new', 'Aylin Demir', 'normal', null, 'PI 27.1', 'E-28'],
+      ['TID', 'F-124', 'FEATURE', 'Single logout', 'new', 'Aylin Demir', 'normal', null, 'PI 27.1', 'E-28'],
+      ['TKI', 'F-140', 'FEATURE', 'Content migration 2', 'new', 'Jana Köhler', 'normal', 51, 'I3', 'E-36'],
+      ['TKI', 'F-141', 'FEATURE', 'Accessibility pass', 'new', 'Jana Köhler', 'normal', 65, 'I4', 'E-36'],
+      ['TKI', 'F-142', 'FEATURE', 'Launch', 'new', 'Jana Köhler', 'normal', 79, 'I5', 'E-36'],
+      ['TFI', 'F-150', 'FEATURE', 'Survey district 5', 'new', 'Jana Köhler', 'normal', 51, 'I3', 'E-21'],
+      ['TFI', 'F-151', 'FEATURE', 'Route planning', 'new', 'Jana Köhler', 'normal', 65, 'I4', 'E-21'],
+      ['TFI', 'F-152', 'FEATURE', 'Permits', 'new', 'Jana Köhler', 'normal', 79, 'I5', 'E-21'],
+      ['NRL', 'F-390', 'FEATURE', 'Single sign-on through Keycloak', 'in review', 'Tom Achterberg', 'normal', 37, '6 Nov', 'E-990'],
+      ['NRL', 'F-412', 'FEATURE', 'Link Nextcloud project folders on rollout', 'new', 'Tom Achterberg', 'normal', 30, '30 Oct', 'E-990'],
+      ['OC', 'F-502', 'FEATURE', 'Mail archive for work items', 'new', 'Tom Achterberg', 'high', 51, '20 Nov', ''],
+      ['NN', 'US-190', 'USER STORY', 'Rebuild list for district 3', 'closed', 'Jana Köhler', 'normal', null, '', 'E-21'],
+      ['NN', 'US-191', 'USER STORY', 'Rebuild list for district 4', 'in development', 'Jana Köhler', 'normal', null, '', 'E-21'],
+      ['TLY', 'US-362', 'USER STORY', 'Site list for phase 2 with dates', 'closed', ME, 'normal', null, '', 'F-412'],
+      ['TLY', 'US-371', 'USER STORY', 'Folder link for every site', 'in development', 'Tom Achterberg', 'normal', null, '', 'F-412'],
+      ['TLY', 'US-378', 'USER STORY', 'Keycloak test realm for Lyon', 'closed', 'Tom Achterberg', 'normal', null, '', 'F-390'],
+      ['TLY', 'US-410', 'USER STORY', 'Keycloak client in the test environment', 'closed', 'Tom Achterberg', 'normal', null, '', 'F-390'],
+      ['TLY', 'US-415', 'USER STORY', 'Sign in through Keycloak behind a feature flag', 'closed', 'Tom Achterberg', 'normal', null, '', 'F-390'],
+      ['TLY', 'US-418', 'USER STORY', 'Groups synchronised from Keycloak', 'closed', 'Priya Raman', 'normal', null, '', 'F-390'],
+      ['TLY', 'US-421', 'USER STORY', 'Sign out of every app at once', 'new', 'Tom Achterberg', 'normal', null, '', 'F-390'],
+      ['NRL', 'US-521', 'USER STORY', 'Share the folder with the project members', 'new', 'Henrik Vogel', 'normal', null, 'Sprint 22', 'F-412'],
+      ['TCO', 'US-531', 'USER STORY', 'Count query for filtered boards', 'in development', 'Priya Raman', 'normal', null, '', 'B-488'],
+      ['TCO', 'US-561', 'USER STORY', 'Burndown chart: draw the chart', 'new', 'Lars Jensen', 'normal', null, '', 'F-70'],
+      ['TLY', 'US-600', 'USER STORY', 'Site list for phase 3', 'new', ME, 'normal', null, '', 'F-61'],
+      ['TLY', 'US-601', 'USER STORY', 'Folder sharing for the phase 3 sites', 'new', 'Henrik Vogel', 'normal', null, '', 'F-61'],
+      ['TLY', 'US-610', 'USER STORY', 'Link the mail archive from a work item', 'new', 'Priya Raman', 'normal', null, '', 'F-63'],
+      ['TLY', 'US-611', 'USER STORY', 'Search the mail archive from OpenProject', 'new', 'Tom Achterberg', 'normal', null, '', 'F-63'],
+      ['TLY', 'US-615', 'USER STORY', 'Load test the Lyon realm', 'new', 'Tom Achterberg', 'normal', null, '', 'F-64'],
+      ['TLY', 'US-620', 'USER STORY', 'WIP limit per board column', 'new', '', 'normal', null, '', 'F-71'],
+      ['TCO', 'US-621', 'USER STORY', 'Show a column over its WIP limit', 'new', 'Priya Raman', 'normal', null, '', 'F-71'],
+      ['TCO', 'US-630', 'USER STORY', 'Quick filters on agile boards', 'new', 'Priya Raman', 'normal', null, '', 'F-72'],
+      ['TLY', 'US-662', 'USER STORY', 'Go-live date on the project overview', 'new', 'Tom Achterberg', 'normal', null, '', ''],
+      ['TLY', 'US-663', 'USER STORY', 'Folder per site without a network share', 'new', 'Priya Raman', 'normal', null, '', 'F-412'],
+      ['TLY', 'US-672', 'USER STORY', 'Show in the user list who signs in through Keycloak', 'new', 'Maren Clausen', 'normal', null, '', 'F-390'],
+      ['TLY', 'US-690', 'USER STORY', 'Folder link per site', 'new', 'Tom Achterberg', 'normal', null, '', 'F-412'],
+      ['TLY', 'US-691', 'USER STORY', 'Folder link survives a rename', 'new', 'Priya Raman', 'normal', null, '', 'F-412'],
+      ['TLY', 'US-692', 'USER STORY', 'Share the folder with partners outside Lyon', 'new', 'Henrik Vogel', 'normal', null, '', 'F-412'],
+      ['WART', 'M-90', 'MILESTONE', 'System demo, iteration I1', 'new', 'Tom Achterberg', 'normal', 23, 'Fri 23 Oct', ''],
+      ['RAM', 'M-130', 'MILESTONE', 'Gate: ready for executing', 'new', 'Petra Lange', 'high', 61, 'Mon 30 Nov', ''],
+      ['RAM', 'M-131', 'MILESTONE', 'Tender closes', 'new', 'Petra Lange', 'normal', 61, 'Mon 30 Nov', ''],
+      ['DCM', 'M-200', 'MILESTONE', 'End stage assessment, Server migration Kiel', 'new', 'Bernd Krüger', 'high', 43, 'Thu 12 Nov', ''],
+      ['DCM', 'M-205', 'MILESTONE', 'Design stage ends, Network migration', 'new', 'Bernd Krüger', 'normal', 35, 'Wed 4 Nov', ''],
+      ['NN', 'M-215', 'MILESTONE', 'Phase 1 report delivered', 'new', 'Jana Köhler', 'high', 30, 'Fri 30 Oct', 'E-21'],
+      ['NRL', 'M-460', 'MILESTONE', 'Go-live Lyon phase 2', 'new', ME, 'high', 33, 'Mon 2 Nov', ''],
+      ['OC', 'M-995', 'MILESTONE', 'Release 16.5', 'new', 'Tom Achterberg', 'high', 23, 'Fri 23 Oct', 'E-19'],
+      ['SMK', 'DL-3.1', 'DELIVERABLE', 'Racks and power in hall B', 'closed', 'Sven Möller', 'normal', 1, '1 Oct', ''],
+      ['DCM', 'DL-3.2', 'DELIVERABLE', 'Network core and uplinks, hall B', 'in development', 'Bernd Krüger', 'high', 30, '30 Oct', ''],
+      ['SMK', 'DL-3.3', 'DELIVERABLE', 'Storage arrays installed and tested', 'closed', 'Petra Lange', 'normal', 37, '6 Nov', ''],
+      ['SMK', 'DL-3.4', 'DELIVERABLE', 'Security accreditation of the hall', 'closed', 'Bernd Krüger', 'normal', 12, '12 Oct', ''],
+      ['NRL', 'DL-350', 'DELIVERABLE', 'Rollout plan phase 2', 'in review', ME, 'normal', 16, 'Fri 16 Oct', ''],
+      ['BF', 'B-12', 'BUG', 'Login fails on mobile Safari', 'in review', 'Tom Achterberg', 'high', 20, '20 Oct', 'E-20'],
+      ['NRL', 'B-102', 'BUG', 'Folder link breaks on rename', 'on hold', 'Priya Raman', 'normal', null, '', 'F-412'],
+      ['NN', 'B-199', 'BUG', 'Map export misses the cable layer', 'needs clarification', 'Priya Raman', 'normal', 9, '9 Oct, 3 days late', 'E-21'],
+      ['NRL', 'B-231', 'BUG', 'Gantt PDF export drops trailing columns', 'in development', 'Priya Raman', 'high', 14, 'Wed 14 Oct', ''],
+      ['BF', 'B-240', 'BUG', 'Booking form loses input on back', 'in development', 'Henrik Vogel', 'normal', null, '', 'E-20'],
+      ['TLY', 'B-391', 'BUG', 'Single sign-on fails after the realm import', 'new', 'Tom Achterberg', 'normal', null, '', 'F-390'],
+      ['TLY', 'B-392', 'BUG', 'Logout does not end the Nextcloud session', 'new', 'Lars Jensen', 'normal', null, '', 'F-390'],
+      ['OC', 'B-488', 'BUG', 'Board column counts are wrong after a filter', 'in development', 'Priya Raman', 'normal', 21, '21 Oct', 'E-19'],
+      ['OC', 'B-811', 'BUG', 'Token logged in debug mode', 'closed', 'Priya Raman', 'normal', null, '', ''],
+      ['WK', 'T-1', 'TASK', 'Set up the backlog with the first sprint', 'closed', 'Henrik Vogel', 'normal', null, '', ''],
+      ['WK', 'T-4', 'TASK', 'Make a content inventory of the current site', 'new', 'Jana Köhler', 'normal', null, '', ''],
+      ['PLT', 'T-8', 'TASK', 'Send the training agenda to Kassel', 'closed', ME, 'normal', 6, '6 Oct', ''],
+      ['PLT', 'T-11', 'TASK', 'Book training rooms in Kassel', 'on hold', ME, 'normal', null, '', ''],
+      ['BF', 'T-20', 'TASK', 'Accessibility audit report', 'on hold', 'Priya Raman', 'normal', null, '', 'E-20'],
+      ['SI', 'T-104', 'TASK', 'Scanning batch 3, land registry files', 'in development', 'Petra Lange', 'normal', null, '', ''],
+      ['WK', 'T-105', 'TASK', 'Content migration, part 2', 'new', ME, 'normal', 15, 'Thu 15 Oct', 'E-36'],
+      ['WK', 'T-110', 'TASK', 'Page templates', 'in development', 'Jana Köhler', 'normal', null, '', 'E-36'],
+      ['AT', 'T-120', 'TASK', 'Tender evaluation criteria', 'in review', 'Petra Lange', 'normal', null, '', ''],
+      ['NN', 'T-188', 'TASK', 'Field survey, district 3', 'closed', 'Jana Köhler', 'normal', 2, '2 Oct', 'E-21'],
+      ['NN', 'T-204', 'TASK', 'Field survey, district 4', 'in development', 'Jana Köhler', 'normal', 23, '23 Oct', 'E-21'],
+      ['NN', 'T-210', 'TASK', 'Draft the phase 1 report', 'new', 'Jana Köhler', 'high', 30, '30 Oct', 'E-21'],
+      ['SMK', 'T-230', 'TASK', 'Security accreditation of the hall', 'new', 'Bernd Krüger', 'normal', null, '', 'DL-3.4'],
+      ['PLT', 'T-301', 'TASK', 'Quote for project lead training Kassel', 'needs clarification', ME, 'normal', 16, 'Fri 16 Oct', ''],
+      ['NRL', 'T-384', 'TASK', 'Keycloak test realm for Lyon', 'closed', 'Tom Achterberg', 'normal', 9, '9 Oct', 'F-390'],
+      ['NRL', 'T-440', 'TASK', 'Send OIDC client settings to Lyon', 'in development', 'Tom Achterberg', 'normal', 16, 'Fri 16 Oct', 'F-390'],
+      ['NRL', 'T-441', 'TASK', 'Move kick-off to the afternoon', 'new', ME, 'normal', null, '', ''],
+      ['NRL', 'T-455', 'TASK', 'Prepare demo for Malmo Energi', 'new', ME, 'high', 13, 'Tue 13 Oct', ''],
+      ['OC', 'T-470', 'TASK', 'Release notes link to the wrong version', 'closed', 'Priya Raman', 'normal', 8, '8 Oct', 'E-19'],
+      ['OC', 'T-471', 'TASK', 'Release notes for 16.5', 'in review', ME, 'normal', 22, '22 Oct', 'E-19'],
+      ['OC', 'T-520', 'TASK', 'Review the 16.5 scope at the release review', 'new', 'Hauke Jessen', 'normal', null, '', 'E-990'],
+      ['TCO', 'T-532', 'TASK', 'Regression tests for board filters', 'new', 'Lars Jensen', 'normal', null, '', 'B-488'],
+      ['TCO', 'T-545', 'TASK', 'Release notes for 16.5, first draft', 'in review', 'Lars Jensen', 'normal', null, '', 'T-471'],
+      ['TLY', 'T-602', 'TASK', 'Kick-off invitations for phase 3', 'new', ME, 'normal', null, '', 'F-61'],
+      ['TLY', 'T-603', 'TASK', 'Training slot for the Lyon administrators', 'new', 'Priya Raman', 'normal', null, '', 'F-61'],
+      ['TLY', 'T-616', 'TASK', 'Hand phase 2 over to operations', 'new', ME, 'normal', null, '', ''],
+      ['TLY', 'T-650', 'TASK', 'Go-live checklist for Lyon', 'new', ME, 'normal', null, '', ''],
+      ['TLY', 'T-651', 'TASK', 'Hypercare rota for the go-live week', 'new', 'Tom Achterberg', 'normal', null, '', ''],
+      ['NRL', 'T-664', 'TASK', 'Confirm the afternoon kick-off with Marc Dubois', 'new', ME, 'normal', null, '', 'T-441'],
+      ['TCO', 'T-673', 'TASK', 'Release notes say what changes for Team Lyon', 'new', 'Jonas Weber', 'normal', null, '', 'T-471'],
+      ['GP', 'T-901', 'TASK', 'Book the venue for the team day', 'closed', ME, 'normal', 35, '4 Nov', ''],
+      ['GP', 'T-902', 'TASK', 'Write the agenda', 'in development', ME, 'normal', 44, '13 Nov', ''],
+      ['GP', 'T-903', 'TASK', 'Send the invitations', 'new', ME, 'normal', 46, '15 Nov', ''],
+      ['GP', 'T-904', 'TASK', 'Order lunch for 24 people', 'new', ME, 'normal', 53, '22 Nov', ''],
+      ['GP', 'T-905', 'TASK', 'Plan the afternoon workshop', 'new', ME, 'normal', 55, '24 Nov', ''],
+      ['GP', 'T-906', 'TASK', 'Collect feedback after the day', 'new', ME, 'normal', 71, '10 Dec', ''],
+      ['SMK', 'T-4210', 'TASK', 'Network core and uplinks, hall B', 'in development', 'Bernd Krüger', 'normal', null, '', 'DL-3.2'],
+      ['SI', 'R-1', 'RISK', 'Scanning costs more per page than planned', 'closed', 'Petra Lange', 'normal', null, 'closed', ''],
+      ['AT', 'R-2', 'RISK', 'The tender gets no compliant bid', 'in development', 'Timo Wulf', 'normal', 61, '30 Nov', ''],
+      ['DSH', 'R-3', 'RISK', 'Server migration Kiel ends stage 3 18 days late', 'in development', 'Bernd Krüger', 'normal', 43, '12 Nov', ''],
+      ['DSH', 'R-4', 'RISK', 'Citizen services spends past its guardrail in PI 27.1', 'in development', 'Jens Hansen', 'normal', null, 'PI 27.1', ''],
+      ['TID', 'R-5', 'RISK', 'District Keycloaks run different versions', 'in development', 'Lars Jensen', 'normal', null, '', ''],
+      ['SMK', 'R-9', 'RISK', 'Accreditation rules change in 2027', 'closed', 'Maren Clausen', 'normal', null, 'Jan', ''],
+      ['SMK', 'R-10', 'RISK', 'Power upgrade in hall B not ready', 'in development', 'Sven Möller', 'normal', null, 'closed', ''],
+      ['NM', 'R-11', 'RISK', 'Switches arrive after the migration window', 'in development', 'Sven Möller', 'normal', 30, '30 Oct', ''],
+      ['DCM', 'R-12', 'RISK', 'Service owners not available for test weekends', 'in development', 'Bernd Krüger', 'high', null, 'review 5 Nov', ''],
+      ['NRL', 'R-14', 'RISK', 'Keycloak realm for Lyon not ready before go-live', 'in development', 'Tom Achterberg', 'normal', 20, '20 Oct', ''],
+      ['NN', 'R-17', 'RISK', 'Owner of the cable data unclear', 'new', 'Jana Köhler', 'normal', null, '', ''],
+      ['AT', 'R-21', 'RISK', 'Archive vendor cannot meet the tender date', 'on hold', 'Petra Lange', 'normal', null, '', ''],
+      ['PLT', 'R-302', 'RISK', 'Trainers for Kassel booked twice', 'closed', ME, 'normal', null, '', ''],
+      ['OC', 'R-321', 'RISK', 'Release 16.5 scope too large for the PI', 'in review', 'Hauke Jessen', 'normal', null, '', ''],
+      ['NN', 'R-350', 'RISK', 'Cable layer data incomplete in the north', 'in development', 'Jana Köhler', 'normal', null, '', ''],
+      ['SI', 'I-1', 'ISSUE', 'Scanner driver crashed on A3 sheets', 'closed', 'Petra Lange', 'normal', null, '', ''],
+      ['SI', 'I-2', 'ISSUE', 'Scanning pilot costs € 0.12 more per page', 'in development', 'Petra Lange', 'high', -2, '28 Sep', ''],
+      ['RAM', 'I-3', 'ISSUE', 'Personal data in old files not tagged', 'needs clarification', 'Petra Lange', 'high', 20, '20 Oct', ''],
+      ['SMK', 'I-4', 'ISSUE', 'Cooling in hall B below spec at full load', 'in development', 'Bernd Krüger', 'normal', null, '', ''],
+      ['NM', 'I-5', 'ISSUE', 'Four switches for the network core delayed by the supplier', 'in development', 'Sven Möller', 'high', 2, '2 Oct', ''],
+      ['WK', 'D-1', 'DECISION', 'Sprints of two weeks, the first from Monday 12 October', 'closed', 'Henrik Vogel', 'normal', 9, '9 Oct', ''],
+      ['WK', 'D-2', 'DECISION', 'The site meets WCAG 2.2 AA; every story is tested for it', 'closed', 'Henrik Vogel', 'normal', 9, '9 Oct', ''],
+      ['NRL', 'D-4', 'DECISION', 'Go-live stays on Monday 2 November', 'closed', ME, 'normal', 12, '12 Oct', ''],
+      ['NRL', 'D-5', 'DECISION', 'The kick-off moves to the afternoon, 14:00', 'closed', ME, 'normal', 12, '12 Oct', ''],
+      ['BF', 'D-7', 'DECISION', 'Login on mobile Safari moves to sprint 4, at the top of the backlog', 'closed', 'Henrik Vogel', 'normal', 8, '8 Oct', ''],
+      ['AT', 'D-8', 'DECISION', 'EU tender instead of a framework contract', 'closed', 'Steering committee', 'normal', 188, '6 Apr', ''],
+      ['SI', 'D-9', 'DECISION', 'Destroy paper after 6 months, not 12', 'closed', 'Steering committee', 'normal', 2, '2 Oct', ''],
+      ['RAM', 'D-10', 'DECISION', 'Gate Ready for executing', 'in review', 'Steering committee', 'normal', 61, '30 Nov', ''],
+      ['SMK', 'D-11', 'DECISION', 'Authorise stage 3, Build', 'closed', 'Project board', 'normal', -28, '2 Sep', ''],
+      ['DCM', 'D-12', 'DECISION', 'Migrate per service group over weekends', 'in review', 'Bernd Krüger', 'normal', null, 'Board, 12 Nov', ''],
+      ['SMK', 'D-13', 'DECISION', 'Exception plan for stage 3', 'in review', 'Project board', 'normal', 43, '12 Nov', ''],
+      ['BF', 'D-14', 'DECISION', 'Appointment booking goes live with the sprint 4 release', 'closed', 'Henrik Vogel', 'normal', 8, '8 Oct', ''],
+      ['SI', 'CR-5', 'CHANGE REQUEST', 'Extend the scanning pilot by two weeks', 'closed', 'Petra Lange', 'normal', 1, '1 Oct', ''],
+      ['SI', 'CR-6', 'CHANGE REQUEST', 'Extra scanning shift from December', 'in review', 'Petra Lange', 'normal', null, 'Gate, 30 Nov', ''],
+      ['SMK', 'CR-7', 'CHANGE REQUEST', 'Stage 3 of Server migration Kiel ends 18 days later', 'in review', 'Bernd Krüger', 'normal', null, '', ''],
+      ['NRL', 'CR-8', 'CHANGE REQUEST', 'Extra acceptance week', 'closed', '', 'normal', -21, '9 Sep', ''],
+      ['PLT', 'CR-9', 'CHANGE REQUEST', 'A second trainer', 'new', '', 'normal', -8, '22 Sep', ''],
+      ['SMK', 'CR-10', 'CHANGE REQUEST', 'Licences moved to 2027', 'closed', '', 'normal', 1, '1 Oct', ''],
+      ['NM', 'CR-11', 'CHANGE REQUEST', 'Network hardware price rise', 'closed', '', 'normal', 14, '14 Oct', ''],
+      ['NRL', 'CR-12', 'CHANGE REQUEST', 'Keep the Lyon mail archive on their own server', 'in review', ME, 'normal', null, '', ''],
+      ['NM', 'CR-13', 'CHANGE REQUEST', 'Add the DNS migration to stage 4', 'closed', 'Jens Hansen', 'normal', null, '', ''],
+      ['NRL', 'CR-14', 'CHANGE REQUEST', 'Add the Gantt export fix to Release 16.5', 'closed', ME, 'normal', null, '', ''],
+      ['SI', 'CR-15', 'CHANGE REQUEST', 'More scanning capacity', 'new', 'Petra Lange', 'normal', null, 'Gate, 30 Nov', ''],
+      ['NRL', 'IM-680', 'IMPEDIMENT', 'Lyon test realm not reachable from our network', 'in development', 'Tom Achterberg', 'high', 16, 'Fri 16 Oct', ''],
+      ['TCO', 'RA-548', 'RETRO ACTION', 'Pair on performance work', 'closed', 'Lars Jensen', 'normal', null, '', ''],
+      ['TLY', 'RA-560', 'RETRO ACTION', 'Split stories before planning', 'closed', 'Tom Achterberg', 'normal', null, '', ''],
+      ['TCO', 'RA-575', 'RETRO ACTION', 'Test exports with real data', 'in development', 'Priya Raman', 'normal', null, '', ''],
+      ['TLY', 'RA-595', 'RETRO ACTION', 'Invite Lyon to the review every sprint', 'closed', ME, 'normal', null, '', ''],
+      ['TCO', 'RA-598', 'RETRO ACTION', 'Release checklist in the wiki', 'closed', 'Hauke Jessen', 'normal', null, '', ''],
+      ['TLY', 'RA-640', 'RETRO ACTION', 'No meetings on Friday afternoon', 'closed', ME, 'normal', null, '', ''],
+      ['TLY', 'RA-660', 'RETRO ACTION', 'Henrik joins refinement every Wednesday', 'closed', ME, 'normal', null, '', ''],
+      ['NRL', 'RA-661', 'RETRO ACTION', 'Split stories above 8 points before planning', 'in development', 'Tom Achterberg', 'normal', null, 'Sprint 21', ''],
+      ['TCO', 'RA-670', 'RETRO ACTION', 'Ask the Identity ART at the ART sync, not by mail', 'closed', 'Nina Vogt', 'normal', null, '', ''],
+      ['TCO', 'RA-671', 'RETRO ACTION', 'Cache the test runners in the pipeline', 'new', 'Lars Jensen', 'normal', null, '', ''],
+      ['SDK', 'SD-201', 'SERVICE REQUEST', 'Reset two-factor login for a district coordinator', 'closed', 'Priya Raman', 'normal', 7, '7 Oct', ''],
+      ['SDK', 'SD-205', 'SERVICE REQUEST', 'Reset two-factor for a field engineer', 'new', '', 'high', null, '', ''],
+      ['SDK', 'SD-206', 'SERVICE REQUEST', 'Room booking for the Kassel training', 'in development', ME, 'normal', null, '', ''],
+      ['SDK', 'SD-207', 'SERVICE REQUEST', 'Dark mode for OpenProject', 'new', ME, 'normal', null, '', ''],
+      ['SDK', 'SD-208', 'SERVICE REQUEST', 'Online appointment booking for all districts', 'in review', 'Jens Hansen', 'normal', null, '', ''],
+      ['SDK', 'SD-209', 'SERVICE REQUEST', 'VPN access for two new colleagues', 'new', 'Priya Raman', 'normal', 15, 'Thu 15 Oct', ''],
+      ['SDK', 'SD-210', 'SERVICE REQUEST', 'Sign in with the state account for Nextcloud', 'in review', 'Lars Jensen', 'high', null, '', ''],
+      ['SDK', 'SD-211', 'SERVICE REQUEST', 'New project area for the citizen portal 2027', 'in review', ME, 'normal', null, '', ''],
+      ['SDK', 'SD-212', 'SERVICE REQUEST', 'Gantt PDF misses the last weeks', 'in development', 'Priya Raman', 'normal', null, '', ''],
+      ['SDK', 'SD-213', 'SERVICE REQUEST', 'Access to OpenProject for the new district coordinator', 'in review', '', 'normal', null, '', ''],
+      ['SDK', 'SD-214', 'SERVICE REQUEST', 'Cannot open project folder after rename', 'in development', 'Priya Raman', 'normal', 14, 'Wed 14 Oct', ''],
+      ['DCM', 'M-7', 'MANDATE', 'Backup site Flensburg', 'new', 'Bernd Krüger', 'normal', null, '', '']
+    ].map(([project, id, type, subject, status, assignee, priority, day, dueLabel, parent]) => {
+      // Every work item has a letter (ADR 0035, 8 November 2026): the type's prefix and its number; # is for projects
+      // and teams only. OpenProject's own number stays underneath as the row's key.
+      const closed = status === 'closed';
+      const overdue = !closed && day !== null && day < TODAY;
+      const soon = !closed && day !== null && day >= TODAY && day <= 16;
+      return {
+        project, id, key: String(id), parent: String(parent), idLabel: typeof id === 'number' ? (KEY_PREFIX[type] || 'T') + '-' + (id % 1000) : id, type, subject,
+        status: status.charAt(0).toUpperCase() + status.slice(1), statusKey: status, assignee, priority, day,
+        dueLabel: dueLabel || 'no date', overdue, soon, closed,
+        // Start date (9 November 2026): from the due date back by the usual length of its type; goals, key results,
+        // risks, decisions and items without a due date have none. Today is day 12.
+        ...startOf(type, day), state: closed ? 'Closed' : 'All open', mine: assignee === ME, initials: ini(assignee),
+        projectName: PROJECTS[project][0], projectBg: PROJECTS[project][2],
+        typeColor: TYPE[type], fill: STATUS[status][0], ring: STATUS[status][1], prioWeight: priority === 'high' ? 600 : 400,
+        // Sort values for the column headers: numbers before portfolio ids, types top-down, high priority first,
+        // no due date last.
+        sId: typeof id === 'number' ? String(id).padStart(8, '0') : id, typeRank: Object.keys(TYPE).indexOf(type), statusRank: ORDER.indexOf(status),
+        prioRank: priority === 'high' ? 0 : 1, dueSort: day === null ? 999 : day,
+        // Values for the funnel Filter.
+        typeName: type.charAt(0) + type.slice(1).toLowerCase(), prioName: priority === 'high' ? 'High' : 'Normal',
+        dueColor: overdue ? '#ab0000' : (soon ? '#7a4f00' : (day === null ? '#5e6168' : '#1b1c1d')), dueWeight: overdue || soon ? 600 : 400,
+        href: id === 'F-412' ? 'OpWorkPackageSplit.dc.html' : id === 'G-1' ? 'PfPortfolioGoalFull.dc.html' : '#'
+      };
+    });
+    // Grouped by project, top down (8 November 2026): each work item sits one step further in under its parent, also
+    // when that parent is in another project, so a chain reads Goal, key result, epic, feature, task. A chain sits in
+    // the project of its top; a work item from another project shows that project's name. data-path holds the
+    // ancestors shown above it.
+    const byKey = Object.fromEntries(items.map((w) => [w.key, w]));
+    const ancestorsIn = (w) => { const out = []; let p = w.parent; while (p && byKey[p] && byKey[p].project === w.project) { out.unshift(p); p = byKey[p].parent; } return out; };
+    // Work in a project of no portfolio (8 November 2026) gathers last under Uncategorized, a group like a
+    // portfolio's; each of its rows names its project.
+    const loose = (k) => !PROJECTS[k][7] && PROJECTS[k][5] !== 'Portfolio';
+    const groupsOf = (rows) => Object.keys(PROJECTS).map((k) => {
+      const shown = new Set(rows.map((w) => w.key));
+      const kids = (w) => rows.filter((c) => c.parent === w.key);
+      const walkIn = (w) => [w, ...kids(w).flatMap(walkIn)];
+      const tops = rows.filter((w) => w.project === k && !shown.has(w.parent));
+      const inProj = tops.flatMap(walkIn);
+      const above = (w) => { const out = []; for (let p = w.parent; p && shown.has(p); p = byKey[p].parent) out.unshift(p); return out; };
+      const list = inProj.map((w) => {
+        const path = above(w), n = kids(w).length;
+        const all = []; for (let p = w.parent; p && byKey[p]; p = byKey[p].parent) all.push(p);
+        // Where a project has parents, every row without children keeps the room of a chevron, so names line up.
+        return { ...w, from: w.project !== k || loose(k) ? PROJECTS[w.project][0] : '', path: path.join(' '), ancAll: all.join(' '), hasKids: n > 0, spacer: false, foldLabel: 'Fold ' + w.idLabel,
+          // A chevron starts where its siblings' text starts, and its children's text starts 16 px past its own (42 px a level).
+          subjectCell: 'padding: 7px 10px 7px ' + (10 + path.length * 42) + 'px; max-width: 460px' };
+      });
+      const [title, , , href, id, label, way, portfolio] = PROJECTS[k];
+      return { key: k, title, href, id, count: list.length, rows: list, line: '· ' + label + ' · ' + way + (portfolio ? ' · portfolio ' + portfolio : '') };
+    }).filter((g) => g.count).reduce((out, g) => {
+      if (!loose(g.key)) return out.concat([g]);
+      let u = out.find((x) => x.key === 'UNC');
+      if (!u) { u = { key: 'UNC', title: 'Uncategorized', href: '#', id: '', count: 0, rows: [], line: '· not in a portfolio' }; out.push(u); }
+      u.rows = u.rows.concat(g.rows.map((w) => ({ ...w, group: 'UNC' }))); u.count = u.rows.length; return out;
+    }, []).sort((a, b) => (a.key === 'UNC') - (b.key === 'UNC'));
+    const view = (key, label, rows, footer) => ({ key, label, footer, groups: groupsOf(rows), display: key === 'open' ? 'flex' : 'none' });
+    const open = items.filter((w) => !w.closed), nClosed = items.length - open.length;
+    const mine = open.filter((w) => w.mine), soon = items.filter((w) => w.soon), late = items.filter((w) => w.overdue);
+    const views = [
+      view('open', 'All open', items, 'Showing ' + open.length + ' open work items in ' + NP + ' projects and portfolios (Closed in the Filter adds ' + nClosed + ' closed ones), top down: goals, key results, epics, features and tasks, each child one step in under its parent.'),
+      view('mine', 'Assigned to me', mine, mine.length + ' work items assigned to Olivia Brandt'),
+      view('week', 'Due this week', soon, soon.length + ' work items due from Monday 12 to Friday 16 October'),
+      view('late', 'Overdue', late, late.length + ' work item past its due date')
+    ];
+    const inReview = open.filter((w) => w.statusKey === 'in review').length;
+    // Insights, behind the sparkle next to the title: each tile is a fact from this list plus advice generated by AI.
+    const tiles = [
+      { label: 'Open work items', value: String(open.length), sub: 'in ' + NP + ' projects and portfolios', ink: '#1b1c1d', advice: 'OpenProject core holds the most open work ahead of Release 16.5 on 23 October. Move what 16.5 does not need to the next release, so the release scope is clear.', action: 'Open OpenProject core', href: '#' },
+      { label: 'Due this week', value: String(soon.length), sub: '12 to 16 October', ink: '#7a4f00', advice: 'Two of these are yours: the Malmo Energi demo on Tuesday and the Kassel quote on Friday. The quote waits for the customer, so ask today rather than on Friday.', action: 'Show my items due this week', href: '#' },
+      { label: 'Overdue', value: String(late.length), sub: '#61199 in Netzausbau Nord', ink: '#a30000', advice: '#61199 is late in a project that is already at risk, with its phase 1 report due on 30 October. Ask Jana Köhler for a new date or a smaller scope.', action: 'Open #61199', href: '#' },
+      { label: 'In review', value: String(inReview), sub: 'waiting for a reviewer', ink: '#1b1c1d', advice: 'Reviews wait on the same few people. Name a second reviewer in Team Core so Release 16.5 is not held up by one person.', action: 'Filter on In review', href: '#' }
+    ];
+    // Saved views, as pills with their count like the EC's: four lists of their own, and three that show a part of
+    // All open (one type, or what is under one epic).
+    const under = (k) => open.filter((w) => { for (let p = w.parent; p && byKey[p]; p = byKey[p].parent) if (p === k) return true; return false; }).length;
+    // Current sprint and current PI (8 November 2026): the work of the sprints running now (Sprint 21, 12 to 23
+    // October) and of PI 26.4 (to 20 December). A row's day is its due date in days from 30 September.
+    const DONE_IN = (lo, hi, types) => open.filter((w) => { const d = w.day; return d != null && d >= lo && d <= hi && types.includes(w.type); }).map((w) => w.key);
+    const sprintKeys = DONE_IN(12, 23, ['FEATURE', 'USER STORY', 'TASK', 'BUG']);
+    const piKeys = DONE_IN(12, 81, ['EPIC', 'FEATURE', 'USER STORY', 'TASK', 'BUG', 'MILESTONE']);
+    const savedViews = [['Current sprint', 'keys:' + sprintKeys.join(','), sprintKeys.length, 'The work of the sprints running now: Sprint 21, 12 to 23 October'],
+      ['Current PI', 'keys:' + piKeys.join(','), piKeys.length, 'The work planned in PI 26.4, to 20 December'], ['Assigned to me', 'panel:mine', mine.length, 'Assigned to you'], ['Due this week', 'panel:week', soon.length, 'Due from 12 to 16 October'],
+      ['Overdue', 'panel:late', late.length, 'Past the due date'], ['Release 16.5 scope', 'under:E-19', under('E-19') + 1, 'Everything under epic E-19, shared by Team Core'],
+      ['Milestones', 'type:Milestone', open.filter((w) => w.type === 'MILESTONE').length, 'All milestones across projects, shared by the PMO'], ['Bugs', 'type:Bug', open.filter((w) => w.type === 'BUG').length, 'Every open bug, shared by Platform']]
+      .map(([name, view, count, title]) => ({ name, view, count: String(count), title }));
+    // Every column sorts; the first click sorts ascending, the next descending.
+    const cols = [['ID', 'id'], ['Subject', 'subject'], ['Type', 'type'], ['Status', 'status'], ['Assignee', 'assignee'], ['Priority', 'priority'], ['Start date', 'start'], ['Due date', 'due']]
+      .map(([label, key]) => ({ label, key, thStyle: 'padding: 8px ' + (key === 'id' ? '10px 8px 20px' : key === 'due' ? '20px 8px 10px' : '10px') + '; white-space: nowrap; text-align: left' }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 700 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      views, tiles, cols, savedViews,
+      link: 'font-size: 14px; font-weight: 700; color: var(--sc-link, #3669a5); text-decoration: none',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

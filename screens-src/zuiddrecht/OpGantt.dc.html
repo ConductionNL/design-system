@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OpenProject twin: Gantt chart</title>
+<title>OpenProject twin: roadmaps</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -12,135 +12,323 @@
 <style>
 body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
+.op-view{background:transparent;color:#3d4047;cursor:pointer}
+.op-view[aria-pressed="true"]{background:#ffffff;color:#1b1c1d;box-shadow:0 1px 2px rgba(27,28,29,0.12)}
+.op-view:focus-visible{outline:2px solid #3669a5;outline-offset:-2px}
 </style>
+<script>
+/* Roadmap, Gantt or Calendar: the switch in the page header shows one view at a time. Roadmap is the default;
+   everything marked data-panel="<view>" shows only with that view (the Gantt filters go with the Gantt chart). */
+(function () {
+  function show(view) {
+    Array.prototype.forEach.call(document.querySelectorAll('.op-view'), function (b) {
+      b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-panel]'), function (p) {
+      p.style.display = p.dataset.panel === view ? 'flex' : 'none';
+    });
+  }
+  function start() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.op-view');
+      if (b) show(b.dataset.view);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </helmet>
-<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1000px">
-  <dc-import name="OpHeader" current="Gantt" hint-size="100%,68px"></dc-import>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 980px">
+  <dc-import name="OpHeader" current="Projects" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpTimeSync" hint-size="0,0"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
-    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Gantt" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Roadmaps" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
         <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
-            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Gantt chart</h1>
-            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Roadmaps</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+              <div role="group" aria-label="Show as" class="op-views" style="display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eceef1">
+                <button type="button" class="op-view" data-view="roadmap" aria-pressed="true" aria-controls="roadmap" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: var(--sc-radius, 6px); font: 600 14px 'Fira Sans', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h12M3 12h18M3 18h8M19 3l2 3-2 3"></path></svg>Roadmap</button>
+                <button type="button" class="op-view" data-view="gantt" aria-pressed="false" aria-controls="gantt" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: var(--sc-radius, 6px); font: 600 14px 'Fira Sans', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8M7 12h10M11 19h10M3 3v18"></path></svg>Gantt</button>
+                <button type="button" class="op-view" data-view="calendar" aria-pressed="false" aria-controls="calendar" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 0; border-radius: var(--sc-radius, 6px); font: 600 14px 'Fira Sans', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path></svg>Calendar</button>
+              </div>
               <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export PDF</button>
-              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Create</button>
             </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><nav aria-label="Breadcrumb" style="font-size: 14px; color: #5e6168; display: flex; gap: 8px"><a href="OpHome.dc.html" style="color: #5e6168; text-decoration: none">Northwind rollout Voorbeeldzaken</a><span aria-hidden="true">/</span><span aria-current="page">Gantt</span></nav><span aria-hidden="true">·</span><span>5 October to 8 November, 10 work packages, 1 milestone</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168"><span>5 October to 8 November, 10 work items, 1 milestone, 3 releases</span></div>
         </section>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <div data-panel="gantt" style="display: none; flex-wrap: wrap; gap: 8px; align-items: center">
           <button type="button" aria-pressed="true" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 0; background: #1b1c1d; color: #ffffff">All open<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #3d4047; color: #ffffff">9</span></button>
           <button type="button" aria-pressed="false" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Milestones only</button>
           <button type="button" aria-pressed="false" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Critical path</button>
-          <span style="flex: 1"></span>
-          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d">Today</button>
-          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">Zoom<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Zoom" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Days</option><option>Weeks</option><option>Months</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
-          <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eef0f3">
-            <button type="button" aria-pressed="false" aria-label="Table" title="Table" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></button>
-            <button type="button" aria-pressed="false" aria-label="Board" title="Board" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14M15 5v14"></path></svg></button>
-            <button type="button" aria-pressed="true" aria-label="Gantt" title="Gantt" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 34px; border: 0; border-radius: var(--sc-radius, 8px); background: #ffffff; color: #1b1c1d; box-shadow: 0 1px 2px rgba(27,28,29,0.12)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h8M7 12h10M11 19h10M3 3v18"></path></svg></button>
-          </div>
         </div>
-        <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex">
-          <div style="flex: 1 1 auto; min-width: 0; border-right: 1px solid #e4e6ea">
-            <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
-              <thead>
-                <tr style="text-align: left; color: #5e6168; background: #fafbfc; height: 44px">
-                  <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">ID</th>
-                  <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">Subject</th>
-                  <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">Start</th>
-                  <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">Finish</th>
-                </tr>
-              </thead>
-              <tbody>
-                <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
-                  <tr style="border-top: 1px solid #eef0f3; height: 44px">
-                    <td style="padding: 0 16px; white-space: nowrap; width: 1%"><a href="{{ r.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.idLabel }}</a></td>
-                    <td style="padding: 0 16px; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: {{ r.indent }}"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ r.typeColor }}; margin-right: 8px">{{ r.type }}</span><a href="{{ r.href }}" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ r.subject }}</a></td>
-                    <td style="padding: 0 16px; white-space: nowrap; color: #3d4047; width: 1%">{{ r.start }}</td>
-                    <td style="padding: 0 16px; white-space: nowrap; color: {{ r.finishColor }}; width: 1%">{{ r.finish }}</td>
+
+        <section id="gantt" data-panel="gantt" aria-labelledby="h-gantt" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px; display: none; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+            <h2 id="h-gantt" style="margin: 0; font-size: 17px; font-weight: 700">Gantt chart</h2>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #3d4047; font-weight: 600">Zoom<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Zoom" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Days</option><option>Weeks</option><option>Months</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d">Today</button>
+            </div>
+          </div>
+          <div role="status" style="display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 10px 14px; border-radius: var(--sc-radius, 8px); background: #eaf0f7; color: #234a78; font-size: 14px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z"></path></svg>
+            <span style="flex: 1 1 360px"><strong>#58390 moved along:</strong> it follows #58440, which now ends on 16 October, so it starts 2 days later. Moving dependent work items is on in the project settings.</span>
+            <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: var(--sc-radius, 8px); font: 600 13px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3"></path></svg>Undo</button>
+          </div>
+          <div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); overflow: hidden; display: flex">
+            <div style="flex: 1 1 auto; min-width: 0; border-right: 1px solid #e4e6ea">
+              <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+                <thead>
+                  <tr style="text-align: left; color: #5e6168; background: #fafbfc; height: 44px">
+                    <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">ID</th>
+                    <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">Subject</th>
+                    <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">Start</th>
+                    <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">Finish</th>
                   </tr>
+                </thead>
+                <tbody>
+                  <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+                    <tr style="border-top: 1px solid #eef0f3; height: 44px">
+                      <td style="padding: 0 16px; white-space: nowrap; width: 1%"><a href="{{ r.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.idLabel }}</a></td>
+                      <td style="padding: 0 16px; max-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: {{ r.indent }}"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ r.typeColor }}; margin-right: 8px">{{ r.type }}</span><a href="{{ r.href }}" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ r.subject }}</a><sc-if value="{{ r.moved }}" hint-placeholder-val="{{ false }}"><span style="margin-left: 8px; font-size: 12px; font-weight: 600; color: #7a4f00">moved along</span></sc-if></td>
+                      <td style="padding: 0 16px; white-space: nowrap; color: #3d4047; width: 1%"><span data-tl-text="{{ r.tlStart }}">{{ r.start }}</span></td>
+                      <td style="padding: 0 16px; white-space: nowrap; color: {{ r.finishColor }}; width: 1%"><span data-tl-text="{{ r.tlEnd }}">{{ r.finish }}</span></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+            <div style="flex: 0 0 560px; width: 560px; position: relative; overflow: hidden" aria-label="Gantt chart from 5 October to 8 November" role="img">
+              <div style="display: flex; height: 44px; box-sizing: border-box; background: #fafbfc; border-bottom: 1px solid #eef0f3; color: #5e6168; font-size: 12px; font-weight: 600">
+                <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="5">
+                  <div style="flex: 0 0 112px; width: 112px; box-sizing: border-box; border-left: 1px solid #eef0f3; display: flex; flex-direction: column">
+                    <span style="height: 22px; line-height: 22px; padding-left: 6px; white-space: nowrap">{{ w.label }}</span>
+                    <span style="display: flex; height: 22px; line-height: 22px; font-weight: 400; color: #5e6168"><span style="width: 16px; text-align: center">M</span><span style="width: 16px; text-align: center">T</span><span style="width: 16px; text-align: center">W</span><span style="width: 16px; text-align: center">T</span><span style="width: 16px; text-align: center">F</span><span style="width: 16px; text-align: center">S</span><span style="width: 16px; text-align: center">S</span></span>
+                  </div>
                 </sc-for>
-              </tbody>
-            </table>
+              </div>
+              <div style="position: relative; background: repeating-linear-gradient(to right, #ffffff 0 80px, #eceef1 80px 112px)">
+                <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+                  <div style="position: relative; height: 44px; box-sizing: border-box; border-top: 1px solid #eef0f3">
+                    <sc-if value="{{ r.moved }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 12px; left: {{ r.ghostLeft }}; width: {{ r.width }}; height: 20px; border-radius: 4px; border: 1px dashed #828a95; box-sizing: border-box"></div></sc-if>
+                    <sc-if value="{{ r.isBar }}" hint-placeholder-val="{{ true }}"><div data-tl="{{ r.tl }}" data-tl-s="{{ r.s }}" data-tl-e="{{ r.e }}" data-tl-o="0" data-tl-pad="2" style="position: absolute; top: 12px; left: {{ r.left }}; width: {{ r.width }}; height: 20px; border-radius: 4px; background: {{ r.barBg }}; border: 1px solid {{ r.barLine }}; box-sizing: border-box"></div><span style="position: absolute; top: 13px; left: {{ r.labelLeft }}; right: {{ r.labelRight }}; font-size: 12px; line-height: 22px; white-space: nowrap; color: #3d4047">{{ r.barLabel }}</span></sc-if>
+                    <sc-if value="{{ r.isMilestone }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 15px; left: {{ r.left }}; width: 14px; height: 14px; transform: rotate(45deg); background: #35c53f; display: inline-block"></span><span style="position: absolute; top: 13px; left: {{ r.labelLeft }}; right: {{ r.labelRight }}; font-size: 12px; line-height: 22px; white-space: nowrap; color: #3d4047; font-weight: 600">{{ r.barLabel }}</span></sc-if>
+                    <sc-if value="{{ r.isEmpty }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 13px; left: 8px; font-size: 12px; line-height: 22px; color: #5e6168">No dates, on hold</span></sc-if>
+                  </div>
+                </sc-for>
+                <svg width="560" height="440" viewBox="0 0 560 440" style="position: absolute; inset: 0; pointer-events: none; overflow: visible" aria-hidden="true">
+                  <path d="M112 0V440M224 0V440M336 0V440M448 0V440" stroke="#d6d9de" stroke-width="1"></path>
+                  <path d="M190 66H207V110H222" fill="none" stroke="#234a78" stroke-width="1.75"></path>
+                  <path d="M218 105l6 5-6 5" fill="none" stroke="#234a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M120 0V440" stroke="#cc0000" stroke-width="2"></path>
+                </svg>
+              </div>
+            </div>
           </div>
-          <div style="flex: 0 0 560px; width: 560px; position: relative; overflow: hidden" aria-label="Timeline" role="img">
-            <div style="display: flex; height: 44px; box-sizing: border-box; background: #fafbfc; border-bottom: 1px solid #eef0f3; color: #5e6168; font-size: 12px; font-weight: 600">
-              <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="5">
-                <div style="flex: 0 0 112px; width: 112px; box-sizing: border-box; border-left: 1px solid #eef0f3; display: flex; flex-direction: column">
-                  <span style="height: 22px; line-height: 22px; padding-left: 6px; white-space: nowrap">{{ w.label }}</span>
-                  <span style="display: flex; height: 22px; line-height: 22px; font-weight: 400; color: #5e6168"><span style="width: 16px; text-align: center">M</span><span style="width: 16px; text-align: center">T</span><span style="width: 16px; text-align: center">W</span><span style="width: 16px; text-align: center">T</span><span style="width: 16px; text-align: center">F</span><span style="width: 16px; text-align: center">S</span><span style="width: 16px; text-align: center">S</span></span>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: #3d4047">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 24px; height: 10px; border-radius: 3px; background: #3669a5; display: inline-block"></span>Work item</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 24px; height: 10px; border-radius: 3px; background: #eaf0f7; border: 1px solid #234a78; box-sizing: border-box; display: inline-block"></span>Epic, spans its children</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #35c53f; display: inline-block"></span>Milestone</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; background: #eceef1; border: 1px solid #d6d9de; box-sizing: border-box; display: inline-block"></span>Weekend</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 2px; background: #cc0000; display: inline-block"></span>Today</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 18px; height: 10px; border: 1px dashed #828a95; border-radius: 3px; box-sizing: border-box; display: inline-block"></span>Old planning</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="28" height="12" viewBox="0 0 28 12" fill="none" stroke="#234a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h22M19 2l4 4-4 4"></path></svg>Follows</span>
+          </div>
+        </section>
+
+        <section id="roadmap" data-panel="roadmap" aria-labelledby="h-roadmap" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+            <h2 id="h-roadmap" style="margin: 0; font-size: 17px; font-weight: 700">Roadmap</h2>
+            <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: var(--sc-radius, 8px); font: 600 13px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New release</button>
+          </div>
+          <span style="font-size: 14px; color: #5e6168; line-height: 1.5">Releases with a target date as lanes, with their epics and features under them. Switch to Gantt for every work item with its dates and dependencies.</span>
+          <div style="overflow-x: auto">
+            <div style="min-width: 800px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); overflow: hidden">
+              <div style="display: grid; grid-template-columns: minmax(220px, 1fr) 560px; height: 32px; background: #fafbfc; color: #5e6168; font-size: 12px; font-weight: 600">
+                <span style="padding: 0 14px; line-height: 32px">Release</span>
+                <div style="display: flex">
+                  <sc-for list="{{ weeks }}" as="w" hint-placeholder-count="5"><span style="flex: 0 0 112px; box-sizing: border-box; border-left: 1px solid #eef0f3; padding-left: 6px; line-height: 32px; white-space: nowrap">{{ w.label }}</span></sc-for>
+                </div>
+              </div>
+              <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="3">
+                <div style="display: grid; grid-template-columns: minmax(220px, 1fr) 560px; border-top: 1px solid #eef0f3">
+                  <div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid #e4e6ea">
+                    <strong style="font-size: 14px">{{ l.name }}</strong>
+                    <span style="font-size: 12px; color: #5e6168">{{ l.target }}</span>
+                    <span style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center"><span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; background: {{ l.chipBg }}; color: {{ l.chipInk }}">{{ l.status }}</span><span style="font-size: 12px; color: #5e6168">{{ l.done }}</span></span>
+                  </div>
+                  <div style="position: relative; min-height: {{ l.height }}; background: repeating-linear-gradient(to right, #ffffff 0 80px, #f5f6f8 80px 112px)">
+                    <sc-for list="{{ l.bars }}" as="b" hint-placeholder-count="2">
+                      <div style="position: relative; height: 46px">
+                        <div data-tl="{{ b.tl }}" data-tl-s="{{ b.s }}" data-tl-e="{{ b.e }}" data-tl-o="2" data-tl-pad="4" style="position: absolute; left: {{ b.left }}; width: {{ b.width }}; top: 8px; height: 30px; border-radius: var(--sc-radius, 6px); background: {{ b.bg }}; color: #1b1c1d; font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 6px; padding: 0 8px; box-sizing: border-box; white-space: nowrap; overflow: hidden">{{ b.name }}<span style="font-weight: 400; color: #3d4047">{{ b.meta }}</span></div>
+                      </div>
+                    </sc-for>
+                    <sc-if value="{{ l.empty }}" hint-placeholder-val="{{ false }}"><div style="position: relative; height: 46px"><div style="position: absolute; left: 8px; right: 8px; top: 8px; height: 30px; border: 1px dashed #828a95; border-radius: var(--sc-radius, 6px); display: flex; align-items: center; padding: 0 10px; font-size: 13px; color: #5e6168; background: #ffffff">{{ l.empty }}</div></div></sc-if>
+                    <sc-if value="{{ l.hasTarget }}" hint-placeholder-val="{{ true }}"><span title="Target date" style="position: absolute; left: {{ l.targetLeft }}; top: 0; bottom: 0; border-left: 1px dashed #1b1c1d"></span><span title="Target date" style="position: absolute; left: {{ l.diamondLeft }}; top: 4px; color: #1b1c1d"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M12,2L22,12L12,22L2,12L12,2Z"></path></svg></span></sc-if>
+                    <span aria-hidden="true" style="position: absolute; left: 120px; top: 0; bottom: 0; border-left: 2px solid #cc0000"></span>
+                  </div>
                 </div>
               </sc-for>
             </div>
-            <div style="position: relative; background: repeating-linear-gradient(to right, #ffffff 0 80px, #f5f6f8 80px 112px)">
-              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
-                <div style="position: relative; height: 44px; box-sizing: border-box; border-top: 1px solid #eef0f3">
-                  <sc-if value="{{ r.isBar }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; top: 12px; left: {{ r.left }}; width: {{ r.width }}; height: 20px; border-radius: 4px; background: {{ r.barBg }}; border: 1px solid {{ r.barLine }}; box-sizing: border-box"></div><span style="position: absolute; top: 13px; left: {{ r.labelLeft }}; right: {{ r.labelRight }}; font-size: 12px; line-height: 22px; white-space: nowrap; color: #3d4047">{{ r.barLabel }}</span></sc-if>
-                  <sc-if value="{{ r.isMilestone }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 15px; left: {{ r.left }}; width: 14px; height: 14px; transform: rotate(45deg); background: #35c53f; display: inline-block"></span><span style="position: absolute; top: 13px; left: {{ r.labelLeft }}; right: {{ r.labelRight }}; font-size: 12px; line-height: 22px; white-space: nowrap; color: #3d4047; font-weight: 600">{{ r.barLabel }}</span></sc-if>
-                  <sc-if value="{{ r.isEmpty }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 13px; left: 8px; font-size: 12px; line-height: 22px; color: #5e6168">No dates, on hold</span></sc-if>
-                </div>
-              </sc-for>
-              <svg width="560" height="480" viewBox="0 0 560 480" style="position: absolute; inset: 0; pointer-events: none; overflow: visible" aria-hidden="true">
-                <path d="M112 0V480M224 0V480M336 0V480M448 0V480" stroke="#eef0f3" stroke-width="1"></path>
-                <path d="M190 72H207V120H218" fill="none" stroke="#234a78" stroke-width="1.75"></path>
-                <path d="M214 115l6 5-6 5" fill="none" stroke="#234a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
-                <path d="M112.5 0V480" stroke="#3669a5" stroke-width="1.5" stroke-dasharray="4 3"></path>
-                <rect x="99" y="2" width="27" height="16" rx="4" fill="#3669a5"></rect>
-                <text x="112.5" y="14" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff" font-family="'Fira Sans', system-ui, sans-serif">today</text>
-              </svg>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: #3d4047">
+            <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2L22,12L12,22L2,12L12,2Z"></path></svg>Target date of the release</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 2px; background: #cc0000; display: inline-block"></span>Today</span>
+            <span style="flex: 1"></span><span>Nextcloud folder links runs past the 16.5 target date; move it to 16.6 or plan it shorter.</span>
+          </div>
+        </section>
+
+        <section id="calendar" data-panel="calendar" aria-labelledby="h-calendar" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px; display: none; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <h2 id="h-calendar" style="margin: 0; font-size: 17px; font-weight: 700">Calendar</h2>
+              <span style="display: inline-flex; gap: 4px">
+                <button type="button" aria-label="Previous month" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+                <button type="button" aria-label="Next month" style="display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+              </span>
+              <span style="font-size: 15px; color: #3d4047">October 2026</span>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center">
+              <span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Calendar range" style="appearance: none; height: 34px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Month</option><option>Week</option><option>Day</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span>
+              <button type="button" style="display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: var(--sc-radius, 8px); font: 600 13px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Today</button>
             </div>
           </div>
-        </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; font-size: 13px; color: #5e6168">
-          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 24px; height: 10px; border-radius: 3px; background: #3669a5; display: inline-block"></span>Work package</span>
-          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 24px; height: 10px; border-radius: 3px; background: #eaf0f7; border: 1px solid #234a78; box-sizing: border-box; display: inline-block"></span>Epic, spans its children</span>
-          <span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #35c53f; display: inline-block"></span>Milestone</span>
-          <span style="display: inline-flex; align-items: center; gap: 8px"><svg width="28" height="12" viewBox="0 0 28 12" fill="none" stroke="#234a78" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h22M19 2l4 4-4 4"></path></svg>Follows (#58390 starts after #58440)</span>
-        </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+            <button type="button" aria-pressed="true" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 17px; font: 600 13px 'Fira Sans', sans-serif; border: 0; background: #1b1c1d; color: #ffffff">Work items<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #3d4047; color: #ffffff">7</span></button>
+            <button type="button" aria-pressed="true" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 17px; font: 600 13px 'Fira Sans', sans-serif; border: 0; background: #1b1c1d; color: #ffffff">Meetings<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #3d4047; color: #ffffff">2</span></button>
+            <button type="button" aria-pressed="false" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 17px; font: 600 13px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Mine only</button>
+            <span style="flex: 1"></span>
+            <span style="display: inline-flex; gap: 16px; font-size: 13px; color: #5e6168">
+              <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: #eaf0f7; border-left: 3px solid #538b28; box-sizing: border-box; display: inline-block"></span>Work item, type colour</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 3px; background: #234a78; display: inline-block"></span>Meeting</span>
+            </span>
+          </div>
+          <div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); overflow: hidden">
+            <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #fafbfc; border-bottom: 1px solid #eef0f3; font-size: 13px; font-weight: 600; color: #5e6168; height: 34px; align-items: center">
+              <sc-for list="{{ calDow }}" as="d" hint-placeholder-count="7"><span style="padding: 0 12px">{{ d.label }}</span></sc-for>
+            </div>
+            <sc-for list="{{ calWeeks }}" as="w" hint-placeholder-count="5">
+              <div style="position: relative; height: 112px; border-top: 1px solid #eef0f3">
+                <div style="position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+                  <sc-for list="{{ w.days }}" as="d" hint-placeholder-count="7">
+                    <div style="padding: 6px 8px; border-left: 1px solid #eef0f3; background: {{ d.bg }}; box-sizing: border-box; min-width: 0">
+                      <span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 13px; font-weight: 600; color: {{ d.ink }}; background: {{ d.pill }}">{{ d.label }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <sc-for list="{{ w.events }}" as="e" hint-placeholder-count="3">
+                  <a href="{{ e.href }}" style="position: absolute; top: {{ e.top }}; left: {{ e.left }}; width: {{ e.width }}; box-sizing: border-box; margin: 0 4px; height: 22px; padding: 0 8px; border-radius: 4px; background: {{ e.bg }}; color: {{ e.ink }}; border-left: 3px solid {{ e.line }}; font-size: 12px; line-height: 22px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ e.typeColor }}; margin-right: 6px">{{ e.type }}</span>{{ e.label }}</a>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </section>
       </main>
     </div>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
 class Component extends DCLogic {
   renderVals() {
+    // Roadmaps: the roadmap, Gantt chart and calendar of one project on one page (all projects: PfTimelines), after the planninq timeline (PlTijdlijn),
+    // drawn with the OpenProject table and cards. One day is 16 px; 5 October is day 0, today (Monday 12 October) is day 7.
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df', MILESTONE: '#35c53f' };
     const D = 16;
-    // [id, type, subject, start day index from 5 Oct, end day index, start label, finish label, kind, child]
+    // [id, type, subject, start day, end day, start label, finish label, kind, child, moved from day]
     const data = [
-      [57990, 'EPIC', 'Release 16.5 scope', 0, 18, '5 Oct', '23 Oct', 'epic', false],
-      [58440, 'TASK', 'Send OIDC client settings to the ministry', 7, 11, '12 Oct', '16 Oct', 'bar', true],
-      [58390, 'FEATURE', 'Single sign-on through Keycloak', 14, 18, '19 Oct', '23 Oct', 'bar', true],
-      [58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 0, 25, '5 Oct', '30 Oct', 'bar', true],
-      [58231, 'BUG', 'Gantt PDF export drops trailing columns', 3, 9, '8 Oct', '14 Oct', 'bar', false],
-      [58102, 'BUG', 'Folder link breaks on rename', -1, -1, '', '', 'empty', false],
-      [58455, 'TASK', 'Prepare demo for Malmo Energi', 7, 8, '12 Oct', '13 Oct', 'bar', false],
-      [58301, 'TASK', 'Quote for project lead training Kassel', 7, 11, '12 Oct', '16 Oct', 'bar', false],
-      [58441, 'TASK', 'Move kick-off to the afternoon', 28, 28, '2 Nov', '2 Nov', 'bar', false],
-      [null, 'MILESTONE', 'Go-live Voorbeeldzaken phase 2', 28, 28, '2 Nov', '2 Nov', 'milestone', false]
+      [57990, 'EPIC', 'Release 16.5 scope', 0, 18, '5 Oct', '23 Oct', 'epic', false, null],
+      [58440, 'TASK', 'Send OIDC client settings to Lyon', 7, 11, '12 Oct', '16 Oct', 'bar', true, null],
+      [58390, 'FEATURE', 'Single sign-on through Keycloak', 14, 18, '19 Oct', '23 Oct', 'bar', true, 12],
+      [58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 0, 25, '5 Oct', '30 Oct', 'bar', true, null],
+      [58231, 'BUG', 'Gantt PDF export drops trailing columns', 3, 9, '8 Oct', '14 Oct', 'bar', false, null],
+      [58102, 'BUG', 'Folder link breaks on rename', -1, -1, '', '', 'empty', false, null],
+      [58455, 'TASK', 'Prepare demo for Malmo Energi', 7, 8, '12 Oct', '13 Oct', 'bar', false, null],
+      [58301, 'TASK', 'Quote for project lead training Kassel', 7, 11, '12 Oct', '16 Oct', 'bar', false, null],
+      [58441, 'TASK', 'Move kick-off to the afternoon', 28, 28, '2 Nov', '2 Nov', 'bar', false, null],
+      [null, 'MILESTONE', 'Go-live Lyon phase 2', 28, 28, '2 Nov', '2 Nov', 'milestone', false, null]
     ];
-    const rows = data.map(([id, type, subject, s, e, start, finish, kind, child]) => {
+    // Bars that also show on Timelines carry the same id there ('nr-' and the bar name): moved on Timelines, they move here.
+    const TL = { 57990: 'nr-release-16-5-scope', 58412: 'nr-nextcloud-folder-links' };
+    const rows = data.map(([id, type, subject, s, e, start, finish, kind, child, from]) => {
       const left = s * D;
       const width = (e - s + 1) * D - 2;
       const wide = width >= 120;
       return {
-        id, idLabel: id ? '#' + id : 'Version', type, subject, start, finish, typeColor: TYPE[type],
+        s, e, tl: TL[id] || '', tlStart: TL[id] ? TL[id] + ':s' : '', tlEnd: TL[id] ? TL[id] + ':e' : '',
+        id, idLabel: id ? '#' + id : 'Release', type, subject, start, finish, typeColor: TYPE[type],
         href: id === 58412 ? 'OpWorkPackage.dc.html' : '#',
         indent: child ? '32px' : '16px',
         finishColor: finish === '14 Oct' ? '#ab0000' : '#3d4047',
         isBar: kind === 'bar' || kind === 'epic', isMilestone: kind === 'milestone', isEmpty: kind === 'empty',
+        moved: from !== null, ghostLeft: (from === null ? 0 : from * D) + 'px',
         left: left + 'px', width: width + 'px',
         barBg: kind === 'epic' ? '#eaf0f7' : '#3669a5', barLine: kind === 'epic' ? '#234a78' : '#3669a5',
         labelLeft: s >= 24 ? 'auto' : (left + width + 8) + 'px', labelRight: s >= 24 ? (560 - left + 8) + 'px' : 'auto',
-        barLabel: kind === 'milestone' ? subject + ', 2 Nov' : (wide || id === 58440 ? '' : subject)
+        barLabel: kind === 'milestone' ? subject + ', 2 Nov' : (wide || id === 58440 || from !== null ? '' : subject)
       };
     });
     const weeks = ['5 Oct', '12 Oct', '19 Oct', '26 Oct', '2 Nov'].map((label) => ({ label }));
-    return { rows, weeks };
+    // The roadmap: one lane per release, its epics and features as bars, a diamond on the target date.
+    const CHIP = { progress: ['#eaf0f7', '#234a78'], planned: ['#e7f3ea', '#1e6b2a'], none: ['#f0f1f3', '#3d4047'] };
+    const lanes = [
+      ['Release 16.5', 'target date 23 Oct 2026', 'In progress', 'progress', '5 of 9 work items done', 18, [
+        ['Release 16.5 scope', 'epic, 5 of 9', 0, 18, '#e2def5'],
+        ['Single sign-on through Keycloak', 'feature, 2 of 3', 7, 18, '#d5ecef'],
+        ['Nextcloud folder links', 'feature, 2 of 4', 0, 25, '#d9eedd']
+      ], ''],
+      ['Phase 2 rollout', 'target date 2 Nov 2026, go-live Lyon', 'Planned', 'planned', '1 of 4 work items done', 28, [
+        ['Rollout preparation Lyon', 'epic, 1 of 4', 7, 27, '#fff0d6']
+      ], ''],
+      ['Release 16.6', 'no target date yet', 'Not planned', 'none', '', null, [], 'Epics Gantt export and Mail archive: no work items with dates yet']
+    ].map(([name, target, status, chip, done, day, bars, empty]) => ({
+      name, target, status, done, empty, chipBg: CHIP[chip][0], chipInk: CHIP[chip][1],
+      hasTarget: day !== null, targetLeft: (day === null ? 0 : day * D + 8) + 'px', diamondLeft: (day === null ? 0 : day * D + 1) + 'px',
+      height: (Math.max(bars.length, 1) * 46) + 'px',
+      bars: bars.map(([bname, meta, s, e, bg]) => ({ name: bname, meta, bg, s, e, tl: 'nr-' + bname.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), left: (s * D + 2) + 'px', width: ((e - s + 1) * D - 4) + 'px' }))
+    }));
+    // The calendar view: the month grid of the Calendar board (OpCalendar), work items in their type colour and
+    // meetings in dark blue, from Monday 28 September to Sunday 1 November.
+    const calDow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((label) => ({ label }));
+    const daysIn = { Sep: 30, Oct: 31 };
+    const calWeeks = [[28, 'Sep'], [5, 'Oct'], [12, 'Oct'], [19, 'Oct'], [26, 'Oct']].map(([d0, m0]) => {
+      const days = [];
+      let d = d0, m = m0;
+      for (let i = 0; i < 7; i++) {
+        const outside = m !== 'Oct';
+        const today = m === 'Oct' && d === 12;
+        days.push({ label: (d === 1 || (i === 0 && outside)) ? d + ' ' + m : String(d), bg: i >= 5 ? '#fafbfc' : '#ffffff', ink: today ? '#ffffff' : (outside ? '#5e6168' : '#1b1c1d'), pill: today ? '#3669a5' : 'transparent' });
+        d++;
+        if (d > daysIn[m]) { d = 1; m = m === 'Sep' ? 'Oct' : 'Nov'; }
+      }
+      return { days, events: [] };
+    });
+    // [week, column (0 = Monday), span, lane, kind, type, label, id]
+    [
+      [1, 3, 4, 0, 'wp', 'BUG', 'Gantt PDF export drops trailing columns', 58231],
+      [1, 0, 1, 0, 'wp', '', '#58412 starts', 58412],
+      [2, 0, 3, 0, 'wp', 'BUG', 'Gantt PDF export, due 14 Oct', 58231],
+      [2, 0, 5, 1, 'wp', 'TASK', 'Send OIDC client settings to Lyon', 58440],
+      [2, 1, 1, 2, 'wp', 'TASK', 'Demo Malmo Energi', 58455],
+      [2, 3, 1, 2, 'meeting', '', '14:00 Rollout review Lyon', 0],
+      [2, 4, 1, 2, 'wp', 'TASK', 'Quote Kassel', 58301],
+      [3, 0, 5, 0, 'wp', 'FEATURE', 'Single sign-on through Keycloak', 58390],
+      [3, 4, 1, 1, 'wp', 'EPIC', 'Release 16.5', 57990],
+      [3, 3, 1, 1, 'meeting', '', '14:00 Weekly review', 0],
+      [4, 4, 1, 0, 'wp', 'FEATURE', 'Link project folders, due', 58412]
+    ].forEach(([w, c, span, lane, kind, type, label, id]) => {
+      const meeting = kind === 'meeting';
+      calWeeks[w].events.push({
+        type, label, typeColor: meeting ? '#ffffff' : TYPE[type],
+        href: id === 58412 ? 'OpWorkPackage.dc.html' : (meeting ? 'OpMeetings.dc.html' : '#'),
+        top: (32 + lane * 26) + 'px', left: 'calc(' + (c * 100 / 7) + '% + 1px)', width: 'calc(' + (span * 100 / 7) + '% - 10px)',
+        bg: meeting ? '#234a78' : '#eaf0f7', ink: meeting ? '#ffffff' : '#1b1c1d', line: meeting ? '#234a78' : TYPE[type]
+      });
+    });
+    return { rows, weeks, lanes, calDow, calWeeks };
   }
 }
 </script>

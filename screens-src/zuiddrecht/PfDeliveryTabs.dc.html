@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: delivery tabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.op-dtab{color:#3d4047}
+.op-dtab:hover{color:#1b1c1d;border-bottom-color:#b3b8bf!important}
+.op-dtab[aria-current="page"]{color:#1b1c1d;font-weight:700!important;border-bottom-color:#234a78!important}
+.op-dtab:focus-visible{outline:2px solid #3669a5;outline-offset:-2px}
+/* The views inside a delivery page (pull requests, runs, versions) switch with a compact segmented control, so they
+   do not look like a second row of page tabs. */
+.op-seg .op-tab{border-bottom:0!important;border-radius:6px}
+.op-seg .op-tab[aria-selected="true"]{background:#ffffff!important;box-shadow:0 1px 2px rgba(27,28,29,.15)}
+</style>
+</helmet>
+<nav aria-label="Delivery" style="font-family: 'Fira Sans', system-ui, sans-serif; overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de">
+  <div data-reorder="delivery-pages" style="display: flex; gap: 2px; min-width: max-content">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+      <a href="{{ t.href }}" class="op-dtab" aria-current="{{ t.current }}" style="display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; margin-bottom: -1px; border-bottom: 2px solid transparent; font: 400 15px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg>{{ t.label }}</a>
+    </sc-for>
+  </div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"current":{"editor":"text","default":"Code"},"$preview":{"width":980,"height":46}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The pages of Delivery in a project, as tabs at the top of each page (the project menu has no dropdowns).
+    // Releases opens the global Delivery page, where the releases of every project, team and train are.
+    const current = (this.props.current ?? 'Code').trim();
+    const tabs = [
+      ['Code', 'PfCode.dc.html', 'M16 18l6-6-6-6M8 6l-6 6 6 6'],
+      ['Pipelines', 'PfPipelines.dc.html', 'M5 3l14 9-14 9z'],
+      ['Packages', 'PfPackages.dc.html', 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z'],
+      ['Tests', 'PfTests.dc.html', 'M9 11l3 3 8-8M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'],
+      ['Releases', 'PfDelivery.dc.html', 'M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82zM7 7h.01']
+    ].map(([label, href, icon]) => ({ label, href, icon, current: label === current ? 'page' : 'false' }));
+    return { tabs };
+  }
+}
+</script>
+</body>
+</html>

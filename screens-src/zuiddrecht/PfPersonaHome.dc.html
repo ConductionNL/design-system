@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: home of a product owner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-ph-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 880px">
+  <dc-import name="OpHeader" current="Home" user="{{ p.user }}" role="{{ p.role }}" initials="{{ p.initials }}" modules="{{ p.modules }}" hint-size="100%,68px"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">{{ p.greeting }}</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import><span style="{{ p.chip }}">{{ p.view }}</span></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px"><a href="{{ p.mainHref }}" style="{{ btnSecondary }}">{{ p.mainLabel }}</a></div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Monday 12 October 2026</span><span aria-hidden="true">·</span><span>{{ p.summary }}</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>{{ p.insightsNote }}</span></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+        <sc-for list="{{ insights }}" as="t" hint-placeholder-count="3">
+          <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+            <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+            <span style="color: #5e6168">{{ t.sub }}</span>
+            <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+            <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+          </section>
+        </sc-for>
+      </div>
+    </section>
+
+    <dc-import name="OpWidgets" hint-size="0,0"></dc-import>
+    <div class="op-widgets" data-cols="12" data-store="{{ p.store }}" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch">
+      <sc-for list="{{ cards }}" as="c" hint-placeholder-count="6">
+        <section aria-labelledby="{{ c.hid }}" class="op-w" style="grid-column: span 4; position: relative; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="{{ c.hid }}" style="margin: 0; font-size: 16px; font-weight: 700">{{ c.title }}</h2><a href="{{ c.href }}" style="flex: none; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ c.link }}</a></div>
+          <sc-if value="{{ c.hasStat }}" hint-placeholder-val="{{ true }}">
+            <div style="padding: 14px 20px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 26px; font-weight: 700; line-height: 1.2; color: {{ c.statInk }}">{{ c.stat }}</span><span style="font-size: 13px; color: #5e6168">{{ c.statSub }}</span></div>
+          </sc-if>
+          <ul style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{ c.rows }}" as="r" hint-placeholder-count="3">
+              <li class="op-ph-row" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 20px; border-top: 1px solid #eef0f3">
+                <span style="{{ r.dot }}"></span>
+                <span style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3"><span style="font-size: 14px; font-weight: 600">{{ r.a }}</span><span style="font-size: 13px; color: #5e6168">{{ r.b }}</span></span>
+                <span style="flex: none; font-size: 13px; font-weight: 600; white-space: nowrap; color: {{ r.ink }}">{{ r.right }}</span>
+              </li>
+            </sc-for>
+          </ul>
+        </section>
+      </sc-for>
+    </div>
+    <div style="display: flex; justify-content: center; padding-top: 4px">
+      <button type="button" class="op-add-widget" data-modal-open="widgets" aria-haspopup="dialog" aria-label="Add widget" title="Add widget" style="cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+    </div>
+
+    <section aria-labelledby="h-menu" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 20px; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px"><h2 id="h-menu" style="margin: 0; font-size: 16px; font-weight: 700">Your global menu</h2><span style="font-size: 13px; color: #5e6168">Set by your role {{ p.role }}; an administrator changes it in Roles and permissions</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ menuIn }}" as="m" hint-placeholder-count="12"><span style="padding: 3px 10px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 13px; font-weight: 600">{{ m }}</span></sc-for></div>
+      <span style="font-size: 13px; color: #5e6168"><strong style="color: #3d4047">Not in your menu:</strong> {{ p.left }}</span>
+    </section>
+  </main>
+  <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+  <div class="op-modal" data-modal="widgets" style="display: none; position: fixed; inset: 0; z-index: 50; background: rgba(27,28,29,0.45); align-items: flex-start; justify-content: center; padding: 72px 24px 24px; box-sizing: border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="wpick-title" style="width: 100%; max-width: 1000px; max-height: calc(100vh - 96px); background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px 24px 16px; border-bottom: 1px solid #eef0f3">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 id="wpick-title" style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">Add widget</h2>
+            <span style="color: #5e6168">{{ p.pickNote }}</span>
+          </div>
+          <button type="button" class="op-modal-close" aria-label="Close" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <div style="flex: 0 1 300px; min-width: 200px; position: relative">
+            <label for="wpick-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search widgets</label>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg>
+            <input id="wpick-search" type="search" placeholder="Search widgets" autocomplete="off" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+          </div>
+          <div role="group" aria-label="Category" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ widgetCats }}" as="c" hint-placeholder-count="8">
+              <button type="button" class="op-wpick-chip" data-cat="{{ c.key }}" aria-pressed="{{ c.pressed }}" style="height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; color: #3d4047; font: 600 13px 'Fira Sans', sans-serif">{{ c.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 24px 20px; display: flex; flex-direction: column; gap: 20px; background: #fafbfc">
+        <sc-for list="{{ widgetGroups }}" as="g" hint-placeholder-count="7">
+          <section class="op-wpick-group" data-cat="{{ g.key }}" aria-labelledby="wpick-{{ g.key }}" style="display: flex; flex-direction: column; gap: 10px">
+            <h3 id="wpick-{{ g.key }}" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #3d4047"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ g.color }}"></span>{{ g.label }}</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{ g.widgets }}" as="w" hint-placeholder-count="4">
+                <button type="button" class="op-wpick" aria-pressed="false" aria-disabled="{{ w.onPage }}" data-text="{{ w.text }}" style="position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+                  <span style="flex: none; width: 36px; height: 36px; border-radius: var(--sc-radius, 8px); background: {{ g.tint }}; color: {{ g.color }}; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"></path></svg></span>
+                  <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 22px">
+                    <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{ w.name }}</span>
+                    <span style="font-size: 13px; line-height: 1.35; color: #3d4047">{{ w.desc }}</span>
+                    <span style="margin-top: 4px; font-size: 12px; color: {{ w.fromInk }}; font-weight: {{ w.fromWeight }}">{{ w.from }}</span>
+                  </span>
+                  <span class="op-wpick-check" aria-hidden="true" style="display: none; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 10px; background: #3669a5; color: #ffffff; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+        <p class="op-wpick-none" style="display: none; margin: 0; padding: 24px 0; text-align: center; color: #5e6168">No widget matches your search.</p>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 24px; border-top: 1px solid #eef0f3">
+        <span class="op-wpick-count" aria-live="polite" style="color: #5e6168">Choose one or more widgets</span>
+        <span style="display: flex; gap: 10px">
+          <button type="button" class="op-modal-close" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; cursor: pointer">Cancel</button>
+          <button type="button" class="op-modal-close op-wpick-add" disabled style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff; cursor: pointer">Add widget</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"text","default":"po"},"$preview":{"width":1440,"height":880}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Home for one role (prop role: po, pgm or pfm), the first of three screens per role. The same OpenProject, the
+    // same data as the other pages, arranged for what that person comes for: a product owner for the sprint, the
+    // backlog and the stakeholders; a program manager for the projects, decisions and money of the program; a
+    // portfolio manager for the health, intake, budgets and goals of a portfolio with agile and waterfall work.
+    // Today is Monday 12 October.
+    const key = ['pgm', 'pfm'].includes(this.props.role) ? this.props.role : 'po';
+    // The global menu of each role (OpHeader modules), the same on all three screens of that role.
+    const MENU = {
+      po: 'Home|Projects|Work items|Boards|Timelines|Releases|Meetings|Wiki|News|Goals|People',
+      pgm: 'Home|Projects|Work items|Timelines|Decisions|Finances|Hours|Reports|Goals|Meetings|Wiki|News|People',
+      pfm: 'Home|Portfolios|Projects|Goals|Decisions|Finances|Hours|Reports|Timelines|Meetings|Wiki|News|People'
+    };
+    const INK ={ green: '#1e6b2a', amber: '#7a4f00', red: '#a30000', plain: '#3d4047', blue: '#234a78' };
+    const DOT = { green: '#2f8a3e', amber: '#c98a12', red: '#cc0000', plain: '#b3b8bf', blue: '#3669a5' };
+    const card = (hid, title, link, href, stat, statSub, statTone, rows) => ({
+      hid, title, link, href, hasStat: !!stat, stat, statSub, statInk: INK[statTone || 'plain'],
+      rows: rows.map(([a, b, right, tone]) => ({ a, b, right, ink: INK[tone || 'plain'], dot: 'flex: none; width: 10px; height: 10px; border-radius: 5px; background: ' + DOT[tone || 'plain'] }))
+    });
+    const ROLE = {
+      po: {
+        modules: MENU.po, left: 'Finances, Hours, Portfolios, Decisions, Reports, Service desk and Workflows. Budgets and capacity are for the managers; your decisions are acceptances in the sprint.',
+        user: 'Olivia Brandt', role: 'Product owner', initials: 'OB', greeting: 'Good morning, Olivia', view: 'Product owner · Team Lyon', mainLabel: 'Open Team Lyon', mainHref: 'PfPersonaTeamPo.dc.html',
+        summary: 'Sprint 21, day 1 of 10 · 1 item waits for your acceptance · refinement on Wednesday',
+        cards: [
+          card('h-sprint', 'Sprint 21', 'Sprints', 'PfSprints.dc.html', '19 of 24 points', 'Goal: Lyon signs in through Keycloak and the project folders are linked', 'blue', [
+            ['#58390 Single sign-on through Keycloak', 'In review: waits for you to accept', 'Accept', 'green'],
+            ['#58231 Gantt PDF export keeps all columns', 'In development, Priya Raman', 'Wed 14 Oct', 'amber'],
+            ['#58301 Quote for project lead training Kassel', 'Not ready: waits for the customer', 'On hold', 'red']]),
+          card('h-ready', 'Backlog health', 'Backlogs', 'OpBacklogs.dc.html', '10 points ready', '0.6 sprints of ready work; aim for 2', 'red', [
+            ['#58412 Link Nextcloud project folders', 'Too big at 13 points: split it', 'Split', 'amber'],
+            ['#58610 Link the mail archive', 'Not estimated: estimation round', 'Wed 14 Oct', 'amber'],
+            ['#58102 Folder link breaks on rename', 'No steps to reproduce', 'Ask Lyon', 'amber']]),
+          card('h-golive', 'Go-live Lyon phase 2', 'Northwind rollout Lyon', 'OpProjectOverview.dc.html', 'On track', 'Go-live on 2 November, all 6 items in Sprint 22', 'green', [
+            ['Sprint 22', '21 of 22 points, Tom off on 6 November', 'Full', 'amber'],
+            ['Release 16.5', 'With Team Core, single sign-on in it', '23 Oct', 'plain'],
+            ['PI objectives PI 26.4', 'Planned business value 8 of 10', 'On track', 'green']]),
+          card('h-feedback', 'Stakeholder feedback to act on', 'Sprint reviews', 'PfSprints.dc.html', '', '', '', [
+            ['Go-live date on the project overview', 'Marc Dubois · story #58662', 'Sprint 22', 'blue'],
+            ['Folder per site without a network share', 'Claire Martin · story #58663', 'Sprint 22', 'blue'],
+            ['Kick-off in the afternoon', 'Marc Dubois · task #58441', 'Sprint 22', 'blue']]),
+          card('h-agenda', 'Coming up', 'Meetings', 'OpMeetings.dc.html', '', '', '', [
+            ['Daily scrum', 'Team Lyon, every day', '09:15', 'plain'],
+            ['Refinement', 'With Henrik Vogel, room Kiel 2.14', 'Wed 10:00', 'plain'],
+            ['Sprint review Sprint 21', 'Marc Dubois and Claire Martin join', 'Fri 23 Oct', 'plain'],
+            ['Retrospective Sprint 21', 'Start, stop, continue', 'Fri 23 Oct', 'plain']]),
+          card('h-mine', 'My work items', 'My work', 'OpAllBoards.dc.html', '', '', '', [
+            ['#58455 Prepare demo for Malmo Energi', 'Northwind rollout Lyon', 'Tomorrow', 'amber'],
+            ['#58301 Quote for project lead training Kassel', 'Project lead training Kassel', 'Fri 16 Oct', 'plain'],
+            ['#58441 Move kick-off to the afternoon', 'Northwind rollout Lyon', 'Sprint 22', 'plain']])
+        ]
+      },
+      pgm: {
+        modules: MENU.pgm, left: 'Portfolios, Boards, Releases, Service desk and Workflows. Team boards and releases belong to the teams; the portfolio view to the portfolio manager.',
+        user: 'Bernd Krüger', role: 'Program manager', initials: 'BK', greeting: 'Good morning, Bernd', view: 'Program manager · Data centre move Kiel', mainLabel: 'Open the program', mainHref: 'PfPersonaProgramPgm.dc.html',
+        summary: 'Tranche 2 of 3 · stage 3 of Server migration Kiel forecast 18 days late · program board on 12 November',
+        cards: [
+          card('h-health', 'Program health', 'Program', 'PfPersonaProgramPgm.dc.html', 'At risk', 'Tranche 2 of 3 · 34 % · finish 30 June 2027', 'amber', [
+            ['Server migration Kiel', 'Stage 3 of 5, Build · 18 days late', 'At risk', 'amber'],
+            ['Network migration', 'Stage 2 of 4, Design', 'On track', 'green']]),
+          card('h-decide', 'For the program board', 'Decisions', 'PfDecisions.dc.html', '2 decisions', 'Program board on 12 November, after the end stage assessment', 'amber', [
+            ['Exception report, stage 3', 'Time tolerance exceeded: four switches late', 'Before 5 Nov', 'red'],
+            ['Gate 3: start tranche 3', 'Needs the end stage assessment of Network migration', '12 Nov', 'amber']]),
+          card('h-money', 'Program budget', 'Budgets', 'PfBudgets.dc.html', '€ 412k of € 1.2m', 'Fixed budget · 34 % spent at 34 % done · SPI 0.94 · CPI 1.03', 'plain', [
+            ['Server migration Kiel', '€ 274k of € 900k', 'CPI 1.03', 'green'],
+            ['Network migration', '€ 97k of € 220k', 'CPI 0.98', 'amber'],
+            ['Program office', '€ 41k of € 80k', 'On plan', 'green']]),
+          card('h-deps', 'Dependencies between the projects', 'Program', 'PfPersonaProgramPgm.dc.html', '', '', '', [
+            ['Network core and uplinks, hall B', 'Server migration → firewall cluster, Network migration', 'Late', 'red'],
+            ['Firewall cluster in hall B', 'Network migration → first migration weekend', 'Watch', 'amber'],
+            ['Security accreditation', 'Server migration → certified data centre (benefit)', 'On plan', 'green']]),
+          card('h-risks', 'Top risks and issues', 'Logs', 'PfLogs.dc.html', '', '', '', [
+            ['Four switches arrive late', 'Issue · Server migration Kiel', 'High', 'red'],
+            ['Security accreditation one week late', 'Risk · task #64230', 'Medium', 'amber'],
+            ['Key network engineer on leave in December', 'Risk · Network migration', 'Medium', 'amber']]),
+          card('h-miles', 'Milestones, next 60 days', 'Roadmaps', 'OpGantt.dc.html', '', '', '', [
+            ['Exception report to the project board', 'Server migration Kiel', '5 Nov', 'amber'],
+            ['End stage assessment, Design', 'Network migration', '10 Nov', 'plain'],
+            ['Program board, gate 3', 'Data centre move Kiel', '12 Nov', 'plain'],
+            ['Hall B network ready', 'Server migration Kiel', '18 Dec', 'amber']])
+        ]
+      },
+      pfm: {
+        modules: MENU.pfm, left: 'Work items, Boards, Releases, Service desk and Workflows. You steer on health, money and goals; the work itself is in the projects and teams.',
+        user: 'Jens Hansen', role: 'Portfolio manager', initials: 'JH', greeting: 'Good morning, Jens', view: 'Portfolio manager · Digital Schleswig-Holstein', mainLabel: 'Open the portfolio', mainHref: 'PfPersonaPortfolioPfm.dc.html',
+        summary: '5 portfolio items, agile and waterfall · 2 requests ready for decision · portfolio board on 19 October',
+        cards: [
+          card('h-health', 'Portfolio health', 'Portfolio', 'PfPersonaPortfolioPfm.dc.html', '1 off track, 3 at risk', 'Of 5 items: 3 agile trains and 2 classic', 'amber', [
+            ['Workplace solution train', 'Agile · flow load 22, over the limit of 18', 'At risk', 'amber'],
+            ['Data centre move Kiel', 'Waterfall · SPI 0.94, 2 weeks behind', 'At risk', 'amber'],
+            ['Records archive migration', 'PM² · CPI 0.91, over budget', 'Off track', 'red'],
+            ['Grid ART', 'Agile · predictability 91 %', 'On track', 'green']]),
+          card('h-intake', 'Intake', 'Intake', 'PfIntake.dc.html', '2 ready for decision', 'Scored with WSJF; the board decides on 19 October', 'blue', [
+            ['REQ-9 Book appointments online', 'Epic · € 45k, under the guardrail · WSJF 4.2', 'Decide', 'blue'],
+            ['REQ-8 Malmo Energi pilot', 'Project · € 86k fixed · WSJF 3.4', 'Decide', 'blue'],
+            ['REQ-10 Public outage map', 'Epic · waits for the cable data import', 'Scoring', 'plain']]),
+          card('h-money', 'Budgets', 'Finances', 'PfFinances.dc.html', '€ 905k of € 2.29m', 'One lean budget for the trains, fixed budgets for classic work', 'plain', [
+            ['Lean budget, 3 guardrails', '€ 404.6k of € 829k lean · per PI', '49 %', 'green'],
+            ['Data centre move Kiel', '€ 412k of € 1.2m fixed', '34 %', 'green'],
+            ['Records archive migration', '€ 88.5k of € 260k fixed · CPI 0.91', 'Over', 'red']]),
+          card('h-goals', 'Strategic goals', 'Goals', 'PfPortfolioGoal.dc.html', '', '', '', [
+            ['G-1 Digital sovereignty', 'Digital workplace and Data centre move Kiel', '81 %', 'green'],
+            ['G-2 Citizens online first', 'Citizen services · REQ-9 waits', '53 %', 'amber'],
+            ['G-3 Grid ready for 2030', 'Grid and infrastructure', '30 %', 'green'],
+            ['G-4 Work smarter with less', 'Digital workplace, Records archive migration · planned', '9 %', 'plain']]),
+          card('h-gates', 'Gates and PIs, next 8 weeks', 'Roadmaps', 'OpGantt.dc.html', '', '', '', [
+            ['Portfolio board', 'Intake decisions, REQ-8 and REQ-9', '19 Oct', 'plain'],
+            ['Gate 3, Data centre move Kiel', 'Start of tranche 3', '12 Nov', 'amber'],
+            ['Gate 2, Records archive migration', 'Higher cost estimate on the table', '30 Nov', 'red'],
+            ['PI 26.4 ends, PI 27.1 planning', 'All trains of the portfolio', '20 Dec · 8 Jan', 'plain']]),
+          card('h-decide', 'Waiting for you', 'Decisions', 'PfDecisions.dc.html', '', '', '', [
+            ['Exception report, Server migration Kiel', 'Forwarded by Bernd Krüger', 'Read', 'amber'],
+            ['Flow load over the limit, Digital workplace', 'Ask Anke Petersen to stop starting', 'Sync', 'amber'],
+            ['Re-baseline Records archive migration', 'Petra Lange asks for € 30k more', 'Gate 2', 'red']])
+        ]
+      }
+    };
+    // Insights, behind the sparkle next to the title: a fact from what this role follows plus advice generated by AI.
+    const tile = (label, value, sub, tone, advice, action, href) => ({ label, value, sub, ink: INK[tone], advice, action, href });
+    const INSIGHTS = {
+      po: ['Advice generated by AI from your sprint, backlog and stakeholders, today at 08:00. Check it before you act.', [
+        tile('Ready to plan', '0.6 sprints', '10 points ready; aim for 2 sprints', 'red', 'Split #58412 and agree on points for #58610 at Wednesday’s refinement: that brings 21 points of ready work and covers Sprint 23.', 'Open Backlogs', 'OpBacklogs.dc.html'),
+        tile('Sprint 22', '21 of 22', 'points planned, Tom off on 6 November', 'amber', 'The go-live week is full. Move #58441 (kick-off in the afternoon) to Sprint 23 or drop a point elsewhere, so the team has room for surprises.', 'Plan Sprint 22', 'OpBacklogs.dc.html'),
+        tile('Feedback', '3 open', 'from the review of Sprint 20', 'blue', 'All three are planned in Sprint 22. Tell Marc Dubois and Claire Martin now, so they come to the review on 23 October to see the first.', 'Sprint reviews', 'PfSprints.dc.html')]],
+      pgm: ['Advice generated by AI from your program, its projects, money and logs, today at 08:00. Check it before you act.', [
+        tile('Schedule', 'SPI 0.94', 'stage 3 of Server migration Kiel 18 days late', 'amber', 'The exception report is due on 5 November. Include the extra test weekend as an option, so the board decides both on 12 November.', 'Prepare the report', 'PfDecisions.dc.html'),
+        tile('Critical path', '1 late link', 'network core in hall B → firewall cluster', 'red', 'The firewall cluster of Network migration waits on hall B. Ask Sven Möller to plan the firewall work right after 18 December, not in January.', 'Dependencies', 'PfPersonaProgramPgm.dc.html'),
+        tile('Contingency', '€ 42k left', 'of € 60k, after the extra test weekend', 'green', 'Cost is under control (CPI 1.03). Keep the remaining contingency for the first migration weekend in January.', 'Program budget', 'PfBudgets.dc.html')]],
+      pfm: ['Advice generated by AI from the portfolio, intake, budgets and goals, today at 08:00. Check it before you act.', [
+        tile('Flow load', '22', 'Digital workplace, over the limit of 18', 'red', 'Too much work is started. Ask Anke Petersen to start no new epic until two are done; REQ-11 can wait for PI 27.2.', 'Digital workplace', 'PfPortfolioPage.dc.html'),
+        tile('Goal G-4', '9 %', 'Work smarter with less, planned', 'amber', 'Records archive migration is the first step of G-4 and it is over budget. Decide on the € 30k re-baseline before gate 2 on 30 November, or start part of G-4 with REQ-11.', 'Strategic goals', 'PfGoals.dc.html'),
+        tile('Intake', '2 ready', 'REQ-9 and REQ-8, WSJF 4.2 and 3.4', 'blue', 'REQ-9 is under the € 50k guardrail and serves G-2, which is behind. Approve it on 19 October; REQ-8 needs a sponsor letter first.', 'Open Intake', 'PfIntake.dc.html')]]
+    };
+    // The widget picker behind the + , as on Home (OpHome), with only the widgets this role may see: no money for a
+    // product owner, no team boards for a program or portfolio manager. A widget already on this page cannot be chosen.
+    const ICON = {
+      list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2', bars: 'M3 3v18h18M7 16V9M12 16V5M17 16v-4',
+      alert: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01', folder: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',
+      gauge: 'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0', inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+      flag: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7', users: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+      board: 'M3 3h18v18H3zM9 3v18M15 3v18', timeline: 'M3 6h10M7 12h12M5 18h8', calendar: 'M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM16 2v4M8 2v4M3 10h18',
+      layers: 'M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5', euro: 'M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2',
+      news: 'M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M18 14h-8M15 18h-5M10 6h8v4h-8z',
+      video: 'M23 7l-7 5 7 5V7zM14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z', book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
+      target: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', tree: 'M4 4h6v4H4zM10 6h4v12h4M14 12h4M18 10h3v4h-3zM18 16h3v4h-3z',
+      link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71', shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+      trend: 'M3 3v18h18M7 14l4-4 3 3 6-6', diamond: 'M12 2 22 12 12 22 2 12z', file: 'M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6',
+      mail: 'M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6', text: 'M17 10H3M21 6H3M21 14H3M17 18H3'
+    };
+    // [category key, label, colour, tint, roles, widgets: [name, description, from page, icon, roles (optional)]]
+    const catalogue = [
+      ['work', 'Work items', '#08a5df', '#e6f6fc', 'po pgm', [['Work items assigned to me', 'Your open work items with status and due date', 'Home', 'list'], ['Due this week', 'Work items due from Monday to Friday, by day', 'Home', 'clock'], ['Overdue work items', 'Everything past its due date, across projects', 'Work items, all projects', 'alert'], ['Dependencies', 'What a work item waits for and what waits for it', 'Work item', 'link']]],
+      ['portfolio', 'Portfolios', '#005b77', '#e5f1f4', 'pfm', [['Strategic goals', 'Goals and key results with their progress', 'Portfolios', 'target'], ['Portfolio backlog', 'Trains, programs and projects with their hierarchy', 'Portfolios', 'tree'], ['Portfolio board', 'Epics and classic work from funnel to done, with WIP limits', 'Portfolios', 'board'], ['Lean budget', 'Spent against the portfolio lean budget, per value stream guardrail', 'Finances', 'euro'], ['Flow metrics', 'Flow velocity, time, load and predictability per PI', 'Portfolios', 'trend'], ['Intake', 'Requests waiting for scoring or a decision', 'Intake', 'inbox']]],
+      ['train', 'Release trains', '#6b3fa0', '#f1ecf8', 'po pfm', [['PI objectives', 'Objectives of the current PI with planned and actual business value', 'Release train overview', 'target'], ['Features in the PI', 'The features of the PI per team, with progress', 'Release train overview', 'list'], ['PI roadmap', 'Epics and features planned per PI', 'Roadmaps', 'timeline']]],
+      ['team', 'Scrum teams', '#234a78', '#eaf0f7', 'po', [['Current sprint', 'The sprint goal and its stories with status', 'Team overview', 'layers'], ['Burndown', 'Remaining points of the sprint against the ideal line', 'Team overview', 'trend'], ['Velocity', 'Points done in the last sprints', 'Team overview', 'bars'], ['Team backlog', 'The next stories in priority order', 'Backlogs', 'list'], ['Board', 'A small board of your team, with swimlanes', 'Boards', 'board']]],
+      ['control', 'Project control', '#a3741a', '#fbf3e4', 'pgm pfm', [['Management stages', 'PRINCE2 stages and the next stage boundary', 'Project overview', 'diamond'], ['Earned value', 'SPI, CPI and the S-curve against the baseline', 'Project overview', 'trend'], ['Tolerances', 'Time, cost, scope, quality, risk and benefits against the limits', 'Project overview', 'gauge'], ['Risks and issues', 'The highest risks and open issues with their owners', 'Logs', 'alert'], ['Budget per project', 'Spent hours and costs against the budget', 'Budgets', 'euro']]],
+      ['planning', 'Planning', '#538b28', '#eef5e8', 'po pgm pfm', [['Roadmap', 'Releases and milestones of a project on a timeline', 'Roadmaps', 'timeline'], ['Timelines', 'All projects and their milestones on one timeline', 'Timelines', 'timeline'], ['Team capacity', 'Who is free or overbooked this week', 'Hours', 'users', 'pgm pfm'], ['Calendar', 'Work items with a date, by month', 'Calendar', 'calendar', 'po pgm']]],
+      ['collaborate', 'Collaborate', '#6b3fa0', '#f1ecf8', 'po pgm pfm', [['Project news', 'The latest news from your projects', 'News', 'news'], ['Next meetings', 'Upcoming meetings with their agenda', 'Meetings', 'video'], ['Wiki page', 'One wiki page, such as the working agreements', 'Wiki', 'book'], ['Custom text', 'A text of your own, like a welcome message', 'Home', 'text']]],
+      ['nextcloud', 'Nextcloud', '#0082c9', '#e5f2fa', 'po pgm pfm', [['Recent files', 'Files changed in your project folders', 'Nextcloud Files', 'file'], ['Unread linked mail', 'Mail threads linked to your work items', 'Nextcloud Mail', 'mail']]]
+    ];
+    const titles = ROLE[key].cards.map((c) => c.title);
+    const widgetGroups = catalogue.filter((c) => c[4].split(' ').includes(key)).map(([gkey, label, color, tint, , list]) => ({
+      key: gkey, label, color, tint,
+      widgets: list.filter((w) => !w[4] || w[4].split(' ').includes(key)).map(([name, desc, from, icon]) => {
+        const on = titles.includes(name);
+        return { name, desc, icon: ICON[icon], onPage: on ? 'true' : 'false', text: [name, desc, from, label].join(' '), from: on ? 'On your page' : 'From ' + from, fromInk: on ? '#1e6b2a' : '#5e6168', fromWeight: on ? 600 : 400 };
+      })
+    })).filter((g) => g.widgets.length);
+    const widgetCats = [{ key: 'all', label: 'All', pressed: 'true' }].concat(widgetGroups.map((g) => ({ key: g.key, label: g.label, pressed: 'false' })));
+    const P = { ...ROLE[key], insightsNote: INSIGHTS[key][0], store: 'op-home-layout-' + key, pickNote: 'Widgets from the pages your role ' + ROLE[key].role.toLowerCase() + ' can see. Choose one or more; you can move and resize them on your page.' };
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; ";
+    return {
+      p: { ...P, chip: 'padding: 2px 10px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 13px; font-weight: 700' },
+      cards: P.cards, menuIn: P.modules.split('|'), insights: INSIGHTS[key][1], widgetGroups, widgetCats,
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d'
+    };
+  }
+}
+</script>
+</body>
+</html>

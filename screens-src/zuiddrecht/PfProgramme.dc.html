@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: program overview, Data centre move Kiel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-pg-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1838px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Overview" kind="Program" project="Data centre move Kiel" count="64" links="Overview=PfProgramme.dc.html|Roadmaps=OpGantt.dc.html|Wiki=PfWaysOfWorkingDc.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1790px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Data centre move Kiel</h1>
+              <span title="Custom field Portfolio level" style="padding: 2px 10px; border-radius: 12px; background: #fbf3e4; color: #7a4f00; font-size: 13px; font-weight: 700">Program · Waterfall</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #fff4de; color: #7a4f00; font-size: 13px; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 4px; background: #c98a12"></span>At risk</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg>Program report</button>
+              <a href="PfCreateProject.dc.html" style="{{ btnPrimaryLink }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Project</a>
+            </div>
+          </div>
+          <span style="color: #5e6168">Move the state's servers and networks out of the old rooms into the new data centre in Kiel, and close the old rooms by June 2027. A program is a project with projects below it: it owns the benefits and the shared budget, each project delivers its part.</span>
+        </section>
+
+        <!-- An Overview holds only widgets under its head (10 November 2026, ADR 0039). -->
+<dc-import name="OpWidgets" hint-size="0,0"></dc-import>
+        <div class="op-widgets" data-cols="10" data-store="op-program-layout" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 20px; align-items: start">
+          <section data-key="program_projects" class="op-w" aria-labelledby="h-projects" style="grid-column: span 10; position: relative; display: flex; flex-direction: column; {{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-projects" style="{{ h2 }}">Projects in this program<span style="{{ pill }}">{{ projectCount }}</span></h2><a href="PfProjects.dc.html" style="{{ link }}">All projects</a></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 150px 70px 70px 170px 90px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Project</span><span>Stage</span><span title="Schedule performance index">SPI</span><span title="Cost performance index">CPI</span><span>Budget</span><span style="text-align: right">Finish</span></div>
+          <sc-for list="{{ projects }}" as="p" hint-placeholder-count="2">
+            <div class="op-pg-row" style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 150px 70px 70px 170px 90px; gap: 10px; align-items: center; padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+              <span style="color: #5e6168">{{ p.id }}</span>
+              <span style="display: flex; flex-direction: column; line-height: 1.3"><a href="{{ p.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ p.name }}</a><span style="font-size: 12px; color: #5e6168">{{ p.note }}</span></span>
+              <span style="color: #3d4047">{{ p.stage }}</span>
+              <span style="font-weight: 700; color: {{ p.spiInk }}">{{ p.spi }}</span>
+              <span style="font-weight: 700; color: {{ p.cpiInk }}">{{ p.cpi }}</span>
+              <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px">{{ p.budget }}</span><span style="height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ p.pct }}; height: 100%; background: #3669a5"></span></span></span>
+              <span style="text-align: right; color: #3d4047">{{ p.finish }}</span>
+            </div>
+          </sc-for>
+        </section>
+          <section data-key="tranches" class="op-w" aria-labelledby="h-tranches" style="grid-column: span 10; position: relative; display: flex; flex-direction: column; {{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-tranches" style="{{ h2 }}">Tranches and milestones</h2><span style="font-size: 13px; color: #5e6168">Tranche 2 of 3 · program review on 3 December</span></div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px 20px 16px">
+            <sc-for list="{{ tranches }}" as="s" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-right: 16px">
+                <span style="display: block; height: 8px; border-radius: 4px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ s.pct }}; height: 100%; background: {{ s.bar }}"></span></span>
+                <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 700">{{ s.name }}</span><span style="padding: 0 8px; border-radius: 9px; background: {{ s.chipBg }}; color: {{ s.chipInk }}; font-size: 12px; font-weight: 700">{{ s.state }}</span></span>
+                <span style="font-size: 13px; color: #3d4047">{{ s.what }}</span>
+                <sc-for list="{{ s.milestones }}" as="m" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5e6168"><span style="flex: none; width: 8px; height: 8px; transform: rotate(45deg); background: {{ s.gateColor }}"></span>{{ m }}</span></sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+          <section data-key="benefits" class="op-w" aria-labelledby="h-benefits" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-benefits" style="{{ h2 }}">Benefits</h2><span style="font-size: 13px; color: #5e6168">Owned by the business change manager</span></div>
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) 160px 160px 100px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>Benefit</span><span>Target</span><span>Now</span><span>State</span></div>
+              <sc-for list="{{ benefits }}" as="b" hint-placeholder-count="4">
+                <div class="op-pg-row" style="display: grid; grid-template-columns: minmax(0, 1fr) 160px 160px 100px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                  <span style="font-weight: 600">{{ b.name }}</span><span style="color: #3d4047">{{ b.target }}</span><span style="color: #3d4047">{{ b.now }}</span>
+                  <span><span style="display: inline-flex; padding: 1px 10px; border-radius: 10px; background: {{ b.bg }}; color: {{ b.ink }}; font-size: 12px; font-weight: 700">{{ b.state }}</span></span>
+                </div>
+              </sc-for>
+            </section>
+          <section data-key="project_board" class="op-w" aria-labelledby="h-board" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-board" style="{{ h2 }}">Program board</h2><a href="OpMeetings.dc.html" style="{{ link }}">Board meetings</a></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{ board }}" as="b" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 10px; padding: 9px 20px; border-top: 1px solid #eef0f3"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; background: {{ b.bg }}; color: {{ b.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ b.initials }}</span><span style="flex: 1; display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 14px; font-weight: 600">{{ b.name }}</span><span style="font-size: 12px; color: #5e6168">{{ b.role }}</span></span></li></sc-for>
+              </ul>
+              <div style="padding: 10px 20px 14px; border-top: 1px solid #eef0f3; font-size: 13px; color: #3d4047"><strong>Next decision:</strong> end of tranche 2 on 3 December, release the budget for tranche 3.</div>
+            </section>
+          <section data-key="dependencies" class="op-w" aria-labelledby="h-deps" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-deps" style="{{ h2 }}">Dependencies between projects</h2><a href="OpGantt.dc.html" style="{{ link }}">Gantt</a></div>
+              <sc-for list="{{ deps }}" as="d" hint-placeholder-count="3">
+                <div class="op-pg-row" style="display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr) 110px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                  <span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600">{{ d.from }}</span><span style="font-size: 12px; color: #5e6168">{{ d.fromProject }}</span></span>
+                  <span aria-label="needed for" style="color: #5e6168">→</span>
+                  <span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600">{{ d.to }}</span><span style="font-size: 12px; color: #5e6168">{{ d.toProject }}</span></span>
+                  <span><span style="display: inline-flex; padding: 1px 10px; border-radius: 10px; background: {{ d.bg }}; color: {{ d.ink }}; font-size: 12px; font-weight: 700">{{ d.state }}</span></span>
+                </div>
+              </sc-for>
+            </section>
+          <section data-key="risks" class="op-w" aria-labelledby="h-risks" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-risks" style="{{ h2 }}">Program risks</h2><a href="#" style="{{ link }}">Register</a></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{ risks }}" as="r" hint-placeholder-count="3"><li style="display: flex; flex-direction: column; gap: 2px; padding: 9px 20px; border-top: 1px solid #eef0f3"><span style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="font-weight: 700; color: {{ r.ink }}">{{ r.id }}</span><span style="padding: 0 8px; border-radius: 9px; background: {{ r.bg }}; color: {{ r.ink }}; font-weight: 700">{{ r.level }}</span><span style="color: #5e6168">{{ r.where }}</span></span><span style="font-size: 14px; font-weight: 600">{{ r.text }}</span><span style="font-size: 12px; color: #5e6168">{{ r.response }}</span></li></sc-for>
+              </ul>
+            </section>
+          <section data-key="attributes" class="op-w" aria-labelledby="h-attr" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-attr" style="{{ h2 }}">Program attributes</h2><a href="OpProjectInformation.dc.html" style="{{ link }}">Edit</a></div>
+              <dl style="margin: 0; padding: 0 20px 14px; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 10px; font-size: 14px">
+                <sc-for list="{{ attrs }}" as="a" hint-placeholder-count="7"><dt style="color: #5e6168">{{ a.label }}</dt><dd style="margin: 0; font-weight: 600">{{ a.value }}</dd></sc-for>
+              </dl>
+            </section>
+        </div>
+        <dc-import name="OpOverviewWidgets" kinds="program staged" project="Data centre move Kiel" status="On track" start="project_health" hint-size="100%,60px"></dc-import>
+
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1838}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // A classic program (PMI program, MSP with PRINCE2 projects, ADR 0012): Data centre move Kiel. It is an OpenProject
+    // project with the label Program and two projects below it. The program owns the benefits, the shared budget,
+    // the tranches and the board; each project reports its own stage, SPI and CPI.
+    const k = (n) => '€ ' + n.toFixed(1) + 'k';
+    const ink = (v) => (v < 0.95 ? '#a30000' : v < 1 ? '#7a4f00' : '#1e6b2a');
+    const projects = [
+      ['#51', 'Server migration Kiel', 'PfProjectWaterfall.dc.html', 'Project · Waterfall (PRINCE2) · stage 3 behind by 18 days', 'Stage 3 of 5, Build', 0.94, 1.03, 274, 900, 'Jun 2027'],
+      ['#52', 'Network migration', '#', 'Project · Waterfall · new uplinks and firewalls', 'Stage 2 of 4, Design', 1.02, 0.98, 97, 220, 'Mar 2027']
+    ].map(([id, name, href, note, stage, spi, cpi, spent, budget, finish]) => ({ id, name, href, note, stage, finish, spi: spi.toFixed(2), cpi: cpi.toFixed(2), spiInk: ink(spi), cpiInk: ink(cpi), budget: k(spent) + ' of ' + k(budget), pct: Math.round(spent / budget * 100) + '%' }));
+    const spent = 274 + 97 + 41, total = 900 + 220 + 80;
+    const tiles = [
+      { label: 'Projects', value: String(projects.length), sub: '1 at risk, 1 on track', ink: '#1b1c1d', help: 'Projects directly below this program' },
+      { label: 'Budget', value: k(spent), sub: 'spent of ' + k(total) + ', incl. € 80k program office', ink: '#1b1c1d', help: 'Sum of the project budgets plus the program budget' },
+      { label: 'Tranche', value: '2 of 3', sub: 'review on 3 December', ink: '#1b1c1d', help: 'A tranche ends with a program board review' },
+      { label: 'Benefits on track', value: '3 of 4', sub: 'energy saving lags', ink: '#7a4f00', help: 'Benefits from the benefits register' }
+    ];
+    const ST = { done: ['#2f9e44', '#e7f3ea', '#1e6b2a', '#2f9e44'], now: ['#c98a12', '#fff4de', '#7a4f00', '#e8a33d'], next: ['#e4e6ea', '#f0f1f3', '#3d4047', '#c9cdd3'] };
+    const tranches = [
+      ['Tranche 1, prepare', 'done', 100, 'Business case, new hall leased, program office in place', ['Business case approved 10 Mar', 'Hall B handed over 30 Apr']],
+      ['Tranche 2, build', 'now', 55, 'Hall B built, network designed, first service group ready', ['Hall B ready 12 Nov', 'Program review 3 Dec']],
+      ['Tranche 3, move and close', 'next', 0, 'Migration weekends, old rooms emptied and returned', ['Last service moved 30 Apr', 'Old rooms closed 30 Jun 2027']]
+    ].map(([name, st, pct, what, milestones]) => ({ name, what, milestones, pct: pct + '%', state: st === 'done' ? 'Done' : st === 'now' ? 'Now' : 'Next', bar: ST[st][0], chipBg: ST[st][1], chipInk: ST[st][2], gateColor: ST[st][3] }));
+    const BS = { ok: ['On track', '#e7f3ea', '#1e6b2a'], watch: ['Watch', '#fff4de', '#7a4f00'] };
+    const benefits = [
+      ['Old server rooms closed', 'Rent saved from July 2027', 'Notice given', 'ok'],
+      ['Energy use down', '30 % less per server', '12 % less in hall B', 'watch'],
+      ['Fewer outages', 'Under 4 hours a year', 'Measured from go-live', 'ok'],
+      ['Certified data centre', 'BSI baseline protection', 'Audit planned May', 'ok']
+    ].map(([name, target, now, st]) => ({ name, target, now, state: BS[st][0], bg: BS[st][1], ink: BS[st][2] }));
+    const DS = { ok: ['On time', '#e7f3ea', '#1e6b2a'], late: ['Late', '#fcedec', '#a30000'], watch: ['Watch', '#fff4de', '#7a4f00'] };
+    const deps = [
+      ['DL-3.2 Network core and uplinks', 'Server migration Kiel', 'Firewall cluster in hall B', 'Network migration', 'late'],
+      ['Firewall cluster in hall B', 'Network migration', 'First migration weekend', 'Server migration Kiel', 'watch'],
+      ['DL-3.4 Security accreditation', 'Server migration Kiel', 'Certified data centre', 'Program benefit', 'ok']
+    ].map(([from, fromProject, to, toProject, st]) => ({ from, fromProject, to, toProject, state: DS[st][0], bg: DS[st][1], ink: DS[st][2] }));
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    const board = [['Anke Petersen', 'Senior responsible owner', '#234a78', '#ffffff'], ['Bernd Krüger', 'Program manager', '#fbf3e4', '#7a4f00'], ['Jens Hansen', 'Business change manager', '#eaf0f7', '#234a78'], ['Maren Clausen', 'Program assurance', '#f0f1f3', '#3d4047']]
+      .map(([name, role, bg, ink]) => ({ name, role, bg, ink, initials: ini(name) }));
+    const RL = { high: ['#fcedec', '#a30000'], medium: ['#fff4de', '#7a4f00'], low: ['#f0f1f3', '#3d4047'] };
+    const risks = [['PR-3', 'high', 'Switch delivery delays both projects', 'Server and network', 'Second supplier, escalated from R-11'], ['PR-5', 'medium', 'Same engineers booked on both projects in March', 'Resources', 'Shared resource plan, weekly'], ['PR-1', 'low', 'Lease of the old rooms ends before the move', 'Program', 'Extension option to Sep 2027']]
+      .map(([id, level, text, where, response]) => ({ id, level, text, where, response, bg: RL[level][0], ink: RL[level][1] }));
+    const attrs = [['Portfolio level', 'Program'], ['Portfolio', 'Digital Schleswig-Holstein'], ['Way of working', 'Waterfall, projects in PRINCE2'], ['Start', '10 March 2026'], ['Finish', '30 June 2027'], ['Projects', 'Server migration Kiel, Network migration'], ['Benefits owner', 'Jens Hansen']]
+      .map(([label, value]) => ({ label, value }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      tiles, projects, tranches, benefits, deps, board, risks, attrs, projectCount: projects.length,
+      crumb: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none',
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px; white-space: nowrap',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimaryLink: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

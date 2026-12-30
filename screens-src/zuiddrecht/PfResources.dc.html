@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: hours</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-res-row:hover{background:#fafbfc}
+.op-res-toggle{cursor:pointer}
+.op-res-toggle:hover{background:#f5f6f8!important}
+.op-res-toggle:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-res-toggle svg.op-chevron{transition:transform .15s}
+.op-res-toggle[aria-expanded="false"] svg.op-chevron{transform:rotate(-90deg)}
+.op-my-week[aria-pressed="true"]{background:#234a78!important;border-color:#234a78!important;color:#ffffff!important}
+.op-my-week:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-cal-view[aria-pressed="true"]{background:#234a78!important;border-color:#234a78!important;color:#ffffff!important}
+.op-cal-item:active{cursor:grabbing}
+.op-choice{border:1px solid #d6d9de;background:#ffffff}
+.op-choice[aria-checked="true"]{border-color:#234a78;background:#eaf0f7}
+</style>
+<script>
+/* Hours: a person's toggle shows or hides the rows of that person per project. My hours: the week
+   chips switch the week; the availability form adds up the preferred hours against the contract, adds and removes
+   time off, and says when it is saved. */
+(function () {
+  function sumPrefs() {
+    var out = document.getElementById('my-pref-sum');
+    if (!out) return;
+    var sum = Array.prototype.reduce.call(document.querySelectorAll('.my-pref'), function (s, i) { return s + (parseFloat(i.value) || 0); }, 0);
+    var contract = parseFloat((document.getElementById('my-contract') || {}).value) || 0, diff = sum - contract;
+    out.innerHTML = '<strong>' + sum + ' h a week</strong> preferred, ' + (diff === 0 ? 'the same as your contract' : '<span style="color:' + (diff > 0 ? '#a30000' : '#7a4f00') + '">' + Math.abs(diff) + ' h ' + (diff > 0 ? 'more' : 'less') + ' than your contract</span>');
+    var focus = document.getElementById('my-focus');
+    if (focus) document.getElementById('my-focus-out').textContent = focus.value + ' %';
+    var saved = document.getElementById('my-saved');
+    if (saved) saved.textContent = '';
+  }
+  function day(v) {
+    var d = new Date(v + 'T12:00:00');
+    return isNaN(d) ? v : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function start() {
+    (function wait() { if (document.getElementById('my-pref-sum')) sumPrefs(); else setTimeout(wait, 50); })();
+    document.addEventListener('input', function (e) { if (e.target.dataset && e.target.dataset.avail) sumPrefs(); });
+    document.addEventListener('click', function (e) {
+      var wk = e.target.closest('.op-my-week');
+      if (wk) {
+        Array.prototype.forEach.call(document.querySelectorAll('.op-my-week'), function (b) { b.setAttribute('aria-pressed', b === wk ? 'true' : 'false'); });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-myweek]'), function (w) { w.style.display = w.dataset.myweek === wk.dataset.week ? 'flex' : 'none'; });
+        return;
+      }
+      var rm = e.target.closest('.my-off-remove');
+      if (rm) { rm.closest('li').remove(); return; }
+      if (e.target.closest('#my-off-add')) {
+        var from = document.getElementById('my-off-from').value, to = document.getElementById('my-off-to').value;
+        var kind = document.getElementById('my-off-kind').value;
+        if (!from) return;
+        var when = (!to || to === from) ? day(from) + ', all day' : day(from) + ' to ' + day(to);
+        var li = document.createElement('li');
+        li.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#e7f3ea;font-size:13px';
+        li.innerHTML = '<span style="flex:1 1 auto;display:flex;flex-direction:column;line-height:1.3"><strong style="font-weight:600;color:#1e6b2a">' + kind + '</strong><span style="color:#3d4047">' + when + '</span></span><button type="button" class="my-off-remove" aria-label="Remove ' + kind + ', ' + when + '" style="flex:none;width:28px;height:28px;border:0;border-radius:14px;background:transparent;color:#3d4047;cursor:pointer;display:inline-flex;align-items:center;justify-content:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button>';
+        document.getElementById('my-off').appendChild(li);
+        document.getElementById('my-saved').textContent = '';
+        return;
+      }
+      if (e.target.closest('#my-save')) {
+        var t = new Date();
+        document.getElementById('my-saved').textContent = 'Saved at ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') + '. Planners see it now.';
+        return;
+      }
+      var t = e.target.closest('.op-res-toggle');
+      if (!t) return;
+      var open = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var body = document.getElementById(t.getAttribute('aria-controls'));
+      if (body) body.style.display = open ? 'block' : 'none';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* My hours as a calendar (8 November 2026): one large box with Day, Week, Month and 3 months. Logged hours are solid,
+   planned hours dashed; a block can be dragged to another day in every view, and the day totals follow. Arrows and
+   Today step through time inside the box. The data is the twin's: logged up to Monday 12 October, planned after. */
+(function () {
+  var P = { NRL: ['Northwind rollout Lyon', 'NR', '#3669a5'], WART: ['Workplace ART', 'WA', '#a48ad0'], PLT: ['Project lead training Kassel', 'PT', '#d9a12b'] };
+  var TODAY = '2026-10-12';
+  var OFF = { '2026-10-22': 'Training, Kassel', '2026-11-02': 'Holiday', '2026-11-03': 'Holiday', '2026-11-04': 'Holiday', '2026-11-05': 'Holiday', '2026-11-06': 'Holiday', '2026-12-25': 'Christmas', '2026-12-28': 'Holiday', '2026-12-29': 'Holiday', '2026-12-30': 'Holiday', '2026-12-31': 'Holiday' };
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function date(v) { return new Date(v + 'T12:00:00'); }
+  function add(v, n) { var d = date(v); d.setDate(d.getDate() + n); return iso(d); }
+  function weekday(v) { var g = date(v).getDay(); return g > 0 && g < 6; }
+  function monday(v) { var d = date(v), g = (d.getDay() + 6) % 7; d.setDate(d.getDate() - g); return iso(d); }
+  var LOGGED = { '2026-10-05': [['NRL', 58412, 'Rollout plan, first draft', 2], ['WART', 57990, '16.5 scope, open questions', 3], ['PLT', 70011, 'Rooms in Kassel, options', 1.5], ['NRL', 58441, 'Kick-off agenda', 1]],
+    '2026-10-06': [['NRL', 58412, 'Planning call with Marc Dubois', 1.5], ['WART', 58471, 'Release notes outline', 3], ['NRL', 58455, 'Demo script, Malmo Energi', 2]],
+    '2026-10-07': [['WART', 57990, 'Scope review, preparation', 4], ['PLT', 58301, 'Kassel quote, first numbers', 2]],
+    '2026-10-08': [['NRL', 58412, 'Rollout plan phase 2 with Lyon', 3], ['WART', 58471, 'Release notes', 2], ['PLT', 70011, 'Trainer availability', 2]],
+    '2026-10-09': [['WART', 57990, 'Scope review with Tom', 2], ['NRL', 58455, 'Demo data', 1.5]],
+    '2026-10-12': [['NRL', 58412, 'Rollout plan phase 2 review with Marc Dubois', 1.5], ['NRL', 58455, 'Demo preparation, Malmo Energi', 1]] };
+  var items = [], seq = 0;
+  // September and early October logged in the same rhythm; from 12 October the allocation is planned.
+  for (var v = '2026-09-01'; v <= '2026-12-31'; v = add(v, 1)) {
+    if (!weekday(v) || OFF[v]) continue;
+    if (LOGGED[v]) { LOGGED[v].forEach(function (e) { items.push({ id: ++seq, day: v, p: e[0], wp: e[1], what: e[2], h: e[3], kind: 'logged' }); }); }
+    else if (v < '2026-10-05') {
+      var g = date(v).getDay();
+      items.push({ id: ++seq, day: v, p: 'NRL', wp: 58412, what: 'Rollout plan', h: g === 5 ? 2 : 3, kind: 'logged' });
+      items.push({ id: ++seq, day: v, p: 'WART', wp: 57990, what: 'Release 16.5', h: 2.5, kind: 'logged' });
+      if (g === 2 || g === 4) items.push({ id: ++seq, day: v, p: 'PLT', wp: 70011, what: 'Training preparation', h: 1.5, kind: 'logged' });
+    }
+    if (v >= TODAY) {
+      var gd = date(v).getDay();
+      items.push({ id: ++seq, day: v, p: 'NRL', what: 'Allocated', h: v === TODAY ? 0.5 : (gd === 5 ? 2 : 3), kind: 'planned' });
+      items.push({ id: ++seq, day: v, p: 'WART', what: 'Allocated', h: 2, kind: 'planned' });
+      if (gd === 1 || gd === 2) { if (v < '2026-12-19') items.push({ id: ++seq, day: v, p: 'PLT', what: 'Allocated', h: 1, kind: 'planned' }); }
+    }
+  }
+  var view = 'week', anchor = TODAY, root = null;
+  function fmt(v, o) { return date(v).toLocaleDateString('en-GB', o); }
+  function hours(n) { return (Math.round(n * 10) / 10) + ' h'; }
+  function onDay(v) { return items.filter(function (i) { return i.day === v; }); }
+  function sum(list, kind) { return list.filter(function (i) { return !kind || i.kind === kind; }).reduce(function (s, i) { return s + i.h; }, 0); }
+  function block(i, small) {
+    var c = P[i.p][2], planned = i.kind === 'planned';
+    var style = planned ? 'border:1px dashed ' + c + ';background:#ffffff;color:#3d4047' : 'border:1px solid transparent;border-left:3px solid ' + c + ';background:#f5f6f8;color:#1b1c1d';
+    if (small) return '<span class="op-cal-item" draggable="true" data-id="' + i.id + '" title="' + P[i.p][0] + ', ' + (planned ? 'planned' : 'logged') + ', ' + hours(i.h) + '" style="display:flex;justify-content:space-between;gap:4px;padding:1px 6px;border-radius:4px;font-size:12px;cursor:grab;' + style + '"><b style="color:' + c + '">' + P[i.p][1] + '</b><span>' + hours(i.h) + '</span></span>';
+    return '<span class="op-cal-item" draggable="true" data-id="' + i.id + '" style="display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:4px;font-size:13px;line-height:1.3;cursor:grab;' + style + '"><span style="display:flex;justify-content:space-between;gap:6px"><span><b style="color:' + c + '">' + P[i.p][1] + '</b>' + (i.wp ? ' #' + i.wp : ' planned') + '</span><b>' + hours(i.h) + '</b></span>' + (planned ? '' : '<span>' + i.what + '</span>') + '</span>';
+  }
+  function cell(v, small, minH) {
+    var list = onDay(v), off = OFF[v], isToday = v === TODAY, other = view !== 'week' && view !== 'day' && date(v).getMonth() !== date(anchor).getMonth() && view === 'month';
+    var head = small ? '<span style="display:flex;justify-content:space-between;font-size:12px;color:' + (other ? '#a0a5ad' : '#3d4047') + '"><span' + (isToday ? ' style="display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:#3669a5;color:#fff;font-weight:700"' : ' style="font-weight:600"') + '>' + date(v).getDate() + '</span><span>' + (sum(list) ? hours(sum(list)) : '') + '</span></span>' : '';
+    var body = off ? '<span style="padding:2px 6px;border-radius:4px;background:#fff4de;color:#7a4f00;font-size:12px;font-weight:600">' + off + '</span>' : list.map(function (i) { return block(i, small); }).join('');
+    return '<div class="op-cal-day" data-day="' + v + '" style="display:flex;flex-direction:column;gap:4px;min-width:0;min-height:' + minH + 'px;padding:' + (small ? '4px' : '8px') + ';background:' + (isToday ? '#fffdf0' : off ? '#fafbfc' : '#ffffff') + ';border-top:1px solid #eef0f3;border-left:1px solid #eef0f3">' + head + body + '</div>';
+  }
+  function weekdays(from, n) { var out = [], v = from; while (out.length < n) { if (weekday(v)) out.push(v); v = add(v, 1); } return out; }
+  function render() {
+    if (!root) return;
+    var html = '', title = '';
+    if (view === 'day') {
+      var d = weekday(anchor) ? anchor : weekdays(anchor, 1)[0]; anchor = d;
+      title = fmt(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      html = '<div style="display:grid;grid-template-columns:1fr">' + cell(d, false, 420) + '</div>';
+    } else if (view === 'week') {
+      var days = weekdays(monday(anchor), 5);
+      title = fmt(days[0], { day: 'numeric', month: 'short' }) + ' to ' + fmt(days[4], { day: 'numeric', month: 'short', year: 'numeric' });
+      html = '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">' + days.map(function (v) {
+        var l = onDay(v);
+        return '<div style="display:flex;flex-direction:column;min-width:0"><div style="height:40px;display:flex;align-items:center;justify-content:center;gap:6px;background:#fafbfc;border-left:1px solid #eef0f3;font-size:14px;font-weight:600;color:#3d4047">' + fmt(v, { weekday: 'short' }) + ' <span' + (v === TODAY ? ' style="display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:12px;background:#3669a5;color:#fff"' : '') + '>' + date(v).getDate() + '</span></div>' + cell(v, false, 380) + '<div style="padding:8px;border-top:1px solid #eef0f3;border-left:1px solid #eef0f3;font-size:13px;text-align:center;color:#3d4047">' + hours(sum(l, 'logged')) + ' logged, ' + hours(sum(l, 'planned')) + ' planned</div></div>';
+      }).join('') + '</div>';
+    } else {
+      var months = view === 'month' ? 1 : 3, first = date(anchor); first.setDate(1);
+      title = months === 1 ? fmt(iso(first), { month: 'long', year: 'numeric' }) : '';
+      var blocks = [];
+      for (var m = 0; m < months; m++) {
+        var mf = new Date(first.getFullYear(), first.getMonth() + m, 1, 12), mfi = iso(mf);
+        var ml = iso(new Date(mf.getFullYear(), mf.getMonth() + 1, 0, 12));
+        if (m === 0 && months === 3) title = fmt(mfi, { month: 'long' });
+        if (m === months - 1 && months === 3) title += ' to ' + fmt(mfi, { month: 'long', year: 'numeric' });
+        var start = monday(mfi), cells = [], v2 = start, total = 0;
+        while (v2 <= ml || date(v2).getDay() !== 1) { if (weekday(v2)) cells.push(v2); if (v2 > ml && date(v2).getDay() === 5) break; v2 = add(v2, 1); }
+        items.forEach(function (i) { if (i.day >= mfi && i.day <= ml) total += i.h; });
+        var small = months === 3;
+        blocks.push('<div style="min-width:0">' + (small ? '<div style="padding:8px 10px;font-size:14px;font-weight:700;color:#1b1c1d;display:flex;justify-content:space-between">' + fmt(mfi, { month: 'long' }) + '<span style="font-weight:400;color:#5e6168">' + hours(total) + '</span></div>' : '') +
+          '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr))">' + ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(function (n) { return '<span style="padding:6px;text-align:center;font-size:12px;font-weight:600;color:#5e6168;background:#fafbfc;border-left:1px solid #eef0f3">' + n + '</span>'; }).join('') +
+          cells.map(function (c) { return date(c).getMonth() === mf.getMonth() || months === 1 ? cell(c, true, small ? 64 : 104) : '<div style="border-top:1px solid #eef0f3;border-left:1px solid #eef0f3;background:#fafbfc"></div>'; }).join('') + '</div></div>');
+      }
+      html = '<div style="display:grid;grid-template-columns:repeat(' + months + ',minmax(0,1fr));gap:' + (months === 3 ? '12px' : '0') + '">' + blocks.join('') + '</div>';
+    }
+    root.querySelector('.op-cal-title').textContent = title;
+    root.querySelector('.op-cal-body').innerHTML = html;
+    Array.prototype.forEach.call(root.querySelectorAll('.op-cal-view'), function (b) { b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false'); });
+    var shown = Array.prototype.map.call(root.querySelectorAll('.op-cal-day'), function (c) { return c.dataset.day; });
+    var l2 = items.filter(function (i) { return shown.indexOf(i.day) !== -1; });
+    root.querySelector('.op-cal-total').innerHTML = 'Shown: <strong style="color:#1b1c1d">' + hours(sum(l2, 'logged')) + ' logged, ' + hours(sum(l2, 'planned')) + ' planned</strong>';
+  }
+  function step(dir) {
+    var d = date(anchor);
+    if (view === 'day') { anchor = dir > 0 ? weekdays(add(anchor, 1), 1)[0] : (function () { var x = add(anchor, -1); while (!weekday(x)) x = add(x, -1); return x; })(); }
+    else if (view === 'week') anchor = add(anchor, 7 * dir);
+    else { d.setMonth(d.getMonth() + dir * (view === 'month' ? 1 : 3)); anchor = iso(d); }
+    render();
+  }
+  function start() {
+    root = document.getElementById('my-cal');
+    if (!root) { setTimeout(start, 50); return; }
+    render();
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest('.op-cal-view'); if (b) { view = b.dataset.view; render(); return; }
+      if (e.target.closest('.op-cal-prev')) step(-1);
+      if (e.target.closest('.op-cal-next')) step(1);
+      if (e.target.closest('.op-cal-today')) { anchor = TODAY; render(); }
+    });
+    var dragged = null;
+    root.addEventListener('dragstart', function (e) { var it = e.target.closest('.op-cal-item'); if (!it) return; dragged = +it.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', it.dataset.id); it.style.opacity = '0.5'; });
+    root.addEventListener('dragend', function (e) { var it = e.target.closest('.op-cal-item'); if (it) it.style.opacity = ''; });
+    root.addEventListener('dragover', function (e) { var c = e.target.closest('.op-cal-day'); if (c && dragged && !OFF[c.dataset.day]) { e.preventDefault(); c.style.boxShadow = 'inset 0 0 0 2px #3669a5'; } });
+    root.addEventListener('dragleave', function (e) { var c = e.target.closest('.op-cal-day'); if (c) c.style.boxShadow = ''; });
+    root.addEventListener('drop', function (e) {
+      var c = e.target.closest('.op-cal-day'); if (!c || !dragged) return;
+      e.preventDefault();
+      var it = items.filter(function (i) { return i.id === dragged; })[0]; dragged = null;
+      if (!it || it.day === c.dataset.day) { render(); return; }
+      var from = it.day; it.day = c.dataset.day;
+      render();
+      root.querySelector('.op-cal-status').textContent = 'Moved ' + hours(it.h) + ' ' + P[it.p][1] + ' ' + it.kind + ' from ' + fmt(from, { weekday: 'short', day: 'numeric', month: 'short' }) + ' to ' + fmt(it.day, { weekday: 'short', day: 'numeric', month: 'short' });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 987px">
+  <dc-import name="OpHeader" current="Hours" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <span style="display: inline-flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Hours</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></span>
+        </div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <dc-import name="OpFilter" facets="Home team=Delivery and projects,Platform,Field and data,Web and UX|Load=Over capacity,Full,Room left" hint-size="96px,40px"></dc-import>
+          <button type="button" data-modal-open="allocate" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Allocate</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>All hours across all people and teams.</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+    <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de">
+      <div role="tablist" data-reorder="resources" aria-label="Hours views" style="display: flex; gap: 2px; min-width: max-content">
+        <button type="button" role="tab" class="op-tab" id="tab-people" aria-selected="true" aria-controls="panel-people" style="{{ tabBtn }}">People<span style="{{ pill }}">{{ peopleCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-teams" aria-selected="false" aria-controls="panel-teams" style="{{ tabBtn }}">Teams<span style="{{ pill }}">{{ teamCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-mine" aria-selected="false" aria-controls="panel-mine" style="{{ tabBtn }}">My hours</button>
+        <button type="button" role="tab" class="op-tab" id="tab-items" aria-selected="false" aria-controls="panel-items" style="{{ tabBtn }}">Work items<span style="{{ pillWarn }}">{{ unstaffed }} not staffed</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-roles" aria-selected="false" aria-controls="panel-roles" style="{{ tabBtn }}">Open roles<span style="{{ pill }}">{{ roleCount }}</span></button>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-people" data-panel="people" aria-labelledby="tab-people" style="font-size: 14px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+        <sc-for list="{{ stats }}" as="s" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px)">
+            <span aria-hidden="true" style="{{ s.ring }}"><span style="{{ s.ringHole }}">{{ s.short }}</span></span>
+            <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #5e6168">{{ s.label }}</span><strong style="font-size: 16px; color: {{ s.ink }}">{{ s.value }}</strong><span style="font-size: 13px; color: #3d4047; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ s.note }}</span></span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="display: flex; height: 48px; background: #fafbfc; border-bottom: 1px solid #eef0f3">
+          <div style="flex: 0 0 300px; width: 300px; box-sizing: border-box; padding: 14px 16px; font-size: 14px; font-weight: 600; color: #5e6168">Person</div>
+          <div style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr))">
+            <sc-for list="{{ days }}" as="d" hint-placeholder-count="10"><div style="{{ d.head }}"><span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #5e6168">{{ d.dow }}</span><span style="{{ d.num }}">{{ d.n }}</span></div></sc-for>
+          </div>
+        </div>
+        <sc-for list="{{ people }}" as="p" hint-placeholder-count="5">
+          <div style="border-top: 1px solid #eef0f3">
+            <div style="display: flex">
+              <div style="flex: 0 0 300px; width: 300px; box-sizing: border-box; padding: 4px 12px; border-right: 1px solid #eef0f3; display: flex; align-items: center">
+                <button type="button" class="op-res-toggle" aria-expanded="false" aria-controls="res-{{ p.key }}" aria-label="{{ p.name }}, {{ p.sum }}, hours per project" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 4px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; text-align: left; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+                  <svg class="op-chevron" width="18" height="18" viewBox="0 0 24 24" fill="#3d4047" aria-hidden="true" style="flex: none"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+                  <span style="flex: none; width: 30px; height: 30px; border-radius: 15px; background: {{ p.bg }}; color: {{ p.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ p.initials }}</span>
+                  <span style="flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; min-width: 0; line-height: 1.25">
+                    <span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.name }}</span>
+                    <span title="{{ p.sum }}" style="display: flex; align-items: center; gap: 8px"><span style="flex: 1 1 auto; max-width: 110px; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="{{ p.loadBar }}"></span></span><span style="flex: none; font-size: 12px; font-weight: 700; color: {{ p.sumInk }}">{{ p.loadText }}</span></span>
+                  </span>
+                </button>
+              </div>
+              <div style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); min-width: 0">
+                <sc-for list="{{ p.cells }}" as="c" hint-placeholder-count="10">
+                  <div title="{{ c.title }}" style="{{ c.cell }}"><span style="{{ c.block }}">{{ c.label }}</span></div>
+                </sc-for>
+              </div>
+            </div>
+            <div id="res-{{ p.key }}" style="display: none; background: #fafbfc">
+              <sc-for list="{{ p.projects }}" as="r" hint-placeholder-count="2">
+                <div style="display: flex; border-top: 1px solid #eef0f3">
+                  <div style="flex: 0 0 300px; width: 300px; box-sizing: border-box; padding: 8px 16px 8px 54px; border-right: 1px solid #eef0f3; display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: {{ r.color }}"></span><a href="{{ r.href }}" title="Team planner of {{ r.name }}" style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.name }}</a><span style="flex: none; color: #5e6168">{{ r.total }} h</span></div>
+                  <div style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); min-width: 0">
+                    <sc-for list="{{ r.hours }}" as="h" hint-placeholder-count="10"><div style="border-left: 1px solid #eef0f3; display: flex; align-items: center; justify-content: center; font-size: 13px; color: {{ h.ink }}">{{ h.label }}</div></sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 16px; border-top: 1px solid #eef0f3; font-size: 13px; color: #3d4047">
+          <sc-for list="{{ legend }}" as="g" hint-placeholder-count="5"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="{{ g.swatch }}"></span>{{ g.name }}</span></sc-for>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 20px; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>Jana is over capacity in the first week. Lars is away for training on Friday 23 October. Henrik works Monday to Thursday and has room in both weeks.</span><a href="OpTeamPlanner.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Plan the days in a project's Team planner</a></div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-teams" data-panel="teams" aria-labelledby="tab-teams" style="font-size: 14px; display: none; flex-direction: column; gap: 14px">
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="display: grid; grid-template-columns: 300px repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr) 170px; align-items: center; height: 48px; background: #fafbfc; border-bottom: 1px solid #eef0f3; font-size: 14px; font-weight: 600; color: #5e6168">
+          <span style="padding: 0 16px">Team</span><span style="padding: 0 12px; text-align: center">12 to 16 Oct</span><span style="padding: 0 12px; text-align: center">19 to 23 Oct</span><span style="padding: 0 12px; text-align: center">Two weeks</span><span style="padding: 0 12px">Hours per project</span><span style="padding: 0 16px">Open roles</span>
+        </div>
+        <sc-for list="{{ teamGroups }}" as="tg" hint-placeholder-count="2">
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 8px 16px; border-top: 1px solid #eef0f3; background: #f5f6f8"><span style="font-size: 13px; font-weight: 700; color: #3d4047">{{ tg.title }}</span><span style="font-size: 13px; color: #5e6168">{{ tg.note }}</span></div>
+        <sc-for list="{{ tg.teams }}" as="t" hint-placeholder-count="3">
+          <div style="border-top: 1px solid #eef0f3">
+            <div style="display: grid; grid-template-columns: 300px repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr) 170px; align-items: center; min-height: 76px">
+              <div style="padding: 10px 12px; border-right: 1px solid #eef0f3; align-self: stretch; display: flex; align-items: center">
+                <button type="button" class="op-res-toggle" aria-expanded="false" aria-controls="res-{{ t.key }}" aria-label="{{ t.name }}, members" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 4px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; text-align: left; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+                  <svg class="op-chevron" width="18" height="18" viewBox="0 0 24 24" fill="#3d4047" aria-hidden="true" style="flex: none"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+                  <span style="flex: none; display: inline-flex"><sc-for list="{{ t.avatars }}" as="a" hint-placeholder-count="2"><span title="{{ a.name }}" style="margin-left: {{ a.overlap }}; width: 30px; height: 30px; border-radius: 15px; background: {{ a.bg }}; color: {{ a.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px #ffffff">{{ a.initials }}</span></sc-for></span>
+                  <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><span style="font-weight: 600">{{ t.name }}</span><span style="font-size: 13px; color: #5e6168">{{ t.meta }}</span></span>
+                </button>
+              </div>
+              <sc-for list="{{ t.weeks }}" as="c" hint-placeholder-count="2">
+                <div style="align-self: stretch; border-right: 1px solid #eef0f3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px"><span style="font-size: 16px; font-weight: 700; color: {{ c.ink }}">{{ c.label }}</span><span style="font-size: 11px; text-align: center; color: {{ c.subInk }}; font-weight: {{ c.subWeight }}">{{ c.sub }}</span></div>
+              </sc-for>
+              <div style="align-self: stretch; border-right: 1px solid #eef0f3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px"><span style="font-size: 16px; font-weight: 700; color: {{ t.utilInk }}">{{ t.util }}</span><span style="font-size: 11px; text-align: center; color: {{ t.utilInk }}">{{ t.utilSub }}</span></div>
+              <div style="align-self: stretch; border-right: 1px solid #eef0f3; display: flex; flex-wrap: wrap; align-content: center; gap: 6px; padding: 8px 12px">
+                <sc-for list="{{ t.projects }}" as="p" hint-placeholder-count="3"><a href="{{ p.href }}" title="Team planner of {{ p.name }}" style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid #e4e6ea; border-radius: 12px; font-size: 13px; color: #1b1c1d; text-decoration: none; white-space: nowrap"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{ p.color }}"></span>{{ p.name }}<strong style="font-weight: 600; color: #3d4047">{{ p.hours }}</strong></a></sc-for>
+              </div>
+              <div style="padding: 8px 16px; display: flex; flex-direction: column; gap: 4px; font-size: 13px">
+                <span style="font-weight: 600; color: {{ t.roleInk }}">{{ t.roleCount }}</span>
+                <sc-for list="{{ t.roles }}" as="r" hint-placeholder-count="1"><span style="display: inline-flex; align-items: center; gap: 6px; color: #3d4047"><span style="flex: none; width: 16px; height: 16px; border-radius: 8px; border: 1px dashed #3669a5; box-sizing: border-box; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">?</span>{{ r.role }}, {{ r.hours }}</span></sc-for>
+              </div>
+            </div>
+            <div id="res-{{ t.key }}" style="display: none; background: #fafbfc">
+              <sc-for list="{{ t.rows }}" as="m" hint-placeholder-count="2">
+                <div style="display: grid; grid-template-columns: 300px repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr) 170px; align-items: center; border-top: 1px solid #eef0f3; min-height: 52px">
+                  <span style="padding: 8px 16px 8px 54px; border-right: 1px solid #eef0f3; align-self: stretch; display: flex; align-items: center; gap: 10px; font-size: 14px"><span style="flex: none; width: 26px; height: 26px; border-radius: 13px; background: {{ m.bg }}; color: {{ m.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">{{ m.initials }}</span><span style="display: flex; flex-direction: column; line-height: 1.25"><span>{{ m.name }}</span><span style="font-size: 12px; color: #5e6168">{{ m.lead }}</span></span></span>
+                  <sc-for list="{{ m.weeks }}" as="c" hint-placeholder-count="2">
+                    <span style="align-self: stretch; border-right: 1px solid #eef0f3; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px"><span style="font-size: 14px; font-weight: 700; color: {{ c.ink }}">{{ c.label }}</span><span style="font-size: 11px; text-align: center; color: {{ c.subInk }}; font-weight: {{ c.subWeight }}">{{ c.sub }}</span></span>
+                  </sc-for>
+                  <span></span><span></span><span></span>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+        </sc-for>
+        <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">Field and data is over capacity in the first week. In Team Lyon, Tom works more than the 6 h a day he committed; the open developer role would take #58390 from him. Web and UX has room for the two roles it asks for.</div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-mine" data-panel="mine" aria-labelledby="tab-mine" style="font-size: 14px; display: none; flex-direction: column; gap: 20px">
+      <section id="my-cal" aria-label="My hours calendar" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eef0f3">
+          <span style="display: inline-flex; gap: 4px"><button type="button" class="op-cal-prev" aria-label="Earlier" style="{{ iconBtn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button><button type="button" class="op-cal-next" aria-label="Later" style="{{ iconBtn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button></span>
+          <button type="button" class="op-cal-today" style="{{ chip }}">Today</button>
+          <strong class="op-cal-title" style="font-size: 16px; color: #1b1c1d"></strong>
+          <span style="flex: 1"></span>
+          <span role="group" aria-label="Show" style="display: inline-flex; gap: 6px">
+            <button type="button" class="op-cal-view" data-view="day" aria-pressed="false" style="{{ chip }}">Day</button>
+            <button type="button" class="op-cal-view" data-view="week" aria-pressed="true" style="{{ chip }}">Week</button>
+            <button type="button" class="op-cal-view" data-view="month" aria-pressed="false" style="{{ chip }}">Month</button>
+            <button type="button" class="op-cal-view" data-view="months" aria-pressed="false" style="{{ chip }}">3 months</button>
+          </span>
+          <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Log time</button>
+        </div>
+        <div class="op-cal-body" style="min-height: 460px"></div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>Solid: logged. Dashed: allocated to you, not logged yet. Drag a block to another day to move its hours. <span class="op-cal-status" aria-live="polite" style="color: #1e6b2a; font-weight: 600"></span></span><span class="op-cal-total"></span></div>
+      </section>
+      <div style="display: flex; gap: 20px; align-items: flex-start">
+      <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+        <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+            <thead>
+              <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                <th scope="col" style="padding: 12px 16px; font-weight: 600">Project, October so far</th><th scope="col" style="padding: 12px 16px; font-weight: 600; text-align: right">Logged</th><th scope="col" style="padding: 12px 16px; font-weight: 600; text-align: right">Allocated</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Logged against allocated</th><th scope="col" style="padding: 12px 16px"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ myProjects }}" as="r" hint-placeholder-count="3">
+                <tr style="border-top: 1px solid #eef0f3">
+                  <td style="padding: 12px 16px"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 2px; background: {{ r.color }}"></span>{{ r.name }}</span></td>
+                  <td style="padding: 12px 16px; text-align: right; font-weight: 600">{{ r.logged }} h</td>
+                  <td style="padding: 12px 16px; text-align: right; color: #3d4047">{{ r.allocated }} h</td>
+                  <td style="padding: 12px 16px; width: 30%"><span style="display: block; height: 8px; border-radius: 4px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ r.pct }}; height: 100%; background: {{ r.color }}"></span></span></td>
+                  <td style="padding: 12px 16px; text-align: right; white-space: nowrap"><a href="OpTimeCosts.dc.html" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Hours of the project</a></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside aria-labelledby="h-avail" style="flex: 0 0 380px; width: 380px; box-sizing: border-box; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); display: flex; flex-direction: column">
+        <div style="padding: 16px 20px; border-bottom: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 2px"><h2 id="h-avail" style="margin: 0; font-size: 16px; font-weight: 700">My availability</h2><span style="font-size: 13px; color: #5e6168">Planners see this when they allocate your hours.</span></div>
+        <form id="my-avail" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 18px">
+          <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; color: #3d4047">Contract hours a week<span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 400"><input type="number" id="my-contract" data-avail="1" min="0" max="60" value="40" style="{{ numInput }}"> h</span></label>
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #3d4047">Preferred hours per day</legend>
+            <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+              <sc-for list="{{ prefDays }}" as="p" hint-placeholder-count="5">
+                <label style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #5e6168">{{ p.dow }}<input type="number" class="my-pref" data-avail="1" min="0" max="12" step="0.5" value="{{ p.h }}" aria-label="Preferred hours on {{ p.day }}" style="{{ dayInput }}"></label>
+              </sc-for>
+            </div>
+            <output id="my-pref-sum" aria-live="polite" style="font-size: 13px; color: #3d4047"></output>
+          </fieldset>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #3d4047">Most on one project<span style="display: flex; align-items: center; gap: 10px; font-weight: 400"><input type="range" id="my-focus" data-avail="1" min="40" max="100" step="10" value="60" style="flex: 1 1 auto; accent-color: #3669a5"><output id="my-focus-out" style="width: 64px; text-align: right; font-weight: 600">60 %</output></span><span style="font-size: 12px; font-weight: 400; color: #5e6168">Planners are warned before they give you more on a single project.</span></label>
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend style="padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #3d4047">Time off</legend>
+            <ul id="my-off" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{ timeOff }}" as="o" hint-placeholder-count="2">
+                <li style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--sc-radius, 8px); background: {{ o.bg }}; font-size: 13px"><span style="flex: 1 1 auto; display: flex; flex-direction: column; line-height: 1.3"><strong style="font-weight: 600; color: {{ o.ink }}">{{ o.what }}</strong><span style="color: #3d4047">{{ o.when }}</span></span><button type="button" class="my-off-remove" aria-label="Remove {{ o.what }}, {{ o.when }}" style="flex: none; width: 28px; height: 28px; border: 0; border-radius: 14px; background: transparent; color: #3d4047; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"></path></svg></button></li>
+              </sc-for>
+            </ul>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5e6168">From<input type="date" id="my-off-from" value="2026-10-26" style="{{ textInput }}"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5e6168">To<input type="date" id="my-off-to" value="2026-10-26" style="{{ textInput }}"></label>
+              <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #5e6168">Kind<select id="my-off-kind" style="{{ textInput }}"><option>Holiday</option><option>Training</option><option>Public holiday</option><option>Other</option></select></label>
+              <span style="display: flex; align-items: flex-end"><button type="button" id="my-off-add" style="{{ btnCompact }}; width: 100%; justify-content: center">Add time off</button></span>
+            </div>
+          </fieldset>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #3d4047">Note for planners<textarea id="my-note" rows="3" style="{{ textInput }}; height: auto; padding: 8px 10px; resize: vertical">No meetings before 10:00 on Mondays, please.</textarea></label>
+          <div style="display: flex; align-items: center; gap: 12px">
+            <button type="button" id="my-save" style="{{ btnPrimary }}">Save availability</button>
+            <span id="my-saved" aria-live="polite" style="font-size: 13px; color: #1e6b2a; font-weight: 600"></span>
+          </div>
+        </form>
+      </aside>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-items" data-panel="items" aria-labelledby="tab-items" style="font-size: 14px; display: none; flex-direction: column; gap: 14px">
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="display: flex; height: 48px; background: #fafbfc; border-bottom: 1px solid #eef0f3">
+          <div style="flex: 0 0 420px; width: 420px; box-sizing: border-box; padding: 14px 16px; font-size: 14px; font-weight: 600; color: #5e6168">Work item</div>
+          <div style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr))">
+            <sc-for list="{{ days }}" as="d" hint-placeholder-count="10"><div style="{{ d.head }}"><span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #5e6168">{{ d.dow }}</span><span style="{{ d.num }}">{{ d.n }}</span></div></sc-for>
+          </div>
+        </div>
+        <sc-for list="{{ itemGroups }}" as="g" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-top: 1px solid #eef0f3; background: #f5f6f8; font-size: 13px; font-weight: 700; color: #3d4047"><span style="flex: none; width: 20px; height: 20px; border-radius: 5px; background: {{ g.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">{{ g.initials }}</span>{{ g.name }}<span style="color: #5e6168; font-weight: 400">{{ g.sum }}</span></div>
+          <sc-for list="{{ g.rows }}" as="w" hint-placeholder-count="3">
+            <div class="op-res-row" style="display: flex; border-top: 1px solid #eef0f3; min-height: 64px">
+              <div style="flex: 0 0 420px; width: 420px; box-sizing: border-box; padding: 10px 16px; border-right: 1px solid #eef0f3; display: flex; flex-direction: column; justify-content: center; gap: 2px">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span style="font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ w.typeColor }}">{{ w.type }}</span><a href="{{ w.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ w.id }}</a><span style="display: inline-flex; align-items: center; gap: 6px; color: #3d4047"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ w.fill }}; box-shadow: 0 0 0 2px {{ w.ring }}"></span>{{ w.status }}</span></span>
+                <span style="display: flex; align-items: center; gap: 8px"><a href="{{ w.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ w.subject }}</a><sc-if value="{{ w.unstaffed }}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 10px; background: #fcedec; color: #a30000; font-size: 12px; font-weight: 700"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"></path></svg>Not staffed</span></sc-if></span>
+                <span style="font-size: 13px; color: #5e6168">{{ w.meta }}</span>
+              </div>
+              <div style="flex: 1 1 auto; position: relative; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-content: center; padding: 6px 0; min-width: 0; background: repeating-linear-gradient(to right, transparent 0 calc(10% - 1px), #eef0f3 calc(10% - 1px) 10%)">
+                <sc-for list="{{ w.bars }}" as="b" hint-placeholder-count="1">
+                  <span title="{{ b.title }}" style="grid-column: {{ b.col }}; grid-row: {{ b.row }}; margin: 3px 4px; height: 30px; padding: 0 8px; box-sizing: border-box; border-radius: 6px; background: {{ b.bg }}; border: {{ b.line }}; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; color: {{ b.ink }}; white-space: nowrap; overflow: hidden"><span style="flex: none; width: 20px; height: 20px; border-radius: 10px; background: #ffffff; color: {{ b.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">{{ b.initials }}</span><span style="overflow: hidden; text-overflow: ellipsis">{{ b.label }}</span></span>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </sc-for>
+        <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">A work item that is not staffed has an estimate but no hours allocated to anyone. Allocate a person, or an open role until someone takes it.</div>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-roles" data-panel="roles" aria-labelledby="tab-roles" style="font-size: 14px; display: none; flex-direction: column; gap: 14px">
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+          <thead>
+            <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+              <sc-for list="{{ roleCols }}" as="c" hint-placeholder-count="7"><th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">{{ c.label }}</th></sc-for>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ roles }}" as="r" hint-placeholder-count="4">
+              <tr class="op-res-row" style="border-top: 1px solid #eef0f3">
+                <td style="padding: 12px 16px"><span style="display: inline-flex; align-items: center; gap: 10px"><span style="flex: none; width: 32px; height: 32px; border-radius: 16px; border: 1px dashed #3669a5; box-sizing: border-box; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">?</span><span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600">{{ r.role }}</span><span style="font-size: 13px; color: #5e6168">{{ r.skills }}</span></span></span></td>
+                <td style="padding: 12px 16px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="flex: none; width: 20px; height: 20px; border-radius: 5px; background: {{ r.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">{{ r.initials }}</span>{{ r.project }}</span></td>
+                <td style="padding: 12px 16px; white-space: nowrap">{{ r.hours }}</td>
+                <td style="padding: 12px 16px; white-space: nowrap">{{ r.period }}</td>
+                <td style="padding: 12px 16px; white-space: nowrap"><span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 10px; background: {{ r.stateBg }}; color: {{ r.stateInk }}; font-size: 13px; font-weight: 600">{{ r.state }}</span></td>
+                <td style="padding: 12px 16px; font-size: 14px; color: {{ r.noteInk }}">{{ r.note }}</td>
+                <td style="padding: 12px 16px; text-align: right; white-space: nowrap"><button type="button" style="{{ btnCompact }}">{{ r.action }}</button></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">A project lead asks for a role when nobody fits yet. Propose someone with room, then the lead accepts and the hours move to that person.</div>
+      </div>
+    </div>
+  </main>
+
+  <div class="op-modal" data-modal="allocate" style="display: none; position: fixed; inset: 0; z-index: 50; background: rgba(27,28,29,0.45); align-items: flex-start; justify-content: center; padding: 96px 24px 24px; box-sizing: border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="dlg-allocate" style="width: 100%; max-width: 720px; background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #234a78">Hours</span><h2 id="dlg-allocate" style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3">Allocate hours</h2></div>
+        <button type="button" class="op-modal-close" aria-label="Close" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <div style="padding: 0 24px 20px; display: flex; flex-direction: column; gap: 16px">
+        <fieldset style="margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+          <legend style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Allocate to</legend>
+          <label class="op-choice" aria-checked="true" style="{{ choice }}"><input type="radio" name="alloc" checked style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #234a78; flex: none"><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 14px; font-weight: 700; color: #234a78">A person</strong><span style="font-size: 13px; color: #3d4047">Give hours to someone, in any project. Their row shows if it fits.</span></span></label>
+          <label class="op-choice" aria-checked="false" style="{{ choice }}"><input type="radio" name="alloc" style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #234a78; flex: none"><span style="display: flex; flex-direction: column; gap: 4px"><strong style="font-size: 14px; font-weight: 700; color: #234a78">An open role</strong><span style="font-size: 13px; color: #3d4047">Ask for a role when nobody fits yet; it shows under Open roles.</span></span></label>
+        </fieldset>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+          <sc-for list="{{ fields }}" as="f" hint-placeholder-count="4">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #3d4047">{{ f.label }}<select style="height: 40px; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>{{ f.value }}</option></select></label>
+          </sc-for>
+        </div>
+        <p style="margin: 0; padding: 10px 14px; border-radius: var(--sc-radius, 8px); background: #e7f3ea; color: #1e6b2a; font-size: 14px">Henrik Vogel has 32 h free in these two weeks. 3 h a day on #73020 fits.</p>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid #eef0f3">
+        <button type="button" class="op-modal-close" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; cursor: pointer">Cancel</button>
+        <button type="button" class="op-modal-close" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff; cursor: pointer">Allocate</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":987}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Hours, from the global menu: capacity across projects. The Team planner (in a project) says who
+    // does which work item on which day; this page says how many hours each person gives to which project and work
+    // item, against the 8 h a day they have, and which work and roles have nobody yet. Ten working days, 12 to 23 October.
+    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
+    const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    // Projects: name, initials, badge colour, colour of its hours in the bars. Everything is a project with a label
+    // (ADR 0012): hours go to a project, a program, a Scrum team (the product work of Team Core: OpenProject core) or a
+    // release train (product management of the Workplace ART).
+    const PROJECTS = {
+      NRL: ['Northwind rollout Lyon', 'NR', '#234a78', '#3669a5'],
+      TCO: ['Team Core', 'TC', '#3d4047', '#8a8f98'],
+      WART: ['Workplace ART', 'WA', '#6b3fa0', '#a48ad0'],
+      NN: ['Netzausbau Nord', 'NN', '#005b77', '#1d8a99'],
+      PLT: ['Project lead training Kassel', 'PT', '#c98a12', '#d9a12b'],
+      WK: ['Website relaunch Kiel', 'WK', '#6b3fa0', '#8a63c4'],
+      BF: ['Citizen portal Flensburg', 'BF', '#2e7d5b', '#3f9a6b'],
+      DCM: ['Data centre move Kiel', 'DC', '#c98a12', '#e0b35a'],
+      SMK: ['Server migration Kiel', 'SM', '#a3741a', '#c99a45'],
+      RAM: ['Records archive migration', 'RA', '#7a6a58', '#a8957f']
+    };
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    const days = [['Mon', 12], ['Tue', 13], ['Wed', 14], ['Thu', 15], ['Fri', 16], ['Mon', 19], ['Tue', 20], ['Wed', 21], ['Thu', 22], ['Fri', 23]].map(([dow, n], i) => ({
+      dow, n, head: 'border-left: 1px solid #eef0f3; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; min-width: 0' + (i === 5 ? '; border-left: 2px solid #d6d9de' : ''),
+      num: 'display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 11px; font-size: 13px; font-weight: 700; ' + (i === 0 ? 'background: #3669a5; color: #ffffff' : 'color: #1b1c1d')
+    }));
+    // Heat blocks of the People tab, from free to over capacity, away and not working.
+    const HATCH = (a, b) => 'background: repeating-linear-gradient(135deg, ' + a + ' 0 5px, ' + b + ' 5px 10px)';
+    const HEAT = {
+      free: 'background: #f5f6f8; color: #828a95', low: 'background: #eaf0f7; color: #234a78', high: 'background: #c9dcef; color: #1b3a5c',
+      full: 'background: #3669a5; color: #ffffff', over: 'background: #fcedec; color: #a30000; box-shadow: inset 0 0 0 2px #cc0000',
+      away: HATCH('#fff4de', '#fbe6bd') + '; color: #7a4f00', off: HATCH('#f5f6f8', '#e9ebee') + '; color: #828a95; font-weight: 400'
+    };
+    // Absences per person: day index (0 is Mon 12 Oct) and the reason, entered by the person or their line manager.
+    const ABSENT = { 'Lars Jensen': { 9: 'absent, training' } };
+    // People: [name, avatar colours, capacity per day, { project: hours per working day }]
+    const people = [
+      ['Olivia Brandt', ['#eaf0f7', '#234a78'], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8], { NRL: [3, 3, 3, 3, 2, 2, 2, 2, 2, 2], WART: [2, 2, 2, 2, 2, 1, 1, 1, 1, 1], PLT: [1, 1, 0, 0, 0, 1, 1, 1, 1, 1] }],
+      ['Tom Achterberg', ['#e7f3ea', '#1e6b2a'], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8], { NRL: [8, 8, 7, 7, 6, 6, 6, 6, 4, 4] }],
+      ['Priya Raman', ['#e8e6f6', '#4a3f8f'], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8], { NRL: [4, 4, 4, 0, 0, 2, 2, 2, 2, 2], TCO: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2], NN: [2, 2, 2, 2, 2, 0, 0, 0, 0, 0], BF: [0, 0, 0, 4, 4, 2, 2, 2, 2, 2] }],
+      ['Lars Jensen', ['#eef5e8', '#2b5f1a'], [8, 8, 8, 8, 8, 8, 8, 8, 8, 0], { TCO: [6, 6, 6, 6, 6, 6, 6, 6, 6, 0] }],
+      ['Nina Vogt', ['#e7f3ea', '#1e6b2a'], [8, 8, 8, 8, 0, 8, 8, 8, 8, 0], { TCO: [2, 2, 2, 2, 0, 2, 2, 2, 2, 0] }],
+      ['Jana Köhler', ['#e3f1f3', '#1d5e66'], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8], { NN: [6, 6, 6, 6, 6, 4, 4, 4, 4, 4], WK: [4, 4, 3, 3, 3, 4, 4, 4, 4, 4] }],
+      ['Henrik Vogel', ['#fcefe6', '#8a4a12'], [8, 8, 8, 8, 0, 8, 8, 8, 8, 0], { WK: [2, 2, 2, 2, 0, 2, 2, 2, 2, 0], BF: [2, 2, 2, 2, 0, 2, 2, 2, 2, 0], NRL: [0, 0, 0, 0, 0, 2, 2, 2, 2, 0] }],
+      ['Bernd Krüger', ['#fbf3e4', '#7a4f00'], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8], { SMK: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6], DCM: [2, 2, 2, 2, 2, 2, 2, 2, 2, 2] }],
+      ['Petra Lange', ['#f3eef4', '#6a3f6f'], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8], { RAM: [5, 5, 5, 5, 5, 4, 4, 4, 4, 4] }]
+    ].map(([name, colours, capacity, alloc]) => {
+      // Absences lower the capacity of that day to 0 and say why; a part-time day off says "not working".
+      const away = ABSENT[name] || {};
+      const keys = Object.keys(alloc);
+      const total = keys.reduce((s, k) => s + alloc[k].reduce((a, b) => a + b, 0), 0);
+      const avail = capacity.reduce((a, b) => a + b, 0);
+      let overDays = 0;
+      const cells = capacity.map((capH, i) => {
+        const h = keys.reduce((s, k) => s + alloc[k][i], 0);
+        const over = h > capH;
+        if (over) overDays++;
+        // A day is a heat block: the fuller, the darker blue; red past capacity; hatched when away or not working.
+        // The hours are on the block, the projects and what is free or over in its title.
+        const kind = away[i] ? 'away' : !capH ? 'off' : over ? 'over' : h === capH ? 'full' : h >= capH * 0.75 ? 'high' : h > 0 ? 'low' : 'free';
+        return {
+          label: away[i] ? 'away' : !capH ? 'off' : h + ' h',
+          cell: 'border-left: 1px solid #eef0f3; padding: 5px 4px; display: flex; min-width: 0' + (i === 5 ? '; border-left: 2px solid #d6d9de' : ''),
+          block: 'flex: 1 1 auto; height: 34px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; white-space: nowrap; box-sizing: border-box; ' + HEAT[kind],
+          title: days[i].dow + ' ' + days[i].n + ' Oct: ' + (away[i] ? away[i] : !capH ? 'not working' : h + ' of ' + capH + ' h, ' + (over ? (h - capH) + ' h over' : h < capH ? (capH - h) + ' h free' : 'full')) + (h ? ' (' + keys.filter((k) => alloc[k][i]).map((k) => PROJECTS[k][0] + ' ' + alloc[k][i] + ' h').join(', ') + ')' : '')
+        };
+      });
+      const sum = total + ' of ' + avail + ' h allocated, ' + keys.length + (keys.length === 1 ? ' project' : ' projects') + (overDays ? ', over on ' + overDays + ' days' : (avail - total >= 20 ? ', ' + (avail - total) + ' h free' : ''));
+      return {
+        key: ini(name), name, initials: ini(name), bg: colours[0], ink: colours[1], cells, sum,
+        loadText: total + ' / ' + avail + ' h',
+        loadBar: 'display: block; height: 100%; width: ' + Math.min(100, Math.round(total / avail * 100)) + '%; background: ' + (overDays ? '#cc0000' : total / avail >= 0.9 ? '#234a78' : '#3669a5'),
+        sumInk: overDays ? '#a30000' : (avail - total >= 20 ? '#1e6b2a' : '#5e6168'), sumWeight: overDays || avail - total >= 20 ? 600 : 400,
+        over: overDays > 0, free: avail - total, total, avail, capacity, alloc,
+        // Each project name opens the Team planner of that project (the twin has one, drawn for Northwind rollout Lyon).
+        projects: keys.map((k) => ({ name: PROJECTS[k][0], href: 'OpTeamPlanner.dc.html', color: PROJECTS[k][3], total: alloc[k].reduce((a, b) => a + b, 0), hours: alloc[k].map((v) => ({ label: v ? v + ' h' : '-', ink: v ? '#1b1c1d' : '#b3b8bf' })) }))
+      };
+    });
+    // Work items: [project, id, type, subject, status, estimate h, allocations: [person, first day, days, h a day]]
+    const items = [
+      ['NRL', 58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'new', 40, [['Tom Achterberg', 0, 10, 4]]],
+      ['NRL', 58390, 'FEATURE', 'Single sign-on through Keycloak', 'in review', 24, [['Tom Achterberg', 0, 5, 4], ['Developer, open role', 5, 5, 8]]],
+      ['NRL', 58231, 'BUG', 'Gantt PDF export drops trailing columns', 'in development', 12, [['Priya Raman', 0, 3, 4]]],
+      ['NRL', 58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', 6, [['Olivia Brandt', 0, 2, 3]]],
+      ['PLT', 58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', 8, []],
+      ['TCO', 58488, 'BUG', 'Board column counts are wrong after a filter', 'in development', 20, [['Priya Raman', 0, 10, 2]]],
+      ['TCO', 58502, 'FEATURE', 'Mail archive for work items', 'new', 60, [['Lars Jensen', 0, 10, 6]]],
+      ['SMK', 64210, 'TASK', 'Network core and uplinks, hall B', 'in development', 60, [['Bernd Krüger', 0, 10, 3]]],
+      ['SMK', 64230, 'TASK', 'Security accreditation of the hall', 'new', 24, []],
+      ['RAM', 66104, 'TASK', 'Scanning batch 3, land registry files', 'in development', 40, [['Petra Lange', 0, 10, 3]]],
+      ['RAM', 66120, 'TASK', 'Tender evaluation criteria', 'new', 16, [['Petra Lange', 0, 5, 2]]],
+      ['NN', 61204, 'TASK', 'Field survey, district 4', 'in development', 50, [['Jana Köhler', 0, 10, 5]]],
+      ['NN', 61199, 'BUG', 'Map export misses the cable layer', 'needs clarification', 10, [['Priya Raman', 0, 5, 2]]],
+      ['WK', 72101, 'FEATURE', 'New search on the homepage', 'in development', 37, [['Jana Köhler', 0, 10, 4]]],
+      ['WK', 72110, 'TASK', 'Design the new page templates', 'new', 32, []],
+      ['BF', 73012, 'BUG', 'Login fails on mobile Safari', 'in review', 16, [['Henrik Vogel', 0, 4, 2], ['Priya Raman', 3, 2, 4]]],
+      ['BF', 73020, 'TASK', 'Accessibility audit report', 'on hold', 24, []]
+    ].map(([project, id, type, subject, status, est, alloc]) => {
+      const planned = alloc.reduce((s, a) => s + a[2] * a[3], 0);
+      return {
+        project, id, type, subject, status: cap(status), typeColor: TYPE[type], fill: STATUS[status][0], ring: STATUS[status][1],
+        unstaffed: !alloc.length, href: id === 58412 ? 'OpWorkPackageSplit.dc.html' : '#',
+        meta: est + ' h estimated' + (alloc.length ? ', ' + planned + ' h allocated' : ', nothing allocated'),
+        bars: alloc.map(([who, first, span, hpd], idx) => {
+          const role = who.includes('open role');
+          const colours = role ? ['#eaf0f7', '#234a78'] : people.filter((p) => p.name === who)[0] ? [people.filter((p) => p.name === who)[0].bg, people.filter((p) => p.name === who)[0].ink] : ['#eaf0f7', '#234a78'];
+          return {
+            col: (first + 1) + ' / span ' + span, row: idx + 1, initials: role ? '?' : ini(who), label: (role ? 'Developer, open role' : who.split(' ')[0]) + ', ' + hpd + ' h a day',
+            bg: colours[0], ink: colours[1], line: role ? '1px dashed #3669a5' : '0', title: who + ': ' + hpd + ' h a day, ' + (span * hpd) + ' h'
+          };
+        })
+      };
+    });
+    const itemGroups = Object.keys(PROJECTS).map((k) => {
+      const rows = items.filter((w) => w.project === k);
+      const open = rows.filter((w) => w.unstaffed).length;
+      return { name: PROJECTS[k][0], initials: PROJECTS[k][1], bg: PROJECTS[k][2], rows, sum: rows.length + (rows.length === 1 ? ' work item' : ' work items') + (open ? ', ' + open + ' not staffed' : '') };
+    }).filter((g) => g.rows.length);
+    const unstaffed = items.filter((w) => w.unstaffed).length;
+    // Open roles: [role, skills, project, hours, period, state, note, action]
+    const roles = [
+      ['Developer', 'Ruby, Keycloak', 'NRL', '40 h a week', '19 to 23 Oct', 'open', 'Takes #58390 from Tom, who works more than he committed', 'Propose person'],
+      ['UX designer', 'Page templates, Figma', 'WK', '16 h a week', 'from 26 Oct', 'open', 'For #72110, not staffed', 'Propose person'],
+      ['Accessibility tester', 'WCAG, screen readers', 'BF', '12 h a week', '19 Oct to 6 Nov', 'proposed', 'Henrik Vogel proposed, 24 h free', 'Review'],
+      ['GIS engineer', 'QGIS, cable data', 'NN', '8 h a week', '19 to 30 Oct', 'proposed', 'Jana Köhler proposed, but over capacity', 'Review'],
+      ['Security officer', 'IT-Grundschutz', 'SMK', '16 h a week', '19 Oct to 13 Nov', 'open', 'For the accreditation of hall B, already a week late', 'Propose person']
+    ].map(([role, skills, k, hours, period, state, note, action]) => ({
+      role, skills, hours, period, action, note, project: PROJECTS[k][0], initials: PROJECTS[k][1], bg: PROJECTS[k][2],
+      state: cap(state), stateBg: state === 'open' ? '#fff4de' : '#eaf0f7', stateInk: state === 'open' ? '#7a4f00' : '#234a78',
+      noteInk: note.includes('over capacity') && state === 'proposed' ? '#a30000' : '#3d4047'
+    }));
+    const roleCols = ['Role', 'Project', 'Needed', 'Period', 'State', 'Note', ''].map((label) => ({ label }));
+    // Teams: [name, lead, members, open roles [role, hours]]. A team adds up its members, week by week; its open roles
+    // are the demand nobody covers yet.
+    const weekSum = (arr, w) => arr.slice(w * 5, w * 5 + 5).reduce((a, b) => a + b, 0);
+    const cell = (h, cap) => ({
+      label: cap ? h + ' h' : 'off', sub: !cap ? 'not working' : h > cap ? (h - cap) + ' h over, of ' + cap + ' h' : h < cap ? (cap - h) + ' h free, of ' + cap + ' h' : 'full, ' + cap + ' h',
+      ink: h > cap ? '#a30000' : '#1b1c1d', subInk: h > cap ? '#a30000' : '#5e6168', subWeight: h > cap ? 700 : 400
+    });
+    // Two kinds of team (ADR 0012). A home team is where people belong; it adds up all their hours. A Scrum team is
+    // multidisciplinary: members come from several home teams and give it part of their day, so its capacity is what
+    // they commit and its load is their hours on the projects the team works on.
+    const HOME = { 'Olivia Brandt': 'Delivery and projects', 'Bernd Krüger': 'Delivery and projects', 'Petra Lange': 'Delivery and projects', 'Tom Achterberg': 'Platform', 'Priya Raman': 'Platform', 'Lars Jensen': 'Platform', 'Nina Vogt': 'Platform', 'Jana Köhler': 'Field and data', 'Henrik Vogel': 'Web and UX' };
+    // [kind, name, lead, lead role, members [name, role, hours a day committed (Scrum teams)], projects (Scrum teams), open roles]
+    const teamDefs = [
+      ['home', 'Platform', 'Lars Jensen', 'lead', [['Tom Achterberg'], ['Priya Raman'], ['Lars Jensen'], ['Nina Vogt']], null, [['Developer', '40 h, 19 to 23 Oct']]],
+      ['home', 'Field and data', 'Jana Köhler', 'lead', [['Jana Köhler']], null, [['GIS engineer', '8 h a week']]],
+      ['home', 'Web and UX', 'Henrik Vogel', 'lead', [['Henrik Vogel']], null, [['UX designer', '16 h a week'], ['Accessibility tester', '12 h a week']]],
+      ['home', 'Delivery and projects', 'Olivia Brandt', 'lead', [['Olivia Brandt'], ['Bernd Krüger'], ['Petra Lange']], null, [['Security officer', '16 h a week']]],
+      ['scrum', 'Team Lyon', 'Olivia Brandt', 'product owner', [['Olivia Brandt', 'Product owner', 3], ['Tom Achterberg', 'Scrum master and developer', 6], ['Priya Raman', 'Developer', 3], ['Henrik Vogel', 'UX designer', 2]], ['NRL'], [['Developer', '40 h, 19 to 23 Oct']]],
+      ['scrum', 'Team Core', 'Hauke Jessen', 'product owner', [['Nina Vogt', 'Scrum master', 2], ['Priya Raman', 'Developer', 2], ['Lars Jensen', 'Developer', 6], ['Jana Köhler', 'Data specialist', 1]], ['TCO'], []]
+    ];
+    const teams = teamDefs.map(([kind, name, lead, leadRole, memberDefs, teamProjects, openRoles], ti) => {
+      const scrum = kind === 'scrum';
+      const members = memberDefs.map(([n, role, commit]) => ({ ...people.filter((p) => p.name === n)[0], role, commit }));
+      // Per member and day: capacity (all of it, or the hours committed to the Scrum team) and hours used.
+      const capOf = (m) => m.capacity.map((c) => (scrum ? (c ? m.commit : 0) : c));
+      const usedOf = (m) => Array.from({ length: 10 }, (_, i) => Object.keys(m.alloc).filter((k) => !scrum || teamProjects.includes(k)).reduce((t, k) => t + m.alloc[k][i], 0));
+      const daily = (fn) => Array.from({ length: 10 }, (_, i) => members.reduce((s, m) => s + fn(m)[i], 0));
+      const cap = daily(capOf), used = daily(usedOf);
+      const weeks = [0, 1].map((w) => cell(weekSum(used, w), weekSum(cap, w)));
+      const total = used.reduce((a, b) => a + b, 0), avail = cap.reduce((a, b) => a + b, 0);
+      const perProject = {};
+      members.forEach((m) => Object.keys(m.alloc).filter((k) => !scrum || teamProjects.includes(k)).forEach((k) => { perProject[k] = (perProject[k] || 0) + m.alloc[k].reduce((a, b) => a + b, 0); }));
+      const homes = new Set(members.map((m) => HOME[m.name])).size;
+      return {
+        kind, key: 'team' + ti, name, lead,
+        meta: members.length + (members.length === 1 ? ' person' : ' people') + (scrum ? ' from ' + homes + ' home teams' : '') + ', ' + leadRole + ' ' + lead.split(' ')[0],
+        count: members.length + (members.length === 1 ? ' person' : ' people'), weeks,
+        util: Math.round(total / avail * 100) + ' %', utilInk: total > avail ? '#a30000' : (total / avail < 0.75 ? '#1e6b2a' : '#1b1c1d'),
+        utilSub: total > avail ? (total - avail) + ' h over in two weeks' : (avail - total) + ' h free in two weeks',
+        avatars: members.map((m, i) => ({ initials: m.initials, bg: m.bg, ink: m.ink, name: m.name, overlap: i ? '-6px' : '0px' })),
+        projects: Object.keys(perProject).sort((a, b) => perProject[b] - perProject[a]).map((k) => ({ name: PROJECTS[k][0], color: PROJECTS[k][3], hours: perProject[k] + ' h', href: 'OpTeamPlanner.dc.html' })),
+        roles: openRoles.map(([role, hours]) => ({ role, hours })), roleCount: openRoles.length ? openRoles.length + (openRoles.length === 1 ? ' open role' : ' open roles') : 'No open roles',
+        roleInk: openRoles.length ? '#7a4f00' : '#5e6168',
+        rows: members.map((m) => ({ name: m.name, initials: m.initials, bg: m.bg, ink: m.ink,
+          lead: scrum ? m.role + ', from ' + HOME[m.name] + ', ' + m.commit + ' h a day' : (m.name === lead ? 'Team lead' : ''),
+          weeks: [0, 1].map((w) => cell(weekSum(usedOf(m), w), weekSum(capOf(m), w))) }))
+      };
+    });
+    const teamGroups = [
+      ['home', 'Home teams', 'Where people belong. All their hours, in every project and team.'],
+      ['scrum', 'Scrum teams', 'Multidisciplinary, with members from several home teams. Capacity is what members commit; load is their hours on the team’s work.']
+    ].map(([kind, title, note]) => ({ title, note, teams: teams.filter((t) => t.kind === kind) }));
+    // My hours: Olivia's logged time from the Hours of each of her projects, one week at a time. This week shows what
+    // is logged (Monday) and what is still allocated to her; last week is fully logged.
+    const LINK = { 58412: 'OpWorkPackageSplit.dc.html' };
+    const entry = ([p, id, comment, hours]) => ({ project: PROJECTS[p][0], short: PROJECTS[p][1], color: PROJECTS[p][3], id, comment, hours, href: LINK[id] || '#' });
+    const myDay = (dow, num, entries, planned, i, today) => {
+      const logged = entries.reduce((s, e) => s + e[3], 0), plan = planned.reduce((s, p) => s + p[1], 0);
+      return {
+        dow, num, line: i ? '1px solid #eef0f3' : '0', bg: today ? '#fffdf0' : '#ffffff', ink: today ? '#ffffff' : '#3d4047', pill: today ? '#3669a5' : 'transparent', off: '',
+        entries: entries.map(entry), planned: planned.map(([p, h]) => ({ short: PROJECTS[p][1], color: PROJECTS[p][3], hours: h })),
+        total: logged + ' h logged' + (plan ? ', ' + plan + ' h planned' : ''), totalInk: logged ? '#1b1c1d' : '#5e6168'
+      };
+    };
+    const last = [
+      ['Mon', 5, [['NRL', 58412, 'Rollout plan, first draft', 2], ['WART',57990, '16.5 scope, open questions', 3], ['PLT', 70011, 'Rooms in Kassel, options', 1.5], ['NRL', 58441, 'Kick-off agenda', 1]]],
+      ['Tue', 6, [['NRL', 58412, 'Planning call with Marc Dubois', 1.5], ['WART',58471, 'Release notes outline', 3], ['NRL', 58455, 'Demo script, Malmo Energi', 2]]],
+      ['Wed', 7, [['WART',57990, 'Scope review, preparation', 4], ['PLT', 58301, 'Kassel quote, first numbers', 2]]],
+      ['Thu', 8, [['NRL', 58412, 'Rollout plan phase 2 with Lyon', 3], ['WART',58471, 'Release notes', 2], ['PLT', 70011, 'Trainer availability', 2]]],
+      ['Fri', 9, [['WART',57990, 'Scope review with Tom', 2], ['NRL', 58455, 'Demo data', 1.5]]]
+    ];
+    const now = [
+      ['Mon', 12, [['NRL', 58412, 'Rollout plan phase 2 review with Marc Dubois', 1.5], ['NRL', 58455, 'Demo preparation, Malmo Energi', 1]], [['NRL', 0.5], ['WART',2], ['PLT', 1]]],
+      ['Tue', 13, [], [['NRL', 3], ['WART',2], ['PLT', 1]]],
+      ['Wed', 14, [], [['NRL', 3], ['WART',2]]],
+      ['Thu', 15, [], [['NRL', 3], ['WART',2]]],
+      ['Fri', 16, [], [['NRL', 2], ['WART',2]]]
+    ];
+    const lastTotal = last.reduce((s, d) => s + d[2].reduce((t, e) => t + e[3], 0), 0);
+    const myWeeks = [
+      { key: 'last', display: 'none', days: last.map(([dow, num, e], i) => myDay(dow, num, e, [], i, false)), total: lastTotal + ' h of 36 h preferred', note: 'Logged in 3 projects' },
+      { key: 'this', display: 'flex', days: now.map(([dow, num, e, p], i) => myDay(dow, num, e, p, i, num === 12)), total: '2.5 h logged, 26 h allocated', note: 'Dashed: allocated to you, not logged yet' }
+    ];
+    const myProjects = [['NRL', 15.5, 52], ['WART',14, 30], ['PLT', 3.5, 12]].map(([p, logged, allocated]) => ({
+      name: PROJECTS[p][0], color: PROJECTS[p][3], logged, allocated, pct: Math.min(100, logged / allocated * 100) + '%'
+    }));
+    const prefDays = [['Mon', 'Monday', 8], ['Tue', 'Tuesday', 8], ['Wed', 'Wednesday', 8], ['Thu', 'Thursday', 8], ['Fri', 'Friday', 4]].map(([dow, day, h]) => ({ dow, day, h }));
+    const timeOff = [['Training, Project lead training Kassel', 'Thu 22 Oct, all day', '#eaf0f7', '#234a78'], ['Holiday', 'Mon 2 to Fri 6 Nov', '#fff4de', '#7a4f00']]
+      .map(([what, when, bg, ink]) => ({ what, when, bg, ink }));
+    const totalAvail = people.reduce((s, p) => s + p.avail, 0), totalAlloc = people.reduce((s, p) => s + p.total, 0);
+    const overPeople = people.filter((p) => p.over);
+    // Insights, behind the sparkle next to the title: each tile is a fact from this page plus advice generated by AI.
+    const overNames = overPeople.map((p) => p.name.split(' ')[0]).join(' and ');
+    const tiles = [
+      { label: 'Capacity', value: totalAvail + ' h', sub: people.length + ' people, two weeks', ink: '#1b1c1d', advice: 'Leave and public holidays are already taken off. Keep about a tenth of the hours free for support and surprises, rather than planning everyone to the full.', action: 'Show free hours per person', href: '#' },
+      { label: 'Allocated', value: Math.round(totalAlloc / totalAvail * 100) + ' %', sub: totalAlloc + ' h in ' + Object.keys(PROJECTS).length + ' projects', ink: '#1b1c1d', advice: 'The load is uneven: some people are full while others still have room. Look for the free hours before you ask for new people.', action: 'Sort by free hours', href: '#' },
+      { label: 'Over capacity', value: String(overPeople.length), sub: overNames, ink: '#a30000', advice: 'Move work from ' + overNames + ' to someone with free hours in the same home team, or move a due date. Over capacity for two weeks running usually means late work.', action: 'Allocate', href: '#' },
+      { label: 'Not staffed', value: String(unstaffed), sub: 'work items, and ' + roles.length + ' open roles', ink: '#7a4f00', advice: 'Staff the items due first. For the open roles, ask the home teams this week: a Scrum team can take people from any team.', action: 'Show items without a person', href: '#' }
+    ];
+    // Always on view above the People grid: four short stats, each with a ring that fills to its share.
+    const pctAlloc = Math.round(totalAlloc / totalAvail * 100);
+    const freeMost = people.slice().sort((a, b) => b.free - a.free)[0];
+    const ring = (pct, colour) => 'flex: none; width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: conic-gradient(' + colour + ' ' + Math.min(100, pct) + '%, #eef0f3 0)';
+    const stats = [
+      ['Allocated', pctAlloc + '%', totalAlloc + ' of ' + totalAvail + ' h in two weeks', pctAlloc + '%', ring(pctAlloc, '#3669a5'), '#1b1c1d'],
+      ['Over capacity', overPeople.length + (overPeople.length === 1 ? ' person' : ' people'), overNames, String(overPeople.length), ring(overPeople.length / people.length * 100, '#cc0000'), '#a30000'],
+      ['Room left', (totalAvail - totalAlloc) + ' h', 'most with ' + freeMost.name + ', ' + freeMost.free + ' h', Math.round((totalAvail - totalAlloc) / totalAvail * 100) + '%', ring((totalAvail - totalAlloc) / totalAvail * 100, '#2f9e44'), '#1e6b2a'],
+      ['Not staffed', unstaffed + ' work items', roles.length + ' open roles as well', String(unstaffed), ring(unstaffed / items.length * 100, '#c98a12'), '#7a4f00']
+    ].map(([label, value, note, short, ringStyle, ink]) => ({ label, value, note, short, ring: ringStyle, ink,
+      ringHole: 'width: 34px; height: 34px; border-radius: 50%; background: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #3d4047' }));
+    const sw = (k) => 'display: inline-block; width: 22px; height: 14px; border-radius: 4px; box-sizing: border-box; ' + HEAT[k];
+    const legend = [['Room left', sw('low')], ['Nearly full', sw('high')], ['Full', sw('full')], ['Over capacity', sw('over')], ['Away', sw('away')], ['Not working', sw('off')]].map(([name, swatch]) => ({ name, swatch }));
+    const fields = [['Person', 'Henrik Vogel'], ['Work item', '#73020 Accessibility audit report'], ['From', 'Mon 19 Oct'], ['Hours a day', '3 h, until Thu 22 Oct']].map(([label, value]) => ({ label, value }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; ";
+    const pillBase = 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; ';
+    return {
+      myWeeks, myProjects, prefDays, timeOff,
+      chip: "height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; color: #3d4047; font: 600 13px 'Fira Sans', sans-serif; cursor: pointer",
+      numInput: "width: 64px; height: 36px; box-sizing: border-box; padding: 0 8px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: right",
+      dayInput: "width: 100%; height: 36px; box-sizing: border-box; padding: 0 6px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: center",
+      textInput: "width: 100%; height: 36px; box-sizing: border-box; padding: 0 8px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d",
+      teamGroups, teamCount: teams.length, tiles, stats, legend, days, people, itemGroups, roles, roleCols, fields, unstaffed, peopleCount: people.length, roleCount: roles.length,
+      pill: pillBase + 'background: #e4e6ea; color: #3d4047', pillWarn: pillBase + 'background: #fcedec; color: #a30000',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      iconBtn: 'display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; cursor: pointer',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff',
+      btnCompact: btn.replace('height: 40px', 'height: 32px').replace('padding: 0 14px', 'padding: 0 12px') + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      choice: 'display: flex; align-items: flex-start; gap: 12px; padding: 16px; border-radius: var(--sc-radius, 8px); cursor: pointer'
+    };
+  }
+}
+</script>
+</body>
+</html>

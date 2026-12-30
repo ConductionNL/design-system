@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: goal G-1 Digital sovereignty, full view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-vf-row:hover{background:#fafbfc}
+.op-vf-fold{cursor:pointer}
+.op-vf-fold:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-vf-fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+</style>
+<script>
+/* Goal, full view: the chevron on a row of Underlying work items folds everything below it (descendants carry the
+   ids of their ancestors in data-path). */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var f = e.target.closest('.op-vf-fold');
+      if (!f) return;
+      f.setAttribute('aria-expanded', f.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
+      var folded = Array.prototype.filter.call(document.querySelectorAll('.op-vf-fold'), function (b) { return b.getAttribute('aria-expanded') === 'false'; }).map(function (b) { return b.dataset.id; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-path]'), function (r) {
+        var path = r.dataset.path ? r.dataset.path.split(' ') : [];
+        r.style.display = path.some(function (p) { return folded.indexOf(p) !== -1; }) ? 'none' : '';
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 2147px">
+  <dc-import name="OpHeader" current="Work items" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" show="Delivery|Team planner" active="Work items" project="Digital Schleswig-Holstein" kind="Portfolio" count="21" links="Overview=PfPortfolioPage.dc.html|Work items=PfPortfolioWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html|Roadmaps=PfPortfolioRoadmaps.dc.html|Budgets=PfPortfolioBudgets.dc.html|PI planner=PfPortfolioPiPlanning.dc.html|Wiki=PfWaysOfWorkingDw.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,2118px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 8px; padding: 4px 0 0">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><span style="font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6b3fa0">Goal</span><span style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5)">G-1</span><span style="padding: 0 6px; border-radius: 8px; background: #f1ecf8; font-size: 11px; font-weight: 700; color: #4a3f8f">main goal</span><span style="font-size: 13px; color: #5e6168">· created by Anke Petersen on 12 Jan, updated today</span></span>
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Digital sovereignty</h1>
+            </div>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+              <button type="button" aria-haspopup="listbox" aria-label="Status: in development, change" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border: 0; border-radius: var(--sc-radius, 8px); background: #66d9e8; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap">in development<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+              <button type="button" aria-pressed="true" style="{{ btn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6"></path></svg>Watching</button>
+              <button type="button" style="{{ btn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>Edit</button>
+              <button type="button" aria-label="More actions" aria-haspopup="menu" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2"></path></svg></button>
+            </div>
+          </div>
+        </section>
+        <div style="display: flex; gap: 20px; align-items: flex-start">
+          <section style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column">
+            <dc-import name="OpTabs" hint-size="0,0"></dc-import><div role="tablist" data-reorder="work-item" aria-label="Work item sections" style="display: flex; gap: 4px; border-bottom: 1px solid #828a95; padding: 0 4px">
+              <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5"><button type="button" role="tab" aria-selected="{{ t.selected }}" style="{{ t.style }}">{{ t.label }}<sc-if value="{{ t.hasCount }}" hint-placeholder-val="{{ true }}"><span style="padding: 0 7px; border-radius: 10px; font-size: 12px; font-weight: 600; background: #e4e6ea; color: #3d4047">{{ t.count }}</span></sc-if></button></sc-for>
+            </div>
+            <div role="tabpanel" aria-label="Overview" style="background: #ffffff; border: 1px solid #828a95; border-top: 0; border-radius: 0 0 var(--sc-radius-lg, 10px) var(--sc-radius-lg, 10px); padding: 20px; display: flex; flex-direction: column; gap: 24px">
+              <section aria-labelledby="vf-description" style="display: flex; flex-direction: column; gap: 12px">
+                <h2 id="vf-description" style="margin: 0; font-size: 20px; font-weight: 700">Description</h2>
+                <div style="display: flex; flex-direction: column; gap: 12px; line-height: 23px; max-width: 680px">
+                  <p style="margin: 0">Civil servants of Schleswig-Holstein work on open, self-hosted software: OpenProject, Nextcloud, mail and video in one workplace that the state runs itself. Data stays in the state's own data centre, and no new proprietary licences are bought for the workplace.</p>
+                  <p style="margin: 0">Digital workplace owns this goal and its Workplace ART delivers most of it. Sign-on for all districts comes from the Identity ART, under goal G-2 of Citizen services. The goal is reviewed at the end of every program increment.</p>
+                </div>
+              </section>
+
+              <section aria-labelledby="vf-kr" style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid #eef0f3">
+                <h2 id="vf-kr" style="{{ h2 }}">Key results<span style="{{ pill }}">{{ krCount }}</span></h2>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                  <sc-for list="{{ krs }}" as="k" hint-placeholder-count="2">
+                    <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px)">
+                      <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px"><span style="font-weight: 700; color: #6b3fa0">{{ k.id }}</span><span style="font-weight: 700; color: {{ k.ink }}">{{ k.state }}</span></span>
+                      <strong style="font-size: 15px; line-height: 1.3; font-weight: 600">{{ k.text }}</strong>
+                      <span style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 22px; font-weight: 700">{{ k.now }}</span><span style="font-size: 13px; color: #5e6168">{{ k.of }}</span></span>
+                      <span style="display: block; height: 8px; border-radius: 4px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ k.pct }}; height: 100%; background: {{ k.bar }}"></span></span>
+                      <span style="font-size: 13px; color: #5e6168">{{ k.meta }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+
+              <section aria-labelledby="vf-tree" style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid #eef0f3">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 id="vf-tree" style="{{ h2 }}">Underlying work items<span style="{{ pill }}">{{ treeCount }}</span></h2><button type="button" style="{{ btnSmall }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Child</button></div>
+                <div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+                  <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+                    <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ treeCols }}" as="c" hint-placeholder-count="5"><th scope="col" style="padding: 10px 12px; font-size: 13px; font-weight: 600; white-space: nowrap">{{ c.label }}</th></sc-for></tr></thead>
+                    <tbody>
+                      <sc-for list="{{ tree }}" as="n" hint-placeholder-count="7">
+                        <tr class="op-vf-row" data-path="{{ n.path }}" style="border-top: 1px solid #eef0f3">
+                          <td style="padding: 8px 12px">
+                            <span style="display: flex; align-items: center; gap: 8px; padding-left: {{ n.indent }}">
+                              <sc-if value="{{ n.hasKids }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-vf-fold" data-id="{{ n.id }}" aria-expanded="true" aria-label="{{ n.foldLabel }}" style="flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
+                              <sc-if value="{{ n.leaf }}" hint-placeholder-val="{{ true }}"><span style="flex: none; width: 22px"></span></sc-if>
+                              <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase"><span style="color: {{ n.typeColor }}">{{ n.type }}</span> <a href="{{ n.href }}" style="color: var(--sc-link, #3669a5); text-decoration: none">{{ n.id }}</a></span><span style="font-size: 14px; font-weight: 600">{{ n.subject }}</span></span>
+                            </span>
+                          </td>
+                          <td style="padding: 8px 12px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ n.fill }}; box-shadow: 0 0 0 2px {{ n.ring }}"></span>{{ n.status }}</span></td>
+                          <td style="padding: 8px 12px; white-space: nowrap">{{ n.owner }}</td>
+                          <td style="padding: 8px 12px; white-space: nowrap; color: #3d4047">{{ n.team }}</td>
+                          <td style="padding: 8px 12px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 60px; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ n.pct }}; height: 100%; background: #3669a5"></span></span><span style="font-size: 12px; color: #5e6168">{{ n.pct }}</span></span></td>
+                        </tr>
+                      </sc-for>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section aria-labelledby="vf-rel" style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid #eef0f3">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 id="vf-rel" style="{{ h2 }}">Dependencies<span style="{{ pill }}">{{ relCount }}</span></h2><button type="button" style="{{ btnSmall }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Relation</button></div>
+                <div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+                  <sc-for list="{{ relations }}" as="d" hint-placeholder-count="4">
+                    <div class="op-vf-row" style="display: grid; grid-template-columns: minmax(0, 1fr) 110px minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 14px; border-top: {{ d.edge }}; box-shadow: inset 3px 0 0 {{ d.line }}; font-size: 14px">
+                      <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><a href="#" style="font-size: 12px; font-weight: 700; color: var(--sc-link, #3669a5); text-decoration: none">{{ d.from }}</a><span style="font-weight: 600">{{ d.fromSubject }}</span></span>
+                      <span><span style="padding: 1px 8px; border-radius: 10px; background: {{ d.bg }}; font-size: 12px; font-weight: 700; color: {{ d.ink }}">{{ d.kind }}</span></span>
+                      <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><a href="#" style="font-size: 12px; font-weight: 700; color: var(--sc-link, #3669a5); text-decoration: none">{{ d.to }}</a><span style="font-weight: 600">{{ d.subject }}</span></span>
+                      <span style="font-size: 13px; color: {{ d.noteInk }}">{{ d.note }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+
+              <section aria-labelledby="vf-activity" style="display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 1px solid #eef0f3">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 id="vf-activity" style="margin: 0; font-size: 16px; font-weight: 700">Latest activity</h2><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Show all 8 in Activity</a></div>
+                <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px">
+                  <sc-for list="{{ activity }}" as="a" hint-placeholder-count="3">
+                    <li style="display: flex; gap: 12px">
+                      <span style="flex: none; width: 32px; height: 32px; border-radius: 16px; background: {{ a.bg }}; color: {{ a.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ a.initials }}</span>
+                      <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                        <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px"><strong>{{ a.who }}</strong><span style="color: #5e6168">{{ a.what }}</span><span style="color: #5e6168; font-size: 13px; margin-left: auto; white-space: nowrap">{{ a.when }}</span></div>
+                        <sc-if value="{{ a.hasBody }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; padding: 10px 14px; border-radius: var(--sc-radius, 8px); background: #f5f6f8">{{ a.body }}</p></sc-if>
+                      </div>
+                    </li>
+                  </sc-for>
+                </ol>
+              </section>
+              <form aria-label="Add a comment" style="display: flex; gap: 12px; align-items: center; padding-top: 20px; border-top: 1px solid #eef0f3">
+                <span aria-hidden="true" style="flex: none; width: 32px; height: 32px; border-radius: 16px; background: #234a78; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">OB</span>
+                <label for="vf-comment" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Comment</label>
+                <input id="vf-comment" type="text" placeholder="Write a comment. Type @ to mention someone, # to reference a work item." style="flex: 1 1 auto; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d">
+              </form>
+            </div>
+          </section>
+          <aside aria-label="Attributes" style="flex: 0 0 340px; width: 340px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
+            <sc-for list="{{ attrs }}" as="g" hint-placeholder-count="4">
+              <section aria-label="{{ g.title }}" style="display: flex; flex-direction: column; gap: 10px; padding-top: {{ g.pad }}; border-top: {{ g.line }}">
+                <h2 style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ g.title }}</h2>
+                <dl style="margin: 0; display: grid; grid-template-columns: 120px 1fr; gap: 10px 12px; font-size: 14px; align-items: start">
+                  <sc-for list="{{ g.items }}" as="a" hint-placeholder-count="3">
+                    <dt style="color: #5e6168; line-height: 21px">{{ a.label }}</dt>
+                    <dd style="margin: 0; min-width: 0; line-height: 21px"><sc-if value="{{ a.isPerson }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 8px"><span style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">{{ a.initials }}</span><span style="font-weight: 600">{{ a.value }}</span></span></sc-if><sc-if value="{{ a.isLink }}" hint-placeholder-val="{{ false }}"><a href="{{ a.href }}" style="display: block; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ a.value }}</a><span style="display: block; color: #5e6168; font-size: 13px">{{ a.note }}</span></sc-if><sc-if value="{{ a.isPlain }}" hint-placeholder-val="{{ false }}"><span style="font-weight: {{ a.weight }}">{{ a.value }}</span></sc-if></dd>
+                  </sc-for>
+                </dl>
+                <sc-if value="{{ g.hasBar }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 6px">
+                    <div style="display: flex; justify-content: space-between; font-size: 13px; color: #5e6168"><span>% complete, from the key results</span><span style="font-weight: 600; color: #1b1c1d">62 %</span></div>
+                    <div role="progressbar" aria-label="% complete" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" style="height: 8px; border-radius: 4px; background: #eef0f3; overflow: hidden"><div style="width: 62%; height: 100%; background: #3669a5"></div></div>
+                  </div>
+                </sc-if>
+              </section>
+            </sc-for>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2147}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Goal G-1 Digital sovereignty in full view, from Full view in the side panel of the portfolio's work items. Besides
+    // the description it shows the key results, every work item under the goal with its progress and the dependencies
+    // of that work; the attributes include the goal's portfolio fields.
+    const TYPE = { 'KEY RESULT': '#8a63c4', EPIC: '#005b77', FEATURE: '#538b28' };
+    const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'closed': ['#dee2e6', '#adb5bd'] };
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const krs = [
+      ['KR-1.1', '2,000 civil servants on the open workplace by June 2027', 1240, 2000, '1,240', 'of 2,000 · 62 %', 'On track', 'Olivia Brandt · measured monthly from active accounts', '#3669a5'],
+      ['KR-1.2', 'No new proprietary licences in 2026', 1, 1, '0', 'licences bought', 'Met', 'Anke Petersen · checked by procurement each quarter', '#2f9e44']
+    ].map(([id, text, now, target, big, of, state, meta, bar]) => ({ id, text, now: big, of, state, meta, bar, pct: Math.round(now / target * 100) + '%', ink: state === 'Met' ? '#1e6b2a' : '#234a78' }));
+    // Underlying work items: [id, type, subject, status, owner, team, % complete, ancestors below G-1]
+    const nodes = [
+      ['KR-1.1', 'KEY RESULT', '2,000 civil servants on the open workplace', 'in development', 'Olivia Brandt', 'Workplace ART', 62, []],
+      ['E-19', 'EPIC', 'Release 16.5', 'in development', 'Olivia Brandt', 'Workplace ART · PI 26.4', 71, ['KR-1.1']],
+      ['#58412', 'FEATURE', 'Nextcloud folders on rollout', 'new', 'Tom Achterberg', 'Team Lyon · I1', 60, ['KR-1.1', 'E-19']],
+      ['#58390', 'FEATURE', 'Single sign-on through Keycloak', 'in review', 'Tom Achterberg', 'Team Lyon · I2', 90, ['KR-1.1', 'E-19']],
+      ['E-22', 'EPIC', 'Nextcloud folders for every project', 'new', 'Olivia Brandt', 'Workplace ART · PI 27.1', 0, ['KR-1.1']],
+      ['KR-1.2', 'KEY RESULT', 'No new proprietary licences in 2026', 'closed', 'Anke Petersen', 'Procurement', 100, []],
+      ['E-12', 'EPIC', 'Gantt export rewrite', 'closed', 'Priya Raman', 'Workplace ART · PI 26.3', 100, ['KR-1.2']]
+    ];
+    const tree = nodes.map(([id, type, subject, status, owner, team, pct, path]) => {
+      const hasKids = nodes.some((n) => n[7][n[7].length - 1] === id);
+      return {
+        id, type, subject, owner, team, status: cap(status), fill: STATUS[status][0], ring: STATUS[status][1], typeColor: TYPE[type],
+        pct: pct + '%', path: path.join(' '), indent: (path.length * 24) + 'px', hasKids, leaf: !hasKids, foldLabel: 'Fold ' + id,
+        href: id === '#58412' ? 'OpWorkPackageSplit.dc.html' : '#'
+      };
+    });
+    const treeCols = ['Work item', 'Status', 'Owner', 'Release train or team', 'Progress'].map((label) => ({ label }));
+    const TONE = { block: ['#fcedec', '#c92a2a', '#a30000'], wait: ['#fff4de', '#e8a33d', '#7a4f00'], info: ['#f0f1f3', '#b3b8bf', '#3d4047'] };
+    const relations = [
+      ['#58390', 'Single sign-on through Keycloak', 'blocked by', '#58488', 'Board counts after a filter', 'Team Core, OpenProject core · due in I1', 'block'],
+      ['KR-1.1', '2,000 civil servants on the open workplace', 'requires', 'KR-2.2', 'One sign-on for staff of all 11 districts', 'Goal G-2, Identity ART · 3 of 11, at risk', 'wait'],
+      ['E-22', 'Nextcloud folders for every project', 'follows', 'E-19', 'Release 16.5', 'Starts after 23 October', 'info'],
+      ['G-1', 'Digital sovereignty', 'relates to', 'G-4', 'Work smarter with less', 'Shares the open workplace with AI search', 'info']
+    ].map(([from, fromSubject, kind, to, subject, note, tone], i) => ({
+      from, fromSubject, kind, to, subject, note, edge: i ? '1px solid #eef0f3' : '0',
+      bg: TONE[tone][0], line: TONE[tone][1], ink: TONE[tone][2], noteInk: tone === 'block' ? '#a30000' : '#5e6168'
+    }));
+    const initials = (n) => n.split(' ').map((w) => w[0]).join('');
+    const activity = [
+      ['Olivia Brandt', 'set KR-1.1 to 1,240 of 2,000', 'today, 09:12', 'Lyon phase 2 adds 1,200 users on 2 November; that takes us past 2,000 if the Identity ART keeps its date.'],
+      ['Tom Achterberg', 'added a relation: #58390 blocked by #58488', '9 Oct, 14:30', ''],
+      ['Anke Petersen', 'closed KR-1.2 and set the goal to in development', '1 Oct, 10:05', '']
+    ].map(([who, what, when, body]) => ({ who, what, when, body, hasBody: body !== '', initials: initials(who), bg: who === 'Olivia Brandt' ? '#234a78' : '#eaf0f7', ink: who === 'Olivia Brandt' ? '#ffffff' : '#234a78' }));
+    const person = (label, value) => ({ label, value, isPerson: true, isLink: false, isPlain: false, initials: initials(value) });
+    const plain = (label, value, weight) => ({ label, value, weight: weight || 400, isPerson: false, isLink: false, isPlain: true });
+    const link = (label, value, note, href) => ({ label, value, note, href, isPerson: false, isLink: true, isPlain: false });
+    const attrs = [
+      ['People', [person('Owner', 'Anke Petersen'), person('Accountable', 'Olivia Brandt')], false],
+      ['Progress', [plain('Key results', '1 of 2 met'), plain('Children', '7, of which 2 closed')], true],
+      ['Details', [plain('Type', 'Goal'), plain('Priority', 'high', 600), plain('Start date', '1 Jan 2026'), plain('Due date', '30 Jun 2027', 600), plain('Review', 'End of every PI, next 18 Dec')], false],
+      ['Portfolio', [link('Portfolio', 'Digital Schleswig-Holstein', 'Portfolio level: Portfolio', 'PfPortfolios.dc.html'), link('Value stream', 'Digital workplace', 'Owns this goal, a label', 'PfPortfolioPage.dc.html'), link('Contributes', 'Citizen services', 'Through KR-2.2, one sign-on', '#'), plain('Strategic theme', 'Open and sovereign IT')], false]
+    ].map(([title, items, hasBar], i) => ({ title, items, hasBar, pad: i === 0 ? '0' : '18px', line: i === 0 ? '0' : '1px solid #eef0f3' }));
+    const tabBase = "display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 34px; padding: 8px 12px; margin-bottom: -1px; border: 1px solid #828a95; border-bottom: none; border-radius: var(--sc-radius, 8px) var(--sc-radius, 8px) 0 0; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; background: #eef0f3; white-space: nowrap; ";
+    const tabs = [['Overview', ''], ['Activity', 8], ['Files', 1], ['Relations', relations.length]].map(([label, count]) => {
+      const on = label === 'Overview';
+      return { label, count, hasCount: count !== '', selected: on ? 'true' : 'false', style: tabBase + (on ? 'background: #ffffff; border-bottom: 1px solid #ffffff; font-weight: 700;' : '') };
+    });
+    return {
+      krs, tree, treeCols, relations, activity, attrs, tabs, krCount: krs.length, treeCount: tree.length, relCount: relations.length,
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      btn: "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d",
+      btnSmall: "display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--sc-radius, 8px); font: 600 13px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; cursor: pointer"
+    };
+  }
+}
+</script>
+</body>
+</html>

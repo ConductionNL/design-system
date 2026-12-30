@@ -52,7 +52,7 @@ import { cropMismatch, pixelsFlag, wholePixels } from './crop.mjs'
 import { parseClock, parseSteps, parseWidth, playSteps } from './steps.mjs'
 import { parseLookups, resolveRoute } from './lookup.mjs'
 import { KNOWN_FLAGS, unknownFlags } from './flags.mjs'
-import { boardUrl } from './boardurl.mjs'
+import { boardUrl, needsFileAccess } from './boardurl.mjs'
 import { boardFreshness } from './freshness.mjs'
 import { cropToFrame } from './frame.mjs'
 import { collapseExempt, parseExempt } from './exempt.mjs'
@@ -200,7 +200,7 @@ const lap = (name) => { const t = Date.now(); timings[name] = (timings[name] || 
 // The live page in the board's language: --lang en measures the English board, so Nextcloud must serve English to a
 // user who has not picked a language (it then follows the browser's Accept-Language). Without --lang, Dutch.
 const LOCALE = args.lang === 'en' ? 'en-GB' : 'nl-NL'
-const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox', '--hide-scrollbars', `--lang=${LOCALE}`, ...(args.lang ? ['--allow-file-access-from-files'] : [])], env: browserEnv(process.env) })
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox', '--hide-scrollbars', `--lang=${LOCALE}`, ...(needsFileAccess(args) ? ['--allow-file-access-from-files'] : [])], env: browserEnv(process.env) })
 try {
 	lap('launch')
 	const bctx = await browser.newContext({ viewport: { width, height: 1200 }, deviceScaleFactor: 1 })
@@ -210,6 +210,12 @@ try {
 	const boardHref = boardUrl(boardFile, { lang: args.lang, ds: args.ds })
 	await retryOnce(() => bpage.goto(boardHref, { waitUntil: 'load', timeout: 90000 }), (e) => console.error(`board load failed, trying once more: ${e.message.split('\n')[0]}`))
 	if (args.lang) await bpage.evaluate(() => (window.screensI18n && window.screensI18n.done) || null).catch(() => null)
+	// --ds: the board must wear the set asked for. theme.js falls back to the default for an id it does not know, and
+	// keeps the drawn palette when it cannot read design-systems.json; either would measure the wrong board.
+	if (args.ds) {
+		const worn = await bpage.evaluate(() => (window.screensTheme ? window.screensTheme.ready.then(() => window.screensTheme.get()) : null)).catch(() => null)
+		if (worn !== args.ds) throw new Error(`--ds ${args.ds}: the board wears ${worn || 'no design system'}; design-systems.json names the ids it knows`)
+	}
 	await bpage.waitForTimeout(800)
 	// --board-frame: a board that draws several frames side by side (three phone screens on one canvas) is measured on
 	// one of them, as if it were the whole board.
@@ -240,7 +246,8 @@ try {
 	const storage = account && args.storage ? `${args.storage}-${account.user.replace(/[^A-Za-z0-9_-]/g, '_')}.json` : null
 	let kept = null
 	try { kept = storage && fs.existsSync(storage) ? JSON.parse(fs.readFileSync(storage, 'utf8')) : null } catch { kept = null }
-	const lctx = await browser.newContext({ viewport: { width, height: boardHeight }, deviceScaleFactor: 1, locale: LOCALE, ...(kept ? { storageState: kept } : {}) })
+	// bypassCSP: the measuring script goes in as an inline script, which a strict policy (OpenProject's nonces) refuses.
+	const lctx = await browser.newContext({ viewport: { width, height: boardHeight }, deviceScaleFactor: 1, locale: LOCALE, bypassCSP: true, ...(kept ? { storageState: kept } : {}) })
 	// A board drawn on a fixed date: the live page's clock reads that moment (timers keep running).
 	if (clock) await lctx.clock.setFixedTime(clock)
 	const lpage = await lctx.newPage()

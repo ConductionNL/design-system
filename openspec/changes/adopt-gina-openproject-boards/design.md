@@ -22,9 +22,9 @@ Upstream moved too since the merge base: `flatten.py` (+266 lines, palettes per 
 | Editions, Community, Upgrade | 19 | not imported |
 | Ours only | 3 | `OpNavNested` removed; `OpWorkPackageNextcloud` kept and re-based; `OpProjectSettings` aliased to her `OpProjectInformation` in `board-aliases.json` |
 
-The full lists are in `board-classification.md` in this change. Three boards sit on the line and need Ruben's word (see `QUESTIONS.md`): `OpAllBoards` and `OpAllWiki` (no OpenProject Community counterpart), `OpWorkItemCode` and the Development tab (Forgejo, delivery: portfoliq).
+The full lists are in `board-classification.md` in this change. Three boards sat on the line; Ruben decided on 30 Dec 2026 (see `QUESTIONS.md`): `OpAllBoards` and `OpAllWiki` (no OpenProject Community counterpart) move to the Pf family as `PfAllBoards` and `PfAllWiki`; `OpWorkItemCode` and the Development tab are portfoliq's (`portfolio-delivery`).
 
-Twin pages new, by what they are: OpAccount, OpAdminRoles, OpAdminTypes (OpenProject's own admin pages), OpAllWorkItems, OpAllMeetings, OpNews (global modules Community has), OpAllBoards, OpAllWiki (global pages Community lacks), OpHomeSimple (simplified mode), OpOnboarding and three variants (welcome tour), OpProjectActivity, OpProjectInformation, OpWorkItem (full work package page by key), OpWikiMinutes and three variants (minutes as wiki pages).
+Twin pages new, by what they are: OpAccount, OpAdminRoles, OpAdminTypes (OpenProject's own admin pages), OpAllWorkItems, OpAllMeetings, OpNews (global modules Community has), OpHomeSimple (simplified mode), OpOnboarding and three variants (welcome tour), OpProjectActivity, OpProjectInformation, OpWorkItem (full work package page by key), OpWikiMinutes and three variants (minutes as wiki pages).
 
 ### Prefix for the portfolio boards
 
@@ -75,7 +75,7 @@ What broke or needs work:
 
 ## 5. ADRs
 
-Design-system has no ADR folder (upstream `docs/` does not exist; hydra's org ADRs are `adr-001` to `adr-112` in `hydra/openspec/architecture/`, and the memory rule puts app ADRs in `{app}/openspec/architecture/adr-NNN-slug.md`). Her `docs/adr/0001` to `0041` are numbered like hydra's but are about the twin and the plugins. Proposal: `design-system/openspec/architecture/adr-NNN-<slug>.md` starting at 001, with the accepted twin ADRs; the plugin ADRs go to `openproject-thematiq/openspec/architecture/` and `openproject-portfoliq/openspec/architecture/`; rejected ones are listed once in a ledger ADR ("decisions taken in the fork and not adopted") so the history is findable. The mapping is `ADR-MAP.md`.
+Ruben decided on 30 Dec 2026: ADRs live in `design-system/openspec/architecture/`, and Gina's accepted and amended ADRs keep a range of their own there: `adr-op-NNN-<slug>.md` with her number (`adr-op-041` is her ADR 0041, cited as ADR-OP-041). Her board, twin and plugin decisions all live in that range; openproject-thematiq and openproject-portfoliq link to them and copy none. The rejected ones are listed once in `adr-op-000-not-adopted.md` with the 30 December decision that supersedes each. Design-system's own later decisions use `adr-NNN`. The mapping is `ADR-MAP.md`.
 
 ## 6. Who can do what
 

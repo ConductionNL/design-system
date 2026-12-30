@@ -14,8 +14,9 @@ OpActivityFeed OpFilter OpHeader OpHeaderClassic OpInsights OpNav OpNavClassic O
 OpAdmin OpBacklogs OpBoards OpCalendar OpCreateWorkPackage OpGantt OpGlobalMenu OpHome OpHowItWorks OpMeetings OpMembers OpNotifications OpPrimitives OpProjectOverview OpSignIn OpTeamPlanner OpThemeEditor OpThemePicker OpTimeCosts OpTwin OpWiki OpWorkPackage OpWorkPackageOpen OpWorkPackageSplit OpWorkPackages
 
 ## twin pages (new): 20
-OpAccount OpAdminRoles OpAdminTypes OpAllBoards OpAllMeetings OpAllWiki OpAllWorkItems OpHomeSimple OpNews OpOnboarding OpOnboardingAccount OpOnboardingProject OpOnboardingProjects OpProjectActivity OpProjectInformation OpWikiMinutes OpWikiMinutesKiel OpWikiMinutesScope OpWikiMinutesSr3 OpWorkItem
+OpAccount OpAdminRoles OpAdminTypes OpAllMeetings OpAllWorkItems OpHomeSimple OpNews OpOnboarding OpOnboardingAccount OpOnboardingProject OpOnboardingProjects OpProjectActivity OpProjectInformation OpWikiMinutes OpWikiMinutesKiel OpWikiMinutesScope OpWikiMinutesSr3 OpWorkItem
 
 ## ours only: 3
 OpNavNested OpProjectSettings OpWorkPackageNextcloud
 
+Moved to the Pf family (Ruben, 30 Dec 2026): `OpAllBoards` becomes `PfAllBoards`, `OpAllWiki` becomes `PfAllWiki`, with aliases from the old names.

@@ -216,6 +216,16 @@ test('a see-through layer over a part does not hide it', { skip }, async () => {
 	assert.ok(r.components.some((c) => c.title === 'nav: item Alle zaken'))
 })
 
+test('a modal menu hides nothing outside its own box unless its backdrop is solid', { skip }, async () => {
+	// A menu opened as a modal dialog (OpenProject's app menu): outside its box the browser hit-tests its ::backdrop as the
+	// dialog itself, so the dialog's own ground must not count there.
+	const menu = (backdrop) => `<style>#m::backdrop { background: ${backdrop} }</style><dialog id="m" style="background:#fff;margin:100px 0 0 600px;width:300px;height:200px">Alle apps</dialog><script>document.getElementById('m').showModal()</script>`
+	const seeThrough = await measure(NAV('Werkvoorraad') + menu('rgba(0, 0, 0, 0.1)'))
+	assert.ok(seeThrough.components.some((c) => c.title === 'nav: item Alle zaken'), seeThrough.components.map((c) => c.title).join(', '))
+	const solidGround = await measure(NAV('Werkvoorraad') + menu('#fff'))
+	assert.ok(!solidGround.components.some((c) => c.title === 'nav: item Alle zaken'))
+})
+
 // The bell's count and the divider before the user menu, drawn by CSS as thematiq does (header-workplace.css, kvk.css).
 const PSEUDO_BAR = `<style>
 	.bell { position: relative; width: 44px; height: 44px; border: 0; background: none }

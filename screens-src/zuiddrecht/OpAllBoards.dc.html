@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: all boards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-board-row:hover{background:#fafbfc}
+.op-card:hover{border-color:#b3b8bf!important}
+.op-card:focus-visible,.op-lane-toggle:focus-visible,.op-lane-mode:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-lane-toggle{cursor:pointer}
+.op-lane-toggle:hover{background:#e4e6ea!important}
+.op-lane-toggle svg.op-chevron{transition:transform .15s}
+.op-lane-toggle[aria-expanded="false"] svg.op-chevron{transform:rotate(-90deg)}
+.op-lane-menu-btn:hover,.op-lane-menu-btn[aria-expanded="true"]{background:#f5f6f8!important}
+.op-lane-menu-btn:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-lane-mode{cursor:pointer}
+.op-lane-mode:hover{background:#f5f6f8!important}
+.op-lane-mode[aria-checked="true"]{background:#eaf0f7!important;font-weight:600!important}
+.op-lane-mode .op-check{visibility:hidden}
+.op-lane-mode[aria-checked="true"] .op-check{visibility:visible}
+</style>
+<script>
+/* Boards: the Swimlanes button next to Filter opens a menu (.op-lane-mode, data-mode) that lays the board out by
+   project, by portfolio, by Scrum team, by assignee or without lanes (the element with the same data-lanes); it opens
+   the All projects tab if another tab is open. Escape or a click outside closes the menu. A lane header
+   (.op-lane-toggle) folds the cards of its lane in and out. */
+(function () {
+  function start() {
+    function menu() { return document.getElementById('lane-menu'); }
+    function btn() { return document.querySelector('.op-lane-menu-btn'); }
+    function show(on) { menu().style.display = on ? 'block' : 'none'; btn().setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu() && menu().style.display !== 'none') { show(false); btn().focus(); } });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-lane-menu-btn')) { show(menu().style.display === 'none'); return; }
+      var mode = e.target.closest('.op-lane-mode');
+      if (mode) {
+        Array.prototype.forEach.call(document.querySelectorAll('.op-lane-mode'), function (b) {
+          b.setAttribute('aria-checked', b === mode ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-lanes]'), function (l) {
+          l.style.display = l.dataset.lanes === mode.dataset.mode ? 'flex' : 'none';
+        });
+        document.getElementById('lane-current').textContent = mode.dataset.label;
+        var tab = document.getElementById('tab-board');
+        if (tab && tab.getAttribute('aria-selected') !== 'true') tab.click();
+        show(false); btn().focus();
+        return;
+      }
+      if (menu() && menu().style.display !== 'none' && !e.target.closest('#lane-menu')) show(false);
+      var t = e.target.closest('.op-lane-toggle');
+      if (!t) return;
+      var open = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var body = document.getElementById(t.getAttribute('aria-controls'));
+      if (body) body.style.display = open ? 'grid' : 'none';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1200px">
+  <dc-import name="OpHeader" current="Boards" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Boards</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <button type="button" data-board-save aria-haspopup="dialog" aria-label="Save board" title="Save board" style="{{ btnPrimary }}; width: 40px; height: 40px; padding: 0; justify-content: center; display: inline-flex; align-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></button>
+          <div data-board-controls style="display: flex; flex-wrap: wrap; gap: 10px"></div>
+          <!-- Share and save as icons (11 November 2026, ADR 0039): Share copies the link and says who sees a saved board. -->
+          <span style="position: relative; display: inline-flex"><button type="button" data-board-share aria-haspopup="menu" aria-expanded="false" aria-label="Share board" title="Share board" style="{{ btnSecondary }}; width: 40px; height: 40px; padding: 0; justify-content: center; display: inline-flex; align-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button></span>
+          <button type="button" data-board-fav aria-pressed="false" aria-label="Add this board to your favourites" title="Add this board to your favourites" style="{{ btnSecondary }}; width: 40px; height: 40px; padding: 0; justify-content: center; display: inline-flex; align-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"/></svg></button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Build and save boards across all projects</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ insights }}" as="t" hint-placeholder-count="3">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+
+    <!-- Projects board (10 November 2026, ADR 0039): your programs and projects as cards, a column per project status and a
+         swimlane per portfolio; drag a card to change its status. Drawn by op-twin.js. -->
+    <div data-bp="projects" style="display: none; flex-direction: column; gap: 14px">
+      <span style="margin-top: -6px; font-size: 14px; color: #5e6168">Every program and project you are in, by its status; a swimlane per portfolio. Drag a project to another column to change its status.</span>
+      <div data-projects-board></div>
+    </div>
+
+    <!-- The board (10 November 2026, ADR 0039): one big board of your work items, shaped with View, Swimlanes and Filter.
+         Save board keeps it in the Boards menu; that menu also opens the other boards. Drawn by op-twin.js. -->
+    <div data-bp="main" style="display: flex; flex-direction: column; gap: 14px">
+      <div data-main-board></div>
+    </div>
+
+    <div data-bp="boards" style="display: none; flex-direction: column; gap: 14px">
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+          <thead>
+            <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+              <sc-for list="{{ boardCols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">{{ c.label }}</th></sc-for>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ boards }}" as="b" hint-placeholder-count="8">
+              <tr class="op-board-row" style="border-top: 1px solid #eef0f3">
+                <td style="padding: 12px 16px"><a href="{{ b.href }}" style="display: inline-flex; align-items: center; gap: 10px; font-weight: 600; color: #1b1c1d; text-decoration: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="#5e6168" aria-hidden="true" style="flex: none"><path d="M4 5V18H21V5H4M14 7V16H11V7H14M6 7H9V16H6V7M19 16H16V7H19V16Z"></path></svg>{{ b.name }}</a></td>
+                <td style="padding: 12px 16px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="flex: none; width: 20px; height: 20px; border-radius: 5px; background: {{ b.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">{{ b.initials }}</span>{{ b.project }}</span></td>
+                <td style="padding: 12px 16px; white-space: nowrap; color: #3d4047">{{ b.kind }}</td>
+                <td style="padding: 12px 16px; width: 30%"><span style="display: flex; align-items: center; gap: 10px"><span role="img" aria-label="{{ b.label }}" style="flex: 1 1 auto; display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #eef0f3"><sc-for list="{{ b.segments }}" as="g" hint-placeholder-count="3"><span title="{{ g.title }}" style="width: {{ g.width }}; background: {{ g.ring }}"></span></sc-for></span><span style="flex: none; font-size: 14px; color: #3d4047">{{ b.count }} cards</span></span></td>
+                <td style="padding: 12px 16px; white-space: nowrap; font-weight: {{ b.noteWeight }}; color: {{ b.noteInk }}">{{ b.note }}</td>
+                <td style="padding: 12px 16px; white-space: nowrap; color: #5e6168">{{ b.updated }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">{{ boardCount }} boards in {{ projectCount }} projects</div>
+      </div>
+    </div>
+
+    <div data-bp="pi" style="display: none; flex-direction: column; gap: 14px">
+      <dc-import name="PfProgramBoard" hint-size="100%,1400px"></dc-import>
+    </div>
+    <div data-bp="portfolio" style="display: none; flex-direction: column; gap: 14px">
+      <span style="font-size: 14px; color: #5e6168; margin-top: -6px">The portfolio board of every portfolio, as on Portfolios: epics and classic work from Funnel to Done, one swimlane per portfolio.</span>
+      <dc-import name="PfPortfolioBoard" scope="all" hint-size="100%,760px"></dc-import>
+    </div>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2249}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Boards, from the global menu. Board: every open work item of every project in the five status columns, in
+    // swimlanes by project (default), by assignee or without lanes; a lane header folds its lane. All boards: every
+    // board of those projects with its status. Same work items as the Work items page; today is Monday 12 October.
+    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
+    const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
+    const ORDER = ['new', 'in development', 'in review', 'on hold', 'needs clarification'];
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const PROJECTS = {
+      NRL: ['Northwind rollout Lyon', 'NR', '#234a78'],
+      OC: ['OpenProject core', 'OC', '#3d4047'],
+      NN: ['Netzausbau Nord', 'NN', '#005b77'],
+      PLT: ['Project lead training Kassel', 'PT', '#c98a12'],
+      WK: ['Website relaunch Kiel', 'WK', '#6b3fa0'],
+      BF: ['Citizen portal Flensburg', 'BF', '#2e7d5b'],
+      WART: ['Workplace ART', 'WA', '#6b3fa0'],
+      SMK: ['Server migration Kiel', 'SM', '#a3741a'],
+      RAM: ['Records archive migration', 'RA', '#7a6a58']
+    };
+    // Portfolios, for swimlanes by portfolio (as on Projects): every project, train and team belongs to one.
+    const PORTFOLIO = { 'Digital Schleswig-Holstein': ['WART', 'SMK', 'RAM'], 'Customer rollouts': ['NRL', 'NN', 'WK', 'BF'], 'Product': ['OC'], 'Internal': ['PLT'] };
+    const PEOPLE = { 'Olivia Brandt': ['#eaf0f7', '#234a78'], 'Tom Achterberg': ['#e7f3ea', '#1e6b2a'], 'Priya Raman': ['#e8e6f6', '#4a3f8f'], 'Lars Jensen': ['#eef5e8', '#2b5f1a'], 'Jana Köhler': ['#e3f1f3', '#1d5e66'], 'Bernd Krüger': ['#fbf3e4', '#7a4f00'], 'Petra Lange': ['#f3eef4', '#6a3f6f'] };
+    const TODAY = 12, ME = 'Olivia Brandt';
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    const chip = 'display: inline-flex; align-items: center; font-size: 12px; ';
+    // [project, id, type, subject, status, assignee, due day (null: no date), due label]
+    const items = [
+      ['NRL', 58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'new', 'Tom Achterberg', 30, '30 Oct'],
+      ['NRL', 58231, 'BUG', 'Gantt PDF export drops trailing columns', 'in development', 'Priya Raman', 14, 'Wed 14 Oct'],
+      ['NRL', 58440, 'TASK', 'Send OIDC client settings to Lyon', 'in development', 'Tom Achterberg', 16, 'Fri 16 Oct'],
+      ['NRL', 58441, 'TASK', 'Move kick-off to the afternoon', 'new', ME, null, ''],
+      ['NRL', 58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', ME, 13, 'Tomorrow'],
+      ['NRL', 57990, 'EPIC', 'Release 16.5 scope', 'in review', ME, 23, '23 Oct'],
+      ['NRL', 58390, 'FEATURE', 'Single sign-on through Keycloak', 'in review', 'Tom Achterberg', 23, '23 Oct'],
+      ['NRL', 58102, 'BUG', 'Folder link breaks on rename', 'on hold', 'Priya Raman', null, ''],
+      ['PLT', 58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', ME, 16, 'Fri 16 Oct'],
+      ['OC', 58488, 'BUG', 'Board column counts are wrong after a filter', 'in development', 'Priya Raman', 21, '21 Oct'],
+      ['OC', 58471, 'TASK', 'Release notes for 16.5', 'in review', ME, 22, '22 Oct'],
+      ['OC', 58502, 'FEATURE', 'Mail archive for work items', 'new', 'Tom Achterberg', 51, '20 Nov'],
+      ['NN', 61204, 'TASK', 'Field survey, district 4', 'in development', 'Jana Köhler', 23, '23 Oct'],
+      ['NN', 61210, 'TASK', 'Draft the phase 1 report', 'new', 'Jana Köhler', 30, '30 Oct'],
+      ['NN', 61199, 'BUG', 'Map export misses the cable layer', 'needs clarification', 'Priya Raman', 9, '3 days late'],
+      ['PLT', 70011, 'TASK', 'Book training rooms in Kassel', 'on hold', ME, null, ''],
+      ['WK', 72101, 'FEATURE', 'New search on the homepage', 'in development', 'Jana Köhler', 28, '28 Oct'],
+      ['WK', 72105, 'TASK', 'Content migration, part 2', 'new', ME, 15, 'Thu 15 Oct'],
+      ['BF', 73012, 'BUG', 'Login fails on mobile Safari', 'in review', 'Tom Achterberg', 20, '20 Oct'],
+      ['BF', 73020, 'TASK', 'Accessibility audit report', 'on hold', 'Priya Raman', null, ''],
+      ['WART', 59061, 'FEATURE', 'Phase 3 sites, for Team Lyon', 'new', ME, 44, '18 Nov'],
+      ['WART', 59071, 'FEATURE', 'WIP limits on boards, for Team Core', 'new', 'Lars Jensen', 58, '2 Dec'],
+      ['SMK', 64210, 'TASK', 'Network core and uplinks, hall B', 'in development', 'Bernd Krüger', 30, '30 Oct'],
+      ['SMK', 64230, 'TASK', 'Security accreditation of the hall', 'new', 'Bernd Krüger', 5, '1 week late'],
+      ['RAM', 66104, 'TASK', 'Scanning batch 3, land registry files', 'in development', 'Petra Lange', 30, '30 Oct'],
+      ['RAM', 66120, 'TASK', 'Tender evaluation criteria', 'in review', 'Petra Lange', 20, '20 Oct']
+    ].map(([project, id, type, subject, status, assignee, day, label]) => {
+      const overdue = day !== null && day < TODAY, soon = day !== null && day >= TODAY && day <= 16;
+      return {
+        project, id, type, subject, status, assignee, overdue, soon, initials: ini(assignee), typeColor: TYPE[type],
+        // Values for the funnel Filter.
+        typeName: type.charAt(0) + type.slice(1).toLowerCase(), statusName: cap(status), dueGroup: day === null ? 'No date' : overdue ? 'Overdue' : soon ? 'This week' : 'Later',
+        projectName: PROJECTS[project][0], projectShort: PROJECTS[project][1], projectBg: PROJECTS[project][2],
+        personBg: PEOPLE[assignee][0], personInk: PEOPLE[assignee][1], dueLabel: label || 'No date',
+        dueStyle: overdue ? chip + 'padding: 2px 8px; border-radius: 10px; background: #fcedec; color: #a30000; font-weight: 700'
+          : soon ? chip + 'padding: 2px 8px; border-radius: 10px; background: #fff4de; color: #7a4f00; font-weight: 700'
+          : chip + (day === null ? 'color: #5e6168' : 'color: #3d4047'),
+        href: id === 58412 ? 'OpWorkPackageSplit.dc.html' : '#'
+      };
+    });
+    // One lane: its cards spread over the five status columns. showProject / showPerson hide what the lane already says.
+    const lane = (key, title, initials, bg, ink, radius, list, header, showProject, showPerson) => {
+      const late = list.filter((w) => w.overdue).length;
+      return {
+        key, title, initials, bg, ink, radius, header, count: list.length, aria: header ? title : 'All work items',
+        note: late ? late + ' overdue' : '', noteInk: '#a30000',
+        cells: ORDER.map((s) => {
+          const cards = list.filter((w) => w.status === s).map((w) => ({ ...w, showProject, showPerson }));
+          return { status: cap(s), n: cards.length, dotBg: cards.length ? STATUS[s][0] : '#ffffff', cards };
+        })
+      };
+    };
+    const byProject = Object.keys(PROJECTS).map((k) => lane(k, PROJECTS[k][0], PROJECTS[k][1], PROJECTS[k][2], '#ffffff', '5px', items.filter((w) => w.project === k), true, false, true));
+    const byPerson = Object.keys(PEOPLE).map((p) => lane(ini(p), p === ME ? p + ' (you)' : p, ini(p), PEOPLE[p][0], PEOPLE[p][1], '12px', items.filter((w) => w.assignee === p), true, true, false));
+    const byPortfolio = Object.keys(PORTFOLIO).map((name, i) => lane('pf' + i, name, ini(name).slice(0, 2), ['#6b3fa0', '#234a78', '#3d4047', '#c98a12'][i], '#ffffff', '5px', items.filter((w) => PORTFOLIO[name].includes(w.project)), true, true, true));
+    // Swimlanes by Scrum team: the team that works on a card. A customer project goes to the team that delivers it, a
+    // feature of the train to the team it is for; classic projects have no Scrum team and share one lane.
+    const TEAMS = [['Team Lyon', 'TL', '#234a78', 'PfTeam.dc.html'], ['Team Core', 'TC', '#3d4047', 'PfTeamCore.dc.html'], ['Team Field', 'FD', '#005b77', '#'], ['Team Kiel', 'TK', '#6b3fa0', '#'], ['Team Flensburg', 'TF', '#2e7d5b', '#'], ['No Scrum team', '–', '#828a95', '#']];
+    const TEAM_OF = { NRL: 'Team Lyon', OC: 'Team Core', NN: 'Team Field', WK: 'Team Kiel', BF: 'Team Flensburg', 59061: 'Team Lyon', 59071: 'Team Core' };
+    const teamOf = (w) => TEAM_OF[w.id] || TEAM_OF[w.project] || 'No Scrum team';
+    const byTeam = TEAMS.map(([name, initials, bg], i) => lane('team' + i, name === 'No Scrum team' ? 'No Scrum team: classic projects and the training' : name, initials, bg, '#ffffff', '5px', items.filter((w) => teamOf(w) === name), true, true, true));
+    const modes = [
+      ['project', 'Project', byProject], ['portfolio', 'Portfolio', byPortfolio], ['team', 'Team', byTeam], ['assignee', 'Assignee', byPerson], ['none', 'None', [lane('all', 'All', '', '', '', '', items, false, true, true)]]
+    ].map(([key, label, lanes]) => ({ key, label, lanes, pressed: key === 'project' ? 'true' : 'false', display: key === 'project' ? 'flex' : 'none' }));
+    // My work (what was the global page My board): Olivia's work items from every team and project, by status, with
+    // what claims each this sprint. In progress shows her personal limit of two.
+    const TEAM = { 'Team Lyon': ['#eaf0f7', '#234a78'], 'Team Core': ['#f0f1f3', '#3d4047'], 'Kassel training': ['#fbf3e4', '#7a4f00'] };
+    // [column, id, type, subject, team or project, claim, due]
+    const W = [
+      ['To do', 58455, 'TASK', 'Prepare demo for Malmo Energi', 'Team Lyon', 'Sprint 21 of Team Lyon · for Customer rollouts', 'Tomorrow'],
+      ['To do', 58441, 'TASK', 'Move kick-off to the afternoon', 'Team Lyon', 'Product backlog of Team Lyon · not in a sprint', 'No date'],
+      ['In progress', 58301, 'TASK', 'Quote for project lead training Kassel', 'Kassel training', 'Sprint 21 of Team Lyon · waits for the customer', 'Fri 16 Oct'],
+      ['In review', 58471, 'TASK', 'Release notes for 16.5', 'Team Core', 'Sprint 21 of Team Core', 'Fri 23 Oct'],
+      ['In review', 57990, 'EPIC', 'Release 16.5 scope', 'Team Lyon', 'Epic E-19, Workplace ART', 'Fri 23 Oct'],
+      ['Done', 58360, 'TASK', 'Rollout plan phase 2, version 7 in the wiki', 'Team Lyon', 'Sprint 21 of Team Lyon', 'Done today'],
+      ['Done', 58298, 'TASK', 'Agree the PI 26.4 objectives of Team Lyon', 'Team Lyon', 'PI planning, 9 Oct', 'Done 9 Oct']
+    ];
+    const myCols = [['To do', '#c3fae8', '#7bf4cc'], ['In progress', '#66d9e8', '#21c8de'], ['In review', '#d3f9d8', '#8ff09c'], ['Done', '#dee2e6', '#b3b8bf']].map(([name, fill, ring]) => {
+      const cards = W.filter((w) => w[0] === name).map(([, id, type, subject, team, claim, due]) => ({
+        id, type, subject, team, claim, due, typeColor: TYPE[type], href: '#', dueInk: /Tomorrow|16 Oct/.test(due) ? '#a30000' : '#5e6168',
+        teamStyle: 'flex: none; padding: 0 6px; border-radius: 4px; font-size: 11px; font-weight: 700; line-height: 18px; background: ' + TEAM[team][0] + '; color: ' + TEAM[team][1]
+      }));
+      const wip = name === 'In progress';
+      return { name, status: { 'To do': 'New', 'In progress': 'In development', 'In review': 'In review', Done: 'Done' }[name], cards, count: wip ? cards.length + ' of 2' : String(cards.length), countInk: wip && cards.length > 2 ? '#a30000' : '#3d4047', dot: 'flex: none; width: 10px; height: 10px; border-radius: 5px; background: ' + fill + '; box-shadow: 0 0 0 2px ' + ring };
+    });
+    const columns = ORDER.map((s) => ({ title: cap(s), fill: STATUS[s][0], ring: STATUS[s][1], count: items.filter((w) => w.status === s).length }));
+    // All boards: [name, project, kind, which cards (filter), updated, link]
+    const segs = (list) => ORDER.map((s) => ({ s, n: list.filter((w) => w.status === s).length })).filter((x) => x.n)
+      .map((x) => ({ title: x.n + ' ' + x.s, width: (x.n / list.length * 100) + '%', ring: STATUS[x.s][1] }));
+    const boards = [
+      ['Status board', 'NRL', 'Status', (w) => true, 'Today, 09:40', 'OpBoards.dc.html'],
+      ['Team board', 'NRL', 'Assignee', (w) => true, 'Fri 9 Oct', '#'],
+      ['Release 16.5', 'OC', 'Release', (w) => true, 'Today, 08:15', '#'],
+      ['Bug triage', 'OC', 'Status', (w) => w.type === 'BUG', 'Thu 8 Oct', '#'],
+      ['Field work', 'NN', 'Status', (w) => true, 'Fri 9 Oct', '#'],
+      ['Training preparation', 'PLT', 'Basic', (w) => true, '28 Sep', '#'],
+      ['Launch board', 'WK', 'Status', (w) => true, 'Today, 10:05', '#'],
+      ['Portal sprint 4', 'BF', 'Status', (w) => true, 'Wed 7 Oct', '#'],
+      ['Program board, PI 26.4', 'WART', 'Team and iteration', (w) => true, 'Today, 07:55', 'PfPortfolioBoards.dc.html'],
+      ['Stage 3 work packages', 'SMK', 'Status', (w) => true, 'Thu 8 Oct', 'PfProjectWaterfall.dc.html'],
+      ['PM² work plan', 'RAM', 'Phase', (w) => true, 'Wed 7 Oct', 'PfProjectPm2.dc.html']
+    ].map(([name, k, kind, keep, updated, href]) => {
+      const list = items.filter((w) => w.project === k && keep(w));
+      const late = list.filter((w) => w.overdue).length, held = list.filter((w) => w.status === 'on hold').length;
+      const segments = segs(list);
+      return {
+        name, kind, updated, href, project: PROJECTS[k][0], initials: PROJECTS[k][1], bg: PROJECTS[k][2], count: list.length, segments,
+        label: name + ': ' + segments.map((g) => g.title).join(', '),
+        note: late ? late + ' overdue' : held ? held + ' on hold' : 'On track', noteInk: late ? '#a30000' : held ? '#7a4f00' : '#1e6b2a', noteWeight: 600
+      };
+    });
+    const boardCols = ['Board', 'Project', 'Kind', 'Cards per status', 'Attention', 'Updated'].map((label) => ({ label }));
+    // On hold and Overdue are no tabs (ADR 0022): the filter on Status and Due shows the same cards on the board.
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; ";
+    // Program board (SAFe): the Scrum teams of the Workplace solution train against the iterations of PI 26.4, with
+    // the features each team delivers there, the milestones above and the dependencies between teams below. A feature
+    // that waits on another team's work is marked red.
+    const piCols = [['I1', '12 to 23 Oct'], ['I2', '26 Oct to 6 Nov'], ['I3', '9 to 20 Nov'], ['I4', '23 Nov to 4 Dec'], ['I5', '7 to 18 Dec'], ['IP', '21 Dec to 8 Jan']]
+      .map(([name, dates], i) => ({ name, dates, head: 'padding: 10px 12px; border-left: 1px solid #eef0f3' + (i === 0 ? '; background: #eef4fb' : '') }));
+    const cellStyle = (i) => 'display: flex; flex-direction: column; gap: 6px; padding: 8px; min-height: 64px; border-left: 1px solid #eef0f3' + (i === 0 ? '; background: #f7faff' : i === 5 ? '; background: #fafbfc' : '');
+    const piMilestones = [['System demo I1, 23 Oct', 'Release 16.5, 23 Oct'], ['Go-live Lyon, 2 Nov', 'Realms for C-4, 6 Nov'], ['System demo I3, 20 Nov'], ['Release 16.6, 20 Nov'], ['Solution demo, 18 Dec'], ['Pre-PI planning 5 Jan', 'PI planning 27.1, 8 Jan']]
+      .map((items, i) => ({ cell: cellStyle(i).replace('min-height: 64px', 'min-height: 40px'), items: items.map((label) => ({ label })) }));
+    const card = (id, name, dep, href) => ({
+      id, name, dep: dep || '', href: href || '#', title: id + ' ' + name + (dep ? ', ' + dep : ''), ink: dep ? '#a30000' : '#3d6b2a',
+      style: 'display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 6px; text-decoration: none; background: ' + (dep ? '#fcedec' : '#d9eedd') + '; border-left: 3px solid ' + (dep ? '#ab0000' : '#538b28')
+    });
+    // [team, train, load, link, features per iteration]
+    const piRows = [
+      ['Team Lyon', 'Workplace ART', '19 of 24 points in I1', 'PfTeam.dc.html', [[card('#58412', 'Folders on rollout', '', 'OpWorkPackageSplit.dc.html')], [card('#58390', 'SSO through Keycloak', 'Needs realms from Team Identity')], [card('F-61', 'Phase 3 sites')], [card('F-63', 'Mail archive links')], [card('F-64', 'Hardening')], []]],
+      ['Team Core', 'Workplace ART', '27 of 24 points in I1, over', 'PfTeamCore.dc.html', [[card('#58488', 'Board counts after a filter'), card('#58471', 'Release notes 16.5')], [card('F-70', 'Burndown chart in Backlogs')], [card('F-71', 'WIP limits on boards')], [card('F-72', 'Quick filters')], [card('F-73', 'Audit trail in Backlogs', 'Needs the audit log format')], []]],
+      ['Team Identity', 'Identity ART', '15 of 20 points in I1', '#', [[card('F-80', 'Realm template')], [card('F-81', 'District realms for C-4')], [card('F-82', 'Realms, districts 1 to 4')], [card('F-83', 'Realms, districts 5 to 8')], [card('F-84', 'Realms, districts 9 to 11')], []]],
+      ['All teams', 'Innovation and planning', '', '#', [[], [], [], [], [], [card('IP', 'Hackathon, PI planning')]]]
+    ].map(([team, train, load, href, cells]) => ({ team, train, load, href, cells: cells.map((cards, i) => ({ cell: cellStyle(i), iter: piCols[i].name, due: ['23 Oct', '6 Nov', '20 Nov', '4 Dec', '18 Dec', '8 Jan'][i],
+      // Drag (9 November 2026, op-twin.js): the store keeps a feature's iteration for every board.
+      cards: cards.map((f) => ({ ...f, wi: f.id === 'IP' ? '' : f.id })) })) }));
+    const DS = { risk: ['At risk', '#fff4de', '#7a4f00'], ok: ['Planned', '#e7f3ea', '#1e6b2a'], late: ['Late', '#fcedec', '#a30000'] };
+    const piDeps = [
+      ['#58390 SSO through Keycloak, Team Lyon, I2', 'Needs F-81 District realms from Team Identity, also I2', 'I2, by 6 Nov', 'risk'],
+      ['F-73 Audit trail in Backlogs, Team Core, I5', 'Needs the audit log format from both trains (C-7)', 'I3, by 4 Dec', 'late'],
+      ['#58488 Board counts after a filter, Team Core, I1', 'Shown in the system demo of both trains', 'I1, by 23 Oct', 'ok']
+    ].map(([what, how, when, st]) => ({ what, how, when, state: DS[st][0], style: 'display: inline-flex; padding: 1px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: ' + DS[st][1] + '; color: ' + DS[st][2] }));
+    // Insights, behind the sparkle next to the title: each tile is a fact from this board plus advice generated by AI.
+    const insights = [
+      { label: 'On hold', value: '3', sub: 'cards waiting, 2 of them bugs', ink: '#7a4f00', advice: 'Ask who can unblock each card on hold, or move it back to New, so it stops counting as work in progress.', action: 'Show the On hold column', href: '#' },
+      { label: 'Needs clarification', value: '2', sub: '#58301 and #61199', ink: '#a30000', advice: 'The Kassel quote is due Friday and the map export is already late. Both wait for an answer: ask today rather than at the next meeting.', action: 'Open #61199', href: '#' },
+      { label: 'In review', value: '4', sub: 'against 5 in development', ink: '#1b1c1d', advice: 'Review is almost as full as development. Finish reviews before you pull new cards, so Release 16.5 is not blocked on 23 October.', action: 'Swimlanes by assignee', href: '#' }
+    ];
+    return {
+      piCols, piMilestones, piRows, piDeps, depCount: piDeps.length,
+      insights,
+      projectBoardCount: '16', myCols, mineCount: String(W.filter((w) => w[0] !== 'Done').length),
+      modes, columns, boards, boardCols, cardCount: items.length, boardCount: boards.length, projectCount: Object.keys(PROJECTS).length,
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

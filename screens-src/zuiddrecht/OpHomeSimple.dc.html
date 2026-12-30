@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: simple start for occasional users</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-sm-item:hover{background:#f5f6f8}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 980px">
+  <dc-import name="OpHeader" current="Home" user="Timo Wulf" role="Supplier, records archive" initials="TW" unread="1" hint-size="100%,68px"></dc-import>
+  <main style="padding: 28px 28px 32px; display: flex; flex-direction: column; align-items: center; gap: 20px; box-sizing: border-box; width: 100%">
+    <div style="width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 20px">
+      <section style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Good morning, Timo</h1><span style="color: #5e6168">Monday 12 October · 3 things for you this week</span></div>
+        <span style="display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: var(--sc-radius, 8px); background: #eaf0f7; color: #234a78; font-size: 14px"><strong>Simplified mode</strong><a href="OpHome.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5)">Show everything</a></span>
+      </section>
+
+      <section aria-labelledby="h-work" style="{{ card }}">
+        <div style="{{ cardHead }}"><h2 id="h-work" style="{{ h2 }}">My work</h2><span style="font-size: 13px; color: #5e6168">Tick it when it is done; the project sees it at once</span></div>
+        <ul style="list-style: none; margin: 0; padding: 0">
+          <sc-for list="{{ work }}" as="w" hint-placeholder-count="3">
+            <li class="op-sm-item" style="display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-top: 1px solid #eef0f3">
+              <input type="checkbox" aria-label="Done: {{ w.subject }}" style="width: 20px; height: 20px; margin: 0; accent-color: #3669a5; flex: none">
+              <span style="flex: 1; display: flex; flex-direction: column; line-height: 1.35"><a href="#" style="font-size: 16px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ w.subject }}</a><span style="font-size: 13px; color: #5e6168">{{ w.project }} · asked by {{ w.by }}</span></span>
+              <span style="font-size: 14px; color: {{ w.dueInk }}; white-space: nowrap">{{ w.due }}</span>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start">
+        <section aria-labelledby="h-hours" style="{{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-hours" style="{{ h2 }}">My hours</h2><span style="font-size: 13px; color: #5e6168">This week: 6 h</span></div>
+          <form style="display: flex; flex-direction: column; gap: 12px; padding: 0 20px 18px" onsubmit="return false">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">What did you work on<select id="sm-what" style="{{ field }}"><option>Answer the bidders' questions</option><option>Tender clarifications meeting</option><option>Something else</option></select></label>
+            <div style="display: flex; gap: 12px">
+              <label style="flex: 1; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Day<input id="sm-day" type="text" value="Today" style="{{ field }}"></label>
+              <label style="flex: 1; display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 14px">Hours<input id="sm-hours" type="text" value="2" style="{{ field }}"></label>
+            </div>
+            <button type="submit" style="{{ btnPrimary }}">Log hours</button>
+          </form>
+        </section>
+        <section aria-labelledby="h-proj" style="{{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-proj" style="{{ h2 }}">My projects</h2></div>
+          <ul style="list-style: none; margin: 0; padding: 0">
+            <sc-for list="{{ projects }}" as="p" hint-placeholder-count="2"><li style="display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #eef0f3"><span style="flex: none; width: 34px; height: 34px; border-radius: var(--sc-radius, 8px); background: {{ p.bg }}; color: #ffffff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ p.initials }}</span><span style="display: flex; flex-direction: column; line-height: 1.3"><a href="{{ p.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ p.name }}</a><span style="font-size: 13px; color: #5e6168">{{ p.note }}</span></span></li></sc-for>
+          </ul>
+        </section>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: #5e6168">Simplified mode shows only your work, your hours and your projects. It is meant for suppliers, external board members and anyone who comes in now and then; switch it on with Simplified mode next to the title of Home, and off with Show everything.</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Simple mode: the start page for someone who comes in once a week (here Timo Wulf, supplier on Records archive
+    // migration). Only my work, my hours and my projects; "Show everything" opens the full Home.
+    const work = [
+      ["Answer the bidders' questions on the archive system tender", 'Archive system tender', 'Petra Lange', 'due Fri 16 Oct', true],
+      ['Check the legal review of the award criteria (risk R-4)', 'Records archive migration', 'Petra Lange', 'due Wed 21 Oct', false],
+      ['Join the tender clarifications meeting', 'Archive system tender', 'Petra Lange', 'Thu 22 Oct, 10:00', false]
+    ].map(([subject, project, by, due, soon]) => ({ subject, project, by, due, dueInk: soon ? '#a30000' : '#3d4047' }));
+    const projects = [['Records archive migration', 'RA', '#7a6a58', 'PfProjectPm2.dc.html', 'PM² · you are solution provider'], ['Archive system tender', 'AT', '#8f7f6c', '#', 'Subproject · tender out until 30 November']]
+      .map(([name, initials, bg, href, note]) => ({ name, initials, bg, href, note }));
+    const btn = "display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; box-sizing: border-box; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      work, projects,
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); display: flex; flex-direction: column; overflow: hidden',
+      cardHead: 'display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 16px 20px 10px',
+      h2: 'margin: 0; font-size: 18px; font-weight: 700',
+      field: "height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d",
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

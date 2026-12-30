@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: all wikis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-wiki-row:hover{background:#fafbfc}
+.op-wiki-card:hover{border-color:#b3b8bf!important}
+.op-sv{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #d5d9de;border-radius:16px;background:#ffffff;font:700 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer}
+.op-sv span{font-size:12px;font-weight:700;padding:0 6px;border-radius:9px;background:#eef0f3;color:#3d4047}
+.op-sv[aria-pressed="true"]{background:#234a78;border-color:#234a78;color:#ffffff}
+.op-sv[aria-pressed="true"] span{background:rgba(255,255,255,0.2);color:#ffffff}
+.op-sv:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+[data-wiki-pick]:hover{background:#f5f6f8!important}
+[data-wiki-pick][aria-checked="true"]{background:#eaf0f7!important}
+</style>
+<script>
+/* Wiki (10 November 2026, ADR 0039): no tabs. Recently edited and Watching are saved views under Filter (a view pressed
+   again lets go, back to the wikis); View beside Filter shows the wikis as tiles, as a list or as a table of their
+   pages, kept in this browser. */
+(function () {
+  var KEY = 'op-wiki-view', NAMES = { tiles: 'Tiles', list: 'List', pages: 'Pages' };
+  function view(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wiki-view]'), function (el) { el.style.display = el.dataset.wikiView === v ? (v === 'tiles' ? 'grid' : 'block') : 'none'; });
+    var b = document.querySelector('.op-wiki-viewbtn span'); if (b) b.textContent = NAMES[v];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-wiki-pick]'), function (o) { o.setAttribute('aria-checked', o.dataset.wikiPick === v ? 'true' : 'false'); });
+    try { localStorage.setItem(KEY, v); } catch (e) {}
+  }
+  function start() {
+    var v = 'tiles'; try { v = localStorage.getItem(KEY) || 'tiles'; } catch (e) {}
+    view(NAMES[v] ? v : 'tiles');
+    document.addEventListener('click', function (e) {
+      var sv = e.target.closest('.op-sv');
+      if (sv) {
+        var again = sv.getAttribute('aria-pressed') === 'true';
+        Array.prototype.forEach.call(document.querySelectorAll('.op-sv'), function (o) { o.setAttribute('aria-pressed', o === sv && !again ? 'true' : 'false'); });
+        var panel = again ? 'spaces' : sv.dataset.view.split(':')[1];
+        Array.prototype.forEach.call(document.querySelectorAll('[data-wiki-panel]'), function (p) { p.style.display = p.dataset.wikiPanel === panel ? 'flex' : 'none'; });
+        var vb = document.querySelector('.op-wiki-viewbtn'); if (vb) vb.style.visibility = panel === 'spaces' ? '' : 'hidden';
+        return;
+      }
+      var btn = e.target.closest('.op-wiki-viewbtn'), menu = document.querySelector('.op-wiki-viewmenu');
+      if (btn) { var open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); return; }
+      var pick = e.target.closest('[data-wiki-pick]');
+      if (pick) { view(pick.dataset.wikiPick); menu.hidden = true; document.querySelector('.op-wiki-viewbtn').setAttribute('aria-expanded', 'false'); return; }
+      if (menu && !menu.hidden && !e.target.closest('.op-wiki-viewmenu')) { menu.hidden = true; document.querySelector('.op-wiki-viewbtn').setAttribute('aria-expanded', 'false'); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 810px">
+  <dc-import name="OpHeader" current="Wiki" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Wiki</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+          <dc-import name="OpFilter" views="{{ savedViews }}" facets="{{ filterFacets }}" hint-size="96px,40px"></dc-import>
+<span style="position: relative; display: inline-flex">
+            <button type="button" class="op-wiki-viewbtn" aria-haspopup="menu" aria-expanded="false" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>View: <span>Tiles</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+            <div class="op-wiki-viewmenu" role="menu" hidden style="position: absolute; top: 44px; right: 0; z-index: 20; min-width: 240px; padding: 4px; background: #ffffff; border: 1px solid #d6d9de; border-radius: 8px; box-shadow: 0 8px 24px rgba(27,28,29,.16)">
+              <button type="button" role="menuitemradio" data-wiki-pick="tiles" aria-checked="true" style="{{ menuItem }}"><strong>Tiles</strong><span style="font-size: 12px; color: #5e6168">A card per wiki with its top pages</span></button>
+              <button type="button" role="menuitemradio" data-wiki-pick="list" aria-checked="false" style="{{ menuItem }}"><strong>List</strong><span style="font-size: 12px; color: #5e6168">A row per wiki: pages, last edit, top pages</span></button>
+              <button type="button" role="menuitemradio" data-wiki-pick="pages" aria-checked="false" style="{{ menuItem }}"><strong>Pages</strong><span style="font-size: 12px; color: #5e6168">Every top page of every wiki in one table</span></button>
+            </div>
+          </span>
+          <form role="search" style="position: relative; display: flex; align-items: center">
+            <label for="wiki-all-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search all wikis</label>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; color: #5e6168; pointer-events: none"><path d="M21 21l-4.35-4.35M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14"></path></svg>
+            <input id="wiki-all-search" type="search" placeholder="Search pages in all projects" style="width: 300px; height: 40px; box-sizing: border-box; padding: 0 12px 0 38px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+          </form>
+          <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New page</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>The wikis of all your projects: {{ pageTotal }} pages in {{ spaceCount }} projects.</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ insights }}" as="t" hint-placeholder-count="3">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+
+    <div data-wiki-panel="spaces" style="display: flex; flex-direction: column; gap: 14px">
+      <div data-wiki-view="tiles" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+        <sc-for list="{{ spaces }}" as="s" hint-placeholder-count="6">
+          <section class="op-wiki-card" data-filter-row data-f-project="{{ s.name }}" data-f-edited="{{ s.editedGroup }}" aria-label="{{ s.name }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 10px">
+              <span style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: {{ s.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ s.initials }}</span>
+              <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><a href="{{ s.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none">{{ s.name }}</a><span style="font-size: 13px; color: #5e6168">{{ s.count }} pages · edited {{ s.edited }}</span></span>
+            </div>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+              <sc-for list="{{ s.pages }}" as="p" hint-placeholder-count="3">
+                <li style="display: flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6"></path></svg><a href="{{ p.href }}" style="min-width: 0; color: var(--sc-link, #3669a5); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.title }}</a></li>
+              </sc-for>
+            </ul>
+            <a href="{{ s.href }}" style="margin-top: auto; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Open the wiki</a>
+          </section>
+        </sc-for>
+      </div>
+      <div data-wiki-view="list" style="display: none; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <sc-for list="{{ spaces }}" as="s" hint-placeholder-count="6">
+          <div class="op-wiki-row" data-filter-row data-f-project="{{ s.name }}" data-f-edited="{{ s.editedGroup }}" style="display: grid; grid-template-columns: minmax(0, 1.2fr) 110px 140px minmax(0, 2fr) 120px; gap: 16px; align-items: center; padding: 12px 16px; border-top: 1px solid #eef0f3">
+            <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="flex: none; width: 28px; height: 28px; border-radius: 6px; background: {{ s.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ s.initials }}</span><a href="{{ s.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ s.name }}</a></span>
+            <span style="color: #3d4047">{{ s.count }} pages</span>
+            <span style="color: #5e6168">edited {{ s.edited }}</span>
+            <span style="font-size: 14px; color: #3669a5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ s.topLine }}</span>
+            <a href="{{ s.href }}" style="justify-self: end; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Open the wiki</a>
+          </div>
+        </sc-for>
+      </div>
+      <div data-wiki-view="pages" style="display: none; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+          <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 12px 16px; font-weight: 600">Page</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Wiki of</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Pages in that wiki</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Wiki last edited</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ allPages }}" as="p" hint-placeholder-count="12">
+              <tr class="op-wiki-row" data-filter-row data-f-project="{{ p.project }}" data-f-edited="{{ p.editedGroup }}" style="border-top: 1px solid #eef0f3">
+                <td style="padding: 10px 16px"><span style="display: inline-flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><path d="M14 3v6h6"></path></svg><a href="{{ p.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ p.title }}</a></span></td>
+                <td style="padding: 10px 16px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="flex: none; width: 20px; height: 20px; border-radius: 5px; background: {{ p.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">{{ p.initials }}</span>{{ p.project }}</span></td>
+                <td style="padding: 10px 16px; color: #5e6168">{{ p.count }}</td>
+                <td style="padding: 10px 16px; color: #5e6168; white-space: nowrap">{{ p.edited }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div data-wiki-panel="recent" style="display: none; flex-direction: column; gap: 14px">
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+          <thead>
+            <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+              <sc-for list="{{ recentCols }}" as="c" hint-placeholder-count="5"><th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">{{ c.label }}</th></sc-for>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ recent }}" as="r" hint-placeholder-count="8">
+              <tr class="op-wiki-row" style="border-top: 1px solid #eef0f3">
+                <td style="padding: 12px 16px"><span style="display: flex; flex-direction: column; line-height: 1.3"><a href="{{ r.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ r.title }}</a><span style="font-size: 13px; color: #5e6168">{{ r.change }}</span></span></td>
+                <td style="padding: 12px 16px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="flex: none; width: 20px; height: 20px; border-radius: 5px; background: {{ r.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">{{ r.initials }}</span>{{ r.project }}</span></td>
+                <td style="padding: 12px 16px; white-space: nowrap">{{ r.who }}</td>
+                <td style="padding: 12px 16px; white-space: nowrap; color: #5e6168">{{ r.when }}</td>
+                <td style="padding: 12px 16px; white-space: nowrap; color: #5e6168">v{{ r.version }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div data-wiki-panel="watching" style="display: none; flex-direction: column; gap: 14px">
+      <ul style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <sc-for list="{{ watching }}" as="w" hint-placeholder-count="4">
+          <li class="op-wiki-row" style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: {{ w.line }}">
+            <span aria-hidden="true" style="flex: none; width: 8px; height: 8px; border-radius: 4px; background: {{ w.dot }}"></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><a href="{{ w.href }}" style="font-weight: {{ w.weight }}; color: #1b1c1d; text-decoration: none">{{ w.title }}</a><span style="font-size: 13px; color: #5e6168">{{ w.project }} · {{ w.note }}</span></span>
+            <button type="button" style="flex: none; height: 32px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer">Unwatch</button>
+          </li>
+        </sc-for>
+      </ul>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Wiki, from the global menu: the wikis of all your projects. A project's own wiki stays in its project menu.
+    const P = {
+      NRL: ['Northwind rollout Lyon', 'NR', '#234a78', 'OpWiki.dc.html'],
+      OC: ['OpenProject core', 'OC', '#3d4047', '#'],
+      NN: ['Netzausbau Nord', 'NN', '#005b77', '#'],
+      PLT: ['Project lead training Kassel', 'PT', '#c98a12', '#'],
+      WK: ['Website relaunch Kiel', 'WK', '#6b3fa0', '#'],
+      BF: ['Citizen portal Flensburg', 'BF', '#2e7d5b', '#'],
+      // more wikis (10 November 2026): the teams, the trains, the program and its projects, the portfolio, the desk
+      TL: ['Team Lyon', 'TL', '#1a67a3', 'PfWaysOfWorkingLyon.dc.html'],
+      TC: ['Team Core', 'TC', '#3d4047', 'PfWaysOfWorkingCore.dc.html'],
+      ST: ['Workplace solution train', 'ST', '#2b4c7e', 'PfWaysOfWorkingSt.dc.html'],
+      DSH: ['Digital Schleswig-Holstein', 'DS', '#6b3fa0', '#'],
+      DCM: ['Data centre move Kiel', 'DC', '#c98a12', '#'],
+      SMK: ['Server migration Kiel', 'SM', '#a3741a', 'PfWaysOfWorkingSm.dc.html'],
+      RAM: ['Records archive migration', 'RA', '#7a6a58', 'PfWaysOfWorkingRa.dc.html'],
+      SDK: ['Service desk', 'SD', '#0082c9', '#']
+    };
+    // [project, page count, last edited, top pages]
+    const spaces = [
+      ['NRL', 14, 'today', ['Phase 2 rollout plan', 'Sites and dates', 'Meeting notes']],
+      ['OC', 42, 'yesterday', ['Release 16.5 notes', 'Architecture overview', 'How we review code']],
+      ['NN', 23, 'Fri 9 Oct', ['Survey method, district 4', 'Cable layer data', 'Phase 1 report outline']],
+      ['WK', 11, 'Thu 8 Oct', ['Page templates', 'Content migration plan', 'Search design']],
+      ['BF', 9, '7 Oct', ['Accessibility checklist', 'Login flows', 'Sprint 4 goals']],
+      ['PLT', 5, '28 Sep', ['Training agenda', 'Rooms and dates']],
+      ['TL', 8, 'Fri 9 Oct', ['Ways of working', 'Definition of done', 'Sprint 21 goal']],
+      ['TC', 12, 'Wed 7 Oct', ['Ways of working', 'Release checklist', 'On-call rota']],
+      ['ST', 16, 'Tue 6 Oct', ['Ways of working', 'PI 26.4 objectives', 'Architectural runway']],
+      ['DSH', 19, 'Mon 5 Oct', ['Strategic themes', 'Lean budget guardrails', 'Portfolio Kanban policy']],
+      ['DCM', 21, '2 Oct', ['Program brief', 'Benefits map', 'Cut-over calendar']],
+      ['SMK', 17, '1 Oct', ['Ways of working', 'Stage plan, Build', 'Highlight report 5']],
+      ['RAM', 13, '29 Sep', ['Ways of working', 'Retention rules', 'Scanning quality']],
+      ['SDK', 26, '24 Sep', ['Knowledge base', 'Reset two-factor login', 'VPN for new colleagues']]
+    ].map(([k, count, edited, pages]) => ({
+      name: P[k][0], initials: P[k][1], bg: P[k][2], href: P[k][3], count, edited,
+      editedGroup: /today|yesterday|Fri 9|Thu 8|Wed 7|Tue 6|Mon 5/.test(edited) ? 'This week' : /Oct/.test(edited) ? 'This month' : 'Older',
+      topLine: pages.join(' · '),
+      pages: pages.map((title, i) => ({ title, href: k === 'NRL' && i === 0 ? 'OpWiki.dc.html' : (i === 0 && /Ways of working/.test(title) ? P[k][3] : '#') }))
+    }));
+    const allPages = spaces.flatMap((sp) => sp.pages.map((pg) => ({ title: pg.title, href: pg.href, project: sp.name, initials: sp.initials, bg: sp.bg, count: sp.count, edited: sp.edited, editedGroup: sp.editedGroup })));
+    // [title, project, change, who, when, version]
+    const recent = [
+      ['Phase 2 rollout plan', 'NRL', 'Sites and dates updated', 'Olivia Brandt', 'today 09:40', 7],
+      ['Release 16.5 notes', 'OC', 'Keycloak section added', 'Tom Achterberg', 'yesterday 17:10', 12],
+      ['Survey method, district 4', 'NN', 'Photos of the cable route', 'Jana Köhler', 'Fri 9 Oct', 4],
+      ['Meeting notes', 'NRL', 'Notes of the 8 October review', 'Olivia Brandt', 'Thu 8 Oct', 19],
+      ['Page templates', 'WK', 'Header and footer agreed', 'Henrik Vogel', 'Thu 8 Oct', 3],
+      ['How we review code', 'OC', 'Two approvals for main', 'Priya Raman', 'Wed 7 Oct', 6],
+      ['Accessibility checklist', 'BF', 'WCAG 2.2 items added', 'Priya Raman', '7 Oct', 5],
+      ['Training agenda', 'PLT', 'Day 2 afternoon moved', 'Olivia Brandt', '28 Sep', 2]
+    ].map(([title, k, change, who, when, version]) => ({ title, change, who, when, version, project: P[k][0], initials: P[k][1], bg: P[k][2], href: k === 'NRL' && title === 'Phase 2 rollout plan' ? 'OpWiki.dc.html' : '#' }));
+    // [title, project, note, unread]
+    const watching = [
+      ['Phase 2 rollout plan', 'NRL', 'Changed today by Olivia Brandt', true],
+      ['Release 16.5 notes', 'OC', 'Changed yesterday by Tom Achterberg', true],
+      ['How we review code', 'OC', 'No changes since you read it', false],
+      ['Accessibility checklist', 'BF', 'No changes since you read it', false]
+    ].map(([title, k, note, unread], i) => ({ title, note, project: P[k][0], href: k === 'NRL' ? 'OpWiki.dc.html' : '#', dot: unread ? '#3669a5' : 'transparent', weight: unread ? 700 : 600, line: i ? '1px solid #eef0f3' : '0' }));
+    const recentCols = ['Page', 'Project', 'Edited by', 'When', 'Version'].map((label) => ({ label }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; ";
+    // Insights, behind the sparkle next to the title: each tile is a fact from these wikis plus advice generated by AI.
+    const insights = [
+      { label: 'Pages', value: '104', sub: 'in 14 projects, 42 in OpenProject core', ink: '#1b1c1d', advice: 'Link “How we review code” from the Ways of working page of Team Core, so new members find it in the first place they look.', action: 'Open the OpenProject core wiki', href: '#' },
+      { label: 'Not edited for weeks', value: '1 wiki', sub: 'Project lead training Kassel, 28 Sep', ink: '#7a4f00', advice: 'The training agenda for 22 October was last edited on 28 September. Check it with the trainers this week, before the invitations go out.', action: 'Open the training agenda', href: '#' },
+      { label: 'Ways of working', value: 'Every project', sub: 'one page per project and team', ink: '#1b1c1d', advice: 'Review them at each gate or each PI, so they describe how the team really works and not how it was planned to.', action: 'Open Ways of working, Team Lyon', href: 'PfWaysOfWorkingLyon.dc.html' }
+    ];
+    return {
+      insights,
+      spaces, recent, watching, recentCols, spaceCount: spaces.length, recentCount: recent.length, watchCount: watching.length, allPages,
+      filterFacets: 'Project=' + spaces.map((sp) => sp.name).join(',') + '|Edited=This week,This month,Older',
+      savedViews: [{ name: 'Recently edited', view: 'panel:recent', count: String(recent.length), title: 'The pages edited lately, newest first' }, { name: 'Watching', view: 'panel:watching', count: String(watching.length), title: 'The pages you watch' }],
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      menuItem: "display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: left; cursor: pointer",
+      pageTotal: spaces.reduce((s, x) => s + x.count, 0),
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: administration, work item types</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-ty-row:hover{background:#fafbfc}
+.op-ty-btn{cursor:pointer}
+.op-ty-btn:focus-visible,#ty-editor input:focus-visible,#ty-editor select:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+</style>
+<script>
+/* Custom work item types: New type opens the editor (name, colour, ID prefix, group, place, workflow, start from an
+   existing type). Save keeps the type in this browser (localStorage op-custom-types) and lists it under Custom types,
+   with its own ID format; Edit and Delete change or remove it. */
+(function () {
+  var KEY = 'op-custom-types';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function store(l) { try { localStorage.setItem(KEY, JSON.stringify(l)); return true; } catch (e) { return false; } }
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function open(t) {
+    var ed = $('#ty-editor'); ed.style.display = 'flex'; ed.dataset.editing = t.id || '';
+    $('#ty-name').value = t.name || ''; $('#ty-prefix').value = t.prefix || ''; $('#ty-color').value = t.color || '#3669a5';
+    $('#ty-group').value = t.group || 'Agile delivery'; $('#ty-parent').value = t.parent || ''; $('#ty-flow').value = t.flow || 'New, In progress, Done';
+    $('#ty-base').value = t.base || ''; $('#ty-msg').textContent = '';
+    $('#ty-editor h2').textContent = t.id ? 'Edit custom type' : 'New work item type';
+    $('#ty-editor .op-ty-del').style.display = t.id ? 'inline-flex' : 'none';
+    ed.scrollIntoView({ block: 'nearest' }); $('#ty-name').focus();
+  }
+  function render() {
+    var l = load(), body = $('#ty-custom-body'), n = $('#ty-custom-count');
+    if (n) n.textContent = String(l.length);
+    if (!body) return;
+    body.innerHTML = l.length ? '' : '<tr><td colspan="6" style="padding: 14px 20px; color: #5e6168">No custom types yet. Create one with New type.</td></tr>';
+    l.forEach(function (t) {
+      var tr = document.createElement('tr');
+      tr.className = 'op-ty-row'; tr.style.borderTop = '1px solid #eef0f3';
+      tr.innerHTML = '<td style="padding: 10px 12px 10px 20px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="flex: none; width: 12px; height: 12px; border-radius: 3px; background: ' + esc(t.color) + '"></span><span style="font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em; color: ' + esc(t.color) + '">' + esc(t.name) + '</span></span></td>' +
+        '<td style="padding: 10px 12px; white-space: nowrap"><code style="font: 600 13px ui-monospace, Consolas, monospace">' + esc(t.prefix ? t.prefix + '-n' : '#n') + '</code></td>' +
+        '<td style="padding: 10px 12px">' + esc(t.group) + (t.base ? ' · starts from ' + esc(t.base) : '') + '</td>' +
+        '<td style="padding: 10px 12px; font-size: 13px"><span style="color: #5e6168">Under</span> ' + esc(t.parent || 'any work item') + '</td>' +
+        '<td style="padding: 10px 12px; font-size: 13px">' + esc(t.flow) + '</td>' +
+        '<td style="padding: 10px 20px 10px 12px; white-space: nowrap"><button type="button" class="op-ty-btn op-ty-edit" data-id="' + esc(t.id) + '" style="height: 30px; padding: 0 10px; border: 1px solid #828a95; border-radius: 6px; background: #ffffff; font: 600 13px \'Fira Sans\', sans-serif">Edit</button></td>';
+      body.appendChild(tr);
+    });
+  }
+  function start() {
+    if (!$('#ty-editor')) return;
+    render();
+    document.addEventListener('change', function (e) {
+      if (e.target.id !== 'ty-base' || !e.target.value) return;
+      var o = e.target.selectedOptions[0];
+      $('#ty-flow').value = o.dataset.flow; $('#ty-color').value = o.dataset.color; $('#ty-parent').value = o.dataset.parent; $('#ty-group').value = o.dataset.group;
+    });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-ty-new')) { open({}); return; }
+      var ed = e.target.closest('.op-ty-edit');
+      if (ed) { var t = load().filter(function (x) { return x.id === ed.dataset.id; })[0]; if (t) open(t); return; }
+      if (e.target.closest('.op-ty-cancel')) { $('#ty-editor').style.display = 'none'; return; }
+      if (e.target.closest('.op-ty-del')) {
+        var did = $('#ty-editor').dataset.editing; store(load().filter(function (x) { return x.id !== did; }));
+        $('#ty-editor').style.display = 'none'; render(); return;
+      }
+      if (e.target.closest('.op-ty-save')) {
+        var name = $('#ty-name').value.trim(), msg = $('#ty-msg');
+        var prefix = $('#ty-prefix').value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+        if (!name) { msg.style.color = '#a30000'; msg.textContent = 'Give the type a name.'; $('#ty-name').focus(); return; }
+        var l = load(), id = $('#ty-editor').dataset.editing || ('t-' + Date.now());
+        var t = { id: id, name: name, prefix: prefix, color: $('#ty-color').value, group: $('#ty-group').value, parent: $('#ty-parent').value.trim(), flow: $('#ty-flow').value.trim() || 'New, In progress, Done', base: $('#ty-base').value };
+        var i = l.map(function (x) { return x.id; }).indexOf(id);
+        if (i === -1) l.push(t); else l[i] = t;
+        var ok = store(l); $('#ty-editor').dataset.editing = id; render();
+        $('#ty-editor h2').textContent = 'Edit custom type'; $('#ty-editor .op-ty-del').style.display = 'inline-flex';
+        msg.style.color = ok ? '#1e6b2a' : '#a30000';
+        msg.textContent = ok ? 'Saved. ' + name + ' can now be enabled in the projects that need it, with IDs ' + (prefix ? prefix + '-1, ' + prefix + '-2' : '#n') + '.' : 'Could not save in this browser.';
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 980px">
+  <dc-import name="OpHeader" current="Administration" placeholder="Search settings, users or projects" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <!-- Settings menus float as a card, like Account settings, so you can tell them from a project menu. -->
+    <nav aria-label="Administration menu" style="flex: 0 0 240px; width: 240px; box-sizing: border-box; margin: 24px 0 24px 28px; align-self: flex-start; position: sticky; top: 16px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 8px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+      <sc-for list="{{ menu }}" as="g" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="padding: 6px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="4">
+            <a href="{{ it.href }}" aria-current="{{ it.current }}" style="{{ it.style }}">{{ it.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <span style="font-size: 13px; color: #5e6168"><a href="OpAdmin.dc.html" style="color: var(--sc-link, #3669a5); text-decoration: none">Administration</a> / Work items</span>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work item types</h1><span style="{{ chip }}">{{ typeCount }} types in {{ groupCount }} groups</span></div>
+            <button type="button" class="op-ty-btn op-ty-new" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New type</button>
+          </div>
+          <span style="color: #5e6168; max-width: 940px">Everything with an ID is a work item: goals and requests, epics and stories, milestones and work packages, and the risks, issues, decisions and changes in the logs. Each type has its own ID, workflow and fields, and can be filtered, linked and reported on like any other work item. Portfolios, programs, projects, trains and teams are not: they are projects with a label.</span>
+        </section>
+
+        <section aria-labelledby="h-tree" style="{{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-tree" style="{{ h2 }}">How the types hang together</h2><span style="font-size: 13px; color: #5e6168">Parent above child; a log entry links to any work item</span></div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 20px 16px">
+            <sc-for list="{{ chains }}" as="c" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #fafbfc">
+                <strong style="font-size: 13px; color: #3d4047">{{ c.title }}</strong>
+                <sc-for list="{{ c.steps }}" as="s" hint-placeholder-count="5"><span style="{{ s.style }}"><span style="{{ s.dot }}"></span><span style="font-weight: 600">{{ s.name }}</span><span style="font-size: 12px; color: #5e6168">{{ s.id }}</span></span></sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+          <section aria-labelledby="{{ g.hid }}" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="{{ g.hid }}" style="{{ h2 }}">{{ g.title }}<span style="{{ pill }}">{{ g.count }}</span></h2><span style="font-size: 13px; color: #5e6168">{{ g.sub }}</span></div></div>
+            <div style="overflow-x: auto">
+              <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+                <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ cols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 9px 12px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
+                <tbody>
+                  <sc-for list="{{ g.types }}" as="t" hint-placeholder-count="4">
+                    <tr class="op-ty-row" style="border-top: 1px solid #eef0f3; vertical-align: top">
+                      <td style="padding: 10px 12px 10px 20px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="{{ t.swatch }}"></span><span style="font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em; color: {{ t.color }}">{{ t.name }}</span></span></td>
+                      <td style="padding: 10px 12px; white-space: nowrap"><span style="display: flex; flex-direction: column; line-height: 1.3"><code style="font: 600 13px ui-monospace, Consolas, monospace; color: #1b1c1d">{{ t.format }}</code><a href="{{ t.href }}" style="font-size: 12px; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.example }}</a></span></td>
+                      <td style="padding: 10px 12px; min-width: 220px">{{ t.what }}</td>
+                      <td style="padding: 10px 12px; min-width: 130px; color: #3d4047">{{ t.usedIn }}</td>
+                      <td style="padding: 10px 12px; min-width: 150px"><span style="display: flex; flex-direction: column; line-height: 1.3; font-size: 13px"><span><span style="color: #5e6168">Under</span> {{ t.parent }}</span><span><span style="color: #5e6168">Holds</span> {{ t.children }}</span></span></td>
+                      <td style="padding: 10px 20px 10px 12px; min-width: 200px"><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ t.flow }}" as="f" hint-placeholder-count="4"><span style="padding: 0 7px; border-radius: 9px; background: #f0f1f3; font-size: 12px; color: #3d4047; white-space: nowrap">{{ f }}</span></sc-for></span></td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </sc-for>
+
+        <section id="ty-editor" aria-label="Work item type" style="display: none; flex-direction: column; gap: 14px; background: #ffffff; border: 2px solid #3669a5; border-radius: var(--sc-radius-lg, 10px); padding: 18px 22px">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700">New work item type</h2>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px">
+            <label style="{{ label }}">Name<input id="ty-name" type="text" placeholder="For example: Assumption" style="{{ field }}"></label>
+            <label style="{{ label }}">ID prefix<input id="ty-prefix" type="text" maxlength="4" placeholder="For example: A, gives A-1, A-2" style="{{ field }}"></label>
+            <label style="{{ label }}">Colour<input id="ty-color" type="color" value="#3669a5" style="{{ fieldColor }}"></label>
+            <label style="{{ label }}">Start from an existing type<select id="ty-base" style="{{ field }}"><option value="">None, set it up myself</option><sc-for list="{{ baseOptions }}" as="o" hint-placeholder-count="5"><option value="{{ o.name }}" data-flow="{{ o.flow }}" data-color="{{ o.color }}" data-parent="{{ o.parent }}" data-group="{{ o.group }}">{{ o.name }}</option></sc-for></select></label>
+            <label style="{{ label }}">Group<select id="ty-group" style="{{ field }}"><sc-for list="{{ groupNames }}" as="g" hint-placeholder-count="5"><option>{{ g }}</option></sc-for><option>Custom</option></select></label>
+            <label style="{{ label }}">Sits under<input id="ty-parent" type="text" placeholder="For example: Project or program" style="{{ field }}"></label>
+          </div>
+          <label style="{{ label }}">Workflow, statuses separated by commas<input id="ty-flow" type="text" value="New, In progress, Done" style="{{ field }}"></label>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid #eef0f3">
+            <button type="button" class="op-ty-btn op-ty-save" style="{{ btnPrimary }}">Save type</button>
+            <button type="button" class="op-ty-btn op-ty-cancel" style="{{ btnSecondary }}">Cancel</button>
+            <button type="button" class="op-ty-btn op-ty-del" style="{{ btnDanger }}">Delete type</button>
+            <span id="ty-msg" role="status" style="font-size: 14px; font-weight: 600"></span>
+          </div>
+        </section>
+
+        <section aria-labelledby="h-custom" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-custom" style="{{ h2 }}">Custom types<span id="ty-custom-count" style="{{ pill }}">0</span></h2><span style="font-size: 13px; color: #5e6168">Types made for this OpenProject, with their own ID, colour and workflow</span></div><button type="button" class="op-ty-btn op-ty-new" style="{{ btnSecondary }}">New type</button></div>
+          <div style="overflow-x: auto">
+            <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 9px 12px 9px 20px; font-weight: 600">Type</th><th scope="col" style="padding: 9px 12px; font-weight: 600">ID</th><th scope="col" style="padding: 9px 12px; font-weight: 600">Group</th><th scope="col" style="padding: 9px 12px; font-weight: 600">Place</th><th scope="col" style="padding: 9px 12px; font-weight: 600">Workflow</th><th scope="col" style="padding: 9px 20px 9px 12px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
+              <tbody id="ty-custom-body"><tr><td colspan="6" style="padding: 14px 20px; color: #5e6168">No custom types yet. Create one with New type.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="h-not" style="{{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-not" style="{{ h2 }}">Not work items</h2><a href="PfProjects.dc.html" style="{{ link }}">Projects</a></div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 20px 16px; font-size: 14px">
+            <div style="display: flex; flex-direction: column; gap: 6px"><strong>Projects with a label</strong><span style="color: #3d4047">Portfolio, program, project, subproject, solution train, release train and Scrum team. A value stream is not one of them: it is a label on trains, epics and features. They have an ID too (#12, #31, #61), but it is a project ID: they hold work items, members, a menu and a wiki.</span><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ projectLabels }}" as="p" hint-placeholder-count="8"><span style="padding: 1px 8px; border-radius: 10px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 600">{{ p }}</span></sc-for></span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><strong>Time boxes and releases</strong><span style="color: #3d4047">Sprints, program increments, iterations, stages, phases and releases plan when work happens. Work items are planned into them; they are not work items themselves.</span><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ boxes }}" as="b" hint-placeholder-count="6"><span style="padding: 1px 8px; border-radius: 10px; background: #f0f1f3; color: #3d4047; font-size: 12px; font-weight: 600">{{ b }}</span></sc-for></span></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Work item types, from Administration. Everything with an ID is a work item (goals, requests, epics, stories,
+    // milestones, work packages, risks, issues, decisions, changes, service requests); projects with a label are not
+    // (ADR 0012). Per type: its ID format with a real example from the other screens, what it is, where it is used,
+    // what it sits under and holds, and its workflow.
+    const base = 'display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; ';
+    const HREF = { Overview: 'OpAdmin.dc.html', 'Roles and permissions': 'OpAdminRoles.dc.html', Types: 'OpAdminTypes.dc.html', Workflows: 'PfWorkflows.dc.html', Design: 'OpThemePicker.dc.html', 'Enterprise edition': 'OpCommunityAdmin.dc.html' };
+    const active = 'Types';
+    const item = (label) => ({ label, href: HREF[label] || '#', current: label === active ? 'page' : 'false', style: base + (label === active ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;') });
+    const menu = [['Administration', ['Overview']], ['People', ['Users', 'Groups', 'Roles and permissions']], ['Work items', ['Types', 'Statuses', 'Workflows']], ['System', ['Authentication', 'File storages', 'Code forges', 'Design', 'Plugins', 'Enterprise edition']]]
+      .map(([title, items]) => ({ title, items: items.map(item) }));
+    // [name, colour, ID format, example, link, what it is, used in, under, holds, workflow]
+    const G = [
+      ['strategy', 'Strategy and intake', 'What the portfolio wants to reach, and what people ask for', [
+        ['Goal', '#6b3fa0', 'G-n', 'G-1 Digital sovereignty', 'PfGoals.dc.html', 'A strategic goal of the portfolio, for a year or more', 'Portfolios, agile and classic', 'Portfolio', 'Key results', 'Draft, Active, Achieved, Dropped'],
+        ['Key result', '#8a63c4', 'KR-n.n', 'KR-4.1 Find a document in 30 s', 'PfGoals.dc.html', 'A measurable result that shows a goal is met', 'Portfolios', 'Goal', 'Epics and projects that serve it', 'On track, At risk, Off track, Met'],
+        ['Request', '#7a6a58', 'REQ-n', 'REQ-9 Book appointments online', 'PfIntake.dc.html', 'An idea or demand that enters the portfolio through intake', 'Portfolios', 'Portfolio', 'An epic or a project, once approved', 'New, Scoring, Ready for decision, Approved, Rejected']]],
+      ['agile', 'Agile delivery', 'From the portfolio board down to the sprint (SAFe, Scrum, Kanban)', [
+        ['Epic', '#005b77', 'E-n', 'E-19 One sign-on and project folders', 'PfPortfolioWorkItems.dc.html', 'A large initiative with a lean business case, through the portfolio board, labelled with a value stream', 'Portfolios', 'Goal or key result', 'Capabilities and features', 'Funnel, Reviewing, Analyzing, Portfolio backlog, Implementing, Done'],
+        ['Capability', '#2b4c7e', 'C-n', 'C-4 One sign-on', 'PfSolutionTrain.dc.html', 'A solution behaviour that several release trains deliver together', 'Solution trains', 'Epic', 'Features', 'Funnel, Analyzing, Backlog, Implementing, Done'],
+        ['Feature', '#538b28', 'F-n', 'F-61 Phase 3 sites', 'PfReleaseTrain.dc.html', 'A service a release train delivers within one PI', 'Release trains, PM²-Agile, Agifall', 'Capability or epic', 'User stories', 'New, In development, In review, Done'],
+        ['User story', '#1a67a3', 'US-n', 'US-521 Share the folder with the project members', 'OpBacklogs.dc.html', 'A small piece of value for a user, done within a sprint', 'Scrum teams', 'Feature', 'Tasks', 'New, Ready, In development, In review, Done'],
+        ['Impediment', '#d9480f', 'IM-n', 'IM-680 Lyon test realm not reachable', 'PfTeam.dc.html', 'What blocks a team, owned by the Scrum master', 'Scrum teams', 'Scrum team', 'Tasks to remove it', 'Open, Solved'],
+        ['Retrospective action', '#4a3f8f', 'RA-n', 'RA-661 Split stories above 8 points', 'PfSprints.dc.html', 'An improvement the team agreed in a retrospective', 'Scrum teams', 'Sprint retrospective', 'Nothing', 'New, In progress, Done']]],
+      ['both', 'In every way of working', 'Used by agile and classic projects alike', [
+        ['Task', '#08a5df', 'T-n', 'T-440 Send OIDC client settings to Lyon', 'OpWorkPackageOpen.dc.html', 'A piece of work for one person', 'All', 'Any work item', 'Subtasks', 'New, In development, In review, Done'],
+        ['Bug', '#ab0000', 'B-n', 'B-231 Gantt PDF export drops trailing columns', 'OpWorkPackageOpen.dc.html', 'Something that does not work as it should', 'All', 'Feature, story or project', 'Tasks', 'New, Confirmed, In development, In review, Closed'],
+        ['Milestone', '#35c53f', 'M-n', 'M-460 Go-live Lyon phase 2, 2 November', 'OpGantt.dc.html', 'A point in time on the roadmap, without duration', 'All', 'Project or epic', 'Nothing', 'Planned, Reached, Missed'],
+        ['Service request', '#0082c9', 'SD-n', 'SD-214 Cannot open project folder after rename', 'PfServiceDesk.dc.html', 'A question or incident from a user, through the service desk', 'All', 'Service desk queue', 'A bug or task, if work follows', 'New, In progress, Waiting, Solved']]],
+      ['classic', 'Classic delivery', 'Planned work of waterfall, PRINCE2 and PM² projects', [
+        ['Deliverable', '#c98a12', 'DL-n.n', 'DL-3.2 Network core and uplinks, hall B', 'PfProjectWaterfall.dc.html', 'A product the project hands over, made by a team within a stage or phase and checked at its gate', 'PM², PM²-Agile, Agifall', 'Phase of a project', 'Work packages and tasks', 'Planned, In progress, Accepted']]],
+      ['logs', 'Logs', 'The risks, issues, decisions and changes of a project, each a work item with an owner', [
+        ['Risk', '#e8a33d', 'R-n', 'R-12 Service owners not available for test weekends', 'PfLogs.dc.html', 'Something that may happen and would affect the project', 'Classic and hybrid; ROAM in SAFe', 'Project, program or portfolio', 'Actions (tasks)', 'Open, Mitigated, Accepted, Closed'],
+        ['Issue', '#cc0000', 'I-n', 'I-3 Personal data in old files not tagged', 'PfLogs.dc.html', 'A risk that happened, a problem or a concern', 'Classic and hybrid', 'Project or program', 'Actions (tasks)', 'Open, In progress, Resolved'],
+        ['Decision', '#3d4047', 'D-n', 'D-12 Migrate per service group over weekends', 'PfDecisions.dc.html', 'What a board or team decided, with who and why', 'All', 'Project, program or portfolio', 'Nothing; linked to the risk or change it settles', 'Proposed, Decided, Reversed'],
+        ['Change request', '#6b5fc7', 'CR-n', 'CR-6 Extra scanning shift from December', 'PfLogs.dc.html', 'A request to change scope, time or budget against the baseline', 'Classic and hybrid', 'Project or program', 'Nothing; linked to the decision on it', 'New, Assessed, Approved, Rejected']]]
+    ];
+    const pill = 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center';
+    const groups = G.map(([key, title, sub, list]) => ({
+      hid: 'h-' + key, title, sub, count: String(list.length),
+      types: list.map(([name, color, format, example, href, what, usedIn, parent, children, flow]) => ({
+        name, color, format, example, href, what, usedIn, parent, children, flow: flow.split(', '),
+        swatch: 'flex: none; width: 12px; height: 12px; border-radius: 3px; background: ' + color + (name === 'Milestone' ? '; transform: rotate(45deg)' : '')
+      }))
+    }));
+    const all = G.flatMap((g) => g[3]);
+    const COLOR = Object.fromEntries(all.map((t) => [t[0], t[1]]));
+    const ID = Object.fromEntries(all.map((t) => [t[0], t[2]]));
+    // A chain indents each level under the one before; flat lists types side by side (the logs have no hierarchy).
+    const chain = (title, names, flat) => ({ title, steps: names.map((n, i) => ({ name: n, id: ID[n] || '',
+      style: 'display: flex; align-items: center; gap: 8px; padding-left: ' + (flat ? 0 : i * 14) + 'px; font-size: 14px',
+      dot: 'flex: none; width: 10px; height: 10px; border-radius: 3px; background: ' + COLOR[n] })) });
+    const chains = [
+      chain('Agile, from goal to task', ['Goal', 'Key result', 'Epic', 'Capability', 'Feature', 'User story', 'Task']),
+      chain('Classic, from request to task', ['Request', 'Deliverable', 'Task']),
+      chain('Logs, side by side, each linked to any work item', ['Risk', 'Issue', 'Decision', 'Change request'], true)
+    ];
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    // For the editor of a custom type: start from an existing type (its workflow, colour, place and group) or not.
+    const baseOptions = G.flatMap(([, gtitle, , list]) => list.map((t) => ({ name: t[0], color: t[1], parent: t[7], flow: t[9], group: gtitle })));
+    const field = "height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d";
+    return {
+      baseOptions, groupNames: G.map((g) => g[1]), field, fieldColor: field + '; padding: 4px; width: 80px; cursor: pointer',
+      label: 'display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnDanger: btn + 'border: 1px solid #a30000; background: #ffffff; color: #a30000',
+      menu, groups, chains, typeCount: String(all.length), groupCount: String(G.length),
+      cols: ['Type', 'ID and example', 'What it is', 'Used in', 'Place', 'Workflow'],
+      projectLabels: ['Portfolio', 'Program', 'Project', 'Subproject', 'Solution train', 'Release train', 'Scrum team'],
+      boxes: ['Sprint', 'Program increment', 'Iteration', 'Stage', 'Phase', 'Release'],
+      pill, chip: 'padding: 2px 10px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 13px; font-weight: 700',
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px; white-space: nowrap',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

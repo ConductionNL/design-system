@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: finances across projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-fin-row:hover{background:#fafbfc}
+.op-fw{position:relative;background:#ffffff;border:1px solid #e4e6ea;border-radius:var(--sc-radius-lg, 10px);overflow:hidden;display:flex;flex-direction:column}
+.op-fw-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding:12px 16px;border-bottom:1px solid #eef0f3}
+.op-fw-head h2{margin:0;font-size:15px;font-weight:700}
+.op-fw-body{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.op-fw select{height:32px;padding:0 8px;border:1px solid #828a95;border-radius:var(--sc-radius, 6px);background:#ffffff;font:400 13px 'Fira Sans',sans-serif;color:#1b1c1d}
+.op-fchip{height:28px;padding:0 10px;border:1px solid #d6d9de;border-radius:14px;background:#ffffff;color:#3d4047;font:600 12px 'Fira Sans',sans-serif;cursor:pointer}
+.op-fchip[aria-pressed="true"]{background:#234a78;border-color:#234a78;color:#ffffff}
+.op-fchip:focus-visible,.op-flegend:focus-visible,.op-fsort:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-flegend{display:flex;align-items:center;gap:8px;width:100%;padding:4px 6px;border:0;border-radius:6px;background:transparent;font:400 13px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer;text-align:left}
+.op-flegend:hover{background:#f5f6f8}
+.op-flegend[aria-pressed="false"]{color:#828a95;text-decoration:line-through}
+.op-flegend[aria-pressed="false"] .op-fdot{opacity:.3}
+.op-fsort{border:0;background:transparent;padding:0;font:600 12px 'Fira Sans',sans-serif;color:#5e6168;cursor:pointer}
+.op-fsort[aria-pressed="true"]{color:#234a78;text-decoration:underline}
+.op-fw input[type=range]{width:100%;accent-color:#3669a5}
+.op-fbar-row{display:grid;grid-template-columns:150px minmax(0,1fr) 70px;align-items:center;gap:10px;font-size:13px}
+.op-fw svg text{font-family:'Fira Sans',sans-serif}
+.op-group-toggle{cursor:pointer}
+.op-group-toggle:hover{color:#1b1c1d}
+.op-group-toggle:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-group-toggle svg{transition:transform .15s}
+.op-group-toggle[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.op-fin-fold{cursor:pointer}
+.op-fin-fold:hover{background:#eceef1 !important}
+.op-fin-fold:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-fin-fold svg{transition:transform .15s}
+.op-fin-fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.op-fin-folded{display:none !important}
+.op-fin-nomatch{display:none !important}
+.op-rep-row{cursor:pointer}
+.op-rep-row:hover{background:#f4f8fc}
+.op-rep-row:hover .op-rep-name{color:#234a78;text-decoration:underline}
+.op-rep-row:focus-visible{outline:2px solid #3669a5;outline-offset:-2px}
+.op-rep-cat{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid #d6d9de;border-radius:16px;background:#ffffff;color:#3d4047;font:600 13px 'Fira Sans',sans-serif;cursor:pointer}
+.op-rep-cat[aria-pressed="true"]{background:#234a78;border-color:#234a78;color:#ffffff}
+.op-rep-cat:focus-visible,.op-rep-back:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-rep-n{min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#eef0f3;color:#3d4047;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.op-rep-cat[aria-pressed="true"] .op-rep-n{background:#3669a5;color:#ffffff}
+.op-rep-vis{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:#3d4047;font:600 13px 'Fira Sans',sans-serif;cursor:pointer}
+.op-rep-vis[aria-pressed="true"]{background:#ffffff;color:#1b1c1d;box-shadow:0 1px 2px rgba(27,28,29,.15)}
+.op-rep-vis:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-fd-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);background:#ffffff;font:400 15px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer;text-align:left}
+.op-fd-btn[aria-expanded="true"]{border-color:#3669a5;background:#f4f8fc}
+.op-db-head{padding:8px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5e6168}
+.op-fd-item{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:0;border-radius:var(--sc-radius, 8px);background:transparent;font:400 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer;text-align:left}
+.op-fd-item:hover{background:#f5f6f8}
+.op-fd-item[aria-pressed="true"]{background:#eaf0f7}
+.op-fd-vis{flex:1;justify-content:center;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:#3d4047;font:600 13px 'Fira Sans',sans-serif;cursor:pointer}
+.op-fd-vis[aria-pressed="true"]{background:#ffffff;color:#1b1c1d;box-shadow:0 1px 2px rgba(27,28,29,.15)}
+.op-db-star{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid #d6d9de;border-radius:var(--sc-radius, 8px);background:#ffffff;cursor:pointer}
+.op-db-star svg{fill:none;stroke:#828a95;stroke-width:1.6}
+.op-db-star[aria-pressed="true"] svg{fill:#e8a33d;stroke:#c98a12}
+.op-fd-btn:focus-visible,.op-fd-item:focus-visible,.op-fd-vis:focus-visible,.op-db-star:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-rep-back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);background:#ffffff;color:#1b1c1d;font:600 14px 'Fira Sans',sans-serif;cursor:pointer}
+</style>
+<script>
+/* Finances, Dashboards: the switcher opens a searchable list of finance dashboards (starred, yours, shared with you,
+   templates) that the All, Public and Private toggle narrows; picking one opens it. Save as adds a dashboard with a
+   name and its visibility, kept in this browser under Saved in this browser. */
+(function () {
+  var KEY = 'op-finance-dashboards';
+  var VIS = {
+    public: ['Public', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20', '#e7f3ea', '#1e6b2a'],
+    private: ['Private', 'M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2M7 11V7a5 5 0 0 1 10 0v4', '#f0f1f3', '#3d4047']
+  };
+  function chip(v) { return 'display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 8px; border-radius: 9px; font-size: 11px; font-weight: 700; background: ' + VIS[v][2] + '; color: ' + VIS[v][3]; }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function store(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function q(s) { return document.querySelector(s); }
+  function all(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+  function renderSaved() {
+    var list = load(), box = q('.op-fd-saved');
+    if (!box) return;
+    box.innerHTML = list.map(function (d) {
+      var meta = 'You · saved ' + d.when;
+      return '<button type="button" class="op-fd-item" data-name="' + esc(d.name) + '" data-meta="' + esc(meta) + '" data-vis="' + d.vis + '" data-text="' + esc(d.name.toLowerCase()) + '" aria-pressed="false"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span style="font-weight: 600">' + esc(d.name) + '</span><span style="font-size: 12px; color: #5e6168">' + esc(meta) + '</span></span><span style="' + chip(d.vis) + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + VIS[d.vis][1] + '"></path></svg>' + VIS[d.vis][0] + '</span></button>';
+    }).join('');
+    // the counts on All, Public and Private include what is saved here
+    var base = {}; all('.op-fd-vis').forEach(function (b) { if (!b.dataset.base) b.dataset.base = b.querySelector('.op-fd-count').textContent; base[b.dataset.vis] = +b.dataset.base; });
+    var add = { all: list.length, public: list.filter(function (d) { return d.vis === 'public'; }).length, private: list.filter(function (d) { return d.vis === 'private'; }).length };
+    all('.op-fd-vis').forEach(function (b) { b.querySelector('.op-fd-count').textContent = base[b.dataset.vis] + add[b.dataset.vis]; });
+    narrow();
+  }
+  function narrow() {
+    var s = q('.op-fd-search'), t = s ? s.value.trim().toLowerCase() : '', on = q('.op-fd-vis[aria-pressed="true"]'), vis = on ? on.dataset.vis : 'all', shown = 0;
+    all('.op-fd-group').forEach(function (g) {
+      var any = 0;
+      Array.prototype.forEach.call(g.querySelectorAll('.op-fd-item'), function (i) {
+        var ok = (!t || (i.dataset.text || '').indexOf(t) !== -1) && (vis === 'all' || i.dataset.vis === vis);
+        i.style.display = ok ? 'flex' : 'none'; if (ok) any++;
+      });
+      g.style.display = any ? 'block' : 'none';
+      shown += any;
+    });
+    var none = q('.op-fd-none'); if (none) none.style.display = shown ? 'none' : 'block';
+  }
+  function open(name, meta, vis) {
+    q('.op-fd-name').textContent = name; q('.op-fd-meta').textContent = meta;
+    all('.op-fd-item').forEach(function (i) { i.setAttribute('aria-pressed', i.dataset.name === name ? 'true' : 'false'); });
+    var star = q('.op-fd-star'); star.setAttribute('aria-pressed', document.querySelector('.op-fd-group[data-group="starred"] .op-fd-item[data-name="' + name.replace(/"/g, '') + '"]') ? 'true' : 'false');
+    var now = q('.op-fd-visnow');
+    if (vis && VIS[vis]) { now.style.cssText = chip(vis).replace('font-size: 11px', 'font-size: 12px'); now.textContent = VIS[vis][0]; } else { now.style.cssText = 'display: none'; }
+    q('.op-fd-status').textContent = 'Opened ' + name;
+  }
+  function toggle(btn, panel, show) { btn.setAttribute('aria-expanded', show ? 'true' : 'false'); panel.style.display = show ? 'flex' : 'none'; }
+  function start() {
+    (function wait(n) { if (q('.op-fd-saved')) renderSaved(); else if (n < 40) setTimeout(function () { wait(n + 1); }, 100); })(0);
+    document.addEventListener('click', function (e) {
+      var b = q('.op-fd-btn'), m = q('.op-fd-menu'), sb = q('.op-fd-saveas-btn'), sf = q('.op-fd-saveas');
+      if (!b) return;
+      if (e.target.closest('.op-fd-btn')) { toggle(b, m, b.getAttribute('aria-expanded') !== 'true'); if (m.style.display === 'flex') q('.op-fd-search').focus(); return; }
+      var v = e.target.closest('.op-fd-vis');
+      if (v) { all('.op-fd-vis').forEach(function (x) { x.setAttribute('aria-pressed', x === v ? 'true' : 'false'); }); narrow(); return; }
+      var it = e.target.closest('.op-fd-item');
+      if (it) { open(it.dataset.name, it.dataset.meta, it.dataset.vis); toggle(b, m, false); return; }
+      if (e.target.closest('.op-fd-star')) { var s = q('.op-fd-star'); s.setAttribute('aria-pressed', s.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); q('.op-fd-status').textContent = s.getAttribute('aria-pressed') === 'true' ? 'Added to Favourites' : 'Removed from Favourites'; return; }
+      if (e.target.closest('.op-fd-saveas-btn')) { toggle(sb, sf, sb.getAttribute('aria-expanded') !== 'true'); if (sf.style.display === 'flex') q('.op-fd-newname').focus(); return; }
+      if (e.target.closest('.op-fd-cancel')) { toggle(sb, sf, false); return; }
+      if (e.target.closest('.op-fd-save')) { q('.op-fd-status').textContent = 'All changes saved'; return; }
+      if (!e.target.closest('.op-fd-menu')) toggle(b, m, false);
+      if (!e.target.closest('.op-fd-saveas')) toggle(sb, sf, false);
+    });
+    document.addEventListener('submit', function (e) {
+      var f = e.target.closest('.op-fd-saveas');
+      if (!f) return;
+      e.preventDefault();
+      var name = f.elements.name.value.trim() || 'Copy of ' + q('.op-fd-name').textContent;
+      var vis = (f.querySelector('input[name="vis"]:checked') || {}).value || 'private';
+      var list = load(); list.unshift({ name: name, vis: vis, when: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }); store(list.slice(0, 20));
+      renderSaved(); open(name, 'You · just saved', vis); f.reset(); toggle(q('.op-fd-saveas-btn'), f, false);
+    });
+    document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('op-fd-search')) narrow(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var b = q('.op-fd-btn'); if (b && b.getAttribute('aria-expanded') === 'true') { toggle(b, q('.op-fd-menu'), false); b.focus(); }
+      var sb = q('.op-fd-saveas-btn'); if (sb && sb.getAttribute('aria-expanded') === 'true') { toggle(sb, q('.op-fd-saveas'), false); sb.focus(); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Finances, Reports: a click on a report row (or Enter on it) swaps the list for that report; All reports goes back.
+   The category chips and the search narrow the list; a group header hides when none of its reports is left.
+   The search bar at the top searches the budgets too: a budget row stays when it or a row under it matches, so the
+   hierarchy above a match stays visible. */
+(function () {
+  function panel(el) { return el.closest('[data-panel="reports"]'); }
+  function query() { var s = document.getElementById('fin-search'); return s ? (s.value || '').trim().toLowerCase() : ''; }
+  function searchBudgets() {
+    var q = query(), body = document.querySelector('[data-panel="budgets"] tbody');
+    if (!body) return;
+    var rows = Array.prototype.slice.call(body.querySelectorAll('tr.op-fin-row')), keep = [];
+    rows.forEach(function (r, i) {
+      if (!q || r.innerText.toLowerCase().indexOf(q) === -1) return;
+      keep[i] = true;
+      // the rows above it in the hierarchy
+      var lv = +r.dataset.level;
+      for (var j = i - 1; j >= 0 && lv > 0; j -= 1) { if (+rows[j].dataset.level < lv) { keep[j] = true; lv = +rows[j].dataset.level; } }
+    });
+    var groups = {};
+    rows.forEach(function (r, i) { var on = !q || keep[i]; r.classList.toggle('op-fin-nomatch', !on); if (on) groups[r.dataset.group] = true; });
+    Array.prototype.forEach.call(body.querySelectorAll('.op-group-toggle'), function (t) { t.closest('tr').classList.toggle('op-fin-nomatch', !groups[t.dataset.group]); });
+  }
+  function open(p, id) {
+    p.querySelector('#op-rep-list').style.display = 'none';
+    Array.prototype.forEach.call(p.querySelectorAll('.op-rep-view'), function (v) { v.style.display = v.dataset.rep === id ? 'flex' : 'none'; });
+    // A report opens like a page of its own: at the top, with the Finances title and the tabs in view (9 November 2026).
+    window.scrollTo(0, 0);
+  }
+  function back(p) {
+    Array.prototype.forEach.call(p.querySelectorAll('.op-rep-view'), function (v) { v.style.display = 'none'; });
+    p.querySelector('#op-rep-list').style.display = 'flex';
+  }
+  function narrow(p) {
+    var on = p.querySelector('.op-rep-cat[aria-pressed="true"]'), cat = on ? on.dataset.cat : 'all';
+    var vo = p.querySelector('.op-rep-vis[aria-pressed="true"]'), vis = vo ? vo.dataset.vis : 'all';
+    var q = query(), left = {}, any = false;
+    Array.prototype.forEach.call(p.querySelectorAll('tr.op-rep-row'), function (r) {
+      var show = (cat === 'all' || r.dataset.cat === cat) && (vis === 'all' || r.dataset.vis === vis) && (!q || r.dataset.text.indexOf(q) !== -1);
+      r.style.display = show ? '' : 'none';
+      if (show) { left[r.dataset.cat] = true; any = true; }
+    });
+    Array.prototype.forEach.call(p.querySelectorAll('tr.op-rep-ghead'), function (h) { h.style.display = left[h.dataset.cat] ? '' : 'none'; });
+    p.querySelector('.op-rep-none').style.display = any ? 'none' : 'block';
+  }
+  function start() {
+    document.addEventListener('click', function (e) {
+      var row = e.target.closest('tr.op-rep-row');
+      if (row) { open(panel(row), row.dataset.rep); return; }
+      var b = e.target.closest('.op-rep-back');
+      if (b) { back(panel(b)); return; }
+      var c = e.target.closest('.op-rep-cat');
+      if (c) {
+        Array.prototype.forEach.call(panel(c).querySelectorAll('.op-rep-cat'), function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+        narrow(panel(c));
+        return;
+      }
+      var vb = e.target.closest('.op-rep-vis');
+      if (vb) {
+        Array.prototype.forEach.call(panel(vb).querySelectorAll('.op-rep-vis'), function (x) { x.setAttribute('aria-pressed', x === vb ? 'true' : 'false'); });
+        narrow(panel(vb));
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      var row = e.target.closest && e.target.closest('tr.op-rep-row');
+      if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(panel(row), row.dataset.rep); }
+    });
+    document.addEventListener('input', function (e) {
+      if (e.target.id !== 'fin-search') return;
+      searchBudgets();
+      var p = document.querySelector('[data-panel="reports"]');
+      if (p) narrow(p);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Finances, Budgets: the toggle in a group header row folds the rows of that group in and out; the chevron on a row
+   folds the rows below it that are deeper in the hierarchy (data-level). A folded row keeps its own children folded. */
+(function () {
+  function refold(body) {
+    var hideBelow = null;
+    Array.prototype.forEach.call(body.querySelectorAll('tr.op-fin-row'), function (r) {
+      var lv = +r.dataset.level;
+      if (hideBelow !== null && lv > hideBelow) { r.classList.add('op-fin-folded'); return; }
+      hideBelow = null;
+      r.classList.remove('op-fin-folded');
+      var f = r.querySelector('.op-fin-fold');
+      if (f && f.getAttribute('aria-expanded') === 'false') hideBelow = lv;
+    });
+  }
+  function start() {
+    document.addEventListener('click', function (e) {
+      var f = e.target.closest('.op-fin-fold');
+      if (f) { f.setAttribute('aria-expanded', f.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); refold(f.closest('tbody')); return; }
+      var t = e.target.closest('.op-group-toggle');
+      if (!t) return;
+      var open = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      Array.prototype.forEach.call(t.closest('tbody').querySelectorAll('tr[data-group="' + t.dataset.group + '"]'), function (r) { r.style.display = open ? '' : 'none'; });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Finances, Dashboards: nine widgets drawn here from the figures below and redrawn when you use their controls (a
+   select, a slider, chips with data-fin). Amounts are in thousands of euros. Colours go in style attributes so SVG
+   takes them as CSS. */
+(function () {
+  // The budgets (ADR 0012, 0014): the portfolio's lean budget, shown per train guardrail (trains and teams spend
+  // from it, they have no budget of their own), and a fixed budget per program or project. These are what the widgets
+  // can show.
+  var P = {
+    DW: ['Workplace solution train', '#3669a5', 'Train guardrail, lean'], CS: ['Citizen ART', '#3f9a6b', 'Train guardrail, lean'], GI: ['Grid ART', '#1d8a99', 'Train guardrail, lean'],
+    DC: ['Data centre move Kiel', '#c98a12', 'Program, fixed'], RA: ['Records archive migration', '#7a6a58', 'Project, fixed'],
+    NRL: ['Northwind rollout Lyon', '#234a78', 'Project, fixed'], NN: ['Netzausbau Nord', '#005b77', 'Project, fixed'], WK: ['Website relaunch Kiel', '#8a63c4', 'Project, fixed'], BF: ['Citizen portal Flensburg', '#2e7d5b', 'Project, fixed'], PLT: ['Project lead training Kassel', '#d9a12b', 'Project, fixed']
+  };
+  var KEYS = ['DW', 'CS', 'GI', 'DC', 'RA', 'NRL', 'NN', 'WK', 'BF', 'PLT'];
+  // Links written here are not rewritten by the build, so they follow the page: .dc.html in the source, .html built.
+  function page(name) { return name + (location.pathname.indexOf('.dc.html') !== -1 ? '.dc.html' : '.html'); }
+  var BUDGETS = page('PfBudgets');
+  // Budget, spent to the end of September, forecast at the end; burn: cumulative April to December (Oct to Dec forecast).
+  // A lean budget runs per year; the program and the records project run into 2027, so their December point is not
+  // the end and their forecast is at completion.
+  var B = {
+    DW: { budget: 330, spent: 236.9, forecast: 324, burn: [22, 48, 75, 128, 182, 236.9, 266, 295, 324] },
+    CS: { budget: 159, spent: 69.1, forecast: 152, burn: [5, 12, 20, 38, 53, 69.1, 96, 124, 152] },
+    GI: { budget: 340, spent: 98.6, forecast: 318, burn: [0.5, 1.8, 4.7, 36.2, 62.2, 98.6, 170, 245, 318] },
+    DC: { budget: 1200, spent: 412, forecast: 1170.5, burn: [40, 95, 150, 240, 325, 412, 560, 710, 860] },
+    RA: { budget: 260, spent: 88.5, forecast: 275, burn: [4, 12, 22, 45, 66, 88.5, 120, 150, 180] },
+    NRL: { budget: 120, spent: 74.4, forecast: 118, burn: [2, 5.5, 10.4, 30.7, 49, 74.4, 90, 106, 118] },
+    NN: { budget: 280, spent: 86.2, forecast: 262, burn: [0.5, 1.6, 4.2, 31.5, 54.3, 86.2, 150, 210, 262] },
+    WK: { budget: 64, spent: 41.9, forecast: 70.5, burn: [1.5, 4, 7.8, 18, 28.4, 41.9, 52, 61.5, 70.5] },
+    BF: { budget: 95, spent: 27.2, forecast: 88, burn: [0.5, 1.8, 4.1, 10.3, 17.7, 27.2, 47, 67, 88] },
+    PLT: { budget: 18, spent: 6.3, forecast: 17.2, burn: [0.2, 0.5, 0.9, 2.7, 3.6, 6.3, 10, 13.8, 17.2] }
+  };
+  B.ALL = { budget: 0, spent: 0, forecast: 0, burn: [0, 0, 0, 0, 0, 0, 0, 0, 0] };
+  KEYS.forEach(function (k) { ['budget', 'spent', 'forecast'].forEach(function (f) { B.ALL[f] += B[k][f]; }); B[k].burn.forEach(function (v, i) { B.ALL.burn[i] += v; }); });
+  var MONTHS = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var TYPES = [['Labour', 753.2, '#3669a5', true], ['Materials', 58.4, '#1d8a99', true], ['Travel', 21.7, '#d9a12b', true], ['Licences', 8.7, '#8a63c4', true]];
+  var PERMONTH = [['Jul', 243.5, 30.1], ['Aug', 242.4, 22.5], ['Sep', 267.3, 36.2], ['Oct', 0, 0, 312], ['Nov', 0, 0, 318], ['Dec', 0, 0, 305]];
+  var INVOICES = [['Ville de Lyon', 'NRL', 52, 14.2, 0], ['Netzausbau Nord GmbH', 'NN', 61, 22, 8.4], ['Stadt Kiel', 'WK', 30, 6.5, 0], ['Land Schleswig-Holstein', 'BF', 18, 4.1, 2.6], ['Kassel training fund', 'PLT', 5, 0, 0]];
+  var ITEMS = [['DC', 64210, 'Network core and uplinks, hall B', 14.8], ['NN', 61204, 'Field survey, district 4', 12.6], ['DW', 58488, 'Board column counts are wrong after a filter, Team Core', 10.2], ['NRL', 58412, 'Link Nextcloud project folders on rollout', 9.4], ['RA', 66104, 'Scanning batch 3, land registry files', 8.1], ['GI', 62015, 'Cable data import, Team GIS', 7.3], ['WK', 72101, 'New search on the homepage', 6.4], ['CS', 73040, 'Appointment booking, Team Flensburg', 6.1], ['NRL', 58390, 'Single sign-on through Keycloak', 5.8], ['NN', 61210, 'Draft the phase 1 report', 4.2], ['DW', 58502, 'Mail archive for work items, Team Lyon', 3.6], ['NRL', 58231, 'Gantt PDF export drops trailing columns', 3.1], ['BF', 73012, 'Login fails on mobile Safari', 2.7], ['NN', 61199, 'Map export misses the cable layer', 1.9]];
+  // [person, rate, hours in September, hours in Q3]: the same rates and hours as on People.
+  var PEOPLE = [['Olivia Brandt', 95, 118, 352], ['Tom Achterberg', 90, 156, 470], ['Priya Raman', 85, 142, 431], ['Lars Jensen', 98, 134, 400], ['Jana Köhler', 80, 160, 466], ['Henrik Vogel', 75, 96, 288], ['Bernd Krüger', 92, 156, 470], ['Petra Lange', 88, 126, 380]];
+  var state = { months: 'both', health: 'forecast', invoice: 'all', people: 'sep' };
+
+  function k(n) { return '€ ' + (Math.round(n * 10) / 10).toLocaleString('en-GB') + 'k'; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function bar(parts, h) {
+    return '<span style="display:flex;height:' + (h || 10) + 'px;border-radius:5px;overflow:hidden;background:#eef0f3">' + parts.map(function (p) { return '<span title="' + esc(p[2] || '') + '" style="width:' + p[0] + '%;background:' + p[1] + '"></span>'; }).join('') + '</span>';
+  }
+
+  function burn() {
+    var key = $('fin-burn-project').value, d = B[key];
+    var W = 640, H = 230, l = 52, r = 20, t = 14, b = 28;
+    var max = Math.max(d.budget, Math.max.apply(null, d.burn)) * 1.12;
+    var x = function (i) { return l + i * (W - l - r) / 8; }, y = function (v) { return t + (H - t - b) * (1 - v / max); };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Budget burn-up of ' + esc(key === 'ALL' ? 'all budgets' : P[key][0]) + '">';
+    for (var g = 0; g <= 4; g++) { var gv = max * g / 4; s += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(gv) + '" y2="' + y(gv) + '" style="stroke:#eef0f3"/><text x="' + (l - 8) + '" y="' + (y(gv) + 4) + '" text-anchor="end" style="font-size:11px;fill:#5e6168">' + Math.round(gv) + 'k</text>'; }
+    MONTHS.forEach(function (m, i) { s += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle" style="font-size:11px;fill:#5e6168">' + m + '</text>'; });
+    var tx = (x(5) + x(6)) / 2;
+    s += '<line x1="' + tx + '" x2="' + tx + '" y1="' + t + '" y2="' + (H - b) + '" style="stroke:#c3c8cf;stroke-dasharray:3 3"/><text x="' + (tx + 4) + '" y="' + (t + 10) + '" style="font-size:11px;fill:#5e6168">Today</text>';
+    s += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(d.budget) + '" y2="' + y(d.budget) + '" style="stroke:#ab0000;stroke-width:2"/><text x="' + (l + 6) + '" y="' + (y(d.budget) - 6) + '" style="font-size:11px;font-weight:700;fill:#a30000">Budget ' + k(d.budget) + '</text>';
+    var area = 'M' + x(0) + ' ' + y(0), line = '', fc = '';
+    d.burn.forEach(function (v, i) { if (i <= 5) { area += ' L' + x(i) + ' ' + y(v); line += (i ? ' L' : 'M') + x(i) + ' ' + y(v); } if (i >= 5) fc += (i === 5 ? 'M' : ' L') + x(i) + ' ' + y(v); });
+    area += ' L' + x(5) + ' ' + y(0) + ' Z';
+    var over = d.forecast > d.budget;
+    s += '<path d="' + area + '" style="fill:#3669a5;fill-opacity:.12"/><path d="' + line + '" style="fill:none;stroke:#3669a5;stroke-width:2.5"/><path d="' + fc + '" style="fill:none;stroke:' + (over ? '#ab0000' : '#3669a5') + ';stroke-width:2.5;stroke-dasharray:6 5"/>';
+    d.burn.forEach(function (v, i) { s += '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="' + (i === 5 ? 5 : 3.5) + '" style="fill:' + (i > 5 ? '#ffffff' : '#3669a5') + ';stroke:' + (i > 5 && over ? '#ab0000' : '#3669a5') + ';stroke-width:2"><title>' + MONTHS[i] + ': ' + k(v) + (i > 5 ? ' forecast' : ' spent') + '</title></circle>'; });
+    $('fin-burn').innerHTML = s + '</svg>';
+    var diff = d.budget - d.forecast;
+    $('fin-burn-note').innerHTML = 'Forecast ' + k(d.forecast) + ', <strong style="color:' + (diff < 0 ? '#a30000' : '#1e6b2a') + '">' + k(Math.abs(diff)) + (diff < 0 ? ' over' : ' under') + ' budget</strong>';
+  }
+
+  function types() {
+    var on = TYPES.filter(function (t) { return t[3]; }), total = on.reduce(function (s, t) { return s + t[1]; }, 0);
+    var R = 52, C = 2 * Math.PI * R, at = 0;
+    var s = '<svg viewBox="0 0 150 150" width="100%" height="100%" role="img" aria-label="Costs by type">';
+    s += '<circle cx="75" cy="75" r="' + R + '" style="fill:none;stroke:#eef0f3;stroke-width:20"/>';
+    on.forEach(function (t) { var len = total ? t[1] / total * C : 0; s += '<circle cx="75" cy="75" r="' + R + '" transform="rotate(-90 75 75)" style="fill:none;stroke:' + t[2] + ';stroke-width:20;stroke-dasharray:' + len + ' ' + (C - len) + ';stroke-dashoffset:' + (-at) + '"><title>' + t[0] + ': ' + k(t[1]) + '</title></circle>'; at += len; });
+    s += '<text x="75" y="72" text-anchor="middle" style="font-size:18px;font-weight:700;fill:#1b1c1d">' + k(total).replace('.0k', 'k') + '</text><text x="75" y="90" text-anchor="middle" style="font-size:11px;fill:#5e6168">' + on.length + ' of 4 types</text></svg>';
+    $('fin-types').innerHTML = s;
+    $('fin-types-legend').innerHTML = TYPES.map(function (t, i) {
+      return '<button type="button" class="op-flegend" data-fin="type" data-i="' + i + '" aria-pressed="' + t[3] + '"><span class="op-fdot" style="flex:none;width:10px;height:10px;border-radius:5px;background:' + t[2] + '"></span><span style="flex:1 1 auto">' + t[0] + '</span><span style="font-weight:600">' + k(t[1]) + '</span><span style="width:40px;text-align:right;color:#5e6168">' + (t[3] && total ? Math.round(t[1] / total * 100) + ' %' : '-') + '</span></button>';
+    }).join('');
+  }
+
+  function months() {
+    var rows = state.months === 'actual' ? PERMONTH.slice(0, 3) : PERMONTH;
+    var W = 560, H = 210, l = 44, r = 10, t = 20, b = 26, max = 360;
+    var bw = (W - l - r) / rows.length, y = function (v) { return t + (H - t - b) * (1 - v / max); };
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Costs per month">';
+    [0, 90, 180, 270, 360].forEach(function (g) { s += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + y(g) + '" y2="' + y(g) + '" style="stroke:#eef0f3"/><text x="' + (l - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end" style="font-size:11px;fill:#5e6168">' + g + 'k</text>'; });
+    rows.forEach(function (m, i) {
+      var cx = l + i * bw + bw * 0.2, w = bw * 0.6, tot;
+      if (m[3]) { tot = m[3]; s += '<rect x="' + cx + '" y="' + y(tot) + '" width="' + w + '" height="' + (y(0) - y(tot)) + '" rx="3" style="fill:#b5cdea"><title>' + m[0] + ': ' + k(tot) + ' forecast</title></rect>'; }
+      else { tot = m[1] + m[2]; s += '<rect x="' + cx + '" y="' + y(m[1]) + '" width="' + w + '" height="' + (y(0) - y(m[1])) + '" style="fill:#3669a5"><title>' + m[0] + ' labour: ' + k(m[1]) + '</title></rect><rect x="' + cx + '" y="' + y(tot) + '" width="' + w + '" height="' + (y(m[1]) - y(tot)) + '" style="fill:#1d8a99"><title>' + m[0] + ' other: ' + k(m[2]) + '</title></rect>'; }
+      s += '<text x="' + (cx + w / 2) + '" y="' + (y(tot) - 5) + '" text-anchor="middle" style="font-size:11px;font-weight:700;fill:#1b1c1d">' + k(tot).replace('€ ', '') + '</text><text x="' + (cx + w / 2) + '" y="' + (H - 8) + '" text-anchor="middle" style="font-size:11px;fill:#5e6168">' + m[0] + '</text>';
+    });
+    $('fin-months').innerHTML = s + '</svg>';
+  }
+
+  function whatif() {
+    var key = $('fin-wi-project').value, d = B[key];
+    var rate = +$('fin-wi-rate').value, hours = +$('fin-wi-hours').value, cut = +$('fin-wi-cut').value;
+    $('fin-wi-rate-out').textContent = (rate > 0 ? '+' : '') + rate + ' %'; $('fin-wi-hours-out').textContent = hours + ' h'; $('fin-wi-cut-out').textContent = cut + ' %';
+    var rest = (d.forecast - d.spent) * (1 - cut / 100) * (1 + rate / 100) + hours * 0.09 * (1 + rate / 100);
+    var f = d.spent + rest, diff = d.budget - f, scale = Math.max(d.budget, f, d.forecast) * 1.08;
+    $('fin-wi-result').innerHTML = '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span style="font-size:26px;font-weight:700;color:' + (diff < 0 ? '#a30000' : '#1b1c1d') + '">' + k(f) + '</span><span style="font-size:13px;color:#5e6168">forecast, was ' + k(d.forecast) + '</span><span style="margin-left:auto;padding:2px 10px;border-radius:10px;font-size:13px;font-weight:700;background:' + (diff < 0 ? '#fcedec;color:#a30000' : '#e7f3ea;color:#1e6b2a') + '">' + k(Math.abs(diff)) + (diff < 0 ? ' over budget' : ' under budget') + '</span></div>'
+      + '<span style="position:relative;display:block;height:12px;margin-top:8px;border-radius:6px;background:#eef0f3"><span style="position:absolute;left:0;top:0;bottom:0;width:' + (f / scale * 100) + '%;border-radius:6px;background:' + (diff < 0 ? '#ab0000' : '#b5cdea') + '"></span><span style="position:absolute;left:0;top:0;bottom:0;width:' + (d.spent / scale * 100) + '%;border-radius:6px;background:#3669a5"></span><span style="position:absolute;left:calc(' + (d.budget / scale * 100) + '% - 1px);top:-3px;bottom:-3px;width:2px;background:#1b1c1d"></span></span>'
+      + '<span style="display:flex;justify-content:space-between;margin-top:4px;font-size:12px;color:#5e6168"><span>' + k(d.spent) + ' spent</span><span>Budget ' + k(d.budget) + '</span></span>';
+  }
+
+  function health() {
+    var rows = KEYS.map(function (key) { var d = B[key]; return { key: key, used: d.spent / d.budget, fc: d.forecast / d.budget }; });
+    rows.sort(function (a, b) { return state.health === 'name' ? P[a.key][0].localeCompare(P[b.key][0]) : state.health === 'used' ? b.used - a.used : b.fc - a.fc; });
+    $('fin-health').innerHTML = rows.map(function (r) {
+      var over = r.fc > 1, sc = Math.max(1.1, r.fc * 1.02);
+      return '<div style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:10px;height:10px;border-radius:5px;background:' + P[r.key][1] + '"></span><a href="' + BUDGETS + '" style="flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#1b1c1d;text-decoration:none">' + P[r.key][0] + '</a><span style="color:#5e6168">' + Math.round(r.used * 100) + ' % used</span><strong style="width:56px;text-align:right;color:' + (over ? '#a30000' : '#1b1c1d') + '">' + Math.round(r.fc * 100) + ' %</strong></span>'
+        + '<span style="position:relative;display:block;height:8px;border-radius:4px;background:#eef0f3"><span style="position:absolute;left:0;top:0;bottom:0;width:' + (r.fc / sc * 100) + '%;border-radius:4px;background:' + (over ? '#f2b8b5' : '#d4e3f3') + '"></span><span style="position:absolute;left:0;top:0;bottom:0;width:' + (r.used / sc * 100) + '%;border-radius:4px;background:' + (over ? '#ab0000' : '#3669a5') + '"></span><span style="position:absolute;left:calc(' + (1 / sc * 100) + '% - 1px);top:-2px;bottom:-2px;width:2px;background:#1b1c1d"></span></span></div>';
+    }).join('') + '<span style="font-size:12px;color:#5e6168">Dark: spent so far. Light: forecast. Line: the budget.</span>';
+  }
+
+  function alerts() {
+    var th = +$('fin-alert-th').value;
+    $('fin-alert-out').textContent = th + ' %';
+    var hits = KEYS.map(function (key) { return { key: key, fc: B[key].forecast / B[key].budget }; }).filter(function (r) { return r.fc * 100 >= th; }).sort(function (a, b) { return b.fc - a.fc; });
+    $('fin-alert-count').textContent = hits.length + (hits.length === 1 ? ' budget' : ' budgets');
+    $('fin-alerts').innerHTML = hits.length ? hits.map(function (r) {
+      var over = r.fc > 1, d = B[r.key];
+      return '<li style="display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:8px;background:' + (over ? '#fcedec' : '#fff4de') + '"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="flex:none;margin-top:2px;fill:' + (over ? '#ab0000' : '#a86b00') + '"><path d="M13,14H11V10H13M13,18H11V16H13M1,21H23L12,2L1,21Z"></path></svg><span style="display:flex;flex-direction:column;font-size:13px;line-height:1.35"><a href="' + BUDGETS + '" style="font-weight:700;text-decoration:none;color:' + (over ? '#a30000' : '#7a4f00') + '">' + P[r.key][0] + '</a><span style="color:#3d4047">Forecast ' + Math.round(r.fc * 100) + ' % of the budget, ' + k(d.forecast) + ' of ' + k(d.budget) + '</span></span></li>';
+    }).join('') : '<li style="padding:8px 10px;border-radius:8px;background:#e7f3ea;color:#1e6b2a;font-size:13px">No budget reaches ' + th + ' % yet.</li>';
+  }
+
+  function invoice() {
+    var rows = INVOICES.filter(function (r) { return state.invoice === 'all' || (state.invoice === 'open' ? r[3] > 0 : r[4] > 0); });
+    var max = Math.max.apply(null, INVOICES.map(function (r) { return r[2] + r[3]; }));
+    var tot = rows.reduce(function (s, r) { return [s[0] + r[2], s[1] + r[3], s[2] + r[4]]; }, [0, 0, 0]);
+    $('fin-invoice').innerHTML = (rows.length ? rows.map(function (r) {
+      var paid = r[2] - r[4];
+      return '<div style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;align-items:center;gap:8px;font-size:13px"><span style="width:10px;height:10px;border-radius:5px;background:' + P[r[1]][1] + '"></span><span style="flex:1 1 auto;min-width:0"><strong style="font-weight:600">' + r[0] + '</strong> <span style="color:#5e6168">' + P[r[1]][0] + '</span></span>' + (r[4] ? '<span style="color:#a30000;font-weight:700">' + k(r[4]) + ' overdue</span>' : '') + '</span>'
+        + '<span style="width:' + ((r[2] + r[3]) / max * 100) + '%;min-width:40px">' + bar([[paid / (r[2] + r[3] || 1) * 100, '#3f9a6b', 'Paid ' + k(paid)], [r[4] / (r[2] + r[3] || 1) * 100, '#ab0000', 'Overdue ' + k(r[4])], [r[3] / (r[2] + r[3] || 1) * 100, '#b5cdea', 'To invoice ' + k(r[3])]], 8) + '</span>'
+        + '<span style="font-size:12px;color:#5e6168">' + k(r[2]) + ' invoiced, ' + k(r[3]) + ' to invoice</span></div>';
+    }).join('') : '<span style="font-size:13px;color:#5e6168">Nothing here.</span>')
+      + '<div style="display:flex;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #eef0f3;font-size:12px;color:#3d4047"><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#3f9a6b"></span> Paid</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#ab0000"></span> Overdue</span><span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#b5cdea"></span> To invoice</span><strong style="margin-left:auto">' + k(tot[1]) + ' to invoice</strong></div>';
+  }
+
+  function items() {
+    var key = $('fin-items-project').value;
+    var rows = ITEMS.filter(function (r) { return key === 'ALL' || r[0] === key; }).slice(0, 6);
+    var max = Math.max.apply(null, rows.map(function (r) { return r[3]; }).concat([1]));
+    $('fin-items').innerHTML = rows.map(function (r) {
+      return '<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px;align-items:center;gap:10px;font-size:13px"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><a href="' + (r[1] === 58412 ? page('OpWorkPackageSplit') : '#') + '" style="font-weight:600;color:#3669a5;text-decoration:none">#' + r[1] + '</a> ' + esc(r[2]) + '</span>' + bar([[r[3] / max * 100, P[r[0]][1], P[r[0]][0]]], 10) + '<strong style="text-align:right">' + k(r[3]) + '</strong></div>';
+    }).join('');
+  }
+
+  function people() {
+    var q3 = state.people === 'q3';
+    var rows = PEOPLE.map(function (p) { var h = q3 ? p[3] : p[2]; return { name: p[0], rate: p[1], h: h, cost: h * p[1] / 1000 }; }).sort(function (a, b) { return b.cost - a.cost; });
+    var max = rows[0].cost, tot = rows.reduce(function (s, r) { return s + r.cost; }, 0);
+    $('fin-people').innerHTML = rows.map(function (r) {
+      return '<div class="op-fbar-row"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + r.name + '</span>' + bar([[r.cost / max * 100, '#3669a5', r.h + ' h at € ' + r.rate]], 12) + '<strong style="text-align:right">' + k(r.cost) + '</strong></div><span style="margin:-6px 0 0 160px;font-size:12px;color:#5e6168">' + r.h + ' h at € ' + r.rate + ' an hour</span>';
+    }).join('') + '<div style="display:flex;justify-content:space-between;padding-top:8px;border-top:1px solid #eef0f3;font-size:13px"><span style="color:#5e6168">' + (q3 ? 'July to September' : 'September') + '</span><strong>' + k(tot) + ' labour</strong></div>';
+  }
+
+  var DRAW = { burn: burn, whatif: whatif, alerts: alerts, items: items, months: months, health: health, invoice: invoice, people: people };
+  function all() { burn(); types(); months(); whatif(); health(); alerts(); invoice(); items(); people(); }
+  // The project selects of the widgets list the budget holders, grouped by kind of budget.
+  function options(sel, all, pick) {
+    var html = all ? '<option value="ALL">All budgets</option>' : '';
+    [['Lean budgets', 'lean'], ['Fixed budgets', 'fixed']].forEach(function (g) {
+      html += '<optgroup label="' + g[0] + '">' + KEYS.filter(function (k) { return P[k][2].indexOf(g[1]) !== -1; }).map(function (k) { return '<option value="' + k + '"' + (k === pick ? ' selected' : '') + '>' + esc(P[k][0]) + '</option>'; }).join('') + '</optgroup>';
+    });
+    sel.innerHTML = html;
+  }
+  function start() {
+    document.addEventListener('input', function (e) { var f = e.target.dataset && e.target.dataset.fin; if (f && DRAW[f]) DRAW[f](); });
+    document.addEventListener('change', function (e) { var f = e.target.dataset && e.target.dataset.fin; if (f && DRAW[f]) DRAW[f](); });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-fin]');
+      if (!b) return;
+      var f = b.dataset.fin;
+      if (f === 'type') { var t = TYPES[+b.dataset.i]; t[3] = !t[3]; if (!TYPES.some(function (x) { return x[3]; })) t[3] = true; types(); return; }
+      Array.prototype.forEach.call(b.parentElement.querySelectorAll('button[data-fin="' + f + '"]'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      state[f] = b.dataset.v;
+      if (DRAW[f]) DRAW[f]();
+    });
+    (function wait() {
+      if (!($('fin-burn') && $('fin-burn-project'))) { setTimeout(wait, 50); return; }
+      options($('fin-burn-project'), true); options($('fin-wi-project'), false, 'RA'); options($('fin-items-project'), true);
+      all();
+    })();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 2567px">
+  <dc-import name="OpHeader" current="Finances" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Finances</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <span style="position: relative; width: 300px; display: flex; align-items: center"><label for="fin-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search budgets and reports</label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; pointer-events: none"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg><input id="fin-search" type="search" placeholder="Search budgets and reports" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"></span>
+          <dc-import name="OpFilter" facets="Funding=Lean budget,Share of lean,Cost only,Fixed budget,Part of parent|State=On track,Tight,Over budget,Cost" hint-size="96px,40px"></dc-import>
+          <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>
+          <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New report</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>All budgets across all projects, per portfolio</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+    <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de">
+      <div role="tablist" data-reorder="finances" aria-label="Finances views" style="display: flex; gap: 2px; min-width: max-content">
+        <button type="button" role="tab" class="op-tab" id="tab-budgets" aria-selected="true" aria-controls="panel-budgets" style="{{ tabBtn }}">Budgets<span style="{{ pill }}">{{ projectCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-reports" aria-selected="false" aria-controls="panel-reports" style="{{ tabBtn }}">Reports<span style="{{ pill }}">{{ reportCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-dash" aria-selected="false" aria-controls="panel-dash" style="{{ tabBtn }}">Dashboards<span style="{{ pill }}">{{ dashCount }}</span></button>
+          <button type="button" role="tab" class="op-tab" id="tab-billing" aria-selected="false" aria-controls="panel-billing" style="{{ tabBtn }}">Billing and commitments</button>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-budgets" data-panel="budgets" aria-labelledby="tab-budgets" style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: -6px; font-size: 13px; color: #3d4047">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 2px; background: #3669a5"></span>Spent</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 2px; background: #b5cdea"></span>Forecast to the end</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 2px; height: 14px; background: #1b1c1d"></span>Budget</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px; color: #a30000; font-weight: 600"><span style="width: 14px; height: 10px; border-radius: 2px; background: #ab0000"></span>Forecast over budget</span>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+          <thead>
+            <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+              <sc-for list="{{ budgetCols }}" as="c" hint-placeholder-count="8"><th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap; text-align: {{ c.align }}">{{ c.label }}</th></sc-for>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ budgetGroups }}" as="g" hint-placeholder-count="3">
+              <tr style="border-top: 1px solid #eef0f3; background: #f5f6f8"><th scope="rowgroup" colspan="10" style="padding: 6px 12px; text-align: left; font-weight: 400"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px"><button type="button" class="op-group-toggle" aria-expanded="true" data-group="{{ g.key }}" aria-label="{{ g.title }}, {{ g.count }} rows" style="display: inline-flex; align-items: center; gap: 8px; padding: 2px 4px; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; font: 700 13px 'Fira Sans', sans-serif; color: #3d4047"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>{{ g.title }}<span style="{{ pill }}">{{ g.count }}</span></button><span style="font-size: 13px; color: #5e6168">{{ g.note }}</span></span></th></tr>
+              <sc-for list="{{ g.rows }}" as="b" hint-placeholder-count="6">
+                <tr class="op-fin-row" data-filter-row data-f-funding="{{ b.funding }}" data-f-state="{{ b.state }}" data-group="{{ g.key }}" data-level="{{ b.level }}" style="border-top: 1px solid #eef0f3">
+                  <td style="padding: 10px 8px 10px 16px; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5)">{{ b.id }}</td>
+                  <td data-sort="{{ b.name }}" style="{{ b.nameCell }}"><span style="display: inline-flex; align-items: center; gap: 10px"><sc-if value="{{ b.hasKids }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-fin-fold" aria-expanded="true" aria-label="Show or hide what is under {{ b.name }}" style="flex: none; width: 22px; height: 22px; margin-right: -4px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></sc-if><sc-if value="{{ b.noKids }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex: none; width: 22px; margin-right: -4px"></span></sc-if><span style="flex: none; width: 24px; height: 24px; border-radius: 5px; background: {{ b.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">{{ b.initials }}</span><span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><a href="{{ b.href }}" style="font-weight: {{ b.weight }}; color: #1b1c1d; text-decoration: none">{{ b.name }}</a><span style="font-size: 12px; color: #5e6168">{{ b.sub }}</span></span></span></td>
+                  <td style="padding: 10px 12px; white-space: nowrap"><span title="{{ b.fundHelp }}" style="{{ b.fundStyle }}">{{ b.funding }}</span></td>
+                  <td style="padding: 10px 12px; text-align: right; white-space: nowrap; color: {{ b.budgetInk }}">{{ b.budget }}</td>
+                  <td style="padding: 10px 12px; text-align: right; white-space: nowrap">{{ b.spent }}</td>
+                  <td style="padding: 10px 12px; text-align: right; white-space: nowrap; color: {{ b.fcInk }}; font-weight: {{ b.fcWeight }}">{{ b.forecast }}</td>
+                  <td style="padding: 10px 12px; width: 22%">
+                    <sc-if value="{{ b.hasBar }}" hint-placeholder-val="{{ true }}"><span role="img" aria-label="{{ b.aria }}" style="position: relative; display: block; height: 12px; border-radius: 6px; background: #eef0f3">
+                      <span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ b.fcW }}; border-radius: 6px; background: {{ b.fcBg }}"></span>
+                      <span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ b.spentW }}; border-radius: 6px; background: #3669a5"></span>
+                      <span style="position: absolute; left: {{ b.budgetX }}; top: -3px; bottom: -3px; width: 2px; background: #1b1c1d"></span>
+                    </span></sc-if>
+                    <sc-if value="{{ b.costOnly }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5e6168">{{ b.costNote }}</span></sc-if>
+                  </td>
+                  <td style="padding: 10px 12px; text-align: right; white-space: nowrap; color: {{ b.leftInk }}; font-weight: 600">{{ b.left }}</td>
+                  <td style="padding: 10px 12px; white-space: nowrap"><span style="display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 10px; background: {{ b.stateBg }}; color: {{ b.stateInk }}; font-size: 13px; font-weight: 600">{{ b.state }}</span></td>
+                  <td style="padding: 10px 16px 10px 12px; white-space: nowrap; text-align: right"><a href="{{ b.budgetHref }}" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ b.open }}</a></td>
+                </tr>
+              </sc-for>
+            </sc-for>
+          </tbody>
+          <tfoot>
+            <tr style="border-top: 2px solid #d6d9de; background: #fafbfc; font-weight: 700">
+              <td colspan="3" style="padding: 12px 16px">All budgets<span style="display: block; font-size: 12px; font-weight: 400; color: #5e6168">The lean budget, programs and projects; trains, teams and parts are inside these</span></td>
+              <td style="padding: 12px 16px; text-align: right; white-space: nowrap">{{ total.budget }}</td>
+              <td style="padding: 12px 16px; text-align: right; white-space: nowrap">{{ total.spent }}</td>
+              <td style="padding: 12px 16px; text-align: right; white-space: nowrap">{{ total.forecast }}</td>
+              <td style="padding: 12px 16px; font-weight: 400; color: #5e6168; font-size: 14px">{{ total.pct }}</td>
+              <td style="padding: 12px 16px; text-align: right; white-space: nowrap">{{ total.left }}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
+        </table>
+        <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">{{ budgetNote }}</div>
+      </div>
+      <section aria-labelledby="h-guard" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding: 14px 16px 10px"><h2 id="h-guard" style="margin: 0; font-size: 16px; font-weight: 700">Guardrails per train</h2><span style="font-size: 13px; color: #5e6168">The lean budget of Digital Schleswig-Holstein split per train; set at the portfolio sync, moved between trains only there</span></div>
+        <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+          <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 8px 10px 16px; font-weight: 600">ID</th><th scope="col" style="padding: 10px 12px; font-weight: 600">Train</th><th scope="col" style="padding: 10px 12px; font-weight: 600">Covers</th><th scope="col" style="padding: 10px 12px; font-weight: 600; text-align: right">Guardrail</th><th scope="col" style="padding: 10px 12px; font-weight: 600; text-align: right">Spent</th><th scope="col" style="padding: 10px 12px; font-weight: 600; text-align: right">Forecast</th><th scope="col" style="padding: 10px 12px; font-weight: 600; min-width: 160px">Spent and forecast</th><th scope="col" style="padding: 10px 16px 10px 12px; font-weight: 600; text-align: right">Share of the lean budget</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ guardrails }}" as="g" hint-placeholder-count="3">
+              <tr class="op-fin-row" style="border-top: 1px solid #eef0f3">
+                <td style="padding: 10px 8px 10px 16px; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5)">{{ g.id }}</td>
+                <td style="padding: 10px 12px"><span style="display: flex; flex-direction: column; line-height: 1.25"><a href="{{ g.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none">{{ g.name }}</a><span style="font-size: 12px; color: #5e6168">{{ g.owner }}</span></span></td>
+                <td style="padding: 10px 12px; color: #3d4047">{{ g.trains }}</td>
+                <td style="padding: 10px 12px; text-align: right; white-space: nowrap">{{ g.budget }}</td>
+                <td style="padding: 10px 12px; text-align: right; white-space: nowrap">{{ g.spent }}</td>
+                <td style="padding: 10px 12px; text-align: right; white-space: nowrap">{{ g.forecast }}</td>
+                <td style="padding: 10px 12px"><span style="position: relative; display: block; height: 12px; border-radius: 6px; background: #eef0f3"><span style="{{ g.fcBar }}"></span><span style="{{ g.spBar }}"></span><span style="{{ g.mark }}"></span></span></td>
+                <td style="padding: 10px 16px 10px 12px; text-align: right; white-space: nowrap; font-weight: 600">{{ g.share }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <div role="tabpanel" id="panel-reports" data-panel="reports" aria-labelledby="tab-reports" style="display: none; flex-direction: column; gap: 14px">
+      <div id="op-rep-list" style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
+          <span role="group" aria-label="Report category" style="display: inline-flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ repCats }}" as="c" hint-placeholder-count="7"><button type="button" class="op-rep-cat" data-cat="{{ c.key }}" aria-pressed="{{ c.pressed }}">{{ c.label }}<span class="op-rep-n">{{ c.count }}</span></button></sc-for>
+          </span>
+          <span role="group" aria-label="Visibility" style="margin-left: auto; display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eef0f3">
+            <sc-for list="{{ repVis }}" as="v" hint-placeholder-count="3"><button type="button" class="op-rep-vis" data-vis="{{ v.key }}" aria-pressed="{{ v.pressed }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ v.iconStyle }}"><path d="{{ v.icon }}"></path></svg>{{ v.label }}<span class="op-rep-n">{{ v.count }}</span></button></sc-for>
+          </span>
+        </div>
+        <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+            <thead>
+              <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                <sc-for list="{{ reportCols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap">{{ c.label }}</th></sc-for>
+              </tr>
+            </thead>
+            <tbody>
+              <sc-for list="{{ repGroups }}" as="g" hint-placeholder-count="6">
+                <tr class="op-rep-ghead" data-cat="{{ g.key }}" style="border-top: 1px solid #eef0f3; background: #f5f6f8"><th scope="rowgroup" colspan="7" style="padding: 6px 16px; text-align: left; font-weight: 400"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px"><span style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #3d4047"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ g.icon }}"></path></svg>{{ g.label }}<span style="{{ pill }}">{{ g.count }}</span></span><span style="font-size: 13px; color: #5e6168">{{ g.note }}</span></span></th></tr>
+                <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="4">
+                  <tr class="op-rep-row" data-rep="{{ r.id }}" data-cat="{{ g.key }}" data-vis="{{ r.visKey }}" data-text="{{ r.search }}" tabindex="0" aria-label="Open report {{ r.name }}" style="border-top: 1px solid #eef0f3">
+                    <td data-sort="{{ r.n }}" data-no-link style="padding: 12px 8px 12px 16px; white-space: nowrap; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5)">{{ r.id }}</td>
+                    <td style="padding: 12px 16px"><span style="display: inline-flex; align-items: center; gap: 12px"><span style="flex: none; width: 32px; height: 32px; border-radius: 8px; background: {{ g.tint }}; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #234a78"><path d="{{ r.chart }}"></path></svg></span><span style="display: flex; flex-direction: column; line-height: 1.3"><span class="op-rep-name" style="font-weight: 600; color: #1b1c1d">{{ r.name }}</span><span style="font-size: 13px; color: #5e6168">{{ r.desc }}</span></span></span></td>
+                    <td style="padding: 12px 16px; white-space: nowrap">{{ r.scope }}</td>
+                    <td data-sort="{{ r.owner }}" style="padding: 12px 16px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="{{ r.avatar }}">{{ r.initials }}</span>{{ r.owner }}</span></td>
+                    <td data-sort="{{ r.vis }}" style="padding: 12px 16px; white-space: nowrap"><span title="{{ r.visHelp }}" style="{{ r.visStyle }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ r.visIcon }}"></path></svg>{{ r.vis }}</span></td>
+                    <td data-sort="{{ r.runSort }}" style="padding: 12px 16px; white-space: nowrap; color: #3d4047">{{ r.run }}</td>
+                    <td style="padding: 12px 16px; white-space: nowrap; color: #3d4047">{{ r.schedule }}</td>
+                  </tr>
+                </sc-for>
+              </sc-for>
+            </tbody>
+          </table>
+          <div class="op-rep-none" style="display: none; padding: 20px 16px; border-top: 1px solid #eef0f3; color: #5e6168">No report matches. Clear the search or pick another category.</div>
+        </div>
+      </div>
+
+      <sc-for list="{{ reportViews }}" as="v" hint-placeholder-count="1">
+        <section class="op-rep-view" data-rep="{{ v.id }}" aria-label="Report {{ v.name }}" style="display: none; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">
+            <button type="button" class="op-rep-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>All reports</button>
+            <span aria-hidden="true">/</span><span>{{ v.catLabel }}</span><span aria-hidden="true">/</span><span style="color: #1b1c1d; font-weight: 600">{{ v.id }}</span>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px">
+              <div style="display: flex; flex-direction: column; gap: 4px; min-width: 0">
+                <h2 style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25">{{ v.name }}</h2>
+                <span style="color: #3d4047">{{ v.desc }}</span>
+              </div>
+              <span style="display: inline-flex; flex-wrap: wrap; gap: 8px">
+                <button type="button" style="{{ btnCompact }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></svg>Edit filters</button>
+                <button type="button" style="{{ btnCompact }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2"></path></svg>Schedule</button>
+                <button type="button" style="{{ btnCompact }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"></path></svg>Share</button>
+                <button type="button" style="{{ btnCompact }}">PDF</button>
+                <button type="button" style="{{ btnCompact }}">Excel</button>
+              </span>
+            </div>
+            <dl style="margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 20px; padding-top: 12px; border-top: 1px solid #eef0f3">
+              <sc-for list="{{ v.meta }}" as="m" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #5e6168">{{ m.label }}</dt><dd style="margin: 0; font-weight: 600">{{ m.value }}</dd></div></sc-for>
+            </dl>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px">
+            <sc-for list="{{ v.kpis }}" as="t" hint-placeholder-count="3">
+              <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 18px; display: flex; flex-direction: column; gap: 2px">
+                <span style="font-size: 13px; font-weight: 600; color: #5e6168">{{ t.label }}</span>
+                <span style="{{ t.valueStyle }}">{{ t.value }}</span>
+                <span style="font-size: 13px; color: #5e6168">{{ t.sub }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <section style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px">
+              <h3 style="margin: 0; font-size: 16px; font-weight: 700">{{ v.chartTitle }}</h3>
+              <span style="display: inline-flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 10px; border-radius: 2px; background: #3669a5"></span>{{ v.barLabel }}</span><span style="{{ v.markLegend }}"><span style="width: 2px; height: 14px; background: #1b1c1d"></span>{{ v.markLabel }}</span></span>
+            </div>
+            <div role="img" aria-label="{{ v.chartTitle }}" style="display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{ v.bars }}" as="b" hint-placeholder-count="6">
+                <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 96px; align-items: center; gap: 12px; font-size: 14px">
+                  <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{ b.name }}</span>
+                  <span style="position: relative; display: block; height: 14px; border-radius: 7px; background: #eef0f3">
+                    <span style="{{ b.barStyle }}"></span>
+                    <span style="{{ b.markStyle }}"></span>
+                  </span>
+                  <span style="text-align: right; font-weight: 600; white-space: nowrap">{{ b.value }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead>
+                <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                  <sc-for list="{{ v.cols }}" as="c" hint-placeholder-count="6"><th scope="col" style="{{ c.style }}">{{ c.label }}</th></sc-for>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ v.rows }}" as="r" hint-placeholder-count="6">
+                  <tr class="op-fin-row" style="border-top: 1px solid #eef0f3">
+                    <td data-sort="{{ r.name }}" style="padding: 10px 16px"><span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600">{{ r.name }}</span><span style="font-size: 12px; color: #5e6168">{{ r.sub }}</span></span></td>
+                    <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="5"><td data-sort="{{ c.sort }}" style="{{ c.style }}"><span style="{{ c.badge }}">{{ c.v }}</span></td></sc-for>
+                  </tr>
+                </sc-for>
+              </tbody>
+              <tfoot>
+                <tr style="{{ v.footStyle }}">
+                  <td style="padding: 10px 16px">{{ v.footLabel }}</td>
+                  <sc-for list="{{ v.foot }}" as="c" hint-placeholder-count="5"><td style="{{ c.style }}">{{ c.v }}</td></sc-for>
+                </tr>
+              </tfoot>
+            </table>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">{{ v.note }}</div>
+          </div>
+        </section>
+      </sc-for>
+    </div>
+
+    <div role="tabpanel" id="panel-dash" data-panel="dash" aria-labelledby="tab-dash" style="display: none; flex-direction: column; gap: 14px">
+      <section aria-label="Dashboard" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px)">
+        <span style="font-size: 13px; font-weight: 700; color: #3d4047">Dashboard</span>
+        <span style="position: relative; display: inline-flex">
+          <button type="button" class="op-fd-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="op-fd-menu"><span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; min-width: 0"><span class="op-fd-name" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px">{{ dashOpen.name }}</span><span class="op-fd-meta" style="font-size: 12px; font-weight: 400; color: #5e6168">{{ dashOpen.meta }}</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+          <div id="op-fd-menu" class="op-fd-menu" role="dialog" aria-label="Finance dashboards" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 60; width: 420px; max-height: 540px; flex-direction: column; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18); overflow: hidden">
+            <div style="padding: 10px; border-bottom: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 8px">
+              <label for="fd-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search dashboards</label><input id="fd-search" class="op-fd-search" type="search" placeholder="Search {{ dashCount }} finance dashboards" autocomplete="off" style="width: 100%; height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif">
+              <span role="group" aria-label="Visibility" style="display: flex; gap: 2px; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eef0f3">
+                <sc-for list="{{ dashVis }}" as="v" hint-placeholder-count="3"><button type="button" class="op-fd-vis" data-vis="{{ v.key }}" aria-pressed="{{ v.pressed }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="{{ v.iconStyle }}"><path d="{{ v.icon }}"></path></svg>{{ v.label }}<span class="op-rep-n op-fd-count">{{ v.count }}</span></button></sc-for>
+              </span>
+            </div>
+            <div class="op-fd-list" style="flex: 1 1 auto; overflow-y: auto; padding: 6px">
+              <div class="op-fd-group" data-group="saved" style="display: none"><div class="op-db-head">Saved in this browser</div><div class="op-fd-saved"></div></div>
+              <sc-for list="{{ dashGroups }}" as="g" hint-placeholder-count="4">
+                <div class="op-fd-group" data-group="{{ g.key }}">
+                  <div class="op-db-head">{{ g.title }}<span style="font-weight: 400; text-transform: none; letter-spacing: 0"> · {{ g.count }}</span></div>
+                  <sc-for list="{{ g.items }}" as="d" hint-placeholder-count="4">
+                    <button type="button" class="op-fd-item" data-name="{{ d.name }}" data-meta="{{ d.meta }}" data-vis="{{ d.vis }}" data-text="{{ d.text }}" aria-pressed="{{ d.on }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#e8a33d" aria-label="Starred" style="{{ d.starStyle }}"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.name }}</span><span style="font-size: 12px; color: #5e6168">{{ d.meta }}</span></span><span title="{{ d.visHelp }}" style="{{ d.visStyle }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ d.visIcon }}"></path></svg>{{ d.visLabel }}</span></button>
+                  </sc-for>
+                </div>
+              </sc-for>
+              <p class="op-fd-none" style="display: none; margin: 0; padding: 16px; text-align: center; font-size: 14px; color: #5e6168">No dashboard matches.</p>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-top: 1px solid #eef0f3; font-size: 13px"><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Manage dashboards</a><span style="color: #5e6168">Starred dashboards are in Favourites</span></div>
+          </div>
+        </span>
+        <button type="button" class="op-db-star op-fd-star" aria-pressed="true" aria-label="Star this dashboard" title="Star this dashboard"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg></button>
+        <span class="op-fd-visnow" style="{{ dashOpen.visStyle }}">{{ dashOpen.visLabel }}</span>
+        <span style="flex: 1"></span>
+        <span class="op-fd-status" aria-live="polite" style="font-size: 13px; color: #5e6168">All changes saved</span>
+        <button type="button" style="{{ btnCompact }}">Share</button>
+        <span style="position: relative; display: inline-flex">
+          <button type="button" class="op-fd-saveas-btn" aria-expanded="false" aria-controls="op-fd-saveas" style="{{ btnCompact }}">Save as…</button>
+          <form id="op-fd-saveas" class="op-fd-saveas" role="dialog" aria-label="Save as a new dashboard" style="display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 320px; flex-direction: column; gap: 10px; padding: 14px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18)">
+            <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #3d4047">Name<input name="name" class="op-fd-newname" type="text" placeholder="For example: Kiel program costs" style="height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif"></label>
+            <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px"><legend style="padding: 0 0 4px; font-weight: 600; color: #3d4047">Who sees it</legend><label><input type="radio" name="vis" value="private" checked> Private, only you</label><label><input type="radio" name="vis" value="public"> Public, everyone with access to Finances</label></fieldset>
+            <span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="op-fd-cancel" style="{{ btnCompact }}">Cancel</button><button type="submit" style="{{ btnCompactPrimary }}">Save dashboard</button></span>
+          </form>
+        </span>
+        <button type="button" class="op-fd-save" style="{{ btnCompactPrimary }}">Save</button>
+      </section>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: #5e6168"><span>Drag a widget by its title to move it, drag its bottom right corner to resize it. Your layout is kept in this browser.</span></div>
+      <dc-import name="OpWidgets" hint-size="0,0"></dc-import>
+      <div class="op-widgets" data-cols="12" data-store="op-finance-layout" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch">
+
+        <section aria-labelledby="fw-burn" class="op-w op-fw" style="grid-column: span 8">
+          <div class="op-fw-head"><h2 id="fw-burn">Budget burn-up</h2><span style="display: inline-flex; gap: 12px; font-size: 12px; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; background: #3669a5"></span>Spent</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; border-top: 2px dashed #3669a5"></span>Forecast</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 2px; background: #ab0000"></span>Budget</span></span></div>
+          <div class="op-fw-body">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3d4047; font-weight: 600">Budget<select id="fin-burn-project" data-fin="burn"><option value="ALL">All budgets</option></select><span id="fin-burn-note" style="margin-left: auto; font-weight: 400; color: #5e6168"></span></label>
+            <div id="fin-burn" style="height: 230px"></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-types" class="op-w op-fw" style="grid-column: span 4">
+          <div class="op-fw-head"><h2 id="fw-types">Costs by type, Q3</h2><span style="font-size: 12px; color: #5e6168">Click a type to leave it out</span></div>
+          <div class="op-fw-body" style="flex-direction: row; align-items: center; gap: 16px">
+            <div id="fin-types" style="flex: none; width: 150px; height: 150px"></div>
+            <div id="fin-types-legend" style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-months" class="op-w op-fw" style="grid-column: span 6">
+          <div class="op-fw-head"><h2 id="fw-months">Costs per month</h2><span role="group" aria-label="Months shown" style="display: inline-flex; gap: 6px"><button type="button" class="op-fchip" data-fin="months" data-v="actual" aria-pressed="false">Actual</button><button type="button" class="op-fchip" data-fin="months" data-v="both" aria-pressed="true">With forecast</button></span></div>
+          <div class="op-fw-body">
+            <div id="fin-months" style="height: 210px"></div>
+            <div style="display: flex; gap: 14px; font-size: 12px; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #3669a5"></span>Labour</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #1d8a99"></span>Other costs</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: #b5cdea"></span>Forecast</span></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-whatif" class="op-w op-fw" style="grid-column: span 6">
+          <div class="op-fw-head"><h2 id="fw-whatif">What if</h2><span style="font-size: 12px; color: #5e6168">Try a rate change or extra hours</span></div>
+          <div class="op-fw-body">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3d4047; font-weight: 600">Budget<select data-fin="whatif" id="fin-wi-project"><option value="RA" selected>Records archive migration</option></select></label>
+            <label style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 60px; align-items: center; gap: 10px; font-size: 13px; color: #3d4047">Hourly rate change<input type="range" id="fin-wi-rate" data-fin="whatif" min="-15" max="20" step="1" value="0"><output id="fin-wi-rate-out" style="text-align: right; font-weight: 600">0 %</output></label>
+            <label style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 60px; align-items: center; gap: 10px; font-size: 13px; color: #3d4047">Extra hours to finish<input type="range" id="fin-wi-hours" data-fin="whatif" min="0" max="400" step="10" value="0"><output id="fin-wi-hours-out" style="text-align: right; font-weight: 600">0 h</output></label>
+            <label style="display: grid; grid-template-columns: 150px minmax(0, 1fr) 60px; align-items: center; gap: 10px; font-size: 13px; color: #3d4047">Scope cut<input type="range" id="fin-wi-cut" data-fin="whatif" min="0" max="25" step="1" value="0"><output id="fin-wi-cut-out" style="text-align: right; font-weight: 600">0 %</output></label>
+            <div id="fin-wi-result" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-health" class="op-w op-fw" style="grid-column: span 4">
+          <div class="op-fw-head"><h2 id="fw-health">Budget health</h2><span role="group" aria-label="Sort by" style="display: inline-flex; gap: 10px"><button type="button" class="op-fsort" data-fin="health" data-v="forecast" aria-pressed="true">Forecast</button><button type="button" class="op-fsort" data-fin="health" data-v="used" aria-pressed="false">Used</button><button type="button" class="op-fsort" data-fin="health" data-v="name" aria-pressed="false">Name</button></span></div>
+          <div class="op-fw-body" id="fin-health" style="gap: 8px"></div>
+        </section>
+
+        <section aria-labelledby="fw-alerts" class="op-w op-fw" style="grid-column: span 4">
+          <div class="op-fw-head"><h2 id="fw-alerts">Budget alerts</h2><span id="fin-alert-count" style="padding: 1px 8px; border-radius: 10px; background: #fcedec; color: #a30000; font-size: 12px; font-weight: 700"></span></div>
+          <div class="op-fw-body">
+            <label style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 46px; align-items: center; gap: 10px; font-size: 13px; color: #3d4047">Alert from<input type="range" id="fin-alert-th" data-fin="alerts" min="60" max="105" step="5" value="100"><output id="fin-alert-out" style="text-align: right; font-weight: 600">90 %</output></label>
+            <span style="font-size: 12px; color: #5e6168">Budgets whose forecast reaches this share of the budget</span>
+            <ul id="fin-alerts" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px"></ul>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-invoice" class="op-w op-fw" style="grid-column: span 4">
+          <div class="op-fw-head"><h2 id="fw-invoice">Invoicing</h2><span role="group" aria-label="Show" style="display: inline-flex; gap: 6px"><button type="button" class="op-fchip" data-fin="invoice" data-v="all" aria-pressed="true">All</button><button type="button" class="op-fchip" data-fin="invoice" data-v="open" aria-pressed="false">To invoice</button><button type="button" class="op-fchip" data-fin="invoice" data-v="late" aria-pressed="false">Overdue</button></span></div>
+          <div class="op-fw-body" id="fin-invoice" style="gap: 8px"></div>
+        </section>
+
+        <section aria-labelledby="fw-items" class="op-w op-fw" style="grid-column: span 6">
+          <div class="op-fw-head"><h2 id="fw-items">Most expensive work items</h2><span style="font-size: 12px; color: #5e6168">Hours at each person's rate, plus costs</span></div>
+          <div class="op-fw-body">
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3d4047; font-weight: 600">Budget<select data-fin="items" id="fin-items-project"><option value="ALL">All budgets</option></select></label>
+            <div id="fin-items" style="display: flex; flex-direction: column; gap: 8px"></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-funding" class="op-w op-fw" style="grid-column: span 6">
+          <div class="op-fw-head"><h2 id="fw-funding">Lean and fixed budgets</h2><span style="font-size: 12px; color: #5e6168">They do not mix</span></div>
+          <div class="op-fw-body" style="gap: 12px">
+            <sc-for list="{{ funding }}" as="f" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 4px">
+                <span style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px"><strong style="font-weight: 600">{{ f.name }}</strong><span style="color: #5e6168">{{ f.text }}</span></span>
+                <span style="position: relative; display: block; height: 12px; border-radius: 6px; background: #eef0f3"><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ f.fcW }}; border-radius: 6px; background: #b5cdea"></span><span style="position: absolute; left: 0; top: 0; bottom: 0; width: {{ f.spentW }}; border-radius: 6px; background: {{ f.color }}"></span></span>
+                <span style="font-size: 12px; color: #5e6168">{{ f.note }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-teams" class="op-w op-fw" style="grid-column: span 6">
+          <div class="op-fw-head"><h2 id="fw-teams">Cost per Scrum team</h2><span style="font-size: 12px; color: #5e6168">From the lean budgets, so far this year</span></div>
+          <div class="op-fw-body" style="gap: 8px">
+            <sc-for list="{{ teamCost }}" as="t" hint-placeholder-count="7">
+              <div class="op-fbar-row"><a href="{{ t.href }}" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #1b1c1d; text-decoration: none">{{ t.name }}</a><span style="display: flex; height: 12px; border-radius: 5px; overflow: hidden; background: #eef0f3"><span style="width: {{ t.w }}; background: {{ t.color }}"></span></span><strong style="text-align: right">{{ t.cost }}</strong></div>
+            </sc-for>
+            <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #eef0f3; font-size: 13px"><span style="color: #5e6168">{{ teamNote }}</span><strong>{{ teamTotal }}</strong></div>
+          </div>
+        </section>
+
+        <section aria-labelledby="fw-people" class="op-w op-fw" style="grid-column: span 6">
+          <div class="op-fw-head"><h2 id="fw-people">Labour cost per person</h2><span role="group" aria-label="Period" style="display: inline-flex; gap: 6px"><button type="button" class="op-fchip" data-fin="people" data-v="sep" aria-pressed="true">September</button><button type="button" class="op-fchip" data-fin="people" data-v="q3" aria-pressed="false">Q3</button></span></div>
+          <div class="op-fw-body" id="fin-people" style="gap: 8px"></div>
+        </section>
+      </div>
+      <div style="display: flex; justify-content: center; padding-top: 4px">
+        <button type="button" class="op-add-widget" data-modal-open="widgets" aria-haspopup="dialog" aria-label="Add widget" title="Add widget" style="cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-billing" data-panel="billing" aria-labelledby="tab-billing" style="display: none; flex-direction: column; gap: 16px">
+      <section aria-labelledby="h-bill" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 20px 10px"><h2 id="h-bill" style="margin: 0; font-size: 17px; font-weight: 700">Customer billing</h2><span style="font-size: 13px; color: #5e6168">Customer rollouts are paid by the customer: billable hours and milestones, invoiced and still to invoice</span></div>
+        <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+          <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 11px 16px; font-weight: 600">Project</th><th scope="col" style="padding: 11px 16px; font-weight: 600">Contract</th><th scope="col" style="padding: 11px 16px; font-weight: 600; text-align: right">Contract value</th><th scope="col" style="padding: 11px 16px; font-weight: 600; text-align: right">Invoiced</th><th scope="col" style="padding: 11px 16px; font-weight: 600; text-align: right">To invoice</th><th scope="col" style="padding: 11px 16px; font-weight: 600">Next invoice</th></tr></thead>
+          <tbody><sc-for list="{{ billing }}" as="b" hint-placeholder-count="3"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 11px 16px; font-weight: 600">{{ b.project }}</td><td style="padding: 11px 16px; color: #3d4047">{{ b.contract }}</td><td style="padding: 11px 16px; text-align: right">{{ b.value }}</td><td style="padding: 11px 16px; text-align: right">{{ b.invoiced }}</td><td style="padding: 11px 16px; text-align: right; font-weight: 600">{{ b.open }}</td><td style="padding: 11px 16px; color: #3d4047">{{ b.next }}</td></tr></sc-for></tbody>
+        </table>
+      </section>
+      <section aria-labelledby="h-commit" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 20px 10px"><h2 id="h-commit" style="margin: 0; font-size: 17px; font-weight: 700">Commitments</h2><span style="font-size: 13px; color: #5e6168">Orders placed but not yet invoiced; they count in the forecast, not yet in spent</span></div>
+        <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+          <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 11px 16px; font-weight: 600">Order</th><th scope="col" style="padding: 11px 16px; font-weight: 600">Supplier</th><th scope="col" style="padding: 11px 16px; font-weight: 600">Budget</th><th scope="col" style="padding: 11px 16px; font-weight: 600; text-align: right">Committed</th><th scope="col" style="padding: 11px 16px; font-weight: 600">Expected invoice</th></tr></thead>
+          <tbody><sc-for list="{{ commitments }}" as="c" hint-placeholder-count="3"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 11px 16px; font-weight: 600">{{ c.order }}</td><td style="padding: 11px 16px; color: #3d4047">{{ c.supplier }}</td><td style="padding: 11px 16px; color: #3d4047">{{ c.budget }}</td><td style="padding: 11px 16px; text-align: right; font-weight: 600">{{ c.amount }}</td><td style="padding: 11px 16px; color: #3d4047">{{ c.when }}</td></tr></sc-for></tbody>
+        </table>
+      </section>
+      <p style="margin: 0; font-size: 13px; color: #5e6168">Actuals come from logged hours times the cost rate of each person (People) and from supplier invoices in the finance system, imported every night; last import today at 06:00.</p>
+    </div>
+  </main>
+  <div class="op-modal" data-modal="widgets" style="display: none; position: fixed; inset: 0; z-index: 50; background: rgba(27,28,29,0.45); align-items: flex-start; justify-content: center; padding: 72px 24px 24px; box-sizing: border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="wpick-title" style="width: 100%; max-width: 1000px; max-height: calc(100vh - 96px); background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px 24px 16px; border-bottom: 1px solid #eef0f3">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 id="wpick-title" style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">Add widget</h2>
+            <span style="color: #5e6168">Finance widgets for this dashboard. Choose one or more; you can move and resize them afterwards.</span>
+          </div>
+          <button type="button" class="op-modal-close" aria-label="Close" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <div style="flex: 0 1 300px; min-width: 200px; position: relative">
+            <label for="wpick-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search widgets</label>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg>
+            <input id="wpick-search" type="search" placeholder="Search widgets" autocomplete="off" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+          </div>
+          <div role="group" aria-label="Category" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ widgetCats }}" as="c" hint-placeholder-count="7">
+              <button type="button" class="op-wpick-chip" data-cat="{{ c.key }}" aria-pressed="{{ c.pressed }}" style="height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; color: #3d4047; font: 600 13px 'Fira Sans', sans-serif">{{ c.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 24px 20px; display: flex; flex-direction: column; gap: 20px; background: #fafbfc">
+        <sc-for list="{{ widgetGroups }}" as="g" hint-placeholder-count="6">
+          <section class="op-wpick-group" data-cat="{{ g.key }}" aria-labelledby="wpick-{{ g.key }}" style="display: flex; flex-direction: column; gap: 10px">
+            <h3 id="wpick-{{ g.key }}" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #3d4047"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ g.color }}"></span>{{ g.label }}</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{ g.widgets }}" as="w" hint-placeholder-count="4">
+                <button type="button" class="op-wpick" aria-pressed="false" aria-disabled="{{ w.onPage }}" data-text="{{ w.text }}" style="position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+                  <span style="flex: none; width: 36px; height: 36px; border-radius: var(--sc-radius, 8px); background: {{ g.tint }}; color: {{ g.color }}; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"></path></svg></span>
+                  <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 22px">
+                    <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{ w.name }}</span>
+                    <span style="font-size: 13px; line-height: 1.35; color: #3d4047">{{ w.desc }}</span>
+                    <span style="margin-top: 4px; font-size: 12px; color: {{ w.fromInk }}; font-weight: {{ w.fromWeight }}">{{ w.from }}</span>
+                  </span>
+                  <span class="op-wpick-check" aria-hidden="true" style="display: none; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 10px; background: #3669a5; color: #ffffff; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+        <p class="op-wpick-none" style="display: none; margin: 0; padding: 24px 0; text-align: center; color: #5e6168">No widget matches your search.</p>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 24px; border-top: 1px solid #eef0f3">
+        <span class="op-wpick-count" aria-live="polite" style="color: #5e6168">Choose one or more widgets</span>
+        <span style="display: flex; gap: 10px">
+          <button type="button" class="op-modal-close" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; cursor: pointer">Cancel</button>
+          <button type="button" class="op-modal-close op-wpick-add" disabled style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff; cursor: pointer">Add widget</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2567}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Finances, from the global menu: the budgets of all projects (budget, spent, forecast, left), the cost reports
+    // across projects, and Dashboards, nine interactive widgets drawn by the script in the helmet. A project's own budget, with hours per work item, is its Budgets page in the project menu.
+    // Budgets follow the hierarchy (ADR 0012, 0014). Agile: the portfolio holds one lean budget, split per value stream
+    // (a label) as guardrails; a release train gets a share of its value stream's guardrail; a Scrum team has no budget,
+    // it only shows what it costs. Classic: a fixed budget per program or
+    // project, split over its projects or subprojects. Only the top rows (level 0) hold money of their own, so only
+    // they count in the totals. Hours a team books on a customer project are charged to that project.
+    const BUDGETS = 'PfBudgets.dc.html';
+    const eur = (n) => '€ ' + Math.round(n).toLocaleString('en-GB');
+    const k = (n) => '€ ' + (Math.round(n / 100) / 10).toLocaleString('en-GB') + 'k';
+    const FUND = {
+      lean: ['Lean budget', '#e9f2e3', '#2b5f1a', 'A yearly budget of the portfolio, split per train as guardrails, spent by its trains and teams'],
+      share: ['Share of lean', '#eef5e8', '#3d6b2a', 'The part of the solution train guardrail this release train may spend: not a project budget'],
+      cost: ['Cost only', '#f0f1f3', '#3d4047', 'A Scrum team has no budget of its own; its hours are paid from the lean budget'],
+      fixed: ['Fixed budget', '#fbf3e4', '#7a4f00', 'An approved budget with tolerances, for a program or project that ends'],
+      part: ['Part of parent', '#fdf8ef', '#7a4f00', 'This project gets its budget from the program or project above it']
+    };
+    // [group, ID, name, initials, colour, label and who, level, funding, budget, spent, forecast, link, cost note]
+    const rows = [
+      // The lean budget belongs to the portfolio; trains sit under it with a share, labelled with the value stream whose
+      // guardrail they spend from (ADR 0014).
+      ['lean', '#1', 'Digital Schleswig-Holstein', 'DS', '#6b3fa0', 'Portfolio · lean budget over 3 train guardrails · portfolio owner Anke Petersen', 0, 'lean', 829000, 404600, 794000, 'PfPortfolioPage.dc.html'],
+      ['lean', '#31', 'Workplace ART', 'WA', '#6b3fa0', 'Release train · value stream Digital workplace · RTE Jonas Weber', 1, 'share', 230000, 168400, 226000, 'PfReleaseTrain.dc.html'],
+      ['lean', '#61', 'Team Lyon', 'TL', '#234a78', 'Scrum team · product owner Olivia Brandt', 2, 'cost', 0, 58100, 0, 'PfTeam.dc.html', 'From the share of Workplace ART'],
+      ['lean', '#62', 'Team Core', 'TC', '#3d4047', 'Scrum team · builds OpenProject core', 2, 'cost', 0, 110300, 0, 'PfTeamCore.dc.html', 'From the share of Workplace ART'],
+      ['lean', '#32', 'Identity ART', 'IA', '#4a3f8f', 'Release train · value stream Digital workplace · RTE Lars Jensen', 1, 'share', 100000, 68500, 98000, '#'],
+      ['lean', '#63', 'Team Identity', 'TI', '#1d6f7a', 'Scrum team', 2, 'cost', 0, 68500, 0, '#', 'From the share of Identity ART'],
+      ['lean', '#33', 'Citizen ART', 'CA', '#2e7d5b', 'Release train · value stream Citizen services · RTE Henrik Vogel', 1, 'share', 159000, 69100, 152000, '#'],
+      ['lean', '#64', 'Team Kiel', 'TK', '#6b3fa0', 'Scrum team, Kanban', 2, 'cost', 0, 31400, 0, '#', 'From the share of Citizen ART'],
+      ['lean', '#65', 'Team Flensburg', 'TF', '#2e7d5b', 'Scrum team · runs the citizen portal', 2, 'cost', 0, 37700, 0, '#', 'From the share of Citizen ART'],
+      ['lean', '#34', 'Grid ART', 'GA', '#1d6f7a', 'Release train · value stream Grid and infrastructure · RTE Jana Köhler', 1, 'share', 340000, 98600, 318000, '#'],
+      ['lean', '#66', 'Team Field', 'FD', '#005b77', 'Scrum team', 2, 'cost', 0, 61200, 0, '#', 'From the share of Grid ART'],
+      ['lean', '#67', 'Team GIS', 'TG', '#1d6f7a', 'Scrum team, Kanban', 2, 'cost', 0, 37400, 0, '#', 'From the share of Grid ART'],
+      ['fixed', '#21', 'Data centre move Kiel', 'DC', '#c98a12', 'Program, waterfall · program manager Bernd Krüger', 0, 'fixed', 1200000, 412000, 1170500, 'PfProgramme.dc.html'],
+      ['fixed', '#51', 'Server migration Kiel', 'SM', '#a3741a', 'Project, PRINCE2 · SPI 0.94, CPI 1.03', 1, 'part', 900000, 274000, 874500, 'PfProjectWaterfall.dc.html'],
+      ['fixed', '#52', 'Network migration', 'NM', '#a3741a', 'Project, waterfall · Sven Möller', 1, 'part', 300000, 138000, 296000, '#'],
+      ['fixed', '#22', 'Records archive migration', 'RA', '#7a6a58', 'Project with subprojects, PM² · Petra Lange', 0, 'fixed', 260000, 88500, 275000, 'PfProjectPm2.dc.html'],
+      ['fixed', '#53', 'Scanning and indexing', 'SI', '#7a6a58', 'Subproject, PM² · CPI 0.88', 1, 'part', 150000, 52000, 171000, '#'],
+      ['fixed', '#54', 'Archive system tender', 'AT', '#8f7f6c', 'Subproject, waterfall', 1, 'part', 110000, 36500, 104000, '#'],
+      ['customer', 'NRL', 'Northwind rollout Lyon', 'NR', '#234a78', 'Project, PM²-Agile · delivered by Team Lyon', 0, 'fixed', 120000, 74400, 118000, BUDGETS],
+      ['customer', 'NN', 'Netzausbau Nord', 'NN', '#005b77', 'Project, Agifall · delivered by Team Field', 0, 'fixed', 280000, 86200, 262000, BUDGETS],
+      ['customer', 'WK', 'Website relaunch Kiel', 'WK', '#8a63c4', 'Project · delivered by Team Kiel', 0, 'fixed', 64000, 41900, 70500, BUDGETS],
+      ['customer', 'BF', 'Citizen portal Flensburg', 'BF', '#2e7d5b', 'Project · delivered by Team Flensburg', 0, 'fixed', 95000, 27200, 88000, BUDGETS],
+      ['customer', 'PLT', 'Project lead training Kassel', 'PT', '#d9a12b', 'Project, internal', 0, 'fixed', 18000, 6300, 17200, BUDGETS]
+    ].map(([group, id, name, initials, bg, sub, level, fund, budget, spent, forecast, href, costNote]) => {
+      const costOnly = fund === 'cost';
+      const scale = Math.max(budget, forecast) * 1.05 || 1;
+      const over = !costOnly && forecast > budget, left = budget - forecast;
+      const tight = !costOnly && !over && left / budget < 0.05;
+      return {
+        group, id, name, initials, bg, sub, level, fund, budgetN: budget, spentN: spent, forecastN: forecast, href, budgetHref: href,
+        open: fund === 'lean' ? 'Lean budget' : costOnly ? 'Team' : 'Budget',
+        weight: level === 0 ? 700 : 600,
+        nameCell: 'padding: 10px 12px 10px ' + (12 + level * 26) + 'px',
+        funding: FUND[fund][0], fundHelp: FUND[fund][3],
+        fundStyle: 'display: inline-flex; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; background: ' + FUND[fund][1] + '; color: ' + FUND[fund][2],
+        budget: costOnly ? '–' : k(budget), budgetInk: costOnly ? '#828a95' : '#1b1c1d', spent: k(spent), forecast: costOnly ? '–' : k(forecast),
+        hasBar: !costOnly, costOnly, costNote: costNote || '',
+        spentW: (spent / scale * 100) + '%', fcW: (forecast / scale * 100) + '%', budgetX: 'calc(' + (budget / scale * 100) + '% - 1px)', fcBg: over ? '#ab0000' : '#b5cdea',
+        fcInk: over ? '#a30000' : '#1b1c1d', fcWeight: over ? 700 : 400,
+        left: costOnly ? '–' : over ? '−' + k(-left) : k(left), leftInk: costOnly ? '#828a95' : over ? '#a30000' : '#1e6b2a',
+        state: costOnly ? 'Cost' : over ? 'Over budget' : tight ? 'Tight' : 'On track',
+        stateBg: costOnly ? '#f0f1f3' : over ? '#fcedec' : tight ? '#fff4de' : '#e7f3ea', stateInk: costOnly ? '#3d4047' : over ? '#a30000' : tight ? '#7a4f00' : '#1e6b2a',
+        aria: name + ': ' + eur(spent) + ' spent, ' + eur(forecast) + ' forecast, budget ' + eur(budget)
+      };
+    });
+    const GROUPS = [
+      ['lean', 'Lean budget · portfolio', 'Digital Schleswig-Holstein, agile. Split per train as guardrails; trains get a share, Scrum teams spend from it.'],
+      ['fixed', 'Fixed budgets · programs and projects', 'Digital Schleswig-Holstein, classic. The budget is split over the projects below.'],
+      ['customer', 'Customer and internal projects · fixed budgets', 'Delivered by our Scrum teams; their hours here are charged to the project.']
+    ];
+    // A row with deeper rows right below it (the portfolio, a train, a program, a project with subprojects) gets a
+    // chevron that folds them.
+    rows.forEach((r, i) => { r.hasKids = !!rows[i + 1] && rows[i + 1].level > r.level; r.noKids = !r.hasKids; });
+    // Guardrails: the portfolio's lean budget split per train under it (ADR 0014; a value stream is only a label). [id, name, owner,
+    // trains, guardrail, spent, forecast, link]
+    const guardrails = [
+      ['GR-1', 'Workplace solution train', 'Solution train engineer Maren Clausen', 'Workplace ART, Identity ART', 330000, 236900, 324000, 'PfPortfolioBudgets.dc.html'],
+      ['GR-2', 'Citizen ART', 'Release train engineer Henrik Vogel', 'Team Portal', 159000, 69100, 152000, '#'],
+      ['GR-3', 'Grid ART', 'Release train engineer Jana Köhler', 'Team Field', 340000, 98600, 318000, '#']
+    ].map(([id, name, owner, trains, budget, spent, fc, href]) => {
+      const scale = Math.max(budget, fc) * 1.05;
+      return { id, name, owner, trains, href, budget: k(budget), spent: k(spent), forecast: k(fc), share: Math.round(budget / 829000 * 100) + ' %',
+        fcBar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; width: ' + (fc / scale * 100) + '%; background: #b5cdea',
+        spBar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; width: ' + (spent / scale * 100) + '%; background: #3669a5',
+        mark: 'position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1b1c1d; left: calc(' + (budget / scale * 100) + '% - 1px)' };
+    });
+    const budgetGroups = GROUPS.map(([key, title, note]) => { const g = rows.filter((r) => r.group === key); return { key, title, note, rows: g, count: g.length }; });
+    const holders = rows.filter((r) => r.level === 0);
+    const sum = (f) => holders.reduce((s, r) => s + r[f], 0);
+    const tb = sum('budgetN'), ts = sum('spentN'), tf = sum('forecastN');
+    const lean = holders.filter((r) => r.fund === 'lean').reduce((s, r) => s + r.budgetN, 0);
+    const total = { budget: k(tb), spent: k(ts), forecast: k(tf), left: k(tb - tf), pct: Math.round(ts / tb * 100) + ' % of the budgets spent' };
+    const overRows = holders.filter((r) => r.forecastN > r.budgetN);
+    const overCount = overRows.length;
+    const budgetNote = overRows.map((r) => r.name).join(' and ') + ' are forecast over budget; in Records archive migration the overrun comes from Scanning and indexing. Lean and fixed budgets do not mix: an underspend in a value stream cannot pay for a project.';
+    // Insights, behind the sparkle next to the title: each tile is a fact from this page plus advice generated by AI.
+    const tiles = [
+      { label: 'Total budget', value: k(tb), sub: k(lean) + ' lean, ' + k(tb - lean) + ' fixed', ink: '#1b1c1d', advice: 'The lean budget is set per year for the portfolio, with a guardrail per train; fixed budgets per program and project. Review the guardrails at the portfolio sync, before the PI planning of 8 January.', action: 'Open the guardrail of the Workplace solution train', href: 'PfPortfolioBudgets.dc.html' },
+      { label: 'Spent', value: k(ts), sub: Math.round(ts / tb * 100) + ' % of the budgets', ink: '#1b1c1d', advice: 'Compare spent with progress, not with the calendar. Data centre move Kiel has spent about as much as it has done (CPI 1.03); Records archive migration spends faster than it delivers.', action: 'Open the earned value report', href: '#' },
+      { label: 'Forecast', value: k(tf), sub: k(tb - tf) + ' under budget overall', ink: '#1b1c1d', advice: 'Most of the underspend sits in Grid and infrastructure, a lean budget. It cannot cover the fixed overruns: settle those inside their own program or project.', action: 'Show the forecast per budget', href: '#' },
+      { label: 'Over budget', value: String(overCount), sub: overRows.map((r) => r.name).join(', '), ink: '#a30000', advice: 'Scanning and indexing drives the overrun of Records archive migration (CPI 0.88). Let the steering committee decide on a change or less scope at the gate of 30 November; ask Team Kiel for a new estimate.', action: 'Open Records archive migration', href: 'PfProjectPm2.dc.html' }
+    ];
+    const budgetCols = [['ID', 'left'], ['Name', 'left'], ['Funding', 'left'], ['Budget', 'right'], ['Spent', 'right'], ['Forecast', 'right'], ['Spent and forecast', 'left'], ['Left', 'right'], ['State', 'left'], ['', 'right']].map(([label, align]) => ({ label, align }));
+    // Reports: saved finance reports in six groups. The whole row opens the report (no Open button); the report shows
+    // what it was run with, three figures, a bar chart and its table. Amounts in thousands unless the column says €.
+    const REP_CATS = [
+      ['budgets', 'Budgets and forecasts', 'Lean and fixed budgets, forecasts, changes and tolerances', 'M20 7H5a2 2 0 0 1 0-4h13v4M3 5v14a2 2 0 0 0 2 2h15v-4M16 12h5v5h-5a2.5 2.5 0 0 1 0-5', '#eaf0f7'],
+      ['costs', 'Costs and hours', 'Where the money goes: cost types, people, timesheets and suppliers', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2', '#eef5e8'],
+      ['ev', 'Earned value and progress', 'Programs and projects with a fixed budget: SPI, CPI and spend against progress', 'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0', '#fbf3e4'],
+      ['lean', 'Lean and agile', 'The lean budget, its train guardrails, release trains and Scrum teams: sprints, features and epics', 'M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5', '#f1ecf8'],
+      ['income', 'Invoicing and income', 'Customer projects: invoiceable hours, invoices, margins and cash flow', 'M4 2v20l3-2 3 2 3-2 3 2 3-2 2 2V2l-2 2-3-2-3 2-3-2-3 2-3-2zM8 8h8M8 12h8M8 16h5', '#e3f1f3'],
+      ['audit', 'Compliance and audit', 'Late bookings, cost rates and the accruals for the year end', 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10M9 12l2 2 4-4', '#f0f1f3']
+    ];
+    const CHART = { bars: 'M3 3v18h18M7 16V9M12 16V5M17 16v-4', line: 'M3 3v18h18M7 14l4-4 4 4 5-6', table: 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18' };
+    const STATE_INK = {
+      good: [['On track', 'Within', 'Approved', 'Paid', 'Booked', 'Done', 'Planned'], '#e7f3ea', '#1e6b2a'],
+      warn: [['Tight', 'At risk', 'Pending', 'Due', 'Watch', 'Partly paid', 'In review', 'To book', 'Needs clarification'], '#fff4de', '#7a4f00'],
+      bad: [['Over budget', 'Over tolerance', 'Overdue', 'Rejected', 'Late'], '#fcedec', '#a30000']
+    };
+    const badge = (s) => {
+      const hit = Object.values(STATE_INK).find(([words]) => words.includes(s)) || [[], '#f0f1f3', '#3d4047'];
+      return 'display: inline-flex; padding: 1px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; background: ' + hit[1] + '; color: ' + hit[2];
+    };
+    const one = (n) => (Math.round(n * 10) / 10).toLocaleString('en-GB', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const FMT = {
+      k: (n) => (n < 0 ? '−' : '') + '€ ' + one(Math.abs(n)) + 'k',
+      dk: (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + '€ ' + one(Math.abs(n)) + 'k',
+      eur: (n) => '€ ' + Math.round(n).toLocaleString('en-GB'),
+      pct: (n) => n + ' %',
+      dpct: (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + one(Math.abs(n)) + ' %',
+      h: (n) => n.toLocaleString('en-GB') + ' h',
+      x: (n) => n.toFixed(2),
+      n: (n) => String(n),
+      t: (s) => s,
+      st: (s) => s
+    };
+    const SUMS = ['k', 'dk', 'eur', 'h'];
+    // Costs per month (July, August, September) per budget holder: [labour, other costs] in euros.
+    const perMonth = {
+      '#1': [[93300, 5300], [90100, 3900], [105500, 6800]],
+      '#21': [[72000, 10000], [78500, 8400], [80400, 12700]], '#22': [[20100, 2900], [19200, 1800], [19400, 3100]],
+      NRL: [[18200, 2100], [16400, 1900], [21800, 3600]], NN: [[22100, 9400], [19800, 6200], [16600, 7900]], WK: [[9800, 400], [10400, 0], [12600, 900]], BF: [[6200, 0], [7100, 300], [8900, 600]], PLT: [[1800, 0], [900, 0], [2100, 600]]
+    };
+    // Invoices per customer, the same as the invoices widget on Dashboards: [customer, project, invoiced, paid, open, overdue, state].
+    const INVOICE_ROWS = [['Ville de Lyon', 'Northwind rollout Lyon', 52, 37.8, 14.2, 0, 'Partly paid'], ['Netzausbau Nord GmbH', 'Netzausbau Nord', 61, 39, 22, 8.4, 'Overdue'], ['Stadt Kiel', 'Website relaunch Kiel', 30, 23.5, 6.5, 0, 'Due'],
+      ['Land Schleswig-Holstein', 'Citizen portal Flensburg', 18, 13.9, 4.1, 2.6, 'Overdue'], ['Kassel training fund', 'Project lead training Kassel', 5, 5, 0, 0, 'Paid']];
+    // Red marks what is bad: a bar past its budget-like mark, a deviation or gap above zero, a left or margin below zero.
+    const OVER_BAD = ['Budget', 'Budget or share', 'Estimate', 'Committed', 'Done'];
+    const UP_BAD = ['Deviation', 'Gap'], DOWN_BAD = ['Left', 'Margin', 'Net'];
+    // view: [id, cat, chart icon, name, desc, scope, owner, last run, schedule, period, group by,
+    //        cols [[label, fmt]], rows [[name, sub, ...values]], bar column, mark column (or -1), bar label, mark label,
+    //        foot ('sum', an array of values, or null), kpis [[label, value, sub, colour]], note]
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
+    const PEOPLE = ['Olivia Brandt', 'Tom Achterberg', 'Priya Raman', 'Lars Jensen', 'Jana Köhler', 'Henrik Vogel', 'Bernd Krüger', 'Petra Lange', 'Anke Petersen', 'Jens Hansen', 'Maren Clausen', 'Sven Möller'];
+    const kOf = (n) => Math.round(n / 100) / 10;
+    const held = (id) => holders.find((h) => h.id === id);
+    const pm = (id) => perMonth[id];
+    const R = [];
+    const add = (...a) => R.push(a);
+    // Budgets and forecasts
+    add('budgets', 'bars', 'Costs per month, by budget', 'Lean and fixed budgets, labour and other costs', 'All budgets', 'Olivia Brandt', 'Today, 08:00', 'Monthly, 1st', 'July to September 2026', 'Budget holder',
+      [['July', 'eur'], ['August', 'eur'], ['September', 'eur'], ['Labour', 'eur'], ['Other costs', 'eur'], ['Total', 'eur']],
+      Object.keys(perMonth).map((p) => { const m = pm(p), r = held(p), lab = m.reduce((s, [a]) => s + a, 0), all = m.reduce((s, [a, b]) => s + a + b, 0); return [r.name, r.funding + ' · ' + r.sub.split(' · ')[0], m[0][0] + m[0][1], m[1][0] + m[1][1], m[2][0] + m[2][1], lab, all - lab, all]; }),
+      5, -1, 'Total for the quarter', '', 'sum', null, 'Labour is hours at each person\'s cost rate; other costs are materials, travel and licences. Team hours are charged to the budget the work belongs to.');
+    add('budgets', 'bars', 'Forecast against budget', 'Every budget holder, forecast at the end against its budget', 'All budgets', 'Finance team', 'Mon 5 Oct', 'Weekly, Monday', 'Forecast of 5 October', 'Budget holder',
+      [['Budget', 'k'], ['Spent', 'k'], ['Forecast', 'k'], ['Left', 'dk'], ['State', 'st']],
+      holders.map((r) => [r.name, r.funding + ' · ' + r.sub.split(' · ')[0], kOf(r.budgetN), kOf(r.spentN), kOf(r.forecastN), kOf(r.budgetN - r.forecastN), r.state]),
+      2, 0, 'Forecast', 'Budget', 'sum', null, 'A lean underspend cannot cover a fixed overrun: lean and fixed budgets are settled apart.');
+    add('budgets', 'bars', 'Budget by funding type', 'Lean budgets against fixed budgets, and the projects we deliver for customers', 'All budgets', 'Anke Petersen', 'Mon 5 Oct', 'Every PI', 'Year 2026', 'Funding type',
+      [['Budget', 'k'], ['Spent', 'k'], ['Forecast', 'k'], ['Left', 'dk'], ['Spent', 'pct']],
+      budgetGroups.map((g) => { const top = g.rows.filter((r) => r.level === 0), s = (f) => top.reduce((a, r) => a + r[f], 0); return [g.title.split(' · ')[0], top.length + ' budget holders', kOf(s('budgetN')), kOf(s('spentN')), kOf(s('forecastN')), kOf(s('budgetN') - s('forecastN')), Math.round(s('spentN') / s('budgetN') * 100)]; }),
+      2, 0, 'Forecast', 'Budget', 'sum', null, 'The lean budget is set per year for the portfolio and split per train at the portfolio sync; fixed budgets per program or project at its gate.');
+    add('budgets', 'table', 'Budget changes', 'Change requests on budgets and the decisions taken on them', 'All budgets', 'Finance team', 'Today, 08:00', 'Weekly, Monday', 'September and October 2026', 'Change',
+      [['Decided on', 't'], ['Change', 'dk'], ['Decided by', 't'], ['State', 'st']],
+      [['CR-15 More scanning capacity', 'Records archive migration · Scanning and indexing', 'Gate, 30 Nov', 21, 'Steering committee', 'Pending'],
+        ['CR-11 Network hardware price rise', 'Data centre move Kiel · Network migration', '14 Oct', 12, 'Program board', 'Approved'],
+        ['CR-10 Licences moved to 2027', 'Data centre move Kiel · Server migration Kiel', '1 Oct', -18, 'Project board', 'Approved'],
+        ['LB-3 Larger share for Grid ART', 'Grid and infrastructure · lean budget', '28 Sep', 40, 'Portfolio sync', 'Approved'],
+        ['CR-9 A second trainer', 'Project lead training Kassel', '22 Sep', 3, 'Olivia Brandt', 'Rejected'],
+        ['CR-8 Extra acceptance week', 'Northwind rollout Lyon', '9 Sep', 8, 'Steering committee', 'Approved']],
+      1, -1, 'Change, more or less', '', 'sum', [{ label: 'Approved this quarter', value: '+€ 42.0k', sub: '4 changes, 1 a decrease', ink: '#1b1c1d' }, { label: 'Pending', value: '+€ 21.0k', sub: 'CR-12, decided at the gate of 30 November', ink: '#7a4f00' }, { label: 'Rejected', value: '1', sub: 'CR-9, a second trainer for Kassel', ink: '#1b1c1d' }], 'A fixed budget changes only by a decision of its board; a lean budget only at the portfolio sync.');
+    add('budgets', 'bars', 'Tolerances, fixed budgets', 'How far each forecast is from its budget, against the tolerance its board set', 'Programs and projects', 'Bernd Krüger', 'Thu 1 Oct', 'Monthly, 1st', 'Forecast of 1 October', 'Program or project',
+      [['Budget', 'k'], ['Forecast', 'k'], ['Deviation', 'dpct'], ['Tolerance', 't'], ['State', 'st']],
+      [['Data centre move Kiel', 'Program', 1200, 1170.5, -2.5, '± 10 %', 'Within'], ['Server migration Kiel', 'Project, PRINCE2', 900, 874.5, -2.8, '± 5 %', 'Within'], ['Network migration', 'Project, waterfall', 300, 296, -1.3, '± 5 %', 'Within'],
+        ['Records archive migration', 'Project, PM²', 260, 275, 5.8, '± 5 %', 'Over tolerance'], ['Scanning and indexing', 'Subproject, PM²', 150, 171, 14, '± 10 %', 'Over tolerance'], ['Archive system tender', 'Subproject, waterfall', 110, 104, -5.5, '± 10 %', 'Within'],
+        ['Northwind rollout Lyon', 'Project, PM²-Agile', 120, 118, -1.7, '± 10 %', 'Within'], ['Netzausbau Nord', 'Project, Agifall', 280, 262, -6.4, '± 10 %', 'Within'], ['Website relaunch Kiel', 'Project', 64, 70.5, 10.2, '± 10 %', 'Over tolerance']],
+      1, 0, 'Forecast', 'Budget', null, [{ label: 'Over tolerance', value: '3', sub: 'Records archive migration, Scanning and indexing, Website relaunch Kiel', ink: '#a30000' }, { label: 'Largest deviation', value: '+14.0 %', sub: 'Scanning and indexing, tolerance ± 10 %', ink: '#a30000' }, { label: 'Within tolerance', value: '6', sub: 'of 9 programs and projects', ink: '#1e6b2a' }], 'Over tolerance goes to the board as an exception report (PRINCE2) or to the steering committee (PM²).');
+    // Costs and hours
+    add('costs', 'bars', 'Cost per cost type', 'Labour, materials, travel and licences across all budgets', 'All budgets', 'Finance team', 'Thu 1 Oct', 'Every quarter', 'July to September 2026', 'Cost type',
+      [['Spent', 'k'], ['Share', 'pct'], ['Last quarter', 'k'], ['Change', 'dpct']],
+      [['Labour', 'Hours at cost rates', 753.2, 89, 701, 7.4], ['Materials', 'Hardware and scanning', 58.4, 7, 61.2, -4.6], ['Travel', 'Lyon, Kiel and the districts', 21.7, 3, 18.9, 14.8], ['Licences', 'Software and services', 8.7, 1, 8.7, 0]],
+      0, 2, 'This quarter', 'Last quarter', 'sum', null, 'Travel went up with the acceptance tests in Lyon and the field surveys of Netzausbau Nord.');
+    add('costs', 'bars', 'Hours and cost per person', 'Hours booked, the billable part and the cost at each person\'s rate', 'All people', 'Bernd Krüger', 'Thu 1 Oct', 'Monthly, 1st', 'September 2026', 'Person',
+      [['Home team', 't'], ['Hours', 'h'], ['Billable', 'h'], ['Rate', 'eur'], ['Cost', 'eur']],
+      [['Olivia Brandt', 'Product owner, Team Lyon', 'Delivery and projects', 152, 118, 95, 14440], ['Tom Achterberg', 'Scrum master and developer, Team Lyon', 'Platform', 160, 64, 105, 16800], ['Priya Raman', 'Developer, Team Core', 'Platform', 148, 40, 95, 14060],
+        ['Lars Jensen', 'RTE, Identity ART', 'Platform', 156, 22, 110, 17160], ['Jana Köhler', 'Project manager, Netzausbau Nord', 'Field and data', 144, 120, 90, 12960], ['Henrik Vogel', 'UX designer, Team Lyon', 'Web and UX', 136, 96, 90, 12240],
+        ['Bernd Krüger', 'Program manager', 'Management', 120, 0, 120, 14400], ['Petra Lange', 'Project manager, PM²', 'Delivery and projects', 140, 0, 100, 14000]],
+      4, -1, 'Cost', '', 'sum', null, 'Rates and costs per person are visible to managers and the finance team only.');
+    add('costs', 'table', 'Missing timesheets', 'Weeks without a booked timesheet, and the hours that are likely missing', 'All people', 'Finance team', 'Today, 08:00', 'Weekly, Monday', 'Weeks 40 and 41', 'Person',
+      [['Weeks open', 't'], ['Hours missing', 'h'], ['Charged to', 't'], ['State', 'st']],
+      [['Lars Jensen', 'Platform', 'Week 40 and 41', 22, 'Team Identity', 'Overdue'], ['Sven Möller', 'External', 'Week 41', 12, 'Network migration', 'Due'], ['Henrik Vogel', 'Web and UX', 'Week 41', 8, 'Team Lyon', 'Due'], ['Priya Raman', 'Platform', 'Week 41', 4, 'Gantt export rewrite', 'Due']],
+      1, -1, 'Hours missing', '', 'sum', null, 'Timesheets close on Monday 12:00 for the week before. Late hours make the month report of 1 November wrong.');
+    add('costs', 'bars', 'Suppliers and contracts', 'What we committed to suppliers, what they invoiced and what is left', 'All budgets', 'Petra Lange', 'Mon 5 Oct', 'Monthly, 1st', 'Contracts open on 5 October', 'Supplier',
+      [['Committed', 'k'], ['Invoiced', 'k'], ['Left', 'k'], ['State', 'st']],
+      [['Rechenzentrum Süd', 'Hosting during the move · Server migration Kiel', 210, 70, 140, 'On track'], ['Kiel Netzwerk AG', 'Network hardware · Network migration', 180, 94, 86, 'On track'], ['DataScan Nord', 'Scanning · Scanning and indexing', 96, 61, 35, 'Watch'],
+        ['Nextcloud GmbH', 'File storage and mail · Digital workplace', 48, 36, 12, 'On track'], ['Lyon IT Services', 'Local support · Northwind rollout Lyon', 22, 18, 4, 'Tight']],
+      1, 0, 'Invoiced', 'Committed', 'sum', null, 'DataScan Nord invoices per scanned box; at this pace the contract runs out before the archive is done.');
+    // Earned value and progress
+    add('ev', 'line', 'Earned value, Data centre move Kiel', 'SPI and CPI of the program and its projects', 'Data centre move Kiel', 'Bernd Krüger', 'Thu 1 Oct', 'Monthly, 1st', 'To the end of September', 'Project',
+      [['Planned value', 'k'], ['Earned value', 'k'], ['Actual cost', 'k'], ['SPI', 'x'], ['CPI', 'x'], ['Estimate at end', 'k']],
+      [['Data centre move Kiel', 'Program, budget € 1,200k', 436.7, 421.6, 412, 0.97, 1.02, 1171], ['Server migration Kiel', 'Project, PRINCE2, budget € 900k', 300, 282.2, 274, 0.94, 1.03, 874.5], ['Network migration', 'Project, waterfall, budget € 300k', 136.7, 139.4, 138, 1.02, 1.01, 297]],
+      1, 0, 'Earned value', 'Planned value', null, [{ label: 'SPI', value: '0.97', sub: 'a little behind plan', ink: '#7a4f00' }, { label: 'CPI', value: '1.02', sub: 'on cost', ink: '#1e6b2a' }, { label: 'Estimate at end', value: '€ 1,171k', sub: '€ 29k under the budget', ink: '#1b1c1d' }], 'Server migration Kiel is behind (SPI 0.94): stage 3 waits for the hosting contract. Cost is under control.');
+    add('ev', 'line', 'Earned value, Records archive migration', 'SPI and CPI of the PM² project and its subprojects', 'Records archive migration', 'Petra Lange', 'Thu 1 Oct', 'Monthly, 1st', 'To the end of September', 'Project',
+      [['Planned value', 'k'], ['Earned value', 'k'], ['Actual cost', 'k'], ['SPI', 'x'], ['CPI', 'x'], ['Estimate at end', 'k']],
+      [['Records archive migration', 'Project, PM², budget € 260k', 89.6, 84.5, 88.5, 0.94, 0.95, 273.7], ['Scanning and indexing', 'Subproject, budget € 150k', 50.9, 45.8, 52, 0.9, 0.88, 170.5], ['Archive system tender', 'Subproject, budget € 110k', 38.7, 38.7, 36.5, 1, 1.06, 103.8]],
+      1, 0, 'Earned value', 'Planned value', null, [{ label: 'SPI', value: '0.94', sub: 'behind plan', ink: '#7a4f00' }, { label: 'CPI', value: '0.95', sub: 'spends faster than it delivers', ink: '#a30000' }, { label: 'Estimate at end', value: '€ 273.7k', sub: '€ 13.7k over the budget', ink: '#a30000' }], 'Scanning and indexing drives the overrun. The steering committee decides on CR-12 at the gate of 30 November.');
+    add('ev', 'bars', 'Progress against spend', 'How much of the work is done against how much of the budget is spent', 'Projects with a fixed budget', 'Olivia Brandt', 'Mon 5 Oct', 'Weekly, Monday', 'On 5 October', 'Project',
+      [['Done', 'pct'], ['Spent', 'pct'], ['Gap', 'dpct'], ['State', 'st']],
+      [['Northwind rollout Lyon', 'PM²-Agile · Team Lyon', 62, 62, 0, 'On track'], ['Netzausbau Nord', 'Agifall', 35, 31, -4, 'On track'], ['Server migration Kiel', 'PRINCE2', 34, 30, -4, 'On track'],
+        ['Scanning and indexing', 'PM² subproject', 30, 35, 5, 'At risk'], ['Archive system tender', 'Waterfall subproject', 50, 33, -17, 'On track'], ['Project lead training Kassel', 'Internal', 10, 35, 25, 'Over budget']],
+      1, 0, 'Spent', 'Done', null, null, 'A positive gap means money goes out faster than work gets done. Kassel spent on trainers before the quote was clear.');
+    // Lean and agile
+    add('lean', 'bars', 'Lean budget per train', 'The portfolio lean budget, and each release train against its guardrail', 'Digital Schleswig-Holstein', 'Anke Petersen', 'Mon 5 Oct', 'Every PI', 'Year 2026', 'Portfolio and train',
+      [['Budget or share', 'k'], ['Spent', 'k'], ['Forecast', 'k'], ['Used', 'pct']],
+      rows.filter((r) => r.group === 'lean' && r.level < 2).map((r) => [(r.level ? '   ' : '') + r.name, r.sub, kOf(r.budgetN), kOf(r.spentN), kOf(r.forecastN), Math.round(r.spentN / r.budgetN * 100)]),
+      2, 0, 'Forecast', 'Budget or share', null, [{ label: 'Lean budget', value: '€ 829.0k', sub: 'Digital Schleswig-Holstein, 3 train guardrails', ink: '#1b1c1d' }, { label: 'Spent', value: '€ 404.6k', sub: '49 % of the lean budget', ink: '#1b1c1d' }, { label: 'Forecast', value: '€ 794.0k', sub: '€ 35.0k left at the end of the year', ink: '#1e6b2a' }],'A train\'s share is a guardrail, not a project budget. Scrum teams have no budget: they spend from the share of their train.');
+    add('lean', 'bars', 'Team cost per sprint', 'Hours of each Scrum team at its members\' rates, and what a story point costs', 'All release trains', 'Tom Achterberg', 'Fri 9 Oct', 'Every sprint', 'Sprints 19 to 21', 'Scrum team',
+      [['Sprint 19', 'k'], ['Sprint 20', 'k'], ['Sprint 21', 'k'], ['Velocity', 'n'], ['Per point', 'eur']],
+      [['Team Lyon', 'Workplace ART', 9.4, 9.8, 9.6, 21, 457], ['Team Core', 'Workplace ART', 18.2, 18.6, 18.4, 24, 767], ['Team Identity', 'Identity ART', 11.3, 11.6, 11.4, 18, 633], ['Team Flensburg', 'Citizen ART', 6.2, 6.4, 6.3, 16, 394], ['Team Field', 'Grid ART', 10.1, 10.3, 10.2, 20, 510]],
+      2, -1, 'Sprint 21', '', null, null, 'Team Kiel and Team GIS work in Kanban, without sprints: their cost is in Costs per month. Do not compare cost per point between teams, points are each team\'s own.');
+    add('lean', 'bars', 'Cost per feature, PI 26.4', 'Features of the program increment, their size and what they cost so far', 'Workplace and Identity ART', 'Olivia Brandt', 'Fri 9 Oct', 'Every sprint', 'PI 26.4, iterations 1 and 2', 'Feature',
+      [['Points', 'n'], ['Cost so far', 'k'], ['Per point', 'eur'], ['Status', 'st']],
+      [['#58390 SSO through Keycloak', 'Workplace ART · epic E-19', 13, 9.9, 762, 'In development'], ['F-81 District realms', 'Identity ART · epic E-19', 13, 8.2, 631, 'In development'], ['#58412 Project folders on rollout', 'Workplace ART · epic E-19', 8, 6.1, 763, 'In review'],
+        ['F-82 Federated sign-on, north', 'Identity ART · epic E-24', 8, 3.4, 425, 'In development'], ['#58502 Mail archive', 'Workplace ART · epic E-22', 5, 0.8, 160, 'New'], ['F-85 Audit log format', 'Workplace ART · epic E-24', 5, 0, 0, 'Needs clarification']],
+      1, -1, 'Cost so far', '', 'sum', null, 'Cost per feature is the hours booked on the feature and its stories, at the members\' rates.');
+    add('lean', 'bars', 'Epic spend against the lean business case', 'Each epic\'s spend and forecast against the estimate in its lean business case', 'Digital workplace', 'Anke Petersen', 'Mon 5 Oct', 'Every PI', 'Since each epic started', 'Epic',
+      [['Estimate', 'k'], ['Spent', 'k'], ['Forecast', 'k'], ['State', 'st']],
+      [['E-19 One sign-on and project folders', 'Capabilities C-4 and C-5', 120, 74, 128, 'Over budget'], ['E-24 Federated sign-on for the districts', 'Capabilities C-6 and C-7', 150, 22, 141, 'On track'], ['E-22 Mail archive linked to work items', 'Capability C-8', 60, 4, 55, 'On track']],
+      2, 0, 'Forecast', 'Estimate', 'sum', null, 'E-19 passes its estimate by € 8k. The epic owner brings it to the portfolio sync: go on, split it or stop.');
+    add('lean', 'bars', 'Capacity allocation, PI 26.4', 'How each release train splits its capacity over the kinds of work', 'All release trains', 'Tom Achterberg', 'Mon 5 Oct', 'Every PI', 'PI 26.4', 'Release train',
+      [['Features', 'pct'], ['Enablers', 'pct'], ['Maintenance', 'pct'], ['Defects', 'pct']],
+      [['Workplace ART', 'Digital workplace', 55, 20, 15, 10], ['Identity ART', 'Digital workplace', 45, 35, 10, 10], ['Citizen ART', 'Citizen services', 60, 10, 20, 10], ['Grid ART', 'Grid and infrastructure', 50, 15, 25, 10]],
+      0, -1, 'Features', '', null, null, 'The guideline is at least half for features. Identity ART spends more on enablers this PI to build the district realms.');
+    // Invoicing and income
+    add('income', 'bars', 'Invoiceable hours, Lyon', 'Hours to invoice to Ville de Lyon, month by month', 'Northwind rollout Lyon', 'Tom Achterberg', '30 Sep', 'Monthly, last day', 'July to October 2026', 'Month',
+      [['Booked', 'h'], ['Billable', 'h'], ['Rate', 'eur'], ['Amount', 'eur'], ['State', 'st']],
+      [['July', 'Invoice 2026-071', 198, 180, 95, 17100, 'Paid'], ['August', 'Invoice 2026-084', 172, 157, 95, 14915, 'Paid'], ['September', 'Invoice 2026-097', 231, 210, 95, 19950, 'Partly paid'], ['October', 'To 12 October', 96, 88, 95, 8360, 'To book']],
+      4, -1, 'Amount', '', 'sum', null, 'Hours of Team Lyon on the rollout are billable at the contract rate; internal meetings are not.');
+    add('income', 'bars', 'Invoices and receivables', 'What we invoiced to each customer, what is paid and what is overdue', 'Customer projects', 'Finance team', 'Today, 08:00', 'Weekly, Monday', 'Year 2026', 'Customer',
+      [['Invoiced', 'k'], ['Paid', 'k'], ['Open', 'k'], ['Overdue', 'k'], ['State', 'st']],
+      INVOICE_ROWS,
+      0, -1, 'Invoiced', '', 'sum', null, 'Netzausbau Nord GmbH and Land Schleswig-Holstein have invoices over 30 days. The project manager is asked first, then the finance team sends a reminder.');
+    add('income', 'bars', 'Margin per customer project', 'Contract value against the cost forecast of each customer project', 'Customer projects', 'Olivia Brandt', 'Mon 5 Oct', 'Monthly, 1st', 'Forecast of 5 October', 'Project',
+      [['Contract', 'k'], ['Cost forecast', 'k'], ['Margin', 'dk'], ['Margin', 'pct'], ['State', 'st']],
+      [['Northwind rollout Lyon', 'Ville de Lyon', 140, 118, 22, 16, 'On track'], ['Netzausbau Nord', 'Netzausbau Nord GmbH', 310, 262, 48, 15, 'On track'], ['Citizen portal Flensburg', 'Land Schleswig-Holstein', 105, 88, 17, 16, 'On track'], ['Website relaunch Kiel', 'Stadt Kiel', 72, 70.5, 1.5, 2, 'At risk']],
+      1, 0, 'Cost forecast', 'Contract', 'sum', null, 'Website relaunch Kiel is close to no margin: its forecast passes its budget. Agree a change with Stadt Kiel before more scope comes in.');
+    add('income', 'line', 'Cash flow next quarter', 'Expected costs going out and invoices coming in, month by month', 'All budgets', 'Finance team', 'Thu 1 Oct', 'Monthly, 1st', 'October to December 2026', 'Month',
+      [['Costs out', 'k'], ['Income in', 'k'], ['Net', 'dk']],
+      [['October', 'Forecast', 312, 64, -248], ['November', 'Forecast, Lyon phase 2 invoice', 318, 58, -260], ['December', 'Forecast, year-end invoices', 305, 81, -224]],
+      0, 1, 'Costs out', 'Income in', 'sum', null, 'Most costs are internal and paid from the lean and fixed budgets; income comes only from the customer projects.');
+    // Compliance and audit
+    add('audit', 'table', 'Bookings after period close', 'Hours booked or changed after September was closed', 'All projects', 'Finance team', 'Today, 08:00', 'Monthly, 5th', 'Closed month September 2026', 'Booking',
+      [['Booked on', 't'], ['Hours', 'h'], ['Booked by', 't'], ['State', 'st']],
+      [['#61199 Map export misses the cable layer', 'Netzausbau Nord', '2 Oct', 6, 'Priya Raman', 'Approved'], ['#58390 SSO through Keycloak', 'Workplace ART', '5 Oct', 3, 'Lars Jensen', 'Pending'], ['Program management', 'Data centre move Kiel', '1 Oct', 4, 'Bernd Krüger', 'Approved'], ['#58502 Mail archive', 'OpenProject core', '8 Oct', 2, 'Priya Raman', 'Rejected']],
+      1, -1, 'Hours', '', 'sum', null, 'A late booking needs the approval of the budget holder; it then counts in the month it was booked in.');
+    add('audit', 'bars', 'Cost rates per role', 'The internal cost rate and the customer rate of each role', 'All people', 'Bernd Krüger', '1 Jan', 'Yearly, 1 January', 'Rates for 2026', 'Role',
+      [['Cost rate', 'eur'], ['Customer rate', 'eur'], ['Valid from', 't'], ['People', 'n']],
+      [['Program manager', 'Management', 120, 150, '1 Jan 2026', 1], ['Architect', 'Platform', 110, 135, '1 Jan 2026', 2], ['Project manager', 'Delivery and projects', 100, 125, '1 Jan 2026', 3], ['Developer', 'Platform', 95, 115, '1 Jan 2026', 4], ['Product owner', 'Delivery and projects', 95, 115, '1 Jan 2026', 2], ['UX designer', 'Web and UX', 90, 110, '1 Jan 2026', 1], ['Field engineer', 'Field and data', 90, 105, '1 Jan 2026', 2]],
+      1, 0, 'Customer rate', 'Cost rate', null, [{ label: 'Roles', value: '7', sub: '15 people with a rate', ink: '#1b1c1d' }, { label: 'Customer rate above cost', value: '22 %', sub: 'on average, from 17 % to 25 %', ink: '#1b1c1d' }, { label: 'Next review', value: '1 Jan 2027', sub: 'rates are set once a year', ink: '#1b1c1d' }],'Cost rates set the labour cost on every budget; customer rates are used for invoices only.');
+    add('audit', 'bars', 'Year-end accruals 2026', 'Work done or ordered this year that will be invoiced next year', 'All budgets', 'Finance team', 'Thu 1 Oct', 'Monthly, from October', 'Forecast for 31 December', 'Budget holder',
+      [['Done, not invoiced', 'k'], ['Ordered, not delivered', 'k'], ['To accrue', 'k'], ['State', 'st']],
+      [['Data centre move Kiel', 'Rechenzentrum Süd, Kiel Netzwerk AG', 38, 116, 154, 'To book'], ['Records archive migration', 'DataScan Nord', 12, 35, 47, 'To book'], ['Netzausbau Nord', 'Field survey subcontractors', 8.4, 14, 22.4, 'To book'], ['Digital workplace', 'Nextcloud GmbH', 0, 12, 12, 'Booked']],
+      2, -1, 'To accrue', '', 'sum', null, 'Accruals are booked on 31 December so the costs land in 2026, the year the work was done.');
+    // Visibility: a public report is seen by everyone with access to Finances; a private one only by its owner, until
+    // the owner shares it. Reports with rates, margins or names of people are private.
+    const PRIVATE = ['R-7', 'R-8', 'R-12', 'R-16', 'R-20', 'R-23'];
+    const VIS = {
+      public: ['Public', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20', '#e7f3ea', '#1e6b2a', 'Everyone with access to Finances sees this report'],
+      private: ['Private', 'M19 11H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2M7 11V7a5 5 0 0 1 10 0v4', '#f0f1f3', '#3d4047', 'Only the owner sees this report until it is shared']
+    };
+    const visOf = (id) => PRIVATE.includes(id) ? 'private' : 'public';
+    const repRows = R.map(([cat, chart, name, desc, scope, owner, run, schedule], i) => {
+      const id = 'R-' + (i + 1), person = PEOPLE.includes(owner), v = VIS[visOf(id)];
+      return {
+        id, n: i + 1, cat, visKey: visOf(id), vis: v[0], visIcon: v[1], visHelp: v[4],
+        visStyle: 'display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 10px; font-size: 13px; font-weight: 600; background: ' + v[2] + '; color: ' + v[3], chart: CHART[chart], name, desc, scope, owner, run, schedule, initials: ini(owner), search: [id, name, desc, scope, owner].join(' ').toLowerCase(),
+        runSort: run === 'Today, 08:00' ? '2026-10-12' : '', avatar: person ? 'flex: none; width: 24px; height: 24px; border-radius: 12px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700' : 'display: none'
+      };
+    });
+    const repGroups = REP_CATS.map(([key, label, note, icon, tint]) => { const g = repRows.filter((r) => r.cat === key); return { key, label, note, icon, tint, rows: g, count: g.length }; });
+    const repCats = [{ key: 'all', label: 'All', count: repRows.length, pressed: 'true' }].concat(REP_CATS.map(([key, label]) => ({ key, label, count: repRows.filter((r) => r.cat === key).length, pressed: 'false' })));
+    const reportCols = ['ID', 'Report', 'Scope', 'Owner', 'Visibility', 'Last run', 'Schedule'].map((label) => ({ label }));
+    // Dashboards: finance dashboards to switch between, public (everyone with access to Finances) or private (only the
+    // owner). [group, name, meta, visibility, starred]; templates have no visibility.
+    const DASH = [
+      ['yours', 'Finance overview', 'Olivia Brandt · 11 widgets', 'public', true], ['yours', 'My budgets', 'Olivia Brandt · 6 widgets', 'private', true],
+      ['yours', 'Northwind rollout Lyon, costs and invoices', 'Olivia Brandt · 5 widgets', 'private'], ['yours', 'Margins of customer projects', 'Olivia Brandt · 4 widgets', 'private'],
+      ['shared', 'Lean budget and guardrails', 'Anke Petersen · 7 widgets', 'public', true], ['shared', 'Data centre move Kiel, earned value', 'Bernd Krüger · 6 widgets', 'public'],
+      ['shared', 'Records archive migration, tolerances', 'Petra Lange · 5 widgets', 'public'], ['shared', 'Cash flow and invoices', 'Finance team · 8 widgets', 'public'],
+      ['shared', 'Team cost per sprint', 'Tom Achterberg · 5 widgets', 'public'], ['shared', 'Year-end close 2026', 'Finance team · 6 widgets', 'public'],
+      ['templates', 'Program finances', 'Earned value, tolerances, budget changes'], ['templates', 'Lean portfolio budget', 'Lean budget, guardrails, shares, team cost'], ['templates', 'Customer project', 'Invoices, margin, hours to invoice']
+    ];
+    const DVIS = { public: ['Public', VIS.public[1], '#e7f3ea', '#1e6b2a', 'Everyone with access to Finances sees it'], private: ['Private', VIS.private[1], '#f0f1f3', '#3d4047', 'Only you see it'] };
+    const dchip = (v) => v ? 'display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 8px; border-radius: 9px; font-size: 11px; font-weight: 700; background: ' + DVIS[v][2] + '; color: ' + DVIS[v][3] : 'display: none';
+    const OPEN = 'Finance overview';
+    const dashItem = (key) => ([, name, meta, vis, star]) => ({
+      name, meta, vis: vis || '', text: (name + ' ' + meta).toLowerCase(), on: name === OPEN && key !== 'starred' ? 'true' : 'false',
+      starStyle: star || key === 'starred' ? 'flex: none' : 'display: none', visLabel: vis ? DVIS[vis][0] : '', visIcon: vis ? DVIS[vis][1] : '', visHelp: vis ? DVIS[vis][4] : '', visStyle: dchip(vis)
+    });
+    const dashGroups = [['starred', 'Starred'], ['yours', 'Yours'], ['shared', 'Shared with you'], ['templates', 'Templates']].map(([key, title]) => {
+      const rows = key === 'starred' ? DASH.filter((d) => d[4]) : DASH.filter((d) => d[0] === key);
+      const items = rows.map(dashItem(key));
+      return { key, title, items, count: items.length };
+    });
+    const real = DASH.filter((d) => d[0] !== 'templates');
+    const dashCount = real.length;
+    const dashVis = [['all', 'All', '', real.length], ['public', 'Public', VIS.public[1], real.filter((d) => d[3] === 'public').length], ['private', 'Private', VIS.private[1], real.filter((d) => d[3] === 'private').length]]
+      .map(([key, label, icon, count]) => ({ key, label, icon, count, pressed: key === 'all' ? 'true' : 'false', iconStyle: icon ? 'flex: none' : 'display: none' }));
+    const openRow = DASH.find((d) => d[1] === OPEN);
+    const dashOpen = { name: OPEN, meta: openRow[2], visLabel: DVIS[openRow[3]][0], visStyle: dchip(openRow[3]).replace('font-size: 11px', 'font-size: 12px') };
+    const repVis = [['all', 'All', '', repRows.length], ['public', 'Public', VIS.public[1], repRows.filter((r) => r.visKey === 'public').length], ['private', 'Private', VIS.private[1], repRows.filter((r) => r.visKey === 'private').length]]
+      .map(([key, label, icon, count]) => ({ key, label, icon, count, pressed: key === 'all' ? 'true' : 'false', iconStyle: icon ? '' : 'display: none' }));
+    const cellStyle = (f) => 'padding: 10px 16px; white-space: nowrap; text-align: ' + (f === 't' || f === 'st' ? 'left' : 'right');
+    const reportViews = R.map(([cat, , name, desc, scope, owner, run, schedule, period, group, cols, data, bar, mark, barLabel, markLabel, foot, kpis, note], i) => {
+      const id = 'R-' + (i + 1);
+      const fmts = cols.map(([, f]) => f);
+      const max = Math.max(...data.map((r) => Math.max(Math.abs(r[2 + bar]), mark < 0 ? 0 : Math.abs(r[2 + mark])))) || 1;
+      const bars = data.map((r) => {
+        const v = r[2 + bar], m = mark < 0 ? null : r[2 + mark], over = m !== null && v > m && OVER_BAD.includes(markLabel);
+        return {
+          name: r[0].trim(), value: FMT[fmts[bar]](v),
+          barStyle: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 7px; width: ' + (Math.abs(v) / max * 100) + '%; background: ' + (v < 0 ? '#828a95' : over ? '#ab0000' : '#3669a5'),
+          markStyle: m === null ? 'display: none' : 'position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1b1c1d; left: calc(' + (Math.abs(m) / max * 100) + '% - 1px)'
+        };
+      });
+      const rowsOut = data.map((r) => ({
+        name: r[0].trim(), sub: r[1],
+        cells: r.slice(2).map((v, j) => ({ v: FMT[fmts[j]](v), sort: typeof v === 'number' ? v : v, style: cellStyle(fmts[j]) + (j === bar ? '; font-weight: 600' : '') + ((UP_BAD.includes(cols[j][0]) && v > 0) || (DOWN_BAD.includes(cols[j][0]) && v < 0) ? '; color: #a30000; font-weight: 600' : ''), badge: fmts[j] === 'st' ? badge(v) : '' }))
+      }));
+      const sums = fmts.map((f, j) => SUMS.includes(f) ? data.reduce((s, r) => s + r[2 + j], 0) : null);
+      const footCells = foot === 'sum' ? fmts.map((f, j) => ({ v: sums[j] === null ? '' : FMT[f](f === 'eur' || f === 'h' ? Math.round(sums[j]) : Math.round(sums[j] * 10) / 10), style: cellStyle(f) + '; font-weight: 700' })) : fmts.map(() => ({ v: '', style: '' }));
+      // Three figures: given for the report, or the total of the bar column, the largest row and the row count.
+      const top = data.slice().sort((a, b) => Math.abs(b[2 + bar]) - Math.abs(a[2 + bar]))[0];
+      const autoKpis = [
+        sums[bar] !== null ? { label: 'Total ' + cols[bar][0].toLowerCase(), value: FMT[fmts[bar]](fmts[bar] === 'eur' || fmts[bar] === 'h' ? Math.round(sums[bar]) : Math.round(sums[bar] * 10) / 10), sub: data.length + ' ' + group.toLowerCase() + (data.length === 1 ? '' : 's'), ink: '#1b1c1d' } : { label: group + 's', value: String(data.length), sub: 'in this report', ink: '#1b1c1d' },
+        { label: 'Largest', value: FMT[fmts[bar]](top[2 + bar]), sub: top[0].trim(), ink: '#1b1c1d' },
+        (() => { const st = fmts.indexOf('st'); if (st < 0) return { label: 'Period', value: period.split(',')[0], sub: 'as run ' + run, ink: '#1b1c1d' }; const bad = data.filter((r) => badge(r[2 + st]).includes('#a30000')); const warn = data.filter((r) => badge(r[2 + st]).includes('#7a4f00')); return { label: 'Need attention', value: String(bad.length + warn.length), sub: bad.length + ' red, ' + warn.length + ' amber', ink: bad.length ? '#a30000' : warn.length ? '#7a4f00' : '#1e6b2a' }; })()
+      ];
+      return {
+        id, name, desc, note, catLabel: REP_CATS.find(([k]) => k === cat)[1],
+        meta: [['Scope', scope], ['Period', period], ['Grouped by', group], ['Owner', owner], ['Visibility', VIS[visOf(id)][0] + (visOf(id) === 'private' ? ', only ' + owner : ', everyone in Finances')], ['Last run', run], ['Schedule', schedule]].map(([label, value]) => ({ label, value })),
+        kpis: (kpis || autoKpis).map((t) => ({ ...t, valueStyle: 'font-size: 26px; font-weight: 700; line-height: 1.2; color: ' + t.ink })),
+        chartTitle: barLabel + ' by ' + group.toLowerCase(), barLabel, markLabel, markLegend: mark < 0 ? 'display: none' : 'display: inline-flex; align-items: center; gap: 6px',
+        bars, rows: rowsOut,
+        cols: [{ label: group, style: 'padding: 12px 16px; font-weight: 600; white-space: nowrap' }].concat(cols.map(([label, f]) => ({ label, style: 'padding: 12px 16px; font-weight: 600; white-space: nowrap; text-align: ' + (f === 't' || f === 'st' ? 'left' : 'right') }))),
+        foot: footCells, footLabel: foot ? 'Total' : '', footStyle: foot === 'sum' ? 'border-top: 2px solid #d6d9de; background: #fafbfc; font-weight: 700' : 'display: none'
+      };
+    });
+    // Two dashboard widgets drawn here rather than in the helmet script: the lean budgets against the fixed ones (they do
+    // not mix), and the cost of each Scrum team, from the cost-only rows of the budgets table.
+    const kinds = [
+      ['Lean budget, portfolio', holders.filter((r) => r.fund === 'lean'), '#2f9e44', 'Split per value stream; spent by release trains and Scrum teams; no project budget'],
+      ['Fixed budgets, programs and projects', holders.filter((r) => r.fund === 'fixed' && r.group === 'fixed'), '#c98a12', 'Digital Schleswig-Holstein; tolerances per stage or phase'],
+      ['Fixed budgets, customer projects', holders.filter((r) => r.group === 'customer'), '#3669a5', 'Invoiced to the customer']
+    ];
+    const fundMax = Math.max(...kinds.map(([, list]) => list.reduce((s, r) => s + Math.max(r.budgetN, r.forecastN), 0)));
+    const funding = kinds.map(([name, list, color, note]) => {
+      const b = list.reduce((s, r) => s + r.budgetN, 0), sp = list.reduce((s, r) => s + r.spentN, 0), fc = list.reduce((s, r) => s + r.forecastN, 0);
+      return { name, color, note, text: k(sp) + ' spent of ' + k(b) + ', forecast ' + k(fc), spentW: (sp / fundMax * 100) + '%', fcW: (fc / fundMax * 100) + '%' };
+    });
+    const teamRows = rows.filter((r) => r.fund === 'cost');
+    const teamMax = Math.max(...teamRows.map((r) => r.spentN));
+    const teamCost = teamRows.slice().sort((a, b) => b.spentN - a.spentN).map((r) => ({ name: r.name, href: r.href, cost: k(r.spentN), color: r.bg, w: (r.spentN / teamMax * 100) + '%' }));
+    const teamTotal = k(teamRows.reduce((s, r) => s + r.spentN, 0));
+    const teamNote = teamRows.length + ' Scrum teams in 4 release trains';
+    // The widget picker behind the + on Dashboards: finance widgets by category; the eleven already on the dashboard are
+    // shown but cannot be chosen again.
+    const ICON = {
+      burn: 'M3 3v18h18M7 14l4-4 4 3 5-6',
+      health: 'M22 12h-4l-3 9L9 3l-3 9H2',
+      alert: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01',
+      folder: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',
+      log: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+      pie: 'M21.21 15.89A10 10 0 1 1 8 2.83M22 12A10 10 0 0 0 12 2v10z',
+      bars: 'M3 3v18h18M7 16V9M12 16V5M17 16v-4',
+      box: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z',
+      slider: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+      target: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+      flow: 'M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3',
+      gauge: 'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0',
+      invoice: 'M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6M8 13h8M8 17h5',
+      clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',
+      calendar: 'M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM16 2v4M8 2v4M3 10h18',
+      users: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+      euro: 'M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2',
+      report: 'M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6M8 18v-4M12 18v-6M16 18v-2',
+      send: 'M22 2 11 13M22 2l-7 20-4-9-9-4z'
+    };
+    // [category key, label, colour, tint, widgets: [name, description, from page (null: already on the dashboard), icon]]
+    const catalogue = [
+      ['budgets', 'Budgets', '#234a78', '#eaf0f7', [
+        ['Budget burn-up', 'Spent and forecast against a lean or fixed budget', null, 'burn'],
+        ['Budget health', 'Every budget used and forecast, sortable', null, 'health'],
+        ['Budget alerts', 'Budgets whose forecast passes a threshold you set', null, 'alert'],
+        ['Lean and fixed budgets', 'The lean budget against programs and projects', null, 'folder'],
+        ['Guardrails', 'The guardrail of each value stream and how it holds', 'Value stream budgets', 'target'],
+        ['Earned value', 'SPI and CPI of a program and its projects', 'Reports', 'gauge'],
+        ['Budget changes', 'Who changed which budget, and by how much', 'Budgets', 'log']
+      ]],
+      ['costs', 'Costs', '#1d8a99', '#e3f1f3', [
+        ['Costs by type', 'Labour, materials, travel and licences as a donut', null, 'pie'],
+        ['Costs per month', 'Monthly costs, with or without the forecast', null, 'bars'],
+        ['Most expensive work items', 'The work items that cost the most, per budget', null, 'log'],
+        ['Cost per Scrum team', 'What each team costs its lean budget', null, 'users'],
+        ['Cost per activity', 'Development, testing, management and more', 'Budgets', 'bars'],
+        ['Material costs', 'Unit costs booked on work items', 'Budgets', 'box']
+      ]],
+      ['forecast', 'Forecasts', '#6b3fa0', '#f1ecf8', [
+        ['What if', 'Try a rate change, extra hours or a scope cut', null, 'slider'],
+        ['Forecast accuracy', 'How close earlier forecasts came to the result', 'Reports', 'target'],
+        ['Cash flow next quarter', 'Expected costs and income, month by month', 'Reports', 'flow'],
+        ['Run rate', 'What a budget spends per week, and when the money runs out', 'Budgets', 'gauge']
+      ]],
+      ['invoicing', 'Invoicing', '#2e7d5b', '#e7f3ea', [
+        ['Invoicing', 'Paid, overdue and still to invoice, per customer', null, 'invoice'],
+        ['Unbilled hours', 'Logged hours that are not on an invoice yet', 'Hours', 'clock'],
+        ['Invoices due this week', 'Invoices to send or chase before Friday', 'Reports', 'calendar']
+      ]],
+      ['people', 'Time and people', '#c98a12', '#fbf3e3', [
+        ['Labour cost per person', 'Hours times each person\'s rate, for a month or a quarter', null, 'users'],
+        ['Hours by project', 'Logged hours per project, train or team this month', 'Hours', 'clock'],
+        ['Utilisation', 'Allocated hours against capacity, per person', 'Hours', 'gauge'],
+        ['Rates', 'Hourly rates per person and per project', 'Hours', 'euro']
+      ]],
+      ['reports', 'Reports', '#3d4047', '#f0f1f3', [
+        ['Saved report', 'Any saved cost report, kept up to date', 'Reports', 'report'],
+        ['Scheduled exports', 'Reports that are sent out, and to whom', 'Reports', 'send']
+      ]]
+    ];
+    const widgetGroups = catalogue.map(([key, label, color, tint, list]) => ({
+      key, label, color, tint,
+      widgets: list.map(([name, desc, from, icon]) => ({
+        name, desc, icon: ICON[icon], onPage: from ? 'false' : 'true', text: [name, desc, from || '', label].join(' '),
+        from: from ? 'From ' + from : 'On your dashboard', fromInk: from ? '#5e6168' : '#1e6b2a', fromWeight: from ? 400 : 600
+      }))
+    }));
+    const widgetCats = [{ key: 'all', label: 'All', pressed: 'true' }].concat(catalogue.map(([key, label]) => ({ key, label, pressed: 'false' })));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; ";
+    return {
+      funding, teamCost, teamTotal, teamNote,
+      widgetGroups, widgetCats, tiles, budgetGroups, guardrails, budgetNote, total, budgetCols, repGroups, repCats, repVis, reportViews, dashGroups, dashCount, dashVis, dashOpen, reportCols, projectCount: holders.length, reportCount: repRows.length,
+      // Billing for customer projects and commitments (orders not yet invoiced).
+      billing: [['Northwind rollout Lyon', 'Fixed price, 3 milestones', '€ 186k', '€ 112k', '€ 74k', 'Go-live phase 2, 2 Nov: € 56k'], ['Netzausbau Nord', 'Time and material', '€ 120k', '€ 41k', '€ 9.6k', 'October hours, 2 Nov'], ['Website relaunch Kiel', 'Fixed price, 2 milestones', '€ 140k', '€ 70k', '€ 70k', 'Launch, Jan 2027']]
+        .map(([project, contract, value, invoiced, open, next]) => ({ project, contract, value, invoiced, open, next })),
+      commitments: [['PO-2026-118', 'Kieler Rechenzentrum, switches', 'Server migration Kiel', '€ 38.0k', 'On delivery, early Nov'], ['PO-2026-121', 'Scan service Nord, scanning shift', 'Records archive migration', '€ 14.0k', 'Monthly from Dec, if CR-6 is approved'], ['PO-2026-104', 'Nextcloud GmbH, support', 'Digital workplace', '€ 22.5k', 'Quarterly, 1 Jan']]
+        .map(([order, supplier, budget, amount, when]) => ({ order, supplier, budget, amount, when })),
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff',
+      btnCompact: btn.replace('height: 40px', 'height: 32px').replace('padding: 0 14px', 'padding: 0 12px') + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnCompactPrimary: btn.replace('height: 40px', 'height: 32px').replace('padding: 0 14px', 'padding: 0 12px') + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

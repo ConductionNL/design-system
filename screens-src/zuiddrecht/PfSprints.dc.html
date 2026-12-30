@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: sprints of a Scrum team</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-sp-row:hover{background:#fafbfc}
+</style>
+<script src="op-agile.js"></script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: {{ minH }}">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Sprints" project="{{ name }}" kind="Scrum team" count="{{ itemCount }}" links="{{ navLinks }}" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1215px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Sprints</h1>
+              <span style="padding: 2px 10px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 13px; font-weight: 700">{{ name }} · Scrum team</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <a href="{{ backlogHref }}" style="{{ btnSecondary }}">Plan in Backlogs</a>
+              <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New sprint</button>
+            </div>
+          </div>
+          <span style="color: #5e6168">Two-week sprints on the cadence of the Workplace ART: five sprints make PI 26.4, then the innovation and planning sprint. Every sprint ends with a review of what the team built and a retrospective on how it worked.</span>
+        </section>
+
+        <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de">
+          <div role="tablist" data-reorder="sprints" aria-label="Sprint views" style="display: flex; gap: 2px; min-width: max-content">
+            <button type="button" role="tab" class="op-tab" id="tab-sprints" aria-selected="true" aria-controls="panel-sprints" style="{{ tabBtn }}">Sprints<span style="{{ pill }}">{{ sprintCount }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-reviews" aria-selected="false" aria-controls="panel-reviews" style="{{ tabBtn }}">Sprint reviews<span style="{{ pill }}">{{ reviewCount }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-retros" aria-selected="false" aria-controls="panel-retros" style="{{ tabBtn }}">Retrospectives<span style="{{ pill }}">{{ retroCount }}</span></button>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-sprints" data-panel="sprints" aria-labelledby="tab-sprints" style="display: flex; flex-direction: column; gap: 20px">
+          <section aria-labelledby="h-cad" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 id="h-cad" style="{{ h2 }}">PI 26.4, sprint by sprint</h2><span style="font-size: 13px; color: #5e6168">12 October to 8 January</span></div>
+            <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; padding: 0 20px 16px">
+              <sc-for list="{{ cadence }}" as="c" hint-placeholder-count="6">
+                <div style="{{ c.box }}">
+                  <span style="display: flex; justify-content: space-between; gap: 6px; font-size: 12px; font-weight: 700; color: {{ c.ink }}"><span>{{ c.name }}</span><span>{{ c.iteration }}</span></span>
+                  <span style="font-size: 12px; color: #5e6168">{{ c.dates }}</span>
+                  <span style="font-size: 13px; line-height: 1.3; color: #1b1c1d">{{ c.goal }}</span>
+                  <span style="margin-top: auto; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; font-weight: 600; color: {{ c.loadInk }}">{{ c.load }}</span><span style="display: block; height: 5px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ c.pct }}; height: 100%; background: {{ c.bar }}"></span></span></span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start">
+            <section aria-labelledby="h-now" style="{{ card }}">
+              <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-now" style="{{ h2 }}">Sprint 21, now</h2><span style="font-size: 13px; color: #5e6168">12 to 23 October · day 1 of 10 · iteration I1 of PI 26.4</span></div><a href="{{ teamHref }}" style="{{ link }}">Burndown on the team page</a></div>
+              <div style="padding: 0 20px 6px; font-size: 14px; color: #3d4047"><strong>Goal:</strong> {{ goal }}</div>
+              <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 10px 20px 16px">
+                <sc-for list="{{ nowStats }}" as="s" hint-placeholder-count="4"><span style="display: flex; flex-direction: column; padding: 8px 10px; border-radius: var(--sc-radius, 8px); background: #f5f6f8; line-height: 1.3"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5e6168">{{ s.label }}</span><span style="font-size: 18px; font-weight: 700; color: {{ s.ink }}">{{ s.value }}</span><span style="font-size: 12px; color: #5e6168">{{ s.sub }}</span></span></sc-for>
+              </div>
+            </section>
+            <section aria-labelledby="h-ev" style="{{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-ev" style="{{ h2 }}">Sprint events</h2><a href="OpMeetings.dc.html" style="{{ link }}">Meetings</a></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{ events }}" as="e" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><span style="flex: 1; font-weight: 600">{{ e.name }}</span><span style="font-size: 13px; color: #5e6168; white-space: nowrap">{{ e.when }}</span></li></sc-for>
+              </ul>
+            </section>
+          </div>
+
+          <section aria-labelledby="h-past" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 id="h-past" style="{{ h2 }}">All sprints<span style="{{ pill }}">{{ sprintCount }}</span></h2><span style="font-size: 13px; color: #5e6168">Average velocity {{ avg }} points over the last four sprints</span></div>
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead>
+                <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                  <sc-for list="{{ cols }}" as="c" hint-placeholder-count="8"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap; text-align: {{ c.align }}">{{ c.label }}</th></sc-for>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ sprints }}" as="s" hint-placeholder-count="10">
+                  <tr class="op-sp-row" style="border-top: 1px solid #eef0f3; background: {{ s.bg }}">
+                    <td data-sort="{{ s.n }}" style="padding: 9px 8px 9px 20px; white-space: nowrap"><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ s.name }}</a></td>
+                    <td style="padding: 9px 14px; white-space: nowrap; color: #3d4047">{{ s.dates }}</td>
+                    <td style="padding: 9px 14px">{{ s.goal }}</td>
+                    <td style="padding: 9px 14px; white-space: nowrap; text-align: right">{{ s.planned }}</td>
+                    <td style="padding: 9px 14px; white-space: nowrap; text-align: right; font-weight: 600">{{ s.done }}</td>
+                    <td style="padding: 9px 14px; white-space: nowrap"><span style="{{ s.metStyle }}">{{ s.met }}</span></td>
+                    <td style="padding: 9px 14px; white-space: nowrap; text-align: right; color: #3d4047">{{ s.carry }}</td>
+                    <td style="padding: 9px 20px 9px 14px; color: #3d4047">{{ s.retro }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <!-- Sprint reviews: the team shows what it built; the product owner accepts or sends it back. -->
+        <div role="tabpanel" id="panel-reviews" data-panel="reviews" aria-labelledby="tab-reviews" style="display: none; flex-direction: column; gap: 20px">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start">
+            <section aria-labelledby="h-rv-next" style="{{ card }}">
+              <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-rv-next" style="{{ h2 }}">Next: review of Sprint 21</h2><span style="font-size: 13px; color: #5e6168">{{ rv.when }}</span></div><a href="OpMeetings.dc.html" style="{{ link }}">Open in Meetings</a></div>
+              <div style="padding: 0 20px 10px; font-size: 14px; color: #3d4047"><strong>Sprint goal:</strong> {{ goal }}</div>
+              <div style="display: grid; grid-template-columns: 76px minmax(0, 1fr) 140px 130px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>To show</span><span>Shown by</span><span>Ready</span></div>
+              <sc-for list="{{ demo }}" as="d" hint-placeholder-count="4">
+                <div style="display: grid; grid-template-columns: 76px minmax(0, 1fr) 140px 130px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><a href="OpWorkPackageOpen.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ d.id }}</a><span>{{ d.subject }}</span><span style="color: #3d4047">{{ d.who }}</span><span><span style="{{ d.readyStyle }}">{{ d.ready }}</span></span></div>
+              </sc-for>
+            </section>
+            <section aria-labelledby="h-rv-agenda" style="{{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-rv-agenda" style="{{ h2 }}">Agenda</h2><span style="font-size: 13px; color: #5e6168">60 minutes</span></div>
+              <ol style="margin: 0; padding: 0 20px 14px 40px; display: flex; flex-direction: column; gap: 6px; font-size: 14px">
+                <sc-for list="{{ agenda }}" as="a" hint-placeholder-count="4"><li><strong style="font-weight: 600">{{ a.what }}</strong><span style="color: #5e6168"> · {{ a.who }}</span></li></sc-for>
+              </ol>
+              <div style="padding: 10px 20px 14px; border-top: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 4px; font-size: 14px">
+                <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Invited</span>
+                <span>{{ rv.invited }}</span>
+              </div>
+            </section>
+          </div>
+
+          <section aria-labelledby="h-rv-last" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-rv-last" style="{{ h2 }}">Last review: Sprint 20</h2><span style="font-size: 13px; color: #5e6168">{{ rv.lastNote }}</span></div><a href="OpMeetings.dc.html" style="{{ link }}">Minutes</a></div>
+            <div style="display: grid; grid-template-columns: 76px minmax(0, 1fr) 150px 240px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Shown</span><span>Product owner</span><span>What happens next</span></div>
+            <sc-for list="{{ shown }}" as="s" hint-placeholder-count="4">
+              <div style="display: grid; grid-template-columns: 76px minmax(0, 1fr) 150px 240px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><a href="OpWorkPackageOpen.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ s.id }}</a><span>{{ s.subject }}</span><span><span style="{{ s.verdictStyle }}">{{ s.verdict }}</span></span><span style="color: #3d4047">{{ s.next }}</span></div>
+            </sc-for>
+            <div style="padding: 14px 20px 6px; border-top: 1px solid #eef0f3"><strong style="font-size: 14px">Feedback from the stakeholders</strong></div>
+            <ul style="list-style: none; margin: 0; padding: 0 20px 14px; display: flex; flex-direction: column; gap: 8px">
+              <sc-for list="{{ feedback }}" as="f" hint-placeholder-count="3"><li style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 12px; border-radius: var(--sc-radius, 8px); background: #f5f6f8; font-size: 14px"><span style="flex: 1 1 320px">“{{ f.text }}” <span style="color: #5e6168">{{ f.who }}</span></span><a href="{{ backlogHref }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; white-space: nowrap">{{ f.item }}</a></li></sc-for>
+            </ul>
+          </section>
+
+          <section aria-labelledby="h-rv-all" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 id="h-rv-all" style="{{ h2 }}">All reviews<span style="{{ pill }}">{{ reviewCount }}</span></h2><span style="font-size: 13px; color: #5e6168">PI 26.3 and 26.4</span></div>
+            <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead>
+                <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                  <sc-for list="{{ rvCols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap; text-align: {{ c.align }}">{{ c.label }}</th></sc-for>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ reviews }}" as="r" hint-placeholder-count="4">
+                  <tr class="op-sp-row" style="border-top: 1px solid #eef0f3">
+                    <td style="padding: 9px 14px 9px 20px; white-space: nowrap; font-weight: 600">{{ r.sprint }}</td>
+                    <td style="padding: 9px 14px; white-space: nowrap; color: #3d4047">{{ r.date }}</td>
+                    <td style="padding: 9px 14px"><span style="{{ r.metStyle }}">{{ r.met }}</span></td>
+                    <td style="padding: 9px 14px; text-align: right; white-space: nowrap">{{ r.accepted }}</td>
+                    <td style="padding: 9px 14px; text-align: right">{{ r.feedback }}</td>
+                    <td style="padding: 9px 20px 9px 14px; color: #3d4047">{{ r.guests }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <!-- Retrospectives: how the team worked; every action is a work item with an owner. -->
+        <div role="tabpanel" id="panel-retros" data-panel="retros" aria-labelledby="tab-retros" style="display: none; flex-direction: column; gap: 20px">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start">
+            <section aria-labelledby="h-rt-open" style="{{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-rt-open" style="{{ h2 }}">Actions from earlier retrospectives</h2><span style="font-size: 13px; color: #5e6168">{{ rt.openNote }}</span></div>
+              <div style="display: grid; grid-template-columns: 76px minmax(0, 1fr) 60px 140px 110px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Action</span><span>From</span><span>Owner</span><span>State</span></div>
+              <sc-for list="{{ actions }}" as="a" hint-placeholder-count="5">
+                <div style="display: grid; grid-template-columns: 76px minmax(0, 1fr) 60px 140px 110px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><a href="OpWorkPackageOpen.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ a.id }}</a><span>{{ a.text }}</span><span style="color: #3d4047">{{ a.from }}</span><span style="color: #3d4047">{{ a.owner }}</span><span><span style="{{ a.stateStyle }}">{{ a.state }}</span></span></div>
+              </sc-for>
+            </section>
+            <section aria-labelledby="h-rt-next" style="{{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-rt-next" style="{{ h2 }}">Next retrospective</h2><a href="OpMeetings.dc.html" style="{{ link }}">Meetings</a></div>
+              <dl style="margin: 0; padding: 0 20px 14px; display: grid; grid-template-columns: 96px 1fr; gap: 6px 10px; font-size: 14px">
+                <dt style="color: #5e6168">When</dt><dd style="margin: 0">{{ rt.when }}</dd>
+                <dt style="color: #5e6168">Sprint</dt><dd style="margin: 0">Sprint 21</dd>
+                <dt style="color: #5e6168">Format</dt><dd style="margin: 0">{{ rt.format }}</dd>
+                <dt style="color: #5e6168">Facilitator</dt><dd style="margin: 0">{{ rt.facilitator }}</dd>
+                <dt style="color: #5e6168">Notes so far</dt><dd style="margin: 0">{{ rt.notes }}</dd>
+              </dl>
+              <div style="padding: 0 20px 16px"><button type="button" style="{{ btnSecondary }}">Add a note for the next one</button></div>
+            </section>
+          </div>
+
+          <section aria-labelledby="h-rt-last" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-rt-last" style="{{ h2 }}">Last retrospective: Sprint 20</h2><span style="font-size: 13px; color: #5e6168">{{ rt.lastNote }}</span></div><span style="font-size: 13px; color: #5e6168">Votes decide what becomes an action</span></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 0 20px 16px">
+              <div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 14px; color: #1e6b2a">What went well</strong><sc-for list="{{ well }}" as="w" hint-placeholder-count="3"><span style="display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 6px; background: #e7f3ea; font-size: 14px"><span>{{ w.text }}</span><span style="font-weight: 700; color: #1e6b2a; white-space: nowrap">{{ w.votes }}</span></span></sc-for></div>
+              <div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 14px; color: #7a4f00">What to improve</strong><sc-for list="{{ better }}" as="w" hint-placeholder-count="3"><span style="display: flex; justify-content: space-between; gap: 10px; padding: 7px 10px; border-radius: 6px; background: #fff4de; font-size: 14px"><span>{{ w.text }}</span><span style="font-weight: 700; color: #7a4f00; white-space: nowrap">{{ w.votes }}</span></span></sc-for></div>
+            </div>
+          </section>
+
+          <section aria-labelledby="h-rt-mood" style="{{ card }}">
+            <div style="{{ cardHead }}"><h2 id="h-rt-mood" style="{{ h2 }}">How the team felt, sprint by sprint</h2><span style="font-size: 13px; color: #5e6168">Average of a 1 to 5 vote at the start of each retrospective</span></div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 0 20px 16px">
+              <sc-for list="{{ mood }}" as="m" hint-placeholder-count="4">
+                <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px)">
+                  <span style="display: flex; justify-content: space-between; font-size: 13px; color: #5e6168"><strong style="color: #1b1c1d">{{ m.sprint }}</strong><span>{{ m.date }}</span></span>
+                  <span style="font-size: 22px; font-weight: 700">{{ m.score }}</span>
+                  <span style="display: block; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="{{ m.bar }}"></span></span>
+                  <span style="font-size: 13px; color: #3d4047">{{ m.note }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"team":{"editor":"text","default":"lyon"},"$preview":{"width":1440,"height":1263}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Sprints of a Scrum team (prop team: lyon or core). A Scrum team is a project labelled Scrum team (ADR 0012); its
+    // sprints have a goal, a start and an end, on the two-week cadence of its release train. Three tabs:
+    // Sprints (the PI sprint by sprint, the current sprint and every sprint with velocity, goal met, carry-over and the
+    // retrospective action), Sprint reviews and Retrospectives. Agile projects keep no logs; they look back here.
+    const key = this.props.team === 'core' ? 'core' : 'lyon';
+    const TEAMS = {
+      lyon: {
+        name: 'Team Lyon', page: 'PfTeam.dc.html', backlog: 'OpBacklogs.dc.html', capacity: 24, planned21: 19, done21: 0, items: 5,
+        goal: 'Lyon signs in through Keycloak and the project folders are linked before the review on 15 October.',
+        next: [['Go-live Lyon phase 2 on 2 November', 21], ['Phase 3 site list and folder sharing', 14], ['Link the mail archive from work items', 10], ['Hardening, PI objectives met', 6]],
+        past: [['S17', '17 to 28 Aug', 'Keycloak realm for Lyon', 18, 15, 'partly', 3, 'Split stories before planning'], ['S18', '31 Aug to 11 Sep', 'Folder links, first version', 18, 18, 'yes', 0, 'Review with Lyon every sprint'], ['S19', '14 to 25 Sep', 'Phase 1 handed over to operations', 17, 16, 'yes', 1, 'Fewer meetings on Fridays'], ['S20', '28 Sep to 9 Oct', 'Rollout plan phase 2 in OpenProject', 19, 17, 'partly', 2, 'Henrik joins refinement']]
+      },
+      core: {
+        name: 'Team Core', page: 'PfTeamCore.dc.html', backlog: 'PfTeamCore.dc.html', capacity: 24, planned21: 27, done21: 0, items: 6,
+        goal: 'Board counts are right after a filter and the release notes for 16.5 are ready.',
+        next: [['Release 16.5 out, start of 16.6', 24], ['WIP limits on boards', 20], ['Quick filters for boards', 18], ['Burndown chart in Backlogs', 12]],
+        past: [['S17', '17 to 28 Aug', 'Faster boards with many cards', 24, 22, 'yes', 2, 'Pair on performance work'], ['S18', '31 Aug to 11 Sep', 'Release 16.4', 25, 25, 'yes', 0, 'Release checklist in the wiki'], ['S19', '14 to 25 Sep', 'Gantt export keeps all columns', 26, 23, 'partly', 3, 'Test exports with real data'], ['S20', '28 Sep to 9 Oct', 'Groundwork for single sign-on', 25, 24, 'yes', 1, 'Ask Identity ART earlier']]
+      }
+    };
+    const T = TEAMS[key];
+    // Sprint reviews: the next one with what will be shown, the last one with what the product owner accepted and the
+    // stakeholders' feedback (each became a backlog item), and all reviews.
+    const REVIEW = {
+      lyon: {
+        when: 'Fri 23 October, 13:00 to 14:00 · room Kiel 2.14 and online', invited: 'Marc Dubois and Claire Martin (Lyon), the team, and Jonas Weber for the Workplace ART',
+        lastNote: 'Fri 9 October · goal partly met · 3 of 4 items accepted', po: 'Olivia Brandt',
+        demo: [['#58390', 'Single sign-on through Keycloak', 'Tom Achterberg', 'In review'], ['#58231', 'Gantt PDF export keeps trailing columns', 'Priya Raman', 'If done in time'], ['#58521', 'Shared project folder per site', 'Henrik Vogel', 'If done in time'], ['#58440', 'OIDC client settings sent to Lyon', 'Tom Achterberg', 'Not shown']],
+        shown: [['#58350', 'Rollout plan phase 2 as a project in OpenProject', 'Accepted', 'Done'], ['#58362', 'Site list for phase 2 with dates', 'Accepted', 'Done'], ['#58378', 'Keycloak test realm for Lyon', 'Accepted', 'Done'], ['#58371', 'Folder link for every site', 'Not accepted', 'Back to the backlog: 2 of 5 sites']],
+        feedback: [['Show the go-live date on the project overview, so our managers see it.', 'Marc Dubois', '#58662 new story'], ['The folder per site must also work for the two sites without a network share.', 'Claire Martin', '#58663 new story'], ['Can the kick-off move to the afternoon?', 'Marc Dubois', 'Task #58664']],
+        all: [['S20', 'Fri 9 Oct', 'partly', '3 of 4', 3, 'Marc Dubois, Claire Martin'], ['S19', 'Fri 25 Sep', 'yes', '5 of 5', 1, 'Marc Dubois, Jonas Weber'], ['S18', 'Fri 11 Sep', 'yes', '4 of 4', 4, 'Marc Dubois, Claire Martin, Jonas Weber'], ['S17', 'Fri 28 Aug', 'partly', '3 of 5', 2, 'Claire Martin']]
+      },
+      core: {
+        when: 'Fri 23 October, 11:00 to 12:00 · room Kiel 3.02 and online', invited: 'Maren Clausen and Jonas Weber for the Workplace ART, two service desk users, and the team',
+        lastNote: 'Fri 9 October · goal met · 3 of 4 items accepted', po: 'Hauke Jessen',
+        demo: [['#58488', 'Board counts after a filter', 'Priya Raman', 'If done in time'], ['#58545', 'Release notes for 16.5', 'Lars Jensen', 'In review'], ['#58531', 'Count query for filtered boards', 'Priya Raman', 'Not shown']],
+        shown: [['#58410', 'Keycloak client in the test environment', 'Accepted', 'Done'], ['#58415', 'Sign in through Keycloak behind a feature flag', 'Accepted', 'Done'], ['#58418', 'Groups synchronised from Keycloak', 'Accepted', 'Done'], ['#58421', 'Sign out of every app at once', 'Not accepted', 'Back to the backlog: fails in Firefox']],
+        feedback: [['Show in the user list who signs in through Keycloak.', 'Maren Clausen', '#58672 new story'], ['The release notes should say what changes for Team Lyon.', 'Jonas Weber', 'Task #58673']],
+        all: [['S20', 'Fri 9 Oct', 'yes', '3 of 4', 2, 'Maren Clausen, Jonas Weber'], ['S19', 'Fri 25 Sep', 'partly', '4 of 6', 3, 'Maren Clausen'], ['S18', 'Fri 11 Sep', 'yes', '5 of 5', 1, 'Jonas Weber'], ['S17', 'Fri 28 Aug', 'yes', '4 of 5', 2, 'Maren Clausen, Jonas Weber']]
+      }
+    }[key];
+    // Retrospectives: actions of earlier ones (each a work item, matching the retrospective action of every sprint),
+    // the next one, the last one with votes, and the team's mood per sprint.
+    const RETRO = {
+      lyon: {
+        when: 'Fri 23 October, 15:00 to 16:00', format: 'Start, stop, continue', facilitator: 'Tom Achterberg, Scrum master', notes: '4, anonymous until the meeting', lastNote: 'Fri 9 October · went well, to improve · 4 people',
+        actions: [['#58661', 'Split stories above 8 points before planning', 'S20', 'Tom Achterberg', 'In progress'], ['#58660', 'Henrik joins refinement every Wednesday', 'S20', 'Olivia Brandt', 'Done'], ['#58640', 'No meetings on Friday afternoon', 'S19', 'Olivia Brandt', 'Done'], ['#58595', 'Invite Lyon to the review every sprint', 'S18', 'Olivia Brandt', 'Done'], ['#58560', 'Split stories before planning', 'S17', 'Tom Achterberg', 'Done']],
+        well: [['Lyon joined the review and gave feedback on the spot', 4], ['Rollout plan in OpenProject instead of a spreadsheet', 3]],
+        better: [['Stories were too big to finish in the sprint', 4], ['Henrik joined too late to shape the folder design', 3], ['Too many interruptions from support questions', 1]],
+        mood: [['S17', '28 Aug', 3.4, 'Stories too big, came back in S20'], ['S18', '11 Sep', 4.1, 'Lyon at the review for the first time'], ['S19', '25 Sep', 3.9, 'Phase 1 handed over'], ['S20', '9 Oct', 3.6, 'Folder links not finished']]
+      },
+      core: {
+        when: 'Fri 23 October, 14:00 to 15:00', format: 'Sailboat', facilitator: 'Nina Vogt, Scrum master', notes: '2, anonymous until the meeting', lastNote: 'Fri 9 October · went well, to improve · 4 people',
+        actions: [['#58671', 'Cache the test runners in the pipeline', 'S20', 'Lars Jensen', 'New'], ['#58670', 'Ask the Identity ART at the ART sync, not by mail', 'S20', 'Nina Vogt', 'Done'], ['#58575', 'Test exports with real data', 'S19', 'Priya Raman', 'In progress'], ['#58598', 'Release checklist in the wiki', 'S18', 'Hauke Jessen', 'Done'], ['#58548', 'Pair on performance work', 'S17', 'Lars Jensen', 'Done']],
+        well: [['Single sign-on groundwork finished in time', 4], ['Pairing on the Keycloak work', 3]],
+        better: [['Waited three days for the Identity ART', 4], ['Build pipeline too slow for quick fixes', 4], ['Release notes written on the last day', 1]],
+        mood: [['S17', '28 Aug', 3.8, 'Faster boards shipped'], ['S18', '11 Sep', 4.2, 'Release 16.4 on time'], ['S19', '25 Sep', 3.5, 'Export bug found late'], ['S20', '9 Oct', 3.7, 'Waiting on the Identity ART']]
+      }
+    }[key];
+    const iters =[['S21', 'I1', '12 to 23 Oct'], ['S22', 'I2', '26 Oct to 6 Nov'], ['S23', 'I3', '9 to 20 Nov'], ['S24', 'I4', '23 Nov to 4 Dec'], ['S25', 'I5', '7 to 18 Dec'], ['IP', 'IP', '21 Dec to 8 Jan']];
+    const planned = [T.planned21, ...T.next.map((n) => n[1]), 0];
+    const goals = [T.goal.split(' and ')[0], ...T.next.map((n) => n[0]), 'Innovation, PI planning 27.1 on 8 January'];
+    const cadence = iters.map(([name, iteration, dates], i) => {
+      const p = planned[i], over = p > T.capacity, now = i === 0, ip = name === 'IP';
+      return {
+        name, iteration, dates, goal: goals[i], pct: Math.min(100, Math.round(p / T.capacity * 100)) + '%',
+        load: ip ? 'No sprint backlog' : p + ' of ' + T.capacity + ' points' + (over ? ', over' : ''), loadInk: over ? '#a30000' : '#3d4047', bar: over ? '#ab0000' : '#3669a5', ink: now ? '#234a78' : '#3d4047',
+        box: 'display: flex; flex-direction: column; gap: 4px; min-height: 128px; padding: 10px; border-radius: var(--sc-radius, 8px); border: 1px solid ' + (now ? '#3669a5' : '#e4e6ea') + '; background: ' + (now ? '#f4f8fc' : ip ? '#fafbfc' : '#ffffff')
+      };
+    });
+    const velocity = T.past.map((p) => p[4]);
+    const avg = Math.round(velocity.reduce((a, b) => a + b, 0) / velocity.length);
+    const nowStats = [
+      { label: 'Planned', value: T.planned21 + ' points', sub: 'capacity ' + T.capacity, ink: T.planned21 > T.capacity ? '#a30000' : '#1b1c1d' },
+      { label: 'Done', value: T.done21 + ' points', sub: 'day 1 of 10', ink: '#1b1c1d' },
+      { label: 'Work items', value: String(T.items), sub: 'in the sprint backlog', ink: '#1b1c1d' },
+      { label: 'Average velocity', value: avg + ' points', sub: 'last four sprints', ink: '#1b1c1d' }
+    ];
+    const pillOf = (bg, ink) => 'display: inline-flex; padding: 1px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + bg + '; color: ' + ink;
+    const MET = { yes: ['Met', '#e7f3ea', '#1e6b2a'], partly: ['Partly', '#fff4de', '#7a4f00'], open: ['Running', '#eaf0f7', '#234a78'], planned: ['Planned', '#f0f1f3', '#3d4047'] };
+    const row = ([name, dates, goal, plannedP, done, met, carry, retro], bg) => ({
+      name, n: +name.slice(1), dates, goal, planned: plannedP ? plannedP + ' pts' : '–', done: done === null ? '–' : done + ' pts', carry: carry === null ? '–' : carry + ' pts', retro: retro || '–', bg,
+      met: MET[met][0], metStyle: pillOf(MET[met][1], MET[met][2])
+    });
+    const sprints = [
+      ...iters.slice(1, 5).reverse().map(([name, , dates], i) => row([name, dates, T.next[3 - i][0], T.next[3 - i][1], null, 'planned', null, ''], 'transparent')),
+      row(['S21', '12 to 23 Oct', T.goal, T.planned21, T.done21, 'open', null, ''], '#f4f8fc'),
+      ...T.past.slice().reverse().map((p) => row(p, 'transparent'))
+    ];
+    const cols = [['Sprint', 'left'], ['Dates', 'left'], ['Goal', 'left'], ['Planned', 'right'], ['Done', 'right'], ['Goal met', 'left'], ['Carried over', 'right'], ['Retrospective action', 'left']].map(([label, align]) => ({ label, align }));
+    const events = [['Daily scrum', 'every day, 09:15'], ['Sprint planning S22', 'Mon 26 Oct, 10:00'], ['Sprint review', REVIEW.when.split(',')[0] + ', ' + REVIEW.when.split(', ')[1].slice(0, 5)], ['Retrospective', RETRO.when.split(',')[0] + ', ' + RETRO.when.split(', ')[1].slice(0, 5)], ['System demo with the train', 'Fri 23 Oct, 16:00']]
+      .map(([name, when]) => ({ name, when: when.replace('October', 'Oct') }));
+    // Reviews
+    const READY = { 'In review': ['#e7f3ea', '#1e6b2a'], 'If done in time': ['#fff4de', '#7a4f00'], 'Not shown': ['#f0f1f3', '#3d4047'] };
+    const demo = REVIEW.demo.map(([id, subject, who, ready]) => ({ id, subject, who, ready, readyStyle: pillOf(...READY[ready]) }));
+    const agenda = [['Sprint goal and what is done', REVIEW.po + ', 5 min'], ['Demo of the finished items', 'the team, 30 min'], ['Feedback and changes to the backlog', 'everyone, 15 min'], ['What comes next', REVIEW.po + ', 10 min']].map(([what, who]) => ({ what, who }));
+    const VERDICT = { Accepted: ['#e7f3ea', '#1e6b2a'], 'Not accepted': ['#fdecea', '#a30000'] };
+    const shown = REVIEW.shown.map(([id, subject, verdict, next]) => ({ id, subject, verdict, next, verdictStyle: pillOf(...VERDICT[verdict]) }));
+    const feedback = REVIEW.feedback.map(([text, who, item]) => ({ text, who, item }));
+    const reviews = REVIEW.all.map(([sprint, date, met, accepted, fb, guests]) => ({ sprint, date, accepted, feedback: String(fb), guests, met: MET[met][0], metStyle: pillOf(MET[met][1], MET[met][2]) }));
+    const rvCols = [['Sprint', 'left'], ['Date', 'left'], ['Goal met', 'left'], ['Accepted', 'right'], ['Feedback items', 'right'], ['Stakeholders', 'left']].map(([label, align]) => ({ label, align }));
+    // Retrospectives
+    const STATE = { New: ['#f0f1f3', '#3d4047'], 'In progress': ['#eaf0f7', '#234a78'], Done: ['#e7f3ea', '#1e6b2a'] };
+    const actions = RETRO.actions.map(([id, text, from, owner, state]) => ({ id, text, from, owner, state, stateStyle: pillOf(...STATE[state]) }));
+    const open = RETRO.actions.filter((a) => a[4] !== 'Done').length;
+    const votes = (v) => v === 1 ? '1 vote' : v + ' votes';
+    const well = RETRO.well.map(([text, v]) => ({ text, votes: votes(v) }));
+    const better = RETRO.better.map(([text, v]) => ({ text, votes: votes(v) }));
+    const mood = RETRO.mood.map(([sprint, date, s, note]) => ({ sprint, date, note, score: s.toFixed(1), bar: 'display: block; height: 100%; width: ' + Math.round(s / 5 * 100) + '%; background: ' + (s >= 3.8 ? '#1e6b2a' : '#c98a12') }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      // The page is as high as its content: Team Core's goals are shorter.
+      minH: key === 'core' ? '1263px' : '1283px',
+      name: T.name, goal: T.goal, cadence, nowStats, sprints, cols, events, avg, sprintCount: sprints.length, itemCount: String(T.items + 19),
+      rv: { when: REVIEW.when, invited: REVIEW.invited, lastNote: REVIEW.lastNote }, demo, agenda, shown, feedback, reviews, rvCols, reviewCount: String(reviews.length),
+      rt: { when: RETRO.when, format: RETRO.format, facilitator: RETRO.facilitator, notes: RETRO.notes, lastNote: RETRO.lastNote, openNote: open + ' open of ' + actions.length },
+      actions, well, better, mood, retroCount: String(RETRO.mood.length),
+      teamHref: T.page, backlogHref: T.backlog,
+      navLinks: 'Overview=' + T.page + '|Backlogs=' + T.backlog + '|Sprints=' + (key === 'core' ? 'PfSprintsCore.dc.html' : 'PfSprints.dc.html') + '|Boards=OpBoards.dc.html|Wiki=' + (key === 'core' ? 'PfWaysOfWorkingCore.dc.html' : 'PfWaysOfWorkingLyon.dc.html'),
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px; white-space: nowrap',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

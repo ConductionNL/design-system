@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: logs of a PM² project, risks, issues, decisions and changes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1380px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Logs" project="{{ name }}" count="{{ count }}" links="{{ navLinks }}" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1332px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; color: #5e6168">{{ crumb }}</span><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">{{ title }}</h1></div>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnSecondary }}">Export for the board</button>
+              <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New entry</button>
+            </div>
+          </div>
+          <span style="margin-top: 6px; font-size: 15px; line-height: 22px; color: #5e6168">{{ intro }}</span>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+            <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 18px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+              <span style="font-size: 26px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+              <span style="font-size: 14px; color: #5e6168">{{ t.sub }}</span>
+            </section>
+          </sc-for>
+        </div>
+
+        <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+        <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de">
+          <div role="tablist" data-reorder="logs" aria-label="Logs" style="display: flex; gap: 2px; min-width: max-content">
+            <sc-for list="{{ tabs }}" as="v" hint-placeholder-count="4">
+              <button type="button" role="tab" class="op-tab" id="tab-{{ v.key }}" aria-selected="{{ v.selected }}" aria-controls="panel-{{ v.key }}" style="{{ tabBtn }}">{{ v.label }}<span style="{{ pill }}">{{ v.count }}</span></button>
+            </sc-for>
+          </div>
+        </div>
+
+        <sc-for list="{{ tabs }}" as="v" hint-placeholder-count="4">
+          <div role="tabpanel" id="panel-{{ v.key }}" data-panel="{{ v.key }}" aria-labelledby="tab-{{ v.key }}" style="display: {{ v.display }}; flex-direction: column; gap: 16px">
+            <sc-if value="{{ v.isRisks }}" hint-placeholder-val="{{ true }}">
+              <section aria-label="Risk heat map" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px">
+                <div style="display: grid; grid-template-columns: 70px repeat(3, 64px); gap: 4px; font-size: 12px; color: #5e6168">
+                  <sc-for list="{{ heat }}" as="h" hint-placeholder-count="16"><span style="{{ h.style }}">{{ h.text }}</span></sc-for>
+                </div>
+                <div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #3d4047">
+                  <strong style="color: #1b1c1d">Likelihood against impact</strong>
+                  <span>{{ heatNote }}</span>
+                  <span style="display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px"><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #fcedec; border: 1px solid #a30000; margin-right: 6px"></span>act now</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #fff4de; border: 1px solid #c98a12; margin-right: 6px"></span>watch</span><span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #e7f3ea; border: 1px solid #2f9e44; margin-right: 6px"></span>accept</span></span>
+                </div>
+              </section>
+            </sc-if>
+            <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+              <table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+                <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ v.cols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 11px 14px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
+                <tbody><sc-for list="{{ v.rows }}" as="r" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><sc-for list="{{ r.cells }}" as="d" hint-placeholder-count="6"><td style="{{ d.style }}"><span style="{{ d.badge }}">{{ d.text }}</span></td></sc-for></tr></sc-for></tbody>
+              </table>
+            </div>
+            <span style="font-size: 13px; color: #5e6168">{{ v.note }}</span>
+          </div>
+        </sc-for>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"project":{"editor":"text","default":"ra"},"$preview":{"width":1440,"height":1380}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Logs (PM²) or registers (PRINCE2) of a project: risks, issues, decisions and changes are work items of those types,
+    // shown here as lists with their own columns. Risks use ROAM states and a heat map of likelihood against impact.
+    // A change request that moves the baseline links to Decisions, where the board approves it.
+    const L = { High: 3, Medium: 2, Low: 1 };
+    const P = {
+      ra: {
+        name: 'Records archive migration', count: '42', crumb: 'Records archive migration · Project with subprojects · PM²', title: 'Logs',
+        links: 'Overview=PfProjectPm2.dc.html|Logs=PfLogs.dc.html|Roadmaps=OpGantt.dc.html|Wiki=PfWaysOfWorkingRa.dc.html',
+        intro: 'The four PM² logs of this project and its subprojects. The project core team reviews them every Wednesday; the steering committee sees them in the monthly status report and before every gate.',
+        risks: [['R-4', 'Tender appeal delays the award', 'Timo Wulf', 'Medium', 'High', 'Owned', 'Reduce: legal review of the criteria', '30 Nov'],
+          ['R-1', 'Scanning costs more per page than planned', 'Petra Lange', 'High', 'Medium', 'Resolved', 'It happened: now issue I-2', 'closed'],
+          ['R-2', 'The tender gets no compliant bid', 'Timo Wulf', 'Low', 'High', 'Mitigated', 'Market consultation held in June', '30 Nov'],
+          ['R-3', 'Archive staff not free during the move', 'Ute Brandt', 'Medium', 'Medium', 'Accepted', 'Move outside the reading-room hours', '15 Jan']],
+        issues: [['I-2', 'Scanning pilot costs € 0.12 more per page', 'Problem', 'Petra Lange', 'High', 'Open', '28 Sep'], ['I-3', 'Personal data in old files not tagged', 'Concern', 'Ute Brandt', 'High', 'Open', '1 Oct'], ['I-1', 'Scanner driver crashed on A3 sheets', 'Problem', 'Petra Lange', 'Low', 'Closed', '14 Sep']],
+        decisions: [['D-9', 'Destroy paper after 6 months, not 12', 'Steering committee', '2 Oct', 'Decided', ''], ['D-8', 'EU tender instead of a framework contract', 'Steering committee', '6 Apr', 'Decided', ''], ['D-10', 'Gate Ready for executing', 'Steering committee', '30 Nov', 'Waiting', 'G-RA-2 in Decisions']],
+        changes: [['CR-6', 'Extra scanning shift from December', 'Petra Lange', '+ € 14k, no time change', 'Moves the cost baseline when approved', 'Waiting'], ['CR-5', 'Extend the scanning pilot by two weeks', 'Petra Lange', '+ 2 weeks, € 0', 'Approved, baseline v2', 'Approved']],
+        heatNote: 'R-4 is the one open risk: an appeal would delay the award of the archive system. R-1 happened and is now issue I-2, the higher cost per page.'
+      },
+      sm: {
+        name: 'Server migration Kiel', count: '38', crumb: 'Server migration Kiel · Project · Waterfall (PRINCE2)', title: 'Registers',
+        links: 'Overview=PfProjectWaterfall.dc.html|Logs=PfLogsSm.dc.html|Roadmaps=OpGantt.dc.html|Wiki=PfWaysOfWorkingSm.dc.html',
+        intro: 'The PRINCE2 registers of this project: the risk register, the issue register, the decisions of the project board and the change requests. The project manager keeps them; the highlight report every two weeks takes its figures from here.',
+        risks: [['R-11', 'Switches arrive after the migration window', 'Sven Möller', 'High', 'High', 'Owned', 'Reduce: second supplier on standby', '30 Oct'],
+          ['R-12', 'Service owners not available for test weekends', 'Jens Hansen', 'Medium', 'Medium', 'Owned', 'Reduce: dates agreed in October', '1 Dec'],
+          ['R-9', 'Accreditation rules change in 2027', 'Maren Clausen', 'Low', 'Medium', 'Accepted', 'Accept', 'Jan'],
+          ['R-10', 'Power upgrade in hall B not ready', 'Sven Möller', 'Medium', 'High', 'Mitigated', 'Temporary feed from hall A', 'closed']],
+        issues: [['I-5', 'Four switches for the network core delayed by the supplier', 'Problem', 'Sven Möller', 'High', 'Open', '2 Oct'], ['I-4', 'Cooling in hall B below spec at full load', 'Off-specification', 'Bernd Krüger', 'Medium', 'Open', '7 Oct'], ['I-3', 'Request to migrate the test lab first', 'Request for change', 'Jens Hansen', 'Low', 'Closed', '15 Sep']],
+        decisions: [['D-11', 'Authorise stage 3, Build', 'Project board', '2 Sep', 'Decided', ''], ['D-12', 'Migrate per service group over weekends', 'Project board', '20 Jun', 'Decided', ''], ['D-13', 'Exception plan for stage 3', 'Project board', '12 Nov', 'Waiting', 'CR-7 in Decisions']],
+        changes: [['CR-7', 'Stage 3 ends 18 days later', 'Bernd Krüger', '+ 18 days, € 0', 'v2 becomes v3 when approved', 'Waiting'], ['CR-13', 'Add the DNS migration to stage 4', 'Jens Hansen', '+ 4 days, + € 6k', 'Approved, baseline v2 of 2 Sep', 'Approved']],
+        heatNote: 'R-11 is in the red corner and partly happened as issue I-5: the switches are late. With the late accreditation it breaks the stage 3 time tolerance; the exception plan CR-7 waits for the project board.'
+      }
+    };
+    const key = P[this.props.project] ? this.props.project : 'ra';
+    const D = P[key];
+    const CH = { Owned: ['#eaf0f7', '#234a78'], Mitigated: ['#e7f3ea', '#1e6b2a'], Accepted: ['#f0f1f3', '#3d4047'], Resolved: ['#f0f1f3', '#5e6168'], Open: ['#fff4de', '#7a4f00'], Closed: ['#f0f1f3', '#5e6168'], Decided: ['#e7f3ea', '#1e6b2a'], Waiting: ['#fff4de', '#7a4f00'], Approved: ['#e7f3ea', '#1e6b2a'], High: ['#fcedec', '#a30000'], Medium: ['#fff4de', '#7a4f00'], Low: ['#e7f3ea', '#1e6b2a'] };
+    const chip = (v) => CH[v] ? 'display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + CH[v][0] + '; color: ' + CH[v][1] : '';
+    const cell = (v, i) => ({ text: v, badge: chip(v), style: 'padding: 11px 14px; vertical-align: top' + (i === 0 ? '; font-weight: 600; color: var(--sc-link, #3669a5); white-space: nowrap' : i === 1 ? '; font-weight: 600' : '; color: #3d4047') });
+    const rowsOf = (list) => list.map((r) => ({ cells: r.map(cell) }));
+    const riskRows = D.risks.map(([id, what, owner, l, i, state, response, review]) => [id, what, owner, l, i, String(L[l] * L[i]), state, response, review]);
+    const open = (list, col, states) => list.filter((r) => states.includes(r[col])).length;
+    const tabs = [
+      ['risks', 'Risks', ['ID', 'Risk', 'Owner', 'Likelihood', 'Impact', 'Rating', 'ROAM', 'Response', 'Review'], riskRows, 'Rating is likelihood times impact, from 1 to 9. ROAM: resolved, owned, accepted or mitigated.'],
+      ['issues', 'Issues', ['ID', 'Issue', 'Type', 'Owner', 'Priority', 'State', 'Raised'], D.issues, 'An issue is a risk that happened, a problem, a concern or a request. Closed issues stay for the lessons learned.'],
+      ['decisions', 'Decisions', ['ID', 'Decision', 'Decided by', 'Date', 'State', 'Where'], D.decisions, 'Decisions that wait for the board or steering committee are open in Decisions, with their documents.'],
+      ['changes', 'Changes', ['ID', 'Change', 'Requested by', 'Impact', 'Baseline', 'State'], D.changes, 'An approved change moves the baseline; the old dates and costs stay in the history of the change.']
+    ].map(([k, label, cols, list, note], i) => ({ key: k, label, cols, note, rows: rowsOf(list), count: String(list.length), isRisks: k === 'risks', selected: i === 0 ? 'true' : 'false', display: i === 0 ? 'flex' : 'none' }));
+    // Heat map: rows impact High to Low, columns likelihood Low to High; a cell counts the risks that are not resolved.
+    const heat = [];
+    const LV = ['Low', 'Medium', 'High'];
+    heat.push({ text: '', style: '' });
+    LV.forEach((l) => heat.push({ text: l, style: 'text-align: center; font-weight: 600' }));
+    [...LV].reverse().forEach((imp) => {
+      heat.push({ text: imp + ' impact', style: 'display: flex; align-items: center; font-weight: 600' });
+      LV.forEach((lik) => {
+        const n = D.risks.filter((r) => r[3] === lik && r[4] === imp && r[5] !== 'Resolved').map((r) => r[0]);
+        const score = L[lik] * L[imp];
+        const c = score >= 6 ? ['#fcedec', '#a30000'] : score >= 3 ? ['#fff4de', '#c98a12'] : ['#e7f3ea', '#2f9e44'];
+        heat.push({ text: n.join(' '), style: 'height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 12px; font-weight: 700; color: #1b1c1d; background: ' + c[0] + '; border: 1px solid ' + c[1] });
+      });
+    });
+    heat.push({ text: '', style: '' });
+    heat.push({ text: 'Likelihood', style: 'grid-column: span 3; text-align: center' });
+    const tiles = [
+      { label: 'Open risks', value: String(open(D.risks, 5, ['Owned'])), sub: D.risks.length + ' in the log, ' + open(D.risks, 5, ['Mitigated', 'Accepted']) + ' mitigated or accepted', ink: '#1b1c1d' },
+      { label: 'Open issues', value: String(open(D.issues, 5, ['Open'])), sub: open(D.issues, 4, ['High']) + ' with high priority', ink: open(D.issues, 4, ['High']) ? '#a30000' : '#1b1c1d' },
+      { label: 'Decisions waiting', value: String(open(D.decisions, 4, ['Waiting'])), sub: 'in Decisions, with documents', ink: '#7a4f00' },
+      { label: 'Changes waiting', value: String(open(D.changes, 5, ['Waiting'])), sub: 'one moves the baseline', ink: '#7a4f00' }
+    ];
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      name: D.name, count: D.count, navLinks: D.links, crumb: D.crumb, title: D.title, intro: D.intro, heatNote: D.heatNote, tabs, heat, tiles,
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: board of the portfolio Digital Schleswig-Holstein, filtered on the value stream Digital workplace, a swimlane per release train</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-card:hover{border-color:#b3b8bf!important}
+.op-card:focus-visible,.op-lane-toggle:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-lane-toggle{cursor:pointer}
+.op-lane-toggle:hover{background:#e4e6ea!important}
+.op-lane-toggle svg.op-chevron{transition:transform .15s}
+.op-lane-toggle[aria-expanded="false"] svg.op-chevron{transform:rotate(-90deg)}
+</style>
+<script>
+/* Release train board: a lane header (.op-lane-toggle) folds the cards of its release train in and out. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('.op-lane-toggle');
+      if (!t) return;
+      var open = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var body = document.getElementById(t.getAttribute('aria-controls'));
+      if (body) body.style.display = open ? 'grid' : 'none';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1249px">
+  <dc-import name="OpHeader" current="Boards" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" show="Delivery|Team planner" active="Boards" project="Digital Schleswig-Holstein" kind="Portfolio" count="21" links="Overview=PfPortfolioPage.dc.html|Work items=PfPortfolioWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html|Roadmaps=PfPortfolioRoadmaps.dc.html|Budgets=PfPortfolioBudgets.dc.html|PI planner=PfPortfolioPiPlanning.dc.html|Wiki=PfWaysOfWorkingDw.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1201px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Boards</h1>
+              <span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Board" style="appearance: none; height: 38px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Release train board</option><option>Epic flow</option><option>Risks, ROAM</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></svg>Filter</button>
+              <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>Feature</button>
+            </div>
+          </div>
+          <div style="color: #5e6168">The epics and features of this portfolio in PI 26.4, a swimlane per agile release train. Each column maps a work item status; drag a card to change it.</div>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+          <sc-for list="{{ columns }}" as="col" hint-placeholder-count="5">
+            <h2 title="{{ col.help }}" style="margin: 0; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; border: 1px solid #e4e6ea">
+              <span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ col.fill }}; box-shadow: 0 0 0 2px {{ col.ring }}"></span>
+              <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.25"><span style="font-size: 15px; font-weight: 700">{{ col.title }}</span><span style="font-size: 12px; font-weight: 400; color: #5e6168">{{ col.status }}</span></span>
+              <span style="margin-left: auto; padding: 1px 8px; border-radius: 10px; background: {{ col.wipBg }}; font-size: 12px; font-weight: 700; color: {{ col.wipInk }}">{{ col.count }}</span>
+            </h2>
+          </sc-for>
+        </div>
+
+        <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="3">
+          <section aria-label="{{ l.title }}" data-op-board style="display: flex; flex-direction: column; gap: 8px">
+            <button type="button" class="op-lane-toggle" aria-expanded="true" aria-controls="lane-{{ l.key }}" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-left: 4px solid {{ l.color }}; border-radius: var(--sc-radius, 8px); background: #eceef1; font: 700 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: left">
+              <svg class="op-chevron" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+              <span style="flex: none; width: 24px; height: 24px; border-radius: 5px; background: {{ l.color }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">{{ l.initials }}</span>
+              <span>{{ l.title }}</span>
+              <span style="padding: 1px 8px; border-radius: 10px; background: #ffffff; font-size: 12px; font-weight: 700; color: #3d4047">{{ l.count }}</span>
+              <span style="font-size: 13px; font-weight: 400; color: #5e6168">{{ l.meta }}</span>
+              <span style="flex: 1"></span>
+              <span style="font-size: 13px; font-weight: 600; color: {{ l.noteInk }}">{{ l.note }}</span>
+            </button>
+            <div id="lane-{{ l.key }}" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch">
+              <sc-for list="{{ l.cells }}" as="c" hint-placeholder-count="5">
+                <div aria-label="{{ c.title }}" data-drop-status="{{ c.title }}" data-drop-column="{{ c.status }}" data-drop-lane="{{ l.key }}" style="display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 44px; padding: 8px; border-radius: var(--sc-radius-lg, 10px); background: #eceef1">
+                  <sc-for list="{{ c.cards }}" as="w" hint-placeholder-count="2">
+                    <a href="{{ w.href }}" class="op-card" data-wi="{{ w.id }}" data-lane="{{ l.key }}" aria-label="{{ w.type }} {{ w.id }} {{ w.subject }}" style="display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 10px 13px; border-radius: var(--sc-radius, 8px); background: #ffffff; border: 1px solid #e4e6ea; box-shadow: inset 4px 0 0 {{ w.typeColor }}, 0 1px 2px rgba(27,28,29,0.06); text-decoration: none; color: #1b1c1d">
+                      <span style="display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; letter-spacing: 0.02em"><span><span style="font-weight: 700; text-transform: uppercase; color: {{ w.typeColor }}">{{ w.type }}</span> <span style="font-weight: 600; color: #5e6168">{{ w.id }}</span></span><span style="flex: none; padding: 0 6px; border-radius: 4px; background: #f0f1f3; color: #3d4047; font-size: 11px; font-weight: 700; line-height: 18px">{{ w.when }}</span></span>
+                      <strong style="font-size: 14px; line-height: 1.3; font-weight: 600">{{ w.subject }}</strong>
+                      <sc-if value="{{ w.dep }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 600; color: #a30000">{{ w.dep }}</span></sc-if>
+                      <span style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
+                        <span style="font-size: 12px; color: #5e6168">{{ w.team }}</span>
+                        <span title="{{ w.owner }}" style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: {{ w.personBg }}; color: {{ w.personInk }}; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ w.initials }}</span>
+                      </span>
+                    </a>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+        <span style="font-size: 13px; color: #5e6168">Implementing has a WIP limit of 6 over both trains. Stories and tasks are on the team boards of each project; swimlanes and status mapping come from the OpenProject agile roadmap.</span>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1249}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Boards of the portfolio filtered on the value stream label Digital workplace: its epics and features, a swimlane
+    // per agile release train with that label (subprojects of the portfolio) and one for work no train has taken on. Columns are the program kanban
+    // steps, each mapped to a work item status.
+    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28' };
+    const COLS = [
+      ['Backlog', 'new', ['#c3fae8', '#7bf4cc'], 0],
+      ['Analyzing', 'needs clarification', ['#fcc2d7', '#f977a6'], 0],
+      ['Implementing', 'in development', ['#66d9e8', '#21c8de'], 6],
+      ['Validating', 'in review', ['#d3f9d8', '#8ff09c'], 0],
+      ['Done', 'closed', ['#dee2e6', '#adb5bd'], 0]
+    ];
+    const PEOPLE = { 'Olivia Brandt': ['#eaf0f7', '#234a78'], 'Tom Achterberg': ['#e7f3ea', '#1e6b2a'], 'Priya Raman': ['#e8e6f6', '#4a3f8f'], 'Lars Jensen': ['#f0f1f3', '#3d4047'], 'Aylin Demir': ['#fcefe6', '#8a4a12'] };
+    // [lane, column, type, id, subject, team, when, owner, dependency]
+    const cards = [
+      ['wa', 0, 'EPIC', 'E-22', 'Nextcloud folders for every project', 'Workplace ART', 'PI 27.1', 'Olivia Brandt'],
+      ['wa', 0, 'FEATURE', 'F-63', 'Mail archive link', 'Team Lyon', 'I4', 'Tom Achterberg'],
+      ['wa', 0, 'FEATURE', 'F-71', 'WIP limits on boards', 'Team Core', 'I4', 'Priya Raman'],
+      ['wa', 1, 'FEATURE', 'F-72', 'Quick filters for boards', 'Team Core', 'I5', 'Priya Raman'],
+      ['wa', 2, 'EPIC', 'E-19', 'Release 16.5', 'Workplace ART', 'PI 26.4', 'Olivia Brandt'],
+      ['wa', 2, 'FEATURE', '#58412', 'Nextcloud folders on rollout', 'Team Lyon', 'I1', 'Tom Achterberg'],
+      ['wa', 2, 'FEATURE', '#58488', 'Board counts after a filter', 'Team Core', 'I1', 'Priya Raman'],
+      ['wa', 2, 'FEATURE', 'F-61', 'Phase 3 sites', 'Team Lyon', 'I3', 'Olivia Brandt'],
+      ['wa', 3, 'FEATURE', '#58390', 'Single sign-on through Keycloak', 'Team Lyon', 'I2', 'Tom Achterberg', 'Needs #58488 from Team Core'],
+      ['wa', 3, 'FEATURE', '#58471', 'Release notes 16.5', 'Team Core', 'I1', 'Lars Jensen'],
+      ['wa', 4, 'EPIC', 'E-12', 'Gantt export rewrite', 'Workplace ART', 'PI 26.3', 'Priya Raman'],
+      ['ia', 0, 'FEATURE', 'F-122', 'Login audit trail', 'Team Identity', 'I4', 'Aylin Demir'],
+      ['ia', 1, 'EPIC', 'E-28', 'Federated sign-on for all municipalities', 'Identity ART', 'PI 27.1', 'Tom Achterberg'],
+      ['ia', 2, 'FEATURE', 'F-120', 'Federation with the district Keycloaks', 'Team Identity', 'I3', 'Lars Jensen', 'Waits for one Keycloak version'],
+      ['ia', 2, 'FEATURE', 'F-121', 'Role mapping per district', 'Team Identity', 'I2', 'Aylin Demir'],
+      ['ia', 4, 'FEATURE', 'F-118', 'Keycloak 26 upgrade', 'Team Identity', 'PI 26.3', 'Aylin Demir'],
+      ['none', 0, 'EPIC', 'E-31', 'AI search across projects', 'Not on a train yet', 'Funnel', 'Olivia Brandt']
+    ].map(([lane, col, type, id, subject, team, when, owner, dep]) => ({
+      lane, col, type, id, subject, team, when, owner, dep: dep || '', typeColor: TYPE[type],
+      initials: owner.split(' ').map((w) => w[0]).join(''), personBg: PEOPLE[owner][0], personInk: PEOPLE[owner][1],
+      href: id === '#58412' ? 'OpWorkPackageSplit.dc.html' : '#'
+    }));
+    const columns = COLS.map(([title, status, dot, limit], i) => {
+      const n = cards.filter((c) => c.col === i).length;
+      return {
+        title, status: 'Status ' + status, fill: dot[0], ring: dot[1], count: limit ? n + ' / ' + limit : String(n),
+        help: limit ? 'Work in progress, limit ' + limit : title,
+        wipBg: limit && n >= limit ? '#fff4de' : '#eceef1', wipInk: limit && n >= limit ? '#7a4f00' : '#3d4047'
+      };
+    });
+    const lanes = [
+      ['wa', 'Workplace ART', 'WA', '#6b3fa0', 'Team Lyon, Team Core · RTE Jonas Weber', '1 dependency across teams', '#a30000'],
+      ['ia', 'Identity ART', 'IA', '#4a3f8f', 'Team Identity · RTE Lars Jensen', 'At risk: 18 of 24 points in I1', '#7a4f00'],
+      ['none', 'No release train', '–', '#8a8f98', 'Epics the portfolio has not given to a train', '', '#5e6168']
+    ].map(([key, title, initials, color, meta, note, noteInk]) => {
+      const list = cards.filter((c) => c.lane === key);
+      return { key, title, initials, color, meta, note, noteInk, count: list.length, cells: COLS.map(([t], i) => ({ title: t, status: ['New', '', 'In development', 'In review', 'Done'][i] || '', cards: list.filter((c) => c.col === i) })) };
+    });
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; ";
+    return {
+      columns, lanes,
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

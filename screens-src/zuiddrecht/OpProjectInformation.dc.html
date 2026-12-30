@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: project settings with tabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-set-tool:hover,.op-set-tool:focus-visible{background:#f5f6f8}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1360px">
+  <dc-import name="OpHeader" current="Projects" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Project settings" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1312px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Project settings</h1>
+            <div style="flex: none; display: flex; gap: 8px">
+              <button type="button" aria-label="Favourite project" aria-pressed="true" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #c98a12"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg></button>
+              <button type="button" aria-label="More actions" aria-haspopup="menu" style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16,12A2,2 0 0,1 18,10A2,2 0 0,1 20,12A2,2 0 0,1 18,14A2,2 0 0,1 16,12M10,12A2,2 0 0,1 12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12M4,12A2,2 0 0,1 6,10A2,2 0 0,1 8,12A2,2 0 0,1 6,14A2,2 0 0,1 4,12Z"></path></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+        <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de; margin-top: -8px">
+          <div role="tablist" data-reorder="project-settings" aria-label="Project settings" class="op-tabs" style="display: flex; gap: 2px; min-width: max-content">
+            <sc-for list="{{ settings }}" as="s" hint-placeholder-count="11">
+              <button type="button" role="tab" class="op-tab" id="tab-{{ s.key }}" data-tab="{{ s.key }}" aria-selected="{{ s.selected }}" aria-controls="panel-{{ s.panel }}" style="display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap">{{ s.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-information" data-panel="information" aria-labelledby="tab-information" style="display: flex; flex-direction: column; gap: 20px">
+        <section aria-labelledby="h-basic" style="max-width: 820px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="h-basic" style="margin: 0; font-size: 17px; font-weight: 700">Basic details</h2>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Name *<input type="text" value="Northwind rollout Lyon" required style="{{ input }}"></label>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span id="lbl-desc" style="font-size: 14px; font-weight: 600">Description</span>
+            <div role="group" aria-labelledby="lbl-desc" style="border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); overflow: hidden">
+              <div role="toolbar" aria-label="Formatting" style="{{ toolbar }}">
+                <span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Text style" style="{{ styleSelect }}"><option>Paragraph</option><option>Heading 2</option><option>Heading 3</option></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 8px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span>
+                <span aria-hidden="true" style="width: 1px; height: 22px; background: #e4e6ea; margin: 0 4px"></span>
+                <sc-for list="{{ tools }}" as="t" hint-placeholder-count="13"><sc-if value="{{ t.sep }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 1px; height: 22px; background: #e4e6ea; margin: 0 4px"></span></sc-if><sc-if value="{{ t.icon }}" hint-placeholder-val="{{ true }}"><button type="button" class="op-set-tool" aria-label="{{ t.label }}" title="{{ t.label }}" style="{{ toolBtn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg></button></sc-if></sc-for>
+              </div>
+              <div contenteditable="true" aria-label="Description" style="min-height: 110px; padding: 12px 14px; font-size: 15px; line-height: 23px; color: #1b1c1d; outline: none">Rollout of OpenProject with Nextcloud project folders for Ville de Lyon, phase 2. Go-live on Monday 2 November 2026.</div>
+            </div>
+          </div>
+          <div><button type="button" style="{{ btnSecondary }}">Update details</button></div>
+        </section>
+
+        <section aria-labelledby="h-identifier" style="max-width: 820px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px; display: flex; flex-direction: column; gap: 16px">
+          <h2 id="h-identifier" style="margin: 0; font-size: 17px; font-weight: 700">Identifier</h2>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Identifier<input type="text" value="NRL" disabled aria-describedby="id-note" style="{{ inputDisabled }}"><span id="id-note" style="font-size: 13px; font-weight: 400; line-height: 18px; color: #5e6168">The identifier goes in front of every work item number. With the identifier NRL, work item 12 becomes NRL-12. It also names the Nextcloud project folder.</span></label>
+          <div><button type="button" style="{{ btnSecondary }}">Change identifier</button></div>
+        </section>
+
+        <section aria-labelledby="h-status" style="max-width: 820px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px; display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-status" style="margin: 0; font-size: 17px; font-weight: 700">Status</h2><span style="font-size: 14px; color: #5e6168">Shown on the project overview and in the project list.</span></div>
+          <div><button type="button" aria-haspopup="listbox" aria-label="Status: On track" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border: 0; border-radius: var(--sc-radius, 8px); background: #1f883d; color: #ffffff; font: 600 14px 'Fira Sans', sans-serif"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="2.5" fill="currentColor"></circle></svg>On track<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span id="lbl-status" style="font-size: 14px; font-weight: 600">Status description</span>
+            <div role="group" aria-labelledby="lbl-status" style="border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); overflow: hidden">
+              <div role="toolbar" aria-label="Formatting" style="{{ toolbar }}">
+                <span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Text style" style="{{ styleSelect }}"><option>Paragraph</option><option>Heading 2</option><option>Heading 3</option></select><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 8px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span>
+                <span aria-hidden="true" style="width: 1px; height: 22px; background: #e4e6ea; margin: 0 4px"></span>
+                <sc-for list="{{ tools }}" as="t" hint-placeholder-count="13"><sc-if value="{{ t.sep }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 1px; height: 22px; background: #e4e6ea; margin: 0 4px"></span></sc-if><sc-if value="{{ t.icon }}" hint-placeholder-val="{{ true }}"><button type="button" class="op-set-tool" aria-label="{{ t.label }}" title="{{ t.label }}" style="{{ toolBtn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg></button></sc-if></sc-for>
+              </div>
+              <div contenteditable="true" aria-label="Status description" style="min-height: 90px; padding: 12px 14px; font-size: 15px; line-height: 23px; color: #1b1c1d; outline: none">Keycloak client and project folders are on schedule. Go-live stays on 2 November; the kick-off moves to the afternoon at the request of Marc Dubois.</div>
+            </div>
+          </div>
+          <div><button type="button" style="{{ btnSecondary }}">Update status</button></div>
+        </section>
+        </div>
+
+        <div role="tabpanel" id="panel-modules" data-panel="modules" aria-labelledby="tab-modules" style="display: none; flex-direction: column; gap: 20px">
+          <section aria-labelledby="h-modules" style="max-width: 820px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-modules" style="margin: 0; font-size: 17px; font-weight: 700">Modules</h2><span style="font-size: 14px; color: #5e6168">A module you switch off leaves the project menu. Its data stays.</span></div>
+            <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px)">
+              <sc-for list="{{ modules }}" as="m" hint-placeholder-count="9">
+                <li style="display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-top: {{ m.line }}">
+                  <span style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3"><span style="font-size: 15px; font-weight: 600">{{ m.name }}</span><span style="font-size: 13px; color: #5e6168">{{ m.note }}</span></span>
+                  <span role="switch" aria-checked="{{ m.on }}" aria-label="{{ m.name }}" style="flex: none; position: relative; width: 40px; height: 22px; border-radius: 11px; background: {{ m.track }}"><span style="position: absolute; top: 3px; left: {{ m.knob }}; width: 16px; height: 16px; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 2px rgba(27,28,29,0.2)"></span></span>
+                </li>
+              </sc-for>
+            </ul>
+            <div><button type="button" style="{{ btnSecondary }}">Save modules</button></div>
+          </section>
+        </div>
+
+        <div role="tabpanel" id="panel-releases" data-panel="releases" aria-labelledby="tab-releases" style="display: none; flex-direction: column; gap: 20px">
+          <section aria-labelledby="h-releases" style="max-width: 820px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-releases" style="margin: 0; font-size: 17px; font-weight: 700">Releases</h2><span style="font-size: 14px; color: #5e6168">The releases of this project, on the roadmap in Roadmaps and on the global Releases page.</span></div><button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New release</button></div>
+            <table style="border-collapse: collapse; width: 100%; font-size: 14px; border: 1px solid #e4e6ea">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc; height: 40px"><th scope="col" style="padding: 0 14px; font-weight: 600">Release</th><th scope="col" style="padding: 0 14px; font-weight: 600">Status</th><th scope="col" style="padding: 0 14px; font-weight: 600">Target date</th><th scope="col" style="padding: 0 14px; font-weight: 600">Work items</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ versions }}" as="v" hint-placeholder-count="3">
+                  <tr style="border-top: 1px solid #eef0f3; height: 46px"><td style="padding: 0 14px"><a href="OpGantt.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ v.name }}</a></td><td style="padding: 0 14px"><span style="display: inline-flex; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: {{ v.bg }}; color: {{ v.ink }}">{{ v.status }}</span></td><td style="padding: 0 14px; color: #3d4047">{{ v.target }}</td><td style="padding: 0 14px; color: #3d4047">{{ v.done }}</td></tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div role="tabpanel" id="panel-other" data-panel="other" aria-labelledby="tab-information" style="display: none; flex-direction: column; gap: 20px">
+          <section style="max-width: 820px; background: #ffffff; border: 1px dashed #b3b8bf; border-radius: var(--sc-radius-lg, 10px); padding: 28px 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+            <h2 class="op-tab-title" style="margin: 0; font-size: 17px; font-weight: 700">Settings page</h2>
+            <span style="font-size: 14px; color: #5e6168">This settings page is not drawn yet. Information, Modules and Releases are.</span>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1360}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Project settings: Project settings in the sidebar opens this page, and every settings page is a tab at the top
+    // (the sidebar has no room for them). Information is open; Modules and Releases are drawn, the other tabs say so.
+    // Names follow the twin: work items, hours, and releases instead of versions.
+    const DRAWN = ['information', 'modules', 'releases'];
+    const settings = ['Information', 'Project initiation request', 'Modules', 'Template', 'Subitems', 'Work items', 'Releases', 'Hours', 'Project wiki', 'Required disk storage', 'Files']
+      .map((label) => {
+        const key = label.toLowerCase().replace(/[^a-z]+/g, '-');
+        return { label, key, panel: DRAWN.includes(key) ? key : 'other', selected: key === 'information' ? 'true' : 'false' };
+      });
+    const modules = [
+      ['Work items', 'Tasks, features, bugs and epics', true], ['Boards', 'Status and team boards', true], ['Roadmaps', 'Roadmap, Gantt chart and calendar', true],
+      ['Team planner', 'Work per person over two weeks', true], ['Backlogs', 'Sprints and story points', true], ['Meetings', 'Agendas and minutes', true],
+      ['Wiki', 'Project documentation', true], ['Hours', 'Time and budgets', true], ['News', 'Announcements to the project', false]
+    ].map(([name, note, on], i) => ({ name, note, on: on ? 'true' : 'false', track: on ? 'var(--sc-action, #3669a5)' : '#b3b8bf', knob: on ? '21px' : '3px', line: i ? '1px solid #eef0f3' : '0' }));
+    const versions = [
+      ['Release 16.5', 'Open', '23 Oct 2026', '5 of 9 done', '#eaf0f7', '#234a78'],
+      ['Phase 2 rollout', 'Open', '2 Nov 2026', '1 of 4 done', '#e7f3ea', '#1e6b2a'],
+      ['Release 16.6', 'Not planned', 'none yet', 'no dated work items', '#f0f1f3', '#3d4047']
+    ].map(([name, status, target, done, bg, ink]) => ({ name, status, target, done, bg, ink }));
+    // The editor toolbar: a separator before a group, then icon buttons.
+    const tools = [
+      ['Bold', 'M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z'], ['Italic', 'M19 4h-9M14 20H5M15 4 9 20'],
+      ['Strikethrough', 'M16 4H9a3 3 0 0 0-2.83 4M14 12a4 4 0 0 1 0 8H6M4 12h16'], ['Code', 'm16 18 6-6-6-6M8 6l-6 6 6 6'],
+      ['Code block', 'M4 4h16v16H4zM10 9l-3 3 3 3M14 9l3 3-3 3'], ['Link', 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'],
+      ['', ''],
+      ['Bulleted list', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'], ['Numbered list', 'M10 6h11M10 12h11M10 18h11M4 6h1v4M4 10h2M6 18H4c0-1 2-2 2-3s-1-1.5-2-1'],
+      ['Checklist', 'M3 6l2 2 3-3M3 13l2 2 3-3M11 6h10M11 14h10M11 20h10'], ['Quote', 'M3 21c3 0 7-1 7-8V5H3v8h4M14 21c3 0 7-1 7-8V5h-7v8h4'],
+      ['', ''],
+      ['Table', 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18'], ['Undo', 'M3 7v6h6M21 17a9 9 0 0 0-15-6.7L3 13']
+    ].map(([label, icon]) => ({ label, icon, sep: !label }));
+    const field = 'width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: var(--sc-radius, 8px); font: 400 15px \'Fira Sans\', sans-serif;';
+    return {
+      settings, tools, modules, versions,
+      input: field + ' border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      inputDisabled: field + ' border: 1px solid #e4e6ea; background: #f0f1f3; color: #5e6168',
+      toolbar: 'display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 8px; background: #fafbfc; border-bottom: 1px solid #e4e6ea',
+      styleSelect: 'appearance: none; height: 32px; box-sizing: border-box; padding: 0 28px 0 10px; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; font: 400 14px \'Fira Sans\', sans-serif; color: #1b1c1d',
+      toolBtn: 'display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; color: #3d4047',
+      btnSecondary: 'display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px \'Fira Sans\', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d'
+    };
+  }
+}
+</script>
+</body>
+</html>

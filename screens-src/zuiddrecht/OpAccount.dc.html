@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: account settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-acc-nav a{display:flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--sc-radius, 8px);color:#1b1c1d;text-decoration:none;font-size:15px;font-weight:500}
+.op-acc-nav a:hover{background:#f5f6f8}
+.op-acc-nav a[aria-current="true"]{background:#eaf0f7;color:#234a78;font-weight:600}
+.op-acc-in{width:100%;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);background:#ffffff;font:400 15px 'Fira Sans',sans-serif;color:#1b1c1d}
+.op-acc-in:focus{outline:2px solid #3669a5;outline-offset:1px}
+</style>
+<script>
+/* Account settings: the menu on the left marks the section you are in. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('.op-acc-nav a');
+      if (!a) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.op-acc-nav a'), function (o) { o.setAttribute('aria-current', o === a ? 'true' : 'false'); });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1656px">
+  <dc-import name="OpHeader" current="" hint-size="100%,68px"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%;">
+    <section style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+      <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Account settings</h1><span style="color: #5e6168">Your profile, how and when we notify you, how OpenProject looks for you and how you sign in. The same account works in Nextcloud.</span></div>
+      <button type="button" style="{{ btnPrimary }}">Save changes</button>
+    </section>
+    <div style="display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; align-items: start">
+      <nav class="op-acc-nav" aria-label="Account settings" style="position: sticky; top: 16px; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px)">
+        <span class="op-acc-group" style="padding: 6px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Account settings</span>
+        <sc-for list="{{ sections }}" as="s" hint-placeholder-count="5"><a href="#acc-{{ s.key }}" aria-current="{{ s.current }}">{{ s.title }}</a></sc-for>
+      </nav>
+      <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+        <sc-for list="{{ sections }}" as="s" hint-placeholder-count="5">
+          <section id="acc-{{ s.key }}" aria-labelledby="acc-h-{{ s.key }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 22px; display: flex; flex-direction: column; gap: 14px">
+            <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="acc-h-{{ s.key }}" style="margin: 0; font-size: 18px; font-weight: 700">{{ s.title }}</h2><span style="font-size: 14px; color: #5e6168">{{ s.note }}</span></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px">
+              <sc-for list="{{ s.fields }}" as="f" hint-placeholder-count="4">
+                <sc-if value="{{ f.isText }}" hint-placeholder-val="{{ true }}"><label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #3d4047">{{ f.label }}<input class="op-acc-in" type="text" value="{{ f.value }}"><span style="font-size: 12px; font-weight: 400; color: #5e6168">{{ f.help }}</span></label></sc-if>
+                <sc-if value="{{ f.isToggle }}" hint-placeholder-val="{{ false }}"><label style="display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); font-size: 14px; cursor: pointer"><sc-if value="{{ f.on }}" hint-placeholder-val="{{ true }}"><input type="checkbox" checked style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #234a78"></sc-if><sc-if value="{{ f.off }}" hint-placeholder-val="{{ false }}"><input type="checkbox" style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #234a78"></sc-if><span style="display: flex; flex-direction: column; line-height: 1.35"><span style="font-weight: 600">{{ f.label }}</span><span style="font-size: 12px; color: #5e6168">{{ f.help }}</span></span></label></sc-if>
+                <sc-if value="{{ f.isInfo }}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); font-size: 14px"><span style="display: flex; flex-direction: column; line-height: 1.35"><span style="font-weight: 600">{{ f.label }}</span><span style="font-size: 12px; color: #5e6168">{{ f.help }}</span></span><a href="{{ f.href }}" style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ f.value }}</a></div></sc-if>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1656}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Account settings, from the account menu: one page with a section per topic. Text fields, switches and links to
+    // the pages that hold more (Appearance and accessibility, People).
+    const T = (label, value, help) => ({ label, value, help: help || '', isText: true, isToggle: false, isInfo: false });
+    const S = (label, help, on) => ({ label, help, on: !!on, off: !on, isText: false, isToggle: true, isInfo: false });
+    const L = (label, help, value, href) => ({ label, help, value, href, isText: false, isToggle: false, isInfo: true });
+    const sections = [
+      ['profile', 'Profile', 'What others see on People and on your My page', [T('Name', 'Olivia Brandt'), T('Job title', 'Delivery lead'), T('E-mail', 'olivia.brandt@northwind-projects.test', 'Comes from Keycloak; change it there'), T('Location', 'Kiel'), T('Working time', '36 h, Monday to Friday', 'Hours plans with this'), T('Skills', 'PM², SAFe, customer rollouts', 'Separate them with commas')]],
+      ['notifications', 'Notifications', 'When OpenProject tells you something, and where', [S('Mentions', 'Straight away, in OpenProject and by mail', true), S('Work items assigned to me', 'Straight away, in OpenProject', true), S('Date alerts', 'Two days before a due date', true), S('News of my projects and teams', 'Once a day at 08:00, by mail', true), S('Every change in my projects', 'Usually too much; off by default', false), S('Also in Nextcloud Talk', 'Mentions as a chat message', false)]],
+      ['appearance', 'Appearance and accessibility', 'How OpenProject looks for you', [L('Theme and contrast', 'Light, high contrast or dark', 'Open', 'OpThemePicker.dc.html'), L('Top bar', 'White, or the classic blue bar', 'Open', 'OpThemePicker.dc.html'), S('Reduce motion', 'No animations when menus open', false), S('Underline links', 'Easier to see links in text', false)]],
+      ['security', 'Security', 'How you sign in, and where you are signed in', [L('Single sign-on', 'Keycloak, OpenID Connect, also for Nextcloud', 'Keycloak account', '#'), L('Two-factor', 'Authenticator app, set up 3 March 2026', 'Manage', '#'), L('Sessions', '2 open: this browser in Kiel, the phone app', 'Sign out the others', '#'), L('Access tokens', '1 token for the API, used by the Nextcloud integration', 'Manage', '#')]],
+      ['language', 'Language and time', 'How dates, times and numbers show', [T('Language', 'English'), T('Time zone', 'Europe/Berlin'), T('Date format', '12 Oct 2026'), T('First day of the week', 'Monday')]]
+    ].map(([key, title, note, fields], i) => ({ key, title, note, fields, current: i === 0 ? 'true' : 'false' }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return { sections, btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff' };
+  }
+}
+</script>
+</body>
+</html>

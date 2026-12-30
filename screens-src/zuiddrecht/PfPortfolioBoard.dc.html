@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: portfolio board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.op-pf-filter{cursor:pointer}
+.op-pf-filter[aria-pressed="true"]{background:#234a78!important;border-color:#234a78!important;color:#ffffff!important}
+.op-pf-filter:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-epic.is-dim{opacity:.28}
+</style>
+<script>
+/* Portfolio board: the quick filters dim every card that does not carry all the pressed tags. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var f = e.target.closest('.op-pf-filter');
+      if (!f) return;
+      f.setAttribute('aria-pressed', f.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      var on = Array.prototype.filter.call(document.querySelectorAll('.op-pf-filter'), function (b) { return b.getAttribute('aria-pressed') === 'true'; }).map(function (b) { return b.dataset.tag; });
+      Array.prototype.forEach.call(document.querySelectorAll('.op-epic'), function (c) {
+        var tags = (c.dataset.tags || '').split(' ');
+        c.classList.toggle('is-dim', on.some(function (t) { return tags.indexOf(t) === -1; }));
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div data-op-board style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -6px; font-size: 14px">
+        <span style="color: #3d4047; font-weight: 600">Quick filters</span>
+        <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4"><button type="button" class="op-pf-filter" data-tag="{{ f.tag }}" aria-pressed="false" style="height: 30px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 15px; background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #3d4047">{{ f.label }}</button></sc-for>
+        <span style="flex: 1"></span>
+        <span style="color: #5e6168">{{ laneNote }}</span>
+      </div>
+      <div style="overflow-x: auto">
+        <div style="display: grid; grid-template-columns: 150px repeat(6, minmax(150px, 1fr)); gap: 8px; min-width: 1100px">
+          <span></span>
+          <sc-for list="{{ kcols }}" as="c" hint-placeholder-count="6">
+            <div style="padding: 8px 10px; border-radius: var(--sc-radius, 8px); background: #ffffff; border: 1px solid #e4e6ea; display: flex; align-items: center; justify-content: space-between; gap: 6px"><span style="font-size: 14px; font-weight: 700">{{ c.name }}</span><span title="{{ c.wipHelp }}" style="padding: 1px 8px; border-radius: 10px; background: {{ c.wipBg }}; color: {{ c.wipInk }}; font-size: 12px; font-weight: 700">{{ c.wip }}</span></div>
+          </sc-for>
+          <sc-for list="{{ lanes }}" as="l" hint-placeholder-count="3">
+            <div style="padding: 8px 10px; border-radius: var(--sc-radius, 8px); background: #eceef1; display: flex; flex-direction: column; gap: 2px; border-left: 4px solid {{ l.color }}"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ l.color }}">{{ l.kind }}</span><span style="font-size: 13px; font-weight: 700">{{ l.name }}</span><span style="font-size: 12px; color: #5e6168">{{ l.art }}</span></div>
+            <sc-for list="{{ l.cells }}" as="c" hint-placeholder-count="6">
+              <div data-drop-status="{{ c.col }}" data-drop-column="{{ c.status }}" data-drop-lane="{{ c.lane }}" style="min-height: 70px; padding: 6px; border-radius: var(--sc-radius, 8px); background: #eceef1; display: flex; flex-direction: column; gap: 6px">
+                <sc-for list="{{ c.epics }}" as="e" hint-placeholder-count="1">
+                  <a href="{{ e.href }}" class="op-epic" data-tags="{{ e.tags }}" data-wi="{{ e.wi }}" data-lane="{{ e.lane }}" style="{{ e.cardStyle }}">
+                    <span style="display: flex; justify-content: space-between; gap: 6px; font-size: 11px"><span style="font-weight: 700; letter-spacing: 0.04em; color: {{ e.typeInk }}">{{ e.label }}</span><span title="{{ e.scoreHelp }}" style="font-weight: 700; color: {{ e.wsjfInk }}">{{ e.score }}</span></span>
+                    <strong style="font-size: 13px; line-height: 1.3; font-weight: 600">{{ e.title }}</strong>
+                    <span style="font-size: 11px; color: {{ e.noteInk }}">{{ e.note }}</span>
+                  </a>
+                </sc-for>
+              </div>
+            </sc-for>
+          </sc-for>
+        </div>
+      </div>
+      <span style="font-size: 13px; color: #5e6168">Agile and classic work share one flow: an epic or a project mandate enters the funnel, its business case is reviewed, it is analysed or initiated, waits in the portfolio backlog and runs in Implementing. {{ wipNote }} Swimlanes, WIP limits and quick filters come from the OpenProject agile roadmap.</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1380,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The portfolio board of every portfolio (PfPortfolios, OpAllBoards): a swimlane per portfolio item from Funnel to
+    // Done, with WIP limits and quick filters. One component, so the two pages show the same board.
+    const CARD = 'display: flex; flex-direction: column; gap: 4px; padding: 8px 9px; border-radius: 6px; background: #ffffff; border: 1px solid #e4e6ea; text-decoration: none; color: #1b1c1d; ';
+    // Portfolio board: one swimlane per portfolio item, agile and classic, like the portfolio backlog. Agile lanes carry
+    // epics with WSJF; classic lanes carry project mandates, projects and subprojects with SPI, CPI or their PM² phase.
+    // The columns hold for both: an idea or mandate, its business case in review, analysis or initiation, approved
+    // and waiting, running, done. WIP limits count all work in a column.
+    // Epics: [id, title, lane (0, 1, 2), column, WSJF, note, tags]
+    const COLS = [['Funnel', 0], ['Reviewing', 3], ['Analyzing', 3], ['Portfolio backlog', 5], ['Implementing', 6], ['Done', 0]];
+    const epicRows = [
+      ['E-31', 'AI search across projects', 0, 0, 8.2, 'Idea from the Lyon review', 'mine'],
+      ['E-35', 'Citizen app for permits', 1, 0, 6.1, 'Raised by Flensburg', ''],
+      ['E-28', 'Federated sign-on for all municipalities', 0, 1, 11.4, 'Lean business case in review', 'mine high'],
+      ['E-27', 'Cable data platform', 2, 2, 9.0, 'Blocked: data owner unclear', 'blocked'],
+      ['E-29', 'Accessible forms toolkit', 1, 2, 7.3, 'Spike running', ''],
+      ['E-22', 'Nextcloud folders for every project', 0, 3, 13.5, 'Ready, waits for a WIP slot', 'mine high'],
+      ['E-26', 'Grid outage map', 2, 3, 8.8, 'Ready', ''],
+      ['E-19', 'Release 16.5', 0, 4, 15.2, '#57990 · 5 of 7 features done', 'mine high'],
+      ['E-20', 'Citizen portal relaunch', 1, 4, 12.0, 'Sprint 4 of 6', 'high'],
+      ['E-21', 'Netzausbau phase 1', 2, 4, 10.4, 'Report due 30 October', 'high'],
+      ['E-12', 'Gantt export rewrite', 0, 5, 9.6, 'Done in PI 26.3', ''],
+      ['E-14', 'Search on the Kiel website', 1, 5, 7.9, 'Done in PI 26.3', '']
+    ].map(([id, title, s, c, wsjf, note, tags]) => ({ id, title, s, c, note, tags: tags + ' agile', label: 'EPIC ' + id, score: 'WSJF ' + wsjf.toFixed(1), scoreHelp: 'Weighted shortest job first',
+      wsjfInk: wsjf >= 10 ? '#1e6b2a' : '#3d4047', typeInk: '#005b77', noteInk: tags.indexOf('blocked') !== -1 ? '#a30000' : '#5e6168', href: '#',
+      cardStyle: CARD + 'box-shadow: inset 3px 0 0 #005b77' }));
+    // Classic work: [id, type, title, lane (3 program, 4 project), column, score, score colour, note, page]
+    const classicRows = [
+      ['M-7', 'MANDATE', 'Backup site Flensburg', 3, 0, 'Business case due', '#3d4047', 'Project mandate from the CIO office', '#'],
+      ['#51', 'PROJECT', 'Server migration Kiel', 3, 4, 'SPI 0.94', '#7a4f00', 'Stage 3 of 5, Build · gate 12 Nov', 'PfProjectWaterfall.dc.html'],
+      ['#52', 'PROJECT', 'Network migration', 3, 4, 'SPI 1.02', '#1e6b2a', 'Stage 2 of 4, Design', '#'],
+      ['#53', 'SUBPROJECT', 'Scanning and indexing', 4, 2, 'PM² Planning', '#3d4047', 'Ready for executing on 30 Nov', '#'],
+      ['#54', 'SUBPROJECT', 'Archive system tender', 4, 4, 'CPI 0.91', '#a30000', 'Over budget · tender out until 30 Nov', '#']
+    ].map(([id, type, title, s, c, score, ink, note, href]) => ({ id, title, s, c, note, tags: 'classic' + (/CPI 0\.9|over/i.test(score + note) ? ' blocked' : ''), label: type + ' ' + id, score, scoreHelp: 'Schedule or cost against the baseline, or the PM² phase',
+      wsjfInk: ink, typeInk: '#7a4f00', noteInk: /Over budget/.test(note) ? '#a30000' : '#5e6168', href, cardStyle: CARD + 'box-shadow: inset 3px 0 0 #c98a12' }));
+    // scope="all" (9 November 2026), on Portfolios and Boards: a lane per portfolio, holding its epics and its classic
+    // projects and mandates, the portfolio items of that portfolio. Inside one portfolio, a lane per portfolio item.
+    const all = this.props.scope === 'all';
+    const extraEpics = [['E-33', 'Video meetings in the workplace', 0, 0, 5.4, 'Idea from Team Core', ''], ['E-34', 'Offline mobile app', 0, 1, 6.8, 'Business case in review', ''],
+      ['E-24', 'Federated sign-on for all 11 districts', 0, 4, 12.6, 'Identity ART · PI 26.4', 'high'], ['E-990', 'Release 16.5 scope', 1, 1, 7.7, 'Northwind rollout Lyon', 'mine']]
+      .map(([id, title, s, c, wsjf, note, tags]) => ({ id, title, s, c, note, tags: tags + ' agile', label: 'EPIC ' + id, score: 'WSJF ' + wsjf.toFixed(1), scoreHelp: 'Weighted shortest job first',
+        wsjfInk: wsjf >= 10 ? '#1e6b2a' : '#3d4047', typeInk: '#005b77', noteInk: '#5e6168', href: '#', cardStyle: CARD + 'box-shadow: inset 3px 0 0 #005b77' }));
+    // Classic portfolio items by portfolio: [id, type, title, lane, column, score, colour, note, page]
+    const pfClassic = [
+      ['M-7', 'MANDATE', 'Backup site Flensburg', 0, 0, 'Case due', '#3d4047', 'Business case from the CIO office', '#'],
+      ['#21', 'PROGRAM', 'Data centre move Kiel', 0, 4, 'SPI 0.94', '#7a4f00', '2 projects · waterfall · gate 12 Nov', 'PfProgramme.dc.html'],
+      ['#22', 'PROJECT', 'Records archive migration', 0, 4, 'CPI 0.91', '#a30000', 'PM² Executing · over budget', 'PfProjectPm2.dc.html'],
+      ['#43', 'MANDATE', 'Malmo Energi pilot', 1, 0, 'Requested', '#3d4047', 'Waterfall · business case due 20 Nov', 'PfProject.dc.html?p=43'],
+      ['#48', 'PROJECT', 'Citizen portal Flensburg', 1, 3, 'Approved', '#1e6b2a', 'Scrum · starts January', 'PfProject.dc.html?p=48'],
+      ['#41', 'PROJECT', 'Northwind rollout Lyon', 1, 4, 'PM² Executing', '#3d4047', 'PM²-Agile · go-live phase 2', 'OpProjectOverview.dc.html'],
+      ['#42', 'PROJECT', 'Netzausbau Nord', 1, 4, 'SPI 0.97', '#7a4f00', 'Agifall · report due 30 Oct', 'PfProjectAgifall.dc.html'],
+      ['#47', 'PROJECT', 'Website relaunch Kiel', 1, 4, 'Sprint 5 of 8', '#7a4f00', 'Scrum · at risk', 'PfProject.dc.html?p=47'],
+      ['#44', 'PROJECT', 'OpenProject core', 2, 4, 'Release 16.5', '#3d4047', 'Scrum · 2 teams', 'PfProject.dc.html?p=44'],
+      ['#46', 'PROJECT', 'Project lead training Kassel', 3, 4, 'SPI 0.82', '#a30000', 'Waterfall · off track', 'PfProject.dc.html?p=46']
+    ].map(([id, type, title, s, c, score, ink, note, href]) => ({ id, title, s, c, note, tags: 'classic' + (ink === '#a30000' ? ' blocked' : ''), label: type + ' ' + id, score, scoreHelp: 'Schedule or cost against the baseline, its phase or its sprint',
+      wsjfInk: ink, typeInk: '#7a4f00', noteInk: ink === '#a30000' ? '#a30000' : '#5e6168', href, cardStyle: CARD + 'box-shadow: inset 3px 0 0 #c98a12' }));
+    const epics = all
+      ? [...epicRows.map((e) => ({ ...e, s: e.id === 'E-12' ? 2 : 0 })), ...extraEpics, ...pfClassic]
+      : [...epicRows, ...classicRows];
+    if (all) { COLS[1][1] = 4; COLS[2][1] = 4; COLS[3][1] = 6; COLS[4][1] = 14; }
+    const kcols = COLS.map(([name, limit], i) => {
+      const n = epics.filter((e) => e.c === i).length;
+      const at = limit && n >= limit, over = limit && n > limit;
+      return { name, wip: limit ? n + ' / ' + limit : String(n), wipHelp: limit ? 'Work in progress, limit ' + limit : 'No WIP limit', wipBg: over ? '#fcedec' : at ? '#fff4de' : '#eceef1', wipInk: over ? '#a30000' : at ? '#7a4f00' : '#3d4047' };
+    });
+    // A swimlane per portfolio item: its trains (each with its value stream label), its program and its project.
+    const laneHeads = all ? [['Portfolio #1', 'Digital Schleswig-Holstein', 'Anke Petersen · SAFe, waterfall, PM²', '#2b4c7e'], ['Portfolio #2', 'Customer rollouts', 'Olivia Brandt · PM²-Agile, Agifall, Scrum', '#c98a12'],
+      ['Portfolio #3', 'Product', 'Tom Achterberg · Scrum', '#2e7d5b'], ['Portfolio #4', 'Internal', 'Henrik Vogel · waterfall', '#7a6a58']] : [['Solution train', 'Workplace solution train', 'Workplace ART · Identity ART · label Digital workplace', '#2b4c7e'], ['Release train', 'Citizen ART', 'label Citizen services', '#2e7d5b'], ['Release train', 'Grid ART', 'label Grid and infrastructure', '#1d6f7a'], ['Program', 'Data centre move Kiel', '2 projects · waterfall', '#c98a12'], ['Project', 'Records archive migration', '2 subprojects · PM² and waterfall', '#7a6a58']];
+    // Drag (9 November 2026, op-twin.js): an epic or mandate moves between the columns of its own lane; the store keeps
+    // its column, and the status column it stands for (Funnel is New, Reviewing In review, Implementing In development,
+    // Done Done) shows on every other board.
+    const STATUS_OF = ['New', 'In review', '', '', 'In development', 'Done'];
+    const lanes = laneHeads.map(([kind, name, art, color], si) => ({ kind, name, art, color, cells: COLS.map(([col], ci) => ({ col, status: STATUS_OF[ci], lane: String(si),
+      epics: epics.filter((e) => e.s === si && e.c === ci).map((e) => ({ ...e, wi: /^[A-Z]+-\d/.test(e.id) ? e.id : '', lane: String(si) })) })) }));
+    const filters = [['mine', 'My epics'], ['high', 'WSJF 10 or more'], ['blocked', 'Blocked or at risk'], ['classic', 'Classic work']].map(([tag, label]) => ({ tag, label }));
+    const laneNote = all ? 'A swimlane per portfolio · its epics with WSJF, its programs, projects and mandates with SPI, CPI or phase' : 'A swimlane per portfolio item · WSJF for epics, SPI, CPI or phase for projects';
+    const wipNote = all ? 'Implementing allows 14 across the four portfolios.' : 'Implementing is at its WIP limit of 6, across both.';
+    return { kcols, lanes, filters, laneNote, wipNote };
+  }
+}
+</script>
+</body>
+</html>

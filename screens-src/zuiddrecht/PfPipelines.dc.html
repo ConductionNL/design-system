@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: pipelines</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-pl-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1010px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Delivery" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Delivery</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9z"></path></svg>Run pipeline</button>
+              <a href="#" target="_blank" rel="noopener" aria-label="Open in Forgejo, opens in a new tab" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Open in Forgejo</a>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168"><span>Forgejo Actions runs for the project's repository, from build to production. A deploy to production waits for an approval in OpenProject: the go or no-go of the release.</span></div>
+        </section>
+
+        <dc-import name="PfDeliveryTabs" current="Pipelines" hint-size="100%,46px" style="display: block; margin-top: -12px"></dc-import>
+
+        <section aria-label="Environments" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{ envs }}" as="e" hint-placeholder-count="3">
+            <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 18px; display: flex; flex-direction: column; gap: 6px">
+              <span style="display: flex; justify-content: space-between; align-items: center; gap: 8px"><strong style="font-size: 16px; font-weight: 700">{{ e.name }}</strong><span style="{{ e.stateStyle }}">{{ e.state }}</span></span>
+              <span style="display: flex; align-items: baseline; gap: 8px"><code style="font: 700 18px ui-monospace, Consolas, monospace">{{ e.version }}</code><span style="font-size: 13px; color: #5e6168">{{ e.when }}</span></span>
+              <span style="font-size: 13px; color: #3d4047">{{ e.note }}</span>
+              <span style="font-size: 13px; color: #5e6168; padding-top: 6px; border-top: 1px solid #eef0f3">{{ e.url }}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+        <div class="op-seg" style="align-self: flex-start; display: inline-flex; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eef0f3">
+          <div role="tablist" data-reorder="pipelines" aria-label="Pipeline views" style="display: flex; gap: 2px; min-width: max-content">
+            <button type="button" role="tab" class="op-tab" id="tab-runs" aria-selected="true" aria-controls="panel-runs" style="{{ tabBtn }}">Runs<span style="{{ pill }}">{{ runCount }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-approvals" aria-selected="false" aria-controls="panel-approvals" style="{{ tabBtn }}">Approvals<span style="{{ pillWarn }}">{{ waitingCount }} waiting</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-workflows" aria-selected="false" aria-controls="panel-workflows" style="{{ tabBtn }}">Workflows<span style="{{ pill }}">{{ flowCount }}</span></button>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-runs" data-panel="runs" aria-labelledby="tab-runs" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ runCols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{ runs }}" as="r" hint-placeholder-count="6">
+                  <tr class="op-pl-row" style="border-top: 1px solid #eef0f3">
+                    <td data-sort="{{ r.n }}" style="padding: 12px 14px; white-space: nowrap; font-weight: 600; color: var(--sc-link, #3669a5)">{{ r.id }}</td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><a href="#" target="_blank" rel="noopener" style="font-weight: 700; color: #1b1c1d; text-decoration: none">{{ r.workflow }}</a><span style="{{ r.stateStyle }}">{{ r.state }}</span></span><span style="font-size: 12px; color: #5e6168">{{ r.trigger }}</span></span></td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><code style="justify-self: start; align-self: flex-start; padding: 0 6px; border-radius: 4px; background: #f0f1f3; color: #3d4047; font: 12px ui-monospace, Consolas, monospace">{{ r.branch }}</code><a href="{{ r.wpHref }}" style="font-size: 12px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.wp }}</a></span></td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ r.stages }}" as="s" hint-placeholder-count="4"><span title="{{ s.title }}" style="{{ s.style }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ s.icon }}"></path></svg>{{ s.name }}</span></sc-for></span></td>
+                    <td style="padding: 12px 14px; white-space: nowrap; color: #3d4047">{{ r.duration }}</td>
+                    <td data-sort="{{ r.sort }}" style="padding: 12px 14px; white-space: nowrap; color: #5e6168">{{ r.when }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">A run that names a work item, through its branch or pull request, shows on that work item under Development. Test results from a run go to the test run of its release.</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-approvals" data-panel="approvals" aria-labelledby="tab-approvals" style="display: none; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ apCols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{ approvals }}" as="a" hint-placeholder-count="3">
+                  <tr class="op-pl-row" style="border-top: 1px solid #eef0f3">
+                    <td data-sort="{{ a.n }}" style="padding: 12px 14px; white-space: nowrap; font-weight: 600; color: var(--sc-link, #3669a5)">{{ a.id }}</td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span style="font-weight: 700">{{ a.what }}</span><span style="font-size: 12px; color: #5e6168">{{ a.run }}</span></span></td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span>{{ a.waits }}</span><a href="{{ a.href }}" style="font-size: 12px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ a.where }}</a></span></td>
+                    <td style="padding: 12px 14px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="{{ avatar }}">{{ a.initials }}</span>{{ a.who }}</span></td>
+                    <td style="padding: 12px 14px; white-space: nowrap; color: #3d4047">{{ a.due }}</td>
+                    <td style="padding: 12px 14px; white-space: nowrap"><span style="{{ a.stateStyle }}">{{ a.state }}</span></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">The step <code style="padding: 0 6px; border-radius: 4px; background: #f0f1f3; font: 12px ui-monospace, Consolas, monospace">openproject/approval</code> in a workflow asks OpenProject and waits. The approval is decided where the decision belongs: on Releases, or at the gate of a governed project (Workflows W-1).</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-workflows" data-panel="workflows" aria-labelledby="tab-workflows" style="display: none; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ flowCols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{ flows }}" as="f" hint-placeholder-count="3">
+                  <tr class="op-pl-row" style="border-top: 1px solid #eef0f3">
+                    <td data-sort="{{ f.n }}" style="padding: 12px 14px; white-space: nowrap; font-weight: 600; color: var(--sc-link, #3669a5)">{{ f.id }}</td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span style="font-weight: 700">{{ f.name }}</span><code style="font: 12px ui-monospace, Consolas, monospace; color: #5e6168">{{ f.file }}</code></span></td>
+                    <td style="padding: 12px 14px; color: #3d4047">{{ f.on }}</td>
+                    <td style="padding: 12px 14px; color: #3d4047">{{ f.stages }}</td>
+                    <td data-sort="{{ f.rateN }}" style="padding: 12px 14px; white-space: nowrap; font-weight: 600; color: {{ f.rateInk }}">{{ f.rate }}</td>
+                    <td style="padding: 12px 14px; white-space: nowrap; color: #5e6168">{{ f.last }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">Workflows live in the repository and are edited there. Success rate over the last 30 days.</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1010}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Pipelines, under Delivery in the project menu: Forgejo Actions runs of the project's repository (the same one as
+    // Code), the three environments with what runs there, the deploy approvals OpenProject decides, and the workflow
+    // files. Today is Monday 12 October; Release 16.5 has its go or no-go on Thursday 22 October.
+    const chip = (bg, ink) => 'display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + bg + '; color: ' + ink;
+    const ST = {
+      ok: ['M20 6 9 17l-5-5', '#e7f3ea', '#1e6b2a', 'passed'], fail: ['M18 6 6 18M6 6l12 12', '#fcedec', '#a30000', 'failed'],
+      run: ['M12 6v6l4 2', '#fff4de', '#7a4f00', 'running'], wait: ['M10 4h4M12 4v4M5 13a7 7 0 1 0 14 0 7 7 0 0 0-14 0', '#eaf0f7', '#234a78', 'waits for approval'],
+      todo: ['M5 12h14', '#f0f1f3', '#5e6168', 'not started']
+    };
+    const RUNSTATE = { Passed: ['#e7f3ea', '#1e6b2a'], Failed: ['#fcedec', '#a30000'], Running: ['#fff4de', '#7a4f00'], Waiting: ['#eaf0f7', '#234a78'] };
+    const envState = { Healthy: ['#e7f3ea', '#1e6b2a'], 'New version': ['#fff4de', '#7a4f00'] };
+    const envs = [
+      ['Test', '16.5.0-rc1', 'since Fri 9 Oct 16:41', 'Release 16.5 candidate: 24 work items, acceptance tests running', 'test.openproject.schleswig-holstein.de', 'New version'],
+      ['Acceptance', '16.4.2', 'since Fri 2 Oct 11:05', 'Gets 16.5.0-rc1 after the test sign-off on Fri 16 Oct', 'acc.openproject.schleswig-holstein.de', 'Healthy'],
+      ['Production', '16.4.2', 'since Fri 2 Oct 14:30', '16.5.0 waits for the go or no-go on Thu 22 Oct', 'openproject.schleswig-holstein.de', 'Healthy']
+    ].map(([name, version, when, note, url, state]) => ({ name, version, when, note, url, state, stateStyle: chip(envState[state][0], envState[state][1]) }));
+    // Runs: [number, workflow, state, trigger, branch, work item, stages [name, state], duration, when, sort]
+    const runs = [
+      [418, 'CI', 'Passed', 'Push by Tom Achterberg, pull request !41', '58412-folder-links', '#58412 Link Nextcloud project folders', [['Lint', 'ok'], ['Build', 'ok'], ['Unit tests', 'ok']], '2 min 11 s', 'today 09:59', '2026-10-12 09:59'],
+      [417, 'CI', 'Running', 'Push by Priya Raman, pull request !40', '58231-gantt-columns', '#58231 Gantt PDF export', [['Lint', 'ok'], ['Build', 'ok'], ['Gantt export', 'run']], '1 min so far', 'today 08:41', '2026-10-12 08:41'],
+      [412, 'Release', 'Waiting', 'Tag 16.5.0-rc1 on release-16.5', 'release-16.5', 'Release 16.5', [['Build', 'ok'], ['Tests', 'ok'], ['Package', 'ok'], ['Test', 'ok'], ['Acceptance', 'wait'], ['Production', 'wait']], '18 min so far', 'Fri 9 Oct 16:21', '2026-10-09 16:21'],
+      [409, 'CI', 'Failed', 'Push by Tom Achterberg, pull request !39', '58390-keycloak-lyon', '#58390 Single sign-on through Keycloak', [['Lint', 'ok'], ['Build', 'ok'], ['Unit tests', 'ok'], ['Integration', 'fail']], '6 min 12 s', 'yesterday 17:40', '2026-10-11 17:40'],
+      [406, 'Nightly scan', 'Passed', 'Schedule, every night at 02:00', 'main', '2 alerts, bug #58460 opened', [['Dependencies', 'ok'], ['Secrets', 'ok'], ['Licences', 'ok']], '3 min 40 s', 'today 02:00', '2026-10-12 02:00'],
+      [401, 'Release', 'Passed', 'Tag 16.4.2 on release-16.4', 'release-16.4', 'Release 16.4.2', [['Build', 'ok'], ['Tests', 'ok'], ['Package', 'ok'], ['Test', 'ok'], ['Acceptance', 'ok'], ['Production', 'ok']], '42 min', 'Fri 2 Oct 10:12', '2026-10-02 10:12']
+    ].map(([n, workflow, state, trigger, branch, wp, stages, duration, when, sort]) => ({
+      n, id: '#' + n, workflow, state, trigger, branch, wp, wpHref: wp.startsWith('#58412') ? 'OpWorkPackageSplit.dc.html' : wp.startsWith('Release') ? 'PfDelivery.dc.html' : '#', duration, when, sort: Number(sort.replace(/\D/g, '')),
+      stateStyle: chip(RUNSTATE[state][0], RUNSTATE[state][1]),
+      stages: stages.map(([name, s]) => ({ name, icon: ST[s][0], title: name + ': ' + ST[s][3], style: chip(ST[s][1], ST[s][2]).replace('font-size: 12px; font-weight: 700', 'font-size: 11px; font-weight: 700') }))
+    }));
+    const runCols = ['Run', 'Workflow', 'Branch and work item', 'Stages', 'Duration', 'Started'];
+    // Approvals: [number, what, run, waits for, where it is decided, link, who, initials, due, state]
+    const APS = { Waiting: ['#fff4de', '#7a4f00'], Approved: ['#e7f3ea', '#1e6b2a'] };
+    const approvals = [
+      [7, 'Deploy 16.5.0 to Production', 'Run #412, stage Production', 'Go or no-go of Release 16.5', 'Releases, Release 16.5', 'PfDelivery.dc.html', 'Anke Petersen', 'Thu 22 Oct, 16:00', 'Waiting'],
+      [6, 'Deploy 16.5.0-rc1 to Acceptance', 'Run #412, stage Acceptance', 'Test sign-off of plan 16.5 acceptance', 'Tests, plan TP-1', 'PfTests.dc.html', 'Priya Raman', 'Fri 16 Oct', 'Waiting'],
+      [5, 'Deploy 16.4.2 to Production', 'Run #401, stage Production', 'Go or no-go of Release 16.4.2', 'Releases, 16.4.2', 'PfDelivery.dc.html', 'Anke Petersen', 'Approved Fri 2 Oct 14:20', 'Approved']
+    ].map(([n, what, run, waits, where, href, who, due, state]) => ({ n, id: 'AP-' + n, what, run, waits, where, href, who, initials: who.split(' ').map((w) => w[0]).join(''), due, state, stateStyle: chip(APS[state][0], APS[state][1]) }));
+    const apCols = ['ID', 'Deploy', 'Waits for', 'Decides', 'Due', 'State'];
+    // Workflow files: [name, file, on, stages, success rate, last run]
+    const flows = [
+      ['CI', '.forgejo/workflows/ci.yml', 'Every push and pull request', 'Lint, build, unit tests, integration tests', 92, 'today 09:59'],
+      ['Release', '.forgejo/workflows/release.yml', 'A version tag on a release branch', 'Build, tests, package, Test, Acceptance, Production with approvals', 100, 'Fri 9 Oct'],
+      ['Nightly scan', '.forgejo/workflows/scan.yml', 'Every night at 02:00', 'Dependencies, secrets, licences; alerts become bugs', 100, 'today 02:00']
+    ].map(([name, file, on, stages, rate, last], i) => ({ n: i + 1, id: 'WF-' + (i + 1), name, file, on, stages, rate: rate + ' %', rateN: rate, rateInk: rate < 95 ? '#7a4f00' : '#1e6b2a', last }));
+    const flowCols = ['ID', 'Workflow', 'Runs on', 'Stages', 'Success', 'Last run'];
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      envs, runs, runCols, runCount: runs.length, approvals, apCols, waitingCount: approvals.filter((a) => a.state === 'Waiting').length, flows, flowCols, flowCount: flows.length,
+      avatar: 'flex: none; width: 24px; height: 24px; border-radius: 12px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      pillWarn: 'margin-left: 8px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #fff4de; color: #7a4f00; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

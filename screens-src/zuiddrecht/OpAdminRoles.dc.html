@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: administration, roles and permissions</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+#role-pick:focus-visible,.op-role-btn:focus-visible,.op-perm input:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-perm{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.op-perm input{width:16px;height:16px;margin:0;accent-color:#234a78}
+.op-role-btn{cursor:pointer}
+</style>
+<script>
+/* Roles and permissions: the role dropdown opens a role's permissions below it. Standard roles are read only and can be
+   copied as a custom role; New role opens the editor, empty or based on a standard role. Saving keeps the custom role
+   in this browser (localStorage op-custom-roles) and adds it to Custom roles in the dropdown; a custom role can be
+   changed or deleted. */
+(function () {
+  var KEY = 'op-custom-roles';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function store(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch (e) { return false; } }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function root() { return $('[data-roles-root]'); }
+  function pick(id) { var p = $('#role-pick'); if (p) p.value = id; }
+  function select(id) {
+    pick(id);
+    $$('.op-role-detail').forEach(function (d) { d.style.display = d.dataset.id === id ? 'flex' : 'none'; });
+    var ed = $('#op-role-editor'); if (ed && id.indexOf('c-') !== 0 && id !== 'new') ed.style.display = 'none';
+  }
+  function permsOf(id) { var d = $('.op-role-detail[data-id="' + id + '"]'); return d ? (d.dataset.perms || '').split(' ').filter(Boolean) : []; }
+  function openEditor(role) {
+    var ed = $('#op-role-editor');
+    $$('.op-role-detail').forEach(function (d) { d.style.display = 'none'; });
+    ed.style.display = 'flex';
+    ed.dataset.editing = role.id || '';
+    $('#role-name').value = role.name || '';
+    $('#role-desc').value = role.desc || '';
+    $('#role-world').value = role.world || 'Any';
+    $('#role-base').value = role.base || '';
+    var set = role.perms || [];
+    $$('#op-role-editor input[data-perm]').forEach(function (i) { i.checked = set.indexOf(i.dataset.perm) !== -1; });
+    $('#op-role-editor .op-role-del').style.display = role.id ? 'inline-flex' : 'none';
+    $('#op-role-msg').textContent = '';
+    $('#op-role-editor h2').textContent = role.id ? 'Edit custom role' : 'New custom role';
+    $('#role-name').focus();
+  }
+  function renderCustom(selectId) {
+    var list = load(), box = $('#op-custom-group');
+    box.innerHTML = '';
+    if (!list.length) { var e = document.createElement('option'); e.disabled = true; e.textContent = 'No custom roles yet'; box.appendChild(e); }
+    list.forEach(function (r) {
+      var o = document.createElement('option');
+      o.value = r.id; o.textContent = r.name + ' (' + r.perms.length + ' permissions)';
+      box.appendChild(o);
+    });
+    var n = $('#op-custom-count'); if (n) n.textContent = list.length === 1 ? '1 custom role' : list.length + ' custom roles';
+    if (selectId) pick(selectId);
+  }
+  function start() {
+    if (!root()) return;
+    renderCustom('project-manager');
+    document.addEventListener('click', function (e) {
+      var nb = e.target.closest('.op-role-new');
+      if (nb) { pick('new'); openEditor({}); return; }
+      var cp = e.target.closest('.op-role-copy');
+      if (cp) { var base = cp.dataset.base; pick('new'); openEditor({ name: 'Copy of ' + cp.dataset.name, base: base, world: cp.dataset.world, perms: permsOf(base) }); return; }
+      if (e.target.closest('.op-role-save')) {
+        var name = $('#role-name').value.trim(), msg = $('#op-role-msg');
+        if (!name) { msg.style.color = '#a30000'; msg.textContent = 'Give the role a name.'; $('#role-name').focus(); return; }
+        var perms = $$('#op-role-editor input[data-perm]').filter(function (i) { return i.checked; }).map(function (i) { return i.dataset.perm; });
+        var list = load(), id = $('#op-role-editor').dataset.editing || ('c-' + Date.now());
+        var role = { id: id, name: name, desc: $('#role-desc').value.trim(), world: $('#role-world').value, base: $('#role-base').value, perms: perms };
+        var i = list.map(function (x) { return x.id; }).indexOf(id);
+        if (i === -1) list.push(role); else list[i] = role;
+        var ok = store(list);
+        $('#op-role-editor').dataset.editing = id;
+        renderCustom(id);
+        $('#op-role-editor .op-role-del').style.display = 'inline-flex';
+        $('#op-role-editor h2').textContent = 'Edit custom role';
+        msg.style.color = ok ? '#1e6b2a' : '#a30000';
+        msg.textContent = ok ? 'Saved. ' + name + ' can now be given to members of any project.' : 'Could not save in this browser.';
+        return;
+      }
+      if (e.target.closest('.op-role-del')) {
+        var did = $('#op-role-editor').dataset.editing;
+        store(load().filter(function (x) { return x.id !== did; }));
+        renderCustom();
+        $('#op-role-editor').style.display = 'none';
+        select('project-manager');
+        return;
+      }
+      if (e.target.closest('.op-role-cancel')) { $('#op-role-editor').style.display = 'none'; select('project-manager'); }
+    });
+    document.addEventListener('change', function (e) {
+      if (e.target.id === 'role-pick') {
+        var v = e.target.value;
+        if (v === 'new') openEditor({});
+        else if (v.indexOf('c-') === 0) { var r = load().filter(function (x) { return x.id === v; })[0]; if (r) openEditor(r); }
+        else select(v);
+        return;
+      }
+      if (e.target.id === 'role-base' && e.target.value) {
+        var set = permsOf(e.target.value);
+        $$('#op-role-editor input[data-perm]').forEach(function (i) { i.checked = set.indexOf(i.dataset.perm) !== -1; });
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1000px">
+  <dc-import name="OpHeader" current="Administration" placeholder="Search settings, users or projects" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <!-- Settings menus float as a card, like Account settings, so you can tell them from a project menu. -->
+    <nav aria-label="Administration menu" style="flex: 0 0 240px; width: 240px; box-sizing: border-box; margin: 24px 0 24px 28px; align-self: flex-start; position: sticky; top: 16px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 8px; display: flex; flex-direction: column; gap: 10px; font-size: 15px">
+      <sc-for list="{{ menu }}" as="g" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="padding: 6px 12px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ g.title }}</span>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="4">
+            <a href="{{ it.href }}" aria-current="{{ it.current }}" style="{{ it.style }}">{{ it.label }}</a>
+          </sc-for>
+        </div>
+      </sc-for>
+    </nav>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main data-roles-root style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <span style="font-size: 13px; color: #5e6168"><a href="OpAdmin.dc.html" style="color: var(--sc-link, #3669a5); text-decoration: none">Administration</a> / People</span>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Roles and permissions</h1>
+            <button type="button" class="op-role-btn op-role-new" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New role</button>
+          </div>
+          <span style="color: #5e6168; max-width: 920px">A standard role for every role in waterfall, agile and hybrid portfolios, programs and projects. A member gets one role per project; the role decides what they may do there. Standard roles cannot be changed: copy one to make a custom role, or start a new one.</span>
+        </section>
+
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 18px">
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; flex: 0 1 460px; min-width: 260px">Role
+              <select id="role-pick" style="{{ pickField }}">
+                <sc-for list="{{ groups }}" as="g" hint-placeholder-count="5">
+                  <optgroup label="{{ g.label }}">
+                    <sc-for list="{{ g.roles }}" as="r" hint-placeholder-count="4">
+                      <sc-if value="{{ r.isSel }}" hint-placeholder-val="{{ false }}"><option value="{{ r.id }}" selected>{{ r.name }}</option></sc-if><sc-if value="{{ r.notSel }}" hint-placeholder-val="{{ true }}"><option value="{{ r.id }}">{{ r.name }}</option></sc-if>
+                    </sc-for>
+                  </optgroup>
+                </sc-for>
+                <optgroup id="op-custom-group" label="Custom roles"><option disabled>No custom roles yet</option></optgroup>
+                <option value="new">+ Create a custom role</option>
+              </select>
+            </label>
+            <span style="padding-bottom: 9px; font-size: 14px; color: #5e6168">{{ standardCount }} standard roles in 5 groups · <span id="op-custom-count">0 custom roles</span></span>
+            <button type="button" class="op-role-btn op-role-new" style="{{ btnNewRight }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Create a custom role</button>
+          </div>
+
+          <div style="display: flex; flex-direction: column">
+            <sc-for list="{{ details }}" as="d" hint-placeholder-count="1">
+              <section class="op-role-detail" data-id="{{ d.id }}" data-perms="{{ d.permKeys }}" aria-label="{{ d.name }}" style="display: {{ d.display }}; flex-direction: column; gap: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 18px 22px">
+                <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px">
+                  <span style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; flex-wrap: wrap; gap: 6px"><span style="{{ d.worldStyle }}">{{ d.world }}</span><span style="padding: 1px 8px; border-radius: 9px; font-size: 12px; font-weight: 700; background: #f0f1f3; color: #3d4047">Standard role</span></span><h2 style="margin: 0; font-size: 22px; font-weight: 700">{{ d.name }}</h2></span>
+                  <button type="button" class="op-role-btn op-role-copy" data-base="{{ d.id }}" data-name="{{ d.name }}" data-world="{{ d.world }}" style="{{ btnSecondary }}">Copy as custom role</button>
+                </div>
+                <p style="margin: 0; color: #3d4047">{{ d.desc }}</p>
+                <dl style="margin: 0; display: grid; grid-template-columns: 140px 1fr; gap: 6px 12px; font-size: 14px">
+                  <dt style="color: #5e6168">Ways of working</dt><dd style="margin: 0">{{ d.ways }}</dd>
+                  <dt style="color: #5e6168">Given to</dt><dd style="margin: 0">{{ d.who }}</dd>
+                  <dt style="color: #5e6168">Permissions</dt><dd style="margin: 0">{{ d.count }} of {{ permTotal }}</dd>
+                </dl>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 28px; padding-top: 12px; border-top: 1px solid #eef0f3">
+                  <sc-for list="{{ d.groups }}" as="g" hint-placeholder-count="8">
+                    <div style="display: flex; flex-direction: column">
+                      <span style="padding: 6px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ g.title }}</span>
+                      <sc-for list="{{ g.perms }}" as="p" hint-placeholder-count="4">
+                        <span class="op-perm" style="color: {{ p.ink }}"><sc-if value="{{ p.on }}" hint-placeholder-val="{{ true }}"><input type="checkbox" checked disabled aria-label="{{ p.label }}"></sc-if><sc-if value="{{ p.off }}" hint-placeholder-val="{{ false }}"><input type="checkbox" disabled aria-label="{{ p.label }}"></sc-if>{{ p.label }}</span>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </section>
+            </sc-for>
+
+            <section id="op-role-editor" aria-label="Custom role" style="display: none; flex-direction: column; gap: 14px; background: #ffffff; border: 2px solid #3669a5; border-radius: var(--sc-radius-lg, 10px); padding: 18px 22px">
+              <h2 style="margin: 0; font-size: 22px; font-weight: 700">New custom role</h2>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px">
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Name<input id="role-name" type="text" placeholder="For example: Change manager" style="{{ field }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Used in<select id="role-world" style="{{ field }}"><sc-for list="{{ worlds }}" as="w" hint-placeholder-count="5"><option>{{ w }}</option></sc-for></select></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Description<input id="role-desc" type="text" placeholder="What this role does" style="{{ field }}"></label>
+                <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Start from a standard role<select id="role-base" style="{{ field }}"><option value="">None, choose the permissions myself</option><sc-for list="{{ baseOptions }}" as="o" hint-placeholder-count="5"><option value="{{ o.id }}">{{ o.name }}</option></sc-for></select></label>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 6px 28px; padding-top: 12px; border-top: 1px solid #eef0f3">
+                <sc-for list="{{ permGroups }}" as="g" hint-placeholder-count="8">
+                  <div style="display: flex; flex-direction: column">
+                    <span style="padding: 6px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ g.title }}</span>
+                    <sc-for list="{{ g.perms }}" as="p" hint-placeholder-count="4"><label class="op-perm"><input type="checkbox" data-perm="{{ p.key }}">{{ p.label }}</label></sc-for>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid #eef0f3">
+                <button type="button" class="op-role-btn op-role-save" style="{{ btnPrimary }}">Save role</button>
+                <button type="button" class="op-role-btn op-role-cancel" style="{{ btnSecondary }}">Cancel</button>
+                <button type="button" class="op-role-btn op-role-del" style="{{ btnDanger }}">Delete role</button>
+                <span id="op-role-msg" role="status" style="font-size: 14px; font-weight: 600"></span>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Roles and permissions, from Administration. A standard role for every role in the ways of working of this
+    // OpenProject (ADR 0012): portfolio roles, classic program and project roles (waterfall, PRINCE2, PM²), agile roles
+    // (SAFe and Scrum), hybrid roles (PM²-Agile, Agifall) and roles across all of them. The role is the permission
+    // set; a member gets one per project. Custom roles are made in the browser (see the script) and kept there.
+    const base = 'display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; ';
+    const HREF = { Overview: 'OpAdmin.dc.html', 'Roles and permissions': 'OpAdminRoles.dc.html', Types: 'OpAdminTypes.dc.html', Workflows: 'PfWorkflows.dc.html', Design: 'OpThemePicker.dc.html', 'Enterprise edition': 'OpCommunityAdmin.dc.html' };
+    const active = 'Roles and permissions';
+    const item = (label) => ({ label, href: HREF[label] || '#', current: label === active ? 'page' : 'false', style: base + (label === active ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;') });
+    const menu = [['Administration', ['Overview']], ['People', ['Users', 'Groups', 'Roles and permissions']], ['Work items', ['Types', 'Statuses', 'Workflows']], ['System', ['Authentication', 'File storages', 'Code forges', 'Design', 'Plugins', 'Enterprise edition']]]
+      .map(([title, items]) => ({ title, items: items.map(item) }));
+    // The permissions, grouped by what they are about. [key, label]
+    const PERMS = [
+      ['Project', [['pv', 'View the project and its overview'], ['pa', 'Edit project attributes'], ['pm', 'Manage members'], ['ps', 'Switch modules and change settings'], ['pc', 'Create subprojects']]],
+      ['Work items', [['wv', 'View work items'], ['wc', 'Create work items and comment'], ['we', 'Edit work items'], ['wo', 'Edit only own work items'], ['wd', 'Delete work items']]],
+      ['Boards, backlogs and sprints', [['bv', 'View boards and backlogs'], ['bp', 'Plan sprints and order the backlog'], ['bi', 'Plan the PI: features on teams'], ['bb', 'Create and change boards']]],
+      ['Logs and decisions', [['lv', 'View logs and registers'], ['le', 'Add and edit log entries'], ['ld', 'Decide on gates and change requests']]],
+      ['Hours and money', [['hh', 'Log own hours'], ['ha', "See everyone's hours"], ['ht', 'Approve timesheets'], ['mb', 'View budgets'], ['me', 'Edit budgets'], ['mr', 'See cost rates']]],
+      ['Wiki, meetings and news', [['kv', 'Read the wiki and meetings'], ['ke', 'Edit the wiki'], ['km', 'Plan meetings and write minutes']]],
+      ['Releases and code', [['rv', 'View releases and code'], ['rm', 'Manage releases']]],
+      ['Portfolio and system', [['xp', 'See every project in the portfolio'], ['xi', 'Score and approve requests'], ['xg', 'Manage goals and key results'], ['xa', 'Administration']]]
+    ];
+    const ALLKEYS = PERMS.flatMap(([, ps]) => ps.map((p) => p[0]));
+    const VIEW = 'pv wv bv lv kv rv';
+    // [id, name, world, short, description, ways of working, given to, permission keys]
+    const ROLES = [
+      ['portfolio-owner', 'Portfolio owner', 'Portfolio', 'Sets priorities, owns the budget', 'Owns a portfolio: decides what starts, sets the budgets and owns the strategic goals.', 'Waterfall, agile and hybrid portfolios', 'Anke Petersen', VIEW + ' ld mb me xp xi xg'],
+      ['portfolio-manager', 'Portfolio manager (PMO)', 'Portfolio', 'Intake, reporting and capacity', 'Runs the portfolio day to day: intake and scoring, reporting to the board, capacity and the portfolio backlog.', 'Waterfall, agile and hybrid portfolios', 'Jens Hansen, Olivia Brandt (Customer rollouts)', VIEW + ' pa pc wc ke km ha mb mr xp xi'],
+      ['business-owner', 'Business owner', 'Portfolio', 'Value of epics and PI objectives', 'Represents the business in a value stream: scores PI objectives and accepts epics.', 'Agile (SAFe)', 'Anke Petersen, Jens Hansen, Maren Clausen', VIEW + ' wc ld mb xp xg'],
+      ['epic-owner', 'Epic owner', 'Portfolio', 'Lean business case of an epic', 'Writes the lean business case of an epic and guides it through the portfolio board.', 'Agile (SAFe)', 'Anke Petersen', VIEW + ' wc we ke mb xi'],
+      ['program-manager', 'Program manager', 'Classic', 'Runs a program of projects', 'Runs a program: the projects, tranches, shared budget, benefits and dependencies.', 'Waterfall, PRINCE2, PM²', 'Bernd Krüger', VIEW + ' pa pm ps pc wc we wd le ha ht mb me ke km rm'],
+      ['project-manager', 'Project manager', 'Classic', 'Runs a project within tolerances', 'Runs a project day to day: plan, work packages, logs, budget and reports to the board.', 'Waterfall, PRINCE2, PM²', 'Bernd Krüger, Petra Lange, Sven Möller', VIEW + ' pa pm ps pc wc we wd le ha ht mb me ke km rm'],
+      ['board-member', 'Steering committee or board member', 'Classic', 'Decides at gates and stages', 'Sits on the project board (PRINCE2) or steering committee (PM²): decides at gates and on changes.', 'Waterfall, PRINCE2, PM², hybrid', 'Anke Petersen, Jens Hansen, Ute Brandt, Marc Dubois', VIEW + ' wc ld mb'],
+      ['project-assurance', 'Project assurance', 'Classic', 'Independent check for the board', 'Checks on behalf of the board that the project is run as agreed.', 'PRINCE2', 'Maren Clausen', VIEW + ' wc mb'],
+      ['team-manager', 'Team manager', 'Classic', 'Delivers work packages', 'Delivers work packages for the project manager and reports in checkpoint reports.', 'PRINCE2, waterfall', 'Sven Möller, Petra Lange', VIEW + ' wc we le hh ha ke km'],
+      ['project-member', 'Project team member', 'Classic', 'Does the work in a project', 'Works on the tasks of a classic project and logs hours.', 'Waterfall, PRINCE2, PM²', 'Most members of classic projects', VIEW + ' wc we hh ke'],
+      ['solution-train-engineer', 'Solution train engineer', 'Agile', 'Runs a solution train', 'Runs a solution train of several release trains and the shared PI planning.', 'Agile (SAFe Large Solution)', 'Maren Clausen', VIEW + ' pm wc we le bp bi bb ha mb ke km'],
+      ['rte', 'Release train engineer', 'Agile', 'Runs a release train', 'Runs a release train: PI planning, the ART sync, dependencies and the program board.', 'Agile (SAFe)', 'Jonas Weber, Lars Jensen', VIEW + ' pm wc we le bp bi bb ha mb ke km'],
+      ['product-manager', 'Product or solution manager', 'Agile', 'Owns the train backlog', 'Owns the ART or solution backlog, the features and their priority.', 'Agile (SAFe)', 'Hauke Jessen', VIEW + ' wc we wd bp bi bb ke rm'],
+      ['architect', 'System or solution architect', 'Agile', 'Keeps the architecture ahead', 'Keeps the architectural runway ahead of the features, across teams and trains.', 'Agile (SAFe)', 'Lars Jensen', VIEW + ' wc we bi ke'],
+      ['product-owner', 'Product owner', 'Agile', 'Orders the team backlog', 'Orders the team backlog, writes and accepts stories, and plans releases with the team.', 'Scrum, Kanban, hybrid', 'Olivia Brandt, Hauke Jessen, Ute Brandt', VIEW + ' pm wc we wd bp bb hh ke km rm'],
+      ['scrum-master', 'Scrum master or team coach', 'Agile', 'Coaches the team', 'Runs the events, coaches the team and removes impediments.', 'Scrum, Kanban, Agifall', 'Tom Achterberg, Nina Vogt', VIEW + ' wc we le bp bb hh ha ke km'],
+      ['developer', 'Developer', 'Agile', 'Builds and tests', 'Builds, tests and delivers the work of a Scrum team.', 'Scrum, Kanban, hybrid', 'Priya Raman, Lars Jensen, Tom Achterberg', VIEW + ' wc we bb hh ke'],
+      ['hybrid-pm', 'Hybrid project manager', 'Hybrid', 'Stages or phases with sprints', 'Runs a PM²-Agile or Agifall project: phases or stages, gates and budget, with the work delivered in sprints.', 'PM²-Agile, Agifall', 'Olivia Brandt, Jana Köhler', VIEW + ' pa pm ps wc we wd le bp ha ht mb me ke km rm'],
+      ['business-manager', 'Business manager', 'Hybrid', 'Speaks for the users', 'Represents the users on the steering committee and accepts the deliverables (PM², PM²-Agile).', 'PM², PM²-Agile', 'Claire Martin, Hauke Jessen', VIEW + ' wc ld mb'],
+      ['administrator', 'Administrator', 'Across', 'Everything in Administration', 'Manages users, roles, types, workflows and the design system.', 'All', 'Olivia Brandt, Tom Achterberg', ALLKEYS.join(' ')],
+      ['finance-controller', 'Finance controller', 'Across', 'Budgets, costs and timesheets', 'Follows budgets, costs and commitments, and approves timesheets for billing.', 'All', 'One person in the finance team', 'pv wv lv mb mr ha ht xp'],
+      ['customer', 'Customer', 'Across', 'Reads, comments and decides', 'A customer in their own project: reads, comments and decides at gates when on the steering committee.', 'All', 'Marc Dubois', VIEW + ' wc ld'],
+      ['supplier', 'Supplier or light user', 'Across', 'Own work and hours, simple mode', 'Sees only their own work and hours in simple mode.', 'All', 'Timo Wulf', 'pv wv wo hh'],
+      ['reader', 'Reader', 'Across', 'Reads and comments', 'Reads a project and comments; changes nothing.', 'All', 'Jana Köhler in Northwind rollout Lyon', VIEW]
+    ];
+    const WORLD = { Portfolio: ['#f0f1f3', '#3d4047'], Classic: ['#fbf3e4', '#7a4f00'], Agile: ['#eaf0f7', '#234a78'], Hybrid: ['#f1ecf8', '#5a2f8a'], Across: ['#e7f3ea', '#1e6b2a'] };
+    const TITLES = { Portfolio: 'Portfolio', Classic: 'Classic programs and projects', Agile: 'Agile trains and teams', Hybrid: 'Hybrid projects', Across: 'Across all' };
+    const SEL = 'project-manager';
+    const groups = Object.keys(TITLES).map((w) => {
+      const roles = ROLES.filter((r) => r[2] === w).map(([id, name]) => ({ id, name, isSel: id === SEL, notSel: id !== SEL }));
+      return { label: TITLES[w] + ' (' + roles.length + ')', roles };
+    });
+    const details = ROLES.map(([id, name, world, , desc, ways, who, keys]) => {
+      const set = keys.split(' ');
+      return {
+        id, name, world, desc, ways, who, permKeys: set.join(' '), count: String(set.length), display: id === SEL ? 'flex' : 'none',
+        worldStyle: 'padding: 1px 8px; border-radius: 9px; font-size: 12px; font-weight: 700; background: ' + WORLD[world][0] + '; color: ' + WORLD[world][1],
+        groups: PERMS.map(([title, ps]) => ({ title, perms: ps.map(([k, label]) => ({ label, on: set.includes(k), off: !set.includes(k), ink: set.includes(k) ? '#1b1c1d' : '#828a95' })) }))
+      };
+    });
+    const permGroups = PERMS.map(([title, ps]) => ({ title, perms: ps.map(([key, label]) => ({ key, label })) }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    const field = "height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d";
+    return {
+      field, pickField: field + '; width: 100%; cursor: pointer', btnNewRight: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; margin-left: auto',
+      menu, groups, details, permGroups, permTotal: String(ALLKEYS.length), standardCount: String(ROLES.length),
+      worlds: ['Any', 'Portfolio', 'Classic', 'Agile', 'Hybrid'], baseOptions: ROLES.map(([id, name]) => ({ id, name })),
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff',
+      btnDanger: btn + 'border: 1px solid #a30000; background: #ffffff; color: #a30000'
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: PM² project overview, Records archive migration</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-p2-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1478px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Overview" project="Records archive migration" count="42" links="Overview=PfProjectPm2.dc.html|Logs=PfLogs.dc.html|Roadmaps=OpGantt.dc.html|Wiki=PfWaysOfWorkingRa.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1430px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Records archive migration</h1>
+              <span title="Custom field Portfolio level" style="padding: 2px 10px; border-radius: 12px; background: #eef4ec; color: #2e5a26; font-size: 13px; font-weight: 700">Project with subprojects · PM²</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #fcedec; color: #a30000; font-size: 13px; font-weight: 700"><span style="width: 8px; height: 8px; border-radius: 4px; background: #c92a2a"></span>Off track</span>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"></path></svg>Project status report</button>
+              <a href="PfCreateProject.dc.html" style="{{ btnPrimaryLink }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Subproject</a>
+            </div>
+          </div>
+          <span style="color: #5e6168">Move 40 years of paper and digital records into one archive system. A PM² project in four phases, with a steering committee deciding at each gate. Two subprojects carry the work: one in PM², one as a waterfall tender.</span>
+        </section>
+
+        <!-- An Overview holds only widgets under its head (10 November 2026, ADR 0039): the phases are the Project phases widget. -->
+        <dc-import name="OpWidgets" hint-size="0,0"></dc-import>
+        <div class="op-widgets" data-cols="10" data-store="op-project-pm2-layout" style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 20px; align-items: start">
+          <section data-key="phases" class="op-w" aria-labelledby="h-phases" style="grid-column: span 10; position: relative; display: flex; flex-direction: column; {{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-phases" style="{{ h2 }}">PM² phases and gates</h2><span style="font-size: 13px; color: #5e6168">Planning · next gate Ready for executing, 30 November</span></div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px 20px 16px">
+            <sc-for list="{{ phases }}" as="s" hint-placeholder-count="4">
+              <div style="display: flex; flex-direction: column; gap: 6px; padding-right: 14px">
+                <span style="display: block; height: 8px; border-radius: 4px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ s.pct }}; height: 100%; background: {{ s.bar }}"></span></span>
+                <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 15px; font-weight: 700">{{ s.name }}</span><span style="padding: 0 8px; border-radius: 9px; background: {{ s.chipBg }}; color: {{ s.chipInk }}; font-size: 12px; font-weight: 700">{{ s.state }}</span></span>
+                <span style="font-size: 13px; color: #3d4047">{{ s.what }}</span>
+                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5e6168"><span style="flex: none; width: 8px; height: 8px; transform: rotate(45deg); background: {{ s.gateColor }}"></span>{{ s.gate }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+          <section data-key="subprojects" class="op-w" aria-labelledby="h-subs" style="grid-column: span 10; position: relative; display: flex; flex-direction: column; {{ card }}">
+          <div style="{{ cardHead }}"><h2 id="h-subs" style="{{ h2 }}">Subprojects<span style="{{ pill }}">{{ subCount }}</span></h2><a href="PfProjects.dc.html" style="{{ link }}">All projects</a></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 150px 170px 70px 90px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>ID</span><span>Subproject</span><span>Phase or stage</span><span>Budget</span><span title="Cost performance index">CPI</span><span style="text-align: right">Finish</span></div>
+          <sc-for list="{{ subs }}" as="p" hint-placeholder-count="2">
+            <div class="op-p2-row" style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 150px 170px 70px 90px; gap: 10px; align-items: center; padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+              <span style="color: #5e6168">{{ p.id }}</span>
+              <span style="display: flex; flex-direction: column; line-height: 1.3"><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ p.name }}</a><span style="font-size: 12px; color: #5e6168">{{ p.note }}</span></span>
+              <span style="color: #3d4047">{{ p.stage }}</span>
+              <span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 13px">{{ p.budget }}</span><span style="height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ p.pct }}; height: 100%; background: #3669a5"></span></span></span>
+              <span style="font-weight: 700; color: {{ p.cpiInk }}">{{ p.cpi }}</span>
+              <span style="text-align: right; color: #3d4047">{{ p.finish }}</span>
+            </div>
+          </sc-for>
+        </section>
+          <section data-key="phase_checklist" class="op-w" aria-labelledby="h-check" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-check" style="{{ h2 }}">Phase-exit checklist, Ready for executing</h2><a href="PfDecisions.dc.html" style="{{ link }}">Gate in Decisions</a></div>
+              <p style="margin: 0; padding: 0 20px 10px; font-size: 13px; color: #5e6168">7 of 9 done · the steering committee sees this list before it decides on 30 November</p>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{ checklist }}" as="c" hint-placeholder-count="9"><li style="display: flex; align-items: center; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; font-size: 14px"><sc-if value="{{ c.isDone }}" hint-placeholder-val="{{ true }}"><input type="checkbox" aria-label="{{ c.text }}" checked disabled style="width: 16px; height: 16px; margin: 0; accent-color: #2f9e44"></sc-if><sc-if value="{{ c.notDone }}" hint-placeholder-val="{{ false }}"><input type="checkbox" aria-label="{{ c.text }}" disabled style="width: 16px; height: 16px; margin: 0"></sc-if><span style="flex: 1; color: {{ c.ink }}">{{ c.text }}</span><span style="font-size: 13px; color: #5e6168">{{ c.note }}</span></li></sc-for>
+              </ul>
+            </section>
+          <section data-key="steering" class="op-w" aria-labelledby="h-psc" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-psc" style="{{ h2 }}">Steering committee</h2><a href="OpMeetings.dc.html" style="{{ link }}">Meetings</a></div>
+              <ul style="list-style: none; margin: 0; padding: 0">
+                <sc-for list="{{ psc }}" as="b" hint-placeholder-count="4"><li style="display: flex; align-items: center; gap: 10px; padding: 9px 20px; border-top: 1px solid #eef0f3"><span style="flex: none; width: 30px; height: 30px; border-radius: 15px; background: {{ b.bg }}; color: {{ b.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ b.initials }}</span><span style="flex: 1; display: flex; flex-direction: column; line-height: 1.25"><span style="font-size: 14px; font-weight: 600">{{ b.name }}</span><span style="font-size: 12px; color: #5e6168">{{ b.role }}</span></span></li></sc-for>
+              </ul>
+              <div style="padding: 10px 20px 14px; border-top: 1px solid #eef0f3; font-size: 13px; color: #3d4047"><strong>Next decision:</strong> change request CR-6, extra scanning shift, on 6 November.</div>
+            </section>
+          <section data-key="artefacts" class="op-w" aria-labelledby="h-artefacts" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-artefacts" style="{{ h2 }}">PM² artefacts</h2><a href="#" style="{{ link }}">Documents</a></div>
+              <div style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 140px 110px; gap: 10px; padding: 8px 20px; border-top: 1px solid #eef0f3; background: #fafbfc; font-size: 13px; font-weight: 600; color: #5e6168"><span>Artefact</span><span>Phase</span><span>Owner</span><span>State</span></div>
+              <sc-for list="{{ artefacts }}" as="a" hint-placeholder-count="6">
+                <div class="op-p2-row" style="display: grid; grid-template-columns: minmax(0, 1fr) 120px 140px 110px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                  <a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ a.name }}</a><span style="color: #3d4047">{{ a.phase }}</span><span style="color: #3d4047">{{ a.owner }}</span>
+                  <span><span style="display: inline-flex; padding: 1px 10px; border-radius: 10px; background: {{ a.bg }}; color: {{ a.ink }}; font-size: 12px; font-weight: 700">{{ a.state }}</span></span>
+                </div>
+              </sc-for>
+            </section>
+          <section data-key="attributes" class="op-w" aria-labelledby="h-attr" style="grid-column: span 3; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-attr" style="{{ h2 }}">Project attributes</h2><a href="OpProjectInformation.dc.html" style="{{ link }}">Edit</a></div>
+              <dl style="margin: 0; padding: 0 20px 14px; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 10px; font-size: 14px">
+                <sc-for list="{{ attrs }}" as="a" hint-placeholder-count="7"><dt style="color: #5e6168">{{ a.label }}</dt><dd style="margin: 0; font-weight: 600">{{ a.value }}</dd></sc-for>
+              </dl>
+            </section>
+          <section data-key="logs" class="op-w" aria-labelledby="h-logs" style="grid-column: span 7; position: relative; display: flex; flex-direction: column; {{ card }}">
+              <div style="{{ cardHead }}"><h2 id="h-logs" style="{{ h2 }}">Logs</h2><a href="PfLogs.dc.html" style="{{ link }}">All logs</a></div>
+              <sc-for list="{{ logs }}" as="l" hint-placeholder-count="5">
+                <div class="op-p2-row" style="display: grid; grid-template-columns: 70px 90px minmax(0, 1fr) 140px; gap: 10px; align-items: center; padding: 9px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                  <span style="font-weight: 700; color: {{ l.ink }}">{{ l.id }}</span>
+                  <span><span style="display: inline-flex; padding: 1px 8px; border-radius: 9px; background: {{ l.bg }}; color: {{ l.ink }}; font-size: 12px; font-weight: 700">{{ l.kind }}</span></span>
+                  <span style="display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600">{{ l.text }}</span><span style="font-size: 12px; color: #5e6168">{{ l.note }}</span></span>
+                  <span style="color: #3d4047; font-size: 13px">{{ l.owner }}</span>
+                </div>
+              </sc-for>
+            </section>
+        </div>
+        <dc-import name="OpOverviewWidgets" kinds="phased" project="Records archive migration" status="Off track" start="project_health" hint-size="100%,60px"></dc-import>
+
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1478}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // A PM² project with subprojects (ADR 0012): Records archive migration in the portfolio Digital Schleswig-Holstein.
+    // PM² runs a project in the phases Initiating, Planning, Executing and Closing with the gates Ready for planning,
+    // Ready for executing and Ready for closing; the steering committee decides at each gate. Subprojects are projects
+    // below it, each with its own way of working. Monitor and control runs through all phases with the logs.
+    const ST = { done: ['#2f9e44', '#e7f3ea', '#1e6b2a', '#2f9e44'], now: ['#c98a12', '#fff4de', '#7a4f00', '#e8a33d'], next: ['#e4e6ea', '#f0f1f3', '#3d4047', '#c9cdd3'] };
+    const phases = [
+      ['Initiating', 'done', 100, 'Business case and project charter', 'Ready for planning, passed 20 Feb'],
+      ['Planning', 'now', 70, 'Project handbook, work plan, scanning pilot and the tender', 'Ready for executing, planned 30 Nov'],
+      ['Executing', 'next', 0, 'Scanning and indexing, the archive system built', 'Ready for closing, planned 15 Jun'],
+      ['Closing', 'next', 0, 'Acceptance, handover, lessons learned', 'Project closed, planned 31 Jul']
+    ].map(([name, st, pct, what, gate]) => ({ name, what, gate, pct: pct + '%', state: st === 'done' ? 'Done' : st === 'now' ? 'Now' : 'Next', bar: ST[st][0], chipBg: ST[st][1], chipInk: ST[st][2], gateColor: ST[st][3] }));
+    const k = (n) => '€ ' + n.toFixed(1) + 'k';
+    const EV = 80.5, AC = 88.5, BAC = 260, cpi = EV / AC;
+    const tiles = [
+      { label: 'Phase', value: 'Planning', sub: '2 of 4, gate on 30 November', ink: '#1b1c1d', help: 'PM² phase' },
+      { label: 'Budget', value: k(AC), sub: 'spent of ' + k(BAC), ink: '#1b1c1d', help: 'Actual cost against the budget in the business case' },
+      { label: 'Cost (CPI)', value: cpi.toFixed(2), sub: 'scanning costs more per box', ink: '#a30000', help: 'Earned value divided by actual cost' },
+      { label: 'Open in logs', value: '4', sub: '1 risk, 2 issues, 1 change', ink: '#1b1c1d', help: 'Open entries in the risk, issue, decision and change logs', hasLink: true, href: 'PfLogs.dc.html', linkText: 'Open the logs' }
+    ];
+    const subs = [
+      ['#53', 'Scanning and indexing', 'Subproject · PM² · 1.2 million pages, pilot done', 'Planning, gate 30 Nov', 61.0, 150, 0.88, 'May 2027'],
+      ['#54', 'Archive system tender', 'Subproject · Waterfall · EU tender', 'Stage 2 of 3, tender out', 27.5, 110, 0.99, 'Mar 2027']
+    ].map(([id, name, note, stage, spent, budget, c, finish]) => ({ id, name, note, stage, finish, budget: k(spent) + ' of ' + k(budget), pct: Math.round(spent / budget * 100) + '%', cpi: c.toFixed(2), cpiInk: c < 0.95 ? '#a30000' : '#1b1c1d' }));
+    const AS = { ok: ['Approved', '#e7f3ea', '#1e6b2a'], review: ['In review', '#fff4de', '#7a4f00'], live: ['Kept up', '#eaf0f7', '#234a78'], todo: ['Not yet', '#f0f1f3', '#3d4047'] };
+    const artefacts = [
+      ['Business case', 'Initiating', 'Ute Brandt', 'ok'], ['Project charter', 'Initiating', 'Ute Brandt', 'ok'],
+      ['Project handbook', 'Planning', 'Petra Lange', 'ok'], ['Project work plan', 'Planning', 'Petra Lange', 'review'],
+      ['Communications plan', 'Planning', 'Petra Lange', 'live'], ['Project-end review report', 'Closing', 'Petra Lange', 'todo']
+    ].map(([name, phase, owner, st]) => ({ name, phase, owner, state: AS[st][0], bg: AS[st][1], ink: AS[st][2] }));
+    const LK = { Risk: ['#fff4de', '#7a4f00'], Issue: ['#fcedec', '#a30000'], Decision: ['#e7f3ea', '#1e6b2a'], Change: ['#eaf0f7', '#234a78'] };
+    // The phase-exit checklist of the next gate, the same 7 of 9 that the steering committee sees in Decisions.
+    const checklist = [
+      ['Project handbook approved', true, 'Petra Lange, 2 Oct'], ['Project work plan approved', false, 'In review'], ['Communications plan kept', true, ''],
+      ['Risk and issue logs reviewed', true, '28 Oct'], ['Scanning pilot evaluated', true, 'Lessons in issue I-2'], ['Revised scanning estimate', false, 'Second quote due 20 Nov'],
+      ['Archive system tender published', true, '2 Oct'], ['Resources for Executing confirmed', true, 'Scanning team from January'], ['Steering committee invited', true, '30 Nov, 10:00']
+    ].map(([text, done, note]) => ({ text, note, isDone: done, notDone: !done, ink: done ? '#1b1c1d' : '#a30000' }));
+    const logs = [
+      ['I-2', 'Issue', 'Scanning pilot cost € 0.12 more per page', 'Fragile files need hand feeding', 'Petra Lange'],
+      ['CR-6', 'Change', 'Extra scanning shift from December', 'To the steering committee, 6 Nov', 'Petra Lange'],
+      ['R-4', 'Risk', 'Tender appeal delays the award', 'Reduce: legal review of the criteria', 'Timo Wulf'],
+      ['I-3', 'Issue', 'Personal data in old files not tagged', 'Sampling by the data protection officer', 'Ute Brandt'],
+      ['D-9', 'Decision', 'Destroy paper after 6 months, not 12', 'Steering committee, 2 Oct', 'Ute Brandt']
+    ].map(([id, kind, text, note, owner]) => ({ id, kind, text, note, owner, bg: LK[kind][0], ink: LK[kind][1] }));
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    const psc = [['Ute Brandt', 'Project owner', '#234a78', '#ffffff'], ['Hauke Jessen', 'Business manager', '#eaf0f7', '#234a78'], ['Timo Wulf', 'Solution provider', '#eaf0f7', '#234a78'], ['Petra Lange', 'Project manager', '#eef4ec', '#2e5a26']]
+      .map(([name, role, bg, ink]) => ({ name, role, bg, ink, initials: ini(name) }));
+    const attrs = [['Portfolio level', 'Project'], ['Portfolio', 'Digital Schleswig-Holstein'], ['Way of working', 'PM²'], ['Start', '6 January 2026'], ['Finish', '31 July 2027'], ['Subprojects', 'Scanning and indexing, Archive system tender'], ['Project manager', 'Petra Lange']]
+      .map(([label, value]) => ({ label, value }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      phases, tiles, subs, artefacts, logs, psc, attrs, checklist, subCount: subs.length,
+      crumb: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none',
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px; white-space: nowrap',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimaryLink: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

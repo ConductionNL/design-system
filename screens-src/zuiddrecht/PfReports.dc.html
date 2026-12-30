@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: reports and dashboards</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-rp-item:hover{background:#f5f6f8}
+.op-rp-item[aria-current="true"]{background:#eaf0f7;color:#234a78;font-weight:600}
+.op-rp svg text{font-family:'Fira Sans',sans-serif}
+.op-db-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 12px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);background:#ffffff;font:400 15px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer;text-align:left}
+.op-db-btn[aria-expanded="true"]{border-color:#3669a5;background:#f4f8fc}
+.op-db-head{padding:8px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5e6168}
+.op-db-item{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:0;border-radius:var(--sc-radius, 8px);background:transparent;font:400 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer;text-align:left}
+.op-db-item:hover{background:#f5f6f8}
+.op-db-item[aria-pressed="true"]{background:#eaf0f7}
+.op-db-star{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:1px solid #d6d9de;border-radius:var(--sc-radius, 8px);background:#ffffff;cursor:pointer}
+.op-db-star svg{fill:none;stroke:#828a95;stroke-width:1.6}
+.op-db-star[aria-pressed="true"] svg{fill:#e8a33d;stroke:#c98a12}
+.op-db-btn:focus-visible,.op-db-item:focus-visible,.op-db-star:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-db-btn{min-height:40px;padding:2px 12px;border-color:#d6d9de}
+.op-rp-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;box-sizing:border-box;border:1px solid #d6d9de;border-radius:var(--sc-radius, 8px);background:#ffffff;color:#1b1c1d;cursor:pointer}
+.op-rp-icon:hover,.op-rp-icon[aria-expanded="true"]{background:#f5f6f8}
+.op-rp-more{display:none;position:absolute;top:calc(100% + 6px);right:0;z-index:60;min-width:220px;flex-direction:column;padding:6px;background:#ffffff;border:1px solid #d6d9de;border-radius:var(--sc-radius-lg, 10px);box-shadow:0 12px 32px rgba(27,28,29,0.18)}
+.op-rp-more button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:var(--sc-radius, 8px);background:transparent;font:400 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer;text-align:left}
+.op-rp-more button:hover{background:#f5f6f8}
+.op-rp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.op-rp-kpi{display:flex;flex-direction:column;gap:2px;padding:14px 16px;background:#ffffff;border:1px solid #e4e6ea;border-radius:var(--sc-radius-lg, 10px)}
+.op-rp-kpi-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5e6168}
+.op-rp-kpi-value{font-size:26px;font-weight:700;line-height:1.2}
+.op-rp-kpi-sub{font-size:13px;color:#5e6168}
+.op-rp-kpi-bar{display:block;height:6px;margin-top:6px;border-radius:3px;background:#eef0f3;overflow:hidden}
+</style>
+<script>
+/* Dashboards: the switcher opens a searchable list grouped by starred, yours, shared, per train or team and templates;
+   picking one opens it. Star marks the open dashboard as a favourite. Save as adds a dashboard with a name and who sees
+   it; in this twin it is kept in this browser and listed under Saved in this browser. */
+(function () {
+  var KEY = 'op-dashboards';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function store(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+  function q(s) { return document.querySelector(s); }
+  function renderSaved() {
+    var list = load(), box = q('.op-db-saved'), group = q('.op-db-group[data-group="yours-saved"]');
+    if (!box) return;
+    box.innerHTML = list.map(function (d) { var meta = d.vis + ' · saved ' + d.when; return '<button type="button" class="op-db-item" data-name="' + esc(d.name) + '" data-meta="' + esc(meta) + '" data-text="' + esc(d.name.toLowerCase()) + '" aria-pressed="false"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span style="font-weight: 600">' + esc(d.name) + '</span><span style="font-size: 12px; color: #5e6168">' + esc(meta) + '</span></span></button>'; }).join('');
+    group.style.display = list.length ? 'block' : 'none';
+  }
+  function open(name, meta) {
+    q('.op-db-name').textContent = name; q('.op-db-meta').textContent = meta;
+    Array.prototype.forEach.call(document.querySelectorAll('.op-db-item'), function (i) { i.setAttribute('aria-pressed', i.dataset.name === name ? 'true' : 'false'); });
+    var star = q('.op-db-star'); star.setAttribute('aria-pressed', document.querySelector('.op-db-group[data-group="starred"] .op-db-item[data-name="' + name.replace(/"/g, '') + '"]') ? 'true' : 'false');
+    q('.op-db-status').textContent = 'Opened ' + name;
+  }
+  function toggle(btn, panel, show) { btn.setAttribute('aria-expanded', show ? 'true' : 'false'); panel.style.display = show ? 'flex' : 'none'; }
+  function start() {
+    (function wait(n) { if (q('.op-db-saved')) renderSaved(); else if (n < 40) setTimeout(function () { wait(n + 1); }, 100); })(0);
+    document.addEventListener('click', function (e) {
+      var b = q('.op-db-btn'), m = q('.op-db-menu'), sb = q('.op-db-saveas-btn'), sf = q('.op-db-saveas');
+      if (e.target.closest('.op-db-btn')) { toggle(b, m, b.getAttribute('aria-expanded') !== 'true'); if (m.style.display === 'flex') q('.op-db-search').focus(); return; }
+      var it = e.target.closest('.op-db-item');
+      if (it) { open(it.dataset.name, it.dataset.meta); toggle(b, m, false); return; }
+      if (e.target.closest('.op-db-star')) { var s = q('.op-db-star'); s.setAttribute('aria-pressed', s.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); q('.op-db-status').textContent = s.getAttribute('aria-pressed') === 'true' ? 'Added to Favourites' : 'Removed from Favourites'; return; }
+      var mb = q('.op-rp-more-btn'), mm = q('.op-rp-more');
+      if (e.target.closest('.op-rp-more-btn')) { toggle(mb, mm, mb.getAttribute('aria-expanded') !== 'true'); return; }
+      if (e.target.closest('.op-db-saveas-btn')) { toggle(mb, mm, false); toggle(sb, sf, sb.getAttribute('aria-expanded') !== 'true'); if (sf.style.display === 'flex') q('.op-db-newname').focus(); return; }
+      if (e.target.closest('.op-rp-share')) { q('.op-db-status').textContent = 'Link to this dashboard copied'; return; }
+      if (mb && !e.target.closest('.op-rp-more')) toggle(mb, mm, false);
+      if (e.target.closest('.op-db-cancel')) { toggle(sb, sf, false); return; }
+      if (e.target.closest('.op-db-save')) { q('.op-db-status').textContent = 'All changes saved'; return; }
+      if (b && !e.target.closest('.op-db-menu')) toggle(b, m, false);
+      if (sb && !e.target.closest('.op-db-saveas')) toggle(sb, sf, false);
+    });
+    document.addEventListener('submit', function (e) {
+      var f = e.target.closest('.op-db-saveas');
+      if (!f) return;
+      e.preventDefault();
+      var name = f.elements.name.value.trim() || 'Copy of ' + q('.op-db-name').textContent;
+      var vis = (f.querySelector('input[name="vis"]:checked') || {}).value || 'Only you';
+      var list = load(); list.unshift({ name: name, vis: vis, when: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) }); store(list.slice(0, 20));
+      renderSaved(); open(name, vis + ' · just saved'); f.reset(); toggle(q('.op-db-saveas-btn'), f, false);
+    });
+    document.addEventListener('input', function (e) {
+      if (!e.target.classList.contains('op-db-search')) return;
+      var t = e.target.value.trim().toLowerCase(), shown = 0;
+      Array.prototype.forEach.call(document.querySelectorAll('.op-db-group'), function (g) {
+        var any = 0;
+        Array.prototype.forEach.call(g.querySelectorAll('.op-db-item'), function (i) { var on = !t || (i.dataset.text || '').indexOf(t) !== -1; i.style.display = on ? 'flex' : 'none'; if (on) any++; });
+        if (g.dataset.group !== 'yours-saved' || load().length) g.style.display = any ? 'block' : 'none';
+        shown += any;
+      });
+      q('.op-db-none').style.display = shown ? 'none' : 'block';
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var b = q('.op-db-btn'); if (b && b.getAttribute('aria-expanded') === 'true') { toggle(b, q('.op-db-menu'), false); b.focus(); }
+      var sb = q('.op-db-saveas-btn'); if (sb && sb.getAttribute('aria-expanded') === 'true') { toggle(sb, q('.op-db-saveas'), false); sb.focus(); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm op-rp" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1022px">
+  <dc-import name="OpHeader" current="Reports" hint-size="100%,68px"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Reports</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <span class="op-db-status" aria-live="polite" style="font-size: 13px; color: #5e6168">All changes saved</span>
+          <span style="position: relative; display: inline-flex">
+        <button type="button" class="op-db-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="op-db-menu"><span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; min-width: 0"><span class="op-db-name" style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px">Workplace ART, PI 26.4</span><span class="op-db-meta" style="font-size: 12px; font-weight: 400; color: #5e6168">Shared · Jonas Weber · 6 reports</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button>
+        <div id="op-db-menu" class="op-db-menu" role="dialog" aria-label="Dashboards" style="display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 420px; max-height: 520px; flex-direction: column; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18); overflow: hidden">
+          <div style="padding: 10px; border-bottom: 1px solid #eef0f3"><label for="db-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search dashboards</label><input id="db-search" class="op-db-search" type="search" placeholder="Search {{ dashCount }} dashboards" autocomplete="off" style="width: 100%; height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif"></div>
+          <div class="op-db-list" style="flex: 1 1 auto; overflow-y: auto; padding: 6px">
+            <div class="op-db-group" data-group="yours-saved" style="display: none"><div class="op-db-head">Saved in this browser</div><div class="op-db-saved"></div></div>
+            <sc-for list="{{ dashGroups }}" as="g" hint-placeholder-count="5">
+              <div class="op-db-group" data-group="{{ g.key }}">
+                <div class="op-db-head">{{ g.title }}<span style="font-weight: 400; text-transform: none; letter-spacing: 0"> · {{ g.count }}</span></div>
+                <sc-for list="{{ g.items }}" as="d" hint-placeholder-count="4">
+                  <button type="button" class="op-db-item" data-name="{{ d.name }}" data-meta="{{ d.meta }}" data-text="{{ d.text }}" aria-pressed="{{ d.on }}"><sc-if value="{{ d.star }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#e8a33d" aria-label="Starred" style="flex: none"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg></sc-if><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.name }}</span><span style="font-size: 12px; color: #5e6168">{{ d.meta }}</span></span></button>
+                </sc-for>
+              </div>
+            </sc-for>
+            <p class="op-db-none" style="display: none; margin: 0; padding: 16px; text-align: center; font-size: 14px; color: #5e6168">No dashboard matches.</p>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-top: 1px solid #eef0f3; font-size: 13px"><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Manage dashboards</a><span style="color: #5e6168">Starred dashboards are in Favourites</span></div>
+        </div>
+      </span>
+          <button type="button" class="op-db-star" aria-pressed="true" aria-label="Star this dashboard" title="Star this dashboard"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z"></path></svg></button>
+          <dc-import name="OpFilter" facets="Scope=Portfolio,Solution train,Release train,Scrum team,Program,Project|Value stream=Digital workplace,Citizen services,Grid and infrastructure|Period=This PI,Last PI,This quarter" hint-size="96px,40px"></dc-import>
+          <button type="button" class="op-rp-icon op-rp-share" aria-label="Share this dashboard" title="Share this dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg></button>
+          <button type="button" class="op-db-save" style="{{ btnPrimary }}">Save</button>
+          <span style="position: relative; display: inline-flex">
+            <button type="button" class="op-rp-icon op-rp-more-btn" aria-haspopup="menu" aria-expanded="false" aria-label="More" title="More"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
+            <div class="op-rp-more" role="menu">
+              <button type="button" role="menuitem" class="op-db-saveas-btn" aria-expanded="false" aria-controls="op-db-saveas">Save as a new dashboard…</button>
+              <button type="button" role="menuitem">Export PDF</button>
+              <button type="button" role="menuitem">New dashboard</button>
+            </div>
+            <form id="op-db-saveas" class="op-db-saveas" role="dialog" aria-label="Save as a new dashboard" style="display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 320px; flex-direction: column; gap: 10px; padding: 14px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18)">
+          <label style="display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: #3d4047">Name<input name="name" class="op-db-newname" type="text" placeholder="For example: Kiel program board pack" style="height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif"></label>
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px"><legend style="padding: 0 0 4px; font-weight: 600; color: #3d4047">Who sees it</legend><label><input type="radio" name="vis" value="Only you" checked> Only you</label><label><input type="radio" name="vis" value="Team Lyon"> Team Lyon</label><label><input type="radio" name="vis" value="Everyone in Digital Schleswig-Holstein"> Everyone in the portfolio</label></fieldset>
+          <span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="op-db-cancel" style="{{ btnCompact }}">Cancel</button><button type="submit" style="{{ btnCompactPrimary }}">Save dashboard</button></span>
+            </form>
+          </span>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Reports across all portfolio's, projects, trains and teams, from work items, hours and budgets.</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+        <sc-for list="{{ insights }}" as="t" hint-placeholder-count="3">
+          <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+            <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+            <span style="color: #5e6168">{{ t.sub }}</span>
+            <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+            <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+          </section>
+        </sc-for>
+      </div>
+    </section>
+
+
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+    <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de; margin-top: -6px">
+      <div role="tablist" data-reorder="reports" aria-label="Report kinds" style="display: flex; gap: 2px; min-width: max-content">
+        <sc-for list="{{ repTabs }}" as="t" hint-placeholder-count="6"><button type="button" role="tab" class="op-tab" id="tab-{{ t.key }}" aria-selected="{{ t.selected }}" aria-controls="panel-{{ t.key }}" style="{{ tabBtn }}">{{ t.label }}<span style="{{ pill }}">{{ t.count }}</span></button></sc-for>
+      </div>
+    </div>
+
+      <div role="tabpanel" id="panel-all" data-panel="all" aria-labelledby="tab-all" style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+        <div class="op-rp-kpis">
+          <sc-for list="{{ kpiAll }}" as="k" hint-placeholder-count="4">
+            <div class="op-rp-kpi"><span class="op-rp-kpi-label">{{ k.label }}</span><span class="op-rp-kpi-value" style="color: {{ k.ink }}">{{ k.value }}</span><span class="op-rp-kpi-sub">{{ k.sub }}</span><span class="op-rp-kpi-bar"><span style="{{ k.bar }}"></span></span></div>
+          </sc-for>
+        </div>
+        <section id="portfolios" aria-labelledby="h-pf" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-pf" style="{{ h2 }}">Per portfolio</h2><span style="font-size: 13px; color: #5e6168">Projects by status, work, budget and hours, today and this month</span></div><a href="PfPortfolios.dc.html" style="{{ link }}">Portfolios</a></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Portfolio</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Projects</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Status</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Open work</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Overdue</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Budget spent</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600; text-align: right">Hours, Oct</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ portfolioRows }}" as="p" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px"><a href="{{ p.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ p.name }}</a></td><td style="padding: 10px 14px; text-align: right">{{ p.projects }}</td><td style="padding: 10px 14px"><span style="display: flex; height: 8px; width: 140px; border-radius: 4px; overflow: hidden; background: #eef0f3" title="{{ p.statusText }}"><span style="{{ p.onBar }}"></span><span style="{{ p.riskBar }}"></span><span style="{{ p.offBar }}"></span></span><span style="display: block; font-size: 12px; color: #5e6168">{{ p.statusText }}</span></td><td style="padding: 10px 14px; text-align: right">{{ p.open }}</td><td style="padding: 10px 14px; text-align: right; font-weight: 600; color: {{ p.odInk }}">{{ p.overdue }}</td><td style="padding: 10px 14px"><span style="display: inline-flex; align-items: center; gap: 8px; white-space: nowrap"><span style="display: block; width: 90px; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="{{ p.spentBar }}"></span></span>{{ p.spent }}</span></td><td style="padding: 10px 20px 10px 14px; text-align: right">{{ p.hours }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+        <section id="attention" aria-labelledby="h-at" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-at" style="{{ h2 }}">Needs attention</h2><span style="font-size: 13px; color: #5e6168">What the reports in the other tabs flag, most urgent first</span></div></div>
+          <ul style="list-style: none; margin: 0; padding: 0 20px 12px">
+            <sc-for list="{{ attention }}" as="a" hint-placeholder-count="5"><li style="display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #eef0f3; font-size: 14px"><span style="{{ a.chip }}">{{ a.area }}</span><span><strong>{{ a.what }}</strong> <span style="color: #5e6168">{{ a.detail }}</span></span><a href="{{ a.href }}" style="{{ link }}">{{ a.action }}</a></li></sc-for>
+          </ul>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="panel-agile" data-panel="agile" aria-labelledby="tab-agile" style="display: none; flex-direction: column; gap: 20px; min-width: 0">
+        <div class="op-rp-kpis">
+          <sc-for list="{{ kpiAgile }}" as="k" hint-placeholder-count="4">
+            <div class="op-rp-kpi"><span class="op-rp-kpi-label">{{ k.label }}</span><span class="op-rp-kpi-value" style="color: {{ k.ink }}">{{ k.value }}</span><span class="op-rp-kpi-sub">{{ k.sub }}</span><span class="op-rp-kpi-bar"><span style="{{ k.bar }}"></span></span></div>
+          </sc-for>
+        </div>
+
+        <section id="cfd" aria-labelledby="h-cfd" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-cfd" style="{{ h2 }}">Cumulative flow, Workplace ART</h2><span style="font-size: 13px; color: #5e6168">Features by status, every working day of PI 26.4 so far and the last PI</span></div><span style="display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #3d4047"><sc-for list="{{ cfdLegend }}" as="l" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{ l.color }}"></span>{{ l.name }}</span></sc-for></span></div>
+          <div style="padding: 0 20px 16px">
+            <svg viewBox="0 0 760 220" width="100%" height="220" role="img" aria-label="{{ cfdAria }}" style="display: block">
+              <sc-for list="{{ cfdGrid }}" as="g" hint-placeholder-count="5"><line x1="40" x2="750" y1="{{ g.y }}" y2="{{ g.y }}" style="stroke: #eef0f3"></line><text x="34" y="{{ g.ty }}" text-anchor="end" style="font-size: 11px; fill: #5e6168">{{ g.label }}</text></sc-for>
+              <sc-for list="{{ cfdBands }}" as="b" hint-placeholder-count="4"><polygon points="{{ b.points }}" style="{{ b.style }}"></polygon></sc-for>
+              <sc-for list="{{ cfdTicks }}" as="t" hint-placeholder-count="6"><text x="{{ t.x }}" y="214" text-anchor="middle" style="font-size: 11px; fill: #5e6168">{{ t.label }}</text></sc-for>
+            </svg>
+            <span style="font-size: 13px; color: #3d4047">{{ cfdNote }}</span>
+          </div>
+        </section>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+          <section id="velocity" aria-labelledby="h-vel" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-vel" style="{{ h2 }}">Velocity per Scrum team</h2><span style="font-size: 13px; color: #5e6168">Points done, sprints 17 to 20, and planned in 21</span></div></div>
+            <div style="padding: 0 20px 16px; display: flex; flex-direction: column; gap: 12px">
+              <sc-for list="{{ velocity }}" as="v" hint-placeholder-count="3">
+                <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 70px; align-items: end; gap: 10px">
+                  <a href="{{ v.href }}" style="font-size: 14px; font-weight: 600; color: #1b1c1d; text-decoration: none; align-self: center">{{ v.team }}</a>
+                  <span style="display: flex; align-items: flex-end; gap: 6px; height: 64px"><sc-for list="{{ v.bars }}" as="b" hint-placeholder-count="5"><span title="{{ b.title }}" style="{{ b.style }}"></span></sc-for></span>
+                  <span style="font-size: 13px; color: #3d4047; text-align: right; align-self: center">avg {{ v.avg }}</span>
+                </div>
+              </sc-for>
+              <span style="font-size: 12px; color: #5e6168">Light bar: planned for Sprint 21. Red: planned above the average.</span>
+            </div>
+          </section>
+          <section id="pi" aria-labelledby="h-pi" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-pi" style="{{ h2 }}">PI predictability, PI 26.3</h2><span style="font-size: 13px; color: #5e6168">Business value of the PI objectives, planned against achieved, per release train</span></div></div>
+            <div style="padding: 0 20px 16px; display: flex; flex-direction: column; gap: 12px">
+              <sc-for list="{{ predict }}" as="p" hint-placeholder-count="4">
+                <div style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 56px; align-items: center; gap: 10px; font-size: 14px">
+                  <span style="font-weight: 600">{{ p.train }}</span>
+                  <span style="position: relative; display: block; height: 12px; border-radius: 6px; background: #eef0f3"><span style="{{ p.bar }}"></span><span style="{{ p.mark }}"></span></span>
+                  <span style="text-align: right; font-weight: 700; color: {{ p.ink }}">{{ p.pct }}</span>
+                </div>
+              </sc-for>
+              <span style="font-size: 12px; color: #5e6168">Bar: business value achieved of planned. Line: the 80 % SAFe aims for.</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-delivery" data-panel="delivery" aria-labelledby="tab-delivery" style="display: none; flex-direction: column; gap: 20px; min-width: 0">
+        <div class="op-rp-kpis">
+          <sc-for list="{{ kpiDelivery }}" as="k" hint-placeholder-count="4">
+            <div class="op-rp-kpi"><span class="op-rp-kpi-label">{{ k.label }}</span><span class="op-rp-kpi-value" style="color: {{ k.ink }}">{{ k.value }}</span><span class="op-rp-kpi-sub">{{ k.sub }}</span><span class="op-rp-kpi-bar"><span style="{{ k.bar }}"></span></span></div>
+          </sc-for>
+        </div>
+
+        <section id="dora" aria-labelledby="h-dora" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-dora" style="{{ h2 }}">Delivery per team, last 90 days</h2><span style="font-size: 13px; color: #5e6168">The four DORA metrics, from the pipeline and deploy events of Forgejo Actions</span></div><a href="PfDelivery.dc.html" style="{{ link }}">Releases</a></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ doraCols }}" as="c" hint-placeholder-count="5"><th scope="col" style="{{ c.style }}">{{ c.label }}</th></sc-for></tr></thead>
+            <tbody>
+              <sc-for list="{{ dora }}" as="d" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px"><a href="{{ d.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ d.team }}</a><span style="display: block; font-size: 12px; color: #5e6168">{{ d.product }}</span></td><sc-for list="{{ d.cells }}" as="c" hint-placeholder-count="4"><td style="padding: 10px 14px"><span style="display: flex; flex-direction: column; line-height: 1.3"><strong style="font-weight: 700">{{ c.value }}</strong><span style="{{ c.bandStyle }}">{{ c.band }}</span></span></td></sc-for></tr></sc-for>
+            </tbody>
+          </table>
+          <div style="padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 13px; color: #3d4047">Team Core deploys every two weeks with the release train; its change failure rate rose with 16.4.1, which needed 16.4.2.</div>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="panel-projects" data-panel="projects" aria-labelledby="tab-projects" style="display: none; flex-direction: column; gap: 20px; min-width: 0">
+        <div class="op-rp-kpis">
+          <sc-for list="{{ kpiProjects }}" as="k" hint-placeholder-count="4">
+            <div class="op-rp-kpi"><span class="op-rp-kpi-label">{{ k.label }}</span><span class="op-rp-kpi-value" style="color: {{ k.ink }}">{{ k.value }}</span><span class="op-rp-kpi-sub">{{ k.sub }}</span><span class="op-rp-kpi-bar"><span style="{{ k.bar }}"></span></span></div>
+          </sc-for>
+        </div>
+        <section id="status" aria-labelledby="h-st" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-st" style="{{ h2 }}">Status per project</h2><span style="font-size: 13px; color: #5e6168">Every project, program and train you are in, with its progress and indices today</span></div><a href="PfProjects.dc.html" style="{{ link }}">Projects</a></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Project</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Portfolio</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Way of working</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Status</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Progress</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Open</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Overdue</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600">Finish</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ projectRows }}" as="p" hint-placeholder-count="8"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px"><a href="{{ p.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ p.name }}</a></td><td style="padding: 10px 14px; color: #3d4047">{{ p.portfolio }}</td><td style="padding: 10px 14px; color: #3d4047">{{ p.way }}</td><td style="padding: 10px 14px"><span style="{{ p.chip }}">{{ p.status }}</span></td><td style="padding: 10px 14px"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="display: block; width: 90px; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="{{ p.bar }}"></span></span>{{ p.progress }}</span></td><td style="padding: 10px 14px; text-align: right">{{ p.open }}</td><td style="padding: 10px 14px; text-align: right; font-weight: 600; color: {{ p.odInk }}">{{ p.overdue }}</td><td style="padding: 10px 20px 10px 14px; white-space: nowrap; color: #3d4047">{{ p.finish }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+        <section id="evm" aria-labelledby="h-evm" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-evm" style="{{ h2 }}">Earned value per classic project</h2><span style="font-size: 13px; color: #5e6168">Schedule and cost performance at the last status date</span></div><a href="PfFinances.dc.html" style="{{ link }}">Finances</a></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Project</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Label</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">SPI</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">CPI</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Budget</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600; text-align: right">Estimate at completion</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ evm }}" as="e" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px"><a href="{{ e.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ e.name }}</a></td><td style="padding: 10px 14px; color: #3d4047">{{ e.label }}</td><td style="padding: 10px 14px; text-align: right; font-weight: 700; color: {{ e.spiInk }}">{{ e.spi }}</td><td style="padding: 10px 14px; text-align: right; font-weight: 700; color: {{ e.cpiInk }}">{{ e.cpi }}</td><td style="padding: 10px 14px; text-align: right">{{ e.budget }}</td><td style="padding: 10px 20px 10px 14px; text-align: right; color: {{ e.eacInk }}; font-weight: 600">{{ e.eac }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+        <section id="milestones" aria-labelledby="h-ms" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-ms" style="{{ h2 }}">Milestone trend</h2><span style="font-size: 13px; color: #5e6168">Each milestone's date in the baseline against its date now</span></div><a href="PfTimelines.dc.html" style="{{ link }}">Timelines</a></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Milestone</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Project</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Baseline</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Now</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Slip</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600">Moved</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ trend }}" as="t" hint-placeholder-count="5"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px; font-weight: 600">{{ t.name }}</td><td style="padding: 10px 14px"><a href="{{ t.href }}" style="color: var(--sc-link, #3669a5); text-decoration: none">{{ t.project }}</a></td><td style="padding: 10px 14px; white-space: nowrap; color: #5e6168">{{ t.base }}</td><td style="padding: 10px 14px; white-space: nowrap; font-weight: 600">{{ t.now }}</td><td style="padding: 10px 14px; text-align: right; white-space: nowrap; font-weight: 700; color: {{ t.ink }}">{{ t.slip }}</td><td style="padding: 10px 20px 10px 14px; white-space: nowrap; color: #3d4047">{{ t.moved }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="panel-money" data-panel="money" aria-labelledby="tab-money" style="display: none; flex-direction: column; gap: 20px; min-width: 0">
+        <div class="op-rp-kpis">
+          <sc-for list="{{ kpiMoney }}" as="k" hint-placeholder-count="4">
+            <div class="op-rp-kpi"><span class="op-rp-kpi-label">{{ k.label }}</span><span class="op-rp-kpi-value" style="color: {{ k.ink }}">{{ k.value }}</span><span class="op-rp-kpi-sub">{{ k.sub }}</span><span class="op-rp-kpi-bar"><span style="{{ k.bar }}"></span></span></div>
+          </sc-for>
+        </div>
+
+        <section id="burn" aria-labelledby="h-burn" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-burn" style="{{ h2 }}">Budget burn per budget holder</h2><span style="font-size: 13px; color: #5e6168">Spent to the end of September and forecast at the end, against the budget</span></div><a href="PfFinances.dc.html" style="{{ link }}">Finances</a></div>
+          <div style="padding: 0 20px 16px; display: flex; flex-direction: column; gap: 10px">
+            <sc-for list="{{ burn }}" as="b" hint-placeholder-count="6">
+              <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 150px; align-items: center; gap: 12px; font-size: 14px">
+                <span style="display: flex; flex-direction: column; line-height: 1.25"><span style="font-weight: 600">{{ b.name }}</span><span style="font-size: 12px; color: #5e6168">{{ b.kind }}</span></span>
+                <span style="position: relative; display: block; height: 12px; border-radius: 6px; background: #eef0f3"><span style="{{ b.fcBar }}"></span><span style="{{ b.spBar }}"></span><span style="{{ b.mark }}"></span></span>
+                <span style="text-align: right; white-space: nowrap; color: {{ b.ink }}; font-weight: 600">{{ b.text }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+        <section id="teamcost" aria-labelledby="h-tc" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-tc" style="{{ h2 }}">Cost per Scrum team</h2><span style="font-size: 13px; color: #5e6168">Sprint 21, from the lean budgets; hours at the members' rates</span></div></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Team</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Release train</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Sprint cost</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Points done</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600; text-align: right">Per point</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ teamCost }}" as="t" hint-placeholder-count="5"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px; font-weight: 600">{{ t.team }}</td><td style="padding: 10px 14px; color: #3d4047">{{ t.train }}</td><td style="padding: 10px 14px; text-align: right">{{ t.cost }}</td><td style="padding: 10px 14px; text-align: right">{{ t.points }}</td><td style="padding: 10px 20px 10px 14px; text-align: right; font-weight: 600">{{ t.per }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="panel-work" data-panel="work" aria-labelledby="tab-work" style="display: none; flex-direction: column; gap: 20px; min-width: 0">
+        <div class="op-rp-kpis">
+          <sc-for list="{{ kpiWork }}" as="k" hint-placeholder-count="4">
+            <div class="op-rp-kpi"><span class="op-rp-kpi-label">{{ k.label }}</span><span class="op-rp-kpi-value" style="color: {{ k.ink }}">{{ k.value }}</span><span class="op-rp-kpi-sub">{{ k.sub }}</span><span class="op-rp-kpi-bar"><span style="{{ k.bar }}"></span></span></div>
+          </sc-for>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+          <section id="created" aria-labelledby="h-cr" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-cr" style="{{ h2 }}">Created against resolved</h2><span style="font-size: 13px; color: #5e6168">All projects, per week, last 8 weeks</span></div></div>
+            <div style="padding: 0 20px 16px">
+              <svg viewBox="0 0 380 170" width="100%" height="170" role="img" aria-label="Created against resolved over 8 weeks" style="display: block">
+                <path d="M30 20H370M30 70H370M30 120H370M30 150H370" style="stroke: #eef0f3"></path>
+                <polyline points="{{ created }}" style="fill: none; stroke: #ab0000; stroke-width: 2.5"></polyline>
+                <polyline points="{{ resolved }}" style="fill: none; stroke: #2f9e44; stroke-width: 2.5"></polyline>
+                <sc-for list="{{ crTicks }}" as="t" hint-placeholder-count="8"><text x="{{ t.x }}" y="166" text-anchor="middle" style="font-size: 10px; fill: #5e6168">{{ t.label }}</text></sc-for>
+              </svg>
+              <span style="display: flex; gap: 14px; font-size: 12px; color: #3d4047"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 3px; background: #ab0000"></span>Created</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 3px; background: #2f9e44"></span>Resolved</span><span style="flex: 1"></span><strong>{{ crNote }}</strong></span>
+            </div>
+          </section>
+          <section id="cycle" aria-labelledby="h-cy" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-cy" style="{{ h2 }}">Cycle time per type</h2><span style="font-size: 13px; color: #5e6168">Working days from in development to done, last 90 days, all projects</span></div></div>
+            <div style="padding: 4px 20px 16px; display: flex; flex-direction: column; gap: 12px">
+              <sc-for list="{{ cycle }}" as="c" hint-placeholder-count="5">
+                <div style="display: grid; grid-template-columns: 90px minmax(0, 1fr) 70px; align-items: center; gap: 10px; font-size: 14px">
+                  <span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: {{ c.color }}">{{ c.type }}</span>
+                  <span style="display: block; height: 12px; border-radius: 6px; background: #eef0f3; overflow: hidden"><span style="{{ c.bar }}"></span></span>
+                  <span style="text-align: right; font-weight: 600">{{ c.days }}</span>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+        </div>
+        <section id="overdue" aria-labelledby="h-od" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-od" style="{{ h2 }}">Overdue per project</h2><span style="font-size: 13px; color: #5e6168">Open work items past their finish date, today</span></div><a href="OpAllWorkItems.dc.html" style="{{ link }}">Work items</a></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Project or team</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Overdue</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Oldest</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600; text-align: right">Days late</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ overdue }}" as="o" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px; font-weight: 600">{{ o.project }}</td><td style="padding: 10px 14px; text-align: right; font-weight: 700; color: #a30000">{{ o.count }}</td><td style="padding: 10px 14px; color: #3d4047">{{ o.oldest }}</td><td style="padding: 10px 20px 10px 14px; text-align: right">{{ o.days }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="panel-hours" data-panel="hours" aria-labelledby="tab-hours" style="display: none; flex-direction: column; gap: 20px; min-width: 0">
+        <div class="op-rp-kpis">
+          <sc-for list="{{ kpiHours }}" as="k" hint-placeholder-count="4">
+            <div class="op-rp-kpi"><span class="op-rp-kpi-label">{{ k.label }}</span><span class="op-rp-kpi-value" style="color: {{ k.ink }}">{{ k.value }}</span><span class="op-rp-kpi-sub">{{ k.sub }}</span><span class="op-rp-kpi-bar"><span style="{{ k.bar }}"></span></span></div>
+          </sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+          <section id="hours-project" aria-labelledby="h-hp" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-hp" style="{{ h2 }}">Hours per project, October</h2><span style="font-size: 13px; color: #5e6168">Logged against planned for the month so far</span></div><a href="OpTimeCosts.dc.html" style="{{ link }}">Hours</a></div>
+            <div style="padding: 0 20px 16px; display: flex; flex-direction: column; gap: 10px">
+              <sc-for list="{{ hoursProject }}" as="h" hint-placeholder-count="6"><div style="display: grid; grid-template-columns: 170px minmax(0, 1fr) 110px; align-items: center; gap: 10px; font-size: 14px"><span style="font-weight: 600">{{ h.name }}</span><span style="position: relative; display: block; height: 10px; border-radius: 5px; background: #eef0f3"><span style="{{ h.bar }}"></span><span style="{{ h.mark }}"></span></span><span style="text-align: right; white-space: nowrap; color: {{ h.ink }}">{{ h.text }}</span></div></sc-for>
+              <span style="font-size: 12px; color: #5e6168">Bar: logged. Line: planned for October so far.</span>
+            </div>
+          </section>
+          <section id="hours-person" aria-labelledby="h-hpp" style="{{ card }}">
+            <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-hpp" style="{{ h2 }}">Hours per person, this week</h2><span style="font-size: 13px; color: #5e6168">Logged against their working time, and whether the week is submitted</span></div><a href="PfPeople.dc.html" style="{{ link }}">People</a></div>
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Person</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Logged</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Working time</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600">Week</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ hoursPerson }}" as="h" hint-placeholder-count="6"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px; font-weight: 600">{{ h.name }}</td><td style="padding: 10px 14px; text-align: right">{{ h.logged }}</td><td style="padding: 10px 14px; text-align: right; color: #3d4047">{{ h.contract }}</td><td style="padding: 10px 20px 10px 14px"><span style="{{ h.chip }}">{{ h.week }}</span></td></tr></sc-for>
+              </tbody>
+            </table>
+          </section>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="panel-risks" data-panel="risks" aria-labelledby="tab-risks" style="display: none; flex-direction: column; gap: 20px; min-width: 0">
+        <div class="op-rp-kpis">
+          <sc-for list="{{ kpiRisks }}" as="k" hint-placeholder-count="4">
+            <div class="op-rp-kpi"><span class="op-rp-kpi-label">{{ k.label }}</span><span class="op-rp-kpi-value" style="color: {{ k.ink }}">{{ k.value }}</span><span class="op-rp-kpi-sub">{{ k.sub }}</span><span class="op-rp-kpi-bar"><span style="{{ k.bar }}"></span></span></div>
+          </sc-for>
+        </div>
+        <section id="risks" aria-labelledby="h-rk" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-rk" style="{{ h2 }}">Highest risks</h2><span style="font-size: 13px; color: #5e6168">Open risks across your projects, rated likelihood times impact</span></div><a href="PfDecisions.dc.html" style="{{ link }}">Logs</a></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">ID</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Risk</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Project</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Rating</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Owner</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600">Response</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ riskRows }}" as="r" hint-placeholder-count="6"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px; white-space: nowrap"><a href="#" style="color: var(--sc-link, #3669a5); text-decoration: none">{{ r.id }}</a></td><td style="padding: 10px 14px; font-weight: 600">{{ r.name }}</td><td style="padding: 10px 14px; color: #3d4047">{{ r.project }}</td><td style="padding: 10px 14px; text-align: right"><span style="{{ r.chip }}">{{ r.rating }}</span></td><td style="padding: 10px 14px; color: #3d4047">{{ r.owner }}</td><td style="padding: 10px 20px 10px 14px; color: #3d4047">{{ r.response }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+        <section id="risks-project" aria-labelledby="h-rp" style="{{ card }}">
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-rp" style="{{ h2 }}">Logs per project</h2><span style="font-size: 13px; color: #5e6168">Open risks, issues, decisions and change requests</span></div></div>
+          <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
+            <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Project</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Risks</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">High</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Issues</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Decisions</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600; text-align: right">Changes</th></tr></thead>
+            <tbody>
+              <sc-for list="{{ logRows }}" as="l" hint-placeholder-count="5"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 20px; font-weight: 600">{{ l.project }}</td><td style="padding: 10px 14px; text-align: right">{{ l.risks }}</td><td style="padding: 10px 14px; text-align: right; font-weight: 700; color: {{ l.highInk }}">{{ l.high }}</td><td style="padding: 10px 14px; text-align: right">{{ l.issues }}</td><td style="padding: 10px 14px; text-align: right">{{ l.decisions }}</td><td style="padding: 10px 20px 10px 14px; text-align: right">{{ l.changes }}</td></tr></sc-for>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <div role="tabpanel" id="panel-templates" data-panel="templates" aria-labelledby="tab-templates" style="display: none; flex-direction: column; gap: 14px; min-width: 0">
+        <span style="font-size: 14px; color: #5e6168">Report templates fill themselves from live data in the project, then go to the board, the steering committee or the train as a PDF or a wiki page.</span>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+          <sc-for list="{{ templates }}" as="t" hint-placeholder-count="8">
+            <section aria-label="{{ t.name }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 6px">
+              <span style="{{ t.chip }}">{{ t.method }}</span>
+              <strong style="font-size: 16px">{{ t.name }}</strong>
+              <span style="font-size: 14px; color: #3d4047">{{ t.desc }}</span>
+              <span style="font-size: 13px; color: #5e6168">{{ t.when }}</span>
+              <span style="margin-top: auto; padding-top: 8px; display: flex; gap: 8px"><button type="button" style="{{ btnCompactPrimary }}">Use template</button><button type="button" style="{{ btnCompact }}">Preview</button></span>
+            </section>
+          </sc-for>
+        </div>
+      </div>
+  </main>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1022}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Reports, from the global menu: reports across projects, trains and teams, and saved dashboards. Open here: the
+    // cumulative flow of the Workplace ART, velocity per Scrum team, created against resolved for all projects and
+    // earned value per classic project. Everything is a project with a label (ADR 0012), so every report can run on a
+    // portfolio, a train, a team or a project.
+    // DORA per team: [team, link, product, [value, band] for deployment frequency, lead time, change failure rate, restore]
+    const BAND = { Elite: ['#e7f3ea', '#1e6b2a'], High: ['#eaf0f7', '#234a78'], Medium: ['#fff4de', '#7a4f00'], Low: ['#fcedec', '#a30000'] };
+    const dora = [
+      ['Team Core', 'PfTeamCore.dc.html', 'OpenProject core', [['Every 2 weeks', 'High'], ['3.5 days', 'High'], ['14 %', 'Medium'], ['5 hours', 'High']]],
+      ['Team Lyon', 'PfTeam.dc.html', 'Lyon configuration', [['Twice a week', 'Elite'], ['1 day', 'Elite'], ['4 %', 'Elite'], ['40 minutes', 'Elite']]],
+      ['Team Flensburg', '#', 'Citizen portal', [['Weekly', 'High'], ['5 days', 'High'], ['9 %', 'High'], ['1 day', 'Medium']]],
+      ['Team Kiel', '#', 'Website Kiel', [['Monthly', 'Medium'], ['3 weeks', 'Medium'], ['20 %', 'Medium'], ['2 days', 'Medium']]]
+    ].map(([team, href, product, cells]) => ({ team, href, product, cells: cells.map(([value, band]) => ({ value, band, bandStyle: 'align-self: flex-start; padding: 0 8px; border-radius: 9px; font-size: 11px; font-weight: 700; background: ' + BAND[band][0] + '; color: ' + BAND[band][1] })) }));
+    const doraCols = [['Team', '10px 20px'], ['Deployment frequency', '10px 14px'], ['Lead time for changes', '10px 14px'], ['Change failure rate', '10px 14px'], ['Time to restore', '10px 14px']]
+      .map(([label, pad]) => ({ label, style: 'padding: ' + pad + '; font-weight: 600; white-space: nowrap' }));
+    // The kinds of report are tabs at the top (no menu on the left); the number is how many reports each tab holds.
+    // PI predictability: [train, business value planned, achieved] in PI 26.3.
+    const predict = [['Workplace ART', 42, 36], ['Identity ART', 28, 20], ['Citizen ART', 30, 27], ['Grid ART', 24, 21]].map(([train, plan, got]) => {
+      const pct = Math.round(got / plan * 100);
+      return { train, pct: pct + ' %', ink: pct < 80 ? '#a30000' : '#1e6b2a',
+        bar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; width: ' + pct + '%; background: ' + (pct < 80 ? '#c98a12' : '#3669a5'),
+        mark: 'position: absolute; top: -3px; bottom: -3px; left: calc(80% - 1px); width: 2px; background: #1b1c1d' };
+    });
+    // Milestone trend: [milestone, project, link, baseline, now, slip in days, moved]
+    const trend = [
+      ['Stage 3 Build ends', 'Server migration Kiel', 'PfProjectWaterfall.dc.html', '30 Nov 2026', '18 Dec 2026', 18, 'twice, last on 2 Oct'],
+      ['Cut-over wave 1', 'Data centre move Kiel', 'PfProgramme.dc.html', '13 Mar 2027', '27 Mar 2027', 14, 'once, on 18 Sep'],
+      ['Phase 2 go-live', 'Northwind rollout Lyon', 'OpProjectOverview.dc.html', '26 Oct 2026', '2 Nov 2026', 7, 'once, on 21 Sep'],
+      ['Gate: ready for executing', 'Records archive migration', 'PfProjectPm2.dc.html', '30 Nov 2026', '30 Nov 2026', 0, 'never'],
+      ['Design approved', 'Network migration', '#', '15 Oct 2026', '15 Oct 2026', 0, 'never']
+    ].map(([name, project, href, base, now, slip, moved]) => ({ name, project, href, base, now, moved, slip: slip ? '+' + slip + ' days' : 'On time', ink: slip > 10 ? '#a30000' : slip ? '#7a4f00' : '#1e6b2a' }));
+    // Budget burn: [name, kind, spent, forecast, budget] in thousands of euros.
+    const burn = [
+      ['Workplace solution train', 'Guardrail Digital workplace, lean', 236.9, 324, 330], ['Grid ART', 'Guardrail Grid and infrastructure, lean', 98.6, 318, 340],
+      ['Data centre move Kiel', 'Program, fixed', 412, 1170.5, 1200], ['Records archive migration', 'Project, fixed', 88.5, 275, 260],
+      ['Northwind rollout Lyon', 'Project, fixed', 74.4, 118, 120], ['Website relaunch Kiel', 'Project, fixed', 41.9, 70.5, 64]
+    ].map(([name, kind, spent, fc, budget]) => {
+      const scale = Math.max(fc, budget) * 1.05, over = fc > budget;
+      return { name, kind, ink: over ? '#a30000' : '#1b1c1d', text: '€ ' + spent.toFixed(1) + 'k of € ' + budget + 'k',
+        fcBar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; width: ' + (fc / scale * 100) + '%; background: ' + (over ? '#ab0000' : '#b5cdea'),
+        spBar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; width: ' + (spent / scale * 100) + '%; background: #3669a5',
+        mark: 'position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1b1c1d; left: calc(' + (budget / scale * 100) + '% - 1px)' };
+    });
+    const teamCost = [['Team Lyon', 'Workplace ART', 9600, 21], ['Team Core', 'Workplace ART', 18400, 24], ['Team Identity', 'Identity ART', 11400, 18], ['Team Flensburg', 'Citizen ART', 6300, 16], ['Team Field', 'Grid ART', 10200, 20]]
+      .map(([team, train, cost, points]) => ({ team, train, cost: '€ ' + cost.toLocaleString('en-GB'), points: String(points), per: '€ ' + Math.round(cost / points) }));
+    const cycle = [['FEATURE', '#538b28', 18.4], ['STORY', '#3669a5', 5.2], ['BUG', '#ab0000', 3.4], ['TASK', '#08a5df', 2.1], ['RISK', '#7a4f00', 9.6]]
+      .map(([type, color, days]) => ({ type, color, days: days + ' days', bar: 'display: block; height: 100%; width: ' + (days / 20 * 100) + '%; background: ' + color }));
+    const overdue = [['Netzausbau Nord', 3, '#61199 Map export misses the cable layer', 9], ['OpenProject core', 2, '#58231 Gantt PDF export drops trailing columns', 4], ['Project lead training Kassel', 1, '#58301 Quote for project lead training', 12], ['Northwind rollout Lyon', 1, '#58440 Send OIDC client settings to Lyon', 2]]
+      .map(([project, count, oldest, days]) => ({ project, count: String(count), oldest, days: days + ' days' }));
+    const METHOD = { PRINCE2: ['#fbf3e4', '#7a4f00'], 'PM²': ['#f3eef4', '#6a3f6f'], Scrum: ['#eaf0f7', '#234a78'], SAFe: ['#f1ecf8', '#5a2f8a'], Any: ['#f0f1f3', '#3d4047'] };
+    const templates = [
+      ['Highlight report', 'PRINCE2', 'Status, tolerances, issues and what is next, for the project board', 'Every two weeks'],
+      ['Checkpoint report', 'PRINCE2', 'Progress per work package, from the team managers', 'Every week'],
+      ['End stage report', 'PRINCE2', 'How the stage went and the plan for the next, before the board decides', 'At every stage boundary'],
+      ['Phase-exit review', 'PM²', 'The checklist and artefacts before a gate', 'Before every gate'],
+      ['Steering committee pack', 'PM²', 'Status, logs and decisions in one file', 'Before every meeting'],
+      ['Sprint review', 'Scrum', 'Sprint goal, what is done, burndown and velocity', 'Every sprint'],
+      ['PI system demo pack', 'SAFe', 'PI objectives with business value, features done and predictability', 'At the end of every PI'],
+      ['Portfolio sync', 'Any', 'Goals, budgets, the portfolio board and what needs a decision', 'Every month']
+    ].map(([name, method, desc, when]) => ({ name, method, desc, when, chip: 'align-self: flex-start; display: inline-flex; padding: 1px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: ' + METHOD[method][0] + '; color: ' + METHOD[method][1] }));
+
+    // The overhaul (8 November 2026): the tabs follow what is in the projects, each with its headline figures first, from
+    // All to Delivery; the reports of a kind sit under its figures. [label, value, sub, ink, share for the bar 0..1]
+    const kpi = (rows) => rows.map(([label, value, sub, ink, share]) => ({ label, value, sub, ink: ink || '#1b1c1d',
+      bar: 'display: block; height: 100%; width: ' + Math.round((share == null ? 0 : share) * 100) + '%; background: ' + (ink && ink !== '#1b1c1d' ? ink : '#3669a5') }));
+    const kpiAll = kpi([
+      ['Projects', '15', '6 on track · 7 at risk · 2 off track', '#1b1c1d', 6 / 15],
+      ['Open work items', '214', '10 overdue · 17 created this week', '#1b1c1d', 0.62],
+      ['Budget spent', '€ 1.27M', '49 % of € 2.59M · forecast € 2.52M', '#1b1c1d', 0.49],
+      ['Hours, October', '2,450 h', '82 % of 2,980 h planned so far', '#1b1c1d', 0.82],
+      ['Velocity', '56 points', 'per sprint, three Scrum teams', '#1b1c1d', 0.75],
+      ['Open risks', '12', '3 rated high', '#a30000', 0.25]
+    ]);
+    const kpiProjects = kpi([['On track', '6', 'of 15 projects', '#1e6b2a', 6 / 15], ['At risk', '7', 'of 15 projects', '#7a4f00', 7 / 15], ['Off track', '2', 'Records archive migration, Project lead training Kassel', '#a30000', 2 / 15], ['Milestones, 30 days', '9', '2 moved since the baseline', '#1b1c1d', 0.6]]);
+    const kpiWork = kpi([['Open', '214', 'across 15 projects', '#1b1c1d', 0.62], ['Created this week', '17', '14 resolved', '#1b1c1d', 0.55], ['Overdue', '10', 'oldest 12 days late', '#a30000', 0.05], ['Cycle time, stories', '5.2 days', 'features 18.4 days', '#1b1c1d', 0.26]]);
+    const kpiMoney = kpi([['Budget', '€ 2.59M', 'fixed and lean, 2026', '#1b1c1d', 1], ['Spent', '€ 1.27M', 'to the end of September', '#1b1c1d', 0.49], ['Forecast', '€ 2.52M', '97 % of the budget', '#1b1c1d', 0.97], ['Over forecast', '2', 'Records archive migration, Website relaunch Kiel', '#a30000', 2 / 15]]);
+    const kpiHours = kpi([['This month', '2,450 h', 'of 2,980 h planned so far', '#1b1c1d', 0.82], ['This week', '612 h', 'Monday to Thursday', '#1b1c1d', 0.7], ['Billable', '78 %', 'charged to a customer project', '#1b1c1d', 0.78], ['Weeks not submitted', '5', 'last week, before Friday 17:00', '#7a4f00', 5 / 16]]);
+    const kpiAgile = kpi([['Velocity', '56 points', 'per sprint, three teams', '#1b1c1d', 0.75], ['PI predictability', '84 %', 'PI 26.3, aim 80 %', '#1e6b2a', 0.84], ['Features done', '12 of 24', 'PI 26.4 so far', '#1b1c1d', 0.5], ['In review', '6', 'features waiting for review', '#7a4f00', 0.25]]);
+    const kpiRisks = kpi([['Open risks', '12', 'across 8 projects', '#1b1c1d', 0.5], ['High', '3', 'rating 15 or more', '#a30000', 0.25], ['Open issues', '5', '2 past their date', '#7a4f00', 0.4], ['Decisions pending', '4', 'next at the board on 12 Nov', '#1b1c1d', 0.33]]);
+    const kpiDelivery = kpi([['Deployments', '64', 'last 90 days, four teams', '#1b1c1d', 0.7], ['Lead time', '2.4 days', 'median, commit to production', '#1b1c1d', 0.6], ['Change failure', '9 %', 'of deployments', '#1b1c1d', 0.09], ['Time to restore', '4 hours', 'median', '#1b1c1d', 0.3]]);
+    const STATUS = { 'On track': ['#e7f3ea', '#1e6b2a'], 'At risk': ['#fff4de', '#7a4f00'], 'Off track': ['#fcedec', '#a30000'] };
+    const chip = (bg, ink) => 'display: inline-flex; padding: 1px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + bg + '; color: ' + ink;
+    // Per portfolio: [name, link, projects, on track, at risk, off track, open, overdue, budget k, spent k, hours]
+    const portfolioRows = [
+      ['Digital Schleswig-Holstein', 'PfPortfolioPage.dc.html', 8, 4, 3, 1, 132, 3, 2100, 860, 1420],
+      ['Customer rollouts', 'PfPortfolios.dc.html', 4, 2, 2, 0, 46, 4, 330, 290, 610],
+      ['Product', 'PfPortfolios.dc.html', 2, 0, 2, 0, 29, 2, 150, 110, 380],
+      ['Internal', 'PfPortfolios.dc.html', 1, 0, 0, 1, 7, 1, 10, 11, 40]
+    ].map(([name, href, projects, on, risk, off, open, overdue, budget, spent, hours]) => {
+      const w = (n) => 'display: block; height: 100%; width: ' + (n / projects * 100) + '%; ';
+      const share = spent / budget;
+      return { name, href, projects: String(projects), open: String(open), overdue: String(overdue), odInk: overdue ? '#a30000' : '#1b1c1d', hours: hours.toLocaleString('en-GB') + ' h',
+        statusText: on + ' on track · ' + risk + ' at risk · ' + off + ' off track',
+        onBar: w(on) + 'background: #2f9e44', riskBar: w(risk) + 'background: #e8a33d', offBar: w(off) + 'background: #d13438',
+        spent: '€ ' + (spent >= 1000 ? (spent / 1000).toFixed(2) + 'M' : spent + 'k') + ' of € ' + (budget >= 1000 ? (budget / 1000).toFixed(1) + 'M' : budget + 'k'),
+        spentBar: 'display: block; height: 100%; width: ' + Math.min(100, share * 100) + '%; background: ' + (share > 1 ? '#d13438' : '#3669a5') };
+    });
+    // Needs attention: [area, what, detail, action, link]
+    const AREA = { Budget: ['#fcedec', '#a30000'], Schedule: ['#fff4de', '#7a4f00'], Work: ['#eaf0f7', '#234a78'], Agile: ['#f1ecf8', '#5a2f8a'], Risk: ['#fcedec', '#a30000'] };
+    const attention = [
+      ['Budget', 'Records archive migration', 'forecast € 285.7k against € 260k; CPI 0.91', 'Open budgets', '#burn'],
+      ['Schedule', 'Server migration Kiel', 'stage 3 ends 18 days later than the baseline', 'Open milestone trend', '#milestones'],
+      ['Risk', 'Service owners not available for test weekends', 'rating 16, Server migration Kiel', 'Open risks', '#risks'],
+      ['Work', 'Netzausbau Nord', '3 work items overdue, the oldest 9 days', 'Open overdue', '#overdue'],
+      ['Agile', 'Team Core', 'plans 27 points in Sprint 21 against an average of 24', 'Open velocity', '#velocity']
+    ].map(([area, what, detail, action, href]) => ({ area, what, detail, action, href, chip: chip(AREA[area][0], AREA[area][1]) }));
+    // Status per project: [name, link, portfolio, way, status, progress %, open, overdue, finish]
+    const projectRows = [
+      ['Northwind rollout Lyon', 'OpProjectOverview.dc.html', 'Customer rollouts', 'PM²-Agile', 'On track', 62, 22, 1, '30 Nov 2026'],
+      ['Netzausbau Nord', 'PfProjectAgifall.dc.html', 'Customer rollouts', 'Agifall', 'At risk', 35, 18, 3, '18 Dec 2026'],
+      ['Data centre move Kiel', 'PfProgramme.dc.html', 'Digital Schleswig-Holstein', 'Waterfall', 'At risk', 34, 41, 0, '30 Jun 2027'],
+      ['Server migration Kiel', 'PfProjectWaterfall.dc.html', 'Digital Schleswig-Holstein', 'PRINCE2', 'At risk', 34, 19, 1, '30 Jun 2027'],
+      ['Network migration', '#', 'Digital Schleswig-Holstein', 'Waterfall', 'On track', 25, 12, 0, '31 Mar 2027'],
+      ['Records archive migration', 'PfProjectPm2.dc.html', 'Digital Schleswig-Holstein', 'PM²', 'Off track', 34, 27, 2, '31 Jul 2027'],
+      ['OpenProject core', '#', 'Product', 'Scrum', 'At risk', 80, 24, 2, '20 Nov 2026'],
+      ['Project lead training Kassel', '#', 'Internal', 'Waterfall', 'Off track', 100, 7, 1, '18 Dec 2026']
+    ].map(([name, href, portfolio, way, status, progress, open, overdue, finish]) => ({ name, href, portfolio, way, status, progress: progress + ' %', open: String(open), overdue: String(overdue), finish,
+      odInk: overdue ? '#a30000' : '#1b1c1d', chip: chip(STATUS[status][0], STATUS[status][1]), bar: 'display: block; height: 100%; width: ' + progress + '%; background: #3669a5' }));
+    // Hours per project in October: [name, logged, planned so far]
+    const hoursProject = [['Data centre move Kiel', 520, 600], ['Northwind rollout Lyon', 410, 380], ['Team Core', 390, 420], ['Server migration Kiel', 360, 400], ['Records archive migration', 300, 260], ['Netzausbau Nord', 240, 320]]
+      .map(([name, got, plan]) => { const max = 640; return { name, text: got + ' of ' + plan + ' h', ink: got > plan ? '#a30000' : '#1b1c1d',
+        bar: 'position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; width: ' + (got / max * 100) + '%; background: ' + (got > plan ? '#d13438' : '#3669a5'),
+        mark: 'position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1b1c1d; left: calc(' + (plan / max * 100) + '% - 1px)' }; });
+    const WEEK = { Submitted: ['#e7f3ea', '#1e6b2a'], Draft: ['#fff4de', '#7a4f00'], Approved: ['#eaf0f7', '#234a78'] };
+    const hoursPerson = [['Olivia Brandt', 27, 36, 'Draft'], ['Tom Achterberg', 32, 40, 'Draft'], ['Priya Raman', 34, 40, 'Submitted'], ['Jana Köhler', 38, 40, 'Submitted'], ['Bernd Krüger', 36, 40, 'Approved'], ['Petra Lange', 22, 40, 'Draft']]
+      .map(([name, logged, contract, week]) => ({ name, logged: logged + ' h', contract: contract + ' h', week, chip: chip(WEEK[week][0], WEEK[week][1]) }));
+    // Highest risks: [id, name, project, likelihood x impact, owner, response]
+    const riskRows = [
+      ['#60412', 'Service owners not available for test weekends', 'Server migration Kiel', 16, 'Bernd Krüger', 'Mitigate: book weekends by 15 Nov'],
+      ['#60388', 'Keycloak realm for Lyon not ready before go-live', 'Northwind rollout Lyon', 15, 'Tom Achterberg', 'Owned: daily check with Lyon IT'],
+      ['#60377', 'Tender for the archive system gets no valid bid', 'Archive system tender', 15, 'Petra Lange', 'Accept: fallback to the framework contract'],
+      ['#60350', 'Cable layer data incomplete in the north', 'Netzausbau Nord', 12, 'Jana Köhler', 'Mitigate: field survey in November'],
+      ['#60321', 'Release 16.5 scope too large for the PI', 'OpenProject core', 9, 'Hauke Jessen', 'Mitigate: freeze scope at the review'],
+      ['#60302', 'Trainers for Kassel booked twice', 'Project lead training Kassel', 8, 'Olivia Brandt', 'Resolved soon: new dates agreed']
+    ].map(([id, name, project, rating, owner, response]) => ({ id, name, project, owner, response, rating: String(rating),
+      chip: rating >= 15 ? chip('#fcedec', '#a30000') : rating >= 10 ? chip('#fff4de', '#7a4f00') : chip('#eaf0f7', '#234a78') }));
+    const logRows = [['Server migration Kiel', 3, 1, 1, 2, 1], ['Northwind rollout Lyon', 2, 1, 1, 0, 1], ['Archive system tender', 1, 1, 0, 1, 0], ['Netzausbau Nord', 2, 0, 2, 0, 0], ['Records archive migration', 2, 0, 1, 1, 2], ['OpenProject core', 2, 0, 0, 0, 1]]
+      .map(([project, risks, high, issues, decisions, changes]) => ({ project, risks: String(risks), high: String(high), highInk: high ? '#a30000' : '#1b1c1d', issues: String(issues), decisions: String(decisions), changes: String(changes) }));
+    const repTabs = [['all', 'All', 3], ['projects', 'Projects', 3], ['work', 'Work items', 3], ['money', 'Budgets', 3], ['hours', 'Hours', 2], ['agile', 'Agile', 3], ['risks', 'Risks and issues', 2], ['delivery', 'Delivery', 1], ['templates', 'Templates', templates.length]]
+      .map(([key, label, count], i) => ({ key, label, count: String(count), selected: i ? 'false' : 'true' }));
+    // Dashboards, many of them: one switcher with search, grouped. [group, name, who and how many reports, starred]
+    const DASH = [
+      ['starred', 'Workplace ART, PI 26.4', 'Shared · Jonas Weber · 6 reports', true], ['starred', 'My dashboard', 'Only you · 5 reports', true], ['starred', 'Northwind rollout Lyon, steering', 'Shared · Olivia Brandt · 4 reports', true],
+      ['yours', 'My dashboard', 'Only you · 5 reports'], ['yours', 'Team Lyon, sprint review', 'Team Lyon · 4 reports'], ['yours', 'Team Lyon, PI 26.4 objectives', 'Workplace ART · 7 reports'], ['yours', 'Northwind rollout Lyon, steering', 'Steering committee · 4 reports'],
+      ['shared', 'Portfolio Digital Schleswig-Holstein', 'Anke Petersen · every Monday by mail · 8 reports'], ['shared', 'Lean budget guardrails per value stream', 'Finance team · 5 reports'], ['shared', 'Service desk, SLA', 'Service desk · 4 reports'], ['shared', 'Release readiness', 'Tom Achterberg · 6 reports'], ['shared', 'Goals check-in', 'Anke Petersen · 3 reports'],
+      ['teams', 'Workplace ART, PI 26.4', 'Release train · 6 reports'], ['teams', 'Identity ART, PI 26.4', 'Release train · 5 reports'], ['teams', 'Citizen ART, PI 26.4', 'Release train · 5 reports'], ['teams', 'Team Core, sprints', 'Scrum team · 4 reports'], ['teams', 'Team Identity, sprints', 'Scrum team · 4 reports'], ['teams', 'Data centre move Kiel', 'Program · 6 reports'], ['teams', 'Server migration Kiel, board pack', 'Project · 5 reports'], ['teams', 'Records archive migration, gate', 'Project · 4 reports'],
+      ['templates', 'Scrum team', 'Burndown, velocity, sprint scope'], ['templates', 'Release train', 'PI objectives, cumulative flow, dependencies'], ['templates', 'Classic project', 'Earned value, milestones, risks'], ['templates', 'Portfolio', 'Goals, budgets, kanban']
+    ];
+    const GROUPS = [['starred', 'Starred'], ['yours', 'Yours'], ['shared', 'Shared with you'], ['teams', 'Of trains, teams and projects'], ['templates', 'Templates']];
+    const dashGroups = GROUPS.map(([key, title]) => {
+      const items = DASH.filter((d) => d[0] === key).map(([, name, meta, star]) => ({ name, meta, star: key !== 'templates' && !!(star || DASH.some((x) => x[0] === 'starred' && x[1] === name)), text: (name + ' ' + meta).toLowerCase(), on: name === 'Workplace ART, PI 26.4' && key === 'starred' ? 'true' : 'false' }));
+      return { key, title, items, count: items.length };
+    });
+    const dashCount = new Set(DASH.filter((d) => d[0] !== 'templates').map((d) => d[1])).size;
+    // Cumulative flow: 20 working days; per day the number of features done, in review, in development and new.
+    const days = 20, X0 = 40, X1 = 750, Y0 = 190, H = 170, MAX = 24;
+    const series = { done: [], review: [], dev: [], open: [] };
+    for (let d = 0; d < days; d += 1) {
+      const done = Math.min(14, Math.round(d * 0.62)), review = 2 + (d % 4 === 0 ? 1 : 0), dev = Math.max(3, 6 - Math.floor(d / 6)), open = Math.max(0, 24 - done - review - dev);
+      series.done.push(done); series.review.push(review); series.dev.push(dev); series.open.push(open);
+    }
+    const x = (d) => X0 + d * (X1 - X0) / (days - 1), y = (v) => Y0 - v / MAX * H;
+    const order = [['Done', 'done', '#2f9e44'], ['In review', 'review', '#8ff09c'], ['In development', 'dev', '#21c8de'], ['New', 'open', '#c3fae8']];
+    let base = Array(days).fill(0);
+    const cfdBands = order.map(([name, key, color]) => {
+      const top = base.map((b, d) => b + series[key][d]);
+      const pts = top.map((v, d) => x(d) + ',' + y(v)).concat(base.map((v, d) => x(d) + ',' + y(v)).reverse()).join(' ');
+      base = top;
+      return { points: pts, style: 'fill: ' + color + '; stroke: #ffffff; stroke-width: 0.5' };
+    });
+    const cfdGrid = [0, 6, 12, 18, 24].map((v) => ({ y: y(v), ty: y(v) + 4, label: String(v) }));
+    const cfdTicks = ['PI 26.3', '', '', 'I5', '', 'PI 26.4'].map((label, i) => ({ x: X0 + i * (X1 - X0) / 5, label }));
+    const cfdLegend = order.map(([name, , color]) => ({ name, color }));
+    // Velocity: [team, link, done sprints 17 to 20, planned in 21]
+    const velocity = [['Team Lyon', 'PfTeam.dc.html', [15, 18, 16, 17], 19], ['Team Core', 'PfTeamCore.dc.html', [22, 25, 23, 24], 27], ['Team Identity', '#', [12, 14, 13, 15], 15]]
+      .map(([team, href, done, planned]) => {
+        const avg = Math.round(done.reduce((a, b) => a + b, 0) / done.length), max = 30;
+        const bar = (v, now) => ({ title: (now ? 'Sprint 21 planned: ' : 'Done: ') + v + ' points', style: 'flex: 1; height: ' + Math.round(v / max * 64) + 'px; border-radius: 3px 3px 0 0; background: ' + (now ? (v > avg ? '#f2b8b5' : '#d4e3f3') : '#3669a5') });
+        return { team, href, avg, bars: [...done.map((v) => bar(v, false)), bar(planned, true)] };
+      });
+    // Created against resolved, per week.
+    const cr = [[14, 11], [12, 13], [16, 12], [11, 14], [15, 13], [18, 12], [13, 15], [17, 14]];
+    const cx = (i) => 30 + i * 340 / 7, cy = (v) => 150 - v / 20 * 130;
+    const created = cr.map(([c], i) => cx(i) + ',' + cy(c)).join(' ');
+    const resolved = cr.map(([, r], i) => cx(i) + ',' + cy(r)).join(' ');
+    const crTicks = ['24 Aug', '31 Aug', '7 Sep', '14 Sep', '21 Sep', '28 Sep', '5 Oct', '12 Oct'].map((label, i) => ({ x: cx(i), label }));
+    const net = cr.reduce((s, [c, r]) => s + c - r, 0);
+    const evm = [
+      ['Data centre move Kiel', 'Program', 0.94, 1.03, 1200000, 1170500, 'PfProgramme.dc.html'],
+      ['Server migration Kiel', 'Project, PRINCE2', 0.94, 1.03, 900000, 874500, 'PfProjectWaterfall.dc.html'],
+      ['Records archive migration', 'Project, PM²', 1.0, 0.91, 260000, 285700, 'PfProjectPm2.dc.html'],
+      ['Northwind rollout Lyon', 'Project, PM²-Agile', 1.02, 1.01, 120000, 118000, 'OpProjectOverview.dc.html']
+    ].map(([name, label, spi, cpi, budget, eac, href]) => ({
+      name, label, href, spi: spi.toFixed(2), cpi: cpi.toFixed(2), budget: '€ ' + Math.round(budget / 1000) + 'k', eac: '€ ' + (Math.round(eac / 100) / 10) + 'k',
+      spiInk: spi < 0.95 ? '#a30000' : '#1b1c1d', cpiInk: cpi < 0.95 ? '#a30000' : '#1b1c1d', eacInk: eac > budget ? '#a30000' : '#1b1c1d'
+    }));
+    const insights = [
+      { label: 'Flow', value: '6 in review', sub: 'most of the PI so far', ink: '#7a4f00', advice: 'Work waits in review rather than in development. A second reviewer in Team Core would lift the done band before the system demo of 23 October.', action: 'Open cumulative flow', href: '#cfd' },
+      { label: 'Planned above average', value: '2 of 3 teams', sub: 'Team Lyon and Team Core, Sprint 21', ink: '#a30000', advice: 'Team Core plans 27 points against an average of 24. Take one story out at planning rather than carry it over.', action: 'Open velocity', href: '#velocity' },
+      { label: 'Inflow', value: '+' + net, sub: 'more created than resolved in 8 weeks', ink: '#7a4f00', advice: 'The backlog grows a little each week. Review the oldest open items per project once a month and close what is no longer needed.', action: 'Open created against resolved', href: '#created' }
+    ];
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      dora, doraCols, repTabs, kpiAll, kpiProjects, kpiWork, kpiMoney, kpiHours, kpiAgile, kpiRisks, kpiDelivery, portfolioRows, attention, projectRows, hoursProject, hoursPerson, riskRows, logRows, predict, trend, burn, teamCost, cycle, overdue, templates, dashGroups,
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center', dashCount, cfdBands, cfdGrid, cfdTicks, cfdLegend, velocity, created, resolved, crTicks, evm, insights,
+      cfdAria: 'Cumulative flow of the Workplace ART: ' + series.done[days - 1] + ' features done of 24',
+      cfdNote: series.done[days - 1] + ' of 24 features done. The in-review band stays wide: work waits for review more than for development.',
+      crNote: (net > 0 ? '+' : '') + net + ' open over 8 weeks',
+      card: 'background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden',
+      cardHead: 'display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px',
+      h2: 'margin: 0; font-size: 16px; font-weight: 700',
+      link: 'font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff',
+      btnCompact: btn.replace('height: 40px', 'height: 36px') + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnCompactPrimary: btn.replace('height: 40px', 'height: 36px') + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

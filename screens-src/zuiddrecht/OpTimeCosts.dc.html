@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OpenProject twin: time and costs</title>
+<title>OpenProject twin: hours, my time and team</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -14,108 +14,150 @@ body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
 </style>
 </helmet>
-<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1000px">
-  <dc-import name="OpHeader" current="Time and costs" hint-size="100%,68px"></dc-import>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1200px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
-    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Time and costs" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Hours" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
         <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
-            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Time and costs</h1>
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Hours</h1>
             <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
               <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>
               <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Log time</button>
             </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><nav aria-label="Breadcrumb" style="font-size: 14px; color: #5e6168; display: flex; gap: 8px"><a href="OpHome.dc.html" style="color: #5e6168; text-decoration: none">Northwind rollout Voorbeeldzaken</a><span aria-hidden="true">/</span><span aria-current="page">Time and costs</span></nav><span aria-hidden="true">·</span><span style="font-size: 14px">October 2026, hours logged by the project team</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168"><span style="font-size: 14px">Log your own time and compare the team's logged hours with the plan. The budget has its own page, Budgets.</span></div>
         </section>
-
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-          <button type="button" aria-pressed="true" style="{{ chipOn }}">This month</button>
-          <button type="button" aria-pressed="false" style="{{ chipOff }}">Last month</button>
-          <button type="button" aria-pressed="false" style="{{ chipOff }}">Whole project</button>
-          <span style="flex: 1"></span>
-          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">Group by<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Group by" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>Work package</option><option>Person</option><option>Week</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
-          <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
-            <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
-              <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
-              <span style="font-size: 28px; font-weight: 700; line-height: 1.2">{{ t.value }}</span>
-              <span style="color: #5e6168">{{ t.sub }}</span>
-            </section>
-          </sc-for>
-        </div>
-
-        <section aria-labelledby="h-budget" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
-          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
-            <h2 id="h-budget" style="margin: 0; font-size: 16px; font-weight: 700">Budget against spent</h2>
-            <span style="color: #5e6168">Budget 96 h, planned to 30 October</span>
+        <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+        <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de; margin-top: -8px">
+          <div role="tablist" data-reorder="hours" aria-label="Hours views" style="display: flex; gap: 2px; min-width: max-content">
+            <button type="button" role="tab" class="op-tab" id="tab-mine" aria-selected="true" aria-controls="panel-mine" style="{{ tabBtn }}">My time</button>
+            <button type="button" role="tab" class="op-tab" id="tab-team" aria-selected="false" aria-controls="panel-team" style="{{ tabBtn }}">Team</button>
+            <button type="button" role="tab" class="op-tab" id="tab-approve" aria-selected="false" aria-controls="panel-approve" style="{{ tabBtn }}">Approvals</button>
           </div>
-          <div role="img" aria-label="61 of 96 hours spent, 64 percent" style="height: 12px; border-radius: 6px; background: #eef0f3; overflow: hidden"><span style="display: block; width: 64%; height: 100%; background: #3669a5"></span></div>
-          <div style="display: flex; justify-content: space-between; color: #5e6168"><span><strong style="color: #1b1c1d">61 h spent</strong> of 96 h</span><span>35 h left</span></div>
-        </section>
+        </div>
 
-        <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
-          <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
-            <thead>
-              <tr style="text-align: left; color: #5e6168; background: #fafbfc">
-                <sc-for list="{{ cols }}" as="c" hint-placeholder-count="6">
-                  <th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap; text-align: {{ c.align }}"><button type="button" style="border: 0; background: transparent; padding: 0; font: inherit; color: inherit; display: inline-flex; gap: 4px; align-items: center">{{ c.label }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{ c.caret }}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></th>
-                </sc-for>
-              </tr>
-            </thead>
-            <tbody>
-              <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
-                <tr style="border-top: 1px solid #eef0f3; background: #f5f6f8"><th scope="rowgroup" colspan="6" style="padding: 8px 16px; text-align: left; font-size: 13px; font-weight: 700; color: #3d4047"><span style="display: flex; align-items: center; gap: 10px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ g.typeColor }}">{{ g.type }}</span><a href="{{ g.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ g.id }}</a>{{ g.subject }}<span style="margin-left: auto; font-weight: 400; color: #5e6168">{{ g.sum }} h of {{ g.est }} h estimated</span></span></th></tr>
-                <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="2">
+        <div role="tabpanel" id="panel-mine" data-panel="mine" aria-labelledby="tab-mine" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <span style="display: inline-flex; gap: 4px">
+              <button type="button" aria-label="Previous week" style="{{ iconBtn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+              <button type="button" aria-label="Next week" style="{{ iconBtn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+            </span>
+            <span style="font-size: 15px; font-weight: 600; color: #3d4047">Work week, 12 to 16 October 2026</span>
+            <span style="flex: 1"></span>
+            <button type="button" style="{{ btnCompact }}">Today</button>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr))">
+              <sc-for list="{{ week }}" as="d" hint-placeholder-count="5">
+                <div style="display: flex; flex-direction: column; min-width: 0; border-left: {{ d.line }}; background: {{ d.bg }}">
+                  <div style="height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; border-bottom: 1px solid #eef0f3; background: #fafbfc; font-size: 14px; font-weight: 600; color: #3d4047"><span>{{ d.dow }}</span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 11px; color: {{ d.ink }}; background: {{ d.pill }}">{{ d.num }}</span></div>
+                  <div style="flex: 1 1 auto; min-height: 260px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+                    <sc-for list="{{ d.entries }}" as="e" hint-placeholder-count="2">
+                      <a href="{{ e.href }}" style="display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 4px; background: #eaf0f7; border-left: 3px solid {{ e.typeColor }}; color: #1b1c1d; text-decoration: none; line-height: 1.3"><span style="display: flex; justify-content: space-between; gap: 6px; font-size: 12px"><span><span style="font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ e.typeColor }}">{{ e.type }}</span> <span style="color: var(--sc-link, #3669a5); font-weight: 600">#{{ e.id }}</span></span><strong style="font-weight: 700">{{ e.hours }} h</strong></span><span style="font-size: 13px">{{ e.comment }}</span></a>
+                    </sc-for>
+                    <sc-if value="{{ d.empty }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5e6168">Nothing logged yet</span></sc-if>
+                    <button type="button" aria-label="Log time on {{ d.dow }} {{ d.num }} October" style="margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border: 1px dashed #828a95; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; font: 600 13px 'Fira Sans', sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Log time</button>
+                  </div>
+                  <div style="padding: 8px 10px; border-top: 1px solid #eef0f3; font-size: 13px; text-align: center; color: #3d4047">{{ d.total }}</div>
+                </div>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 14px; padding: 10px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>Not submitted · due Friday 17:00, then Anke Petersen approves</span><span>Week total: <strong style="color: #1b1c1d; margin-left: 4px">2.5 h of 36 h</strong></span><button type="button" style="{{ btnCompact }}">Submit week</button></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-team" data-panel="team" aria-labelledby="tab-team" style="display: none; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <span style="font-size: 15px; font-weight: 600; color: #3d4047">This week, 12 to 16 October 2026</span>
+            <span style="flex: 1"></span>
+            <span style="display: inline-flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: #3d4047">
+              <span style="display: inline-flex; align-items: center; gap: 6px"><strong style="font-weight: 700">6</strong> logged</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px"><span style="color: #5e6168">/ 8</span> planned in Team planner, Capacity</span>
+            </span>
+          </div>
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+              <thead>
+                <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                  <th scope="col" style="padding: 12px 16px; font-weight: 600">Person</th>
+                  <sc-for list="{{ week }}" as="d" hint-placeholder-count="5"><th scope="col" style="padding: 12px 10px; font-weight: 600; text-align: center; white-space: nowrap">{{ d.dow }} {{ d.num }}</th></sc-for>
+                  <th scope="col" style="padding: 12px 16px; font-weight: 600; text-align: right">Week</th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ team }}" as="t" hint-placeholder-count="3">
                   <tr style="border-top: 1px solid #eef0f3">
-                    <td style="padding: 12px 16px; white-space: nowrap">{{ r.date }}</td>
-                    <td style="padding: 12px 16px; white-space: nowrap"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 20px; height: 20px; border-radius: 10px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ r.initials }}</span>{{ r.person }}</span></td>
-                    <td style="padding: 12px 16px">{{ r.activity }}</td>
-                    <td style="padding: 12px 16px; color: #3d4047">{{ r.comment }}</td>
-                    <td style="padding: 12px 16px; white-space: nowrap; text-align: right; font-weight: 600">{{ r.hours }} h</td>
-                    <td style="padding: 5px 16px; white-space: nowrap; text-align: right"><button type="button" style="{{ btnCompact }}">Edit</button></td>
+                    <th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 400"><span style="display: flex; align-items: center; gap: 10px"><span style="width: 28px; height: 28px; border-radius: 14px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ t.initials }}</span>{{ t.name }}</span></th>
+                    <sc-for list="{{ t.days }}" as="c" hint-placeholder-count="5"><td style="padding: 12px 10px; text-align: center; white-space: nowrap; background: {{ c.bg }}"><strong style="font-weight: 700; color: {{ c.ink }}">{{ c.logged }}</strong><span style="color: #5e6168">{{ c.rest }}</span></td></sc-for>
+                    <td style="padding: 12px 16px; text-align: right; white-space: nowrap"><strong style="font-weight: 700">{{ t.logged }}</strong><span style="color: #5e6168"> / {{ t.planned }} h</span></td>
                   </tr>
                 </sc-for>
-              </sc-for>
-            </tbody>
-          </table>
-          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>8 entries · sorted by work package</span><span>Total this month: <strong style="color: #1b1c1d">27 h</strong></span></div>
+              </tbody>
+            </table>
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168"><span>Today is Monday 12 October; later days show the plan only. Days off come from the absences in Hours.</span><a href="OpTeamPlanner.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Open the plan in Team planner</a></div>
+          </div>
         </div>
+
+        <div role="tabpanel" id="panel-approve" data-panel="approve" aria-labelledby="tab-approve" style="display: none; flex-direction: column; gap: 14px">
+          <span style="font-size: 15px; font-weight: 600; color: #3d4047">Last week, 5 to 9 October 2026 · each week is approved by the line manager</span>
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 12px 16px; font-weight: 600">Person</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Logged</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Absent</th><th scope="col" style="padding: 12px 16px; font-weight: 600">Line manager</th><th scope="col" style="padding: 12px 16px; font-weight: 600">State</th></tr></thead>
+              <tbody>
+                <sc-for list="{{ approvals }}" as="a" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 12px 16px; font-weight: 600">{{ a.name }}</td><td style="padding: 12px 16px">{{ a.logged }}</td><td style="padding: 12px 16px; color: #5e6168">{{ a.absent }}</td><td style="padding: 12px 16px; color: #3d4047">{{ a.manager }}</td><td style="padding: 12px 16px"><span style="{{ a.chip }}">{{ a.state }}</span></td></tr></sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
       </main>
     </div>
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1140}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
 class Component extends DCLogic {
   renderVals() {
     const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; ";
     const btnPrimary = btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff';
     const btnSecondary = btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d';
     const btnCompact = btn.replace('height: 40px', 'height: 34px') + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d';
-    const chip = "display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; ";
-    const chipOn = chip + 'border: 0; background: #1b1c1d; color: #ffffff';
-    const chipOff = chip + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d';
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
-    const tiles = [
-      { label: 'Logged this month', value: '27 h', sub: 'by 3 people on 4 work packages' },
-      { label: 'Spent on the project', value: '61 h', sub: 'of 96 h estimated' },
-      { label: 'Costs so far', value: '€ 5,490', sub: 'at the project hourly rate of € 90' }
-    ];
-    const cols = [['Date', 'left'], ['Person', 'left'], ['Activity', 'left'], ['Comment', 'left'], ['Hours', 'right'], ['', 'right']].map(([label, align]) => ({ label, align, caret: label === 'Date' ? '#5e6168' : label ? '#828a95' : 'transparent' }));
     const ini = (n) => n.split(' ').map((w) => w[0]).join('');
-    const mk = (date, person, activity, comment, hours) => ({ date, person, initials: ini(person), activity, comment, hours });
-    const groups = [
-      { type: 'FEATURE', id: 58412, subject: 'Link Nextcloud project folders on rollout', href: 'OpWorkPackage.dc.html', est: 40, rows: [mk('9 Oct', 'Tom Achterberg', 'Development', 'Folder link on rollout, first pass', '6.0'), mk('8 Oct', 'Tom Achterberg', 'Specification', 'Rollout plan phase 2 reviewed with Voorbeeldzaken', '3.5'), mk('6 Oct', 'Olivia Brandt', 'Management', 'Planning call with Bas Hendriks', '1.5')] },
-      { type: 'BUG', id: 58231, subject: 'Gantt PDF export drops trailing columns', href: '#', est: 16, rows: [mk('10 Oct', 'Priya Raman', 'Development', 'Reproduced with the Kassel export', '4.0'), mk('9 Oct', 'Priya Raman', 'Testing', 'Export of 14 weeks compared page by page', '2.0')] },
-      { type: 'EPIC', id: 57990, subject: 'Release 16.5 scope', href: '#', est: 24, rows: [mk('9 Oct', 'Olivia Brandt', 'Management', 'Scope review with Tom', '2.0'), mk('7 Oct', 'Tom Achterberg', 'Specification', 'Scope draft for 16.5', '5.0')] },
-      { type: 'FEATURE', id: 58390, subject: 'Single sign-on through Keycloak', href: '#', est: 16, rows: [mk('9 Oct', 'Tom Achterberg', 'Development', 'Keycloak realm export checked for Voorbeeldzaken', '3.0')] }
-    ].map((g) => ({ ...g, typeColor: TYPE[g.type], sum: g.rows.reduce((s, r) => s + Number(r.hours), 0) }));
-    return { btnPrimary, btnSecondary, btnCompact, chipOn, chipOff, tiles, cols, groups };
+    // My time: Olivia's work week, 12 to 16 October; today is Monday 12, with the 2.5 h the home page reports.
+    const week = [['Mon', 12, [[58412, 'FEATURE', 'Rollout plan phase 2 review with Marc Dubois', '1.5'], [58455, 'TASK', 'Demo preparation, Malmo Energi', '1.0']]], ['Tue', 13, []], ['Wed', 14, []], ['Thu', 15, []], ['Fri', 16, []]]
+      .map(([dow, num, entries], i) => {
+        const today = num === 12;
+        const sum = entries.reduce((s, e) => s + Number(e[3]), 0);
+        return {
+          dow, num, line: i ? '1px solid #eef0f3' : '0', bg: today ? '#fffdf0' : '#ffffff', ink: today ? '#ffffff' : '#3d4047', pill: today ? '#3669a5' : 'transparent',
+          empty: !entries.length, total: sum ? sum + ' h' : '0 h',
+          entries: entries.map(([id, type, comment, hours]) => ({ id, type, comment, hours, typeColor: TYPE[type], href: id === 58412 ? 'OpWorkPackage.dc.html' : '#' }))
+        };
+      });
+    // Team: logged hours against the hours planned in Team planner, Capacity. Only Monday has passed.
+    const team = [
+      ['Olivia Brandt', [2.5, null, null, null, null], [6, 6, 5, 5, 4]],
+      ['Tom Achterberg', [7, null, null, null, null], [10, 10, 9, 9, 8]],
+      ['Priya Raman', [4, null, null, null, null], [4, 4, 4, 0, 0]]
+    ].map(([name, logged, planned]) => ({
+      name, initials: ini(name),
+      // A day planned at 0 is a day off (an absence in Hours).
+      days: logged.map((l, i) => planned[i] === 0 ? { logged: 'Day off', rest: '', ink: '#5e6168', bg: '#f5f6f8' } : ({ logged: l === null ? '-' : String(l), rest: ' / ' + planned[i], ink: l !== null && l < planned[i] ? '#7a4f00' : '#1b1c1d', bg: i === 0 ? '#fffdf0' : 'transparent' })),
+      logged: logged.reduce((s, l) => s + (l || 0), 0), planned: planned.reduce((s, p) => s + p, 0)
+    }));
+    // Approvals: last week's timesheets, approved by each person's line manager (from People).
+    const AS = { Approved: ['#e7f3ea', '#1e6b2a'], Submitted: ['#fff4de', '#7a4f00'], 'Not submitted': ['#fcedec', '#a30000'] };
+    const approvals = [
+      ['Olivia Brandt', '36 h', '-', 'Anke Petersen', 'Approved'], ['Tom Achterberg', '40 h', '-', 'Lars Jensen', 'Submitted'],
+      ['Priya Raman', '32 h', 'Fri 9 Oct, day off', 'Lars Jensen', 'Approved'], ['Henrik Vogel', '24 h', 'Mon 5 Oct, sick', 'Jens Hansen', 'Not submitted']
+    ].map(([name, logged, absent, manager, state]) => ({ name, logged, absent, manager, state, chip: 'padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; background: ' + AS[state][0] + '; color: ' + AS[state][1] }));
+    const tabBtn = "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap";
+    const iconBtn = 'display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d';
+    return { btnPrimary, btnSecondary, btnCompact, week, team, approvals, tabBtn, iconBtn };
   }
 }
 </script>

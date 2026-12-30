@@ -30,6 +30,16 @@ SRC = REPO / 'screens-src'
 OUT = REPO / 'preview' / 'screens'
 HEIGHTS = pathlib.Path(__file__).parent / 'heights.json'
 CHROME = os.environ.get('CHROME', '/opt/google/chrome/chrome')
+# --no-sandbox is for containers and CI on Linux; on Windows it stops Edge or Chrome from writing the screenshot.
+NO_SANDBOX = [] if os.name == 'nt' else ['--no-sandbox']
+
+
+def limit(seconds):
+    """The coreutils timeout in front of the browser. On Windows `timeout` is the system's wait command, so there
+    the time limit is subprocess's own (timeout=seconds is passed as well)."""
+    return [] if os.name == 'nt' else ['timeout', str(seconds)]
+
+
 THUMB_W = 480
 THUMB_MAX = 60_000
 SCHOOLS = [
@@ -63,7 +73,7 @@ SOURCE_SET = {app: 'zuiddrecht' for app in OWN_SETS}
 def source_set(set_id):
     return SOURCE_SET.get(set_id, set_id)
 # design system -> apps that were drawn for it; their boards get a second thumbnail in that style
-THUMB_STYLES = {'openproject': {'mail', 'calendar', 'tasks', 'openproject'}}
+THUMB_STYLES = {'openproject': {'mail', 'calendar', 'tasks', 'openproject', 'portfoliq'}}
 # row key -> app id (stable, used in screen ids like portaliq/MyCases)
 ROW_APP = {
     'rowHuisstijl': 'huisstijl', 'rowWerkplek': 'werkplek', 'rowSite': 'portaliq', 'rowMijn': 'portaliq',
@@ -295,10 +305,10 @@ def measure_one(board):
         probe = html.with_name(f'.measure-{os.getpid()}-{html.name}')
         probe.write_text(html.read_text().replace('</body>', MEASURE + '</body>'))
         try:
-            r = subprocess.run(['timeout', '60', CHROME, '--headless=new', '--no-sandbox', '--disable-gpu',
+            r = subprocess.run([*limit(60), CHROME, '--headless=new', *NO_SANDBOX, '--disable-gpu',
                                 f'--user-data-dir={tmp}/profile', '--no-first-run', f'--window-size={board["w"]},900',
                                 '--virtual-time-budget=5000', '--dump-dom', probe.as_uri()],
-                               capture_output=True, text=True)
+                               capture_output=True, text=True, timeout=70)
         finally:
             probe.unlink(missing_ok=True)
     m = re.search(r'data-sc-height="(\d+)"', r.stdout)
@@ -314,10 +324,10 @@ def thumb_one(key, board, ds=None, base=None):
     url = f'{base}/{board["file"]}?ds={ds}' if ds else html.as_uri()
     with tempfile.TemporaryDirectory() as tmp:
         png = pathlib.Path(tmp) / 'shot.png'
-        subprocess.run(['timeout', '90', CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+        subprocess.run([*limit(90), CHROME, '--headless=new', *NO_SANDBOX, '--disable-gpu', '--hide-scrollbars',
                         f'--user-data-dir={tmp}/profile', '--no-first-run', '--mute-audio',
                         f'--window-size={board["w"]},{board["h"]}', '--virtual-time-budget=5000',
-                        f'--screenshot={png}', url], capture_output=True)
+                        f'--screenshot={png}', url], capture_output=True, timeout=100)
         if not png.exists():
             raise RuntimeError('no screenshot')
         img = Image.open(png).convert('RGB')
@@ -373,6 +383,10 @@ def main():
             if err:
                 failed[k] = 'flatten: ' + err
     print(f'flattened {len(keys) - len(failed)} of {len(keys)}')
+    # The OpenProject twin's shared runtime (op-twin.js and the registries it reads) sits next to the boards,
+    # which load it from OpHeader.
+    for js in (SRC / 'zuiddrecht').glob('op-*.js'):
+        (OUT / 'boards' / js.name).write_bytes(js.read_bytes())
 
     # real heights, written back to screens.json (the canvas heights are the fallback)
     before = {}

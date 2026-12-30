@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: tabs</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.op-tab{color:#3d4047;cursor:pointer}
+.op-tab:hover{color:#1b1c1d;border-bottom-color:#b3b8bf!important}
+.op-tab[aria-selected="true"]{color:#1b1c1d;font-weight:700!important;border-bottom-color:#234a78!important}
+.op-tab:focus-visible{outline:2px solid #3669a5;outline-offset:-2px}
+.op-modal-close:hover,.op-modal-close:focus-visible{background:#f5f6f8}
+[data-reorder] [role="tab"],[data-reorder] .op-tab,[data-reorder] .op-dtab{touch-action:none}
+.is-dragging{opacity:.55;outline:2px dashed #3669a5;outline-offset:-2px;border-radius:6px}
+body.op-tab-busy,body.op-tab-busy *{user-select:none;cursor:grabbing!important}
+</style>
+<script>
+/* Movable tabs: a tab row with data-reorder="<key>" lets you drag a tab left or right of another to change their
+   order; every tab row of the OpenProject pages has one. A tab is a child of that row with role="tab" (page tabs,
+   work item tabs) or class op-dtab (the Delivery link tabs). Past 6 px a press becomes a drag, and the click that ends
+   it does not switch tabs or follow the link. The order is kept in this browser (localStorage, op-tab-order:<key>),
+   by id, data-tab, href or label; with a kept order the first button tab opens when the page loads. */
+(function () {
+  var TAB = '[role="tab"], .op-tab, .op-dtab';
+  function key(list) { return 'op-tab-order:' + list.dataset.reorder; }
+  function tabs(list) { return Array.prototype.filter.call(list.children, function (el) { return el.matches(TAB); }); }
+  function tid(t) { return t.id || t.dataset.tab || t.getAttribute('href') || (t.textContent || '').trim(); }
+  function wire(list) {
+    if (list.dataset.live) return;
+    list.dataset.live = '1';
+    var order = [];
+    try { order = JSON.parse(localStorage.getItem(key(list))) || []; } catch (e) { order = []; }
+    if (order.length) {
+      tabs(list).sort(function (a, b) { var i = order.indexOf(tid(a)), j = order.indexOf(tid(b)); return (i === -1 ? 99 : i) - (j === -1 ? 99 : j); }).forEach(function (t) { list.appendChild(t); });
+      var first = tabs(list)[0];
+      setTimeout(function () { if (first && first.tagName === 'BUTTON' && first.getAttribute('aria-selected') !== 'true') first.click(); }, 50);
+    }
+    // A link tab would start the browser's own drag of the link.
+    tabs(list).forEach(function (t) { if (t.tagName === 'A') t.setAttribute('draggable', 'false'); });
+    var drag = null, swallowUntil = 0;
+    list.addEventListener('click', function (e) { if (Date.now() < swallowUntil) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    list.addEventListener('pointerdown', function (e) {
+      var t = e.target.closest(TAB);
+      if (t && t.parentElement === list && !e.button) drag = { t: t, x: e.clientX, y: e.clientY, moved: false };
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (!drag.moved) {
+        if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+        drag.moved = true;
+        drag.t.classList.add('is-dragging');
+        document.body.classList.add('op-tab-busy');
+      }
+      var over = document.elementsFromPoint(e.clientX, e.clientY).map(function (n) { return n.closest(TAB); })
+        .filter(function (n) { return n && n !== drag.t && n.parentElement === list; })[0];
+      if (!over) return;
+      var r = over.getBoundingClientRect();
+      list.insertBefore(drag.t, e.clientX < r.left + r.width / 2 ? over : over.nextSibling);
+    });
+    function end() {
+      if (!drag) return;
+      var d = drag;
+      drag = null;
+      if (!d.moved) return;
+      d.t.classList.remove('is-dragging');
+      document.body.classList.remove('op-tab-busy');
+      swallowUntil = Date.now() + 300;
+      try { localStorage.setItem(key(list), JSON.stringify(tabs(list).map(tid))); } catch (e) { /* storage blocked */ }
+    }
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  }
+  function start() { Array.prototype.forEach.call(document.querySelectorAll('[data-reorder]'), wire); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Tabs and dialogs, shared by the OpenProject boards (project settings, team planner, hours).
+   Tabs: a button with class="op-tab" role="tab" and aria-controls="panel-<key>" shows the element with
+   data-panel="<key>" and hides the other data-panel elements of the board. A panel holding an .op-tab-title gets the
+   name of the tab (used for the shared "not drawn yet" panel).
+   Dialogs: a button with data-modal-open="<id>" shows the .op-modal with data-modal="<id>"; its .op-modal-close
+   buttons, a click on the dimmed backdrop or Escape close it, and focus goes back to the button. A radio card
+   (.op-choice with an input inside) is marked selected with aria-checked. */
+(function () {
+  function start() {
+    var opener = null;
+    function closeModal(m) { m.style.display = 'none'; if (opener) opener.focus(); }
+    document.addEventListener('click', function (e) {
+      var tab = e.target.closest('.op-tab');
+      if (tab) {
+        var target = (tab.getAttribute('aria-controls') || '').replace('panel-', '');
+        Array.prototype.forEach.call(document.querySelectorAll('.op-tab'), function (t) {
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-panel]'), function (p) {
+          var on = p.dataset.panel === target;
+          p.style.display = on ? 'flex' : 'none';
+          if (on) {
+            p.setAttribute('aria-labelledby', tab.id);
+            var title = p.querySelector('.op-tab-title');
+            if (title) title.textContent = tab.textContent;
+          }
+        });
+        return;
+      }
+      var open = e.target.closest('[data-modal-open]');
+      if (open) {
+        var m = document.querySelector('.op-modal[data-modal="' + open.dataset.modalOpen + '"]');
+        if (m) { opener = open; m.style.display = 'flex'; var c = m.querySelector('.op-modal-close'); if (c) c.focus(); }
+        return;
+      }
+      var modal = e.target.closest('.op-modal');
+      if (modal && (e.target === modal || e.target.closest('.op-modal-close'))) closeModal(modal);
+    });
+    document.addEventListener('change', function (e) {
+      var card = e.target.closest('.op-choice');
+      if (!card) return;
+      Array.prototype.forEach.call(card.parentElement.querySelectorAll('.op-choice'), function (c) {
+        c.setAttribute('aria-checked', c === card ? 'true' : 'false');
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      Array.prototype.forEach.call(document.querySelectorAll('.op-modal'), function (m) {
+        if (m.style.display !== 'none') closeModal(m);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<span hidden></span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Nothing to draw: this component only brings the style and the script for tabs and dialogs (see the helmet).
+    return {};
+  }
+}
+</script>
+</body>
+</html>

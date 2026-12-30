@@ -26,8 +26,8 @@
 
 .item {
   background: var(--conduction-color-surface-subtle);
-  border-left: 3px solid var(--c-orange-knvb);
   border-radius: var(--radius-md);
+  position: relative;
   padding: var(--space-4) var(--space-5);
   display: grid;
   gap: var(--space-2);
@@ -40,6 +40,16 @@
      can scroll to them. The `pre` already carries its own `overflow-x: auto`
      and scrolls perfectly well once it is allowed to be narrow. */
   min-width: 0;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.item::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: var(--radius-md);
+  border-inline-start: 3px solid var(--c-orange-knvb);
+  pointer-events: none;
 }
 
 .symptom {

@@ -47,8 +47,12 @@ function __compdiffChromeParts() {
 		if (!pts.length) return false
 		// A layer paints over the part when it draws a solid ground of its own and is not faded out (a transparent menu
 		// button laid over a drawn user chip paints nothing).
-		const paintsOver = (e) => {
-			const cs = getComputedStyle(e)
+		// A modal dialog hit outside its own box was hit through its ::backdrop (the browser hit-tests the backdrop as the
+		// dialog): the backdrop's ground counts there, not the dialog's, so an open menu's dimming scrim hides nothing.
+		const paintsOver = (e, x, y) => {
+			const q = box(e)
+			const through = !(x >= q.left && x < q.right && y >= q.top && y < q.bottom)
+			const cs = getComputedStyle(e, through ? '::backdrop' : null)
 			if (!(solid(cs.backgroundColor) || cs.backgroundImage.startsWith('url('))) return false
 			for (let a = e; a; a = a.parentElement) if (Number(getComputedStyle(a).opacity) <= 0.05) return false
 			return true
@@ -56,7 +60,7 @@ function __compdiffChromeParts() {
 		const hidden = pts.filter(([x, y]) => {
 			for (const e of document.elementsFromPoint(x, y)) {
 				if (el.contains(e) || e.contains(el)) return false
-				if (paintsOver(e)) return true
+				if (paintsOver(e, x, y)) return true
 			}
 			return false
 		})

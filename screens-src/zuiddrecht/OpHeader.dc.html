@@ -668,7 +668,7 @@ body.op-hd-busy,body.op-hd-busy *{user-select:none;cursor:grabbing}
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"OpenProject"},"placeholder":{"editor":"text","default":"Search files, work items or people"},"user":{"editor":"text","default":"Olivia Brandt"},"role":{"editor":"text","default":"Delivery lead"},"initials":{"editor":"text","default":"OB"},"unread":{"editor":"text","default":"2"},"apps":{"editor":"text","default":""},"account":{"editor":"text","default":""},"current":{"editor":"text","default":""},"row":{"editor":"text","default":""},"admin":{"editor":"text","default":""},"nested":{"editor":"text","default":""},"modules":{"editor":"text","default":""},"edition":{"editor":"text","default":""},"hideEnterprise":{"editor":"text","default":""},"org":{"editor":"text","default":""},"links":{"editor":"text","default":""},"$preview":{"width":1440,"height":1416}}'>
+<script type="text/x-dc" data-dc-script data-props='{"app":{"editor":"text","default":"OpenProject"},"placeholder":{"editor":"text","default":"Search files, work items or people"},"user":{"editor":"text","default":"Olivia Brandt"},"role":{"editor":"text","default":"Delivery lead"},"initials":{"editor":"text","default":"OB"},"unread":{"editor":"text","default":"2"},"apps":{"editor":"text","default":""},"account":{"editor":"text","default":""},"current":{"editor":"text","default":""},"row":{"editor":"text","default":""},"admin":{"editor":"text","default":""},"nested":{"editor":"text","default":""},"modules":{"editor":"text","default":""},"org":{"editor":"text","default":""},"links":{"editor":"text","default":""},"$preview":{"width":1440,"height":1416}}'>
 class Component extends DCLogic {
   renderVals() {
     // The bar is the Zuiddrecht workplace bar (DqKop) plus one round quick add button before the bell.
@@ -763,13 +763,7 @@ class Component extends DCLogic {
     // modules ("Home|Projects|...") limits the menu to what a role needs, in that order, as the global roles set it
     // (a product owner has no Finances, a portfolio manager no team boards). Empty: every module.
     const only = String(this.props.modules ?? '').split('|').map((s) => s.trim()).filter(Boolean);
-    // edition "community": the Enterprise modules show greyed with a lock and their plan, and open the Enterprise
-    // edition page; hideEnterprise "true" (Administration, Enterprise edition) leaves them out altogether.
-    const community = String(this.props.edition ?? '') === 'community';
-    // HTML lowercases attribute names, so the prop can arrive as hideenterprise (the declared one then stays '').
-    const hideEE = community && String(this.props.hideEnterprise || this.props.hideenterprise || '') === 'true';
-    const EE = { Portfolios: 'Premium', Goals: 'Premium', 'Hours': 'Premium' };
-    const op = (only.length ? only.map((n) => allOp.find((m) => m[0] === n)).filter(Boolean) : allOp).filter((m) => !(hideEE && EE[m[0]]));
+    const op = only.length ? only.map((n) => allOp.find((m) => m[0] === n)).filter(Boolean) : allOp;
     // Favourites: what you starred, behind the star in the bar (not in the apps menu).
     const favourites = (org === 'European Commission' ? [['Digital Commission', 'Portfolio', 'OpEcDc.dc.html'], ['Corporate services ART', 'Release train', 'OpEcArt.dc.html'], ['Work items board', 'Board', 'OpEcBoards.dc.html'], ['My work items', 'Saved view', 'OpEcWorkItemsMine.dc.html'], ['PI 26.4 across trains', 'Dashboard', 'OpEcPiSync.dc.html']] : [['Team Lyon', 'Scrum team', 'PfTeam.dc.html'], ['Northwind rollout Lyon', 'Project', 'OpProjectOverview.dc.html'], ['Program board, PI 26.4', 'Board', 'OpAllBoards.dc.html'], ['My open work items', 'Saved view', 'OpAllWorkItems.dc.html'], ['Workplace ART, PI 26.4', 'Dashboard', 'PfReports.dc.html'], ['Release 16.5', 'Release', 'PfDelivery.dc.html']])
       .map(([name, kind, href]) => ({ name, kind, href }));
@@ -783,10 +777,6 @@ class Component extends DCLogic {
     // rest follow, shown once "All apps" unfolds the menu. In the browser the order is the one you dragged (see the script).
     const apps = [...op.map(entry(false)), ...ext.map(entry(true))].map((e, i) => {
       const on = e.name === current;
-      const locked = community && !e.ext && !!EE[e.name];
-      if (locked) return { ...e, on: false, current: 'false', locked, lockTier: EE[e.name], href: 'OpEdition.dc.html', sub: 'Enterprise add-on, ' + EE[e.name], label: e.name + ', Enterprise add-on, locked',
-        lockStyle: 'display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 8px; background: #fff4de; color: #7a4f00; font-size: 10px; font-weight: 700; letter-spacing: 0.02em',
-        style: listTile(false) + '; opacity: 0.55; filter: grayscale(1)', iconBg: '#f0f1f3', iconInk: '#828a95', sepBefore: i === 9 };
       return { ...e, on, locked: false, lockTier: '', lockStyle: '', current: on ? 'page' : 'false', style: listTile(on), iconBg: on ? '#234a78' : '#eaf0f7', iconInk: on ? '#ffffff' : '#234a78', sepBefore: i === 9 };
     });
     // The account menu, as Nextcloud orders it: status, then settings, appearance and help, Manage apps for an admin, then log out.

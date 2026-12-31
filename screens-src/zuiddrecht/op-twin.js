@@ -1089,8 +1089,8 @@
   // ---- The project menu (9 November 2026): every module leads to the project's own page. A project with pages of its
   // own for a module keeps them (OWN); the others open the module page (PfProjectModule) of that project.
   var MODKEY = { Backlogs: 'backlogs', Delivery: 'delivery', Roadmaps: 'roadmaps', 'Team planner': 'teamplanner', Hours: 'hours', Budgets: 'budgets', Activity: 'activity', Meetings: 'meetings', Wiki: 'wiki', Documents: 'documents', Retrospectives: 'retros', Iterations: 'iterations', Logs: 'logs' };
-  var OWN = MIN ? { 600: { Overview: 'OpMinDs', Boards: 'OpMinDsBoards', 'Project settings': 'OpMinDsSettings' } } : EC ? { 11: { Overview: 'OpEcDc', Backlogs: 'OpEcDcBacklogs', Boards: 'OpEcDcBoards', Budgets: 'OpEcDcBudgets', Delivery: 'OpEcDcDelivery', Hours: 'OpEcDcHours', Logs: 'OpEcDcLogs', Roadmaps: 'OpEcDcRoadmaps', Wiki: 'OpEcDcWiki', Activity: 'OpEcDcActivity' } }
-    : { 61: { Overview: 'PfTeam', Backlogs: 'OpBacklogs', Sprints: 'PfSprints', Wiki: 'PfWaysOfWorkingLyon' },
+  var OWN =
+    { 61: { Overview: 'PfTeam', Backlogs: 'OpBacklogs', Sprints: 'PfSprints', Wiki: 'PfWaysOfWorkingLyon' },
         31: { Overview: 'PfReleaseTrain', 'PI planner': 'PfPiPlanning' }, 30: { Overview: 'PfSolutionTrain', Wiki: 'PfWaysOfWorkingSt' },
         62: { Overview: 'PfTeamCore', Sprints: 'PfSprintsCore', Wiki: 'PfWaysOfWorkingCore' },
         51: { Overview: 'PfProjectWaterfall', Wiki: 'PfWaysOfWorkingSm', Logs: 'PfLogsSm' },
@@ -1185,7 +1185,7 @@
 
 
   // ---- The meetings a work item is on the agenda of (16 November 2026, ADR 0039), for the Meetings tab of the pane:
-  // the rhythm and the agenda rules of Meetings of the project (OpMinProjectModule), two weeks back to eight ahead,
+  // the rhythm and the agenda rules of Meetings of the project, two weeks back to eight ahead,
   // with the boards that decide the portfolio's decisions.
   var MT_MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
   function mtDate(d) {
@@ -1335,7 +1335,7 @@
 
   // ---- The work item pane: one click on a row of a work item list opens it on the right, a double click the page
   // and the pages of the portfolio Digital Sovereignty, such as its Logs (13 November 2026)
-  var LISTPAGE = /WorkItems|WorkPackages|Op(Ec|Min)?Project(Module)?\.|PfProject\.|OpEcDcWorkItems|OpMinDs\w*\./;
+  var LISTPAGE = /WorkItems|WorkPackages|OpProject(Module)?\.|PfProject\./;
   var KEYRE = /WorkItem\.(?:dc\.)?html\?key=([^&#]+)/;
   var pane = null, paneKey = null;
   var PCOL = { 'New': ['#e3f4ef', '#0f6b4e'], 'In development': ['#e0f4f7', '#0a6574'], 'In review': ['#e7f6e9', '#1e6b2a'], 'On hold': ['#fff1df', '#8a4b00'], 'Done': ['#eef0f3', '#3d4047'] };
@@ -2108,7 +2108,7 @@
       pane.appendChild(top); pane.appendChild(cols);
       // no Overview tab, the left side is the Overview; the full-page mark goes back to the list and × is not needed
       var ovt = tabs.querySelector('[data-tab="overview"]'); if (ovt) ovt.style.display = 'none';
-      full.href = 'OpMinWorkItems' + EXT; full.title = 'Back to the list'; full.setAttribute('aria-label', full.title);
+      full.href = page('OpAllWorkItems'); full.title = 'Back to the list'; full.setAttribute('aria-label', full.title);
       full.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
       x.style.display = 'none';
     }
@@ -3148,7 +3148,7 @@
     var MAIN = { cards: 'items', cols: 'status', rows: 'project', filters: {} };
     // The board of an agile project of the ministry (15 November 2026): no swimlanes at first, and a Sprint board in
     // Saved for a project that works in sprints, with the work items of the sprint it is in.
-    function boardProject() { var id = MIN && /OpMinProjectBoard\./.test(location.pathname) ? new URLSearchParams(location.search).get('p') : null; return id ? project(id) : null; }
+    function boardProject() { return null; }
     function agileBoard() { var q = boardProject(); return !!q && !(/Waterfall|PRINCE2|PM²/.test(q.way || '') && !/Agile/.test(q.way || '')) && !/Simple/.test(q.kind || ''); }
     function runningSprint() { var q = boardProject(); return q && !q.cadence ? ((q.sprints || []).filter(function (x) { return x[3] === 'Running' && x[1]; })[0] || null) : null; }
     if (agileBoard()) MAIN.rows = 'none';
@@ -4995,7 +4995,7 @@
         } else {
           // one portfolio: the ministry's
           info.forEach(function (x) { x.g = 'Digital Sovereignty'; });
-          add({ key: 'Digital Sovereignty', label: 'Digital Sovereignty', kind: 'Portfolio', id: '#600', href: 'OpMinDs.dc.html' });
+          add({ key: 'Digital Sovereignty', label: 'Digital Sovereignty', kind: 'Portfolio', id: '#600', href: '#' });
         }
         groupRows.forEach(function (r) { r.classList.add('op-gb-off'); });
         groups.forEach(function (g) {
@@ -5225,7 +5225,7 @@
   })();
   (function () {
     if (!MIN) return;
-    function pidHere() { var q = new URLSearchParams(location.search); if (q.get('p')) return String(q.get('p')); if (/OpMinDsSettings/.test(location.pathname)) return '600'; return here(); }
+    function pidHere() { var q = new URLSearchParams(location.search); if (q.get('p')) return String(q.get('p')); return here(); }
     function fields(root) { return Array.prototype.filter.call(root.querySelectorAll('input[aria-label], select[aria-label], textarea[aria-label]'), function (f) { return f.closest('.ps-card'); }); }
     function valOf(f) { return f.type === 'checkbox' ? (f.checked ? 'on' : 'off') : f.value; }
     function fill() {
@@ -5238,11 +5238,6 @@
       Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch strong'), function (st) { if (st.textContent.trim() === o.name) st.textContent = pr.name; });
       var h1 = document.querySelector('main h1');
       if (h1 && h1.textContent.trim() === o.name) h1.textContent = pr.name;
-      if (h1 && h1.textContent.trim() === pr.name && /OpMinDs\.|OpMinProject\d+\./.test(location.pathname)) {
-        var sec = h1.closest('section') || h1.parentElement.parentElement;
-        var sub = Array.prototype.filter.call(sec.querySelectorAll('span, p'), function (x) { return !x.children.length && x.textContent.trim().length > 40 && !x.contains(h1); })[0];
-        if (sub && pr.desc && sub.textContent !== pr.desc) sub.textContent = pr.desc;
-      }
     }
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-ps-save]'); if (!b) return;
@@ -5341,7 +5336,7 @@
     })(0);
   })();
   // Departments (13 November 2026, ADR 0039): the list of departments, their code, staff and an optional note,
-  // comes from the registry (departments); a project's department is its attribute dg. Administration (OpMinAdmin)
+  // comes from the registry (departments); a project's department is its attribute dg. Administration
   // changes the list and Project settings a project's department; both are kept in this browser, like every change.
   var DEPK = KEY + '-departments', PDGK = KEY + '-project-dg';
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }

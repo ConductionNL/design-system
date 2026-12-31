@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenProject twin: code of a work item</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<style>
+.op-wptab{cursor:pointer}
+.op-wptab[aria-selected="true"]{background:#ffffff!important;border-bottom:1px solid #ffffff!important;font-weight:700!important}
+.op-wptab[aria-selected="false"]{background:var(--sc-work-soft, #eef0f3)!important;border-bottom:none!important;font-weight:400!important}
+.op-wptab:focus-visible,.op-wc-copy:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:2px}
+.op-wc-copy{cursor:pointer}
+.op-wc-copy:hover{background:var(--sc-work-ground, #f5f6f8)!important}
+.op-wc-row:hover{background:#fafbfc}
+</style>
+<script>
+/* The Code tab of a work item, shared by the work item boards (split view, opened, full page).
+   Tabs: a tab with class="op-wptab" and data-tab="<label>" shows the element with data-wptab="<label>" and hides the
+   other data-wptab elements; tabs without the class stay as they are. Copy puts the branch name on the clipboard. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var tab = e.target.closest('.op-wptab');
+      if (tab) {
+        Array.prototype.forEach.call(tab.closest('[role="tablist"]').querySelectorAll('.op-wptab'), function (t) {
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-wptab]'), function (p) {
+          p.style.display = p.dataset.wptab === tab.dataset.tab ? 'flex' : 'none';
+        });
+        return;
+      }
+      var b = e.target.closest('.op-wc-copy');
+      if (!b) return;
+      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+      try { navigator.clipboard.writeText(b.dataset.copy).then(done, done); } catch (err) { done(); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="PfWorkItemCode">
+
+<div style="display: flex; flex-direction: column; gap: 20px; font-size: 14px; line-height: 20px; color: var(--sc-work-ink, #1b1c1d)">
+  <section aria-label="Start work" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--sc-radius, 8px); background: var(--sc-work-ground, #f5f6f8)">
+    <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><button type="button" style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--sc-action-deep, var(--sc-primary-deep, #234a78)); border-radius: var(--sc-radius, 8px); background: var(--sc-action, var(--sc-primary, #3669a5)); color: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9"></path></svg>Start work</button><code style="flex: 1 1 auto; min-width: 0; padding: 2px 8px; border-radius: 4px; background: #ffffff; border: 1px solid var(--sc-work-line, #e4e6ea); font: 13px ui-monospace, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">58412-link-nextcloud-project-folders</code><button type="button" class="op-wc-copy" data-copy="58412-link-nextcloud-project-folders" style="flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--sc-work-field, #828a95); border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif; color: var(--sc-work-ink, #1b1c1d)">Copy</button></span>
+    <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Start work creates this branch in northwind/rollout-lyon and sets the work item to In development. A branch, commit or pull request that names OP#58412 shows up here.</span>
+  </section>
+
+  <section aria-labelledby="wc-envs" style="display: flex; flex-direction: column; gap: 8px">
+    <h3 id="wc-envs" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Where it runs</h3>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      
+        <a href="PfPipelines.html" style="display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius, 8px); text-decoration: none; background: #e7f3ea"><span style="display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--sc-work-ink, #1b1c1d)"><span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: #2f9e44"></span>Test</span><code style="font: 12px ui-monospace, Consolas, monospace; color: var(--sc-work-text, #3d4047)">16.5.0-rc1</code><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">with !37, since Fri 9 Oct</span></a>
+      
+        <a href="PfPipelines.html" style="display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius, 8px); text-decoration: none; background: #ffffff"><span style="display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--sc-work-ink, #1b1c1d)"><span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: #c9cdd3"></span>Acceptance</span><code style="font: 12px ui-monospace, Consolas, monospace; color: var(--sc-work-text, #3d4047)">16.4.2</code><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">not yet, after sign-off 16 Oct</span></a>
+      
+        <a href="PfPipelines.html" style="display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius, 8px); text-decoration: none; background: #ffffff"><span style="display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--sc-work-ink, #1b1c1d)"><span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: #c9cdd3"></span>Production</span><code style="font: 12px ui-monospace, Consolas, monospace; color: var(--sc-work-text, #3d4047)">16.4.2</code><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">not yet, go or no-go 22 Oct</span></a>
+      
+    </div>
+  </section>
+
+  <section aria-labelledby="wc-prs" style="display: flex; flex-direction: column; gap: 8px">
+    <h3 id="wc-prs" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Pull requests</h3>
+    <div style="border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      
+        <div class="op-wc-row" style="display: flex; gap: 10px; padding: 10px 12px; border-top: 0">
+          <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px; stroke: #1e6b2a"><path d="M18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 9v12M13 6h3a2 2 0 0 1 2 2v7"></path></svg>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><a href="#" target="_blank" rel="noopener" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">Keep the folder link when a folder is renamed</a><span style="color: var(--sc-work-muted, #5e6168)">!41</span><span style="padding: 0 8px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; font-size: 12px; font-weight: 700">Open</span></span>
+            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--sc-work-muted, #5e6168)"><span style="display: inline-flex; align-items: center; gap: 4px; color: #1e6b2a; font-weight: 600"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Checks pass</span><span>Priya to review</span><span>Tom Achterberg, today 09:58</span></span>
+          </span>
+        </div>
+      
+        <div class="op-wc-row" style="display: flex; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px; stroke: #4a3f8f"><path d="M18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 9v12M13 6h3a2 2 0 0 1 2 2v7"></path></svg>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px"><a href="#" target="_blank" rel="noopener" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">Folder template on rollout</a><span style="color: var(--sc-work-muted, #5e6168)">!37</span><span style="padding: 0 8px; border-radius: 10px; background: #e8e6f6; color: #4a3f8f; font-size: 12px; font-weight: 700">Merged</span></span>
+            <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 13px; color: var(--sc-work-muted, #5e6168)"><span style="display: inline-flex; align-items: center; gap: 4px; color: #1e6b2a; font-weight: 600"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Checks passed</span><span>Approved by Priya</span><span>Tom Achterberg, Fri 9 Oct</span></span>
+          </span>
+        </div>
+      
+    </div>
+  </section>
+
+  <section aria-labelledby="wc-branches" style="display: flex; flex-direction: column; gap: 8px">
+    <h3 id="wc-branches" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Branches</h3>
+    <div style="border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      
+        <div class="op-wc-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-top: 0">
+          <code style="padding: 1px 8px; border-radius: 4px; background: var(--sc-work-chip, #f0f1f3); font: 13px ui-monospace, Consolas, monospace">58412-folder-links</code>
+          <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">4 ahead of main, !41</span>
+          <span style="margin-left: auto; padding: 0 8px; border-radius: 10px; background: #e7f3ea; color: #1e6b2a; font-size: 12px; font-weight: 700">Open</span>
+        </div>
+      
+        <div class="op-wc-row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <code style="padding: 1px 8px; border-radius: 4px; background: var(--sc-work-chip, #f0f1f3); font: 13px ui-monospace, Consolas, monospace">58412-folder-template</code>
+          <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">merged into main on 9 Oct</span>
+          <span style="margin-left: auto; padding: 0 8px; border-radius: 10px; background: #e8e6f6; color: #4a3f8f; font-size: 12px; font-weight: 700">Merged</span>
+        </div>
+      
+    </div>
+  </section>
+
+  <section aria-labelledby="wc-commits" style="display: flex; flex-direction: column; gap: 8px">
+    <h3 id="wc-commits" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Commits that mention #58412</h3>
+    <ol style="list-style: none; margin: 0; padding: 0; border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      
+        <li class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 0">
+          <span title="Tom Achterberg" style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">TA</span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Keep link on rename in Files</span><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Tom Achterberg, today 09:58 · 58412-folder-links</span></span>
+          <a href="#" target="_blank" rel="noopener" style="flex: none; font: 600 12px ui-monospace, Consolas, monospace; color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">a41c9e2</a>
+        </li>
+      
+        <li class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span title="Tom Achterberg" style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">TA</span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Test: rename a folder twice</span><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Tom Achterberg, today 08:12 · 58412-folder-links</span></span>
+          <a href="#" target="_blank" rel="noopener" style="flex: none; font: 600 12px ui-monospace, Consolas, monospace; color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">c5e8f04</a>
+        </li>
+      
+        <li class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span title="Forgejo Actions" style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #fbeee6; color: #c2410c; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">FA</span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Merge !37 Folder template on rollout</span><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Forgejo Actions, Fri 9 Oct · main</span></span>
+          <a href="#" target="_blank" rel="noopener" style="flex: none; font: 600 12px ui-monospace, Consolas, monospace; color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">19be7aa</a>
+        </li>
+      
+        <li class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span title="Tom Achterberg" style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">TA</span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Create the folder from the project template</span><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Tom Achterberg, Thu 8 Oct · 58412-folder-template</span></span>
+          <a href="#" target="_blank" rel="noopener" style="flex: none; font: 600 12px ui-monospace, Consolas, monospace; color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">b8d1f30</a>
+        </li>
+      
+    </ol>
+  </section>
+
+  <section aria-labelledby="wc-builds" style="display: flex; flex-direction: column; gap: 8px">
+    <h3 id="wc-builds" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Builds and packages</h3>
+    <div style="border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      
+        <div class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 0">
+          <span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: #2f9e44"></span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><a href="PfPipelines.html" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">CI run #418 passed</a><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Lint, build and unit tests on !41</span></span>
+          <span style="flex: none; font-size: 12px; color: var(--sc-work-muted, #5e6168)">today 09:59</span>
+        </div>
+      
+        <div class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: var(--sc-primary, #3669a5)"></span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><a href="PfPipelines.html" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">Release run #412, waits for approval</a><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Carries !37; Test done, Acceptance and Production wait</span></span>
+          <span style="flex: none; font-size: 12px; color: var(--sc-work-muted, #5e6168)">Fri 9 Oct</span>
+        </div>
+      
+        <div class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: var(--sc-work-field, #828a95)"></span>
+          <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.3"><a href="PfPackages.html" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none">Package openproject-core 16.5.0-rc1</a><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Built by run #412 from 0c7a3d9</span></span>
+          <span style="flex: none; font-size: 12px; color: var(--sc-work-muted, #5e6168)">Fri 9 Oct</span>
+        </div>
+      
+    </div>
+  </section>
+
+  <section aria-labelledby="wc-tests" style="display: flex; flex-direction: column; gap: 8px">
+    <h3 id="wc-tests" style="margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Tests that prove it</h3>
+    <div style="border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      
+        <div class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 0">
+          <a href="PfTests.html" style="flex: none; font-weight: 600; color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">FLD-03</a>
+          <span style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Folder link survives a rename</span>
+          <span style="flex: none; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; background: #e7f3ea; color: #1e6b2a">Passed</span>
+        </div>
+      
+        <div class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <a href="PfTests.html" style="flex: none; font-weight: 600; color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">FLD-07</a>
+          <span style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Folder created from the project template</span>
+          <span style="flex: none; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; background: #e7f3ea; color: #1e6b2a">Passed</span>
+        </div>
+      
+        <div class="op-wc-row" style="display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+          <a href="PfTests.html" style="flex: none; font-weight: 600; color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">FLD-11</a>
+          <span style="flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Rename in Nextcloud shows in OpenProject</span>
+          <span style="flex: none; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; background: var(--sc-work-chip, #f0f1f3); color: var(--sc-work-muted, #5e6168)">Not run</span>
+        </div>
+      
+    </div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 8px 16px; font-weight: 600">
+    <a href="#" target="_blank" rel="noopener" style="color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">Open in Forgejo</a>
+    <a href="PfCode.html" style="color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">All code of the project</a>
+    <a href="PfPipelines.html" style="color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none">Pipelines</a>
+  </div>
+</div>
+</div>
+</body>
+</html>

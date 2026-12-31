@@ -1394,31 +1394,6 @@
     if (i !== -1) { var f = l[0].slice(), len = (+f[3].slice(0, 2) * 60 + +f[3].slice(3)) - (+f[2].slice(0, 2) * 60 + +f[2].slice(3)), sl = SLOT[i % SLOT.length], a = +sl[1].slice(0, 2) * 60 + +sl[1].slice(3) + len; f[1] = sl[0]; f[2] = sl[1]; f[3] = String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); l = [f].concat(l.slice(1)); }
     return l;
   }
-  function minMeetingsOf(key) {
-    var it = item(key); if (!it) return [];
-    var TD = new Date(2026, 10, 12), mon0 = new Date(TD); mon0.setDate(TD.getDate() - ((TD.getDay() + 6) % 7));
-    var ids = [Number(it.project)], q0 = project(it.project); if (q0 && q0.parent) ids.push(Number(q0.parent));
-    var all = [];
-    ids.forEach(function (pid) {
-      var q = project(pid); if (!q) return;
-      mtSeries(q).forEach(function (s) {
-        for (var w = -2; w <= 8; w++) {
-          if (((w + s[5]) % s[4] + s[4]) % s[4]) continue;
-          var day = new Date(mon0); day.setDate(mon0.getDate() + w * 7 + s[1] - 1);
-          all.push({ day: day, from: s[2], to: s[3], title: (s[0] === 'Project board' && q.id === 607) ? 'Steering committee' : s[0], q: q, place: s[6], keys: null });
-        }
-      });
-    });
-    var BOARDS = [[new Date(2026, 10, 17), 606], [new Date(2026, 10, 17), 607], [new Date(2026, 10, 26), 600], [new Date(2027, 0, 15), 608], [new Date(2027, 2, 31), 600]];
-    all = all.filter(function (m) { if (!/^(Portfolio board|ART sync|Project board|Steering committee)$/.test(m.title)) return true; return !BOARDS.some(function (b) { return b[1] === m.q.id && Math.abs(b[0] - m.day) < 8 * 864e5; }); });
-    [[new Date(2026, 10, 17), '10:00', '11:30', 'ART sync', 606, 'Room 3.02', ['CR-3']], [new Date(2026, 10, 17), '14:00', '15:30', 'Steering committee', 607, 'Room 2.14', null],
-      [new Date(2026, 10, 26), '14:00', '16:00', 'Portfolio board', 600, 'Room 3.02', ['E-4', 'CR-2', 'CR-1', 'E-5']], [new Date(2026, 10, 30), '09:00', '09:30', 'Go-live check, pilot', 606, 'Video call', ['M-8']],
-      [new Date(2027, 0, 15), '10:00', '11:30', 'Project board, stage boundary', 608, 'Room 2.14', ['M-10']], [new Date(2027, 2, 31), '14:00', '16:00', 'Portfolio board, gate', 600, 'Room 3.02', ['M-4']]].forEach(function (b) {
-      var q = project(b[4]); if (q) all.push({ day: b[0], from: b[1], to: b[2], title: b[3], q: q, place: b[5], keys: b[6] });
-    });
-    return all.filter(function (m) { var ks = m.keys || mtAgenda(m.q, m.title, m.day); return ks.indexOf(key) !== -1; })
-      .sort(function (a, b) { return a.day - b.day || a.from.localeCompare(b.from); });
-  }
   // ---- The options of the Filter stay quiet (16 November 2026, ADR 0039): an option that is on stays white with its grey
   // edge and only its tick is blue, the dark end of the header's blue (#1138a0); the user found the tinted blue too
   // bright. The open Filter button gets a darker grey edge, a pressed toggle a light grey.
@@ -1944,7 +1919,7 @@
     }
     function drawOne() {
       composer.style.display = current === 'activity' ? 'flex' : 'none';
-      var CNT = MIN ? { activity: journal().filter(function (e) { return e.text; }).length, files: filesOf().length, relations: relCount(), wikis: wikiHits().length, meetings: minMeetingsOf(key).length, watchers: watchers().length } : {};
+      var CNT = {};
       Array.prototype.forEach.call(tabs.querySelectorAll('[data-tab]'), function (b) {
         var on = b.getAttribute('data-tab') === current;
         if (MIN) {
@@ -2082,8 +2057,6 @@
       } else if (current === 'activity') {
         activity();
       } else if (current === 'files') filesTab();
-      else if (current === 'wikis') wikisTab();
-      else if (current === 'meetings') meetingsTab();
       else if (current === 'watchers') watchersTab();
       else relationsTab();
     }
@@ -2128,53 +2101,6 @@
         s2.appendChild(lineRow(ico('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>', '#f1f3f5', '#3d4047'), f.name, size(f.size) + ' · ' + f.by + ' · ' + when(f.at), null, rm));
       });
       body.appendChild(s2);
-    }
-    // Wikis: the wiki pages that name this work item, in its project and the projects above it: pages of the registry
-    // that embed or name it, the charter's goals and first epic, the open questions and the meeting notes, and pages
-    // written in this browser that link #KEY.
-    function wikiHits() {
-      var out = [], chain = [], q = project(it.project);
-      while (q) { chain.push(q); q = q.parent ? project(q.parent) : null; }
-      chain.forEach(function (q2) {
-        var href = 'OpMinProjectModule' + EXT + '?p=' + q2.id + '&m=wiki';
-        var deep = itemsOf(q2.id, true), pages = [];
-        if (q2.wiki && q2.wiki.length) q2.wiki.forEach(function (w) { if (w[1].some(function (b) { return (b[0] === 'wi' && b[1] === key) || JSON.stringify(b).indexOf(key) !== -1 && new RegExp('\\b' + key.replace('.', '\\.') + '\\b').test(JSON.stringify(b)); })) pages.push(w[0]); });
-        else {
-          var goals = deep.filter(function (x) { return x.type === 'Goal' || x.type === 'Key result'; }), epics = deep.filter(function (x) { return /Epic|Capability|Deliverable|Feature/.test(x.type); }).slice(0, 4);
-          var open = deep.filter(function (x) { return /Risk|Issue|Decision/.test(x.type) && x.column !== 'Done'; }).slice(0, 3);
-          var charter = (goals.length ? goals : epics).slice(0, 5).concat(epics.slice(0, 1)).concat(open);
-          if (charter.some(function (x) { return x.key === key; })) pages.push(/Portfolio/.test(q2.kind) ? 'Portfolio charter' : 'Project charter');
-        }
-        var open2 = deep.filter(function (x) { return /Risk|Issue|Decision/.test(x.type) && x.column !== 'Done'; }).slice(0, 3);
-        if (open2.some(function (x) { return x.key === key; })) pages.push('Meeting notes');
-        try { var st = JSON.parse(localStorage.getItem('op-min-wiki-' + q2.id) || '{}') || {}; Object.keys(st).forEach(function (t) { if (new RegExp('#' + key.replace('.', '\\.') + '\\b').test(JSON.stringify(st[t]))) pages.push((st[t] && st[t].title) || t); }); } catch (e) {}
-        pages.filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (t) { out.push({ title: t, q: q2, href: href }); });
-      });
-      return out;
-    }
-    function wikisTab() {
-      var l = wikiHits();
-      if (!l.length) { body.appendChild(empty('No wiki page names ' + key + ' yet. Link it from a wiki page with #' + key + '.')); return; }
-      var s2 = section('Wiki pages (' + l.length + ')', []);
-      l.forEach(function (w) { var ic2 = h('span', 'flex:none;display:inline-flex'); ic2.innerHTML = pmIcon(w.q, 28) || ''; s2.appendChild(lineRow(ic2, w.title, 'Wiki of ' + w.q.name, w.href)); });
-      body.appendChild(s2);
-    }
-    // Meetings: the meetings with this work item on their agenda, by the same rules as Meetings of its project.
-    function meetingsTab() {
-      var l = minMeetingsOf(key), TD = new Date(2026, 10, 12);
-      if (!l.length) { body.appendChild(empty(key + ' is not on the agenda of a meeting in the coming weeks.')); return; }
-      var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      [['Upcoming', l.filter(function (m) { return m.day >= TD; })], ['Past', l.filter(function (m) { return m.day < TD; }).reverse()]].forEach(function (g) {
-        if (!g[1].length) return;
-        var s2 = section(g[0] + ' (' + g[1].length + ')', []);
-        g[1].forEach(function (m) {
-          var d = h('span', 'flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;background:#eaf0f7;color:#234a78;line-height:1.1');
-          d.appendChild(h('span', 'font-size:11px;font-weight:700;text-transform:uppercase', MO[m.day.getMonth()])); d.appendChild(h('span', 'font-size:17px;font-weight:700', String(m.day.getDate())));
-          var pi = h('span', 'flex:none;display:inline-flex'); pi.innerHTML = pmIcon(m.q, 20) || '';
-          s2.appendChild(lineRow(d, m.title, WD[m.day.getDay()] + ' ' + m.from + ' to ' + m.to + ' · ' + m.place + ' · ' + m.q.name, 'OpMinProjectModule' + EXT + '?p=' + m.q.id + '&m=meetings', pi));
-        });
-        body.appendChild(s2);
-      });
     }
     // Watchers: who gets the changes, the assignee and the accountable first, and you when you watch it.
     function watching() { var c = item(key); return c.watch !== undefined ? !!c.watch : (REG.watching || []).indexOf(key) !== -1; }

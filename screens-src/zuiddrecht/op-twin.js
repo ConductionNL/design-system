@@ -172,6 +172,172 @@
     var left = f[1] - f[3], state = left < 0 ? 'Over budget' : left / f[1] < 0.02 ? 'Tight' : 'On track';
     return { id: Number(pid), fund: f[0], budget: f[1], spent: f[2], forecast: f[3], left: left, state: state, why: f[4] || '' };
   }
+  // ---- The ministry's notifications (16 November 2026, ADR 0039), for Sophia Kovač: the ones in the registry and a date
+  // alert for every open work item she holds or watches that is due within five days or overdue. What you read is kept in
+  // this browser. OpMinNotifications draws them; the bell in the header says how many are new.
+  var NREAD = KEY + '-min-notes';
+  function notesRead() { try { return JSON.parse(localStorage.getItem(NREAD) || '{}') || {}; } catch (e) { return {}; } }
+  // the Commission has its own too (20 November 2026), for Henrik Lund, drawn by OpEcNotifications
+  function minNotes() {
+    if (!EC) return [];
+    var TD = new Date(2026, 10, 12), rd = notesRead(), W = REG.watching || [], DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var out = (REG.notifications || []).map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; return o; });
+    Object.keys(REG.items).forEach(function (k) {
+      var it = item(k); if (!it || it.column === 'Done' || /^(Done|Closed|Decided|Resolved)$/.test(it.status || '')) return;
+      if (it.assignee !== ME0 && W.indexOf(k) === -1) return;
+      var d = dvDate(it.due); if (!d) return;
+      var days = Math.round((d - TD) / 864e5); if (days > 5) return;
+      out.push({ id: 'date-' + k, reason: 'date', product: 'OpenProject', by: 'Date alert', item: k, title: days < 0 ? 'Overdue by ' + (-days) + (days === -1 ? ' day' : ' days') : days === 0 ? 'Due today' : 'Due in ' + days + (days === 1 ? ' day' : ' days'),
+        text: it.title + ' is due on ' + DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()] + '.', day: '2026-11-12', time: '07:00', action: 'Open', read: false, alert: true });
+    });
+    out.forEach(function (o) { if (rd[o.id] !== undefined) o.read = !!rd[o.id]; });
+    return out.sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : a.time < b.time ? 1 : -1; });
+  }
+  function setNoteRead(ids, on) { var rd = notesRead(); [].concat(ids).forEach(function (i) { rd[i] = on; }); try { localStorage.setItem(NREAD, JSON.stringify(rd)); } catch (e) {} bell(); try { notesWidgets(true); } catch (e) {} }
+  // ---- The activity of a ministry project (28 November 2026, ADR 0039): what its Activity page shows, the work items,
+  // meetings, wiki and time of the project and the projects under it, newest first; a closed project's ends on the day
+  // it closed. One source for the Activity page and the Notifications widget on the project's page.
+  var ACT_TODAY = new Date(2026, 10, 12), ACT_CLOSED = { 601: '24 Apr 2026', 602: '17 Jul 2026', 604: '30 Sep 2026' };
+  var ACT_MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+  function actDate(s) { var m = /(\d{1,2}) ([A-Z][a-z]{2})[a-z]* (\d{4})/.exec(s || ''); return m ? new Date(+m[3], ACT_MON[m[2]], +m[1]) : ACT_TODAY; }
+  function actHash(s) { var n = 7; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 9973; return n; }
+  function actWiki(pid) { try { return JSON.parse(localStorage.getItem('op-min-wiki-' + pid) || '{}') || {}; } catch (e) { return {}; } }
+  function activityOf(pid) {
+    var p = project(pid); if (!p) return [];
+    var items = itemsOf(pid, true);
+    var ev = [];
+    // a closed project (12 November 2026): its activity ends on the day it closed, with the closing on top
+    var cl = ACT_CLOSED[String(p.id)], T0 = cl ? actDate(cl) : ACT_TODAY;
+    if (T0 < ACT_TODAY) { var dc = new Date(T0.getTime()); dc.setHours(17, 30); ev.push({ k: 'wiki', d: dc, title: 'Closure report', who: p.lead, what: 'Published', lines: [p.name + ' closed at its last gate', 'Lessons learned handed to the portfolio'] }); }
+    items.forEach(function (it) { var c = changes(it.key); if (c) ev.push({ k: 'item', d: new Date(c.at), it: it, who: 'You', what: 'Updated', lines: Object.keys(c).filter(function (x) { return x !== 'at'; }).map(function (x) { return (x === 'status' ? 'Status' : x) + ' changed to ' + c[x]; }) }); });
+    var STATES = ['New', 'In development', 'In review', 'On hold', 'Done'];
+    items.slice().sort(function (a, b) { return actHash(b.key) - actHash(a.key); }).slice(0, 14).forEach(function (it, i) {
+      var day = Math.floor(i / 3), d = new Date(T0.getTime() - (day + (T0 < ACT_TODAY && T0.getDay() === 5 ? 0 : 0)) * 864e5); d.setHours(16 - (i % 3) * 3, (actHash(it.key) % 6) * 10);
+      var from = STATES[Math.max(0, STATES.indexOf(it.column) - 1)];
+      ev.push({ k: 'item', d: d, it: it, who: it.assignee || p.lead, what: 'Updated', lines: [from !== it.column ? 'Status changed from ' + from.toLowerCase() + ' to ' + String(it.column).toLowerCase() : 'Description changed'], note: i % 4 === 0 ? 'Can someone check this before the next ' + (/train|team/i.test(p.kind) ? 'sync' : 'review') + '? @' + (p.lead || 'the lead') : '' });
+      if (i % 5 === 1) { var d2 = new Date(d.getTime() - 3600e3); ev.push({ k: 'time', d: d2, title: (1 + actHash(it.key) % 4) + ' h on ' + it.key, who: it.assignee || p.lead, what: 'Logged', lines: [it.title] }); }
+    });
+    [['meeting', (/Portfolio/.test(p.kind) ? 'Portfolio sync' : /train/.test(p.kind) ? 'ART sync' : 'Project review'), 'Created', 'Thursday, 10:00, ' + (4 + actHash(p.name) % 5) + ' participants', 1], ['wiki', 'Ways of working', 'Edited', 'Version ' + (3 + actHash(p.name) % 6) + ': meetings and board updated', 0]].forEach(function (x) {
+      var d = new Date(T0.getTime() - x[4] * 864e5); d.setHours(9, 40); ev.push({ k: x[0], d: d, title: x[1], who: p.lead, what: x[2], lines: [x[3]] });
+    });
+    // Digital Sovereignty (13 November 2026): what happened in the portfolio these days, from its work items, meetings,
+    // documents and wiki; your own changes to work items come on top of it.
+    if (MIN && String(p.id) === '600') {
+      ev = ev.filter(function (e) { return e.who === 'You'; });
+      var at = function (dd, hh, mi) { return new Date(2026, 10, dd, hh, mi); };
+      [[12, 16, 20, 'item', 'E-11', 'Marek Wójcik', 'Updated', ['Status changed from in development to on hold'], 'Waiting for CR-3: if the board agrees, the pilot mailboxes move one sprint later.'],
+        [12, 14, 5, 'doc', 'March rollout plan.odt', 'Daniel Novak', 'Uploaded', ['Plan · linked to M-4', 'In /Ministry/Digital Sovereignty/Migration program']],
+        [12, 10, 55, 'meeting', 'Portfolio sync', 'Sophia Kovač', 'Minutes published', ['KR-1 on track for the pilot of 30 November', 'CR-3 goes to the ART sync of 17 November']],
+        [12, 9, 30, 'time', '3 h on M-8', 'Daniel Novak', 'Logged', ['Pilot go-live checklist with the five teams']],
+        [11, 17, 10, 'item', 'CR-3', 'Marek Wójcik', 'Created', ['Start the mail move for March one sprint later', 'Impact: the mail move for March starts on 15 March instead of 1 March']],
+        [11, 15, 0, 'item', 'US-7', 'Jan Kowalski', 'Updated', ['Status changed from in development to on hold']],
+        [11, 11, 20, 'item', 'F-8', 'Anna Bauer', 'Updated', ['Status changed from in development to in review'], 'Ready for the sprint review on Friday 13 November.'],
+        [10, 16, 45, 'item', 'CR-2', 'Claire Dubois', 'Updated', ['Cost estimate added: € 240k', 'Goes to the portfolio board of 26 November']],
+        [10, 10, 0, 'wiki', 'Agifall: how we work', 'Sophia Kovač', 'Edited', ['Version 9: tolerances for the go-lives added']],
+        [9, 15, 30, 'item', 'M-9', 'Hanna Virtanen', 'Updated', ['260 of 420 pilot staff trained']],
+        [9, 9, 15, 'item', 'R-2', 'Marek Wójcik', 'Updated', ['Likelihood raised from medium to high'], 'The first 40 mailboxes took twice as long as planned.'],
+        [9, 9, 0, 'meeting', 'Portfolio board', 'Sophia Kovač', 'Agenda set', ['Thursday 26 November, 14:00 · E-4, CR-2, CR-1, E-5']]].forEach(function (x) {
+        var it = x[3] === 'item' ? item(x[4]) : null; if (x[3] === 'item' && !it) return;
+        ev.push({ k: x[3], d: at(x[0], x[1], x[2]), it: it, title: it ? null : x[4], who: x[5], what: x[6], lines: x[7], note: x[8] });
+      });
+      // wiki pages and project settings you changed here
+      var ws = actWiki(p.id); Object.keys(ws.md || {}).forEach(function (t) { ev.push({ k: 'wiki', d: new Date(), title: t, who: 'You', what: 'Edited', lines: ['Saved in this browser'] }); });
+    }
+    ev.sort(function (a, b) { return b.d - a.d; });
+    return ev;
+  }
+  // The Notifications widget (28 November 2026, ADR 0039), put there and taken off with Add widget. On Home: the newest
+  // of Notifications, the unread ones first; a click marks one read and opens its work item. On a project's page: the
+  // newest of the project's Activity page, who did what and when; a click opens the work item or the Activity page.
+  function actWidget(host, pid) {
+    var q = project(pid), ev = activityOf(pid).slice(0, 6), DW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function E(t, css, kids) { var e = document.createElement(t); if (css) e.style.cssText = css; (kids || []).forEach(function (k) { if (k !== null && k !== undefined) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); return e; }
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    function when(d) { var dd = Math.round((new Date(2026, 10, 12) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return (dd <= 0 ? '' : dd === 1 ? 'Yesterday, ' : DW[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()] + (d.getFullYear() !== 2026 ? ' ' + d.getFullYear() : '') + ', ') + two(d.getHours()) + ':' + two(d.getMinutes()); }
+    var page = String(pid) === '600' ? 'OpMinDsActivity' + EXT : 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=activity';
+    host.innerHTML = ''; host.setAttribute('data-notes-on', '');
+    if (!ev.length) { host.appendChild(E('p', 'margin:0;padding:14px 20px;font-size:14px;color:#5e6168', ['Nothing happened in ' + (q ? q.name : 'the project') + ' yet.'])); return; }
+    var ul = E('ul', 'list-style:none;margin:0;padding:0');
+    ev.forEach(function (e, i) {
+      var a = E('a', 'display:flex;align-items:flex-start;gap:10px;padding:10px 20px;color:#1b1c1d;text-decoration:none' + (i ? ';border-top:1px solid #eef0f3' : ''));
+      a.href = e.it ? itemHref(e.it.key) : page; a.setAttribute('data-activity-note', ''); a.setAttribute('data-no-link', '');
+      a.addEventListener('mouseenter', function () { a.style.background = '#f6f7f9'; }); a.addEventListener('mouseleave', function () { a.style.background = ''; });
+      var who = e.who || 'Someone', ini = who === 'You' ? 'SK' : who.split(' ').map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+      var av = E('span', 'flex:none;width:28px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#eaf0f7;color:#234a78', [ini]); av.title = who;
+      var what = who + ' · ' + String(e.what || '').toLowerCase() + ' ' + (e.it ? e.it.key + ' ' + e.it.title : e.title || '');
+      var top = E('span', 'display:flex;align-items:baseline;gap:8px;min-width:0', [E('span', 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600', [what]), E('span', 'flex:none;font-size:12px;color:#5e6168', [when(e.d)])]);
+      var line = E('span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#3d4047', [(e.lines || [])[0] || '']);
+      a.appendChild(av); a.appendChild(E('span', 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px', [top, line]));
+      ul.appendChild(E('li', '', [a]));
+    });
+    host.appendChild(ul);
+    var foot = E('a', 'display:block;padding:10px 20px;border-top:1px solid #eef0f3;font-size:14px;font-weight:600;color:var(--sc-link, #3669a5);text-decoration:none', ['All activity of ' + (q ? q.name : 'the project')]);
+    foot.href = page; foot.setAttribute('data-no-link', ''); host.appendChild(foot);
+  }
+  function notesWidget(host, pid) {
+    if (pid) return actWidget(host, pid);
+    var list = minNotes(), q = null;
+    var DW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    function when(n) { if (n.day === '2026-11-12') return n.time; var p = n.day.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return (n.day === '2026-11-11' ? 'Yesterday' : DW[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()]) + ', ' + n.time; }
+    function E(t, css, kids) { var e = document.createElement(t); if (css) e.style.cssText = css; (kids || []).forEach(function (k) { if (k !== null && k !== undefined) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); return e; }
+    var page = 'OpMinNotifications' + EXT;
+    host.innerHTML = ''; host.setAttribute('data-notes-on', '');
+    var shown = list.filter(function (n) { return !n.read; }).concat(list.filter(function (n) { return n.read; })).slice(0, 6);
+    if (!shown.length) { host.appendChild(E('p', 'margin:0;padding:14px 20px;font-size:14px;color:#5e6168', [q ? 'No notifications about ' + q.name + '.' : 'No notifications.'])); return; }
+    var ul = E('ul', 'list-style:none;margin:0;padding:0');
+    shown.forEach(function (n, i) {
+      var it = n.item && item(n.item);
+      var a = E('a', 'display:flex;align-items:flex-start;gap:10px;padding:10px 20px;color:#1b1c1d;text-decoration:none' + (i ? ';border-top:1px solid #eef0f3' : ''));
+      a.href = it ? itemHref(n.item) : page; a.setAttribute('data-note', n.id); a.setAttribute('data-no-link', '');
+      a.addEventListener('click', function () { setNoteRead(n.id, true); });
+      a.addEventListener('mouseenter', function () { a.style.background = '#f6f7f9'; }); a.addEventListener('mouseleave', function () { a.style.background = ''; });
+      var ini = n.alert ? '' : String(n.by || '').split(' ').map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
+      var av = E('span', 'flex:none;width:28px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:' + (n.alert ? '#fff4de' : '#eaf0f7') + ';color:' + (n.alert ? '#7a4f00' : '#234a78'), [ini]);
+      if (n.alert) av.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+      var top = E('span', 'display:flex;align-items:baseline;gap:8px;min-width:0', [E('span', 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:' + (n.read ? 400 : 700), [n.title]), E('span', 'flex:none;font-size:12px;color:#5e6168', [when(n)])]);
+      var txt = E('span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#3d4047', [it ? n.item + ' ' + it.title : n.text]);
+      a.appendChild(E('span', 'flex:none;width:8px;padding-top:10px;display:flex;justify-content:center', [E('span', 'width:8px;height:8px;border-radius:4px;background:' + (n.read ? 'transparent' : '#3669a5'))]));
+      a.appendChild(av); a.appendChild(E('span', 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px', [top, txt]));
+      ul.appendChild(E('li', '', [a]));
+    });
+    host.appendChild(ul);
+    var nNew = list.filter(function (n) { return !n.read; }).length;
+    var foot = E('a', 'display:block;padding:10px 20px;border-top:1px solid #eef0f3;font-size:14px;font-weight:600;color:var(--sc-link, #3669a5);text-decoration:none', [(nNew ? nNew + ' new · ' : '') + 'All ' + list.length + ' notifications' + (q ? ' of ' + q.name : '')]);
+    foot.href = page; foot.setAttribute('data-no-link', ''); host.appendChild(foot);
+  }
+  function notesWidgets(again) {
+    if (!MIN) return;
+    // a project page's Notifications widget: the card Add widget puts there, filled for the project of the page
+    Array.prototype.forEach.call(document.querySelectorAll('.op-w[data-key="notifications"] .op-pw-generic'), function (g) {
+      var body = g.parentNode; body.setAttribute('data-notes-widget', String(here() || '')); body.style.padding = '0'; g.remove();
+    });
+    // its head opens the project's Activity page (put back when the head is drawn again)
+    Array.prototype.forEach.call(document.querySelectorAll('[data-notes-widget]'), function (h) {
+      var pid = h.getAttribute('data-notes-widget'), w = h.closest('.op-w'), hd = w && w.firstElementChild; if (!pid || !hd || hd === h || hd.querySelector('[data-head-link]')) return;
+      var a = document.createElement('a'); a.setAttribute('data-head-link', ''); a.textContent = 'Activity'; a.href = pid === '600' ? 'OpMinDsActivity' + EXT : 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=activity';
+      a.style.cssText = 'margin-left:auto;font-size:14px;font-weight:700;color:var(--sc-link, #3669a5);text-decoration:none'; hd.appendChild(a);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-notes-widget]' + (again ? '' : ':not([data-notes-on])')), function (h) {
+      notesWidget(h, h.getAttribute('data-notes-widget'));
+      // the card grows to what it holds, as the other widgets
+      var w = h.closest('.op-w'), g = document.querySelector('.op-widgets'); if (w && g && g.opFit) setTimeout(function () { g.opFit(w); }, 0);
+    });
+  }
+  if (MIN) {
+    var nwT = null;
+    var nwStart = function () { notesWidgets(false); new MutationObserver(function () { clearTimeout(nwT); nwT = setTimeout(function () { notesWidgets(false); }, 60); }).observe(document.body, { childList: true, subtree: true }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nwStart); else setTimeout(nwStart, 0);
+    window.addEventListener('storage', function (e) { if (e.key === NREAD) notesWidgets(true); });
+  }
+  // the bell of the ministry opens its own Notifications and shows whether something is new
+  function bell() {
+    if (!EC) return;
+    var n = minNotes().filter(function (o) { return !o.read; }).length;
+    Array.prototype.forEach.call(document.querySelectorAll('a.op-hd-btn[aria-label^="Notifications"]'), function (a) {
+      a.setAttribute('href', (MIN ? 'OpMinNotifications' : 'OpEcNotifications') + EXT); a.setAttribute('aria-label', 'Notifications, ' + n + ' new');
+      var dot = a.querySelector('span'); if (dot) dot.style.display = n ? '' : 'none';
+    });
+  }
   // the ministry's releases, pull requests, pipeline runs and test plans of a project and the projects under it
   function deliveryOf(pid) {
     var D = MIN && REG.delivery, ids = below(pid);
@@ -1089,8 +1255,8 @@
   // ---- The project menu (9 November 2026): every module leads to the project's own page. A project with pages of its
   // own for a module keeps them (OWN); the others open the module page (PfProjectModule) of that project.
   var MODKEY = { Backlogs: 'backlogs', Delivery: 'delivery', Roadmaps: 'roadmaps', 'Team planner': 'teamplanner', Hours: 'hours', Budgets: 'budgets', Activity: 'activity', Meetings: 'meetings', Wiki: 'wiki', Documents: 'documents', Retrospectives: 'retros', Iterations: 'iterations', Logs: 'logs' };
-  var OWN =
-    { 61: { Overview: 'PfTeam', Backlogs: 'OpBacklogs', Sprints: 'PfSprints', Wiki: 'PfWaysOfWorkingLyon' },
+  var OWN = MIN ? { 600: { Overview: 'OpMinDs', Boards: 'OpMinDsBoards', 'Project settings': 'OpMinDsSettings' } } : EC ? { 11: { Overview: 'OpEcDc', Backlogs: 'OpEcDcBacklogs', Boards: 'OpEcDcBoards', Budgets: 'OpEcDcBudgets', Delivery: 'OpEcDcDelivery', Hours: 'OpEcDcHours', Logs: 'OpEcDcLogs', Roadmaps: 'OpEcDcRoadmaps', Wiki: 'OpEcDcWiki', Activity: 'OpEcDcActivity' } }
+    : { 61: { Overview: 'PfTeam', Backlogs: 'OpBacklogs', Sprints: 'PfSprints', Wiki: 'PfWaysOfWorkingLyon' },
         31: { Overview: 'PfReleaseTrain', 'PI planner': 'PfPiPlanning' }, 30: { Overview: 'PfSolutionTrain', Wiki: 'PfWaysOfWorkingSt' },
         62: { Overview: 'PfTeamCore', Sprints: 'PfSprintsCore', Wiki: 'PfWaysOfWorkingCore' },
         51: { Overview: 'PfProjectWaterfall', Wiki: 'PfWaysOfWorkingSm', Logs: 'PfLogsSm' },
@@ -1102,6 +1268,7 @@
   // rest their module pages, so no item leads into another project.
   var OWNED = /^(PfReleaseTrain|OpBoards|OpGantt|PfProgramme)\./;
   function navFor(pid) {
+    try { bell(); } catch (e) {}
     // The items of every project menu stand a little closer (16 November 2026, ADR 0039): 39 px instead of 42 px high,
     // first tried on Workplace.
     if (!document.getElementById('op-nav-tight')) { var nt = document.createElement('style'); nt.id = 'op-nav-tight'; nt.textContent = 'html body nav[aria-label="Project menu"] li > a, html body nav[aria-label="Project menu"] li > a[aria-current], html body nav[aria-label="Project menu"] a[style*="min-height: 42px"]{min-height:39px!important}'; document.head.appendChild(nt); }
@@ -1179,13 +1346,90 @@
       }
       x.style.display = '';
       var aa = x.querySelector('a');
+      if (aa && l === 'Workflows') { aa.setAttribute('href', 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=workflows'); return; }
       if (aa && aa.getAttribute('aria-current') !== 'page') aa.setAttribute('href', own[l] ? (/\.html/.test(own[l]) ? own[l].replace('.html', EXT) : own[l] + EXT) : page('PfProjectModule', 'p=' + pid + '&m=' + (MODKEY[l] || 'sprints')));
     });
+    // A release train of the ministry plans in program increments (16 November 2026, ADR 0039): its menu says PI planner
+    // where a team has Team planner, and it opens the train's PI planner.
+    if (MIN && /train/i.test(kd)) {
+      var tp = li('Team planner'), pi0 = li('PI planner');
+      // the menu may hold a PI planner of its own, hidden: show that one, with the train's own page, and no Team planner
+      if (pi0) {
+        pi0.style.display = ''; var pa = pi0.querySelector('a'); if (pa) pa.setAttribute('href', 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=pi');
+        if (pa && /[?&]m=pi/.test(location.search)) { pa.style.background = '#eaf0f7'; pa.style.color = '#234a78'; pa.style.fontWeight = '600'; pa.setAttribute('aria-current', 'page'); }
+        if (tp) tp.style.display = 'none';
+      } else if (tp) {
+        tp.setAttribute('data-label', 'PI planner');
+        var ta = tp.querySelector('a'), tsp = ta && Array.prototype.filter.call(ta.querySelectorAll('span'), function (e) { return /Team planner/.test(e.textContent) && !e.querySelector('span'); })[0];
+        if (tsp) tsp.textContent = 'PI planner';
+        var tpath = ta && ta.querySelector('svg path'); if (tpath) tpath.setAttribute('d', 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z');
+        if (ta) { ta.setAttribute('href', 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=pi'); ta.setAttribute('aria-label', 'PI planner'); }
+        if (ta && /[?&]m=(pi|teamplanner)\b/.test(location.search)) { ta.style.background = '#eaf0f7'; ta.style.color = '#234a78'; ta.style.fontWeight = '600'; ta.setAttribute('aria-current', 'page'); }
+      }
+    }
   }
 
+  // ---- Project health on a ministry project's page (15 November 2026, ADR 0039): the plant is scored on the project's
+  // own data, not on a fixed status. From 100: its status at risk (-20) or off track (-35); each open work item past its
+  // due date (-5, at most -20); each open risk or issue (-5, at most -15); each work item on hold or at risk (-5, at most -10);
+  // each open bug (-2, at most -8); in the running sprint each work item without an assignee (-3) and each one put in
+  // after the start (-2). A closed project is done. 85 and more is Thriving, 70 Healthy, 50 Thirsty, below Wilting.
+  function minHealth(pid) {
+    var q = project(pid); if (!q) return null;
+    var TD = new Date(2026, 10, 12), MO = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+    function due(it) {
+      var d = String(it.due || ''), m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d); if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+      m = /^(\d{1,2}) ([A-Z][a-z]{2})(?: (\d{4}))?/.exec(d); if (m && MO[m[2]] !== undefined) return new Date(m[3] ? +m[3] : (MO[m[2]] < 6 ? 2027 : 2026), MO[m[2]], +m[1]);
+      m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(d); if (m && MO[m[1]] !== undefined) return new Date(+m[2], MO[m[1]] + 1, 0);
+      return null;
+    }
+    var all = itemsOf(pid, false), open = all.filter(function (it) { return it.column !== 'Done'; });
+    if (/^(Done|Closed)$/.test(q.status || '')) return [92, 'Closed at its gate: its work is done and handed over.', []];
+    var facts = [], score = 100;
+    function minus(label, n, each, cap) { if (!n) return; var v = Math.min(cap, n * each); score -= v; facts.push([label + (n > 1 ? ' (' + n + ')' : ''), '−' + v]); }
+    if (q.status === 'At risk') { score -= 20; facts.push(['Status at risk', '−20']); }
+    if (q.status === 'Off track') { score -= 35; facts.push(['Status off track', '−35']); }
+    minus('Overdue work', open.filter(function (it) { var d = due(it); return d && d < TD; }).length, 5, 20);
+    minus('Open risks and issues', open.filter(function (it) { return /^(Risk|Issue)$/.test(it.type); }).length, 5, 15);
+    minus('On hold or at risk', open.filter(function (it) { return it.column === 'On hold'; }).length, 5, 10);
+    minus('Open bugs', open.filter(function (it) { return it.type === 'Bug'; }).length, 2, 8);
+    var run = !q.cadence && (q.sprints || []).filter(function (x) { return x[3] === 'Running'; })[0];
+    if (run) {
+      var inRun = open.filter(function (it) { return it.sprint === run[0]; });
+      minus('Unassigned in ' + run[0], inRun.filter(function (it) { return !it.assignee; }).length, 3, 9);
+      minus('Added after the start', inRun.filter(function (it) { return (REG.items[it.key] || {}).sprint !== run[0]; }).length, 2, 6);
+    }
+    var good = [q.status === 'On track' ? 'on track' : null, facts.some(function (f) { return /^Overdue/.test(f[0]); }) ? null : 'nothing overdue', run && !facts.some(function (f) { return /Unassigned|Added/.test(f[0]); }) ? run[0] + ' as planned' : null].filter(Boolean);
+    var note = score >= 85 ? 'Doing well: ' + good.join(', ') + '.' : score >= 70 ? 'Mostly on course; a few things to keep an eye on.' : score >= 50 ? 'Needs attention before it gets worse.' : 'In trouble: act now to bring it back on course.';
+    return [Math.max(0, score), note, facts];
+  }
+  function drawHealth() {
+    if (!MIN) return;
+    var m = /OpMinProject(\d+)\./.exec(location.pathname), pid = m ? m[1] : new URLSearchParams(location.search).get('p');
+    var w = pid && document.querySelector('section[data-key="project_health"]'); if (!w || w.getAttribute('data-scored') === pid) return;
+    var h = minHealth(pid); if (!h) return;
+    var sc = h[0], st = sc >= 85 ? ['Thriving', '#3f9a3f', '0deg', '0deg', 'inline'] : sc >= 70 ? ['Healthy', '#5aa83c', '8deg', '0deg', 'none'] : sc >= 50 ? ['Thirsty', '#9aa63a', '22deg', '6deg', 'none'] : ['Wilting', '#b08a3a', '40deg', '14deg', 'none'];
+    var plant = w.querySelector('.op-health'); if (!plant) return;
+    function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; }
+    plant.style.setProperty('--leaf', st[1]); plant.style.setProperty('--droop', st[2]); plant.style.setProperty('--bend', st[3]);
+    var fl = plant.querySelector('.flower'); if (fl) fl.style.display = st[4];
+    var svg = plant.querySelector('svg'); if (svg) svg.setAttribute('aria-label', 'The plant is ' + st[0].toLowerCase() + ', score ' + sc + ' of 100');
+    var col = plant.children[1]; if (!col) return;
+    col.innerHTML = '';
+    var lab = el('span', 'font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:' + st[1], st[0]); col.appendChild(lab);
+    var big = el('strong', 'font-size:26px;line-height:1.2', String(sc)); big.appendChild(el('span', 'font-size:14px;font-weight:400;color:#5e6168', '/100')); col.appendChild(big);
+    var nt = el('span', '', h[1]); nt.className = 'op-pw-meta'; col.appendChild(nt);
+    h[2].forEach(function (f) { var r = el('span', 'border-top:0;font-size:13px'); r.className = 'op-pw-row'; r.appendChild(el('span', '', f[0])); r.appendChild(el('span', 'color:#a30000', f[1])); col.appendChild(r); });
+    if (!h[2].length) { var r0 = el('span', 'border-top:0;font-size:13px;color:#2f7d3a'); r0.className = 'op-pw-row'; r0.appendChild(el('span', '', 'Nothing takes points off')); col.appendChild(r0); }
+    w.setAttribute('data-scored', pid);
+  }
+  if (MIN && /OpMinProject(\d+|Page)\./.test(location.pathname)) {
+    new MutationObserver(function () { drawHealth(); }).observe(document.documentElement, { childList: true, subtree: true });
+    on(function () { var w = document.querySelector('section[data-key="project_health"]'); if (w) w.removeAttribute('data-scored'); drawHealth(); });
+  }
 
   // ---- The meetings a work item is on the agenda of (16 November 2026, ADR 0039), for the Meetings tab of the pane:
-  // the rhythm and the agenda rules of Meetings of the project, two weeks back to eight ahead,
+  // the rhythm and the agenda rules of Meetings of the project (OpMinProjectModule), two weeks back to eight ahead,
   // with the boards that decide the portfolio's decisions.
   var MT_MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
   function mtDate(d) {
@@ -1226,6 +1470,31 @@
     var SLOT = [[3, '09:30'], [3, '11:30'], [2, '10:00'], [4, '10:00'], [2, '13:30'], [4, '13:30'], [3, '14:00'], [2, '15:30']], i = TEAMS.indexOf(String(q.id));
     if (i !== -1) { var f = l[0].slice(), len = (+f[3].slice(0, 2) * 60 + +f[3].slice(3)) - (+f[2].slice(0, 2) * 60 + +f[2].slice(3)), sl = SLOT[i % SLOT.length], a = +sl[1].slice(0, 2) * 60 + +sl[1].slice(3) + len; f[1] = sl[0]; f[2] = sl[1]; f[3] = String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'); l = [f].concat(l.slice(1)); }
     return l;
+  }
+  function minMeetingsOf(key) {
+    var it = item(key); if (!it) return [];
+    var TD = new Date(2026, 10, 12), mon0 = new Date(TD); mon0.setDate(TD.getDate() - ((TD.getDay() + 6) % 7));
+    var ids = [Number(it.project)], q0 = project(it.project); if (q0 && q0.parent) ids.push(Number(q0.parent));
+    var all = [];
+    ids.forEach(function (pid) {
+      var q = project(pid); if (!q) return;
+      mtSeries(q).forEach(function (s) {
+        for (var w = -2; w <= 8; w++) {
+          if (((w + s[5]) % s[4] + s[4]) % s[4]) continue;
+          var day = new Date(mon0); day.setDate(mon0.getDate() + w * 7 + s[1] - 1);
+          all.push({ day: day, from: s[2], to: s[3], title: (s[0] === 'Project board' && q.id === 607) ? 'Steering committee' : s[0], q: q, place: s[6], keys: null });
+        }
+      });
+    });
+    var BOARDS = [[new Date(2026, 10, 17), 606], [new Date(2026, 10, 17), 607], [new Date(2026, 10, 26), 600], [new Date(2027, 0, 15), 608], [new Date(2027, 2, 31), 600]];
+    all = all.filter(function (m) { if (!/^(Portfolio board|ART sync|Project board|Steering committee)$/.test(m.title)) return true; return !BOARDS.some(function (b) { return b[1] === m.q.id && Math.abs(b[0] - m.day) < 8 * 864e5; }); });
+    [[new Date(2026, 10, 17), '10:00', '11:30', 'ART sync', 606, 'Room 3.02', ['CR-3']], [new Date(2026, 10, 17), '14:00', '15:30', 'Steering committee', 607, 'Room 2.14', null],
+      [new Date(2026, 10, 26), '14:00', '16:00', 'Portfolio board', 600, 'Room 3.02', ['E-4', 'CR-2', 'CR-1', 'E-5']], [new Date(2026, 10, 30), '09:00', '09:30', 'Go-live check, pilot', 606, 'Video call', ['M-8']],
+      [new Date(2027, 0, 15), '10:00', '11:30', 'Project board, stage boundary', 608, 'Room 2.14', ['M-10']], [new Date(2027, 2, 31), '14:00', '16:00', 'Portfolio board, gate', 600, 'Room 3.02', ['M-4']]].forEach(function (b) {
+      var q = project(b[4]); if (q) all.push({ day: b[0], from: b[1], to: b[2], title: b[3], q: q, place: b[5], keys: b[6] });
+    });
+    return all.filter(function (m) { var ks = m.keys || mtAgenda(m.q, m.title, m.day); return ks.indexOf(key) !== -1; })
+      .sort(function (a, b) { return a.day - b.day || a.from.localeCompare(b.from); });
   }
   // ---- The options of the Filter stay quiet (16 November 2026, ADR 0039): an option that is on stays white with its grey
   // edge and only its tick is blue, the dark end of the header's blue (#1138a0); the user found the tinted blue too
@@ -1335,7 +1604,7 @@
 
   // ---- The work item pane: one click on a row of a work item list opens it on the right, a double click the page
   // and the pages of the portfolio Digital Sovereignty, such as its Logs (13 November 2026)
-  var LISTPAGE = /WorkItems|WorkPackages|OpProject(Module)?\.|PfProject\./;
+  var LISTPAGE = /WorkItems|WorkPackages|Op(Ec|Min)?Project(Module)?\.|PfProject\.|OpEcDcWorkItems|OpMinDs\w*\./;
   var KEYRE = /WorkItem\.(?:dc\.)?html\?key=([^&#]+)/;
   var pane = null, paneKey = null;
   var PCOL = { 'New': ['#e3f4ef', '#0f6b4e'], 'In development': ['#e0f4f7', '#0a6574'], 'In review': ['#e7f6e9', '#1e6b2a'], 'On hold': ['#fff1df', '#8a4b00'], 'Done': ['#eef0f3', '#3d4047'] };
@@ -1515,7 +1784,49 @@
       if (base.assignee) out.push({ at: at(1, 1), by: lead, lines: ['Assignee set to ' + base.assignee] });
       if (column(base.status) !== 'New') out.push({ at: at(3 + n % 6, 2), by: base.assignee || lead, lines: ['Status changed from New to ' + (base.status || column(base.status))] });
       if (!MIN && n % 3 === 0 && base.assignee && base.assignee !== lead) out.push({ at: at(4 + n % 6, 3), by: base.assignee, text: '@' + lead + ' I have picked this up. A first version follows this week.', id: 'seed' });
+      if (MIN) minSeeded(it2, base, lead, n, at, out);
       return out;
+    }
+    /* Activity of the ministry (16 November 2026, ADR 0039), as in OpenProject with its Git integration: Forgejo's
+       messages for the pull requests of the registry that name this work item (opened, reviewed, merged, deployed to the
+       environment of their release), commits pushed to the team's repository for the work items in a team's flow, and a
+       short exchange between the lead and the assignee about how it goes, from its status, due date and dependencies. */
+    var FJ = 'https://git.digital-affairs.example/';
+    function minSeeded(it2, base, lead, n, at, out) {
+      var D = REG.delivery || {}, prs = (D.prs || []).filter(function (x) { return x[2] === key; }), rels = D.releases || [];
+      var dvHref = 'OpMinProjectModule' + EXT + '?p=' + p.id + '&m=delivery';
+      prs.forEach(function (x, i) {
+        var d0 = 4 + (n + i) % 4, prText = [x[1], dvHref];
+        out.push({ at: at(d0, 2), by: 'Forgejo', fj: { badge: x[8] === 'Draft' ? 'Draft' : 'Opened', parts: [(x[8] === 'Draft' ? 'Draft pull request !' : 'Pull request !') + x[0] + ' ', prText, ' for ', [x[3], FJ + x[3]], ' has been opened by ', [x[5]], '.'] }, sid: 'pr' + x[0] + 'o' });
+        if (x[6] === 'Fail') out.push({ at: at(d0, 5), by: 'Forgejo', fj: { badge: 'Checks failed', parts: ['The checks of ', [x[3] + '!' + x[0], FJ + x[3] + '/pulls/' + x[0]], ' failed: the tests did not pass.'] }, sid: 'pr' + x[0] + 'c' });
+        var rv = /^(Approved|Changes asked) by (.+)$/.exec(x[7] || '');
+        if (rv) out.push({ at: at(d0 + 1, 3), by: 'Forgejo', fj: { badge: rv[1] === 'Approved' ? 'Approved' : 'Changes requested', parts: ['Pull request !' + x[0] + ' ', prText, rv[1] === 'Approved' ? ' has been approved by ' : ' needs changes, asked by ', [rv[2]], '.'] }, sid: 'pr' + x[0] + 'r' });
+        if (x[8] === 'Merged') {
+          out.push({ at: at(d0 + 1, 5), by: 'Forgejo', fj: { badge: 'Merged', parts: ['Pull request !' + x[0] + ' ', prText, ' for ', [x[3], FJ + x[3]], ' has been merged by ', [rv ? rv[2] : x[5]], '.'] }, sid: 'pr' + x[0] + 'm' });
+          var rl = rels.filter(function (r) { return r[0].indexOf(x[4]) === 0; })[0];
+          if (rl) { var env = String(rl[7] || '').split(':')[0].trim().toLowerCase(); if (env) out.push({ at: at(d0 + 2, 1), by: 'Forgejo', fj: { parts: [[x[3] + '!' + x[0], FJ + x[3] + '/pulls/' + x[0]], ' deployed to ', [env, dvHref], ' with ', [rl[0], dvHref], '.'] }, sid: 'pr' + x[0] + 'd' }); }
+        }
+      });
+      var team = /team/i.test(p.kind || '');
+      if (!prs.length && team && /User story|Task|Bug|Feature/.test(it2.type) && it2.column !== 'New' && base.assignee) {
+        var repo = mdaRepo(p), branch = key.toLowerCase() + '-' + String(base.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 4).join('-'), nc = 1 + n % 4;
+        out.push({ at: at(3 + n % 5, 4), by: 'Forgejo', fj: { badge: 'Pushed', parts: [[base.assignee], ' pushed ' + nc + (nc === 1 ? ' commit' : ' commits') + ' to ', [repo, FJ + repo], ' on the branch ', [branch, FJ + repo + '/src/branch/' + branch], ', referencing ' + key + '.'] }, sid: 'push' });
+      }
+      var a = base.assignee;
+      if (a && lead && a !== lead && it2.column !== 'Done' && (n % 2 === 0 || prs.length)) {
+        var need = deps().filter(function (d) { return d.need === key; })[0];
+        var ask = it2.due ? 'how is this going? It is due ' + it2.due + '.' : 'how is this going? A short update before the next sync would help.';
+        var big = /Goal|Key result|Epic|Capability|Feature|Deliverable/.test(it2.type), ks = children(key), kd = ks.filter(function (k2) { return (item(k2) || {}).column === 'Done'; }).length;
+        var ans = (big && ks.length && it2.column === 'In development' ? { 'In development': kd === ks.length ? 'All ' + (ks.length === 1 ? 'of it is' : ks.length + ' parts are') + ' done; what is left is closing it.' : 'Under way: ' + kd + ' of ' + ks.length + ' parts ' + (kd === 1 ? 'is' : 'are') + ' done, the next is ' + ks.filter(function (k2) { return (item(k2) || {}).column !== 'Done'; })[0] + '.' } : { 'In development': 'Under way. A first version is ready for review in about a week' + (prs.length ? ', see !' + prs[0][0] : '') + '.', 'In review': 'It is in review now; I will let you know when it is through.', 'On hold': 'On hold: ' + (need ? 'I am waiting for ' + need.from + ' ' + ((item(need.from) || {}).title || '') : 'I am waiting for a decision on the scope') + '.', 'New': 'Not started yet. I will pick it up once the current sprint is done.' })[it2.column] || 'I will come back to you on this.';
+        var dc = prs.length ? 7 + n % 4 : 5 + n % 5;
+        out.push({ at: at(dc, 1), by: lead, text: '@' + a + ' ' + ask, sid: 'c1', reactions: {} });
+        out.push({ at: at(dc, 3), by: a, text: '@' + lead + ' ' + ans, sid: 'c2', reactions: { '\uD83D\uDC4D': [lead] }, unread: lead === ME });
+        var third = [p.lead, (item(it2.parent || '') || {}).assignee].filter(function (x) { return x && x !== lead && x !== a; })[0];
+        if (n % 3 === 0 && third) out.push({ at: at(dc + 1, 2), by: lead, text: 'Thanks. fyi @' + third + ', this is one for the next ' + (/Kanban/.test(p.way || '') ? 'replenishment' : 'sync') + '.', sid: 'c3', reactions: {} });
+      }
+      // your own reactions on these are kept in this browser
+      var mem2 = seedRx()[key] || {};
+      out.forEach(function (e) { if (!e.sid || !mem2[e.sid]) return; var r = e.reactions = e.reactions || {}; Object.keys(mem2[e.sid]).forEach(function (em) { var w = (r[em] || []).filter(function (x) { return x !== ME; }); if (mem2[e.sid][em]) w.push(ME); if (w.length) r[em] = w; else delete r[em]; }); });
     }
     var SRX = KEY + '-seed-reactions';
     function seedRx() { try { return JSON.parse(localStorage.getItem(SRX) || '{}') || {}; } catch (e) { return {}; } }
@@ -1752,7 +2063,7 @@
     }
     function drawOne() {
       composer.style.display = current === 'activity' ? 'flex' : 'none';
-      var CNT = {};
+      var CNT = MIN ? { activity: journal().filter(function (e) { return e.text; }).length, files: filesOf().length, relations: relCount(), wikis: wikiHits().length, meetings: minMeetingsOf(key).length, watchers: watchers().length } : {};
       Array.prototype.forEach.call(tabs.querySelectorAll('[data-tab]'), function (b) {
         var on = b.getAttribute('data-tab') === current;
         if (MIN) {
@@ -1890,6 +2201,8 @@
       } else if (current === 'activity') {
         activity();
       } else if (current === 'files') filesTab();
+      else if (current === 'wikis') wikisTab();
+      else if (current === 'meetings') meetingsTab();
       else if (current === 'watchers') watchersTab();
       else relationsTab();
     }
@@ -1934,6 +2247,53 @@
         s2.appendChild(lineRow(ico('<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>', '#f1f3f5', '#3d4047'), f.name, size(f.size) + ' · ' + f.by + ' · ' + when(f.at), null, rm));
       });
       body.appendChild(s2);
+    }
+    // Wikis: the wiki pages that name this work item, in its project and the projects above it: pages of the registry
+    // that embed or name it, the charter's goals and first epic, the open questions and the meeting notes, and pages
+    // written in this browser that link #KEY.
+    function wikiHits() {
+      var out = [], chain = [], q = project(it.project);
+      while (q) { chain.push(q); q = q.parent ? project(q.parent) : null; }
+      chain.forEach(function (q2) {
+        var href = 'OpMinProjectModule' + EXT + '?p=' + q2.id + '&m=wiki';
+        var deep = itemsOf(q2.id, true), pages = [];
+        if (q2.wiki && q2.wiki.length) q2.wiki.forEach(function (w) { if (w[1].some(function (b) { return (b[0] === 'wi' && b[1] === key) || JSON.stringify(b).indexOf(key) !== -1 && new RegExp('\\b' + key.replace('.', '\\.') + '\\b').test(JSON.stringify(b)); })) pages.push(w[0]); });
+        else {
+          var goals = deep.filter(function (x) { return x.type === 'Goal' || x.type === 'Key result'; }), epics = deep.filter(function (x) { return /Epic|Capability|Deliverable|Feature/.test(x.type); }).slice(0, 4);
+          var open = deep.filter(function (x) { return /Risk|Issue|Decision/.test(x.type) && x.column !== 'Done'; }).slice(0, 3);
+          var charter = (goals.length ? goals : epics).slice(0, 5).concat(epics.slice(0, 1)).concat(open);
+          if (charter.some(function (x) { return x.key === key; })) pages.push(/Portfolio/.test(q2.kind) ? 'Portfolio charter' : 'Project charter');
+        }
+        var open2 = deep.filter(function (x) { return /Risk|Issue|Decision/.test(x.type) && x.column !== 'Done'; }).slice(0, 3);
+        if (open2.some(function (x) { return x.key === key; })) pages.push('Meeting notes');
+        try { var st = JSON.parse(localStorage.getItem('op-min-wiki-' + q2.id) || '{}') || {}; Object.keys(st).forEach(function (t) { if (new RegExp('#' + key.replace('.', '\\.') + '\\b').test(JSON.stringify(st[t]))) pages.push((st[t] && st[t].title) || t); }); } catch (e) {}
+        pages.filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (t) { out.push({ title: t, q: q2, href: href }); });
+      });
+      return out;
+    }
+    function wikisTab() {
+      var l = wikiHits();
+      if (!l.length) { body.appendChild(empty('No wiki page names ' + key + ' yet. Link it from a wiki page with #' + key + '.')); return; }
+      var s2 = section('Wiki pages (' + l.length + ')', []);
+      l.forEach(function (w) { var ic2 = h('span', 'flex:none;display:inline-flex'); ic2.innerHTML = pmIcon(w.q, 28) || ''; s2.appendChild(lineRow(ic2, w.title, 'Wiki of ' + w.q.name, w.href)); });
+      body.appendChild(s2);
+    }
+    // Meetings: the meetings with this work item on their agenda, by the same rules as Meetings of its project.
+    function meetingsTab() {
+      var l = minMeetingsOf(key), TD = new Date(2026, 10, 12);
+      if (!l.length) { body.appendChild(empty(key + ' is not on the agenda of a meeting in the coming weeks.')); return; }
+      var MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      [['Upcoming', l.filter(function (m) { return m.day >= TD; })], ['Past', l.filter(function (m) { return m.day < TD; }).reverse()]].forEach(function (g) {
+        if (!g[1].length) return;
+        var s2 = section(g[0] + ' (' + g[1].length + ')', []);
+        g[1].forEach(function (m) {
+          var d = h('span', 'flex:none;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:44px;border-radius:8px;background:#eaf0f7;color:#234a78;line-height:1.1');
+          d.appendChild(h('span', 'font-size:11px;font-weight:700;text-transform:uppercase', MO[m.day.getMonth()])); d.appendChild(h('span', 'font-size:17px;font-weight:700', String(m.day.getDate())));
+          var pi = h('span', 'flex:none;display:inline-flex'); pi.innerHTML = pmIcon(m.q, 20) || '';
+          s2.appendChild(lineRow(d, m.title, WD[m.day.getDay()] + ' ' + m.from + ' to ' + m.to + ' · ' + m.place + ' · ' + m.q.name, 'OpMinProjectModule' + EXT + '?p=' + m.q.id + '&m=meetings', pi));
+        });
+        body.appendChild(s2);
+      });
     }
     // Watchers: who gets the changes, the assignee and the accountable first, and you when you watch it.
     function watching() { var c = item(key); return c.watch !== undefined ? !!c.watch : (REG.watching || []).indexOf(key) !== -1; }
@@ -2108,7 +2468,7 @@
       pane.appendChild(top); pane.appendChild(cols);
       // no Overview tab, the left side is the Overview; the full-page mark goes back to the list and × is not needed
       var ovt = tabs.querySelector('[data-tab="overview"]'); if (ovt) ovt.style.display = 'none';
-      full.href = page('OpAllWorkItems'); full.title = 'Back to the list'; full.setAttribute('aria-label', full.title);
+      full.href = 'OpMinWorkItems' + EXT; full.title = 'Back to the list'; full.setAttribute('aria-label', full.title);
       full.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
       x.style.display = 'none';
     }
@@ -2733,8 +3093,8 @@
     // Favourite pages (13 November 2026, ADR 0039), on the ministry: the star in the top bar has Add current page to
     // favourites (or Remove, when it is one); the pages you added follow the projects, each a link with its project.
     var PKEY = KEY + '-favpages';
-    // the first time, no pages: the ministry's seed pages are gone with its boards
-    var SEEDP = [];
+    // the first time, the pages the portfolio manager keeps at hand
+    var SEEDP = [{ href: 'OpMinDs.html', title: 'Digital Sovereignty', sub: 'Portfolio' }, { href: 'OpMinDsBoards.html', title: 'Boards', sub: 'Digital Sovereignty' }, { href: 'OpMinProject606.html', title: 'Migration program', sub: 'Release train' }, { href: 'OpMinProjectModule.html?p=600&m=meetings', title: 'Meetings', sub: 'Digital Sovereignty' }];
     function pages() { var v = null; try { v = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) {} if (Array.isArray(v)) return v; keepPages(SEEDP); return SEEDP.slice(); }
     function keepPages(l) { try { localStorage.setItem(PKEY, JSON.stringify(l)); } catch (e) {} }
     function hereHref() { return location.pathname.split('/').pop() + location.search; }
@@ -3148,7 +3508,7 @@
     var MAIN = { cards: 'items', cols: 'status', rows: 'project', filters: {} };
     // The board of an agile project of the ministry (15 November 2026): no swimlanes at first, and a Sprint board in
     // Saved for a project that works in sprints, with the work items of the sprint it is in.
-    function boardProject() { return null; }
+    function boardProject() { var id = MIN && /OpMinProjectBoard\./.test(location.pathname) ? new URLSearchParams(location.search).get('p') : null; return id ? project(id) : null; }
     function agileBoard() { var q = boardProject(); return !!q && !(/Waterfall|PRINCE2|PM²/.test(q.way || '') && !/Agile/.test(q.way || '')) && !/Simple/.test(q.kind || ''); }
     function runningSprint() { var q = boardProject(); return q && !q.cadence ? ((q.sprints || []).filter(function (x) { return x[3] === 'Running' && x[1]; })[0] || null) : null; }
     if (agileBoard()) MAIN.rows = 'none';
@@ -4384,6 +4744,607 @@
   // ---- The ministry's Finances (15 November 2026, ADR 0039): every project row has its project's icon before its name,
   // and the columns of its tables move: grab a column head and drop it left or right of another. Columns under one
   // shared cell, such as ID, project and fund under a phase row, move among themselves. Kept in this browser; a click
+  // on a head still sorts.
+  (function () {
+    if (!MIN || !/OpMinFinances\./.test(location.pathname)) return;
+    function icons() {
+      if (!window.OPT || !OPT.pmIcon) return;
+      Array.prototype.forEach.call(document.querySelectorAll('main tbody tr'), function (tr) {
+        if (tr.__icon) return; var a = tr.querySelector('td a[href*="?p="]'); if (!a) return;
+        var m = /[?&]p=(\d+)/.exec(a.getAttribute('href')), q = m && project(m[1]); if (!q) return;
+        var name = Array.prototype.filter.call(tr.querySelectorAll('td a[href*="?p="]'), function (x) { return !/^#\d+$/.test(x.textContent.trim()); })[0]; if (!name) return;
+        var box = name.closest('td'), inner = box.firstElementChild; if (!inner) return;
+        var w = document.createElement('span'); w.innerHTML = OPT.pmIcon(q, 28);
+        var row = document.createElement('span'); row.style.cssText = 'display:flex;align-items:center;gap:10px;min-width:0';
+        box.insertBefore(row, inner); row.appendChild(w.firstChild); row.appendChild(inner); tr.__icon = true;
+      });
+    }
+    function cellAt(tr, col) { var c = 0; for (var i = 0; i < tr.cells.length; i++) { var n = tr.cells[i].colSpan || 1; if (col < c + n) return tr.cells[i]; c += n; } return null; }
+    // move column a before column b (or after, if after): every row moves its own cell; a row where both lie under one
+    // shared cell stays as it is; a move that would split a shared cell is not made
+    function canMove(t, a, b) { return Array.prototype.every.call(t.rows, function (tr) { var ca = cellAt(tr, a), cb = cellAt(tr, b); return !ca || !cb || ca === cb || (ca.colSpan === 1 && cb.colSpan === 1); }); }
+    function move(t, a, b, after) {
+      Array.prototype.forEach.call(t.rows, function (tr) { var ca = cellAt(tr, a), cb = cellAt(tr, b); if (!ca || !cb || ca === cb) return; tr.insertBefore(ca, after ? cb.nextSibling : cb); });
+    }
+    function key(t) { return 'op-min-fin-cols-' + Array.prototype.indexOf.call(document.querySelectorAll('main table'), t); }
+    function heads(t) { return Array.prototype.slice.call(t.tHead ? t.tHead.rows[0].cells : []); }
+    function save(t) { try { localStorage.setItem(key(t), JSON.stringify(heads(t).map(function (h) { return +h.getAttribute('data-col0'); }))); } catch (e) {} }
+    function restore(t) {
+      var want = null; try { want = JSON.parse(localStorage.getItem(key(t)) || 'null'); } catch (e) {}
+      if (!Array.isArray(want)) return;
+      want.forEach(function (orig, pos) {
+        var hs = heads(t), cur = hs.map(function (h) { return +h.getAttribute('data-col0'); }).indexOf(orig);
+        if (cur === -1 || cur === pos) return; if (canMove(t, cur, pos)) move(t, cur, pos, false);
+      });
+    }
+    var drag = null, line = null, swallow = 0;
+    function wire(t) {
+      if (t.__cols || !t.tHead) return; t.__cols = true;
+      heads(t).forEach(function (h, i) { h.setAttribute('data-col0', String(i)); h.style.cursor = 'grab'; if (!h.title) h.title = 'Drag to move the column; click to sort'; });
+      restore(t);
+      t.tHead.addEventListener('pointerdown', function (e) {
+        var h = e.target.closest('th'); if (!h || e.button || (e.target.closest && e.target.closest('.op-rs-h, button, a'))) return;
+        drag = { t: t, h: h, x: e.clientX, moved: false };
+      });
+      t.tHead.addEventListener('click', function (e) { if (Date.now() < swallow) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    }
+    document.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (!drag.moved) { if (Math.abs(e.clientX - drag.x) < 6) return; drag.moved = true; drag.h.style.opacity = '.5'; document.body.style.cursor = 'grabbing'; }
+      var hs = heads(drag.t), a = hs.indexOf(drag.h), over = null, after = false;
+      hs.forEach(function (h) { var r = h.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX < r.right) { over = h; after = e.clientX > r.left + r.width / 2; } });
+      if (!line) { line = document.createElement('div'); line.style.cssText = 'position:fixed;width:3px;border-radius:2px;background:#1b4cc2;z-index:50;pointer-events:none'; document.body.appendChild(line); }
+      var b = over ? hs.indexOf(over) : -1, ok = over && over !== drag.h && canMove(drag.t, a, b);
+      drag.to = ok ? [b, after] : null;
+      if (ok) { var r = over.getBoundingClientRect(), tr = drag.t.getBoundingClientRect(); line.style.display = 'block'; line.style.left = ((after ? r.right : r.left) - 1) + 'px'; line.style.top = tr.top + 'px'; line.style.height = Math.min(tr.height, window.innerHeight - tr.top) + 'px'; }
+      else line.style.display = 'none';
+    });
+    document.addEventListener('pointerup', function () {
+      if (!drag) return; var d = drag; drag = null; if (line) line.style.display = 'none'; document.body.style.cursor = '';
+      if (!d.moved) return; d.h.style.opacity = ''; swallow = Date.now() + 300;
+      if (d.to) { move(d.t, heads(d.t).indexOf(d.h), d.to[0], d.to[1]); save(d.t); }
+    });
+    function all() { icons(); Array.prototype.forEach.call(document.querySelectorAll('main table'), wire); }
+    function start() { if (!window.OPT) return setTimeout(start, 60); all(); new MutationObserver(function () { all(); }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+
+  // ---- The widgets of a ministry project's page (16 November 2026, ADR 0039): every widget of Add widget draws from
+  // the project's own data, the registry and what the other pages work out the same way: the sprints and story points
+  // of Backlogs and Sprints, the Scrum events of Meetings, the hours of Hours and the bookings of Budgets. A widget
+  // with nothing to show says so; nothing is made up.
+  (function () {
+    if (!MIN || !/OpMinProject(\d+|Page)\./.test(location.pathname)) return;
+    var mm = /OpMinProject(\d+)\./.exec(location.pathname), PID = mm ? mm[1] : new URLSearchParams(location.search).get('p');
+    var TD = new Date(2026, 10, 12), MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    function E(tag, css, kids) { var e = document.createElement(tag); if (css) e.style.cssText = css; (kids || []).forEach(function (k) { if (k !== null && k !== undefined && k !== false) e.appendChild(typeof k === 'string' || typeof k === 'number' ? document.createTextNode(String(k)) : k); }); return e; }
+    function hsh(t) { var n = 7; for (var i = 0; i < t.length; i++) n = (n * 31 + t.charCodeAt(i)) % 9973; return n; }
+    function pts(k) { return [1, 2, 3, 5, 8][hsh(k) % 5]; }
+    function md(s) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+    function due(s) { s = String(s || ''); var d = md(s); if (d) return d; var m = /^(\d{1,2}) ([A-Z][a-z]{2})(?: (\d{4}))?$/.exec(s); if (m && MO.indexOf(m[2]) !== -1) return new Date(m[3] ? +m[3] : (MO.indexOf(m[2]) < 6 ? 2027 : 2026), MO.indexOf(m[2]), +m[1]); m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(s); if (m && MO.indexOf(m[1]) !== -1) return new Date(+m[2], MO.indexOf(m[1]) + 1, 0); return null; }
+    function fmt(d, wd) { return d ? (wd ? WD[d.getDay()] + ' ' : '') + d.getDate() + ' ' + MO[d.getMonth()] + (d.getFullYear() !== 2026 ? ' ' + d.getFullYear() : '') : '–'; }
+    function ext() { return location.pathname.indexOf('.dc.html') !== -1 ? '.dc.html' : '.html'; }
+    function mod(m) { return 'OpMinProjectModule' + ext() + '?p=' + PID + '&m=' + m; }
+    var DOT = { 'New': '#7bf4cc', 'In development': '#21c8de', 'In review': '#8ff09c', 'On hold': '#ff9d2e', 'Done': '#adb5bd' };
+    var TYPEC = { Epic: '#005b77', Feature: '#538b28', 'User story': '#1a67a3', Task: '#08a5df', Bug: '#ab0000', Milestone: '#2f9e44', Deliverable: '#c98a12', Risk: '#b5700b', Issue: '#cc0000', 'Service request': '#1d6f7a', 'Change request': '#6b3fa0', Decision: '#3d4047' };
+    function key(k) { return E('a', 'flex:none;font-weight:700;color:#3669a5;text-decoration:none;min-width:44px', [k]); }
+    function link(k) { var a = key(k); a.href = itemHref(k); a.setAttribute('data-no-link', ''); return a; }
+    function status(c) { return E('span', 'display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px', [E('span', 'width:8px;height:8px;border-radius:50%;background:' + (DOT[c] || DOT.New)), c]); }
+    function row(kids, css) { return E('div', 'display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #f1f2f4;font-size:14px;min-width:0' + (css || ''), kids); }
+    function title(t) { return E('span', 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [t]); }
+    function muted(t) { return E('p', 'margin:0;font-size:13px;color:#5e6168;line-height:1.5', [t]); }
+    function more() { return null; }
+    function itemRow(it, right) { return row([link(it.key), title(it.title), right === undefined ? status(it.column) : right]); }
+    function ini(n) { return n.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); }
+    function avatar(n) { return E('span', 'flex:none;width:26px;height:26px;border-radius:13px;background:#eaf0f7;color:#234a78;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700', [ini(n)]); }
+
+    var q = project(PID); if (!q) return;
+    var deepItems = function () { return itemsOf(PID, true); }, own = function () { return itemsOf(PID, false); };
+    var openOwn = function () { return own().filter(function (it) { return it.column !== 'Done'; }); };
+    var run = function () { return (q.sprints || []).filter(function (s) { return s[3] === 'Running' && s[1]; })[0] || null; };
+    function inRun() { var r = run(); return r ? own().filter(function (it) { return it.sprint === r[0] && /^(User story|Task|Bug)$/.test(it.type); }) : []; }
+    function sum(l) { return l.reduce(function (a, it) { return a + pts(it.key); }, 0); }
+    function wdays(a, b) { var n = 0; for (var d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) if (d.getDay() % 6) n++; return n; }
+    function pplOf(items) { var o = {}; items.forEach(function (it) { if (it.assignee && /^[A-ZÀ-Ž][^ ]+ (?:(?:de|van|von|der|den|la|le) )*[A-ZÀ-Ž]/.test(it.assignee) && it.assignee.length < 30) (o[it.assignee] = o[it.assignee] || []).push(it); }); return o; }
+    var NS = 'http://www.w3.org/2000/svg';
+    function S(tag, a, kids) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
+    function T(text) { var t = S('title'); t.textContent = text; return t; }
+    function txt(x, y, s, anchor) { var t = S('text', { x: x, y: y, 'font-size': 11, fill: '#5e6168', 'text-anchor': anchor || 'middle' }); t.textContent = s; return t; }
+
+    // the Scrum events of a team, as Meetings has them: refinement weekly at the team's own slot, review and
+    // retrospective on the last day of a sprint, planning on its first
+    function events(n) {
+      var out = [], r = run(); if (!/team/i.test(q.kind || '')) return out;
+      var kanban = /Kanban/.test(q.way || ''), SLOT = [[3, '09:30'], [3, '11:30'], [2, '10:00'], [4, '10:00'], [2, '13:30'], [4, '13:30'], [3, '14:00'], [2, '15:30']];
+      var TEAMS = Object.keys(REG.projects).filter(function (id) { return /team/i.test(REG.projects[id].kind || ''); }).sort(function (a, b) { return a - b; });
+      var sl = SLOT[TEAMS.indexOf(String(q.id)) % SLOT.length] || SLOT[0], len = kanban ? 45 : 60;
+      var end = function (t, mins) { var a = +t.slice(0, 2) * 60 + +t.slice(3) + mins; return ('0' + Math.floor(a / 60)).slice(-2) + ':' + ('0' + a % 60).slice(-2); };
+      for (var d = new Date(TD); out.length < 40 && d < new Date(2027, 0, 31); d.setDate(d.getDate() + 1)) {
+        if (d.getDay() === sl[0]) out.push([new Date(d), sl[1], end(sl[1], len), kanban ? 'Replenishment' : 'Backlog refinement', 'Video call']);
+      }
+      (q.sprints || []).forEach(function (s) {
+        var a = md(s[1]), e = md(s[2]); if (!a || s[3] === 'Closed') return;
+        if (s[3] !== 'Running') out.push([a, '09:30', '11:00', 'Sprint planning, ' + s[0], 'Room 1.08']);
+        out.push([e, '14:00', '15:00', 'Sprint review, ' + s[0], 'Video call']); out.push([e, '15:30', '16:30', 'Retrospective, ' + s[0], 'Room 1.08']);
+      });
+      return out.filter(function (x) { return x[0] >= TD; }).sort(function (a, b) { return a[0] - b[0] || a[1].localeCompare(b[1]); }).slice(0, n || 5);
+    }
+    // the work a meeting takes, as its agenda on Meetings: refinement the stories, features and bugs due next
+    function agenda(ev) {
+      var re = /refinement/i.test(ev[3]) ? /^(User story|Feature|Bug)$/ : /planning/i.test(ev[3]) ? /^(User story|Bug|Task)$/ : /review/i.test(ev[3]) ? /^(User story|Feature|Bug|Task)$/ : /Replenishment/.test(ev[3]) ? /^(Task|Service request|Deliverable)$/ : null;
+      if (!re) return [];
+      return own().filter(function (it) { return re.test(it.type) && it.column !== 'Done' && due(it.due); }).map(function (it) { var dd = (due(it.due) - ev[0]) / 864e5; return { it: it, s: /review/i.test(ev[3]) ? Math.abs(dd) : dd >= -3 ? dd : 400 - dd }; }).sort(function (a, b) { return a.s - b.s; }).slice(0, 3).map(function (x) { return x.it.key; });
+    }
+    function burnSvg(items, a, e, upto) {
+      var days = wdays(a, e), total = sum(items), left = [], W = 340, H = 150, L = 26, R = 8, Tp = 10, B = 20, max = Math.max(1, total);
+      for (var d = 1; d <= upto; d++) { var dd = new Date(a), k = 0; while (k < d - 1) { dd.setDate(dd.getDate() + 1); if (dd.getDay() % 6) k++; } left.push(total - items.filter(function (it) { var du = due(it.due); return it.column === 'Done' && du && du <= dd; }).reduce(function (s, it) { return s + pts(it.key); }, 0)); }
+      var x = function (i) { return L + (i - 1) / (days - 1) * (W - L - R); }, y = function (v) { return Tp + (1 - v / max) * (H - Tp - B); };
+      var s = S('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Burndown: ' + left[left.length - 1] + ' of ' + total + ' points left on day ' + upto, style: "display:block;font-family:'Fira Sans',sans-serif" });
+      [0, max].forEach(function (v) { s.appendChild(S('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: '#eef0f3' })); s.appendChild(txt(L - 5, y(v) + 4, v, 'end')); });
+      s.appendChild(txt(x(1), H - 5, 'day 1')); s.appendChild(txt(x(days), H - 5, 'day ' + days));
+      s.appendChild(S('line', { x1: x(1), y1: y(total), x2: x(days), y2: y(0), stroke: '#9aa0a8', 'stroke-dasharray': '4 4' }, [T('Ideal')]));
+      s.appendChild(S('polyline', { points: left.map(function (v, i) { return x(i + 1) + ',' + y(v); }).join(' '), fill: 'none', stroke: '#3669a5', 'stroke-width': 2.5 }));
+      left.forEach(function (v, i) { s.appendChild(S('circle', { cx: x(i + 1), cy: y(v), r: 3.5, fill: '#3669a5' }, [T('Day ' + (i + 1) + ': ' + v + ' points left')])); });
+      return [s, left[left.length - 1], total, Math.round(total - total * (upto - 1) / (days - 1)), days];
+    }
+
+    // A chart is drawn at the widget's own width in pixels, 11 to 12 px text and a fixed height, and again when the
+    // widget is resized (16 November 2026): it no longer grows with the card.
+    function chart(height, drawFn) {
+      var box = E('div', 'position:relative;width:100%;height:' + height + 'px'), last = 0;
+      function go() { var w = Math.round(box.clientWidth); if (!w || w === last) return; last = w; box.innerHTML = ''; box.appendChild(drawFn(w, height)); }
+      setTimeout(go, 0); if (window.ResizeObserver) new ResizeObserver(go).observe(box);
+      return box;
+    }
+    function legend(list) { return E('div', 'display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:#3d4047', list.map(function (l) { return E('span', 'display:inline-flex;align-items:center;gap:6px', [E('span', l[1]), l[0]]); })); }
+    function lineFacts(list) { return E('div', 'display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:#3d4047', list.map(function (x) { return E('span', '', [E('span', 'color:#5e6168', [x[0] + ' ']), E('span', 'font-weight:600;color:' + (x[2] || '#1b1c1d'), [x[1]])]); })); }
+    function pillS(t, bg, ink) { return E('span', 'display:inline-flex;align-items:center;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:700;background:' + bg + ';color:' + ink, [t]); }
+    function burnData() {
+      var r = run(); if (!r) return null;
+      var a = md(r[1]), e = md(r[2]), its = inRun(), days = wdays(a, e), day = Math.min(wdays(a, TD), days), total = sum(its), left = [];
+      for (var d = 1; d <= day; d++) { var dd = new Date(a), k = 0; while (k < d - 1) { dd.setDate(dd.getDate() + 1); if (dd.getDay() % 6) k++; } left.push(total - its.filter(function (it) { var du = due(it.due); return it.column === 'Done' && du && du <= dd; }).reduce(function (s2, it) { return s2 + pts(it.key); }, 0)); }
+      var ideal = Math.round(total - total * (day - 1) / (days - 1));
+      return { r: r, a: a, e: e, days: days, day: day, total: total, left: left, ideal: ideal };
+    }
+    var DAYN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MOF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    function dayHead(d) { var diff = Math.round((d - TD) / 864e5); return (diff === 0 ? 'Today, ' : diff === 1 ? 'Tomorrow, ' : '') + DAYN[d.getDay()] + ' ' + d.getDate() + ' ' + MOF[d.getMonth()]; }
+    function rhythm(e) { return /refinement|Replenishment/i.test(e[3]) ? '↻ Weekly' : '↻ Every 2 weeks'; }
+    // Meetings in a widget (16 November 2026): one compact row each, a date tile, the title, and one line with the
+    // time, the place and the work items on the agenda; Join only for a video call today. Meetings has the rest.
+    function meetingList(n) {
+      var ev = events(n); if (!ev.length) return [muted(q.name + ' has no meetings planned.')];
+      return ev.map(function (e, i) {
+        var today = e[0].toDateString() === TD.toDateString(), ag = agenda(e);
+        var tile = E('span', 'flex:none;width:40px;display:flex;flex-direction:column;align-items:center;padding:3px 0;border-radius:6px;line-height:1.15;background:' + (today ? '#eaf0f7' : '#f5f6f8') + ';color:' + (today ? '#234a78' : '#3d4047'), [E('span', 'font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase', [today ? 'Today' : WD[e[0].getDay()]]), E('span', 'font-size:15px;font-weight:600', [String(e[0].getDate())])]);
+        var t = E('a', 'font-size:14px;font-weight:600;color:#1b1c1d;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [e[3]]); t.href = mod('meetings');
+        var meta = E('span', 'font-size:12px;color:#5e6168;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [e[1] + '–' + e[2] + ' · ' + e[4]].concat(ag.length ? [' · '].concat(ag.map(function (k, j) { var a = link(k); a.style.fontSize = '12px'; a.textContent = k; return j ? [', ', a] : [a]; }).reduce(function (x, y) { return x.concat(y); }, [])) : []));
+        var kids = [tile, E('span', 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px', [t, meta])];
+        if (today && e[4] === 'Video call') { var j = E('a', "flex:none;display:inline-flex;align-items:center;height:26px;padding:0 10px;border:1px solid #828a95;border-radius:6px;font:600 12px 'Fira Sans',sans-serif;color:#1b1c1d;text-decoration:none", ['Join']); j.href = mod('meetings'); kids.push(j); }
+        return E('div', 'display:flex;align-items:center;gap:10px;padding:7px 0;min-width:0' + (i ? ';border-top:1px solid #f1f2f4' : ''), kids);
+      });
+    }
+    // the meetings of a working week as on the Calendar of Meetings: a column per day, each meeting at its time
+    var WK = 0;
+    function meetingWeek() {
+      var mon = new Date(TD); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7) + WK * 7);
+      var days = [0, 1, 2, 3, 4].map(function (i) { var d = new Date(mon); d.setDate(d.getDate() + i); return d; }), fri = days[4];
+      var ev = events(40).filter(function (e) { return e[0] >= days[0] && e[0] <= new Date(fri.getFullYear(), fri.getMonth(), fri.getDate(), 23); });
+      var wrap = E('div', 'display:flex;flex-direction:column;gap:8px');
+      var nav = function (lab, d) { var b = E('button', "width:30px;height:30px;border:1px solid #d6d9de;border-radius:8px;background:#ffffff;font:700 15px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer", [lab]); b.type = 'button'; b.setAttribute('aria-label', d < 0 ? 'Week before' : 'Next week'); b.addEventListener('click', function () { WK += d; var body = wrap.parentNode; if (body) draw(body); }); return b; };
+      wrap.appendChild(E('div', 'display:flex;align-items:center;gap:8px', [nav('‹', -1), nav('›', 1), E('span', 'font-size:14px;font-weight:600', [days[0].getDate() + ' ' + (days[0].getMonth() !== fri.getMonth() ? MO[days[0].getMonth()] + ' ' : '') + 'to ' + fri.getDate() + ' ' + MO[fri.getMonth()]]), E('span', 'margin-left:auto;font-size:12px;color:#5e6168', [ev.length + (ev.length === 1 ? ' meeting' : ' meetings')])]));
+      var HOURS = [9, 10, 11, 12, 13, 14, 15, 16], PX = 22, top = 9;
+      var grid = E('div', 'display:grid;grid-template-columns:36px repeat(5,minmax(0,1fr));border:1px solid #e4e6ea;border-radius:8px;overflow:hidden;background:#ffffff');
+      grid.appendChild(E('span', 'background:#fafbfc;border-bottom:1px solid #eef0f3'));
+      days.forEach(function (d) { var today = d.toDateString() === TD.toDateString(); grid.appendChild(E('span', 'padding:6px 4px;text-align:center;font-size:12px;background:' + (today ? '#eaf0f7' : '#fafbfc') + ';border-bottom:1px solid #eef0f3;border-left:1px solid #eef0f3;color:' + (today ? '#234a78' : '#3d4047') + ';font-weight:' + (today ? 700 : 400), [WD[d.getDay()] + ' ' + d.getDate()])); });
+      var times = E('div', 'position:relative;height:' + (HOURS.length * PX) + 'px'); HOURS.forEach(function (hh, i) { times.appendChild(E('span', 'position:absolute;right:4px;top:' + (i * PX - 1) + 'px;font-size:10px;color:#5e6168', [hh + ':00'])); }); grid.appendChild(times);
+      days.forEach(function (d) {
+        var col = E('div', 'position:relative;height:' + (HOURS.length * PX) + 'px;border-left:1px solid #eef0f3;background:repeating-linear-gradient(to bottom,transparent 0 ' + (PX - 1) + 'px,#f1f2f4 ' + (PX - 1) + 'px ' + PX + 'px)' + (d.toDateString() === TD.toDateString() ? ';background-color:#f8fafd' : ''));
+        ev.filter(function (e) { return e[0].toDateString() === d.toDateString(); }).forEach(function (e) {
+          var f = +e[1].slice(0, 2) + +e[1].slice(3) / 60, t = +e[2].slice(0, 2) + +e[2].slice(3) / 60, col2 = /review/i.test(e[3]) ? '#2f9e44' : /Retrospective/.test(e[3]) ? '#6b3fa0' : /planning/i.test(e[3]) ? '#c98a12' : '#3669a5';
+          var a = E('a', 'position:absolute;left:3px;right:3px;top:' + ((f - top) * PX + 1) + 'px;height:' + Math.max(18, (t - f) * PX - 2) + 'px;box-sizing:border-box;padding:2px 5px;border-radius:5px;background:#f1f4f8;border-left:3px solid ' + col2 + ';font-size:11px;line-height:1.25;color:#1b1c1d;text-decoration:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:1', [E('strong', 'font-weight:700', [e[1] + ' ']), e[3].replace(/, Sprint \d+/, '')]);
+          a.href = mod('meetings'); a.title = e[1] + ' to ' + e[2] + ' · ' + e[3] + ' · ' + e[4] + (agenda(e).length ? ' · ' + agenda(e).join(', ') : ''); col.appendChild(a);
+        });
+        if (d.toDateString() === TD.toDateString()) col.insertBefore(E('span', 'position:absolute;left:0;right:0;top:' + ((10.5 - top) * PX) + 'px;border-top:2px solid #cc0000'), col.firstChild);
+        grid.appendChild(col);
+      });
+      wrap.appendChild(grid);
+      wrap.appendChild(legend([['Refinement', 'width:10px;height:10px;border-radius:2px;background:#3669a5;display:inline-block'], ['Review', 'width:10px;height:10px;border-radius:2px;background:#2f9e44;display:inline-block'], ['Retrospective', 'width:10px;height:10px;border-radius:2px;background:#6b3fa0;display:inline-block'], ['Planning', 'width:10px;height:10px;border-radius:2px;background:#c98a12;display:inline-block']]));
+      return [wrap];
+    }
+    // A text of your own (16 November 2026), as Custom text on Home: a click writes it in place with the toolbar of
+    // OpenProject's text fields, Save keeps it in this browser for this project; empty, it says what it is for.
+    var ETOOLS = [['bold', 'Bold', '<b style="font:700 15px Fira Sans,sans-serif">B</b>'], ['italic', 'Italic', '<i style="font:italic 400 15px Georgia,serif">I</i>'],
+      ['link', 'Link', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>'],
+      ['insertUnorderedList', 'Bulleted list', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>'],
+      ['insertOrderedList', 'Numbered list', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 6h11M10 12h11M10 18h11M4 4v4M3 18h3l-3 3h3M3 11h2.5l-2.5 3h3"/></svg>']];
+    function textWidget() {
+      var KEY = 'op-ptext-' + PID, html = null, editing = false, tools = null, acts = null; try { html = localStorage.getItem(KEY); } catch (e) {}
+      var wrap = E('div', 'display:flex;flex-direction:column'), body = E('div', 'font-size:14px;line-height:1.55;min-height:24px;cursor:text;border-radius:4px;overflow-wrap:anywhere');
+      body.title = 'Click to edit';
+      function show() { body.innerHTML = html || ''; if (!html) body.appendChild(E('span', 'color:#5e6168', ['A text of your own for everyone who opens ' + q.name + ', a welcome or the team\u2019s agreements. Click to write it.'])); }
+      function stop() { editing = false; body.contentEditable = 'false'; body.style.border = ''; body.style.padding = ''; body.style.minHeight = '24px'; body.style.borderRadius = '4px'; if (tools) tools.remove(); if (acts) acts.remove(); tools = acts = null; show(); refit(wrap); }
+      function btn(t, css, fn) { var b = E('button', css, [t]); b.type = 'button'; b.addEventListener('click', fn); return b; }
+      function start() {
+        if (editing) return; editing = true; if (!html) body.innerHTML = '';
+        body.contentEditable = 'true'; body.style.cssText += ';border:1px solid #3669a5;border-radius:0 0 6px 6px;padding:10px 12px;outline:none;min-height:96px';
+        tools = E('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:4px 6px;border:1px solid #c9ccd1;border-bottom:0;border-radius:6px 6px 0 0;background:#ffffff');
+        tools.setAttribute('role', 'toolbar'); tools.setAttribute('aria-label', 'Text formatting');
+        ETOOLS.forEach(function (t) {
+          var b = E('button', 'width:32px;height:32px;border:0;border-radius:4px;background:transparent;color:#1b1c1d;display:inline-flex;align-items:center;justify-content:center;cursor:pointer'); b.type = 'button'; b.title = t[1]; b.setAttribute('aria-label', t[1]); b.innerHTML = t[2];
+          b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+          b.addEventListener('click', function () { body.focus(); if (t[0] === 'link') { var u = window.prompt('Link to', 'https://'); if (u) document.execCommand('createLink', false, u); } else document.execCommand(t[0], false, null); });
+          tools.appendChild(b);
+        });
+        var bc = "height:34px;padding:0 14px;border-radius:6px;font:400 14px 'Fira Sans',sans-serif;cursor:pointer;";
+        acts = E('div', 'display:flex;justify-content:flex-end;gap:8px;padding-top:10px', [
+          btn('Cancel', bc + 'border:1px solid #c9ccd1;background:#f5f6f8;color:#1b1c1d', stop),
+          btn('Save', bc + 'border:1px solid #1e7a34;background:#1f883d;color:#ffffff;font-weight:600', function () { html = body.textContent.trim() ? body.innerHTML : null; try { if (html) localStorage.setItem(KEY, html); else localStorage.removeItem(KEY); } catch (e) {} stop(); })]);
+        wrap.insertBefore(tools, body); wrap.appendChild(acts); body.focus(); refit(wrap);
+      }
+      body.addEventListener('click', function (e) { if (!editing && e.target.closest('a')) return; if (!editing) { e.preventDefault(); start(); } else if (e.target.closest('a')) e.preventDefault(); });
+      wrap.addEventListener('keydown', function (e) { if (e.key === 'Escape' && editing) stop(); });
+      show(); wrap.appendChild(body);
+      return [wrap];
+    }
+    // Delivery widgets (16 November 2026, ADR 0039): what the project's Delivery page shows, small. The ministry's
+    // releases, pull requests, pipelines and test plans come from its registry, as on the global Delivery page.
+    var DVST = { Released: ['#e8e6f6', '#4a3f8f'], Ready: ['#e7f3ea', '#1e6b2a'], 'At risk': ['#fff4de', '#7a4f00'], 'Not ready': ['#fcedec', '#a30000'], Planned: ['#f0f1f3', '#3d4047'],
+      Merged: ['#e8e6f6', '#4a3f8f'], Open: ['#e7f3ea', '#1e6b2a'], 'Changes asked': ['#fcedec', '#a30000'], Draft: ['#f0f1f3', '#3d4047'],
+      Failed: ['#fcedec', '#a30000'], Running: ['#fff4de', '#7a4f00'], Waiting: ['#eaf0f7', '#234a78'], Passed: ['#e7f3ea', '#1e6b2a'], Failing: ['#fcedec', '#a30000'], 'In progress': ['#fff4de', '#7a4f00'], 'Not started': ['#f0f1f3', '#3d4047'] };
+    function dvPill(t) { var c = DVST[t] || DVST.Planned; return pillS(t, c[0], c[1]); }
+    function dvDot(st) { var c = /fail/i.test(st) ? '#ab0000' : /Healthy|pass/i.test(st) ? '#2f9e44' : /Running|Rehearsal|Waiting/.test(st) ? '#c98a12' : '#adb5bd'; return E('span', 'flex:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px', [E('span', 'width:8px;height:8px;border-radius:50%;background:' + c), st]); }
+    function dvRow(kids) { return E('div', 'display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #f1f2f4;font-size:14px;min-width:0', kids); }
+    function dvMain(a, b) { return E('span', 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.3', [E('span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [a]), b ? E('span', 'font-size:12px;color:#5e6168;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', b) : null]); }
+    function dvBar(pct, col) { return E('span', 'flex:none;width:64px;height:6px;border-radius:3px;background:#eef0f3;overflow:hidden', [E('span', 'display:block;height:100%;width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + (col || '#3669a5'))]); }
+    function dvWhen(v) { var d0 = deliveryOf(PID), x = d0 ? d0.date(v) : null; return x ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getDay()] + ' ' + d0.fmt(x) : v; }
+    var DVR = {
+      delivery_overview: function () {
+        return deliveryRows(PID).map(function (r) {
+          var a = E('a', 'color:#1b1c1d;text-decoration:none;font-weight:' + (r.level ? 400 : 600), [r.q.name]); a.href = projectHref(r.q.id);
+          return dvRow([r.level ? E('span', 'flex:none;width:' + (r.level * 14 - 10) + 'px') : null, dvMain(a, [r.relLabel]), dvDot(r.state), E('span', 'flex:none;width:56px;text-align:right;font-size:13px;color:' + (r.tests === null ? '#5e6168' : r.tests < 80 ? '#7a4f00' : '#1e6b2a'), [r.tests === null ? '–' : r.tests + ' %']),
+            E('span', "flex:none;padding:0 8px;border-radius:9px;font:700 12px ui-monospace,Consolas,monospace;" + (/None|old/.test(r.prod) ? 'background:#f0f1f3;color:#5e6168' : 'background:#e7f3ea;color:#1e6b2a'), [r.prod])]);
+        });
+      },
+      delivery_releases: function () {
+        var d0 = deliveryOf(PID);
+        if (d0) { var l = d0.releases.slice().sort(function (a, b) { return (a[8] === 'Released') - (b[8] === 'Released') || d0.date(a[3]) - d0.date(b[3]); });
+          return l.length ? l.map(function (x) { return dvRow([dvMain(x[0], [dvWhen(x[3]) + ' · ' + x[1]]), dvBar(x[4], x[8] === 'Not ready' ? '#ab0000' : x[8] === 'At risk' ? '#c98a12' : '#2f9e44'), E('span', 'flex:none;width:36px;text-align:right;font-size:13px', [x[4] + '%']), dvPill(x[8])]); }) : [muted(q.name + ' has no release planned.')]; }
+        var rr = deliveryRows(PID).filter(function (r) { return r.rel; });
+        return rr.length ? rr.map(function (r) { return dvRow([link(r.rel.key), dvMain(r.rel.title, [r.q.name]), status(r.rel.column)]); }) : [muted(q.name + ' has no release planned.')];
+      },
+      delivery_prs: function () {
+        var d0 = deliveryOf(PID), l = d0 ? d0.prs.slice().sort(function (a, b) { return (a[8] === 'Merged') - (b[8] === 'Merged'); }) : [];
+        if (!l.length) { var n0 = deliveryRows(PID).reduce(function (s0, r) { return s0 + (r.prs || 0); }, 0); return [muted(n0 ? n0 + ' open pull requests in ' + deliveryRows(PID).filter(function (r) { return r.prs; }).map(function (r) { return r.repo; }).join(', ') + '.' : 'No open pull requests.')]; }
+        return l.map(function (x) { return dvRow([E('span', 'flex:none;width:52px;font-weight:700;color:#3669a5', ['!' + x[0]]), dvMain(x[1], [x[3] + ' · ', link(x[2]), ' · ' + x[7]]), dvDot(x[6] === 'Pass' ? 'Checks pass' : x[6] === 'Fail' ? 'Checks fail' : x[6] === 'Running' ? 'Running' : 'No checks'), dvPill(x[8])]); });
+      },
+      delivery_pipelines: function () {
+        var d0 = deliveryOf(PID), l = d0 ? d0.runs : [], SC = { ok: ['#e7f3ea', '#1e6b2a'], fail: ['#fcedec', '#a30000'], run: ['#fff4de', '#7a4f00'], wait: ['#eaf0f7', '#234a78'], todo: ['#f0f1f3', '#5e6168'] };
+        if (!l.length) return deliveryRows(PID).filter(function (r) { return !r.classic; }).map(function (r) { return dvRow([dvMain(r.repo, [r.q.name]), dvDot(r.state)]); }).concat(deliveryRows(PID).some(function (r) { return !r.classic; }) ? [] : [muted(q.name + ' delivers through cut-overs and has no pipeline.')]);
+        return l.map(function (x) { return E('div', 'display:flex;flex-direction:column;gap:5px;padding:8px 0;border-top:1px solid #f1f2f4;min-width:0', [
+          E('div', 'display:flex;align-items:center;gap:10px;font-size:14px', [E('span', 'font-weight:700;color:#3669a5', ['#' + x[0]]), E('span', 'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [x[1] + ' · ' + x[2]]), E('span', 'font-size:12px;color:#5e6168', [x[6]]), dvPill(x[5])]),
+          E('div', 'display:flex;flex-wrap:wrap;gap:4px', x[3].map(function (sg) { return E('span', 'padding:0 8px;border-radius:9px;font-size:11px;font-weight:700;background:' + SC[sg[1]][0] + ';color:' + SC[sg[1]][1], [sg[0]]); })),
+          E('span', 'font-size:12px;color:#5e6168', ['Production waits for ' + x[4].charAt(0).toLowerCase() + x[4].slice(1)])]); });
+      },
+      delivery_tests: function () {
+        var d0 = deliveryOf(PID), l = d0 ? d0.plans : [];
+        if (!l.length) { var tr = deliveryRows(PID).filter(function (r) { return r.tests !== null; }); return tr.length ? tr.map(function (r) { return dvRow([dvMain('Regression, ' + r.repo.split('/')[1], [r.q.name]), dvBar(r.tests, '#2f9e44'), E('span', 'flex:none;width:44px;text-align:right;font-size:13px', [r.tests + ' %'])]); }) : [muted(q.name + ' has no test runs yet.')]; }
+        return l.map(function (x) { var cases = x[3] + x[4] + x[5] + x[6], pc = cases ? Math.round(x[3] / cases * 100) : 0;
+          return dvRow([dvMain(x[0], [x[3] + ' of ' + cases + ' passed' + (x[4] ? ', ' + x[4] + ' failed' : '') + (x[5] ? ', ' + x[5] + ' blocked' : '')]), dvBar(pc, x[4] ? '#c98a12' : '#2f9e44'), E('span', 'flex:none;width:40px;text-align:right;font-size:13px', [pc + ' %']), dvPill(x[7])]); });
+      }
+    };
+    var R = {
+      custom_text: function () { return textWidget(); },
+      current_sprint: function () {
+        var r = run(); if (!r) return [muted(q.name + ' does not work in sprints.')];
+        var a = md(r[1]), e = md(r[2]), its = inRun(), n = wdays(a, e), day = Math.min(wdays(a, TD), n), total = sum(its), done = sum(its.filter(function (it) { return it.column === 'Done'; }));
+        var COLS = [['New', /^New$/], ['In development', /^(In development|On hold)$/], ['In review', /^In review$/], ['Done', /^Done$/]];
+        var top = E('div', 'display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px', [E('p', 'margin:0;flex:1 1 320px;min-width:0;font-size:14px', [E('span', 'font-weight:600', [r[0] + ', ' + fmt(a) + ' to ' + fmt(e) + ' · ']), E('span', 'color:#5e6168', ['Goal ']), (q.goals || {})[r[0]] || '–']), lineFacts([['Day', day + ' of ' + n], ['Done', done + ' of ' + total + ' points']])]);
+        var grid = E('div', 'display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:12px;overflow-x:auto;padding-bottom:2px', COLS.map(function (c) {
+          var l = its.filter(function (it) { return c[1].test(it.column); });
+          var head = E('h3', 'margin:0;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#ffffff;border:1px solid #e4e6ea;font-size:14px;font-weight:700', [E('span', 'flex:none;width:10px;height:10px;border-radius:5px;background:' + DOT[c[0]]), E('span', 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [c[0]]), E('span', 'padding:1px 8px;border-radius:10px;background:#eef0f3;font-size:12px;font-weight:400', [sum(l) + ' pts · ' + l.length])]);
+          var cards = l.map(function (it) {
+            var tc = TYPEC[it.type] || '#3669a5', hold = it.column === 'On hold';
+            var cd = E('a', 'display:flex;flex-direction:column;gap:2px;padding:6px 8px 6px 10px;border-radius:8px;background:#ffffff;border:1px solid #e4e6ea;border-left:3px solid ' + tc + ';color:#1b1c1d;text-decoration:none;min-width:0', [
+              E('span', 'display:flex;justify-content:space-between;gap:6px;font-size:11px;line-height:14px', [E('span', 'font-weight:700;text-transform:uppercase;color:' + tc, [it.type]), E('span', 'color:#5e6168', [it.key])]),
+              E('span', 'font-size:13px;line-height:1.25;font-weight:600', [it.title]),
+              E('span', 'display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;line-height:14px;color:#5e6168', [E('span', 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [hold ? E('span', 'color:#7a4f00;font-weight:700', ['On hold · ']) : null, it.assignee || 'Unassigned']), E('span', 'flex:none', [pts(it.key) + (pts(it.key) === 1 ? ' pt' : ' pts')])])]);
+            cd.href = itemHref(it.key); cd.title = it.key + ' ' + it.title; return cd;
+          });
+          return E('div', 'display:flex;flex-direction:column;gap:6px;min-width:0', [head].concat(cards.length ? cards : [E('span', 'padding:6px 2px;font-size:12px;color:#5e6168', ['No work items'])]));
+        }));
+        return [top, grid];
+      },
+      burndown: function () {
+        var B = burnData(); if (!B) return [muted(q.name + ' has no sprint running.')];
+        var now = B.left[B.left.length - 1], behind = now - B.ideal, st = behind <= 0 ? ['On track', '#e7f3ea', '#1e6b2a'] : behind <= B.total * 0.25 ? ['Behind', '#fff4de', '#7a4f00'] : ['At risk', '#fcedec', '#a30000'];
+        var head = E('div', 'display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px', [E('span', 'font-size:14px;font-weight:600', [B.r[0]]), pillS(st[0], st[1], st[2]), E('span', 'font-size:13px;color:#5e6168', ['day ' + B.day + ' of ' + B.days])]);
+        var c = chart(150, function (W, H) {
+          var L = 28, Rr = 8, Tp = 8, Bt = 22, max = Math.max(1, B.total), x = function (i) { return L + (i - 1) / (B.days - 1) * (W - L - Rr); }, y = function (v) { return Tp + (1 - v / max) * (H - Tp - Bt); };
+          var sv = S('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Burndown of ' + B.r[0] + ': ' + now + ' of ' + B.total + ' points left on day ' + B.day, style: "display:block;font-family:'Fira Sans',sans-serif" });
+          [0, Math.round(max / 2), max].forEach(function (v) { sv.appendChild(S('line', { x1: L, x2: W - Rr, y1: y(v), y2: y(v), stroke: '#eef0f3' })); sv.appendChild(txt(L - 6, y(v) + 4, v, 'end')); });
+          for (var d = 1; d <= B.days; d++) sv.appendChild(txt(x(d), H - 6, d));
+          sv.appendChild(S('line', { x1: x(B.day), x2: x(B.day), y1: Tp, y2: H - Bt, stroke: '#cc0000', 'stroke-width': 1 }, [T('Today, day ' + B.day)]));
+          sv.appendChild(S('line', { x1: x(1), y1: y(B.total), x2: x(B.days), y2: y(0), stroke: '#9aa0a8', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, [T('Ideal')]));
+          sv.appendChild(S('polyline', { points: B.left.map(function (v, i) { return x(i + 1) + ',' + y(v); }).join(' '), fill: 'none', stroke: '#3669a5', 'stroke-width': 2 }));
+          B.left.forEach(function (v, i) { sv.appendChild(S('circle', { cx: x(i + 1), cy: y(v), r: 3, fill: '#3669a5' }, [T('Day ' + (i + 1) + ': ' + v + ' points left')])); });
+          return sv;
+        });
+        return [head, c, legend([['Points left', 'width:14px;height:2px;background:#3669a5;display:inline-block'], ['Ideal', 'width:14px;border-top:2px dashed #9aa0a8;display:inline-block'], ['Today', 'width:2px;height:10px;background:#cc0000;display:inline-block']]),
+          lineFacts([['Left', now + ' of ' + B.total + ' points', behind > 0 ? '#a30000' : null], ['Ideal today', String(B.ideal)], ['Done', (B.total - now) + ' points']])];
+      },
+      velocity: function () {
+        var h = q.sprintHistory || [], r = run(); if (!h.length) return [muted('No finished sprints in the registry for ' + q.name + ' yet.')];
+        var rows = h.map(function (x) { return [x[0], x[3], x[4], false]; }); if (r) rows.push([r[0], sum(inRun()), sum(inRun().filter(function (it) { return it.column === 'Done'; })), true]);
+        var avg = h.reduce(function (a, x) { return a + x[4]; }, 0) / h.length, max = Math.max.apply(null, rows.map(function (x) { return x[1]; })) * 1.25;
+        var c = chart(150, function (W, H) {
+          var L = 24, Bt = 22, Tp = 14, bw = (W - L) / rows.length, y = function (v) { return Tp + (1 - v / max) * (H - Tp - Bt); };
+          var sv = S('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Velocity per sprint', style: "display:block;font-family:'Fira Sans',sans-serif" });
+          [0, 5, 10].filter(function (v) { return v < max; }).forEach(function (v) { sv.appendChild(S('line', { x1: L, x2: W, y1: y(v), y2: y(v), stroke: '#eef0f3' })); sv.appendChild(txt(L - 6, y(v) + 4, v, 'end')); });
+          rows.forEach(function (x, i) { var w = Math.min(22, bw * 0.28), cx = L + i * bw + bw / 2, x0 = cx - w - 2;
+            sv.appendChild(S('rect', { x: x0, y: y(x[1]), width: w, height: y(0) - y(x[1]), rx: 3, fill: '#b5cdea' }, [T(x[0] + ': ' + x[1] + ' points committed')]));
+            sv.appendChild(S('rect', { x: cx + 2, y: y(x[2]), width: w, height: Math.max(0, y(0) - y(x[2])), rx: 3, fill: x[3] ? '#ffffff' : '#3669a5', stroke: x[3] ? '#3669a5' : 'none', 'stroke-dasharray': x[3] ? '3 2' : null }, [T(x[0] + ': ' + x[2] + ' points done' + (x[3] ? ' so far' : ''))]));
+            sv.appendChild(txt(x0 + w / 2, y(x[1]) - 4, x[1])); if (!x[3] || x[2]) sv.appendChild(txt(cx + 2 + w / 2, y(x[2]) - 4, x[2]));
+            sv.appendChild(txt(cx, H - 6, x[0] + (x[3] ? ' (now)' : ''))); });
+          sv.appendChild(S('line', { x1: L, x2: W, y1: y(avg), y2: y(avg), stroke: '#1b1c1d', 'stroke-width': 1, 'stroke-dasharray': '4 3' }, [T('Average done ' + Math.round(avg * 10) / 10)]));
+          return sv;
+        });
+        return [c, legend([['Committed', 'width:10px;height:10px;border-radius:2px;background:#b5cdea;display:inline-block'], ['Done', 'width:10px;height:10px;border-radius:2px;background:#3669a5;display:inline-block'], ['Average ' + Math.round(avg * 10) / 10, 'width:14px;border-top:2px dashed #1b1c1d;display:inline-block']])];
+      },
+      sprint_backlog: function () {
+        var order = {}; try { order = JSON.parse(localStorage.getItem('op-min-bk-order-' + PID)) || {}; } catch (e) {}
+        var bks = (q.buckets || []).map(function (b) { return b[0]; }), list = [];
+        bks.forEach(function (b, i) { var o = order['b:' + b] || []; own().filter(function (it) { return !it.sprint && it.column !== 'Done' && /^(User story|Task|Bug|Service request|Deliverable)$/.test(it.type) && (it.bucket === b || (!it.bucket && i === 0)); }).sort(function (x, z) { var a2 = o.indexOf(x.key), b2 = o.indexOf(z.key); return (a2 < 0 ? 999 : a2) - (b2 < 0 ? 999 : b2); }).forEach(function (it) { list.push([b, it]); }); });
+        if (!list.length) return [muted('Nothing waits in a backlog bucket of ' + q.name + '.')];
+        return list.slice(0, 6).map(function (x) { return row([link(x[1].key), title(x[1].title), E('span', 'font-size:12px;color:#5e6168;white-space:nowrap', [x[0] + ' · ' + pts(x[1].key) + ' pts'])]); }).concat([more(mod('backlogs'), 'Open Backlogs')]);
+      },
+      team_members: function () {
+        var team = q.team || Object.keys(pplOf(own())).map(function (n) { return [n, n === q.lead ? 'Lead' : 'Member']; }), r = run(), its = r ? inRun() : openOwn();
+        return team.map(function (m) { var mine = its.filter(function (it) { return it.assignee === m[0]; }); return row([avatar(m[0]), E('span', 'flex:1 1 auto;display:flex;flex-direction:column;line-height:1.3;min-width:0', [E('span', 'font-weight:600', [m[0]]), E('span', 'font-size:12px;color:#5e6168', [m[1]])]), E('span', 'font-size:12px;color:#5e6168;white-space:nowrap', [mine.length ? mine.map(function (it) { return it.key; }).join(', ') : 'no work items' + (r ? ' in ' + r[0] : '')])]); }).concat([more(mod('members'), 'Open Members')]);
+      },
+      delivers_for: function () {
+        var out = [], p = q.parent ? project(q.parent) : null; while (p) { out.push(row([E('span', 'flex:none;font-size:12px;color:#5e6168;min-width:90px', [p.kind]), (function () { var a = E('a', 'font-weight:600;color:#3669a5;text-decoration:none', [p.name]); a.href = projectHref(p.id); return a; })(), E('span', 'margin-left:auto;font-size:12px;color:#5e6168', [p.status || ''])])); p = p.parent ? project(p.parent) : null; }
+        var eps = own().filter(function (it) { return it.type === 'Epic'; });
+        eps.forEach(function (ep) { var pe = ep.parent && item(ep.parent); out.push(row([link(ep.key), title(ep.title + (pe ? ', under ' + pe.key + ' of ' + (project(pe.project) || {}).name : '')), status(ep.column)])); });
+        return out.length ? out : [muted(q.name + ' delivers for no other project.')];
+      },
+      impediments: function () {
+        var l = openOwn().filter(function (it) { return it.type === 'Bug' || it.column === 'On hold' || /^(Risk|Issue)$/.test(it.type); });
+        var dp = (REG.deps || []).filter(function (d) { var n = item(d.need); return n && String(n.project) === String(PID) && d.state !== 'Done'; });
+        var out = l.map(function (it) { return row([link(it.key), E('span', 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.3', [E('span', '', [it.title]), it.desc ? E('span', 'font-size:12px;color:#5e6168', [it.desc]) : null]), status(it.column)]); });
+        dp.forEach(function (d) { out.push(row([link(d.need), E('span', 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.3', [E('span', '', ['needs ' + d.from + ' of ' + d.owner + ' by ' + fmt(md(d.by))]), E('span', 'font-size:12px;color:#5e6168', [d.note || ''])]), E('span', 'font-size:12px;font-weight:700;color:' + (d.state === 'At risk' ? '#a30000' : '#3d4047'), [d.state])])); });
+        return out.length ? out : [muted('Nothing stands in the way of ' + q.name + ': no open bugs, work on hold, risks or late dependencies.')];
+      },
+      coming_up: function () { return meetingList(3); },
+      meetings: function () { return meetingList(5); },
+      meetings_calendar: function () { return meetingWeek(); },
+      status: function () {
+        var l = openOwn(), cols = ['New', 'In development', 'In review', 'On hold'], max = Math.max(1, l.length);
+        return cols.map(function (c) { var n = l.filter(function (it) { return it.column === c; }); return row([E('span', 'flex:none;width:120px', [status(c)]), E('span', 'flex:1 1 auto;height:8px;border-radius:4px;background:#eef0f3;overflow:hidden;display:block', [E('span', 'display:block;height:100%;width:' + (n.length / max * 100) + '%;background:' + DOT[c])]), E('span', 'flex:none;width:90px;text-align:right;font-size:13px', [n.length + (n.length === 1 ? ' item' : ' items')])]); }).concat([muted(l.length + ' open work items in ' + q.name + '.'), more(mod('workitems'), 'Open Work items')]);
+      },
+      work_table: function () {
+        var l = openOwn().sort(function (a, b) { return (due(a.due) || 9e15) - (due(b.due) || 9e15); });
+        if (!l.length) return [muted('No open work items.')];
+        return l.slice(0, 8).map(function (it) { return row([link(it.key), title(it.title), E('span', 'flex:none;font-size:11px;font-weight:700;text-transform:uppercase;color:' + (TYPEC[it.type] || '#3d4047'), [it.type]), E('span', 'flex:none;width:96px;font-size:12px;color:#5e6168;text-align:right', [it.assignee || 'Unassigned']), E('span', 'flex:none;width:60px;font-size:12px;text-align:right', [fmt(due(it.due))])]); }).concat([muted(l.length > 8 ? 'The first 8 of ' + l.length + ', by due date.' : ''), more(mod('workitems'), 'Open Work items')]);
+      },
+      overdue: function () {
+        var l = openOwn().filter(function (it) { var d = due(it.due); return d && d < TD; });
+        if (l.length) return l.map(function (it) { return itemRow(it, E('span', 'flex:none;font-size:12px;color:#a30000', [fmt(due(it.due))])); });
+        var next = openOwn().filter(function (it) { return due(it.due); }).sort(function (a, b) { return due(a.due) - due(b.due); }).slice(0, 3);
+        return [muted('Nothing in ' + q.name + ' is past its due date. Due next:')].concat(next.map(function (it) { return itemRow(it, E('span', 'flex:none;font-size:12px;color:#3d4047', [fmt(due(it.due), true)])); }));
+      },
+      hierarchy: function () {
+        var chain = [], p = q; while (p) { chain.unshift(p); p = p.parent ? project(p.parent) : null; }
+        var out = chain.map(function (c, i) { var a = E('a', 'color:' + (String(c.id) === String(PID) ? '#1b1c1d;font-weight:700' : '#3669a5') + ';text-decoration:none', [c.name]); a.href = projectHref(c.id); return row([E('span', 'flex:none;width:' + (i * 16) + 'px'), a, E('span', 'margin-left:auto;font-size:12px;color:#5e6168', [c.kind])]); });
+        subprojects(PID).forEach(function (c) { var a = E('a', 'color:#3669a5;text-decoration:none', [c.name]); a.href = projectHref(c.id); out.push(row([E('span', 'flex:none;width:' + (chain.length * 16) + 'px'), a, E('span', 'margin-left:auto;font-size:12px;color:#5e6168', [c.kind])])); });
+        return out;
+      },
+      dependencies: function () {
+        var mine = {}; own().forEach(function (it) { mine[it.key] = 1; });
+        var l = (REG.deps || []).filter(function (d) { return mine[d.need] || mine[d.from]; });
+        if (!l.length) return [muted('No work of ' + q.name + ' waits on other work, or the other way round.')];
+        return l.map(function (d) { return row([link(d.need), E('span', 'flex:none;font-size:12px;color:#5e6168', ['needs']), link(d.from), title(' by ' + fmt(md(d.by)) + ' · ' + (d.note || '')), E('span', 'flex:none;font-size:12px;font-weight:700;color:' + (d.state === 'At risk' ? '#a30000' : '#1e6b2a'), [d.state])]); });
+      },
+      milestones: function () {
+        var l = own().filter(function (it) { return it.type === 'Milestone' && it.column !== 'Done'; }), from = q.name, p = q;
+        while (!l.length && p.parent) { p = project(p.parent); l = itemsOf(p.id, false).filter(function (it) { return it.type === 'Milestone' && it.column !== 'Done'; }); from = p.name; }
+        if (!l.length) return [muted('No milestones ahead.')];
+        return [muted(from === q.name ? 'Of ' + q.name : q.name + ' has none of its own; those of ' + from + ':')].concat(l.sort(function (a, b) { return (due(a.due) || 9e15) - (due(b.due) || 9e15); }).slice(0, 5).map(function (it) { return itemRow(it, E('span', 'flex:none;font-size:12px', [fmt(due(it.due), true)])); }));
+      },
+      board: function () {
+        var l = openOwn(), cols = ['New', 'In development', 'In review', 'On hold'];
+        return [E('div', 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px', cols.map(function (c) { var n = l.filter(function (it) { return it.column === c; });
+          return E('div', 'display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:6px;background:#f5f6f8;min-width:0', [E('span', 'font-size:12px;font-weight:700', [c + ' · ' + n.length])].concat(n.slice(0, 6).map(function (it) { var a = E('a', 'display:block;padding:4px 6px;border-radius:4px;background:#ffffff;border-left:3px solid ' + (TYPEC[it.type] || '#3669a5') + ';font-size:12px;color:#1b1c1d;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [it.key + ' ' + it.title]); a.href = itemHref(it.key); return a; }))); })),
+          more('OpMinProjectBoard' + ext() + '?p=' + PID, 'Open Boards')];
+      },
+      roadmap: function () {
+        var l = own().filter(function (it) { return /^(Epic|Feature|Milestone|Deliverable)$/.test(it.type) && due(it.due); }).sort(function (a, b) { return due(a.due) - due(b.due); });
+        if (!l.length) return [muted('Nothing on the roadmap of ' + q.name + '.')];
+        var first = new Date(TD.getFullYear(), TD.getMonth(), 1), months = 6, W = 100 / months;
+        var head = E('div', 'display:flex;font-size:11px;color:#5e6168;margin-left:150px', []); for (var i = 0; i < months; i++) { var m = new Date(first.getFullYear(), first.getMonth() + i, 1); head.appendChild(E('span', 'flex:1;border-left:1px solid #eef0f3;padding-left:4px', [MO[m.getMonth()] + (m.getMonth() === 0 ? ' ' + m.getFullYear() : '')])); }
+        return [head].concat(l.slice(0, 7).map(function (it) {
+          var d = due(it.due), pos = ((d.getFullYear() - first.getFullYear()) * 12 + d.getMonth() - first.getMonth() + d.getDate() / 31) * W;
+          var start = it.type === 'Milestone' ? pos : Math.max(0, pos - (it.type === 'Epic' ? 4 : 1.5) * W);
+          return E('div', 'display:flex;align-items:center;gap:0;padding:4px 0;border-top:1px solid #f1f2f4;font-size:13px', [E('span', 'flex:none;width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', [link(it.key), ' ' + it.title]), E('span', 'position:relative;flex:1;height:14px', [pos > 100 ? E('span', 'position:absolute;right:0;font-size:11px;color:#5e6168', [fmt(d) + ' →']) : E('span', 'position:absolute;top:2px;height:10px;border-radius:5px;left:' + Math.min(start, 99) + '%;width:' + Math.max(1.5, Math.min(100, pos) - Math.min(start, 99)) + '%;background:' + (TYPEC[it.type] || '#3669a5'), [])])]); })).concat([more('OpMinProjectModule' + ext() + '?p=' + PID + '&m=roadmaps', 'Open Roadmaps')]);
+      },
+      calendar: function () {
+        var l = openOwn().filter(function (it) { return due(it.due); }).sort(function (a, b) { return due(a.due) - due(b.due); }), by = {};
+        l.forEach(function (it) { var d = due(it.due), k = MO[d.getMonth()] + ' ' + d.getFullYear(); (by[k] = by[k] || []).push(it); });
+        var out = []; Object.keys(by).slice(0, 4).forEach(function (k) { out.push(E('span', 'margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#5e6168', [k + ' · ' + by[k].length])); by[k].slice(0, 4).forEach(function (it) { out.push(itemRow(it, E('span', 'flex:none;font-size:12px;color:#3d4047', [fmt(due(it.due), true)]))); }); });
+        return out.length ? out : [muted('No work items with a date.')];
+      },
+      risks: function () {
+        var l = openOwn().filter(function (it) { return /^(Risk|Issue)$/.test(it.type); }), from = q.name, p = q;
+        if (!l.length) { var par = q.parent && project(q.parent); var pl = par ? itemsOf(par.id, false).filter(function (it) { return /^(Risk|Issue)$/.test(it.type) && it.column !== 'Done'; }) : []; if (!pl.length) return [muted('No open risks or issues in ' + q.name + '.')]; return [muted(q.name + ' has no open risks or issues of its own; those of ' + par.name + ':')].concat(pl.map(function (it) { return itemRow(it, E('span', 'flex:none;font-size:12px;color:#5e6168', [it.assignee || ''])); })); }
+        return l.map(function (it) { return itemRow(it, E('span', 'flex:none;font-size:12px;color:#5e6168', [it.assignee || ''])); });
+      },
+      members: function () {
+        var ppl = pplOf(deepItems()), team = {}; (q.team || []).forEach(function (m) { team[m[0]] = m[1]; });
+        var names = Object.keys(team).concat(Object.keys(ppl).filter(function (n) { return !team[n]; }));
+        return names.map(function (n) { var l = (ppl[n] || []).filter(function (it) { return it.column !== 'Done'; }); return row([avatar(n), E('span', 'flex:1 1 auto;display:flex;flex-direction:column;line-height:1.3', [E('span', 'font-weight:600', [n]), E('span', 'font-size:12px;color:#5e6168', [team[n] || (n === q.lead ? 'Lead' : 'Works on its items')])]), E('span', 'font-size:12px;color:#5e6168', [l.length + ' open'])]); }).concat([more(mod('members'), 'Open Members')]);
+      },
+      project_hours: function () {
+        // as Hours draws last week: per person and weekday, against their capacity
+        var ppl = pplOf(deepItems()), names = Object.keys(ppl).sort();
+        if (!names.length) return [muted('No hours logged.')];
+        return names.map(function (n) { var cap = 16 + hsh(n + 'c') % 25, logged = [0, 1, 2, 3, 4].reduce(function (a, i) { return a + hsh(n + i) % 9; }, 0);
+          return row([avatar(n), E('span', 'flex:none;width:120px', [n]), E('span', 'flex:1 1 auto;height:8px;border-radius:4px;background:#eef0f3;overflow:hidden;display:block', [E('span', 'display:block;height:100%;width:' + Math.min(100, logged / cap * 100) + '%;background:' + (logged > cap ? '#cc0000' : '#3669a5'))]), E('span', 'flex:none;width:90px;text-align:right;font-size:13px', [logged + ' of ' + cap + ' h'])]); }).concat([muted('Logged last week, against each person\'s capacity.'), more(mod('hours'), 'Open Hours')]);
+      },
+      budget_per_project: function () {
+        // as Budgets draws a team: its hours booked on what it delivers for, at € 95 an hour
+        var forP = {}; deepItems().forEach(function (it) { var an = ancestors(it.key), top = an[0] || it.parent, t = top && item(top), q2 = t ? (project(t.project) || {}).name : null; if (q2 && q2 !== q.name) forP[q2] = (forP[q2] || 0) + 2 + hsh(it.key) % 5; });
+        var ks = Object.keys(forP);
+        var eur = function (v) { return v >= 1000 ? '€ ' + (Math.round(v / 10) / 100).toFixed(2) + 'm' : '€ ' + v + 'k'; };
+        var fr = [q].concat(subprojects(PID)).map(function (x) { return financeOf(x.id); }).filter(Boolean);
+        if (fr.length) return fr.map(function (f) {
+          var sc = Math.max(f.budget, f.forecast) * 1.05, over = f.left < 0, c = { 'On track': ['#e7f3ea', '#1e6b2a'], Tight: ['#fff4de', '#7a4f00'], 'Over budget': ['#fcedec', '#a30000'] }[f.state];
+          var barW = E('span', 'flex:none;position:relative;width:90px;height:8px;border-radius:4px;background:#eef0f3', [E('span', 'position:absolute;left:0;top:0;bottom:0;border-radius:4px;width:' + (f.forecast / sc * 100) + '%;background:' + (over ? '#ab0000' : '#b5cdea')), E('span', 'position:absolute;left:0;top:0;bottom:0;border-radius:4px;width:' + (f.spent / sc * 100) + '%;background:#3669a5'), E('span', 'position:absolute;top:-3px;bottom:-3px;width:2px;background:#1b1c1d;left:calc(' + (f.budget / sc * 100) + '% - 1px)')]);
+          return row([title((project(f.id) || {}).name), E('span', 'flex:none;font-size:13px;color:#3d4047', [eur(f.spent) + ' of ' + eur(f.budget)]), barW, E('span', 'flex:none;font-size:13px;font-weight:600;color:' + (over ? '#a30000' : '#1e6b2a'), [(over ? '−' : '') + eur(Math.abs(f.left))]), pillS(f.state, c[0], c[1])]);
+        }).concat(fr.filter(function (f) { return f.why && f.left < 0; }).map(function (f) { return muted((project(f.id) || {}).name + ' is forecast ' + eur(-f.left) + ' over its budget for 2026: ' + f.why.charAt(0).toLowerCase() + f.why.slice(1) + '.'); }));
+        if (!/team/i.test(q.kind || '') || !ks.length) return [muted('See Budgets for the budget of ' + q.name + '.'), more(mod('budgets'), 'Open Budgets')];
+        return [muted(q.name + ' has no budget of its own; its hours count for what it delivers for.')].concat(ks.map(function (k) { return row([title(k), E('span', 'flex:none;font-size:13px', [forP[k] * 8 + ' h']), E('span', 'flex:none;font-size:13px;color:#5e6168', ['€ ' + Math.round(forP[k] * 8 * 95 / 100) / 10 + 'k'])]); })).concat([more(mod('budgets'), 'Open Budgets')]);
+      },
+      attributes: function () {
+        var p = q.parent && project(q.parent);
+        return [['Kind', q.kind], ['Way of working', q.way], ['Lead', q.lead], ['Status', q.status], ['Part of', p ? p.name : '–'], ['Home team', q.dg], ['Sprint', run() ? run()[0] + ', ' + fmt(md(run()[1])) + ' to ' + fmt(md(run()[2])) : '–']].filter(function (x) { return x[1]; }).map(function (x) { return row([E('span', 'flex:none;width:120px;color:#5e6168', [x[0]]), title(x[1])]); });
+      },
+      description: function () {
+        var w = (q.wiki || [])[0], first = w && (w[1] || []).filter(function (b) { return b[0] === 'p'; })[0];
+        return [E('p', 'margin:0;font-size:14px;line-height:1.55', [q.desc || '']), first ? E('p', 'margin:0;font-size:14px;line-height:1.55;color:#3d4047', [first[1]]) : null, E('p', 'margin:0;font-size:13px;color:#5e6168', [q.kind + ' · ' + (q.way || '') + ' · lead ' + q.lead])];
+      },
+      news: function () {
+        // the news the data gives: sprints that ended and started, with their goal and result
+        var out = [], h = q.sprintHistory || [], r = run();
+        if (r) out.push([md(r[1]), r[0] + ' started', (q.goals || {})[r[0]] || '']);
+        h.slice().reverse().forEach(function (x) { out.push([md(x[2]), x[0] + ' closed: goal ' + x[5].toLowerCase(), x[4] + ' of ' + x[3] + ' points done. ' + x[6]]); });
+        if (!out.length) return [muted('No news of ' + q.name + ' yet.')];
+        return out.slice(0, 4).map(function (n) { return row([E('span', 'flex:none;width:60px;font-size:12px;color:#5e6168', [fmt(n[0])]), E('span', 'flex:1 1 auto;display:flex;flex-direction:column;line-height:1.35', [E('span', 'font-weight:600', [n[1]]), E('span', 'font-size:12px;color:#5e6168', [n[2]])])], ';align-items:flex-start'); });
+      },
+      wiki_page: function () {
+        var w = (q.wiki || [])[0]; if (!w) return [muted(q.name + ' has no wiki page yet.')];
+        var out = [E('strong', 'font-size:15px', [w[0]])];
+        (w[1] || []).forEach(function (b) { if (b[0] === 'p') out.push(E('p', 'margin:0;font-size:14px;line-height:1.55', [b[1]])); if (b[0] === 'ul') out.push(E('ul', 'margin:0;padding-left:18px;font-size:14px;line-height:1.6', b[1].map(function (t) { return E('li', '', [t]); }))); });
+        return out.concat([more(mod('wiki'), 'Open Wiki')]);
+      }
+    };
+    var WIDE = { current_sprint: 8, board: 8, work_table: 8, roadmap: 8, meetings_calendar: 8 };
+    var HEADLINK = { delivery_overview: ['delivery', 'Delivery'], delivery_releases: ['delivery', 'Delivery'], delivery_prs: ['delivery', 'Delivery'], delivery_pipelines: ['delivery', 'Delivery'], delivery_tests: ['delivery', 'Delivery'], current_sprint: ['sprints', 'Sprints'], burndown: ['sprints', 'Sprints'], velocity: ['sprints', 'Sprints'], sprint_backlog: ['backlogs', 'Backlogs'], team_members: ['members', 'Members'], members: ['members', 'Members'], impediments: ['workitems', 'Work items'], coming_up: ['meetings', 'Meetings'], meetings: ['meetings', 'Meetings'], meetings_calendar: ['meetings', 'Meetings'], status: ['workitems', 'Work items'], work_table: ['workitems', 'Work items'], overdue: ['workitems', 'Work items'], dependencies: ['workitems', 'Work items'], roadmap: ['roadmaps', 'Roadmaps'], calendar: ['roadmaps', 'Roadmaps'], milestones: ['roadmaps', 'Roadmaps'], project_hours: ['hours', 'Hours'], budget_per_project: ['budgets', 'Budgets'], wiki_page: ['wiki', 'Wiki'], description: ['wiki', 'Wiki'], risks: ['logs', 'Logs'], activity: ['activity', 'Activity'], news: ['activity', 'Activity'] };
+    function headLink(w, k) {
+      var hd = w.firstElementChild, L2 = HEADLINK[k]; if (!hd || !L2 || hd.querySelector('[data-head-link]')) return;
+      var a = E('a', 'margin-left:auto;font-size:14px;font-weight:700;color:var(--sc-link, #3669a5);text-decoration:none', [L2[1]]); a.href = k === 'board' ? 'OpMinProjectBoard' + ext() + '?p=' + PID : mod(L2[0]); a.setAttribute('data-head-link', ''); hd.appendChild(a);
+    }
+    Object.keys(DVR).forEach(function (k) { R[k] = DVR[k]; });
+    function refit(node) { setTimeout(function () { var w = node.closest && node.closest('.op-w'), g = document.querySelector('.op-widgets'); if (w && g && g.opFit) g.opFit(w); }, 0); }
+    function draw(body) {
+      if (body.querySelector('[contenteditable="true"]')) return;
+      var k = body.getAttribute('data-wfill'); body.innerHTML = '';
+      try { R[k]().forEach(function (n) { if (n) body.appendChild(n); }); } catch (e) { body.appendChild(muted('This widget could not be drawn.')); }
+      refit(body);
+    }
+    // the page's own blocks for the sprint, the team and the impediments are drawn from the data as well, under their
+    // own head, so the page and Add widget show the same
+    var OWN = { current_sprint: 1, team_members: 1, impediments: 1 };
+    function fill() {
+      // no widget has a subtitle (16 November 2026), also those the page draws itself (Dependencies)
+      Array.prototype.forEach.call(document.querySelectorAll('.op-widgets > .op-w:not([data-key])'), function (w) {
+        var hd1 = w.firstElementChild, sb = hd1 && hd1.querySelector('h2 + span, h3 + span'); if (sb && !sb.querySelector('a, button, svg') && /13px/.test(sb.getAttribute('style') || '')) sb.remove();
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.op-widgets > .op-w[data-key]'), function (w) {
+        var k = w.getAttribute('data-key'), g = w.querySelector('.op-pw-generic');
+        // no widget has a subtitle (16 November 2026): the line of text under its title goes
+        var hd0 = w.firstElementChild, sub = hd0 && hd0.querySelector('h2 + span, h3 + span');
+        if (sub && !sub.querySelector('a, button, svg') && /13px/.test(sub.getAttribute('style') || '')) sub.remove();
+        if (!g && OWN[k] && R[k] && !w.querySelector('[data-wfill]') && w.children.length) {
+          var head = w.firstElementChild;
+          Array.prototype.slice.call(w.children, 1).forEach(function (c) { if (!/op-rz|resize/i.test(c.className || '')) c.remove(); });
+          var nb = document.createElement('div'); nb.className = 'op-pw-body'; nb.style.cssText = 'padding:12px 20px 16px;display:flex;flex-direction:column;gap:4px'; nb.setAttribute('data-wfill', k); w.appendChild(nb); draw(nb);
+          return;
+        }
+        if (!g || !R[k]) return;
+        if (w.querySelector('[data-wfill]')) return;
+        var body = g.parentNode; body.setAttribute('data-wfill', k); body.style.cssText += ';display:flex;flex-direction:column;gap:6px'; draw(body); headLink(w, k);
+        if (WIDE[k] && !/span (8|12)/.test(w.style.gridColumn)) w.style.gridColumn = 'span ' + WIDE[k];
+      });
+    }
+    // a change to a work item (here or on another page) draws the widgets again
+    function liveFit(n) { var g = document.querySelector('.op-widgets'); if (g && g.opFit) Array.prototype.forEach.call(document.querySelectorAll('[data-wfill]'), refit); else if (n < 60) setTimeout(function () { liveFit(n + 1); }, 100); }
+    function startW() { if (!document.querySelector('.op-widgets')) return setTimeout(startW, 100); fill(); liveFit(0); new MutationObserver(fill).observe(document.querySelector('.op-widgets'), { childList: true }); on(function () { Array.prototype.forEach.call(document.querySelectorAll('[data-wfill]'), draw); }); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startW); else startW();
+  })();
+
+  // ---- A search on the ministry's Capacity (15 November 2026, ADR 0039), left of the Filter: as you type it keeps the
+  // rows of the tab that shows that hold the words, a project with the projects above it, a person or team with their
+  // details; what you typed stays when you change tabs.
+  (function () {
+    if (!MIN || !/OpMinResources\./.test(location.pathname)) return;
+    var css = document.createElement('style'); css.textContent = '.op-cap-nomatch{display:none!important}'; document.head.appendChild(css);
+    var q = '';
+    function lists(pn) {
+      // the rows of a list drawn with divs: each row of cells (seven or more), taken with the box around it up to the
+      // list it sits in, so a person's details go with them; the head, the first in its list, stays
+      var out = [];
+      Array.prototype.forEach.call(pn.querySelectorAll('section div'), function (d) {
+        if (d.children.length < 7 || d.closest('table')) return;
+        var b = d; while (b.parentElement && b.parentElement.children.length <= 3 && b.parentElement.tagName !== 'SECTION') b = b.parentElement;
+        if (b.parentElement && b.parentElement.children.length > 3 && b !== b.parentElement.firstElementChild && out.indexOf(b) === -1 && !out.some(function (o) { return o.contains(b); })) out.push(b);
+      });
+      return out;
+    }
+    function apply() {
+      Array.prototype.forEach.call(document.querySelectorAll('main [role="tabpanel"]'), function (pn) {
+        if (pn.id === 'panel-mine') return;
+        var trs = Array.prototype.slice.call(pn.querySelectorAll('tbody tr'));
+        if (trs.length) {
+          var keep = trs.map(function (tr) { return !q || tr.textContent.toLowerCase().indexOf(q) !== -1; });
+          // a project keeps the projects above it in the tree (by data-level, else by indent)
+          var lvl = trs.map(function (tr) { var l = tr.getAttribute('data-level'); if (l !== null) return +l; var c = tr.cells[0]; return c ? parseFloat(getComputedStyle(c).paddingLeft) || 0 : 0; });
+          if (q) for (var i = 0; i < trs.length; i++) if (keep[i] && !trs[i].__anc) { var need = lvl[i]; for (var j = i - 1; j >= 0 && need > lvl[0] - 0.1; j--) if (lvl[j] < need) { keep[j] = true; need = lvl[j]; } }
+          trs.forEach(function (tr, i) { tr.classList.toggle('op-cap-nomatch', !keep[i]); });
+        }
+        lists(pn).forEach(function (r) { r.classList.toggle('op-cap-nomatch', !!q && r.textContent.toLowerCase().indexOf(q) === -1); });
+      });
+    }
+    function start() {
+      var fb = document.querySelector('main .op-filter-btn'); if (!fb) return setTimeout(start, 100);
+      var host = fb.closest('span[style*="position: relative"]') || fb; if (document.querySelector('[data-cap-search]')) return;
+      var box = document.createElement('span'); box.setAttribute('data-cap-search', ''); box.style.cssText = 'position:relative;display:inline-flex;width:300px;max-width:100%';
+      box.innerHTML = '<span aria-hidden="true" style="position:absolute;left:12px;top:12px;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg></span>';
+      var inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Search people, teams or projects'; inp.setAttribute('aria-label', 'Search capacity');
+      inp.style.cssText = "width:100%;height:40px;box-sizing:border-box;padding:0 12px 0 36px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);background:#ffffff;font:400 14px 'Fira Sans',sans-serif;color:#1b1c1d";
+      box.appendChild(inp); host.parentNode.insertBefore(box, host);
+      inp.addEventListener('input', function () { q = inp.value.trim().toLowerCase(); apply(); });
+      var busy = false; new MutationObserver(function () { if (!q || busy) return; busy = true; setTimeout(function () { apply(); busy = false; }, 0); }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+
+  // ---- A search on the ministry's Timelines (15 November 2026, ADR 0039), left of the Filter: as you type it keeps the
+  // rows that hold the words, with the rows above them (their project and parents), on every tab; Filter and search
+  // work together. What you typed stays when you change tabs.
+  (function () {
+    if (!MIN || !/OpMinTimelines\./.test(location.pathname)) return;
+    var st = document.createElement('style'); st.textContent = '.op-tl-nomatch{display:none!important}'; document.head.appendChild(st);
+    function rows() { return Array.prototype.slice.call(document.querySelectorAll('[data-panel] .op-tl-row, [data-panel] tr[data-wi-row]')); }
+    function keyOf(r) { return r.getAttribute('data-tl-key') || r.getAttribute('data-wi-row') || ''; }
+    var q = '';
+    function apply() {
+      var all = rows(), keep = {};
+      if (q) all.forEach(function (r) { if (r.textContent.toLowerCase().indexOf(q) !== -1) { keep[keyOf(r)] = 1; (r.getAttribute('data-anc') || '').split(/\s+/).forEach(function (a) { if (a) keep[a] = 1; }); } });
+      all.forEach(function (r) { r.classList.toggle('op-tl-nomatch', !!q && !keep[keyOf(r)]); });
+    }
+    function start() {
+      var fb = document.querySelector('main .op-filter-btn'); if (!fb) return setTimeout(start, 100);
+      var host = fb.parentElement; if (host.parentNode.querySelector('[data-tl-search]')) return;
+      var box = document.createElement('span'); box.setAttribute('data-tl-search', ''); box.style.cssText = 'position:relative;display:inline-flex;width:300px;max-width:100%';
+      box.innerHTML = '<span aria-hidden="true" style="position:absolute;left:12px;top:12px;display:flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg></span>';
+      var inp = document.createElement('input'); inp.type = 'search'; inp.placeholder = 'Search projects or work items'; inp.setAttribute('aria-label', 'Search the timeline');
+      inp.style.cssText = "width:100%;height:40px;box-sizing:border-box;padding:0 12px 0 36px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);background:#ffffff;font:400 14px 'Fira Sans',sans-serif;color:#1b1c1d";
+      box.appendChild(inp); host.parentNode.insertBefore(box, host);
+      inp.addEventListener('input', function () { q = inp.value.trim().toLowerCase(); apply(); });
+      // rows drawn again (a tab, folding, the Filter) are searched again
+      new MutationObserver(function () { if (q) apply(); }).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
 
   // ---- The welcome text is yours to edit (9 November 2026, ADR 0039): a click on the title or the text (not on a link)
   // makes them editable in place, links staying; a click elsewhere saves them in this browser, Escape leaves them, and
@@ -4995,7 +5956,7 @@
         } else {
           // one portfolio: the ministry's
           info.forEach(function (x) { x.g = 'Digital Sovereignty'; });
-          add({ key: 'Digital Sovereignty', label: 'Digital Sovereignty', kind: 'Portfolio', id: '#600', href: '#' });
+          add({ key: 'Digital Sovereignty', label: 'Digital Sovereignty', kind: 'Portfolio', id: '#600', href: 'OpMinDs.dc.html' });
         }
         groupRows.forEach(function (r) { r.classList.add('op-gb-off'); });
         groups.forEach(function (g) {
@@ -5225,7 +6186,7 @@
   })();
   (function () {
     if (!MIN) return;
-    function pidHere() { var q = new URLSearchParams(location.search); if (q.get('p')) return String(q.get('p')); return here(); }
+    function pidHere() { var q = new URLSearchParams(location.search); if (q.get('p')) return String(q.get('p')); if (/OpMinDsSettings/.test(location.pathname)) return '600'; return here(); }
     function fields(root) { return Array.prototype.filter.call(root.querySelectorAll('input[aria-label], select[aria-label], textarea[aria-label]'), function (f) { return f.closest('.ps-card'); }); }
     function valOf(f) { return f.type === 'checkbox' ? (f.checked ? 'on' : 'off') : f.value; }
     function fill() {
@@ -5238,6 +6199,11 @@
       Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch strong'), function (st) { if (st.textContent.trim() === o.name) st.textContent = pr.name; });
       var h1 = document.querySelector('main h1');
       if (h1 && h1.textContent.trim() === o.name) h1.textContent = pr.name;
+      if (h1 && h1.textContent.trim() === pr.name && /OpMinDs\.|OpMinProject\d+\./.test(location.pathname)) {
+        var sec = h1.closest('section') || h1.parentElement.parentElement;
+        var sub = Array.prototype.filter.call(sec.querySelectorAll('span, p'), function (x) { return !x.children.length && x.textContent.trim().length > 40 && !x.contains(h1); })[0];
+        if (sub && pr.desc && sub.textContent !== pr.desc) sub.textContent = pr.desc;
+      }
     }
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-ps-save]'); if (!b) return;
@@ -5336,7 +6302,7 @@
     })(0);
   })();
   // Departments (13 November 2026, ADR 0039): the list of departments, their code, staff and an optional note,
-  // comes from the registry (departments); a project's department is its attribute dg. Administration
+  // comes from the registry (departments); a project's department is its attribute dg. Administration (OpMinAdmin)
   // changes the list and Project settings a project's department; both are kept in this browser, like every change.
   var DEPK = KEY + '-departments', PDGK = KEY + '-project-dg';
   function jget(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
@@ -5687,7 +6653,7 @@
     return { draw: draw, save: function () { save(); }, test: testRun, add: newFlow };
   }
   window.OPT = { openFull: function (k, el) { paneOpen(k, el); }, wayOf: wayOf, navFor: navFor, deps: deps, renderDeps: renderAllDeps, iterIndex: iterIndex, reg: REG, item: item, set: set, reset: reset, on: on, project: project, projectHref: projectHref, itemHref: itemHref, boardHref: boardHref,
-    children: children, ancestors: ancestors, projectChain: projectChain, subprojects: subprojects, itemsOf: itemsOf, deliveryRows: deliveryRows, deliveryOf: deliveryOf, mdaRepo: mdaRepo, me: ME0, finance: financeOf, wfApp: wfApp, column: column, COLUMNS: COLUMNS,
+    children: children, ancestors: ancestors, projectChain: projectChain, subprojects: subprojects, itemsOf: itemsOf, deliveryRows: deliveryRows, deliveryOf: deliveryOf, mdaRepo: mdaRepo, minNotes: minNotes, activityOf: activityOf, setNoteRead: setNoteRead, me: ME0, finance: financeOf, wfApp: wfApp, column: column, COLUMNS: COLUMNS,
     page: page, board: board, sync: sync, byKey: byKey, ec: EC, min: MIN, pfx: PFX, changes: changes, create: function () { open(); }, createWith: openWith, pmIcon: pmIcon, kindPill: kindPill, kindName: kindName, portrait: portrait, quickDraw: function () { if (quickAll) quickAll(null); },
     departments: departments, setDepartments: setDepartments, deptOf: deptOf, setDeptOf: setDeptOf, resetDepartments: resetDepartments };
   // Create new work package at the foot of a work items list, and New work item (13 November 2026): both open

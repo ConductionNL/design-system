@@ -172,172 +172,6 @@
     var left = f[1] - f[3], state = left < 0 ? 'Over budget' : left / f[1] < 0.02 ? 'Tight' : 'On track';
     return { id: Number(pid), fund: f[0], budget: f[1], spent: f[2], forecast: f[3], left: left, state: state, why: f[4] || '' };
   }
-  // ---- The ministry's notifications (16 November 2026, ADR 0039), for Sophia Kovač: the ones in the registry and a date
-  // alert for every open work item she holds or watches that is due within five days or overdue. What you read is kept in
-  // this browser. OpMinNotifications draws them; the bell in the header says how many are new.
-  var NREAD = KEY + '-min-notes';
-  function notesRead() { try { return JSON.parse(localStorage.getItem(NREAD) || '{}') || {}; } catch (e) { return {}; } }
-  // the Commission has its own too (20 November 2026), for Henrik Lund, drawn by OpEcNotifications
-  function minNotes() {
-    if (!EC) return [];
-    var TD = new Date(2026, 10, 12), rd = notesRead(), W = REG.watching || [], DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    var out = (REG.notifications || []).map(function (x) { var o = {}; for (var k in x) o[k] = x[k]; return o; });
-    Object.keys(REG.items).forEach(function (k) {
-      var it = item(k); if (!it || it.column === 'Done' || /^(Done|Closed|Decided|Resolved)$/.test(it.status || '')) return;
-      if (it.assignee !== ME0 && W.indexOf(k) === -1) return;
-      var d = dvDate(it.due); if (!d) return;
-      var days = Math.round((d - TD) / 864e5); if (days > 5) return;
-      out.push({ id: 'date-' + k, reason: 'date', product: 'OpenProject', by: 'Date alert', item: k, title: days < 0 ? 'Overdue by ' + (-days) + (days === -1 ? ' day' : ' days') : days === 0 ? 'Due today' : 'Due in ' + days + (days === 1 ? ' day' : ' days'),
-        text: it.title + ' is due on ' + DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()] + '.', day: '2026-11-12', time: '07:00', action: 'Open', read: false, alert: true });
-    });
-    out.forEach(function (o) { if (rd[o.id] !== undefined) o.read = !!rd[o.id]; });
-    return out.sort(function (a, b) { return a.day < b.day ? 1 : a.day > b.day ? -1 : a.time < b.time ? 1 : -1; });
-  }
-  function setNoteRead(ids, on) { var rd = notesRead(); [].concat(ids).forEach(function (i) { rd[i] = on; }); try { localStorage.setItem(NREAD, JSON.stringify(rd)); } catch (e) {} bell(); try { notesWidgets(true); } catch (e) {} }
-  // ---- The activity of a ministry project (28 November 2026, ADR 0039): what its Activity page shows, the work items,
-  // meetings, wiki and time of the project and the projects under it, newest first; a closed project's ends on the day
-  // it closed. One source for the Activity page and the Notifications widget on the project's page.
-  var ACT_TODAY = new Date(2026, 10, 12), ACT_CLOSED = { 601: '24 Apr 2026', 602: '17 Jul 2026', 604: '30 Sep 2026' };
-  var ACT_MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
-  function actDate(s) { var m = /(\d{1,2}) ([A-Z][a-z]{2})[a-z]* (\d{4})/.exec(s || ''); return m ? new Date(+m[3], ACT_MON[m[2]], +m[1]) : ACT_TODAY; }
-  function actHash(s) { var n = 7; for (var i = 0; i < s.length; i++) n = (n * 31 + s.charCodeAt(i)) % 9973; return n; }
-  function actWiki(pid) { try { return JSON.parse(localStorage.getItem('op-min-wiki-' + pid) || '{}') || {}; } catch (e) { return {}; } }
-  function activityOf(pid) {
-    var p = project(pid); if (!p) return [];
-    var items = itemsOf(pid, true);
-    var ev = [];
-    // a closed project (12 November 2026): its activity ends on the day it closed, with the closing on top
-    var cl = ACT_CLOSED[String(p.id)], T0 = cl ? actDate(cl) : ACT_TODAY;
-    if (T0 < ACT_TODAY) { var dc = new Date(T0.getTime()); dc.setHours(17, 30); ev.push({ k: 'wiki', d: dc, title: 'Closure report', who: p.lead, what: 'Published', lines: [p.name + ' closed at its last gate', 'Lessons learned handed to the portfolio'] }); }
-    items.forEach(function (it) { var c = changes(it.key); if (c) ev.push({ k: 'item', d: new Date(c.at), it: it, who: 'You', what: 'Updated', lines: Object.keys(c).filter(function (x) { return x !== 'at'; }).map(function (x) { return (x === 'status' ? 'Status' : x) + ' changed to ' + c[x]; }) }); });
-    var STATES = ['New', 'In development', 'In review', 'On hold', 'Done'];
-    items.slice().sort(function (a, b) { return actHash(b.key) - actHash(a.key); }).slice(0, 14).forEach(function (it, i) {
-      var day = Math.floor(i / 3), d = new Date(T0.getTime() - (day + (T0 < ACT_TODAY && T0.getDay() === 5 ? 0 : 0)) * 864e5); d.setHours(16 - (i % 3) * 3, (actHash(it.key) % 6) * 10);
-      var from = STATES[Math.max(0, STATES.indexOf(it.column) - 1)];
-      ev.push({ k: 'item', d: d, it: it, who: it.assignee || p.lead, what: 'Updated', lines: [from !== it.column ? 'Status changed from ' + from.toLowerCase() + ' to ' + String(it.column).toLowerCase() : 'Description changed'], note: i % 4 === 0 ? 'Can someone check this before the next ' + (/train|team/i.test(p.kind) ? 'sync' : 'review') + '? @' + (p.lead || 'the lead') : '' });
-      if (i % 5 === 1) { var d2 = new Date(d.getTime() - 3600e3); ev.push({ k: 'time', d: d2, title: (1 + actHash(it.key) % 4) + ' h on ' + it.key, who: it.assignee || p.lead, what: 'Logged', lines: [it.title] }); }
-    });
-    [['meeting', (/Portfolio/.test(p.kind) ? 'Portfolio sync' : /train/.test(p.kind) ? 'ART sync' : 'Project review'), 'Created', 'Thursday, 10:00, ' + (4 + actHash(p.name) % 5) + ' participants', 1], ['wiki', 'Ways of working', 'Edited', 'Version ' + (3 + actHash(p.name) % 6) + ': meetings and board updated', 0]].forEach(function (x) {
-      var d = new Date(T0.getTime() - x[4] * 864e5); d.setHours(9, 40); ev.push({ k: x[0], d: d, title: x[1], who: p.lead, what: x[2], lines: [x[3]] });
-    });
-    // Digital Sovereignty (13 November 2026): what happened in the portfolio these days, from its work items, meetings,
-    // documents and wiki; your own changes to work items come on top of it.
-    if (MIN && String(p.id) === '600') {
-      ev = ev.filter(function (e) { return e.who === 'You'; });
-      var at = function (dd, hh, mi) { return new Date(2026, 10, dd, hh, mi); };
-      [[12, 16, 20, 'item', 'E-11', 'Marek Wójcik', 'Updated', ['Status changed from in development to on hold'], 'Waiting for CR-3: if the board agrees, the pilot mailboxes move one sprint later.'],
-        [12, 14, 5, 'doc', 'March rollout plan.odt', 'Daniel Novak', 'Uploaded', ['Plan · linked to M-4', 'In /Ministry/Digital Sovereignty/Migration program']],
-        [12, 10, 55, 'meeting', 'Portfolio sync', 'Sophia Kovač', 'Minutes published', ['KR-1 on track for the pilot of 30 November', 'CR-3 goes to the ART sync of 17 November']],
-        [12, 9, 30, 'time', '3 h on M-8', 'Daniel Novak', 'Logged', ['Pilot go-live checklist with the five teams']],
-        [11, 17, 10, 'item', 'CR-3', 'Marek Wójcik', 'Created', ['Start the mail move for March one sprint later', 'Impact: the mail move for March starts on 15 March instead of 1 March']],
-        [11, 15, 0, 'item', 'US-7', 'Jan Kowalski', 'Updated', ['Status changed from in development to on hold']],
-        [11, 11, 20, 'item', 'F-8', 'Anna Bauer', 'Updated', ['Status changed from in development to in review'], 'Ready for the sprint review on Friday 13 November.'],
-        [10, 16, 45, 'item', 'CR-2', 'Claire Dubois', 'Updated', ['Cost estimate added: € 240k', 'Goes to the portfolio board of 26 November']],
-        [10, 10, 0, 'wiki', 'Agifall: how we work', 'Sophia Kovač', 'Edited', ['Version 9: tolerances for the go-lives added']],
-        [9, 15, 30, 'item', 'M-9', 'Hanna Virtanen', 'Updated', ['260 of 420 pilot staff trained']],
-        [9, 9, 15, 'item', 'R-2', 'Marek Wójcik', 'Updated', ['Likelihood raised from medium to high'], 'The first 40 mailboxes took twice as long as planned.'],
-        [9, 9, 0, 'meeting', 'Portfolio board', 'Sophia Kovač', 'Agenda set', ['Thursday 26 November, 14:00 · E-4, CR-2, CR-1, E-5']]].forEach(function (x) {
-        var it = x[3] === 'item' ? item(x[4]) : null; if (x[3] === 'item' && !it) return;
-        ev.push({ k: x[3], d: at(x[0], x[1], x[2]), it: it, title: it ? null : x[4], who: x[5], what: x[6], lines: x[7], note: x[8] });
-      });
-      // wiki pages and project settings you changed here
-      var ws = actWiki(p.id); Object.keys(ws.md || {}).forEach(function (t) { ev.push({ k: 'wiki', d: new Date(), title: t, who: 'You', what: 'Edited', lines: ['Saved in this browser'] }); });
-    }
-    ev.sort(function (a, b) { return b.d - a.d; });
-    return ev;
-  }
-  // The Notifications widget (28 November 2026, ADR 0039), put there and taken off with Add widget. On Home: the newest
-  // of Notifications, the unread ones first; a click marks one read and opens its work item. On a project's page: the
-  // newest of the project's Activity page, who did what and when; a click opens the work item or the Activity page.
-  function actWidget(host, pid) {
-    var q = project(pid), ev = activityOf(pid).slice(0, 6), DW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    function E(t, css, kids) { var e = document.createElement(t); if (css) e.style.cssText = css; (kids || []).forEach(function (k) { if (k !== null && k !== undefined) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); return e; }
-    function two(n) { return (n < 10 ? '0' : '') + n; }
-    function when(d) { var dd = Math.round((new Date(2026, 10, 12) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return (dd <= 0 ? '' : dd === 1 ? 'Yesterday, ' : DW[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()] + (d.getFullYear() !== 2026 ? ' ' + d.getFullYear() : '') + ', ') + two(d.getHours()) + ':' + two(d.getMinutes()); }
-    var page = String(pid) === '600' ? 'OpMinDsActivity' + EXT : 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=activity';
-    host.innerHTML = ''; host.setAttribute('data-notes-on', '');
-    if (!ev.length) { host.appendChild(E('p', 'margin:0;padding:14px 20px;font-size:14px;color:#5e6168', ['Nothing happened in ' + (q ? q.name : 'the project') + ' yet.'])); return; }
-    var ul = E('ul', 'list-style:none;margin:0;padding:0');
-    ev.forEach(function (e, i) {
-      var a = E('a', 'display:flex;align-items:flex-start;gap:10px;padding:10px 20px;color:#1b1c1d;text-decoration:none' + (i ? ';border-top:1px solid #eef0f3' : ''));
-      a.href = e.it ? itemHref(e.it.key) : page; a.setAttribute('data-activity-note', ''); a.setAttribute('data-no-link', '');
-      a.addEventListener('mouseenter', function () { a.style.background = '#f6f7f9'; }); a.addEventListener('mouseleave', function () { a.style.background = ''; });
-      var who = e.who || 'Someone', ini = who === 'You' ? 'SK' : who.split(' ').map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
-      var av = E('span', 'flex:none;width:28px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:#eaf0f7;color:#234a78', [ini]); av.title = who;
-      var what = who + ' · ' + String(e.what || '').toLowerCase() + ' ' + (e.it ? e.it.key + ' ' + e.it.title : e.title || '');
-      var top = E('span', 'display:flex;align-items:baseline;gap:8px;min-width:0', [E('span', 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:600', [what]), E('span', 'flex:none;font-size:12px;color:#5e6168', [when(e.d)])]);
-      var line = E('span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#3d4047', [(e.lines || [])[0] || '']);
-      a.appendChild(av); a.appendChild(E('span', 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px', [top, line]));
-      ul.appendChild(E('li', '', [a]));
-    });
-    host.appendChild(ul);
-    var foot = E('a', 'display:block;padding:10px 20px;border-top:1px solid #eef0f3;font-size:14px;font-weight:600;color:var(--sc-link, #3669a5);text-decoration:none', ['All activity of ' + (q ? q.name : 'the project')]);
-    foot.href = page; foot.setAttribute('data-no-link', ''); host.appendChild(foot);
-  }
-  function notesWidget(host, pid) {
-    if (pid) return actWidget(host, pid);
-    var list = minNotes(), q = null;
-    var DW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    function when(n) { if (n.day === '2026-11-12') return n.time; var p = n.day.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return (n.day === '2026-11-11' ? 'Yesterday' : DW[d.getDay()] + ' ' + d.getDate() + ' ' + MO[d.getMonth()]) + ', ' + n.time; }
-    function E(t, css, kids) { var e = document.createElement(t); if (css) e.style.cssText = css; (kids || []).forEach(function (k) { if (k !== null && k !== undefined) e.appendChild(typeof k === 'string' ? document.createTextNode(k) : k); }); return e; }
-    var page = 'OpMinNotifications' + EXT;
-    host.innerHTML = ''; host.setAttribute('data-notes-on', '');
-    var shown = list.filter(function (n) { return !n.read; }).concat(list.filter(function (n) { return n.read; })).slice(0, 6);
-    if (!shown.length) { host.appendChild(E('p', 'margin:0;padding:14px 20px;font-size:14px;color:#5e6168', [q ? 'No notifications about ' + q.name + '.' : 'No notifications.'])); return; }
-    var ul = E('ul', 'list-style:none;margin:0;padding:0');
-    shown.forEach(function (n, i) {
-      var it = n.item && item(n.item);
-      var a = E('a', 'display:flex;align-items:flex-start;gap:10px;padding:10px 20px;color:#1b1c1d;text-decoration:none' + (i ? ';border-top:1px solid #eef0f3' : ''));
-      a.href = it ? itemHref(n.item) : page; a.setAttribute('data-note', n.id); a.setAttribute('data-no-link', '');
-      a.addEventListener('click', function () { setNoteRead(n.id, true); });
-      a.addEventListener('mouseenter', function () { a.style.background = '#f6f7f9'; }); a.addEventListener('mouseleave', function () { a.style.background = ''; });
-      var ini = n.alert ? '' : String(n.by || '').split(' ').map(function (w) { return w[0] || ''; }).join('').slice(0, 2).toUpperCase();
-      var av = E('span', 'flex:none;width:28px;height:28px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:' + (n.alert ? '#fff4de' : '#eaf0f7') + ';color:' + (n.alert ? '#7a4f00' : '#234a78'), [ini]);
-      if (n.alert) av.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
-      var top = E('span', 'display:flex;align-items:baseline;gap:8px;min-width:0', [E('span', 'flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:' + (n.read ? 400 : 700), [n.title]), E('span', 'flex:none;font-size:12px;color:#5e6168', [when(n)])]);
-      var txt = E('span', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#3d4047', [it ? n.item + ' ' + it.title : n.text]);
-      a.appendChild(E('span', 'flex:none;width:8px;padding-top:10px;display:flex;justify-content:center', [E('span', 'width:8px;height:8px;border-radius:4px;background:' + (n.read ? 'transparent' : '#3669a5'))]));
-      a.appendChild(av); a.appendChild(E('span', 'flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px', [top, txt]));
-      ul.appendChild(E('li', '', [a]));
-    });
-    host.appendChild(ul);
-    var nNew = list.filter(function (n) { return !n.read; }).length;
-    var foot = E('a', 'display:block;padding:10px 20px;border-top:1px solid #eef0f3;font-size:14px;font-weight:600;color:var(--sc-link, #3669a5);text-decoration:none', [(nNew ? nNew + ' new · ' : '') + 'All ' + list.length + ' notifications' + (q ? ' of ' + q.name : '')]);
-    foot.href = page; foot.setAttribute('data-no-link', ''); host.appendChild(foot);
-  }
-  function notesWidgets(again) {
-    if (!MIN) return;
-    // a project page's Notifications widget: the card Add widget puts there, filled for the project of the page
-    Array.prototype.forEach.call(document.querySelectorAll('.op-w[data-key="notifications"] .op-pw-generic'), function (g) {
-      var body = g.parentNode; body.setAttribute('data-notes-widget', String(here() || '')); body.style.padding = '0'; g.remove();
-    });
-    // its head opens the project's Activity page (put back when the head is drawn again)
-    Array.prototype.forEach.call(document.querySelectorAll('[data-notes-widget]'), function (h) {
-      var pid = h.getAttribute('data-notes-widget'), w = h.closest('.op-w'), hd = w && w.firstElementChild; if (!pid || !hd || hd === h || hd.querySelector('[data-head-link]')) return;
-      var a = document.createElement('a'); a.setAttribute('data-head-link', ''); a.textContent = 'Activity'; a.href = pid === '600' ? 'OpMinDsActivity' + EXT : 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=activity';
-      a.style.cssText = 'margin-left:auto;font-size:14px;font-weight:700;color:var(--sc-link, #3669a5);text-decoration:none'; hd.appendChild(a);
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-notes-widget]' + (again ? '' : ':not([data-notes-on])')), function (h) {
-      notesWidget(h, h.getAttribute('data-notes-widget'));
-      // the card grows to what it holds, as the other widgets
-      var w = h.closest('.op-w'), g = document.querySelector('.op-widgets'); if (w && g && g.opFit) setTimeout(function () { g.opFit(w); }, 0);
-    });
-  }
-  if (MIN) {
-    var nwT = null;
-    var nwStart = function () { notesWidgets(false); new MutationObserver(function () { clearTimeout(nwT); nwT = setTimeout(function () { notesWidgets(false); }, 60); }).observe(document.body, { childList: true, subtree: true }); };
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', nwStart); else setTimeout(nwStart, 0);
-    window.addEventListener('storage', function (e) { if (e.key === NREAD) notesWidgets(true); });
-  }
-  // the bell of the ministry opens its own Notifications and shows whether something is new
-  function bell() {
-    if (!EC) return;
-    var n = minNotes().filter(function (o) { return !o.read; }).length;
-    Array.prototype.forEach.call(document.querySelectorAll('a.op-hd-btn[aria-label^="Notifications"]'), function (a) {
-      a.setAttribute('href', (MIN ? 'OpMinNotifications' : 'OpEcNotifications') + EXT); a.setAttribute('aria-label', 'Notifications, ' + n + ' new');
-      var dot = a.querySelector('span'); if (dot) dot.style.display = n ? '' : 'none';
-    });
-  }
   // the ministry's releases, pull requests, pipeline runs and test plans of a project and the projects under it
   function deliveryOf(pid) {
     var D = MIN && REG.delivery, ids = below(pid);
@@ -1268,7 +1102,6 @@
   // rest their module pages, so no item leads into another project.
   var OWNED = /^(PfReleaseTrain|OpBoards|OpGantt|PfProgramme)\./;
   function navFor(pid) {
-    try { bell(); } catch (e) {}
     // The items of every project menu stand a little closer (16 November 2026, ADR 0039): 39 px instead of 42 px high,
     // first tried on Workplace.
     if (!document.getElementById('op-nav-tight')) { var nt = document.createElement('style'); nt.id = 'op-nav-tight'; nt.textContent = 'html body nav[aria-label="Project menu"] li > a, html body nav[aria-label="Project menu"] li > a[aria-current], html body nav[aria-label="Project menu"] a[style*="min-height: 42px"]{min-height:39px!important}'; document.head.appendChild(nt); }
@@ -5859,7 +5692,7 @@
     return { draw: draw, save: function () { save(); }, test: testRun, add: newFlow };
   }
   window.OPT = { openFull: function (k, el) { paneOpen(k, el); }, wayOf: wayOf, navFor: navFor, deps: deps, renderDeps: renderAllDeps, iterIndex: iterIndex, reg: REG, item: item, set: set, reset: reset, on: on, project: project, projectHref: projectHref, itemHref: itemHref, boardHref: boardHref,
-    children: children, ancestors: ancestors, projectChain: projectChain, subprojects: subprojects, itemsOf: itemsOf, deliveryRows: deliveryRows, deliveryOf: deliveryOf, mdaRepo: mdaRepo, minNotes: minNotes, activityOf: activityOf, setNoteRead: setNoteRead, me: ME0, finance: financeOf, wfApp: wfApp, column: column, COLUMNS: COLUMNS,
+    children: children, ancestors: ancestors, projectChain: projectChain, subprojects: subprojects, itemsOf: itemsOf, deliveryRows: deliveryRows, deliveryOf: deliveryOf, mdaRepo: mdaRepo, me: ME0, finance: financeOf, wfApp: wfApp, column: column, COLUMNS: COLUMNS,
     page: page, board: board, sync: sync, byKey: byKey, ec: EC, min: MIN, pfx: PFX, changes: changes, create: function () { open(); }, createWith: openWith, pmIcon: pmIcon, kindPill: kindPill, kindName: kindName, portrait: portrait, quickDraw: function () { if (quickAll) quickAll(null); },
     departments: departments, setDepartments: setDepartments, deptOf: deptOf, setDeptOf: setDeptOf, resetDepartments: resetDepartments };
   // Create new work package at the foot of a work items list, and New work item (13 November 2026): both open

@@ -321,71 +321,9 @@ body.op-hd-busy,body.op-hd-busy *{user-select:none;cursor:grabbing}
     [/room|capacity|free|available|who can/i, '<strong>Henrik Vogel</strong> has the most room: 32 h free in the next two weeks (he works Monday to Thursday). Olivia Brandt has 34 h free but leads three projects. Tom Achterberg and Jana Köhler are over capacity in the week of 12 October; the open developer role would take #58390 from Tom.', [['Hours, People', 'PfResources'], ['Open roles', 'PfResources']]],
     [/budget|cost|money|spend|finance/i, 'Two projects are forecast over budget: <strong>OpenProject core</strong> (€ 221k of € 210k) and <strong>Website relaunch Kiel</strong> (€ 70.5k of € 64k). Across all six projects the forecast is € 20.3k under the total budget of € 847k, and 49 % is spent.', [['Finances, Budgets', 'PfFinances'], ['Budgets of Northwind rollout Lyon', 'PfBudgets']]]
   ];
-  // The Ministry of Digital Affairs (15 November 2026, ADR 0039): its own recent searches, questions and answers, from
-  // its registry and pages as they stand on Thursday 12 November; the boards of the other organisations keep theirs.
-  var MINW = /\/OpMin[A-Z]/.test(location.pathname);
-  // The European Commission (20 November 2026, ADR 0039): its own searches, questions and answers, from its registry,
-  // so its header no longer shows the work of Schleswig-Holstein.
-  var ECW = /\/OpEc[A-Z]/.test(location.pathname);
-  if (ECW) {
-    DATA0 = [
-      ['wp', 'CR-12 More power for hall B', 'Change request · waiting · Data centre Luxembourg move · Thu 19 Nov', 'OpEcWorkItem?key=CR-12'],
-      ['wp', 'CR-7 Customs decisions portal: three more months in Executing', 'Change request · waiting · Thu 26 Nov', 'OpEcWorkItem?key=CR-7'],
-      ['wp', 'R-7 Hall B in Luxembourg is accepted late', 'Risk · Data centre Luxembourg move · 4 Dec', 'OpEcWorkItem?key=R-7'],
-      ['wp', 'E-36 Patient summary exchange', 'Epic · blocked · Health data ART · waits for hall B', 'OpEcWorkItem?key=E-36'],
-      ['wp', 'E-78 Commission cloud, wave 2', 'Epic · at risk · Cloud and data centres', 'OpEcWorkItem?key=E-78'],
-      ['wp', 'R-20 Too few analysts for a 24/7 rota', 'Risk · at risk · Security operations centre renewal', 'OpEcWorkItem?key=R-20'],
-      ['wp', 'F-165 Data catalogue API', 'Feature · at risk · Data platform · 11 Dec if SC-5 passes', 'OpEcWorkItem?key=F-165'],
-      ['project', 'Digital Commission', 'At risk · portfolio · Henrik Lund', 'OpEcDc'],
-      ['project', 'Corporate services ART', 'On track · release train · Katarzyna Nowak', 'OpEcArt'],
-      ['project', 'Cloud and data centres', 'Off track · portfolio · Marc Lefèvre', 'OpEcProject?p=12'],
-      ['project', 'Health data ART', 'At risk · release train · Birgit Hofer', 'OpEcProject?p=203'],
-      ['page', 'Wiki', 'The pages of every portfolio, train and project', 'OpEcWiki'],
-      ['page', 'Meetings', 'IT board, PI events and steering committees', 'OpEcMeetings'],
-      ['person', 'Henrik Lund', 'Portfolio office, DG DIGIT · Digital Commission', 'OpEcPeople'],
-      ['person', 'Katarzyna Nowak', 'Release train engineer · Corporate services ART', 'OpEcPeople'],
-      ['person', 'Marc Lefèvre', 'Lead · Cloud and data centres', 'OpEcPeople'],
-      ['person', 'Jean Muller', 'Data centre Luxembourg move · CR-12', 'OpEcPeople']
-    ];
-    SUGGEST0 = ['Which work items are at risk?', 'Which change requests wait for a decision?', 'Summarise CR-12 for the IT board', 'What blocks the Health data ART?'];
-    ANSWERS0 = [
-      [/at risk|overdue|late|behind/i, 'Several work items are at risk. <strong>E-78 Commission cloud, wave 2</strong> and its landing zone DL-26 wait for hall B in Luxembourg (D-2), Marc Lefèvre. <strong>F-165 Data catalogue API</strong> is due 11 December if SC-5 passes. F-353 News pages in 24 languages is due 9 December. R-20: the security operations centre has 9 of the 14 analysts a 24/7 rota needs.', [['E-78 Commission cloud, wave 2', 'OpEcWorkItem?key=E-78'], ['DL-26 Landing zone for wave 2', 'OpEcWorkItem?key=DL-26'], ['F-165 Data catalogue API', 'OpEcWorkItem?key=F-165'], ['R-20 Too few analysts for a 24/7 rota', 'OpEcWorkItem?key=R-20']]],
-      [/change request|decision|waiting|wait/i, 'Two change requests wait for a decision: <strong>CR-12 More power for hall B</strong> (Jean Muller, Thursday 19 November): the supplier cannot reach 2 MW without a second feed; and <strong>CR-7</strong>, three more months in Executing for the Customs decisions portal (Ilse Vos, Thursday 26 November). R-12, HR self-service needs the EU Login test realm, is in review.', [['CR-12 More power for hall B', 'OpEcWorkItem?key=CR-12'], ['CR-7 Customs decisions portal', 'OpEcWorkItem?key=CR-7'], ['R-12 EU Login test realm', 'OpEcWorkItem?key=R-12']]],
-      [/cr-12|hall b|power|luxembourg/i, '<strong>CR-12 More power for hall B</strong> waits for a decision on Thursday 19 November, raised by Jean Muller for the Data centre Luxembourg move: the supplier cannot reach 2 MW without a second feed. Hall B is also accepted late (R-7, 4 December), which holds up the landing zone for wave 2 (DL-26) and the Patient summary exchange (E-36).', [['CR-12 More power for hall B', 'OpEcWorkItem?key=CR-12'], ['R-7 Hall B accepted late', 'OpEcWorkItem?key=R-7'], ['DL-26 Landing zone for wave 2', 'OpEcWorkItem?key=DL-26'], ['E-36 Patient summary exchange', 'OpEcWorkItem?key=E-36']]],
-      [/health|blocked|block/i, '<strong>E-36 Patient summary exchange</strong> in the Health data ART is blocked at 38 % done: it waits for hall B in Luxembourg (R-7). Dirk Janssens holds it.', [['E-36 Patient summary exchange', 'OpEcWorkItem?key=E-36'], ['R-7 Hall B accepted late', 'OpEcWorkItem?key=R-7']]]
-    ];
-  }
-  var DATA = MINW ? [
-    ['wp', 'CR-3 Start the mail move for March one sprint later', 'Change request · in review · Migration program', 'OpMinWorkItem?key=CR-3'],
-    ['wp', 'R-2 Mailbox migration slower than planned', 'Risk · at risk · 180 mailboxes a day instead of 400', 'OpMinWorkItem?key=R-2'],
-    ['wp', 'E-11 Mail and calendar on Open-Xchange', 'Epic · at risk · Mail and calendar', 'OpMinWorkItem?key=E-11'],
-    ['wp', 'M-4 March go-live: 2,000 staff on the new workplace', 'Milestone · 31 March 2027 · Migration program', 'OpMinWorkItem?key=M-4'],
-    ['wp', 'M-9 Pilot staff trained', 'Milestone · 30 November · 312 of 420 trained', 'OpMinWorkItem?key=M-9'],
-    ['wp', 'B-1 Files over 15 GB stop syncing', 'Bug · in progress · Workplace', 'OpMinWorkItem?key=B-1'],
-    ['wp', 'DL-17 Framework contract for open source support', 'Deliverable · at risk · in standstill until 15 January', 'OpMinWorkItem?key=DL-17'],
-    ['project', 'Migration program', 'At risk · release train · March go-live 31 March', 'OpMinProject606'],
-    ['project', 'Mail and calendar', 'At risk · Scrum team · sprint 3', 'OpMinProject612'],
-    ['project', 'Workplace', 'On track · Scrum team · sprint 4', 'OpMinProject611'],
-    ['project', 'Digital Sovereignty', 'On track · portfolio · € 9.6m to 2028', 'OpMinDs'],
-    ['file', 'March rollout plan.odt', 'Uploaded by Daniel Novak · linked to M-4', 'OpMinDsDocuments'],
-    ['file', 'Business case digital sovereignty.xlsx', 'Budget · Lea Hoffmann · linked to M-3', 'OpMinDsDocuments'],
-    ['file', 'Migration plan Finance OneDrive folders.odt', 'Plan · Kai Schneider · linked to US-2', 'OpMinProjectModule?p=611&m=documents'],
-    ['page', 'Portfolio charter', 'Wiki · Digital Sovereignty', 'OpMinWiki'],
-    ['page', 'Portfolio sync', 'Meeting · minutes published Thursday 12 November', 'OpMinMeetings'],
-    ['page', 'Team working agreement', 'Wiki · Workplace · version 9', 'OpMinProjectModule?p=611&m=wiki'],
-    ['person', 'Marek Wójcik', 'Product owner · Mail and calendar', 'OpMinResources'],
-    ['person', 'Hanna Virtanen', 'Lead · Change and training', 'OpMinResources'],
-    ['person', 'Kai Schneider', 'Developer · Workplace · room next week', 'OpMinResources'],
-    ['person', 'Claire Dubois', 'Lead · Licence exit and procurement', 'OpMinResources']
-  ] : DATA0;
-  var SUGGEST = MINW ? ['What changed in the Migration program this week?', 'Which work items are at risk?', 'Summarise CR-3 for the ART sync', 'Who has room in the next two weeks?', 'Which projects will go over budget?'] : SUGGEST0;
-  var ANSWERS = MINW ? [
-    [/at risk|overdue|late|behind/i, 'Nothing is overdue today. Four work items are at risk. In Mail and calendar: <strong>E-11 Mail and calendar on Open-Xchange</strong>, F-5 Open-Xchange for the pilot mailboxes and US-7 Move 420 pilot mailboxes, because the mailboxes move at 180 a day instead of 400 (R-2). In Licence exit and procurement: <strong>DL-17 Framework contract for open source support</strong>, in standstill until 15 January. CR-3 asks to start the mail move for March one sprint later.', [['E-11 Mail and calendar on Open-Xchange', 'OpMinWorkItem?key=E-11'], ['R-2 Mailbox migration slower than planned', 'OpMinWorkItem?key=R-2'], ['DL-17 Framework contract', 'OpMinWorkItem?key=DL-17'], ['CR-3 Start the mail move one sprint later', 'OpMinWorkItem?key=CR-3']]],
-    [/changed|this week|happened|activity|news/i, 'This week in the Migration program: Marek Wójcik created <strong>CR-3</strong> to start the mail move for March one sprint later and put US-7 on hold, after R-2 went to a high likelihood: the first 40 mailboxes took twice as long as planned. Anna Bauer moved F-8 Single sign-on with Keycloak to review for Friday’s sprint review. Hanna Virtanen reports 312 of 420 pilot staff trained (M-9, due 30 November). The portfolio sync published its minutes: KR-1 on track for the pilot of 30 November.', [['Activity, Digital Sovereignty', 'OpMinDsActivity'], ['CR-3 Start the mail move one sprint later', 'OpMinWorkItem?key=CR-3'], ['M-9 Pilot staff trained', 'OpMinWorkItem?key=M-9']]],
-    [/cr-3|mail move|one sprint later|art sync/i, '<strong>CR-3 Start the mail move for March one sprint later</strong> is in review, raised by Marek Wójcik for the ART sync of 17 November. The mail move for March starts in sprint 7 instead of 6; the go-live of 31 March (M-4) stays. Why: R-2, the mailboxes move at 180 a day instead of 400 because of large archives. What it needs: a second migration server (T-60, in sprint 4 of Mail and calendar) and archives over 10 GB moved later.', [['CR-3', 'OpMinWorkItem?key=CR-3'], ['R-2', 'OpMinWorkItem?key=R-2'], ['M-4 March go-live', 'OpMinWorkItem?key=M-4']]],
-    [/room|capacity|free|available|who can/i, 'In Workplace, <strong>Kai Schneider</strong>, Lotte Smit and Sofia Lindqvist have room next week; nobody there is overbooked. In Mail and calendar Jan Kowalski is full until 4 December with US-7, US-8, US-28 and T-60. The Kanban teams work to their limits: Operations and support has 5 of 6 in progress, Open source alternatives 3 of 4.', [['Team planner, Workplace', 'OpMinProjectModule?p=611&m=teamplanner'], ['Capacity', 'OpMinResources']]],
-    [/budget|cost|money|spend|finance/i, 'One project is forecast over budget: the <strong>Migration program</strong>, € 1.12m against € 1.05m, € 70k over, for a second migration server for the slow mailboxes (R-2, T-60) and the mail move for March one sprint later (CR-3). The rest of the portfolio spends to plan. The licence exit spends slowly because the support tender is in standstill; that money is needed in January. Two change requests wait for the portfolio board of 26 November: CR-1 adds € 0.4m (GIS to QGIS) and CR-2 € 0.2m (1,200 Microsoft licences six months longer).', [['Finances', 'OpMinFinances'], ['CR-1', 'OpMinWorkItem?key=CR-1'], ['CR-2', 'OpMinWorkItem?key=CR-2']]]
-  ] : ANSWERS0;
+  var DATA = DATA0;
+  var SUGGEST = SUGGEST0;
+  var ANSWERS = ANSWERS0;
   var mode = 'search', asked = [];
   function el(id) { return document.getElementById(id); }
   function pop() { return el('op-search-pop'); }

@@ -65,10 +65,6 @@
   }
   function page(name, q) { return (EC && PAGES[name] ? PAGES[name] : name) + EXT + (q ? '?' + q : ''); }
   function project(id) { return REG.projects[String(id)] || null; }
-  // The pages show at 90 % (9 November 2026): the root is zoomed, so pointer and box measures, which come in screen
-  // pixels, are divided by the zoom before they become CSS pixels.
-  // the ministry at 100 % (20 November 2026, ADR 0039): closer to classic OpenProject, text at 15px instead of 13.5px
-  var ZOOM = 1;
   function Z() { return parseFloat(getComputedStyle(document.documentElement).zoom) || 1; }
   function item(key) {
     var base = REG.items[key];
@@ -5665,8 +5661,8 @@
 
   function start() {
     var st = document.createElement('style');
-    // at 90 % a page that holds little still fills the window: its grey page and the menu reach the bottom (10 November 2026); the ministry's page is white (24 November 2026)
-    st.textContent = 'html{zoom:' + ZOOM + ';background:' + (MIN ? '#ffffff' : '#f8fafc') + '}body{min-height:calc(100vh / ' + ZOOM + ')}body>.op-calm,body>x-dc>.op-calm,.op-calm:only-child{min-height:calc(100vh / ' + ZOOM + ')!important}.op-drop-on{outline:2px dashed var(--sc-primary,#3669a5);outline-offset:-2px;background:#f4f8fc!important}[data-wi][draggable="true"]:active{cursor:grabbing}a.op-wi-link:hover{text-decoration:underline!important}';
+    // a page that holds little still fills the window: its ground (the token set's --sc-work-ground) and the menu reach the bottom (10 November 2026)
+    st.textContent = 'html{background:var(--sc-work-ground,' + (MIN ? '#ffffff' : '#f8fafc') + ')}body{min-height:100vh}body>.op-calm,body>x-dc>.op-calm,.op-calm:only-child{min-height:100vh!important}.op-drop-on{outline:2px dashed var(--sc-primary,#3669a5);outline-offset:-2px;background:#f4f8fc!important}[data-wi][draggable="true"]:active{cursor:grabbing}a.op-wi-link:hover{text-decoration:underline!important}';
     document.head.appendChild(st);
     // Every project menu as classic OpenProject draws it (12 November 2026, ADR 0039): the system font at 15 px in
     // regular weight, 20 px outline icons with thin lines, rows of 42 px (the ministry's sizes, for all), the current page grey with a blue bar on its
@@ -5676,13 +5672,11 @@
     document.head.appendChild(classic);
     // The menus of the header (all apps, account, favourites) open over the project menu, which stays in view at z-index 50 (12 November 2026).
     classic.textContent += '.op-hd-menu,[role="menu"][aria-label="Account menu"],.op-hd-fav{z-index:70!important}div:has(+ .op-hd-menu),div:has(+ [role="menu"][aria-label="Account menu"]){z-index:71!important}';
-    // The blue top bar is 4 px higher (13 November 2026, ADR 0039): 52 px; what opens under it moves down with it.
-    classic.textContent += 'html body .op-hd.op-hd-classic header[data-sc-header="app"],html body header[data-sc-header="app"]{min-height:52px!important;height:52px!important}'
-      + 'html body .op-hd-classic div[style*="position: absolute"][style*="top: 62px"]{top:46px!important}html body .op-hd-classic div[style*="position: absolute"][style*="top: 72px"]{top:62px!important}'
-      + 'html body .op-hd-classic #op-search-pop,html body .op-hd-classic #op-add-menu{top:44px!important}#op-wi-pane,#op-mt-pane{top:52px!important}';
+    // The top bar is 52 px (13 November 2026, ADR 0039); the work item panes open under it.
+    classic.textContent += 'html body header[data-sc-header="app"]{min-height:52px!important;height:52px!important}#op-wi-pane,#op-mt-pane{top:52px!important}';
     // The project menu stays in view while the page scrolls (12 November 2026, ADR 0039): it is as high as the window,
     // scrolls on its own when it holds more, and keeps Members and Project settings at its foot.
-    classic.textContent += ':has(> nav[aria-label="Project menu"]){position:sticky!important;top:0;z-index:50;align-self:flex-start!important;height:calc(100vh / ' + ZOOM + ')!important;min-height:0!important}'
+    classic.textContent += ':has(> nav[aria-label="Project menu"]){position:sticky!important;top:0;z-index:50;align-self:flex-start!important;height:100vh!important;min-height:0!important}'
       // Members and Project settings are a block of their own at the foot of the menu, not laid over it (13 November
       // 2026): the menu is a column, the items above them scroll in a part of their own, the foot never covers them.
       + 'nav[aria-label="Project menu"]{height:100%!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}'
@@ -5708,7 +5702,7 @@
       Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"]'), function (nav) {
         var w = nav.parentElement; if (!w) return;
         var top = Math.max(0, w.getBoundingClientRect().top);
-        w.style.setProperty('height', Math.max(200, (window.innerHeight - top) / ZOOM) + 'px', 'important');
+        w.style.setProperty('height', Math.max(200, window.innerHeight - top) + 'px', 'important');
       });
     }
     window.addEventListener('scroll', fitMenu, { passive: true }); window.addEventListener('resize', fitMenu);
@@ -5719,14 +5713,12 @@
       if (!menu || !btn || menu.style.display === 'none') return;
       var r = btn.getBoundingClientRect();
       menu.style.position = 'fixed'; menu.style.zIndex = '300';
-      menu.style.left = Math.round(r.left / ZOOM) + 'px'; menu.style.top = Math.round((r.bottom + 6) / ZOOM) + 'px';
-      menu.style.maxHeight = Math.round((window.innerHeight - r.bottom - 16) / ZOOM) + 'px'; menu.style.overflowY = 'auto';
+      menu.style.left = Math.round(r.left) + 'px'; menu.style.top = Math.round(r.bottom + 6) + 'px';
+      menu.style.maxHeight = Math.round(window.innerHeight - r.bottom - 16) + 'px'; menu.style.overflowY = 'auto';
     }
     document.addEventListener('click', function (e) { if (e.target.closest('.op-proj-switch')) setTimeout(placeSwitcher, 0); });
     window.addEventListener('scroll', placeSwitcher, { passive: true }); window.addEventListener('resize', placeSwitcher);
     [0, 300, 1000, 2500].forEach(function (t) { setTimeout(fitMenu, t); });
-    // and the ministry's name in the header smaller too, 14 px (12 November 2026)
-    if (MIN) classic.textContent += '.op-hd-app-name+span{font-size:14px!important;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif!important}';
     // Today's date where a page asks for it (data-op-today, the ministry's Home): always the current day, filled in when
     // the page opens, not when it was built (12 November 2026, ADR 0039).
     (function fillToday() {

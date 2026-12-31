@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenProject twin: filter</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<style>
+.op-filter-btn{cursor:pointer}
+.op-filter-btn:hover{background:var(--sc-work-ground, #f5f6f8) !important}
+.op-filter-btn:focus-visible,.op-filter-opt input:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:2px}
+.op-filter-btn[aria-expanded="true"]{background:var(--sc-primary-light, #eaf0f7) !important;border-color:var(--sc-primary, #3669a5) !important;color:var(--sc-primary-deep, #234a78) !important}
+.op-filter-opt{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid #d6d9de;border-radius:15px;font-size:13px;color:var(--sc-work-ink, #1b1c1d);cursor:pointer;background:#ffffff}
+.op-filter-opt:has(input:checked){background:var(--sc-primary-light, #eaf0f7);border-color:var(--sc-primary, #3669a5);color:var(--sc-primary-deep, #234a78);font-weight:600}
+.op-filter-opt input{width:14px;height:14px;margin:0;accent-color:var(--sc-primary-deep, #234a78)}
+.op-filtered-out{display:none !important}
+.op-tg{display:inline-flex;align-items:center;height:30px;padding:0 12px;border:1px solid #d6d9de;border-radius:15px;background:#ffffff;font:400 13px var(--sc-font, 'Fira Sans'),sans-serif;color:var(--sc-work-ink, #1b1c1d);cursor:pointer}
+.op-tg[aria-pressed="true"]{background:var(--sc-primary-light, #eaf0f7);border-color:var(--sc-primary, #3669a5);color:var(--sc-primary-deep, #234a78);font-weight:600}
+.op-tg:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:2px}
+</style>
+<script>
+/* Filter: the funnel button opens a panel with one group of options per facet; all are on at first. Apply hides every
+   element with data-filter-row whose data-f-<facet> is a value you switched off, and the button shows how many
+   facets filter. Clear switches everything on again. Escape or a click outside closes the panel. */
+(function () {
+  function panelOf(btn) { return document.getElementById(btn.getAttribute('aria-controls')); }
+  function close(btn) { btn.setAttribute('aria-expanded', 'false'); var p = panelOf(btn); if (p) p.style.display = 'none'; }
+  // An option can filter on a key of its own (data-key, from "Label@key"), and start off (data-start="off", from
+  // "!Label"); a fieldset counts once when anything in it differs from its start. A saved view pressed in the panel
+  // counts once too (8 November 2026).
+  function apply(btn) {
+    var p = panelOf(btn), off = {}, n = 0;
+    Array.prototype.forEach.call(p.querySelectorAll('fieldset[data-facet]'), function (fs) {
+      var moved = false;
+      Array.prototype.forEach.call(fs.querySelectorAll('input'), function (i) {
+        if (i.checked === (i.dataset.start === 'off')) moved = true;
+        if (!i.checked) { var k = i.dataset.key || fs.dataset.facet; (off[k] = off[k] || []).push(i.value); }
+      });
+      if (moved) n++;
+    });
+    if (p.querySelector('.op-sv[aria-pressed="true"]')) n++;
+    var shown = 0, all = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-filter-row]'), function (r) {
+      var hide = Object.keys(off).some(function (k) { var v = r.getAttribute('data-f-' + k); return v !== null && off[k].indexOf(v) !== -1; });
+      r.classList.toggle('op-filtered-out', hide); all++; if (!hide) shown++;
+    });
+    var badge = btn.querySelector('.op-filter-count');
+    badge.textContent = n; badge.style.display = n ? 'inline-flex' : 'none';
+    var note = p.querySelector('.op-filter-note');
+    if (note) note.textContent = all ? shown + ' of ' + all + ' shown' : '';
+  }
+  function start() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.op-filter-btn');
+      if (btn) {
+        var open = btn.getAttribute('aria-expanded') !== 'true';
+        Array.prototype.forEach.call(document.querySelectorAll('.op-filter-btn'), close);
+        if (open) { btn.setAttribute('aria-expanded', 'true'); panelOf(btn).style.display = 'flex'; }
+        return;
+      }
+      var a = e.target.closest('.op-filter-apply');
+      if (a) { var b = document.querySelector('.op-filter-btn[aria-controls="' + a.closest('[role=dialog]').id + '"]'); apply(b); close(b); return; }
+      var c = e.target.closest('.op-filter-clear');
+      if (c) {
+        var d = c.closest('[role=dialog]');
+        Array.prototype.forEach.call(d.querySelectorAll('input'), function (i) { i.checked = i.dataset.start !== 'off'; });
+        var pressed = d.querySelector('.op-sv[aria-pressed="true"]'); if (pressed) pressed.click();
+        apply(document.querySelector('.op-filter-btn[aria-controls="' + d.id + '"]')); return;
+      }
+      var sv = e.target.closest('.op-filter-panel .op-sv');
+      if (sv) { var pd = sv.closest('[role=dialog]'); setTimeout(function () { apply(document.querySelector('.op-filter-btn[aria-controls="' + pd.id + '"]')); }, 0); return; }
+      if (!e.target.closest('.op-filter-panel')) Array.prototype.forEach.call(document.querySelectorAll('.op-filter-btn[aria-expanded="true"]'), close);
+    });
+    document.addEventListener('change', function (e) {
+      var d = e.target.closest && e.target.closest('.op-filter-panel');
+      if (d) apply(document.querySelector('.op-filter-btn[aria-controls="' + d.id + '"]'));
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') Array.prototype.forEach.call(document.querySelectorAll('.op-filter-btn[aria-expanded="true"]'), function (b) { close(b); b.focus(); });
+    });
+    // A display choice (toggle, 10 November 2026): with or without the rows of a group, such as the portfolios on
+    // Projects. Rows of that group carry data-op-group="<key>"; the choice is kept in this browser. Without them, the
+    // groups that were folded open, so none of their rows stays hidden.
+    function show(key, on) {
+      var html = document.documentElement;
+      if (!document.getElementById('op-tg-style-' + key)) { var st = document.createElement('style'); st.id = 'op-tg-style-' + key; st.textContent = '.op-hide-' + key + ' [data-op-group="' + key + '"]{display:none !important}'; document.head.appendChild(st); }
+      html.classList.toggle('op-hide-' + key, !on);
+      Array.prototype.forEach.call(document.querySelectorAll('.op-tg[data-toggle="' + key + '"]'), function (t) { t.setAttribute('aria-pressed', String((t.dataset.on === '1') === on)); });
+      if (!on) Array.prototype.forEach.call(document.querySelectorAll('[data-op-group="' + key + '"] button[aria-expanded="false"]'), function (b) { b.click(); });
+      try { localStorage.setItem('op-show-' + key, on ? '1' : '0'); } catch (e) {}
+    }
+    document.addEventListener('click', function (e) { var t = e.target.closest('.op-tg'); if (t) show(t.dataset.toggle, t.dataset.on === '1'); });
+    Array.prototype.forEach.call(document.querySelectorAll('.op-tg[data-on="1"]'), function (t) { var v = null; try { v = localStorage.getItem('op-show-' + t.dataset.toggle); } catch (e) {} show(t.dataset.toggle, v !== '0'); });
+    // Options that start off hide their rows from the start.
+    Array.prototype.forEach.call(document.querySelectorAll('.op-filter-btn'), function (b) { var p = panelOf(b); if (p && p.querySelector('input[data-start="off"]')) apply(b); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="OpFilter">
+
+<span style="position: relative; display: inline-flex">
+  <button type="button" class="op-filter-btn" aria-expanded="false" aria-controls="op-filter-panel" aria-haspopup="dialog" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px var(--sc-font, 'Fira Sans'), sans-serif; white-space: nowrap; border: 1px solid var(--sc-work-field, #828a95); background: #ffffff; color: var(--sc-work-ink, #1b1c1d)"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></svg>Filter<span class="op-filter-count" style="display: none; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: var(--sc-primary-deep, #234a78); color: #ffffff; font-size: 12px; align-items: center; justify-content: center">0</span></button>
+  <div id="op-filter-panel" class="op-filter-panel" role="dialog" aria-label="Filter" style="display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 60; width: 360px; flex-direction: column; gap: 12px; padding: 16px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18); font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif; text-align: left">
+    
+    
+    
+      <fieldset data-facet="status" style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px">
+        <legend style="padding: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Status</legend>
+        
+        <span style="display: flex; flex-wrap: wrap; gap: 6px">
+          <label class="op-filter-opt"><input type="checkbox" value="On track" data-key="" data-start="on" checked>On track</label><label class="op-filter-opt"><input type="checkbox" value="At risk" data-key="" data-start="on" checked>At risk</label><label class="op-filter-opt"><input type="checkbox" value="Off track" data-key="" data-start="on" checked>Off track</label>
+        </span>
+      </fieldset>
+    
+    <div style="display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+      <span class="op-filter-note" aria-live="polite" style="flex: 1; font-size: 13px; color: var(--sc-work-muted, #5e6168)"></span>
+      <button type="button" class="op-filter-clear" style="height: 34px; padding: 0 12px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; font: 600 14px var(--sc-font, 'Fira Sans'), sans-serif; color: var(--sc-link, var(--sc-primary, #3669a5)); cursor: pointer">Clear</button>
+      <button type="button" class="op-filter-apply" style="height: 34px; padding: 0 14px; border: 1px solid var(--sc-action-deep, var(--sc-primary-deep, #234a78)); border-radius: var(--sc-radius, 8px); background: var(--sc-action, var(--sc-primary, #3669a5)); font: 600 14px var(--sc-font, 'Fira Sans'), sans-serif; color: #ffffff; cursor: pointer">Done</button>
+    </div>
+  </div>
+</span>
+</div>
+</body>
+</html>

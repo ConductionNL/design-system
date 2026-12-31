@@ -13,7 +13,7 @@ The build SHALL copy every `screens-src/zuiddrecht/op-*.js` file to `preview/scr
 
 ### Requirement: Registries are generated before the boards
 
-The registries `op-registry.js` SHALL be generated from `screens-src/zuiddrecht/registry/*.json` by `scripts/screens/op_registry.py`, and the build SHALL refuse to run when a registry `.js` is older than its `.json`.
+The registries `op-registry.js` SHALL be generated from `screens-src/zuiddrecht/registry/*.json` by `scripts/screens/op_registry.py`, and the build SHALL refuse to run when a registry `.js` is older than its `.json` and no longer holds what `op_registry.py` would write from it (a fresh checkout gives both files nearly the same time, so the time alone does not stop the build).
 
 #### Scenario: Stale registry
 

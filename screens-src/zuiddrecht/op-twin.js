@@ -2900,8 +2900,8 @@
     // Favourite pages (13 November 2026, ADR 0039), on the ministry: the star in the top bar has Add current page to
     // favourites (or Remove, when it is one); the pages you added follow the projects, each a link with its project.
     var PKEY = KEY + '-favpages';
-    // the first time, the pages the portfolio manager keeps at hand
-    var SEEDP = [{ href: 'OpMinDs.html', title: 'Digital Sovereignty', sub: 'Portfolio' }, { href: 'OpMinDsBoards.html', title: 'Boards', sub: 'Digital Sovereignty' }, { href: 'OpMinProject606.html', title: 'Migration program', sub: 'Release train' }, { href: 'OpMinProjectModule.html?p=600&m=meetings', title: 'Meetings', sub: 'Digital Sovereignty' }];
+    // the first time, no pages: the ministry's seed pages are gone with its boards
+    var SEEDP = [];
     function pages() { var v = null; try { v = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) {} if (Array.isArray(v)) return v; keepPages(SEEDP); return SEEDP.slice(); }
     function keepPages(l) { try { localStorage.setItem(PKEY, JSON.stringify(l)); } catch (e) {} }
     function hereHref() { return location.pathname.split('/').pop() + location.search; }

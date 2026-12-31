@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenProject twin: activity feed</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<style>
+.op-act-kind{cursor:pointer}
+.op-act-kind[aria-pressed="true"]{background:var(--sc-primary-light, #eaf0f7)!important;border-color:var(--sc-primary-deep, #234a78)!important;color:var(--sc-primary-deep, #234a78)!important}
+.op-act-kind[aria-pressed="false"]{color:var(--sc-work-muted, #5e6168)!important}
+.op-act-kind:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:2px}
+.op-act-item:hover{background:#fafbfc}
+</style>
+<script>
+/* Activity feed, shared by Notifications (all projects) and a project's Activity page. The kind chips switch kinds of
+   changes on and off; a day with nothing left to show hides, and so does the line "nothing to show" otherwise. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var chip = e.target.closest('.op-act-kind');
+      if (!chip) return;
+      chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      var feed = chip.closest('.op-act-feed');
+      var on = Array.prototype.filter.call(feed.querySelectorAll('.op-act-kind'), function (c) { return c.getAttribute('aria-pressed') === 'true'; }).map(function (c) { return c.dataset.kind; });
+      var shown = 0;
+      Array.prototype.forEach.call(feed.querySelectorAll('.op-act-day'), function (d) {
+        var n = 0;
+        Array.prototype.forEach.call(d.querySelectorAll('.op-act-item'), function (it) { var vis = on.indexOf(it.dataset.kind) !== -1; it.style.display = vis ? 'flex' : 'none'; if (vis) n++; });
+        d.style.display = n ? 'flex' : 'none';
+        shown += n;
+      });
+      feed.querySelector('.op-act-none').style.display = shown ? 'none' : 'block';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="OpActivityFeed">
+
+<div class="op-act-feed" style="display: flex; flex-direction: column; gap: 16px">
+  <div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+    <span style="font-size: 14px; color: var(--sc-work-muted, #5e6168)">Show</span>
+    
+      <button type="button" class="op-act-kind" data-kind="wp" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Work items</button>
+    
+      <button type="button" class="op-act-kind" data-kind="meeting" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5zM1 5h15v14H1z"></path></svg>Meetings</button>
+    
+      <button type="button" class="op-act-kind" data-kind="wiki" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>Wiki</button>
+    
+      <button type="button" class="op-act-kind" data-kind="news" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a3 3 0 0 1 0 6"></path></svg>News</button>
+    
+      <button type="button" class="op-act-kind" data-kind="time" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2"></path></svg>Spent time</button>
+    
+      <button type="button" class="op-act-kind" data-kind="doc" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6"></path></svg>Documents</button>
+    
+      <button type="button" class="op-act-kind" data-kind="project" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; font: 600 13px var(--sc-font, 'Fira Sans'), sans-serif"><svg width="14" height="14" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"></path></svg>Project details</button>
+    
+  </div>
+  
+    <section class="op-act-day" aria-label="Today, Monday 12 October" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Today, Monday 12 October</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        
+          <li class="op-act-item" data-kind="wp" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 0">
+            <span title="Work items" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #08a5df">TASK</span> #61204 Field survey, district 4</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Netzausbau Nord</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Updated by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Jana Köhler</strong> at 11:02</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>% complete changed from 30 to 45</li></ul>
+              
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="wp" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Work items" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ab0000">BUG</span> #58488 Board column counts are wrong after a filter</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">OpenProject core</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Updated by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Priya Raman</strong> at 10:20</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Assignee set to Priya Raman</li></ul>
+              
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="wp" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Work items" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="OpWorkPackageSplit.html" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #538b28">FEATURE</span> #58412 Link Nextcloud project folders on rollout</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Northwind rollout Lyon</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Updated by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Tom Achterberg</strong> at 09:58</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Remaining work changed from 20 h to 16 h</li></ul>
+              <p style="margin: 2px 0 0; padding: 8px 12px; border-radius: var(--sc-radius, 8px); background: var(--sc-work-ground, #f5f6f8); font-size: 14px; color: var(--sc-work-ink, #1b1c1d)">Folder rename now keeps the link. Can you check the Lyon test folder before Thursday? @Olivia Brandt</p>
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="wiki" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Wiki" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: #e3f1f3; color: #1d5e66; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="OpWiki.html" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1d5e66">Wiki</span> Phase 2 rollout plan</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Northwind rollout Lyon</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Edited by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Olivia Brandt</strong> at 09:40</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Version 7: sites and dates updated</li></ul>
+              
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="time" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Spent time" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: #e7f3ea; color: #1e6b2a; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="OpTimeCosts.html" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1e6b2a">Spent time</span> 1.5 h on #58412</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Northwind rollout Lyon</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Logged by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Olivia Brandt</strong> at 09:30</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Rollout plan phase 2 review with Marc Dubois</li></ul>
+              
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="wp" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Work items" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #ab0000">BUG</span> #58231 Gantt PDF export drops trailing columns</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Northwind rollout Lyon</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Updated by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Priya Raman</strong> at 08:05</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Status changed from in development to in review</li></ul>
+              
+            </span>
+          </li>
+        
+      </ol>
+    </section>
+  
+    <section class="op-act-day" aria-label="Friday 9 October" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Friday 9 October</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        
+          <li class="op-act-item" data-kind="meeting" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 0">
+            <span title="Meetings" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: #f1ecf8; color: #6b3fa0; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5zM1 5h15v14H1z"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="OpMeetings.html" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #6b3fa0">Meeting</span> Rollout review Lyon, phase 2</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Northwind rollout Lyon</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Created by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Tom Achterberg</strong> at 16:20</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Thursday 15 October, 14:00 to 15:00, 6 participants</li></ul>
+              
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="wp" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Work items" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #538b28">FEATURE</span> #58390 Single sign-on through Keycloak</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Northwind rollout Lyon</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Updated by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Tom Achterberg</strong> at 14:05</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Status changed from in development to in review</li></ul>
+              <p style="margin: 2px 0 0; padding: 8px 12px; border-radius: var(--sc-radius, 8px); background: var(--sc-work-ground, #f5f6f8); font-size: 14px; color: var(--sc-work-ink, #1b1c1d)">I have attached the Keycloak realm export, the Lyon client is in there.</p>
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="news" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="News" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: #fbf3e3; color: #7a4f00; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a3 3 0 0 1 0 6"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #7a4f00">News</span> Release 16.5 scope review on Wednesday</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">OpenProject core</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Published by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Tom Achterberg</strong> at 11:00</span>
+              
+              
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="wp" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Work items" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #538b28">FEATURE</span> #72101 New search on the homepage</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Website relaunch Kiel</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Created by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Jana Köhler</strong> at 10:30</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Assignee set to Jana Köhler</li><li>Release set to Launch</li></ul>
+              
+            </span>
+          </li>
+        
+      </ol>
+    </section>
+  
+    <section class="op-act-day" aria-label="Thursday 8 October" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Thursday 8 October</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        
+          <li class="op-act-item" data-kind="wp" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 0">
+            <span title="Work items" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #08a5df">TASK</span> #58440 Send OIDC client settings to Lyon</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Northwind rollout Lyon</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Updated by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Tom Achterberg</strong> at 15:02</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Status changed from new to in development</li></ul>
+              
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="doc" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Documents" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: var(--sc-work-chip, #f0f1f3); color: var(--sc-work-text, #3d4047); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sc-work-text, #3d4047)">Document</span> Rollout-plan-phase-2.pdf</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Northwind rollout Lyon</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Linked by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Olivia Brandt</strong> at 11:05</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>From the mail of Marc Dubois, linked to #58412</li></ul>
+              
+            </span>
+          </li>
+        
+          <li class="op-act-item" data-kind="project" style="display: flex; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--sc-work-soft, #eef0f3)">
+            <span title="Project details" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: #fcedec; color: var(--sc-accent-deep, #a30000); display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="#" style="font-weight: 600; color: var(--sc-work-ink, #1b1c1d); text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sc-accent-deep, #a30000)">Project</span> Citizen portal Flensburg</a><span style="padding: 0 8px; border-radius: 10px; background: var(--sc-work-chip, #f0f1f3); font-size: 12px; font-weight: 600; color: var(--sc-work-text, #3d4047)">Citizen portal Flensburg</span></span>
+              <span style="font-size: 13px; color: var(--sc-work-muted, #5e6168)">Updated by <strong style="font-weight: 600; color: var(--sc-work-text, #3d4047)">Olivia Brandt</strong> at 09:15</span>
+              <ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--sc-work-text, #3d4047)"><li>Status changed from On track to Off track</li></ul>
+              
+            </span>
+          </li>
+        
+      </ol>
+    </section>
+  
+  <p class="op-act-none" style="display: none; margin: 0; padding: 24px; text-align: center; background: #ffffff; border: 1px solid var(--sc-work-line, #e4e6ea); border-radius: var(--sc-radius-lg, 10px); color: var(--sc-work-muted, #5e6168)">Nothing to show. Turn a kind back on above.</p>
+</div>
+</div>
+</body>
+</html>

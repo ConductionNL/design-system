@@ -680,7 +680,7 @@ class Component extends DCLogic {
     // copies so they do not draw another copy), org (an organisation of its own, such as European Commission; without it
     // the theme of the gallery fills in the organisation).
     const org = String(this.props.org ?? '').trim();
-    // links ("Projects=OpEcProjects.dc.html|...") points modules, and Home behind the logo, to the pages of another organisation.
+    // links ("Projects=PfProjects.dc.html|...") points modules, and Home behind the logo, to other pages.
     const LINKS = Object.fromEntries(String(this.props.links ?? '').split('|').map((s) => s.split('=').map((x) => x.trim())).filter((p) => p.length === 2 && p[0]));
     const isOpen = String(this.props.apps ?? '') === 'open';
     const isAccountOpen = String(this.props.account ?? '') === 'open';
@@ -768,20 +768,17 @@ class Component extends DCLogic {
     const EE = { Portfolios: 'Premium', Goals: 'Premium', 'Hours': 'Premium' };
     const op = (only.length ? only.map((n) => allOp.find((m) => m[0] === n)).filter(Boolean) : allOp).filter((m) => !(hideEE && EE[m[0]]));
     // Favourites: what you starred, behind the star in the bar (not in the apps menu).
-    const favourites = (org === 'European Commission' ? [['Digital Commission', 'Portfolio', 'OpEcDc.dc.html'], ['Corporate services ART', 'Release train', 'OpEcArt.dc.html'], ['Work items board', 'Board', 'OpEcBoards.dc.html'], ['My work items', 'Saved view', 'OpEcWorkItemsMine.dc.html'], ['PI 26.4 across trains', 'Dashboard', 'OpEcPiSync.dc.html']] : [['Team Lyon', 'Scrum team', 'PfTeam.dc.html'], ['Northwind rollout Lyon', 'Project', 'OpProjectOverview.dc.html'], ['Program board, PI 26.4', 'Board', 'OpAllBoards.dc.html'], ['My open work items', 'Saved view', 'OpAllWorkItems.dc.html'], ['Workplace ART, PI 26.4', 'Dashboard', 'PfReports.dc.html'], ['Release 16.5', 'Release', 'PfDelivery.dc.html']])
+    const favourites = ([['Team Lyon', 'Scrum team', 'PfTeam.dc.html'], ['Northwind rollout Lyon', 'Project', 'OpProjectOverview.dc.html'], ['Program board, PI 26.4', 'Board', 'OpAllBoards.dc.html'], ['My open work items', 'Saved view', 'OpAllWorkItems.dc.html'], ['Workplace ART, PI 26.4', 'Dashboard', 'PfReports.dc.html'], ['Release 16.5', 'Release', 'PfDelivery.dc.html']])
       .map(([name, kind, href]) => ({ name, kind, href }));
     const ext = [['Nextcloud', 'Files', 'nextcloud'], ['Open-Xchange', 'Mail', 'mail'], ['Element', 'Chat', 'chat'], ['XWiki', 'Knowledge base', 'xwiki'], ['Forgejo', 'Code', 'code'], ['BigBlueButton', 'Video meetings', 'bbb']];
-    // The ministry calls Hours "Capacity" (14 November 2026, ADR 0039): its pages link Hours to OpMinResources,
-    // so the menu shows that name there; `current` and the order you dragged still go by the name Hours.
-    const SHOWN = /Op(Min|Ec)Resources/.test(LINKS.Hours || '') ? { Hours: ['Capacity', 'Hours across people and teams'] } : {};
-    const entry = (isExt) => ([name, sub, icon, href]) => { const sh = SHOWN[name] || [name, sub]; return { name, shown: sh[0], sub: sh[1], icon: I[icon], href: LINKS[name] || href || '#', ext: isExt, extFlag: isExt ? 'true' : 'false', label: sh[0] + ', ' + sh[1] + (isExt ? ', opens in a new tab' : '') }; };
+    const entry = (isExt) => ([name, sub, icon, href]) => { const sh = [name, sub]; return { name, shown: sh[0], sub: sh[1], icon: I[icon], href: LINKS[name] || href || '#', ext: isExt, extFlag: isExt ? 'true' : 'false', label: sh[0] + ', ' + sh[1] + (isExt ? ', opens in a new tab' : '') }; };
     const listTile = (on) => 'display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 10px; border-radius: var(--sc-radius, 8px); color: #1b1c1d; text-decoration: none; ' + (on ? 'background: #eaf0f7;' : '');
     // One list in three columns: the OpenProject modules, then the external apps. The first nine show; a line and the
     // rest follow, shown once "All apps" unfolds the menu. In the browser the order is the one you dragged (see the script).
     const apps = [...op.map(entry(false)), ...ext.map(entry(true))].map((e, i) => {
       const on = e.name === current;
       const locked = community && !e.ext && !!EE[e.name];
-      if (locked) return { ...e, on: false, current: 'false', locked, lockTier: EE[e.name], href: 'OpEdition.dc.html', sub: 'Enterprise add-on, ' + EE[e.name], label: e.name + ', Enterprise add-on, locked',
+      if (locked) return { ...e, on: false, current: 'false', locked, lockTier: EE[e.name], href: '#', sub: 'Enterprise add-on, ' + EE[e.name], label: e.name + ', Enterprise add-on, locked',
         lockStyle: 'display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 8px; background: #fff4de; color: #7a4f00; font-size: 10px; font-weight: 700; letter-spacing: 0.02em',
         style: listTile(false) + '; opacity: 0.55; filter: grayscale(1)', iconBg: '#f0f1f3', iconInk: '#828a95', sepBefore: i === 9 };
       return { ...e, on, locked: false, lockTier: '', lockStyle: '', current: on ? 'page' : 'false', style: listTile(on), iconBg: on ? '#234a78' : '#eaf0f7', iconInk: on ? '#ffffff' : '#234a78', sepBefore: i === 9 };
@@ -789,9 +786,8 @@ class Component extends DCLogic {
     // The account menu, as Nextcloud orders it: status, then settings, appearance and help, Manage apps for an admin, then log out.
     // The account menu, opened from your name: your own page, your account settings (appearance, notifications,
     // security and more are tabs there) and Administration, then Log out.
-    /* My role opens the My role tab of the People page this header links to, the ministry's own on its pages (16 November 2026, ADR 0039) */
-    const accountItems = [['My role', 'person', (LINKS.People ? LINKS.People.replace(/#.*$/, '') : 'PfPeople.dc.html') + '#my-role'], ['Account settings', 'settings', LINKS['Account settings'] || (org === 'Ministry of Digital Affairs' ? 'OpMinAccount.dc.html' : 'OpAccount.dc.html')], ['Administration', 'sliders', LINKS.Administration || (org === 'Ministry of Digital Affairs' ? 'OpMinAdmin.dc.html' : 'OpAdmin.dc.html')]];
-    // The ministry has its own Administration (13 November 2026, ADR 0039): the same page, with its departments.
+    /* My role opens the My role tab of the People page this header links to */
+    const accountItems = [['My role', 'person', (LINKS.People ? LINKS.People.replace(/#.*$/, '') : 'PfPeople.dc.html') + '#my-role'], ['Account settings', 'settings', LINKS['Account settings'] || 'OpAccount.dc.html'], ['Administration', 'sliders', LINKS.Administration || 'OpAdmin.dc.html']];
     // The arrow sits under the avatar: from the right edge, the bar padding, the button's right padding, the chevron, the gaps and the name block.
     const nameW = collapsed ? 0 : Math.ceil(Math.max(user.length * 7.4, role.length * 6.3));
     const arrowRight = 20 + 8 + 16 + 10 + nameW + 19 - 10;

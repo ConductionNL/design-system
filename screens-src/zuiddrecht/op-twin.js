@@ -1346,63 +1346,10 @@
       }
       x.style.display = '';
       var aa = x.querySelector('a');
-      if (aa && l === 'Workflows') { aa.setAttribute('href', 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=workflows'); return; }
       if (aa && aa.getAttribute('aria-current') !== 'page') aa.setAttribute('href', own[l] ? (/\.html/.test(own[l]) ? own[l].replace('.html', EXT) : own[l] + EXT) : page('PfProjectModule', 'p=' + pid + '&m=' + (MODKEY[l] || 'sprints')));
     });
-    // A release train of the ministry plans in program increments (16 November 2026, ADR 0039): its menu says PI planner
-    // where a team has Team planner, and it opens the train's PI planner.
-    if (MIN && /train/i.test(kd)) {
-      var tp = li('Team planner'), pi0 = li('PI planner');
-      // the menu may hold a PI planner of its own, hidden: show that one, with the train's own page, and no Team planner
-      if (pi0) {
-        pi0.style.display = ''; var pa = pi0.querySelector('a'); if (pa) pa.setAttribute('href', 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=pi');
-        if (pa && /[?&]m=pi/.test(location.search)) { pa.style.background = '#eaf0f7'; pa.style.color = '#234a78'; pa.style.fontWeight = '600'; pa.setAttribute('aria-current', 'page'); }
-        if (tp) tp.style.display = 'none';
-      } else if (tp) {
-        tp.setAttribute('data-label', 'PI planner');
-        var ta = tp.querySelector('a'), tsp = ta && Array.prototype.filter.call(ta.querySelectorAll('span'), function (e) { return /Team planner/.test(e.textContent) && !e.querySelector('span'); })[0];
-        if (tsp) tsp.textContent = 'PI planner';
-        var tpath = ta && ta.querySelector('svg path'); if (tpath) tpath.setAttribute('d', 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z');
-        if (ta) { ta.setAttribute('href', 'OpMinProjectModule' + EXT + '?p=' + pid + '&m=pi'); ta.setAttribute('aria-label', 'PI planner'); }
-        if (ta && /[?&]m=(pi|teamplanner)\b/.test(location.search)) { ta.style.background = '#eaf0f7'; ta.style.color = '#234a78'; ta.style.fontWeight = '600'; ta.setAttribute('aria-current', 'page'); }
-      }
-    }
   }
 
-  // ---- Project health on a ministry project's page (15 November 2026, ADR 0039): the plant is scored on the project's
-  // own data, not on a fixed status. From 100: its status at risk (-20) or off track (-35); each open work item past its
-  // due date (-5, at most -20); each open risk or issue (-5, at most -15); each work item on hold or at risk (-5, at most -10);
-  // each open bug (-2, at most -8); in the running sprint each work item without an assignee (-3) and each one put in
-  // after the start (-2). A closed project is done. 85 and more is Thriving, 70 Healthy, 50 Thirsty, below Wilting.
-  function minHealth(pid) {
-    var q = project(pid); if (!q) return null;
-    var TD = new Date(2026, 10, 12), MO = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
-    function due(it) {
-      var d = String(it.due || ''), m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d); if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
-      m = /^(\d{1,2}) ([A-Z][a-z]{2})(?: (\d{4}))?/.exec(d); if (m && MO[m[2]] !== undefined) return new Date(m[3] ? +m[3] : (MO[m[2]] < 6 ? 2027 : 2026), MO[m[2]], +m[1]);
-      m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(d); if (m && MO[m[1]] !== undefined) return new Date(+m[2], MO[m[1]] + 1, 0);
-      return null;
-    }
-    var all = itemsOf(pid, false), open = all.filter(function (it) { return it.column !== 'Done'; });
-    if (/^(Done|Closed)$/.test(q.status || '')) return [92, 'Closed at its gate: its work is done and handed over.', []];
-    var facts = [], score = 100;
-    function minus(label, n, each, cap) { if (!n) return; var v = Math.min(cap, n * each); score -= v; facts.push([label + (n > 1 ? ' (' + n + ')' : ''), '−' + v]); }
-    if (q.status === 'At risk') { score -= 20; facts.push(['Status at risk', '−20']); }
-    if (q.status === 'Off track') { score -= 35; facts.push(['Status off track', '−35']); }
-    minus('Overdue work', open.filter(function (it) { var d = due(it); return d && d < TD; }).length, 5, 20);
-    minus('Open risks and issues', open.filter(function (it) { return /^(Risk|Issue)$/.test(it.type); }).length, 5, 15);
-    minus('On hold or at risk', open.filter(function (it) { return it.column === 'On hold'; }).length, 5, 10);
-    minus('Open bugs', open.filter(function (it) { return it.type === 'Bug'; }).length, 2, 8);
-    var run = !q.cadence && (q.sprints || []).filter(function (x) { return x[3] === 'Running'; })[0];
-    if (run) {
-      var inRun = open.filter(function (it) { return it.sprint === run[0]; });
-      minus('Unassigned in ' + run[0], inRun.filter(function (it) { return !it.assignee; }).length, 3, 9);
-      minus('Added after the start', inRun.filter(function (it) { return (REG.items[it.key] || {}).sprint !== run[0]; }).length, 2, 6);
-    }
-    var good = [q.status === 'On track' ? 'on track' : null, facts.some(function (f) { return /^Overdue/.test(f[0]); }) ? null : 'nothing overdue', run && !facts.some(function (f) { return /Unassigned|Added/.test(f[0]); }) ? run[0] + ' as planned' : null].filter(Boolean);
-    var note = score >= 85 ? 'Doing well: ' + good.join(', ') + '.' : score >= 70 ? 'Mostly on course; a few things to keep an eye on.' : score >= 50 ? 'Needs attention before it gets worse.' : 'In trouble: act now to bring it back on course.';
-    return [Math.max(0, score), note, facts];
-  }
 
   // ---- The meetings a work item is on the agenda of (16 November 2026, ADR 0039), for the Meetings tab of the pane:
   // the rhythm and the agenda rules of Meetings of the project (OpMinProjectModule), two weeks back to eight ahead,

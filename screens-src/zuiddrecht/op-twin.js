@@ -1707,49 +1707,7 @@
       if (base.assignee) out.push({ at: at(1, 1), by: lead, lines: ['Assignee set to ' + base.assignee] });
       if (column(base.status) !== 'New') out.push({ at: at(3 + n % 6, 2), by: base.assignee || lead, lines: ['Status changed from New to ' + (base.status || column(base.status))] });
       if (!MIN && n % 3 === 0 && base.assignee && base.assignee !== lead) out.push({ at: at(4 + n % 6, 3), by: base.assignee, text: '@' + lead + ' I have picked this up. A first version follows this week.', id: 'seed' });
-      if (MIN) minSeeded(it2, base, lead, n, at, out);
       return out;
-    }
-    /* Activity of the ministry (16 November 2026, ADR 0039), as in OpenProject with its Git integration: Forgejo's
-       messages for the pull requests of the registry that name this work item (opened, reviewed, merged, deployed to the
-       environment of their release), commits pushed to the team's repository for the work items in a team's flow, and a
-       short exchange between the lead and the assignee about how it goes, from its status, due date and dependencies. */
-    var FJ = 'https://git.digital-affairs.example/';
-    function minSeeded(it2, base, lead, n, at, out) {
-      var D = REG.delivery || {}, prs = (D.prs || []).filter(function (x) { return x[2] === key; }), rels = D.releases || [];
-      var dvHref = 'OpMinProjectModule' + EXT + '?p=' + p.id + '&m=delivery';
-      prs.forEach(function (x, i) {
-        var d0 = 4 + (n + i) % 4, prText = [x[1], dvHref];
-        out.push({ at: at(d0, 2), by: 'Forgejo', fj: { badge: x[8] === 'Draft' ? 'Draft' : 'Opened', parts: [(x[8] === 'Draft' ? 'Draft pull request !' : 'Pull request !') + x[0] + ' ', prText, ' for ', [x[3], FJ + x[3]], ' has been opened by ', [x[5]], '.'] }, sid: 'pr' + x[0] + 'o' });
-        if (x[6] === 'Fail') out.push({ at: at(d0, 5), by: 'Forgejo', fj: { badge: 'Checks failed', parts: ['The checks of ', [x[3] + '!' + x[0], FJ + x[3] + '/pulls/' + x[0]], ' failed: the tests did not pass.'] }, sid: 'pr' + x[0] + 'c' });
-        var rv = /^(Approved|Changes asked) by (.+)$/.exec(x[7] || '');
-        if (rv) out.push({ at: at(d0 + 1, 3), by: 'Forgejo', fj: { badge: rv[1] === 'Approved' ? 'Approved' : 'Changes requested', parts: ['Pull request !' + x[0] + ' ', prText, rv[1] === 'Approved' ? ' has been approved by ' : ' needs changes, asked by ', [rv[2]], '.'] }, sid: 'pr' + x[0] + 'r' });
-        if (x[8] === 'Merged') {
-          out.push({ at: at(d0 + 1, 5), by: 'Forgejo', fj: { badge: 'Merged', parts: ['Pull request !' + x[0] + ' ', prText, ' for ', [x[3], FJ + x[3]], ' has been merged by ', [rv ? rv[2] : x[5]], '.'] }, sid: 'pr' + x[0] + 'm' });
-          var rl = rels.filter(function (r) { return r[0].indexOf(x[4]) === 0; })[0];
-          if (rl) { var env = String(rl[7] || '').split(':')[0].trim().toLowerCase(); if (env) out.push({ at: at(d0 + 2, 1), by: 'Forgejo', fj: { parts: [[x[3] + '!' + x[0], FJ + x[3] + '/pulls/' + x[0]], ' deployed to ', [env, dvHref], ' with ', [rl[0], dvHref], '.'] }, sid: 'pr' + x[0] + 'd' }); }
-        }
-      });
-      var team = /team/i.test(p.kind || '');
-      if (!prs.length && team && /User story|Task|Bug|Feature/.test(it2.type) && it2.column !== 'New' && base.assignee) {
-        var repo = mdaRepo(p), branch = key.toLowerCase() + '-' + String(base.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 4).join('-'), nc = 1 + n % 4;
-        out.push({ at: at(3 + n % 5, 4), by: 'Forgejo', fj: { badge: 'Pushed', parts: [[base.assignee], ' pushed ' + nc + (nc === 1 ? ' commit' : ' commits') + ' to ', [repo, FJ + repo], ' on the branch ', [branch, FJ + repo + '/src/branch/' + branch], ', referencing ' + key + '.'] }, sid: 'push' });
-      }
-      var a = base.assignee;
-      if (a && lead && a !== lead && it2.column !== 'Done' && (n % 2 === 0 || prs.length)) {
-        var need = deps().filter(function (d) { return d.need === key; })[0];
-        var ask = it2.due ? 'how is this going? It is due ' + it2.due + '.' : 'how is this going? A short update before the next sync would help.';
-        var big = /Goal|Key result|Epic|Capability|Feature|Deliverable/.test(it2.type), ks = children(key), kd = ks.filter(function (k2) { return (item(k2) || {}).column === 'Done'; }).length;
-        var ans = (big && ks.length && it2.column === 'In development' ? { 'In development': kd === ks.length ? 'All ' + (ks.length === 1 ? 'of it is' : ks.length + ' parts are') + ' done; what is left is closing it.' : 'Under way: ' + kd + ' of ' + ks.length + ' parts ' + (kd === 1 ? 'is' : 'are') + ' done, the next is ' + ks.filter(function (k2) { return (item(k2) || {}).column !== 'Done'; })[0] + '.' } : { 'In development': 'Under way. A first version is ready for review in about a week' + (prs.length ? ', see !' + prs[0][0] : '') + '.', 'In review': 'It is in review now; I will let you know when it is through.', 'On hold': 'On hold: ' + (need ? 'I am waiting for ' + need.from + ' ' + ((item(need.from) || {}).title || '') : 'I am waiting for a decision on the scope') + '.', 'New': 'Not started yet. I will pick it up once the current sprint is done.' })[it2.column] || 'I will come back to you on this.';
-        var dc = prs.length ? 7 + n % 4 : 5 + n % 5;
-        out.push({ at: at(dc, 1), by: lead, text: '@' + a + ' ' + ask, sid: 'c1', reactions: {} });
-        out.push({ at: at(dc, 3), by: a, text: '@' + lead + ' ' + ans, sid: 'c2', reactions: { '\uD83D\uDC4D': [lead] }, unread: lead === ME });
-        var third = [p.lead, (item(it2.parent || '') || {}).assignee].filter(function (x) { return x && x !== lead && x !== a; })[0];
-        if (n % 3 === 0 && third) out.push({ at: at(dc + 1, 2), by: lead, text: 'Thanks. fyi @' + third + ', this is one for the next ' + (/Kanban/.test(p.way || '') ? 'replenishment' : 'sync') + '.', sid: 'c3', reactions: {} });
-      }
-      // your own reactions on these are kept in this browser
-      var mem2 = seedRx()[key] || {};
-      out.forEach(function (e) { if (!e.sid || !mem2[e.sid]) return; var r = e.reactions = e.reactions || {}; Object.keys(mem2[e.sid]).forEach(function (em) { var w = (r[em] || []).filter(function (x) { return x !== ME; }); if (mem2[e.sid][em]) w.push(ME); if (w.length) r[em] = w; else delete r[em]; }); });
     }
     var SRX = KEY + '-seed-reactions';
     function seedRx() { try { return JSON.parse(localStorage.getItem(SRX) || '{}') || {}; } catch (e) { return {}; } }

@@ -47,21 +47,22 @@ a{color:#3669a5}a:hover{color:#234a78}
     if (!it) return null;
     return el('div', { class: 'op-wi-row' + (self ? ' op-wi-self' : '') }, [
       el('span', { class: 'op-wi-type', style: 'color:' + (TYPE[it.type] || '#3d4047'), text: it.type }),
-      el('a', { class: 'op-wi-key', href: OPT.itemHref(it.key), text: it.key, 'data-no-link': '' }),
+      el('a', { class: 'op-wi-key', href: OPT.itemHref(it.key), text: OPT.shownId(it.key), 'data-no-link': '' }),
       el('a', { class: 'op-wi-title', href: OPT.itemHref(it.key), title: it.title, text: it.title, 'data-no-link': '' }),
       OPT.project(it.project) && String(it.project) !== String(cur.project) ? el('span', { style: 'flex:none;font-size:12px;color:#5e6168', text: OPT.project(it.project).name }) : null,
       pill(it.column)]);
   }
   var cur = null;
   function render() {
-    var key = new URLSearchParams(location.search).get('key') || 'F-412';
+    var asked = new URLSearchParams(location.search).get('id') || new URLSearchParams(location.search).get('key');
+    var key = asked ? OPT.urlKey() : 'F-412';
     var it = OPT.item(key);
     var main = document.getElementById('op-wi-main');
     if (!main) return;
-    if (!it) { main.innerHTML = ''; main.appendChild(el('p', { class: 'op-wi-empty', text: 'There is no work package ' + key + '.' })); return; }
+    if (!it) { main.innerHTML = ''; main.appendChild(el('p', { class: 'op-wi-empty', text: 'There is no work package ' + (key || asked) + '.' })); return; }
     cur = it;
     var p = OPT.project(it.project);
-    document.title = it.key + ' ' + it.title + ' · ' + (p ? p.name : '') + ' · OpenProject';
+    document.title = OPT.shownId(it.key) + ' ' + it.title + ' · ' + (p ? p.name : '') + ' · OpenProject';
     // the project menu shows the item's project
     Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch strong'), function (s) { s.textContent = p.name; });
     Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch span span:first-child'), function (s) { if (!s.querySelector('*')) s.textContent = p.kind; });
@@ -77,9 +78,9 @@ a{color:#3669a5}a:hover{color:#234a78}
     var bc = document.getElementById('op-wi-crumbs'); bc.innerHTML = '';
     OPT.projectChain(p.id).forEach(function (q) { bc.appendChild(el('a', { href: OPT.projectHref(q.id), text: q.name })); bc.appendChild(el('span', { 'aria-hidden': 'true', text: '›' })); });
     bc.appendChild(el('a', { href: OPT.page('PfProject', 'p=' + p.id) + '#work-items', text: 'Work packages' })); bc.appendChild(el('span', { 'aria-hidden': 'true', text: '›' }));
-    bc.appendChild(el('span', { 'aria-current': 'page', text: it.key }));
+    bc.appendChild(el('span', { 'aria-current': 'page', text: OPT.shownId(it.key) }));
     document.getElementById('op-wi-type').textContent = it.type; document.getElementById('op-wi-type').style.color = TYPE[it.type] || '#3d4047';
-    document.getElementById('op-wi-key').textContent = it.key;
+    document.getElementById('op-wi-key').textContent = OPT.shownId(it.key);
     document.getElementById('op-wi-name').textContent = it.title;
     var sel = document.getElementById('op-wi-status'); sel.innerHTML = '';
     OPT.COLUMNS.forEach(function (c) { var o = el('option', { value: c, text: c }); if (c === it.column) o.selected = true; sel.appendChild(o); });

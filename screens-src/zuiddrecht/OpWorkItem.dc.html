@@ -55,7 +55,8 @@ a{color:#3669a5}a:hover{color:#234a78}
   var cur = null;
   function render() {
     var q = new URLSearchParams(location.search);
-    var key = OPT.keyOf(q.get('id') || q.get('key')) || 'F-412';
+    var asked = q.get('id') || q.get('key');
+    var key = asked ? OPT.keyOf(asked) : 'F-412';
     var it = OPT.item(key);
     var main = document.getElementById('op-wi-main');
     if (!main) return;
@@ -135,6 +136,8 @@ a{color:#3669a5}a:hover{color:#234a78}
   function go() {
     if (!window.OPT) return setTimeout(go, 30);
     render();
+    // a page for a work package that does not exist has no status or reset control
+    if (!cur) return;
     document.getElementById('op-wi-status').addEventListener('change', function (e) { OPT.set(cur.key, { status: e.target.value }); render(); });
     document.getElementById('op-wi-reset').addEventListener('click', function () { OPT.reset(cur.key); render(); });
     OPT.on(function () { render(); });

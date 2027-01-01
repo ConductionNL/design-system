@@ -175,7 +175,7 @@ a{color:#3669a5}a:hover{color:#234a78}
               <button type="button" data-modal-open="save-board" style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"></path></svg>Save board</button>
             </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>{{ cardCount }} open work items of Northwind rollout Lyon in release 16.5. Drag a card to another column to change its status.</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>{{ cardCount }} open work packages of Northwind rollout Lyon in release 16.5. Drag a card to another column to change its status.</span></div>
         </section>
 
         <div style="display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto">
@@ -265,7 +265,7 @@ a{color:#3669a5}a:hover{color:#234a78}
         <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
           <section aria-labelledby="wp-dlg-desc" style="display: flex; flex-direction: column; gap: 10px">
             <h3 id="wp-dlg-desc" style="margin: 0; font-size: 16px; font-weight: 700">Description</h3>
-            <p style="margin: 0; font-size: 15px; line-height: 23px; color: #1b1c1d">When a project goes live for Ville de Lyon, every work item needs a folder in Nextcloud without someone creating it by hand. The folder is made from the project template, named after the id and subject of the work item, and shared with the project members. The link has to survive a rename on either side (the failing case is <a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#58102</a>).</p>
+            <p style="margin: 0; font-size: 15px; line-height: 23px; color: #1b1c1d">When a project goes live for Ville de Lyon, every work package needs a folder in Nextcloud without someone creating it by hand. The folder is made from the project template, named after the id and subject of the work package, and shared with the project members. The link has to survive a rename on either side (the failing case is <a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#58102</a>).</p>
             <p style="margin: 0; font-weight: 600">Scope for 16.5</p>
             <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
               <sc-for list="{{ scope }}" as="s" hint-placeholder-count="4">
@@ -356,7 +356,7 @@ class Component extends DCLogic {
     const lane = (key, title, initials, bg, ink, radius, list, header, showPerson, showLabel) => {
       const soon = list.filter((w) => w.dueGroup === 'This week').length;
       return {
-        key, title, initials, bg, ink, radius, header, count: list.length, aria: header ? title : 'All work items', note: soon ? soon + ' due this week' : '',
+        key, title, initials, bg, ink, radius, header, count: list.length, aria: header ? title : 'All work packages', note: soon ? soon + ' due this week' : '',
         cells: order.map((s) => {
           const cards = list.filter((w) => w.status === s).map((w) => ({ ...w, showPerson, showLabel }));
           return { status: cap(s), n: cards.length, dotBg: cards.length ? STATUS[s][0] : '#ffffff', cards };
@@ -370,10 +370,10 @@ class Component extends DCLogic {
     const modes = [['assignee', 'Assignee', byPerson], ['type', 'Type', byType], ['label', 'Label', byLabel], ['none', 'None', [lane('all', 'All', '', '', '', '', items, false, true, true)]]]
       .map(([key, label, lanes]) => ({ key, label, lanes, pressed: key === 'assignee' ? 'true' : 'false', display: key === 'assignee' ? 'flex' : 'none' }));
     const columns = order.map((s) => ({ title: cap(s), fill: STATUS[s][0], ring: STATUS[s][1], count: items.filter((w) => w.status === s).length }));
-    // The overlay of #58412, the one card with a full work item behind it (OpWorkPackage).
+    // The overlay of #58412, the one card with a full work package behind it (OpWorkPackage).
     const scope = [
       ['Create the folder from the project template on rollout', true],
-      ['Name it after the id and subject of the work item', true],
+      ['Name it after the id and subject of the work package', true],
       ['Share it with the project members', true],
       ['Keep the link when the folder is renamed in Files', false],
       ['Keep the link when the subject changes in OpenProject', false]

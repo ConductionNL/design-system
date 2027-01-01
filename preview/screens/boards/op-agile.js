@@ -166,7 +166,7 @@
     var shown = items.filter(function (i) {
       return f.every(function (q) { return q === 'me' ? i.who === ME : q === 'bug' ? i.type === 'Bug' : q === 'blocked' ? i.status === 'Blocked' : q === 'added' ? i.added > 0 : q.indexOf('label:') === 0 ? i.labels.indexOf(q.slice(6)) !== -1 : true; });
     });
-    var action = h('div', { role: 'toolbar', 'aria-label': 'Selected work items', style: 'display:none;align-items:center;gap:10px;padding:10px 20px;background:var(--sc-primary-deep,#234a78);color:#ffffff;font-size:14px' });
+    var action = h('div', { role: 'toolbar', 'aria-label': 'Selected work packages', style: 'display:none;align-items:center;gap:10px;padding:10px 20px;background:var(--sc-primary-deep,#234a78);color:#ffffff;font-size:14px' });
     function refreshBar() {
       var ids = Object.keys(sel).filter(function (k) { return sel[k]; });
       action.style.display = ids.length ? 'flex' : 'none'; action.innerHTML = '';
@@ -239,7 +239,7 @@
       list.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:center;padding:8px 24px;border-top:1px solid var(--sc-work-soft,#eef0f3);font-size:14px' }, [h('span', {}, [h('strong', { text: i.key + ' ' }), i.subject + ' · ' + i.status]), s]));
     });
     var box = h('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Complete sprint', style: 'width:100%;max-width:640px;background:#ffffff;border-radius:10px;box-shadow:0 16px 48px rgba(27,28,29,.28);overflow:hidden' }, [
-      h('div', { style: 'padding:20px 24px 12px' }, [h('h2', { style: 'margin:0;font-size:20px', text: 'Complete Sprint ' + T.sprint }), h('p', { style: 'margin:6px 0 0;color:var(--sc-work-muted,#5e6168)', text: items.length + ' work items are not done. Choose where each goes; the sprint report keeps them as unfinished.' })]),
+      h('div', { style: 'padding:20px 24px 12px' }, [h('h2', { style: 'margin:0;font-size:20px', text: 'Complete Sprint ' + T.sprint }), h('p', { style: 'margin:6px 0 0;color:var(--sc-work-muted,#5e6168)', text: items.length + ' work packages are not done. Choose where each goes; the sprint report keeps them as unfinished.' })]),
       list,
       h('div', { style: 'display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--sc-work-soft,#eef0f3)' }, [
         h('button', { type: 'button', style: SECOND, text: 'Cancel', onclick: function () { back.remove(); } }),
@@ -263,7 +263,7 @@
       h('button', { type: 'button', style: SECOND, disabled: idx === sprints.length - 1 ? true : null, text: 'Sprint ' + (sprints[idx + 1] || '') + ' ›', onclick: function () { save(T.key + '-report', sprints[idx + 1]); reportTab(T, panel); } }),
       h('span', { style: MUTED, text: cur === T.sprint ? (completed ? 'Completed' : 'Active, day ' + T.day + ' of ' + T.days) : 'Completed' }),
       h('span', { style: 'flex:1' })]);
-    [['burn', 'Burndown'], ['burnup', 'Burnup'], ['cvr', 'Created vs resolved'], ['tables', 'Work item tables'], ['epics', 'Epic progress']].forEach(function (w) {
+    [['burn', 'Burndown'], ['burnup', 'Burnup'], ['cvr', 'Created vs resolved'], ['tables', 'Work package tables'], ['epics', 'Epic progress']].forEach(function (w) {
       nav.appendChild(h('button', { type: 'button', 'aria-pressed': String(!!W[w[0]]), style: CHIP + (W[w[0]] ? ';background:var(--sc-primary-deep,#234a78);border-color:var(--sc-primary-deep,#234a78);color:#ffffff' : ''), text: w[1], onclick: function () { W[w[0]] = !W[w[0]]; save(T.key + '-widgets', W); reportTab(T, panel); } }));
     });
     panel.appendChild(h('section', { style: CARD + ';padding:14px 20px' }, [nav]));
@@ -284,7 +284,7 @@
     if (W.cvr) {
       var rows = hist.concat([[T.sprint, 0, 0, 0, 9, 6]]).slice(-7), m2 = Math.max.apply(null, rows.map(function (r) { return Math.max(r[4], r[5]); })) + 2;
       var bars = rows.map(function (r, i) { var x = 60 + i * 120; return '<rect x="' + x + '" y="' + (170 - r[4] / m2 * 150) + '" width="34" height="' + (r[4] / m2 * 150) + '" fill="#e8a33d"/><rect x="' + (x + 38) + '" y="' + (170 - r[5] / m2 * 150) + '" width="34" height="' + (r[5] / m2 * 150) + '" fill="#2f9e44"/><text x="' + (x + 10) + '" y="186" font-size="11" fill="#5e6168">S' + r[0] + '</text>'; }).join('');
-      grid2.appendChild(section('Created vs resolved', 'Work items created and resolved per sprint, working days only',
+      grid2.appendChild(section('Created vs resolved', 'Work packages created and resolved per sprint, working days only',
         h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Created against resolved per sprint">' + bars + '<text x="560" y="16" font-size="12" fill="#7a4f00">created</text><text x="630" y="16" font-size="12" fill="#1e6b2a">resolved</text></svg>' })));
     }
     if (W.epics) {
@@ -302,7 +302,7 @@
     }
     panel.appendChild(grid2);
     if (W.tables) {
-      var lists = past ? { Completed: [['', '', hrow[2] + ' points in ' + Math.round(hrow[2] / 3) + ' work items', '']], Unfinished: [['', '', (hrow[1] - hrow[2] + hrow[3]) + ' points moved to Sprint ' + (cur + 1), '']], Added: [['', '', hrow[3] + ' points added after the start', '']], Removed: [] } : {
+      var lists = past ? { Completed: [['', '', hrow[2] + ' points in ' + Math.round(hrow[2] / 3) + ' work packages', '']], Unfinished: [['', '', (hrow[1] - hrow[2] + hrow[3]) + ' points moved to Sprint ' + (cur + 1), '']], Added: [['', '', hrow[3] + ' points added after the start', '']], Removed: [] } : {
         Completed: items.filter(function (i) { return i.status === 'Done'; }),
         Unfinished: items.filter(function (i) { return i.status !== 'Done'; }),
         Added: items.filter(function (i) { return i.added; }),
@@ -317,7 +317,7 @@
             wiLink(i.id), h('span', { text: i.subject + (i.note ? ' · ' + i.note : '') + (n === 'Unfinished' && to ? ' · ' + to : '') }), h('span', { style: 'color:var(--sc-work-text,#3d4047)', text: i.status || i.type }), h('strong', { style: 'text-align:right', text: i.points + ' pts' })]));
         });
       });
-      panel.appendChild(section('Work items', 'Completed, unfinished, added and removed', tb));
+      panel.appendChild(section('Work packages', 'Completed, unfinished, added and removed', tb));
     }
   }
 
@@ -388,15 +388,15 @@
       return '<polygon points="' + top.concat(bot).join(' ') + '" fill="' + c[1] + '" fill-opacity="0.75"/>';
     }).reverse().join('');
     var legend = cols.map(function (c, i) { return '<rect x="' + (60 + i * 140) + '" y="6" width="10" height="10" fill="' + c[1] + '"/><text x="' + (76 + i * 140) + '" y="15" font-size="12" fill="#3d4047">' + c[0] + '</text>'; }).join('');
-    panel.appendChild(section('Cumulative flow', 'Work items per status over the last 20 working days; a widening band is a queue',
+    panel.appendChild(section('Cumulative flow', 'Work packages per status over the last 20 working days; a widening band is a queue',
       h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cumulative flow diagram">' + legend + areas + '<line x1="40" y1="180" x2="680" y2="180" stroke="#828a95"/></svg>' })));
     var items = teamItems(T), pts = items.map(function (i, n) { var c = 1 + ((i.points * 7 + n * 3) % 9), l = c + 2 + (n % 5); return { i: i, cycle: c, lead: l }; });
     var avg = function (k) { return (pts.reduce(function (s, p) { return s + p[k]; }, 0) / pts.length).toFixed(1); };
     var p85 = function (k) { var a = pts.map(function (p) { return p[k]; }).sort(function (a, b) { return a - b; }); return a[Math.floor(a.length * 0.85)]; };
     var scatter = pts.map(function (p, n) { return '<circle cx="' + (60 + n * 85) + '" cy="' + (180 - p.cycle * 15) + '" r="6" fill="' + (TYPEC[p.i.type] || '#5e6168') + '"><title>' + p.i.key + ': ' + p.cycle + ' days</title></circle>'; }).join('');
     var g = h('div', { style: 'display:grid;grid-template-columns:2fr 1fr;gap:16px' }, [
-      section('Cycle time', 'From In development to Done, per work item; the line is the 85th percentile',
-        h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cycle time per work item"><line x1="40" y1="' + (180 - p85('cycle') * 15) + '" x2="680" y2="' + (180 - p85('cycle') * 15) + '" stroke="#cc0000" stroke-dasharray="5 4"/><text x="600" y="' + (174 - p85('cycle') * 15) + '" font-size="12" fill="#a30000">85 %: ' + p85('cycle') + ' days</text>' + scatter + '<line x1="40" y1="180" x2="680" y2="180" stroke="#828a95"/></svg>' })),
+      section('Cycle time', 'From In development to Done, per work package; the line is the 85th percentile',
+        h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cycle time per work package"><line x1="40" y1="' + (180 - p85('cycle') * 15) + '" x2="680" y2="' + (180 - p85('cycle') * 15) + '" stroke="#cc0000" stroke-dasharray="5 4"/><text x="600" y="' + (174 - p85('cycle') * 15) + '" font-size="12" fill="#a30000">85 %: ' + p85('cycle') + ' days</text>' + scatter + '<line x1="40" y1="180" x2="680" y2="180" stroke="#828a95"/></svg>' })),
       section('Lead time', 'From created to Done', h('div', { style: 'padding:14px 20px;display:flex;flex-direction:column;gap:10px' }, [stat('Average lead time', avg('lead') + ' days', '85 % within ' + p85('lead') + ' days'), stat('Average cycle time', avg('cycle') + ' days', '85 % within ' + p85('cycle') + ' days'), stat('Throughput', String(T.velocity[3] / 3 | 0) + ' items a week', 'last 4 weeks')]))]);
     panel.appendChild(g);
   }
@@ -582,7 +582,7 @@
     main.appendChild(bar); Object.keys(panels).forEach(function (k) { if (k !== 'overview' || ownLabel) main.appendChild(panels[k]); });
     show(panels[current] && (current !== 'overview' || ownLabel) ? current : (ownLabel ? 'overview' : list[0][0]));
   }
-  // A team without hand-made data: its sprint from its own open work items, points from their type, the members from
+  // A team without hand-made data: its sprint from its own open work packages, points from their type, the members from
   // their assignees, the history and the burndown worked out from those.
   function hsh(t) { var n = 7; for (var i = 0; i < t.length; i++) n = (n * 31 + t.charCodeAt(i)) % 9973; return n; }
   function fromRegistry(q) {
@@ -643,7 +643,7 @@
   }
   // ------------------------------------------------------------------ Sprints of a ministry team (15 November 2026, ADR 0039)
   // For a team with its sprints, history and goals in the registry (Workplace first): Current sprint, Coming sprints and
-  // Reports, all worked out from the work items as Backlogs plans them. Points are the story points of Backlogs.
+  // Reports, all worked out from the work packages as Backlogs plans them. Points are the story points of Backlogs.
   var MTODAY = new Date(2026, 10, 12), MWD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MMO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var MMOF = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   function md(s) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
@@ -703,7 +703,7 @@
      the sprint (name, state, dates, the day it is on, its goal); its burndown, the numbers and what comes next (the
      next daily, the review, the retrospective and the next planning, as Meetings has them) with who is away in the
      sprint (the registry's absences); then the sprint board; then what holds the sprint up: work on hold, late work,
-     bugs still open and a column over its limit, each with its work item. Velocity and the sprint report, which look
+     bugs still open and a column over its limit, each with its work package. Velocity and the sprint report, which look
      back, are on Sprint review. */
   function minNow(q, T, panel) {
     panel.innerHTML = '';
@@ -744,7 +744,7 @@
       h('div', { style: 'display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;padding:16px 20px' }, [
         h('div', { style: 'display:flex;flex-direction:column;gap:6px;min-width:0' }, [h('span', { style: LBL, text: 'Burndown' }), burnChart(b, 460, 180), legend([['Points left', 'width:16px;height:3px;background:var(--sc-primary,#3669a5);display:inline-block'], ['Ideal', 'width:16px;height:0;border-top:2px dashed #9aa0a8;display:inline-block']])]),
         h('div', { style: 'display:flex;flex-direction:column;gap:8px;min-width:0' }, [h('span', { style: LBL, text: 'Points' }), facts([
-          ['Committed', plural(sum(D.committed), 'point') + ' in ' + plural(D.committed.length, 'work item')],
+          ['Committed', plural(sum(D.committed), 'point') + ' in ' + plural(D.committed.length, 'work package')],
           ['Done', plural(doneP, 'point') + (total ? ', ' + Math.round(doneP / total * 100) + ' %' : ''), doneP ? null : '#7a4f00'],
           ['In review', reviewL.length ? plural(sum(reviewL), 'point') + ' (' + reviewL.map(function (i) { return i.key; }).join(', ') + ')' : 'nothing'],
           ['Left today', plural(left, 'point') + ', ideal ' + ideal, behind > 0 ? '#a30000' : '#1e6b2a'],
@@ -755,7 +755,7 @@
     // the sprint board, as before
     var holder = h('div', {}); sprintTab(T, holder);
     Array.prototype.slice.call(holder.children).forEach(function (c) { var t = c.querySelector('h2'); if (t && t.textContent === 'Sprint board') panel.appendChild(c); });
-    // what holds the sprint up, each with its work item
+    // what holds the sprint up, each with its work package
     var held = [];
     items.forEach(function (it) {
       if (it.column === 'Done') return;
@@ -779,7 +779,7 @@
   /* --- Sprint review (20 November 2026, ADR 0039): every review the team held, newest first, from the registry (reviews):
      when and where, who led it and which departments came, the sprint goal and whether it was met, the points done of
      those committed and what carried over (sprintHistory), what was shown, the feedback of the guests and the decisions
-     for the backlog, each with the work item it is about. */
+     for the backlog, each with the work package it is about. */
   function minReviews(q, panel) {
     panel.innerHTML = '';
     var WDF = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -830,7 +830,7 @@
       var meter = h('span', { role: 'img', 'aria-label': p + ' points planned against an average velocity of ' + Math.round(avg), style: 'position:relative;display:block;height:10px;border-radius:5px;background:var(--sc-work-soft,#eef0f3);flex:1 1 200px' }, [
         h('span', { style: 'position:absolute;left:0;top:0;bottom:0;border-radius:5px;width:' + (p / scale * 100) + '%;background:' + (over > 2 ? '#c98a12' : '#3669a5') }),
         h('span', { title: 'Average velocity ' + Math.round(avg), style: 'position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--sc-work-ink,#1b1c1d);left:calc(' + (avg / scale * 100) + '% - 1px)' })]);
-      var checks = [[true, 'Sprint goal set'], [list.every(function (it) { return mpts(it.key); }), 'Every work item estimated'], [!unassigned.length, unassigned.length ? unassigned.map(function (i) { return i.key; }).join(', ') + ' without an assignee' : 'Every work item assigned'], [over <= 2, over > 2 ? plural(over, 'point') + ' more than the team usually does' : 'Fits the velocity']];
+      var checks = [[true, 'Sprint goal set'], [list.every(function (it) { return mpts(it.key); }), 'Every work package estimated'], [!unassigned.length, unassigned.length ? unassigned.map(function (i) { return i.key; }).join(', ') + ' without an assignee' : 'Every work package assigned'], [over <= 2, over > 2 ? plural(over, 'point') + ' more than the team usually does' : 'Fits the velocity']];
       var tbl = h('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' }, [h('tbody', {}, list.map(function (it) {
         return h('tr', { style: 'border-top:1px solid var(--sc-work-soft,#eef0f3)' }, [h('td', { style: 'padding:8px 10px 8px 20px;width:70px' }, [h('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'font-weight:700;color:var(--sc-primary,#3669a5);text-decoration:none', text: it.key })]),
           h('td', { style: 'padding:8px 10px', text: it.title }), h('td', { style: 'padding:8px 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:' + (TYPEC[it.type] || '#5e6168'), text: it.type }),
@@ -851,14 +851,14 @@
     var buckets = (q.buckets || []).map(function (bk, i) { var list = D.all.filter(function (it) { return !it.sprint && (it.bucket === bk[0] || (!it.bucket && i === 0)) && it.column !== 'Done'; }); return [bk[0], sum(list), list.length]; }).filter(function (x) { return x[1]; });
     var cum = 0, n0 = (+(ahead.length ? ahead[ahead.length - 1][0] : D.run[0]).replace(/\D/g, '')) + 1, rowsF = [];
 
-    // the feature a bucket's work items belong to, when they share one, with its due date
+    // the feature a bucket's work packages belong to, when they share one, with its due date
     function featOf(name) { var ps = []; D.all.forEach(function (it) { if (!it.sprint && it.bucket === name && it.parent && ps.indexOf(it.parent) === -1) ps.push(it.parent); }); var f = ps.length === 1 && OPT.item(ps[0]); return f && f.due ? [f.key, f.due] : null; }
     buckets.forEach(function (bk) {
       var from = Math.floor(cum / avg), to = Math.ceil((cum + bk[1]) / avg) - 1; cum += bk[1];
       var sEnd = new Date(next); sEnd.setDate(sEnd.getDate() + to * 14 + 11);
       var f = featOf(bk[0]), late = false;
       if (f) { var m = /^([A-Z][a-z]{2}) (\d{4})$/.exec(f[1]), endOf = m ? new Date(+m[2], MMO.indexOf(m[1]) + 1, 0) : mdue(f[1]); late = !!endOf && sEnd > endOf; }
-      rowsF.push(h('tr', { style: 'border-top:1px solid var(--sc-work-soft,#eef0f3)' }, [h('td', { style: 'padding:9px 10px 9px 20px;font-weight:600', text: bk[0] }), h('td', { style: 'padding:9px 10px', text: plural(bk[2], 'work item') + ', ' + plural(bk[1], 'point') }),
+      rowsF.push(h('tr', { style: 'border-top:1px solid var(--sc-work-soft,#eef0f3)' }, [h('td', { style: 'padding:9px 10px 9px 20px;font-weight:600', text: bk[0] }), h('td', { style: 'padding:9px 10px', text: plural(bk[2], 'work package') + ', ' + plural(bk[1], 'point') }),
         h('td', { style: 'padding:9px 10px', text: 'Sprint ' + (n0 + from) + (to > from ? ' to ' + (n0 + to) : '') }), h('td', { style: 'padding:9px 10px', text: 'done by ' + mfmt(sEnd, true) }),
         h('td', { style: 'padding:9px 20px 9px 10px;color:' + (late ? '#a30000' : '#1e6b2a') }, [f ? (late ? 'After ' + f[0] + "'s due date, " + f[1] : 'Before ' + f[0] + "'s due date, " + f[1]) : ''])]));
     });
@@ -907,7 +907,7 @@
         h('td', { style: 'padding:10px 20px 10px 10px;font-size:13px;color:var(--sc-work-text,#3d4047)', text: r.carried.length ? 'Carried over: ' + r.carried.join(', ') : '–' })]); }));
     if (want('goals')) panel.appendChild(section('Sprints and their goals', 'Committed / done in story points, say / do, and whether the goal was met', h('div', { style: 'overflow-x:auto' }, [h('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' }, [
       h('thead', {}, [h('tr', { style: 'background:#fafbfc;color:var(--sc-work-muted,#5e6168);font-size:13px;text-align:left' }, [['Sprint', 'padding:10px 10px 10px 20px'], ['Goal', 'padding:10px'], ['Committed / done', 'padding:10px;text-align:right'], ['Say / do', 'padding:10px;text-align:right'], ['Result', 'padding:10px'], ['Carried over', 'padding:10px 20px 10px 10px']].map(function (c) { return h('th', { style: c[1] + ';font-weight:700', text: c[0] }); }))]), tb])])));
-    // the report of one sprint: the running one or the last closed one, with its burndown and its work items
+    // the report of one sprint: the running one or the last closed one, with its burndown and its work packages
     var pick = load('min-rep-' + q.id, D.hist.length ? D.hist[D.hist.length - 1][0] : D.run[0]), host = h('div', {});
     var withItems = [D.hist.length ? D.hist[D.hist.length - 1][0] : null, D.run[0]].filter(Boolean);
     function draw() {
@@ -927,11 +927,11 @@
       withItems.map(function (n) { var o = h('option', { value: n, text: n + (n === D.run[0] ? ', running' : '') }); if (n === pick) o.selected = true; return o; }));
     if (withItems.indexOf(pick) === -1) pick = D.run[0];
     draw();
-    if (want('report')) panel.appendChild(section('Sprint report', 'The burndown and the work items of a sprint: the last one, or the one running', host, sel));
+    if (want('report')) panel.appendChild(section('Sprint report', 'The burndown and the work packages of a sprint: the last one, or the one running', host, sel));
   }
 
   // ------------------------------------------------------------------ the PI planner of a ministry release train (16 November 2026)
-  // From the train's PI in the registry (Migration program): its iterations, objectives (work items of its teams),
+  // From the train's PI in the registry (Migration program): its iterations, objectives (work packages of its teams),
   // confidence votes, the sprints of its teams and projects, predictability from earlier PIs and its risks in ROAM.
   function piNow(P) { var i = P.iters.map(function (x) { return md(x[1]) <= MTODAY && MTODAY <= md(x[2]); }).indexOf(true); return i; }
   function minPiTab(q, panel) {
@@ -941,7 +941,7 @@
       return h('div', { style: 'padding:10px;border-radius:8px;border:1px solid ' + (i === now ? '#3669a5' : '#e4e6ea') + ';background:' + (i === now ? '#f4f8fc' : x[0] === 'IP' ? '#fafbfc' : '#ffffff') }, [h('strong', { text: x[0] }), h('div', { style: MUTED, text: mfmt(md(x[1])) + ' to ' + mfmt(md(x[2])) }), h('div', { style: 'font-size:12px;color:' + (i === now ? '#234a78' : '#5e6168'), text: i === now ? 'Now' : i < now ? 'Done' : x[0] === 'IP' ? 'Innovation, planning, Christmas' : 'System demo at the end' })]);
     }));
     panel.appendChild(section(P.name + ', ' + P.theme.toLowerCase(), mfmt(md(P.start)) + ' to ' + mfmt(md(P.end)) + ' · ' + (P.iters.length - 1) + ' iterations of two weeks and an innovation and planning iteration · the teams plan their sprints inside it', it));
-    // objectives: work items of the train and its teams, with the business value planned at PI planning
+    // objectives: work packages of the train and its teams, with the business value planned at PI planning
     var ob = h('div', {});
     ob.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) 190px 110px 80px 90px;gap:12px;padding:8px 20px;background:#fafbfc;font-size:13px;font-weight:700;color:var(--sc-work-muted,#5e6168)' }, ['Objective', 'Team', 'State', 'Planned BV', 'Actual BV'].map(function (t, i) { return h('span', { style: i > 2 ? 'text-align:right' : '', text: t }); })));
     P.objectives.forEach(function (o) {
@@ -959,7 +959,7 @@
     });
     var vs = teams.map(function (t) { return votes[t.id]; }).filter(Boolean), avgV = vs.reduce(function (a, b) { return a + b; }, 0) / (vs.length || 1);
     vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? '#a30000' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
-    panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,2.4fr) minmax(320px,1fr);gap:16px;align-items:start' }, [section('PI objectives', 'The work items the train committed to, with the business value planned at PI planning; actual at the system demo', ob), section('Confidence vote', 'Fist of five per team, at the end of PI planning', vote)]));
+    panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,2.4fr) minmax(320px,1fr);gap:16px;align-items:start' }, [section('PI objectives', 'The work packages the train committed to, with the business value planned at PI planning; actual at the system demo', ob), section('Confidence vote', 'Fist of five per team, at the end of PI planning', vote)]));
   }
   /* Team cadence (20 November 2026, ADR 0039): the iterations of the PI across the top, a row per team and project with its
      icon, kind and rhythm, its sprints or stages as bars inside the iterations, the running one green, the red line
@@ -1033,14 +1033,14 @@
       var list = work.filter(function (it) { var d = due(it.due); return d && d >= pi.start && d <= pi.end; }); list.forEach(function (it) { placed[it.key] = 1; });
       var strip = h('div', { style: 'display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px 20px' }, pi.iters.map(function (x) { return h('div', { style: 'padding:8px 10px;border-radius:8px;border:1px solid var(--sc-work-line,#e4e6ea);background:' + (x[0] === 'IP' ? '#fafbfc' : '#ffffff') }, [h('strong', { style: 'font-size:13px', text: x[0] }), h('div', { style: MUTED, text: dm(x[1]) + ' – ' + dm(x[2]) })]); }));
       var ms = list.filter(function (it) { return it.type === 'Milestone'; });
-      var note = dm(pi.start) + ' to ' + dm(pi.end) + ' ' + pi.end.getFullYear() + ' · PI planning ' + pi.start.getDate() + ' and ' + dm(add(pi.start, 1)) + ' · ' + (list.length ? plural(list.length, 'work item') + ' due' : 'nothing due yet') + (ms.length ? ' · ' + ms.map(function (m) { return m.key + ' ' + m.title; }).join('; ') : '');
+      var note = dm(pi.start) + ' to ' + dm(pi.end) + ' ' + pi.end.getFullYear() + ' · PI planning ' + pi.start.getDate() + ' and ' + dm(add(pi.start, 1)) + ' · ' + (list.length ? plural(list.length, 'work package') + ' due' : 'nothing due yet') + (ms.length ? ' · ' + ms.map(function (m) { return m.key + ' ' + m.title; }).join('; ') : '');
       var body = h('div', {}, [strip, list.length ? byTeam(list) : h('p', { style: 'margin:0;padding:12px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3);color:var(--sc-work-muted,#5e6168)', text: 'No work of the train is due in ' + pi.name + ' yet.' })]);
       var sec = section(pi.name, note, body); sec.setAttribute('data-future-pi', pi.name); panel.appendChild(sec);
     });
     var later = work.filter(function (it) { var d = due(it.due); return !placed[it.key] && d && d > pis[pis.length - 1].end; });
     var nodate = work.filter(function (it) { return !due(it.due); });
-    if (later.length) { var sl = section('After ' + pis[pis.length - 1].name, plural(later.length, 'work item') + ' due later', byTeam(later)); sl.setAttribute('data-future-pi', 'later'); panel.appendChild(sl); }
-    if (nodate.length) panel.appendChild(section('Not planned in a PI yet', plural(nodate.length, 'work item') + ' without a due date', byTeam(nodate)));
+    if (later.length) { var sl = section('After ' + pis[pis.length - 1].name, plural(later.length, 'work package') + ' due later', byTeam(later)); sl.setAttribute('data-future-pi', 'later'); panel.appendChild(sl); }
+    if (nodate.length) panel.appendChild(section('Not planned in a PI yet', plural(nodate.length, 'work package') + ' without a due date', byTeam(nodate)));
   }
   function minPredictTab(q, panel) {
     panel.innerHTML = '';

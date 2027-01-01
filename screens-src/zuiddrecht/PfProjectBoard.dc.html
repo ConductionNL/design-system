@@ -26,9 +26,9 @@ a{color:#3669a5}a:hover{color:#234a78}
 .op-pb-filter[aria-pressed="true"]{background:#234a78;border-color:#234a78;color:#ffffff}
 </style>
 <script>
-/* The board of a project (9 November 2026, ADR 0039): every project has one (?p=41). Its work items, and for a
+/* The board of a project (9 November 2026, ADR 0039): every project has one (?p=41). Its work packages, and for a
    portfolio, program or train also those of the projects under it, in the columns New, In development, In review,
-   On hold and Done. Drag a card to change its status: the store (op-twin.js) keeps it, so the work item, the other
+   On hold and Done. Drag a card to change its status: the store (op-twin.js) keeps it, so the work package, the other
    boards and the lists show the new status too. */
 (function () {
   var TYPE = { Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58', Epic: '#005b77', Capability: '#2b4c7e', Feature: '#538b28', 'User story': '#1a67a3', Milestone: '#2f9e44',
@@ -103,16 +103,16 @@ a{color:#3669a5}a:hover{color:#234a78}
       var a = li.querySelector('a'); if (!a) return;
       var l = li.getAttribute('data-label');
       if (l === 'Overview') a.href = OPT.projectHref(p.id);
-      if (l === 'Work items') a.href = OPT.page('PfProject', 'p=' + p.id) + '#work-items';
+      if (l === 'Work packages') a.href = OPT.page('PfProject', 'p=' + p.id) + '#work-items';
       if (l === 'Boards') a.href = OPT.boardHref(p.id);
     });
     if (OPT.navFor) OPT.navFor(p.id);
     document.getElementById('op-pb-name').textContent = 'Board';
-    document.getElementById('op-pb-sub').textContent = 'The work items of ' + p.name + (deepKinds.test(p.kind) ? ' and the projects under it' : '') + ' by status. Drag a card to change its status; search, filter and swimlanes narrow the board.';
+    document.getElementById('op-pb-sub').textContent = 'The work packages of ' + p.name + (deepKinds.test(p.kind) ? ' and the projects under it' : '') + ' by status. Drag a card to change its status; search, filter and swimlanes narrow the board.';
     var all = OPT.itemsOf(p.id, deepKinds.test(p.kind));
     toolbar(all);
     var items = all.filter(matches);
-    document.getElementById('op-pb-shown').textContent = items.length === all.length ? all.length + ' work items' : items.length + ' of ' + all.length + ' work items';
+    document.getElementById('op-pb-shown').textContent = items.length === all.length ? all.length + ' work packages' : items.length + ' of ' + all.length + ' work packages';
     var laneOf = LANES[st.lanes], lanes = [];
     if (laneOf) items.forEach(function (it) { var v = laneOf(it); if (lanes.indexOf(v) === -1) lanes.push(v); }); else lanes = [null];
     lanes.sort();

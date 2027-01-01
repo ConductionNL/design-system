@@ -299,7 +299,7 @@ a{color:#3669a5}a:hover{color:#234a78}
   var TYPES = [['Labour', 753.2, '#3669a5', true], ['Materials', 58.4, '#1d8a99', true], ['Travel', 21.7, '#d9a12b', true], ['Licences', 8.7, '#8a63c4', true]];
   var PERMONTH = [['Jul', 243.5, 30.1], ['Aug', 242.4, 22.5], ['Sep', 267.3, 36.2], ['Oct', 0, 0, 312], ['Nov', 0, 0, 318], ['Dec', 0, 0, 305]];
   var INVOICES = [['Ville de Lyon', 'NRL', 52, 14.2, 0], ['Netzausbau Nord GmbH', 'NN', 61, 22, 8.4], ['Stadt Kiel', 'WK', 30, 6.5, 0], ['Land Schleswig-Holstein', 'BF', 18, 4.1, 2.6], ['Kassel training fund', 'PLT', 5, 0, 0]];
-  var ITEMS = [['DC', 64210, 'Network core and uplinks, hall B', 14.8], ['NN', 61204, 'Field survey, district 4', 12.6], ['DW', 58488, 'Board column counts are wrong after a filter, Team Core', 10.2], ['NRL', 58412, 'Link Nextcloud project folders on rollout', 9.4], ['RA', 66104, 'Scanning batch 3, land registry files', 8.1], ['GI', 62015, 'Cable data import, Team GIS', 7.3], ['WK', 72101, 'New search on the homepage', 6.4], ['CS', 73040, 'Appointment booking, Team Flensburg', 6.1], ['NRL', 58390, 'Single sign-on through Keycloak', 5.8], ['NN', 61210, 'Draft the phase 1 report', 4.2], ['DW', 58502, 'Mail archive for work items, Team Lyon', 3.6], ['NRL', 58231, 'Gantt PDF export drops trailing columns', 3.1], ['BF', 73012, 'Login fails on mobile Safari', 2.7], ['NN', 61199, 'Map export misses the cable layer', 1.9]];
+  var ITEMS = [['DC', 64210, 'Network core and uplinks, hall B', 14.8], ['NN', 61204, 'Field survey, district 4', 12.6], ['DW', 58488, 'Board column counts are wrong after a filter, Team Core', 10.2], ['NRL', 58412, 'Link Nextcloud project folders on rollout', 9.4], ['RA', 66104, 'Scanning batch 3, land registry files', 8.1], ['GI', 62015, 'Cable data import, Team GIS', 7.3], ['WK', 72101, 'New search on the homepage', 6.4], ['CS', 73040, 'Appointment booking, Team Flensburg', 6.1], ['NRL', 58390, 'Single sign-on through Keycloak', 5.8], ['NN', 61210, 'Draft the phase 1 report', 4.2], ['DW', 58502, 'Mail archive for work packages, Team Lyon', 3.6], ['NRL', 58231, 'Gantt PDF export drops trailing columns', 3.1], ['BF', 73012, 'Login fails on mobile Safari', 2.7], ['NN', 61199, 'Map export misses the cable layer', 1.9]];
   // [person, rate, hours in September, hours in Q3]: the same rates and hours as on People.
   var PEOPLE = [['Olivia Brandt', 95, 118, 352], ['Tom Achterberg', 90, 156, 470], ['Priya Raman', 85, 142, 431], ['Lars Jensen', 98, 134, 400], ['Jana Köhler', 80, 160, 466], ['Henrik Vogel', 75, 96, 288], ['Bernd Krüger', 92, 156, 470], ['Petra Lange', 88, 126, 380]];
   var state = { months: 'both', health: 'forecast', invoice: 'all', people: 'sep' };
@@ -792,7 +792,7 @@ a{color:#3669a5}a:hover{color:#234a78}
         </section>
 
         <section aria-labelledby="fw-items" class="op-w op-fw" style="grid-column: span 6">
-          <div class="op-fw-head"><h2 id="fw-items">Most expensive work items</h2><span style="font-size: 12px; color: #5e6168">Hours at each person's rate, plus costs</span></div>
+          <div class="op-fw-head"><h2 id="fw-items">Most expensive work packages</h2><span style="font-size: 12px; color: #5e6168">Hours at each person's rate, plus costs</span></div>
           <div class="op-fw-body">
             <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #3d4047; font-weight: 600">Budget<select data-fin="items" id="fin-items-project"><option value="ALL">All budgets</option></select></label>
             <div id="fin-items" style="display: flex; flex-direction: column; gap: 8px"></div>
@@ -909,7 +909,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 class Component extends DCLogic {
   renderVals() {
     // Finances, from the global menu: the budgets of all projects (budget, spent, forecast, left), the cost reports
-    // across projects, and Dashboards, nine interactive widgets drawn by the script in the helmet. A project's own budget, with hours per work item, is its Budgets page in the project menu.
+    // across projects, and Dashboards, nine interactive widgets drawn by the script in the helmet. A project's own budget, with hours per work package, is its Budgets page in the project menu.
     // Budgets follow the hierarchy (ADR 0012, 0014). Agile: the portfolio holds one lean budget, split per value stream
     // (a label) as guardrails; a release train gets a share of its value stream's guardrail; a Scrum team has no budget,
     // it only shows what it costs. Classic: a fixed budget per program or
@@ -1146,7 +1146,7 @@ class Component extends DCLogic {
       1, -1, 'Cost so far', '', 'sum', null, 'Cost per feature is the hours booked on the feature and its stories, at the members\' rates.');
     add('lean', 'bars', 'Epic spend against the lean business case', 'Each epic\'s spend and forecast against the estimate in its lean business case', 'Digital workplace', 'Anke Petersen', 'Mon 5 Oct', 'Every PI', 'Since each epic started', 'Epic',
       [['Estimate', 'k'], ['Spent', 'k'], ['Forecast', 'k'], ['State', 'st']],
-      [['E-19 One sign-on and project folders', 'Capabilities C-4 and C-5', 120, 74, 128, 'Over budget'], ['E-24 Federated sign-on for the districts', 'Capabilities C-6 and C-7', 150, 22, 141, 'On track'], ['E-22 Mail archive linked to work items', 'Capability C-8', 60, 4, 55, 'On track']],
+      [['E-19 One sign-on and project folders', 'Capabilities C-4 and C-5', 120, 74, 128, 'Over budget'], ['E-24 Federated sign-on for the districts', 'Capabilities C-6 and C-7', 150, 22, 141, 'On track'], ['E-22 Mail archive linked to work packages', 'Capability C-8', 60, 4, 55, 'On track']],
       2, 0, 'Forecast', 'Estimate', 'sum', null, 'E-19 passes its estimate by € 8k. The epic owner brings it to the portfolio sync: go on, split it or stop.');
     add('lean', 'bars', 'Capacity allocation, PI 26.4', 'How each release train splits its capacity over the kinds of work', 'All release trains', 'Tom Achterberg', 'Mon 5 Oct', 'Every PI', 'PI 26.4', 'Release train',
       [['Features', 'pct'], ['Enablers', 'pct'], ['Maintenance', 'pct'], ['Defects', 'pct']],
@@ -1321,10 +1321,10 @@ class Component extends DCLogic {
       ['costs', 'Costs', '#1d8a99', '#e3f1f3', [
         ['Costs by type', 'Labour, materials, travel and licences as a donut', null, 'pie'],
         ['Costs per month', 'Monthly costs, with or without the forecast', null, 'bars'],
-        ['Most expensive work items', 'The work items that cost the most, per budget', null, 'log'],
+        ['Most expensive work packages', 'The work packages that cost the most, per budget', null, 'log'],
         ['Cost per Scrum team', 'What each team costs its lean budget', null, 'users'],
         ['Cost per activity', 'Development, testing, management and more', 'Budgets', 'bars'],
-        ['Material costs', 'Unit costs booked on work items', 'Budgets', 'box']
+        ['Material costs', 'Unit costs booked on work packages', 'Budgets', 'box']
       ]],
       ['forecast', 'Forecasts', '#6b3fa0', '#f1ecf8', [
         ['What if', 'Try a rate change, extra hours or a scope cut', null, 'slider'],

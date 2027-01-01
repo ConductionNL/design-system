@@ -72,7 +72,7 @@ a{color:#3669a5}a:hover{color:#234a78}
                 </sc-for>
               </tbody>
             </table>
-            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">A run that names a work item, through its branch or pull request, shows on that work item under Development. Test results from a run go to the test run of its release.</div>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">A run that names a work package, through its branch or pull request, shows on that work package under Development. Test results from a run go to the test run of its release.</div>
           </div>
         </div>
 
@@ -137,11 +137,11 @@ class Component extends DCLogic {
     const RUNSTATE = { Passed: ['#e7f3ea', '#1e6b2a'], Failed: ['#fcedec', '#a30000'], Running: ['#fff4de', '#7a4f00'], Waiting: ['#eaf0f7', '#234a78'] };
     const envState = { Healthy: ['#e7f3ea', '#1e6b2a'], 'New version': ['#fff4de', '#7a4f00'] };
     const envs = [
-      ['Test', '16.5.0-rc1', 'since Fri 9 Oct 16:41', 'Release 16.5 candidate: 24 work items, acceptance tests running', 'test.openproject.schleswig-holstein.de', 'New version'],
+      ['Test', '16.5.0-rc1', 'since Fri 9 Oct 16:41', 'Release 16.5 candidate: 24 work packages, acceptance tests running', 'test.openproject.schleswig-holstein.de', 'New version'],
       ['Acceptance', '16.4.2', 'since Fri 2 Oct 11:05', 'Gets 16.5.0-rc1 after the test sign-off on Fri 16 Oct', 'acc.openproject.schleswig-holstein.de', 'Healthy'],
       ['Production', '16.4.2', 'since Fri 2 Oct 14:30', '16.5.0 waits for the go or no-go on Thu 22 Oct', 'openproject.schleswig-holstein.de', 'Healthy']
     ].map(([name, version, when, note, url, state]) => ({ name, version, when, note, url, state, stateStyle: chip(envState[state][0], envState[state][1]) }));
-    // Runs: [number, workflow, state, trigger, branch, work item, stages [name, state], duration, when, sort]
+    // Runs: [number, workflow, state, trigger, branch, work package, stages [name, state], duration, when, sort]
     const runs = [
       [418, 'CI', 'Passed', 'Push by Tom Achterberg, pull request !41', '58412-folder-links', '#58412 Link Nextcloud project folders', [['Lint', 'ok'], ['Build', 'ok'], ['Unit tests', 'ok']], '2 min 11 s', 'today 09:59', '2026-10-12 09:59'],
       [417, 'CI', 'Running', 'Push by Priya Raman, pull request !40', '58231-gantt-columns', '#58231 Gantt PDF export', [['Lint', 'ok'], ['Build', 'ok'], ['Gantt export', 'run']], '1 min so far', 'today 08:41', '2026-10-12 08:41'],
@@ -154,7 +154,7 @@ class Component extends DCLogic {
       stateStyle: chip(RUNSTATE[state][0], RUNSTATE[state][1]),
       stages: stages.map(([name, s]) => ({ name, icon: ST[s][0], title: name + ': ' + ST[s][3], style: chip(ST[s][1], ST[s][2]).replace('font-size: 12px; font-weight: 700', 'font-size: 11px; font-weight: 700') }))
     }));
-    const runCols = ['Run', 'Workflow', 'Branch and work item', 'Stages', 'Duration', 'Started'];
+    const runCols = ['Run', 'Workflow', 'Branch and work package', 'Stages', 'Duration', 'Started'];
     // Approvals: [number, what, run, waits for, where it is decided, link, who, initials, due, state]
     const APS = { Waiting: ['#fff4de', '#7a4f00'], Approved: ['#e7f3ea', '#1e6b2a'] };
     const approvals = [

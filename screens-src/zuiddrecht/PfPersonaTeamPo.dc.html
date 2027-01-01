@@ -32,7 +32,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 </script>
 </helmet>
 <div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 980px">
-  <dc-import name="OpHeader" current="Project" user="Olivia Brandt" role="Product owner" initials="OB" modules="Home|Projects|Work items|Boards|Timelines|Releases|Meetings|Wiki|News|Goals|People" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpHeader" current="Project" user="Olivia Brandt" role="Product owner" initials="OB" modules="Home|Projects|Work packages|Boards|Timelines|Releases|Meetings|Wiki|News|Goals|People" hint-size="100%,68px"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
     <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Overview" project="Team Lyon" kind="Scrum team" count="24" links="{{ navLinks }}" hide="Budgets|Delivery" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1000px"></dc-import></div>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
@@ -134,7 +134,7 @@ class Component extends DCLogic {
     const ini = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
     const avatar = (n, size) => 'flex: none; width: ' + size + 'px; height: ' + size + 'px; border-radius: ' + size / 2 + 'px; background: ' + PEOPLE[n][0] + '; color: ' + PEOPLE[n][1] + '; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700';
     const pill = (bg, ink) => 'display: inline-flex; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + bg + '; color: ' + ink;
-    const objectives = [['Committed', 10, 'Lyon phase 2 live on 2 November', 62, 'Sprint 22 holds the go-live items'], ['Committed', 8, 'Single sign-on through Keycloak for Lyon', 80, 'In review, waits for your acceptance'], ['Stretch', 5, 'Mail archive linked from work items', 0, 'Planned for Sprint 24']]
+    const objectives = [['Committed', 10, 'Lyon phase 2 live on 2 November', 62, 'Sprint 22 holds the go-live items'], ['Committed', 8, 'Single sign-on through Keycloak for Lyon', 80, 'In review, waits for your acceptance'], ['Stretch', 5, 'Mail archive linked from work packages', 0, 'Planned for Sprint 24']]
       .map(([kind, bv, text, pct, state]) => ({ kind, bv: String(bv), text, state, bar: 'display: block; height: 100%; width: ' + pct + '%; background: ' + (kind === 'Stretch' ? '#b3b8bf' : '#3669a5') }));
     const MARK = { yes: ['✓', '#1e6b2a'], no: ['○', '#7a4f00'] };
     const reviews = [
@@ -157,7 +157,7 @@ class Component extends DCLogic {
       ['Sprint 25', '7 to 18 Dec', 'Mail archive links, hardening', 'Not planned yet', '#5e6168', 'PI 26.4 ends, 20 Dec', true]
     ].map(([name, dates, goal, load, loadInk, mile, hasMile], i) => ({ name, dates, goal, load, loadInk, mile, hasMile,
       box: 'display: flex; flex-direction: column; gap: 4px; min-height: 120px; padding: 10px; border-radius: var(--sc-radius, 8px); border: 1px solid ' + (i === 0 ? '#3669a5' : '#e4e6ea') + '; background: ' + (i === 0 ? '#f4f8fc' : '#ffffff') }));
-    const top = [['58412', 'Link Nextcloud project folders on rollout', 'Too big at 13 points: split it', '13'], ['58610', 'Link the mail archive from a work item', 'Not estimated: estimation round on Wednesday', '?'], ['58102', 'Folder link breaks on rename', 'No steps to reproduce yet', '3'], ['58611', 'Search the mail archive from OpenProject', '', '5'], ['58615', 'Load test the Lyon realm', '', '3']]
+    const top = [['58412', 'Link Nextcloud project folders on rollout', 'Too big at 13 points: split it', '13'], ['58610', 'Link the mail archive from a work package', 'Not estimated: estimation round on Wednesday', '?'], ['58102', 'Folder link breaks on rename', 'No steps to reproduce yet', '3'], ['58611', 'Search the mail archive from OpenProject', '', '5'], ['58615', 'Load test the Lyon realm', '', '3']]
       .map(([id, subject, why, points], i) => ({ id, subject, why, points, rank: String(i + 1), ready: why ? 'Not ready' : 'Ready', readyStyle: why ? pill('#fff4de', '#7a4f00') : pill('#e7f3ea', '#1e6b2a') }));
     const members = [['Olivia Brandt', 'Product owner', '24 h in Sprint 21'], ['Tom Achterberg', 'Scrum master and developer', '62 h'], ['Priya Raman', 'Developer, from Platform', '22 h'], ['Henrik Vogel', 'UX designer, from Web and UX', '16 h, off 22 and 23 Oct']]
       .map(([name, role, hours]) => ({ name, role, hours, initials: ini(name), avatar: avatar(name, 30) }));

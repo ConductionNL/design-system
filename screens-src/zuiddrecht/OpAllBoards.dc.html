@@ -109,7 +109,7 @@ a{color:#3669a5}a:hover{color:#234a78}
       <div data-projects-board></div>
     </div>
 
-    <!-- The board (10 November 2026, ADR 0039): one big board of your work items, shaped with View, Swimlanes and Filter.
+    <!-- The board (10 November 2026, ADR 0039): one big board of your work packages, shaped with View, Swimlanes and Filter.
          Save board keeps it in the Boards menu; that menu also opens the other boards. Drawn by op-twin.js. -->
     <div data-bp="main" style="display: flex; flex-direction: column; gap: 14px">
       <div data-main-board></div>
@@ -154,9 +154,9 @@ a{color:#3669a5}a:hover{color:#234a78}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2249}}'>
 class Component extends DCLogic {
   renderVals() {
-    // Boards, from the global menu. Board: every open work item of every project in the five status columns, in
+    // Boards, from the global menu. Board: every open work package of every project in the five status columns, in
     // swimlanes by project (default), by assignee or without lanes; a lane header folds its lane. All boards: every
-    // board of those projects with its status. Same work items as the Work items page; today is Monday 12 October.
+    // board of those projects with its status. Same work packages as the Work packages page; today is Monday 12 October.
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
     const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
     const ORDER = ['new', 'in development', 'in review', 'on hold', 'needs clarification'];
@@ -191,7 +191,7 @@ class Component extends DCLogic {
       ['PLT', 58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', ME, 16, 'Fri 16 Oct'],
       ['OC', 58488, 'BUG', 'Board column counts are wrong after a filter', 'in development', 'Priya Raman', 21, '21 Oct'],
       ['OC', 58471, 'TASK', 'Release notes for 16.5', 'in review', ME, 22, '22 Oct'],
-      ['OC', 58502, 'FEATURE', 'Mail archive for work items', 'new', 'Tom Achterberg', 51, '20 Nov'],
+      ['OC', 58502, 'FEATURE', 'Mail archive for work packages', 'new', 'Tom Achterberg', 51, '20 Nov'],
       ['NN', 61204, 'TASK', 'Field survey, district 4', 'in development', 'Jana Köhler', 23, '23 Oct'],
       ['NN', 61210, 'TASK', 'Draft the phase 1 report', 'new', 'Jana Köhler', 30, '30 Oct'],
       ['NN', 61199, 'BUG', 'Map export misses the cable layer', 'needs clarification', 'Priya Raman', 9, '3 days late'],
@@ -224,7 +224,7 @@ class Component extends DCLogic {
     const lane = (key, title, initials, bg, ink, radius, list, header, showProject, showPerson) => {
       const late = list.filter((w) => w.overdue).length;
       return {
-        key, title, initials, bg, ink, radius, header, count: list.length, aria: header ? title : 'All work items',
+        key, title, initials, bg, ink, radius, header, count: list.length, aria: header ? title : 'All work packages',
         note: late ? late + ' overdue' : '', noteInk: '#a30000',
         cells: ORDER.map((s) => {
           const cards = list.filter((w) => w.status === s).map((w) => ({ ...w, showProject, showPerson }));
@@ -244,7 +244,7 @@ class Component extends DCLogic {
     const modes = [
       ['project', 'Project', byProject], ['portfolio', 'Portfolio', byPortfolio], ['team', 'Team', byTeam], ['assignee', 'Assignee', byPerson], ['none', 'None', [lane('all', 'All', '', '', '', '', items, false, true, true)]]
     ].map(([key, label, lanes]) => ({ key, label, lanes, pressed: key === 'project' ? 'true' : 'false', display: key === 'project' ? 'flex' : 'none' }));
-    // My work (what was the global page My board): Olivia's work items from every team and project, by status, with
+    // My work (what was the global page My board): Olivia's work packages from every team and project, by status, with
     // what claims each this sprint. In progress shows her personal limit of two.
     const TEAM = { 'Team Lyon': ['#eaf0f7', '#234a78'], 'Team Core': ['#f0f1f3', '#3d4047'], 'Kassel training': ['#fbf3e4', '#7a4f00'] };
     // [column, id, type, subject, team or project, claim, due]

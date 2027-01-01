@@ -100,7 +100,7 @@ a{color:#3669a5}a:hover{color:#234a78}
             <label data-kinds="team" style="{{ labelStyle }}">Members<input type="text" value="Olivia Brandt (Delivery), Tom Achterberg (Platform), Henrik Vogel (Web and UX)" style="{{ field }}"><span style="{{ hint }}">Pick people from any team or department; a Scrum team is multidisciplinary.</span></label>
             <label data-kinds="team" style="{{ labelStyle }}">Product owner<span style="{{ wrap }}"><select style="{{ select }}"><option>Olivia Brandt</option><option>Tom Achterberg</option><option>Lars Jensen</option></select></span><span style="{{ hint }}">Orders the team backlog. A Scrum master is set under Members.</span></label>
             <label data-kinds="project subproject" style="{{ labelStyle }}">Portfolio<span style="{{ wrap }}"><select style="{{ select }}"><option>Digital Schleswig-Holstein</option><option>Customer rollouts</option><option>Internal</option><option>None</option></select></span><span style="{{ hint }}">Where it shows on Projects and Portfolios.</span></label>
-            <label style="{{ labelStyle }}">Template<span style="{{ wrap }}"><select style="{{ select }}"><sc-for list="{{ templates }}" as="t" hint-placeholder-count="4"><option>{{ t.name }}</option></sc-for></select></span><span style="{{ hint }}">Copies work item types, statuses, boards and wiki pages.</span></label>
+            <label style="{{ labelStyle }}">Template<span style="{{ wrap }}"><select style="{{ select }}"><sc-for list="{{ templates }}" as="t" hint-placeholder-count="4"><option>{{ t.name }}</option></sc-for></select></span><span style="{{ hint }}">Copies work package types, statuses, boards and wiki pages.</span></label>
             <label data-kinds="portfolio project subproject" style="{{ labelStyle }}">Project lead<span style="{{ wrap }}"><select style="{{ select }}"><option>Olivia Brandt</option><option>Tom Achterberg</option><option>Anke Petersen</option><option>Lars Jensen</option></select></span></label>
           </div>
           <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox" style="width: 18px; height: 18px; margin: 0; accent-color: #3669a5">Public: everyone in Schleswig-Holstein can see it</label>
@@ -137,8 +137,8 @@ class Component extends DCLogic {
       ['project', 'Project', 'Temporary work with a goal, a budget and an end, in a portfolio or program.', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', '#eaf0f7', '#234a78'],
       ['team', 'Scrum team', 'A long-lived, multidisciplinary team in a release train, with people from any team. No finish date, no budget.', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75', '#e3f1f3', '#1d5e66'],
       ['subproject', 'Subproject', 'A project under a parent, such as a release train under a portfolio or a part of a project.', 'M6 3v12M6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 9a9 9 0 0 1-9 9', '#e7f3ea', '#1e6b2a'],
-      // A simple project (10 November 2026): only work items, like a task list.
-      ['simple', 'Simple project', 'Only work items, like a task list: no phases, budget, board or sprints. On its own or in a portfolio.', 'M9 6h11M9 12h11M9 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17', '#f1efe8', '#5f5e5a']
+      // A simple project (10 November 2026): only work packages, like a task list.
+      ['simple', 'Simple project', 'Only work packages, like a task list: no phases, budget, board or sprints. On its own or in a portfolio.', 'M9 6h11M9 12h11M9 18h11M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17', '#f1efe8', '#5f5e5a']
     ].map(([key, label, help, icon, tint, ink]) => ({ key, label, help, icon, tint, ink, on: key === 'project' }));
     // Ways of working: [key, family, label, help, kinds it fits, modules it switches on]
     const methods = [
@@ -150,7 +150,7 @@ class Component extends DCLogic {
       ['scrum', 'Agile', 'Scrum', 'Sprints of two weeks with a team backlog, a sprint goal and a burndown.', 'team', ['Team backlog and sprints', 'Sprint board', 'Burndown', 'Velocity and capacity', 'Team planner', 'Meetings']],
       ['kanban', 'Agile', 'Kanban', 'A continuous flow on a board, with WIP limits and quick filters.', 'team', ['Kanban board', 'WIP limits', 'Quick filters', 'Flow metrics', 'Meetings']],
       ['pm2agile', 'Hybrid', 'PM²-Agile', 'PM² governance and phases, with an agile team that executes in iterations.', 'project team', ['Phases and gates', 'Steering committee', 'Delivered by a team', 'Backlogs and sprints', 'Budgets']],
-      ['tasklist', 'Simple', 'Task list', 'A list of work items with who does them and when they are due. Nothing else.', 'simple', ['Work items as a list', 'Assignee and due date', 'Status']],
+      ['tasklist', 'Simple', 'Task list', 'A list of work packages with who does them and when they are due. Nothing else.', 'simple', ['Work packages as a list', 'Assignee and due date', 'Status']],
       ['art', 'Scaled agile', 'Agile release train', 'A train of long-lived teams under a portfolio, labelled with its value stream, planning together each PI.', 'subproject', ['ART backlog', 'Release train board', 'PI planner', 'PI objectives', 'Teams under it']]
     ].map(([key, family, label, help, kindsFor, modules]) => ({
       key, family, label, help, kinds: kindsFor, on: key === 'waterfall', modules: modules.map((name) => ({ name })),

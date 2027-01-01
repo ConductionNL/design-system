@@ -122,10 +122,7 @@
     if (!p) return '#';
     return p.page ? p.page.replace(/\.dc\.html$/, EXT) : page('PfProject', 'p=' + p.id);
   }
-  function itemHref(key) {
-    var it = REG.items[key];
-    return page('OpWorkItem', it && it.num ? 'id=' + it.num : 'key=' + encodeURIComponent(key));
-  }
+  function itemHref(key) { var it = REG.items[key]; return page('OpWorkItem', it && it.num ? 'id=' + it.num : 'key=' + encodeURIComponent(key)); }
   function boardHref(id) { return page('PfProjectBoard', 'p=' + id); }
   function children(key) { return Object.keys(REG.items).filter(function (k) { return REG.items[k].parent === key; }).sort(byKey); }
   function ancestors(key) { var out = [], k = (REG.items[key] || {}).parent; while (k && REG.items[k] && out.length < 12) { out.unshift(k); k = REG.items[k].parent; } return out; }
@@ -373,7 +370,7 @@
     var id = sw && NAMES[(sw.textContent || '').trim()];
     var q = new URLSearchParams(location.search);
     if (id === undefined && q.get('p')) id = q.get('p');
-    if (id === undefined && REG.items[urlKey()]) id = REG.items[urlKey()].project;
+    var qKey = keyOf(q.get('id') || q.get('key')); if (id === undefined && qKey && REG.items[qKey]) id = REG.items[qKey].project;
     return id !== undefined ? String(id) : Object.keys(REG.projects).sort(function (a, b) { return REG.projects[a].name.localeCompare(REG.projects[b].name); })[0];
   }
   function people() {
@@ -537,7 +534,7 @@
     ['#op-cw-subject', '#op-cw-desc', '#op-cw-finish'].forEach(function (s) { dlg.querySelector(s).value = ''; });
     dlg.querySelector('#op-cw-start').value = '12/10/2026';
     dlg.querySelector('#op-cw-priority').value = 'Normal';
-    var key = urlKey();
+    var qs = new URLSearchParams(location.search), key = keyOf(qs.get('id') || qs.get('key'));
     fillParents(pid, key && REG.items[key] && String(REG.items[key].project) === String(pid) ? key : '');
     var p = project(pid); dlg.querySelector('#op-cw-assignee').value = p && p.lead ? p.lead : '';
     dlg.querySelector('#op-cw-error').style.display = 'none';
@@ -5681,7 +5678,7 @@
     draw();
     return { draw: draw, save: function () { save(); }, test: testRun, add: newFlow };
   }
-  window.OPT = { openFull: function (k, el) { paneOpen(k, el); }, wayOf: wayOf, navFor: navFor, deps: deps, renderDeps: renderAllDeps, iterIndex: iterIndex, reg: REG, item: item, set: set, reset: reset, on: on, project: project, projectHref: projectHref, itemHref: itemHref, shownId: shownId, urlKey: urlKey, boardHref: boardHref,
+  window.OPT = { keyOf: keyOf, openFull: function (k, el) { paneOpen(k, el); }, wayOf: wayOf, navFor: navFor, deps: deps, renderDeps: renderAllDeps, iterIndex: iterIndex, reg: REG, item: item, set: set, reset: reset, on: on, project: project, projectHref: projectHref, itemHref: itemHref, shownId: shownId, urlKey: urlKey, boardHref: boardHref,
     children: children, ancestors: ancestors, projectChain: projectChain, subprojects: subprojects, itemsOf: itemsOf, deliveryRows: deliveryRows, deliveryOf: deliveryOf, mdaRepo: mdaRepo, me: ME0, finance: financeOf, wfApp: wfApp, column: column, COLUMNS: COLUMNS,
     page: page, board: board, sync: sync, byKey: byKey, ec: EC, min: MIN, pfx: PFX, changes: changes, create: function () { open(); }, createWith: openWith, pmIcon: pmIcon, kindPill: kindPill, kindName: kindName, portrait: portrait, quickDraw: function () { if (quickAll) quickAll(null); },
     departments: departments, setDepartments: setDepartments, deptOf: deptOf, setDeptOf: setDeptOf, resetDepartments: resetDepartments };

@@ -43,6 +43,10 @@
   var NUMS = {}; Object.keys(REG.nums || {}).forEach(function (n) { NUMS[n] = REG.nums[n]; });
   Object.keys(REG.items).forEach(function (k) { if (REG.items[k].num) NUMS[String(REG.items[k].num)] = k; });
   function keyOf(v) { v = String(v || '').trim(); var m = /^#?(\d{5})$/.exec(v); return m ? (NUMS[m[1]] || '') : v; }
+  // What a reader sees for a work package: its number (#58412); the key stays the internal id (localStorage, data-wi).
+  function shownId(key) { var it = REG.items[key]; return it && it.num ? '#' + it.num : String(key || ''); }
+  // The work package a page's address names: ?id=<num>, or ?key=<key> from links made before the numbers.
+  function urlKey() { var q = new URLSearchParams(location.search); return q.get('id') ? keyOf(q.get('id')) : (q.get('key') || ''); }
   function normalise(root) {
     if (!root.querySelectorAll) return;
     Array.prototype.forEach.call(root.querySelectorAll('[data-wi]'), function (c) {
@@ -578,7 +582,7 @@
     if (!t) { t = document.createElement('div'); t.id = 'op-cw-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.style.cssText = "position:fixed;right:24px;bottom:24px;z-index:310;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--sc-radius-lg, 10px);background:var(--sc-work-ink,#1b1c1d);color:#ffffff;font:400 14px var(--sc-font,'Fira Sans'),sans-serif;box-shadow:0 8px 24px rgba(27,28,29,0.28)";
     t.innerHTML = '';
-    t.appendChild(document.createTextNode(it.type + ' ' + it.key + ' created in ' + project(it.project).name + '.'));
+    t.appendChild(document.createTextNode(it.type + ' ' + shownId(it.key) + ' created in ' + project(it.project).name + '.'));
     var a = document.createElement('a'); a.href = itemHref(it.key); a.textContent = 'Open it'; a.style.cssText = 'color:#9ec5ff;font-weight:700'; t.appendChild(a);
     var b = document.createElement('a'); b.href = boardHref(it.project); b.textContent = 'Board'; b.style.cssText = 'color:#9ec5ff;font-weight:700'; t.appendChild(b);
     clearTimeout(t.__h); t.__h = setTimeout(function () { t.remove(); }, 9000);
@@ -2134,7 +2138,7 @@
         r.setAttribute('data-path', it.parent ? it.parent : ''); r.setAttribute('data-anc-all', it.parent || ''); r.style.display = '';
         r.classList.remove('op-filtered-out');
         var c = r.children;
-        if (c[0]) { var a0 = c[0].querySelector('a'); if (a0) { a0.href = itemHref(k); a0.textContent = k; } }
+        if (c[0]) { var a0 = c[0].querySelector('a'); if (a0) { a0.href = itemHref(k); a0.textContent = shownId(k); } }
         if (c[1]) { var a1 = c[1].querySelector('a'); if (a1) { a1.href = itemHref(k); a1.textContent = it.title; } }
         if (c[2]) txt(c[2].querySelector('.op-ed') || c[2], String(it.type).toUpperCase());
         if (c[3]) { var sv = c[3].querySelector('[data-wi-field="status"]'); if (sv) { sv.setAttribute('data-wi', k); sv.setAttribute('data-wi-orig', it.column); sv.textContent = it.column; } }
@@ -2292,7 +2296,7 @@
     // a click next to it, in the same cell, still opens the pane
     if (t.closest('td[data-edit] .op-ed, td[data-edit="1"] a[title], td[data-edit="1"] [data-wi-subj], [data-pm-ed-pop]')) return null;
     var a = t.closest('a[href*="WorkItem."]'), m = a && KEYRE.exec(a.getAttribute('href'));
-    if (m && REG.items[decodeURIComponent(m[1])]) return { row: a.closest('tr, .op-pp-row, .op-pm-row, [role="row"], [data-filter-row]') || a, key: decodeURIComponent(m[1]) };
+    if (m && REG.items[keyOf(decodeURIComponent(m[1]))]) return { row: a.closest('tr, .op-pp-row, .op-pm-row, [role="row"], [data-filter-row]') || a, key: keyOf(decodeURIComponent(m[1])) };
     var c = t.closest('[data-wi]'); if (c && REG.items[c.getAttribute('data-wi')]) return { row: c, key: c.getAttribute('data-wi') };
     if (!LISTPAGE.test(location.pathname.split('/').pop())) return null;
     var row = t.closest('tr, .op-pp-row, .op-pm-row, [role="row"], [data-filter-row]');
@@ -5624,7 +5628,7 @@
       dlg.appendChild(E('p', 'margin:0;color:var(--sc-work-text,#3d4047)', ['A test run goes through the steps with a real work package. It changes nothing: actions say what they would do.']));
       var cs = candidates(w), sel = E('select', FONT + ';height:36px;padding:0 10px;border:1px solid var(--sc-work-field,#828a95);border-radius:var(--sc-radius, 8px);font-size:14px;color:var(--sc-work-ink,#1b1c1d);background:#ffffff');
       if (!cs.length) sel.appendChild(E('option', '', ['No work package fits the trigger']));
-      cs.forEach(function (it) { var o = E('option', '', [it.key + ' ' + it.title + ' · ' + it.type]); o.value = it.key; sel.appendChild(o); });
+      cs.forEach(function (it) { var o = E('option', '', [shownId(it.key) + ' ' + it.title + ' · ' + it.type]); o.value = it.key; sel.appendChild(o); });
       dlg.appendChild(E('label', 'display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700', ['Work package', sel]));
       var outSel = null;
       if (w.branches.length) { outSel = E('select', FONT + ';height:36px;padding:0 10px;border:1px solid var(--sc-work-field,#828a95);border-radius:var(--sc-radius, 8px);font-size:14px;color:var(--sc-work-ink,#1b1c1d);background:#ffffff'); w.branches.forEach(function (b, i) { var o = E('option', '', [b[0]]); o.value = String(i); outSel.appendChild(o); }); dlg.appendChild(E('label', 'display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700', [w.chain.some(function (s) { return s[1] === 'approval'; }) ? 'The approver decides' : 'The condition comes out as', outSel])); }
@@ -5637,7 +5641,7 @@
         var rowR = function (s, okk, why) { res.appendChild(E('li', 'display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--sc-work-line,#e4e6ea);border-left:4px solid ' + WF_KIND[s[1]][1] + ';border-radius:8px', [E('span', 'flex:none;width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#ffffff;font-size:12px;font-weight:700;background:' + (okk ? '#2f9e44' : '#ab0000'), [okk ? '✓' : '✕']), E('span', 'display:flex;flex-direction:column;gap:2px', [E('span', 'font-weight:600', [WF_KIND[s[1]][0] + ': ' + s[3]]), E('span', 'font-size:13px;color:var(--sc-work-text,#3d4047)', [why])])])); };
         w.chain.forEach(function (s) {
           if (!ok) return;
-          if (s[1] === 'trigger') rowR(s, true, it.key + ' ' + it.title + ' (' + it.type + ', ' + (q.name || '') + ')');
+          if (s[1] === 'trigger') rowR(s, true, shownId(it.key) + ' ' + it.title + ' (' + it.type + ', ' + (q.name || '') + ')');
           else if (s[1] === 'condition') {
             var fld = fieldOf(w, s[0], 'Field'), one = fieldOf(w, s[0], 'Is one of'), pass = true, why = 'Not checked in a test run: taken as true';
             if (/way of working/i.test(fld)) { var ways = one.split(/,\s*/); pass = ways.indexOf(q.way || '') !== -1; why = q.name + ' works ' + (q.way || 'without a way of working') + (pass ? ', one of ' : ', not one of ') + one; }
@@ -5674,7 +5678,7 @@
     draw();
     return { draw: draw, save: function () { save(); }, test: testRun, add: newFlow };
   }
-  window.OPT = { keyOf: keyOf, openFull: function (k, el) { paneOpen(k, el); }, wayOf: wayOf, navFor: navFor, deps: deps, renderDeps: renderAllDeps, iterIndex: iterIndex, reg: REG, item: item, set: set, reset: reset, on: on, project: project, projectHref: projectHref, itemHref: itemHref, boardHref: boardHref,
+  window.OPT = { keyOf: keyOf, openFull: function (k, el) { paneOpen(k, el); }, wayOf: wayOf, navFor: navFor, deps: deps, renderDeps: renderAllDeps, iterIndex: iterIndex, reg: REG, item: item, set: set, reset: reset, on: on, project: project, projectHref: projectHref, itemHref: itemHref, shownId: shownId, urlKey: urlKey, boardHref: boardHref,
     children: children, ancestors: ancestors, projectChain: projectChain, subprojects: subprojects, itemsOf: itemsOf, deliveryRows: deliveryRows, deliveryOf: deliveryOf, mdaRepo: mdaRepo, me: ME0, finance: financeOf, wfApp: wfApp, column: column, COLUMNS: COLUMNS,
     page: page, board: board, sync: sync, byKey: byKey, ec: EC, min: MIN, pfx: PFX, changes: changes, create: function () { open(); }, createWith: openWith, pmIcon: pmIcon, kindPill: kindPill, kindName: kindName, portrait: portrait, quickDraw: function () { if (quickAll) quickAll(null); },
     departments: departments, setDepartments: setDepartments, deptOf: deptOf, setDeptOf: setDeptOf, resetDepartments: resetDepartments };

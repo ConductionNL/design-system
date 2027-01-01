@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenProject twin: insights toggle</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<style>
+.op-insights-toggle{cursor:pointer;color:#6b3fa0;background:#ffffff;border:1px solid #d6d9de}
+.op-insights-toggle:hover{background:#f7f4fb;border-color:#b9a6dc}
+.op-insights-toggle:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:2px}
+.op-insights-toggle[aria-expanded="true"]{background:#f1ecf8;border-color:#b9a6dc;color:#4a3f8f}
+</style>
+<script>
+/* Insights: the small sparkle next to a page title shows or hides the insight tiles of that page (the element with
+   class op-insights). They are hidden at first; the choice is remembered in this browser for every page. */
+(function () {
+  var KEY = 'op-insights';
+  function read() { try { return localStorage.getItem(KEY) === 'open'; } catch (e) { return false; } }
+  function write(open) { try { localStorage.setItem(KEY, open ? 'open' : 'closed'); } catch (e) {} }
+  function apply(open) {
+    Array.prototype.forEach.call(document.querySelectorAll('.op-insights'), function (p) { p.style.display = open ? 'flex' : 'none'; });
+    Array.prototype.forEach.call(document.querySelectorAll('.op-insights-toggle'), function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+  }
+  function start() {
+    apply(read());
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('.op-insights-toggle');
+      if (!t) return;
+      var open = t.getAttribute('aria-expanded') !== 'true';
+      write(open);
+      apply(open);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="OpInsights">
+
+<button type="button" class="op-insights-toggle" aria-expanded="false" aria-controls="op-insights" aria-label="Insights" title="Insights: advice from AI about this page" style="display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; box-sizing: border-box; border-radius: 50%"><svg width="14" height="14" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg></button>
+</div>
+</body>
+</html>

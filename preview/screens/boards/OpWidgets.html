@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenProject twin: movable widgets</title>
+<style>html,body{margin:0;padding:0}body{background:#ffffff}.sc-board{width:1440px;position:relative}</style>
+<style>
+.op-w-head{cursor:grab;touch-action:none;user-select:none}
+.op-w-head a,.op-w-head button{cursor:pointer}
+.op-w.is-moving{opacity:.6;outline:2px dashed var(--sc-primary, #3669a5);outline-offset:2px}
+.op-w.is-sizing{outline:2px solid var(--sc-primary, #3669a5);outline-offset:2px}
+.op-w-resize{position:absolute;right:3px;bottom:3px;width:14px;height:14px;cursor:nwse-resize;touch-action:none;border-right:2px solid var(--sc-work-field, #828a95);border-bottom:2px solid var(--sc-work-field, #828a95);border-bottom-right-radius:3px;opacity:.6}
+.op-w:hover .op-w-resize{opacity:1}
+.op-w-body{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable}
+/* Text right in a widget's body is a block, so a line that wraps keeps its padding and stays in the widget (12 November 2026). */
+.op-w-body > span{display:block}
+/* The same breathing room in every widget as on Home (12 November 2026): a table's first and last column stay 20 px from the box. */
+.op-w-body table tr > :first-child{padding-left:20px!important}
+.op-w-body table tr > :last-child{padding-right:20px!important}
+body.op-w-busy,body.op-w-busy *{user-select:none;cursor:grabbing}
+.op-add-widget:hover{background:var(--sc-work-ground, #f5f6f8)!important}
+.op-wpick{cursor:pointer;text-align:left}
+.op-wpick:hover{border-color:var(--sc-work-field, #828a95)!important}
+.op-wpick:focus-visible,.op-wpick-chip:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:2px}
+.op-wpick[aria-pressed="true"]{border-color:var(--sc-primary, #3669a5)!important;box-shadow:0 0 0 1px var(--sc-primary, #3669a5);background:#f4f8fc!important}
+.op-wpick[aria-pressed="true"] .op-wpick-check{display:inline-flex!important}
+.op-wpick[aria-disabled="true"]{cursor:default;background:#fafbfc!important;border-color:var(--sc-work-line, #e4e6ea)!important}
+.op-wpick-chip{cursor:pointer}
+.op-wpick-chip[aria-pressed="true"]{background:var(--sc-primary-deep, #234a78)!important;color:#ffffff!important;border-color:var(--sc-primary-deep, #234a78)!important}
+.op-wpick-add:disabled{opacity:.5;cursor:not-allowed}
+</style>
+<script>
+/* Movable widgets, shared by the OpenProject dashboard boards (home, project overview).
+   Mark a grid with class="op-widgets", data-cols (its number of columns) and data-store (the localStorage key for
+   its layout); mark each widget with class="op-w", aria-labelledby (its heading id, the key of its stored place) and
+   a starting grid-column span. Its first child is the title bar.
+
+   The grid then works like a dashboard: drag a title bar to move a widget, drag the bottom right corner to resize
+   it. Each widget has a column, a row and a size, on the grid's columns and 10 px rows. A widget you drop onto
+   others pushes them down, and every widget floats up as far as it can, so the page has no holes. The layout is
+   remembered in this browser, so it survives a reload. A widget smaller than its content scrolls under its title
+   bar. Without script the grid keeps its static layout. */
+(function () {
+  var GAP = 20, ROW = 10, MIN_ROWS = 8;
+  function live(grid) {
+    // A grid in a hidden tab has no size yet; it goes live when its tab is shown (see start).
+    if (grid.dataset.live || !grid.offsetParent) return;
+    grid.dataset.live = '1';
+    var COLS = parseInt(grid.dataset.cols, 10) || 10;
+    var MIN_COLS = Math.max(2, Math.round(COLS / 5));
+    var STORE = grid.dataset.store || '';
+    // The page may be zoomed (op-twin.js shows it at 90 %): box measures come in screen pixels, the grid in CSS pixels.
+    var Z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    var box0 = grid.getBoundingClientRect(), box = { left: box0.left / Z, top: box0.top / Z, width: box0.width / Z };
+    var step = (box.width + GAP) / COLS;
+    // Read each widget's place from the static layout, so the page looks the same once the grid goes live.
+    var items = Array.prototype.slice.call(grid.querySelectorAll(':scope > .op-w')).map(function (el) {
+      var r0 = el.getBoundingClientRect(), r = { left: r0.left / Z, top: r0.top / Z, width: r0.width / Z, height: r0.height / Z };
+      return { el: el, c: Math.round((r.left - box.left) / step) + 1, r: Math.round((r.top - box.top) / ROW) + 1,
+               w: Math.round((r.width + GAP) / step), h: Math.ceil((r.height + GAP) / ROW) };
+    });
+    grid.style.gridAutoRows = ROW + 'px';
+    grid.style.rowGap = '0px';
+    grid.style.alignItems = 'stretch';
+    function wire(it) {
+      it.el.style.marginBottom = GAP + 'px';
+      if (getComputedStyle(it.el).position === 'static') it.el.style.position = 'relative';
+      if (it.el.querySelector(':scope > .op-w-body')) return; // put back after it was taken off: already wired
+      it.el.style.overflow = 'hidden';
+      it.el.firstElementChild.classList.add('op-w-head');
+      // Everything under the title bar goes into one body that scrolls when the widget is smaller than its content.
+      var body = document.createElement('div');
+      body.className = 'op-w-body';
+      while (it.el.firstElementChild.nextSibling) body.appendChild(it.el.firstElementChild.nextSibling);
+      it.el.appendChild(body);
+      var grip = document.createElement('span');
+      grip.className = 'op-w-resize';
+      grip.title = 'Drag to resize';
+      grip.setAttribute('aria-hidden', 'true');
+      it.el.appendChild(grip);
+    }
+    items.forEach(wire);
+    function overlaps(a, b) {
+      return a.c < b.c + b.w && b.c < a.c + a.w && a.r < b.r + b.h && b.r < a.r + a.h;
+    }
+    // Lay out: the widget in hand stays where it is; every other widget, top to bottom, floats up to the
+    // highest row where it overlaps nothing placed before it.
+    // A widget added from Add widget (16 November 2026) goes under all the others and stays there until you move it:
+    // it is laid out after them, from below the lowest of them.
+    function layout(held) {
+      var placed = held ? [held] : [];
+      items.filter(function (it) { return it !== held; })
+        .sort(function (a, b) { return (a.tail || 0) - (b.tail || 0) || a.r - b.r || a.c - b.c; })
+        .forEach(function (it) {
+          it.r = it.tail ? placed.reduce(function (m, p) { return Math.max(m, p.r + p.h); }, 1) : 1;
+          var hit;
+          while ((hit = placed.filter(function (p) { return overlaps(it, p); })[0])) it.r = hit.r + hit.h;
+          placed.push(it);
+        });
+      items.forEach(function (it) {
+        it.el.style.gridColumn = it.c + ' / span ' + it.w;
+        it.el.style.gridRow = it.r + ' / span ' + it.h;
+      });
+    }
+    // The stored layout is keyed by each widget's heading id. An entry for a widget that no longer exists is
+    // ignored; a widget without an entry keeps its place from the static layout.
+    function key(it) { return it.el.getAttribute('aria-labelledby'); }
+    function save() {
+      if (!STORE) return;
+      try {
+        localStorage.setItem(STORE, JSON.stringify(items.map(function (it) { return { id: key(it), c: it.c, r: it.r, w: it.w, h: it.h, s: it.sized ? 1 : 0, t: it.tail || 0 }; })));
+      } catch (e) { /* storage blocked: the layout just resets on reload */ }
+    }
+    try {
+      (STORE ? JSON.parse(localStorage.getItem(STORE)) || [] : []).forEach(function (s) {
+        var it = items.filter(function (x) { return key(x) === s.id; })[0];
+        if (it) {
+          it.own = true; it.sized = !!s.s; it.tail = +s.t || 0;
+          it.w = Math.min(COLS, Math.max(MIN_COLS, s.w));
+          it.c = Math.min(COLS - it.w + 1, Math.max(1, s.c));
+          it.r = Math.max(1, s.r);
+          it.h = Math.max(MIN_ROWS, s.h);
+        }
+      });
+    } catch (e) { /* nothing stored, or storage blocked */ }
+    layout(null);
+    // A widget whose content does not fit (the body keeps room for a scrollbar, so text can wrap once more) grows until
+    // it fits, unless the person gave it a size of their own.
+    function fit(list) {
+      var grew = false;
+      list.forEach(function (it) {
+        if (it.own) return;
+        var body = it.el.querySelector(':scope > .op-w-body');
+        var extra = body ? body.scrollHeight - body.clientHeight : 0;
+        if (extra > 0) { it.h += Math.ceil(extra / ROW); grew = true; }
+      });
+      if (grew) layout(null);
+    }
+    fit(items);
+    // A widget added from Add widget goes in under all the others (16 November 2026; it went in at the top), as wide as
+    // asked and as tall as its content, and moves and resizes like the others; a removed widget leaves the layout
+    // (both used by OpProjectOverview).
+    grid.opAdd = function (el, width) {
+      var w = Math.min(COLS, Math.max(MIN_COLS, width || Math.round(COLS / 3)));
+      // Measure the widget at its own width outside the grid's 10 px rows, so it gets the height its content needs.
+      // (16 November 2026) its own position is put back after: a widget is position: relative, so its resize grip sits in
+      // its own corner, not in the corner of the grid
+      var pos0 = el.style.position;
+      el.style.position = 'absolute'; el.style.visibility = 'hidden'; el.style.left = '0'; el.style.top = '0';
+      el.style.width = (w * step - GAP) + 'px';
+      grid.appendChild(el);
+      var natural = el.getBoundingClientRect().height / Z;
+      el.style.position = pos0 || 'relative'; el.style.visibility = ''; el.style.left = ''; el.style.top = ''; el.style.width = '';
+      grid.appendChild(el);
+      el.style.gridColumn = '1 / span ' + w;
+      var h = Math.max(MIN_ROWS, Math.ceil((natural + GAP) / ROW));
+      // the later it is added, the lower it goes
+      var it = { el: el, c: 1, r: 1, w: w, h: h, tail: items.reduce(function (m, x) { return Math.max(m, x.tail || 0); }, 0) + 1 };
+      wire(it);
+      items.push(it);
+      layout(null);
+      fit([it]);
+      save();
+    };
+    // A widget drawn again (op-twin) gets the height its content needs, up or down, unless you sized it yourself
+    // (16 November 2026).
+    grid.opFit = function (el) {
+      var it = items.filter(function (x) { return x.el === el; })[0]; if (!it || it.sized) return;
+      var body = el.querySelector(':scope > .op-w-body'), gr = el.style.gridRow, as = el.style.alignSelf, bf = body ? body.style.flex : '';
+      el.style.gridRow = it.r + ' / span 1'; el.style.alignSelf = 'start'; if (body) body.style.flex = 'none';
+      var natural = el.getBoundingClientRect().height / Z;
+      el.style.gridRow = gr; el.style.alignSelf = as; if (body) body.style.flex = bf;
+      var h = Math.max(MIN_ROWS, Math.ceil((natural + GAP) / ROW));
+      if (h !== it.h) { it.h = h; layout(null); save(); }
+    };
+    grid.opRemove = function (el) {
+      items = items.filter(function (it) { return it.el !== el; });
+      el.remove();
+      layout(null);
+      save();
+    };
+    var act = null;
+    grid.addEventListener('pointerdown', function (e) {
+      var el = e.target.closest('.op-w');
+      if (!el || el.parentElement !== grid || e.button) return;
+      var it = items.filter(function (x) { return x.el === el; })[0];
+      var mode = e.target.closest('.op-w-resize') ? 'size'
+        : (e.target.closest('.op-w-head') && !e.target.closest('a, button, [contenteditable="true"]')) ? 'move' : null;
+      if (!mode) return;
+      act = { mode: mode, it: it, x: e.clientX, y: e.clientY, c: it.c, r: it.r, w: it.w, h: it.h };
+      el.classList.add(mode === 'size' ? 'is-sizing' : 'is-moving');
+      document.body.classList.add('op-w-busy');
+      e.preventDefault();
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!act) return;
+      var it = act.it;
+      var dc = Math.round((e.clientX - act.x) / Z / step), dr = Math.round((e.clientY - act.y) / Z / ROW);
+      if (act.mode === 'size') {
+        it.w = Math.min(COLS - it.c + 1, Math.max(MIN_COLS, act.w + dc));
+        it.h = Math.max(MIN_ROWS, act.h + dr);
+      } else {
+        it.c = Math.min(COLS - it.w + 1, Math.max(1, act.c + dc));
+        it.r = Math.max(1, act.r + dr);
+      }
+      layout(it);
+    });
+    function end() {
+      if (!act) return;
+      if (act.mode === 'size') { act.it.own = true; act.it.sized = true; }
+      if (act.mode === 'move') act.it.tail = 0; // moved by hand, it stays where you put it
+      act.it.el.classList.remove('is-moving', 'is-sizing');
+      document.body.classList.remove('op-w-busy');
+      act = null;
+      layout(null);
+      save();
+    }
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  }
+  // Wait for the theme and its web font, so the measured heights match what you see.
+  function start() {
+    var theme = window.screensTheme ? window.screensTheme.ready : null;
+    function all() { Array.prototype.forEach.call(document.querySelectorAll('.op-widgets'), live); }
+    Promise.resolve(theme).then(function () { return document.fonts ? document.fonts.ready : null; }).then(all);
+    // A tab (OpTabs) that shows a panel with a grid brings that grid to life once it is visible.
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-tab')) setTimeout(all, 0);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+/* Add widget, shared by the dashboards with a widget picker (home, finances): the + under the widgets opens the
+   picker (a dialog from OpTabs). The category chips and the search narrow the list; a widget card toggles its
+   choice (a widget already on the page cannot be chosen); the footer counts the choice and Add widgets is on once
+   something is chosen. */
+(function () {
+  function start() {
+    function refresh() {
+      var n = document.querySelectorAll('.op-wpick[aria-pressed="true"]').length;
+      var count = document.querySelector('.op-wpick-count');
+      if (count) count.textContent = n ? (n === 1 ? '1 widget chosen' : n + ' widgets chosen') : 'Choose one or more widgets';
+      var add = document.querySelector('.op-wpick-add');
+      if (add) { add.disabled = !n; add.textContent = n > 1 ? 'Add ' + n + ' widgets' : 'Add widget'; }
+    }
+    function filter() {
+      var chip = document.querySelector('.op-wpick-chip[aria-pressed="true"]');
+      var cat = chip ? chip.dataset.cat : 'all';
+      var q = ((document.getElementById('wpick-search') || {}).value || '').trim().toLowerCase();
+      var shown = 0;
+      Array.prototype.forEach.call(document.querySelectorAll('.op-wpick-group'), function (g) {
+        var any = 0;
+        Array.prototype.forEach.call(g.querySelectorAll('.op-wpick'), function (c) {
+          var on = !q || c.dataset.text.toLowerCase().indexOf(q) !== -1;
+          c.style.display = on ? 'flex' : 'none';
+          if (on) any++;
+        });
+        var on = (cat === 'all' || g.dataset.cat === cat) && any > 0;
+        g.style.display = on ? 'flex' : 'none';
+        if (on) shown += any;
+      });
+      var none = document.querySelector('.op-wpick-none');
+      if (none) none.style.display = shown ? 'none' : 'block';
+    }
+    document.addEventListener('click', function (e) {
+      var chip = e.target.closest('.op-wpick-chip');
+      if (chip) {
+        Array.prototype.forEach.call(document.querySelectorAll('.op-wpick-chip'), function (c) {
+          c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+        });
+        filter();
+        return;
+      }
+      var card = e.target.closest('.op-wpick');
+      if (card && card.getAttribute('aria-disabled') !== 'true') {
+        card.setAttribute('aria-pressed', card.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        refresh();
+      }
+    });
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'wpick-search') filter();
+    });
+    refresh();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<link rel="stylesheet" href="../screens.css">
+<script src="../theme.js" defer></script>
+</head>
+<body>
+<div class="sc-board" data-board="OpWidgets">
+
+<span hidden></span>
+</div>
+</body>
+</html>

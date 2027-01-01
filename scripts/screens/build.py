@@ -24,6 +24,7 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from aliases import FILE as ALIASES, resolve  # noqa: E402
 from flatten import Flattener  # noqa: E402
+import op_registry  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SRC = REPO / 'screens-src'
@@ -247,6 +248,21 @@ def write_index(index):
     path.write_text(json.dumps({**index, 'boards': boards}, ensure_ascii=False, indent=1) + '\n')
 
 
+def copy_op_runtime(src=SRC, out=OUT):
+    """The OpenProject twin's shared runtime (op-twin.js and the registries it reads) sits next to the boards,
+    which load it from OpHeader."""
+    (out / 'boards').mkdir(parents=True, exist_ok=True)
+    for js in (src / 'zuiddrecht').glob('op-*.js'):
+        (out / 'boards' / js.name).write_bytes(js.read_bytes())
+
+
+def check_op_registry_fresh(z=None):
+    """Stop when a registry .json changed and its .js was not regenerated: the boards would show old data."""
+    names = op_registry.stale(z or op_registry.Z)
+    if names:
+        sys.exit(f'{", ".join(n + ".js" for n in names)} is older than its registry json: run python3 scripts/screens/op_registry.py, then build again')
+
+
 def copy_assets():
     """logos/*.svg of a set land in assets/<set>/; illustrations/*.svg in assets/<set>/illustrations/."""
     for d in sorted(p for p in SRC.iterdir() if (p / 'logos').is_dir() or (p / 'illustrations').is_dir()):
@@ -352,6 +368,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=3)
     a = ap.parse_args()
 
+    check_op_registry_fresh()
     index = build_index()
     apply_heights(index)
     write_index(index)
@@ -383,10 +400,7 @@ def main():
             if err:
                 failed[k] = 'flatten: ' + err
     print(f'flattened {len(keys) - len(failed)} of {len(keys)}')
-    # The OpenProject twin's shared runtime (op-twin.js and the registries it reads) sits next to the boards,
-    # which load it from OpHeader.
-    for js in (SRC / 'zuiddrecht').glob('op-*.js'):
-        (OUT / 'boards' / js.name).write_bytes(js.read_bytes())
+    copy_op_runtime()
 
     # real heights, written back to screens.json (the canvas heights are the fallback)
     before = {}

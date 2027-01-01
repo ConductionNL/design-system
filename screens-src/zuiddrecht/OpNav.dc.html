@@ -197,7 +197,7 @@ body.op-nav-busy,body.op-nav-busy *{user-select:none;cursor:grabbing}
   </div>
 </nav>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"Work items"},"project":{"editor":"text","default":"Northwind rollout Lyon"},"open":{"editor":"text","default":""},"current":{"editor":"text","default":""},"items":{"editor":"text","default":""},"kind":{"editor":"text","default":"Project"},"links":{"editor":"text","default":""},"hide":{"editor":"text","default":""},"edition":{"editor":"text","default":""},"hideEnterprise":{"editor":"text","default":""},"count":{"editor":"text","default":"10"},"$preview":{"width":264,"height":932}}'>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"Work items"},"project":{"editor":"text","default":"Northwind rollout Lyon"},"items":{"editor":"text","default":""},"kind":{"editor":"text","default":"Project"},"links":{"editor":"text","default":""},"hide":{"editor":"text","default":""},"count":{"editor":"text","default":"10"},"$preview":{"width":264,"height":932}}'>
 class Component extends DCLogic {
   renderVals() {
     const active = this.props.active ?? 'Work items';
@@ -218,18 +218,7 @@ class Component extends DCLogic {
     // label=href, split at the first =, so a link may carry a query (PfProject.dc.html?p=2).
     const LINKS = Object.fromEntries((this.props.links ?? '').split('|').map((s) => { const i = s.indexOf('='); return i < 0 ? [] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; }).filter((p) => p.length === 2 && p[0]));
     const wpCount = (this.props.count ?? '10').trim();
-    // edition "community": Enterprise modules show greyed with a lock; hideEnterprise "true" leaves them out.
-    const community = String(this.props.edition ?? '') === 'community';
-    const NAV_EE = { 'Team planner': 'Basic', 'PI planner': 'Premium' };
-    const HIDE = String(this.props.hide ?? '').split('|').map((s) => s.trim()).filter(Boolean)
-      // HTML lowercases attribute names, so the prop can arrive as hideenterprise (the declared one then stays '').
-      .concat(community && String(this.props.hideEnterprise || this.props.hideenterprise || '') === 'true' ? Object.keys(NAV_EE) : []);
-    // Nested state (two-layer menu). open names the module whose own list is shown under it;
-    // current names the child that is the current page (when absent the module itself may be the current page).
-    // items (optional) overrides the module's children: "A|B|C" (flat) or "Group: A|B; Other: C" (grouped).
-    const open = (this.props.open ?? '').trim();
-    const current = (this.props.current ?? '').trim();
-    const itemsOverride = (this.props.items ?? '').trim();
+    const HIDE = String(this.props.hide ?? '').split('|').map((s) => s.trim()).filter(Boolean);
     const I = {
       overview: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
       wp: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
@@ -251,58 +240,21 @@ class Component extends DCLogic {
       settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'
     };
     const HREF = { Overview: 'OpProjectOverview.dc.html', Activity: 'OpProjectActivity.dc.html', 'Work items': 'OpWorkPackages.dc.html', Boards: 'OpBoards.dc.html', Roadmaps: 'OpGantt.dc.html', 'Team planner': 'OpTeamPlanner.dc.html', Backlogs: 'OpBacklogs.dc.html', Meetings: 'OpMeetings.dc.html', Wiki: 'OpWiki.dc.html', Logs: 'PfLogs.dc.html', 'Hours': 'OpTimeCosts.dc.html', Budgets: 'PfBudgets.dc.html', Delivery: 'PfCode.dc.html', Members: 'OpMembers.dc.html', 'Project settings': 'OpProjectInformation.dc.html' };
-    // Modules with a list of their own (OpenProject's third navigation level). groups: [[label, [items]]], a label of '' means no group heading.
-    // None: the project menu has no dropdowns. A module with several pages shows them as tabs on the page: Delivery
+    // The project menu has no dropdowns. A module with several pages shows them as tabs on the page: Delivery
     // (Code, Pipelines, Packages, Tests, Releases) and Project settings. Saved work item views sit under Filter on the
     // work items page, saved boards on the boards page and wiki pages on the wiki page.
-    const NESTED = {};
-    const CHILD_HREF = {};
-    const SHOW = 8; // a nested list longer than this shows its first 6 and a "Show all N" row
-    const FIRST = 6;
-    const parseItems = (s) => s.includes(':')
-      ? s.split(';').map((g) => { const [t, rest] = g.split(':'); return [t.trim(), (rest || '').split('|').map((x) => x.trim()).filter(Boolean)]; })
-      : [['', s.split('|').map((x) => x.trim()).filter(Boolean)]];
-    const childBase = 'display: flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 14px; ';
-    const children = (label) => {
-      const def = NESTED[label] || { groups: [['', []]], action: '' };
-      const groups = itemsOverride ? parseItems(itemsOverride) : def.groups;
-      const total = groups.reduce((n, g) => n + g[1].length, 0);
-      const truncate = total > SHOW;
-      const rows = [];
-      let seen = 0;
-      for (const [title, items] of groups) {
-        if (truncate && seen >= FIRST) break;
-        if (title) rows.push({ isLabel: true, label: title, pad: rows.length ? '8px 10px 4px' : '4px 10px 4px' });
-        for (const it of items) {
-          if (truncate && seen >= FIRST) break;
-          const on = it === current;
-          rows.push({ isItem: true, label: it, href: CHILD_HREF[it] || '#', current: on ? 'page' : 'false',
-            style: childBase + (on ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;') });
-          seen += 1;
-        }
-      }
-      if (truncate) rows.push({ isMore: true, label: 'Show all ' + total });
-      if (def.action) rows.push({ isNew: true, label: def.action });
-      return rows;
-    };
     const base = 'display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; ';
     const item = ([label, icon, count]) => {
       const on = label === active;
-      const nest = !!open && !!NESTED[label];
-      const isOpen = nest && label === open;
-      const kids = isOpen ? children(label) : [];
-      const holdsCurrent = isOpen && kids.some((k) => k.isItem && k.current === 'page');
-      const self = on && !holdsCurrent;
-      const style = base + (nest ? 'flex: 1 1 auto; min-width: 0; padding-right: 4px; ' : '') +
-        (self ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : holdsCurrent ? 'color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;');
-      const locked = community && !!NAV_EE[label];
-      return { label, icon: I[icon], href: locked ? '#' : LINKS[label] || HREF[label] || '#', count: count ?? '', hasCount: !!count, current: self ? 'page' : 'false',
-        style: locked ? style + ' opacity: 0.55;' : style, locked, lockTier: NAV_EE[label] || '',
-        plain: !nest, nest, open: isOpen, expanded: isOpen ? 'true' : 'false',
+      // One level: every item is a plain link; the menu has no dropdowns and no edition locks.
+      const style = base + (on ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;');
+      return { label, icon: I[icon], href: LINKS[label] || HREF[label] || '#', count: count ?? '', hasCount: !!count, current: on ? 'page' : 'false',
+        style, locked: false, lockTier: '',
+        plain: true, nest: false, open: false, expanded: 'false',
         listId: 'opnav-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        toggleLabel: (isOpen ? 'Collapse ' : 'Expand ') + label.toLowerCase(),
-        chevron: isOpen ? 'm6 9 6 6 6-6' : 'm9 18 6-6-6-6',
-        children: kids };
+        toggleLabel: 'Expand ' + label.toLowerCase(),
+        chevron: 'm9 18 6-6-6-6',
+        children: [] };
     };
     const groups = [
       // Grouped by what you come for: the work itself (with the overview of it), planning time, people and money, and

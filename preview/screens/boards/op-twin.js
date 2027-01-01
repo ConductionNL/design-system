@@ -4544,10 +4544,6 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(startZoom, 300); }); else setTimeout(startZoom, 300);
   })();
 
-  // ---- The ministry's Finances (15 November 2026, ADR 0039): every project row has its project's icon before its name,
-  // and the columns of its tables move: grab a column head and drop it left or right of another. Columns under one
-  // shared cell, such as ID, project and fund under a phase row, move among themselves. Kept in this browser; a click
-
   // ---- The welcome text is yours to edit (9 November 2026, ADR 0039): a click on the title or the text (not on a link)
   // makes them editable in place, links staying; a click elsewhere saves them in this browser, Escape leaves them, and
   // Use the administrator's text brings the original back (10 November 2026: no Edit button).

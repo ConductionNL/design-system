@@ -1797,7 +1797,7 @@
         });
         tw.appendChild(tb); tw.appendChild(tm); return tw;
       }
-      var TYPEC = { Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58', Epic: '#005b77', Capability: '#2b4c7e', Feature: '#538b28', 'User story': '#1a67a3', Milestone: '#2f9e44', Deliverable: '#c98a12', Bug: '#ab0000', Task: '#08a5df', Impediment: '#d9480f', 'Retro action': '#4a3f8f', Risk: '#e8a33d', Issue: '#cc0000', Decision: '#3d4047', 'Change request': '#6b5fc7', 'Service request': '#0082c9' };
+      var TYPEC = { Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58', Epic: '#005b77', Capability: '#2b4c7e', Feature: '#3d6e1c', 'User story': '#1a67a3', Milestone: '#1d6a2a', Deliverable: '#8f5d00', Bug: '#ab0000', Task: '#06638c', Impediment: '#b33d0a', 'Retro action': '#4a3f8f', Risk: '#915f00', Issue: '#cc0000', Decision: '#3d4047', 'Change request': '#6b5fc7', 'Service request': '#0068a8' };
       var t = h('div', 'display:flex;align-items:baseline;gap:8px;font-size:20px;font-weight:700;line-height:1.3'); t.appendChild(MIN ? typePick() : h('span', 'flex:none;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--sc-primary,#3669a5)', it.type + ' ' + key));
       var tt = live(h('span', 'flex:1;min-width:0;margin:-3px 0 -3px -6px;padding:2px 6px;border:1px solid transparent;border-radius:6px;outline:0', it.title)); tt.contentEditable = 'true'; tt.setAttribute('role', 'textbox'); tt.setAttribute('aria-label', 'Subject'); tt.spellcheck = false;
       tt.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tt.blur(); } });
@@ -2828,7 +2828,7 @@
     var ME = ME0;
     var BY = { status: 'Status', assignee: 'Assignee', type: 'Type', project: 'Project' };
     var LANES = { none: 'None', project: 'Project', assignee: 'Assignee', type: 'Type' };
-    var TCOL = { Epic: '#005b77', Capability: '#2b4c7e', Feature: '#538b28', 'User story': '#1a67a3', Task: '#08a5df', Bug: '#ab0000', Milestone: '#2f9e44', Deliverable: '#c98a12', Risk: '#b5700b', Issue: '#cc0000', Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58' };
+    var TCOL = { Epic: '#005b77', Capability: '#2b4c7e', Feature: '#3d6e1c', 'User story': '#1a67a3', Task: '#06638c', Bug: '#ab0000', Milestone: '#1d6a2a', Deliverable: '#8f5d00', Risk: '#915f00', Issue: '#cc0000', Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58' };
     var DOT = { 'New': '#7bf4cc', 'In development': '#21c8de', 'In review': '#8ff09c', 'On hold': '#ff9d2e', 'Done': '#adb5bd' };
     var BTN = "display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--sc-radius, 8px);font:600 14px var(--sc-font,'Fira Sans'),sans-serif;cursor:pointer;white-space:nowrap;";
     var PRIMARY = BTN + 'border:1px solid var(--sc-action-deep, var(--sc-primary-deep,#234a78));background:var(--sc-action, var(--sc-primary,#3669a5));color:#ffffff';

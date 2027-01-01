@@ -112,7 +112,7 @@ class Component extends DCLogic {
       ['Citizen ART', '1 team', 'PfPiPlanning.dc.html', 24, [[13, [F('F-26', 'Book appointments online')]], [16, [F('F-27', 'Citizen account on the portal')]], [19, [F('F-28', 'Forms in plain language')]], [22, [F('F-29', 'Status of a request')]], [0, []], [0, []]]],
       ['Grid ART', '1 team', 'PfPiPlanning.dc.html', 24, [[13, [F('F-30', 'Field reports on the tablet')]], [16, [F('F-31', 'Grid map for the crews')]], [19, [F('F-32', 'Outage notices')]], [22, [F('F-33', 'Spare parts per site')]], [0, []], [0, []]]],
       ['Identity ART', '1 team', 'PfPiPlanning.dc.html', 24, [[13, [F('F-34', 'Single sign-on for the portal')]], [16, [F('F-35', 'Roles from the directory')]], [19, [F('F-36', 'Two factors for administrators')]], [22, [F('F-37', 'Leavers lose access the same day')]], [0, []], [0, []]]],
-      ['Workplace ART', '2 teams · confidence 3.7', 'PfPiPlanning.dc.html', 48, [[67, [F('B-488', 'Board counts after a filter'), F('F-390', 'Single sign-on through Keycloak')]], [72, [F('M-995', 'Release 16.5 out, start of 16.6'), F('F-502', 'Mail archive for work items')]], [16, [F('F-71', 'WIP limits on boards'), F('F-61', 'Phase 3 site list')]], [34, [F('US-531', 'Count query for filtered boards'), F('F-72', 'Quick filters')]], [28, [F('F-70', 'Burndown chart in Backlogs')]], [18, []]]]
+      ['Workplace ART', '2 teams · confidence 3.7', 'PfPiPlanning.dc.html', 48, [[67, [F('B-488', 'Board counts after a filter'), F('F-390', 'Single sign-on through Keycloak')]], [72, [F('M-995', 'Release 16.5 out, start of 16.6'), F('F-502', 'Mail archive for work packages')]], [16, [F('F-71', 'WIP limits on boards'), F('F-61', 'Phase 3 site list')]], [34, [F('US-531', 'Count query for filtered boards'), F('F-72', 'Quick filters')]], [28, [F('F-70', 'Burndown chart in Backlogs')]], [18, []]]]
     ];
     const teams = T.map(([name, sub, href, cap, cells]) => ({ name, sub, href, cells: cells.map(([load, items], i) => {
       const over = load > cap, ip = i === 5;
@@ -120,14 +120,14 @@ class Component extends DCLogic {
         box: 'display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 6px; min-height: 90px; background: ' + (over ? '#fcedec' : ip ? '#f5f6f8' : '#fafbfc') + '; border: 1px solid ' + (over ? '#f2b8b5' : '#eef0f3') };
     }) }));
     const objectives = [
-      ['Workplace', 'Lyon signs in with single sign-on and has its folders linked', 'Committed', 10, 'on track'], ['Workplace', 'Phase 2 live for all departments on 2 November', 'Committed', 10, 'on track'], ['Workplace', 'Mail archive linked from work items', 'Uncommitted', 6, '-'],
+      ['Workplace', 'Lyon signs in with single sign-on and has its folders linked', 'Committed', 10, 'on track'], ['Workplace', 'Phase 2 live for all departments on 2 November', 'Committed', 10, 'on track'], ['Workplace', 'Mail archive linked from work packages', 'Uncommitted', 6, '-'],
       ['Workplace', 'Release 16.5 with single sign-on', 'Committed', 10, 'at risk'], ['Workplace', 'Burndown chart in Backlogs', 'Committed', 7, '-'], ['Workplace', 'WIP limits and quick filters', 'Uncommitted', 5, '-']
     ].map(([team, text, kind, planned, actual]) => ({ team, text, kind, planned: String(planned), actual, kindInk: kind === 'Committed' ? '#234a78' : '#5e6168' }));
     const DS = { Planned: ['#e7f3ea', '#1e6b2a'], 'At risk': ['#fff4de', '#7a4f00'], Late: ['#fcedec', '#a30000'] };
     const deps = [
       ['Keycloak realm per district', 'Identity ART', 'Team Lyon, #58390', 'I2, by 6 Nov', 'At risk'],
       ['Board counts after a filter for the system demo', 'Team Core', 'Both teams', 'I1, by 23 Oct', 'Planned'],
-      ['Mail archive feature before the link from work items', 'Team Core, #58502', 'Team Lyon, F-63', 'I2, by 6 Nov', 'Planned'],
+      ['Mail archive feature before the link from work packages', 'Team Core, #58502', 'Team Lyon, F-63', 'I2, by 6 Nov', 'Planned'],
       ['Audit log format agreed', 'Solution architect', 'Both trains', 'I3, by 4 Dec', 'Late']
     ].map(([what, from, to, when, state]) => ({ what, from, to, when, state, chip: 'padding: 0 8px; border-radius: 9px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + DS[state][0] + '; color: ' + DS[state][1] }));
     const roam = [

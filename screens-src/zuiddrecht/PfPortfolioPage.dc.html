@@ -51,7 +51,7 @@ a{color:#3669a5}a:hover{color:#234a78}
                   </span>
                 </div>
               </sc-for>
-              <div style="padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168">Goals are work items of type Goal in the portfolio; key results are their children, and each epic links to the goal it serves.</div>
+              <div style="padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168">Goals are work packages of type Goal in the portfolio; key results are their children, and each epic links to the goal it serves.</div>
             </section>
           <section data-key="portfolio_items" class="op-w" aria-labelledby="h-items" style="grid-column: span 10; position: relative; display: flex; flex-direction: column; {{ card }}">
           <div style="{{ cardHead }}"><h2 id="h-items" style="{{ h2 }}">Portfolio items</h2><a href="PfPortfolios.dc.html" style="{{ link }}">All portfolios</a></div>
@@ -187,7 +187,7 @@ class Component extends DCLogic {
     const pill = (t) => 'display: inline-flex; align-self: flex-start; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + TONE[t][0] + '; color: ' + TONE[t][1];
     // Items: [id, level, name, initials, colour, way, note, lead, role, status, budget, budget note, next, link]
     const P = {
-      // count: the portfolio's own open work items, as its Work items page lists them (9 November 2026).
+      // count: the portfolio's own open work packages, as its Work packages page lists them (9 November 2026).
       dsh: { id: 1, name: 'Digital Schleswig-Holstein', status: 'At risk', count: '21', wikiHref: 'PfWaysOfWorkingDsh.dc.html',
         purpose: 'The digital strategy of the state, as funded work: agile trains funded per PI from one lean budget with a guardrail per value stream, and classic programs and projects funded per stage, side by side.',
         attrs: [['Portfolio owner', 'Anke Petersen', 'chairs the portfolio board'], ['Portfolio manager', 'Jens Hansen', 'intake, reporting, capacity'], ['Ways of working', 'Agile and classic', 'SAFe, PRINCE2, PM²'], ['Budget', '€ 905k of € 2.29m', 'lean € 829k, fixed € 1.46m'], ['Next board', '19 October', 'intake REQ-8 and REQ-9']],
@@ -207,7 +207,7 @@ class Component extends DCLogic {
           [42, 0, 'Netzausbau Nord', 'NN', '#005b77', 'Agifall', 'Project · delivered by Team Field · Stadtwerke Nord', 'Jana Köhler', 'Project manager', 'At risk', '€ 98.0k of € 280k', 'fixed · SPI 0.95 · CPI 1.06', 'Phase 1 report, 30 Oct', 'PfProjectAgifall.dc.html'],
           [43, 0, 'Malmo Energi pilot', 'ME', '#538b28', 'Waterfall', 'Requested · 120 users · wanted 1 Feb 2027', 'Olivia Brandt', 'Requested by', 'Requested', '€ 86k asked', 'fixed', 'Board, 19 Oct', 'PfIntake.dc.html']],
         boardTitle: 'Portfolio board, 19 October',
-        board: [['Decide', 'blue', 'REQ-8 Malmo Energi pilot', '€ 86k fixed · WSJF 3.4 · needs a sponsor letter'], ['Watch', 'amber', 'Netzausbau Nord, phase 1 report', 'One work item 3 days late; report due 30 October']] },
+        board: [['Decide', 'blue', 'REQ-8 Malmo Energi pilot', '€ 86k fixed · WSJF 3.4 · needs a sponsor letter'], ['Watch', 'amber', 'Netzausbau Nord, phase 1 report', 'One work package 3 days late; report due 30 October']] },
       product: { id: 3, name: 'Product', status: 'At risk', count: '0', wikiHref: '#',
         purpose: 'The OpenProject product itself: what Team Core builds and releases, funded through the Workplace ART from the lean budget of Digital Schleswig-Holstein.',
         attrs: [['Portfolio owner', 'Tom Achterberg', 'product'], ['Product owner', 'Hauke Jessen', 'Team Core'], ['Ways of working', 'Agile', 'Scrum'], ['Budget', '€ 110.3k of € 150k', 'lean, this year'], ['Next release', '16.5, 23 Oct', 'scope review Wednesday']],
@@ -295,7 +295,7 @@ class Component extends DCLogic {
       bar: status === 'Planned' ? '#b3b8bf' : status === 'At risk' ? '#c98a12' : status === 'Off track' ? '#cc0000' : '#2f8a3e' }));
     const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; ";
     return {
-      p: { ...P, key, hide, id: String(P.id), statusStyle: pill(ST[P.status]), links: 'Overview=' + LINKS[key] + (key === 'dsh' ? '|Work items=PfPortfolioWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html' : '|Work items=PfProject.dc.html?p=' + P.id + '#work-items|Boards=PfProjectBoard.dc.html?p=' + P.id) + '|Wiki=' + P.wikiHref + '|Budgets=' + (key === 'dsh' ? 'PfPortfolioBudgets.dc.html' : 'PfFinances.dc.html') + '|Roadmaps=' + (key === 'dsh' ? 'PfPortfolioRoadmaps.dc.html' : 'PfTimelines.dc.html') + (key === 'dsh' ? '|PI planner=PfPortfolioPiPlanning.dc.html' : '') },
+      p: { ...P, key, hide, id: String(P.id), statusStyle: pill(ST[P.status]), links: 'Overview=' + LINKS[key] + (key === 'dsh' ? '|Work packages=PfPortfolioWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html' : '|Work packages=PfProject.dc.html?p=' + P.id + '#work-items|Boards=PfProjectBoard.dc.html?p=' + P.id) + '|Wiki=' + P.wikiHref + '|Budgets=' + (key === 'dsh' ? 'PfPortfolioBudgets.dc.html' : 'PfFinances.dc.html') + '|Roadmaps=' + (key === 'dsh' ? 'PfPortfolioRoadmaps.dc.html' : 'PfTimelines.dc.html') + (key === 'dsh' ? '|PI planner=PfPortfolioPiPlanning.dc.html' : '') },
       attrs: P.attrs.map(([label, value, sub]) => ({ label, value, sub })), goals, hasGoals: goals.length > 0, noGoals: goals.length === 0, items,
       goalCount: goals.length, subs, teams, epics, attrGroups, tree, flow, subCount: subs.length, teamCount: teams.length, epicCount: epics.length,
       h2c: 'margin: 0; font-size: 16px; font-weight: 700; display: inline-flex; align-items: center',

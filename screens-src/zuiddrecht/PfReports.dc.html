@@ -155,7 +155,7 @@ a{color:#3669a5}a:hover{color:#234a78}
           </span>
         </div>
       </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Reports across all portfolio's, projects, trains and teams, from work items, hours and budgets.</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Reports across all portfolio's, projects, trains and teams, from work packages, hours and budgets.</span></div>
     </section>
 
     <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
@@ -371,7 +371,7 @@ a{color:#3669a5}a:hover{color:#234a78}
           </section>
         </div>
         <section id="overdue" aria-labelledby="h-od" style="{{ card }}">
-          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-od" style="{{ h2 }}">Overdue per project</h2><span style="font-size: 13px; color: #5e6168">Open work items past their finish date, today</span></div><a href="OpAllWorkItems.dc.html" style="{{ link }}">Work items</a></div>
+          <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-od" style="{{ h2 }}">Overdue per project</h2><span style="font-size: 13px; color: #5e6168">Open work packages past their finish date, today</span></div><a href="OpAllWorkItems.dc.html" style="{{ link }}">Work packages</a></div>
           <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px">
             <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 20px; font-weight: 600">Project or team</th><th scope="col" style="padding: 10px 14px; font-weight: 600; text-align: right">Overdue</th><th scope="col" style="padding: 10px 14px; font-weight: 600">Oldest</th><th scope="col" style="padding: 10px 20px 10px 14px; font-weight: 600; text-align: right">Days late</th></tr></thead>
             <tbody>
@@ -520,7 +520,7 @@ class Component extends DCLogic {
       bar: 'display: block; height: 100%; width: ' + Math.round((share == null ? 0 : share) * 100) + '%; background: ' + (ink && ink !== '#1b1c1d' ? ink : '#3669a5') }));
     const kpiAll = kpi([
       ['Projects', '15', '6 on track · 7 at risk · 2 off track', '#1b1c1d', 6 / 15],
-      ['Open work items', '214', '10 overdue · 17 created this week', '#1b1c1d', 0.62],
+      ['Open work packages', '214', '10 overdue · 17 created this week', '#1b1c1d', 0.62],
       ['Budget spent', '€ 1.27M', '49 % of € 2.59M · forecast € 2.52M', '#1b1c1d', 0.49],
       ['Hours, October', '2,450 h', '82 % of 2,980 h planned so far', '#1b1c1d', 0.82],
       ['Velocity', '56 points', 'per sprint, three Scrum teams', '#1b1c1d', 0.75],
@@ -556,7 +556,7 @@ class Component extends DCLogic {
       ['Budget', 'Records archive migration', 'forecast € 285.7k against € 260k; CPI 0.91', 'Open budgets', '#burn'],
       ['Schedule', 'Server migration Kiel', 'stage 3 ends 18 days later than the baseline', 'Open milestone trend', '#milestones'],
       ['Risk', 'Service owners not available for test weekends', 'rating 16, Server migration Kiel', 'Open risks', '#risks'],
-      ['Work', 'Netzausbau Nord', '3 work items overdue, the oldest 9 days', 'Open overdue', '#overdue'],
+      ['Work', 'Netzausbau Nord', '3 work packages overdue, the oldest 9 days', 'Open overdue', '#overdue'],
       ['Agile', 'Team Core', 'plans 27 points in Sprint 21 against an average of 24', 'Open velocity', '#velocity']
     ].map(([area, what, detail, action, href]) => ({ area, what, detail, action, href, chip: chip(AREA[area][0], AREA[area][1]) }));
     // Status per project: [name, link, portfolio, way, status, progress %, open, overdue, finish]
@@ -591,7 +591,7 @@ class Component extends DCLogic {
       chip: rating >= 15 ? chip('#fcedec', '#a30000') : rating >= 10 ? chip('#fff4de', '#7a4f00') : chip('#eaf0f7', '#234a78') }));
     const logRows = [['Server migration Kiel', 3, 1, 1, 2, 1], ['Northwind rollout Lyon', 2, 1, 1, 0, 1], ['Archive system tender', 1, 1, 0, 1, 0], ['Netzausbau Nord', 2, 0, 2, 0, 0], ['Records archive migration', 2, 0, 1, 1, 2], ['OpenProject core', 2, 0, 0, 0, 1]]
       .map(([project, risks, high, issues, decisions, changes]) => ({ project, risks: String(risks), high: String(high), highInk: high ? '#a30000' : '#1b1c1d', issues: String(issues), decisions: String(decisions), changes: String(changes) }));
-    const repTabs = [['all', 'All', 3], ['projects', 'Projects', 3], ['work', 'Work items', 3], ['money', 'Budgets', 3], ['hours', 'Hours', 2], ['agile', 'Agile', 3], ['risks', 'Risks and issues', 2], ['delivery', 'Delivery', 1], ['templates', 'Templates', templates.length]]
+    const repTabs = [['all', 'All', 3], ['projects', 'Projects', 3], ['work', 'Work packages', 3], ['money', 'Budgets', 3], ['hours', 'Hours', 2], ['agile', 'Agile', 3], ['risks', 'Risks and issues', 2], ['delivery', 'Delivery', 1], ['templates', 'Templates', templates.length]]
       .map(([key, label, count], i) => ({ key, label, count: String(count), selected: i ? 'false' : 'true' }));
     // Dashboards, many of them: one switcher with search, grouped. [group, name, who and how many reports, starred]
     const DASH = [

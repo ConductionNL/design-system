@@ -9,7 +9,7 @@
 window.OpHoursCal = function (cfg) {
   cfg = cfg || {};
   /* The European Commission's pages (OpEc..., 20 November 2026, ADR 0039) have their own hours: those of Henrik Lund,
-     portfolio office of DG DIGIT, on work items of the EC registry in Digital Commission (11), the Corporate services
+     portfolio office of DG DIGIT, on work packages of the EC registry in Digital Commission (11), the Corporate services
      ART (201) and the Health data ART (203). The ministry's pages keep theirs. */
   var ECW = /\/OpEc[A-Z]/.test(location.pathname);
   var P = ECW ? { DC: ['Digital Commission', 'DC', '#6b3fa0'], CS: ['Corporate services ART', 'CS', '#3669a5'], HD: ['Health data ART', 'HD', '#2f9e44'] }
@@ -22,7 +22,7 @@ window.OpHoursCal = function (cfg) {
   function add(v, n) { var d = date(v); d.setDate(d.getDate() + n); return iso(d); }
   function weekday(v) { var g = date(v).getDay(); return g > 0 && g < 6; }
   function monday(v) { var d = date(v), g = (d.getDay() + 6) % 7; d.setDate(d.getDate() - g); return iso(d); }
-  // Sophia Kovač's own hours in October (17 November 2026, ADR 0039): on work items of the registry in her three
+  // Sophia Kovač's own hours in October (17 November 2026, ADR 0039): on work packages of the registry in her three
   // projects, Change and training (DL-13, M-9, T-41), the Migration program (M-8, I-2) and the Open Source Program
   // Office (T-20, T-21), with what she did on them.
   var LOGGED = { '2026-10-05': [['NRL', 'DL-13', 'Training plan, first draft', 2], ['WART', 'M-8', 'Pilot scope, open questions', 3], ['PLT', 'T-20', 'Contribution policy, review of the draft', 1.5], ['NRL', 'T-41', 'Campaign kick-off agenda', 1]],
@@ -43,8 +43,8 @@ window.OpHoursCal = function (cfg) {
     '2026-11-11': [['DC', 'I-4', 'WIP limit back to six epics, the proposal', 3], ['HD', 'D-11', 'Health data export for the Records team', 2]],
     '2026-11-12': [['CS', 'REQ-34', 'A team of DG EMPL joins the Corporate services ART: the decision', 1.5], ['DC', 'KR-1.1', 'Services on EU Login, the November count', 1]] };
   var items = [], seq = 0;
-  // Planned hours on work items too (17 November 2026, ADR 0039): each day's allocation of a project goes to its open
-  // work item that is due first on or after that day, from the registry.
+  // Planned hours on work packages too (17 November 2026, ADR 0039): each day's allocation of a project goes to its open
+  // work package that is due first on or after that day, from the registry.
   var PLAN = { NRL: [['T-41', '2026-11-27'], ['T-70', '2026-11-27'], ['M-9', '2026-11-30'], ['T-69', '2026-12-04'], ['DL-14', '2026-12-04'], ['T-40', '2026-12-18']],
     WART: [['CR-3', '2026-11-17'], ['I-2', '2026-11-26'], ['M-8', '2026-11-30'], ['R-2', '2026-12-04'], ['M-4', '2027-03-31']],
     PLT: [['T-24', '2026-11-27'], ['T-25', '2026-12-10'], ['T-22', '2026-12-18'], ['T-21', '2027-01-31']] };
@@ -73,7 +73,7 @@ window.OpHoursCal = function (cfg) {
     }
   }
   // Log time (14 November 2026, ADR 0039): time logged with Log time or by dragging down a day is kept in this
-  // browser and comes back with the rest. A work item of another project gets that project's own code and colour.
+  // browser and comes back with the rest. A work package of another project gets that project's own code and colour.
   var LKEY = ECW ? 'op-ec-hours-mine' : 'op-min-hours-mine', PID = ECW ? { 11: 'DC', 201: 'CS', 203: 'HD' } : { 607: 'NRL', 606: 'WART', 605: 'PLT' };
   function codeOf(pid) { for (var c in PID) if (+c === +pid) return PID[c]; return 'p' + pid; }
   function codeFor(pid) {
@@ -215,15 +215,15 @@ window.OpHoursCal = function (cfg) {
   var ACTS = ['Management', 'Specification', 'Development', 'Testing', 'Support', 'Meeting', 'Other'];
   function hval(t) { var m = /^\s*(\d+(?:[.,]\d+)?)\s*h?\s*$/i.exec(t || ''), mm = /^\s*(\d+):(\d\d)\s*$/.exec(t || ''); if (mm) return +mm[1] + mm[2] / 60; return m ? parseFloat(m[1].replace(',', '.')) : NaN; }
   /* The Log time pane also changes hours that are there (17 November 2026, ADR 0039): a click on a block opens it filled
-     in with the block's date, hours, start, work item, activity and comment; Save keeps the change and Remove takes the
-     block away. Planned hours need no work item. A Start field says from when the hours run. */
+     in with the block's date, hours, start, work package, activity and comment; Save keeps the change and Remove takes the
+     block away. Planned hours need no work package. A Start field says from when the hours run. */
   /* Block time (17 November 2026, ADR 0039): the same pane also blocks time in a project ahead, as planned hours: choose
-     the project, and if you like a work item of it. Log time or Block time stands at the top of the pane; it opens on
+     the project, and if you like a work package of it. Log time or Block time stands at the top of the pane; it opens on
      Block time for a day after today and when you click Block time. Blocked time is kept in this browser and can be
      changed or removed like the rest. */
   var PIDOF = ECW ? { DC: 11, CS: 201, HD: 203 } : { NRL: 607, WART: 606, PLT: 605 };
   function logDialog(day, h, until, from, edit, mode0) {
-    /* One way in (17 November 2026, ADR 0039): Log time, on a work item. Logged as a repeat, the times after today are
+    /* One way in (17 November 2026, ADR 0039): Log time, on a work package. Logged as a repeat, the times after today are
        planned hours, the times up to today logged ones; there is no separate Block time. */
     var mode = edit && edit.kind === 'planned' ? 'plan' : 'log';
     var old = document.getElementById('op-log-time'); if (old) old.remove();
@@ -243,8 +243,8 @@ window.OpHoursCal = function (cfg) {
       + '<p data-days style="margin:-8px 0 0;font-size:13px;color:var(--sc-work-muted,#5e6168)"></p>'
       + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label style="display:flex;flex-direction:column;gap:6px;font-weight:700;min-width:0"><span><span data-hlab>Hours</span> <span style="color:var(--sc-accent-deep,#a30000)">*</span></span><input name="h" required placeholder="For example 1.5h or 1:30" style="' + IN + '"></label>'
       + '<label style="display:flex;flex-direction:column;gap:6px;font-weight:700;min-width:0">Start<select name="from" style="' + IN + '"><option value="">After the others</option>' + (function () { var o = ''; for (var t = 0; t < 24; t += 0.5) o += '<option value="' + t + '">' + clock(t) + '</option>'; return o; })() + '</select></label></div>'
-      + '<div style="display:flex;flex-direction:column;gap:6px;position:relative"><label for="op-lt-wi" style="font-weight:700">Work item<span data-wi-star> <span style="color:var(--sc-accent-deep,#a30000)">*</span></span></label><input id="op-lt-wi" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="op-lt-list" placeholder="Type to search" style="' + IN + '"><div id="op-lt-list" role="listbox" style="display:none;position:absolute;top:64px;left:0;right:0;z-index:2;max-height:260px;overflow:auto;padding:4px;background:#ffffff;border:1px solid #d6d9de;border-radius:8px;box-shadow:0 12px 28px rgba(27,28,29,.16)"></div></div>'
-      + '<label style="display:flex;flex-direction:column;gap:6px;font-weight:700">Activity<select name="act" disabled style="' + IN + '"><option value="">Choose a work item first</option></select></label>'
+      + '<div style="display:flex;flex-direction:column;gap:6px;position:relative"><label for="op-lt-wi" style="font-weight:700">Work package<span data-wi-star> <span style="color:var(--sc-accent-deep,#a30000)">*</span></span></label><input id="op-lt-wi" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="op-lt-list" placeholder="Type to search" style="' + IN + '"><div id="op-lt-list" role="listbox" style="display:none;position:absolute;top:64px;left:0;right:0;z-index:2;max-height:260px;overflow:auto;padding:4px;background:#ffffff;border:1px solid #d6d9de;border-radius:8px;box-shadow:0 12px 28px rgba(27,28,29,.16)"></div></div>'
+      + '<label style="display:flex;flex-direction:column;gap:6px;font-weight:700">Activity<select name="act" disabled style="' + IN + '"><option value="">Choose a work package first</option></select></label>'
       + '<label style="display:flex;flex-direction:column;gap:6px;font-weight:700">Comment<textarea name="what" rows="3" style="' + IN + ';height:auto;padding:8px 10px;resize:vertical"></textarea></label>'
       + '<p data-err role="alert" style="margin:0;color:var(--sc-accent-deep,#a30000);font-weight:600;display:none"></p>'
       + '</form><div style="display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3)">' + (edit ? '<button type="button" data-remove style="margin-right:auto;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:1px solid #d6d9de;border-radius:var(--sc-radius, 8px);background:#ffffff;font:700 14px var(--sc-font,\'Fira Sans\'),sans-serif;color:#a1251b;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>Remove</button>' : '') + '<button type="button" data-x style="height:38px;padding:0 16px;border:1px solid var(--sc-work-field,#828a95);border-radius:var(--sc-radius, 8px);background:#ffffff;font:600 14px var(--sc-font,\'Fira Sans\'),sans-serif;color:var(--sc-work-ink,#1b1c1d);cursor:pointer">Cancel</button><button type="button" data-log style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 18px;border:1px solid #1e6b2a;border-radius:var(--sc-radius, 8px);background:#1f883d;font:700 14px var(--sc-font,\'Fira Sans\'),sans-serif;color:#ffffff;cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>' + (edit ? 'Save' : 'Log') + '</button></div>';
@@ -256,7 +256,7 @@ window.OpHoursCal = function (cfg) {
     function setMode(m) {
       mode = m;
       Array.prototype.forEach.call(pane.querySelectorAll('[data-mode]'), function (b) { var on = b.getAttribute('data-mode') === m; b.setAttribute('aria-checked', String(on)); b.style.background = on ? '#ffffff' : 'transparent'; b.style.color = on ? '#1b1c1d' : '#5e6168'; b.style.boxShadow = on ? '0 1px 2px rgba(27,28,29,.15)' : 'none'; });
-      var note = pane.querySelector('[data-mode-note]'); if (note) note.textContent = m === 'plan' ? 'Reserve hours in a project ahead; add a work item if you know it.' : 'Write down hours you spent on a work item.';
+      var note = pane.querySelector('[data-mode-note]'); if (note) note.textContent = m === 'plan' ? 'Reserve hours in a project ahead; add a work package if you know it.' : 'Write down hours you spent on a work package.';
       if (!edit) pane.querySelector('#op-lt-h').textContent = m === 'plan' ? 'Block time' : 'Log time';
       pane.querySelector('[data-proj]').style.display = m === 'plan' ? 'flex' : 'none';
       pane.querySelector('[data-wi-star]').style.display = m === 'plan' ? 'none' : '';
@@ -306,11 +306,11 @@ window.OpHoursCal = function (cfg) {
       var sib = items.filter(function (i) { return i.series === edit.series; });
       var sn = document.createElement('p'); sn.style.cssText = 'margin:-6px 0 0;font-size:13px;color:var(--sc-work-muted,#5e6168)'; sn.textContent = 'One of ' + sib.length + ' times in a series; Save changes this one.'; f.querySelector('[name=day]').closest('div').after(sn);
     }
-    // open work items, your own first
+    // open work packages, your own first
     var all = window.OPT ? Object.keys(OPT.reg.items).map(OPT.item).filter(function (x) { return x && x.column !== 'Done'; }) : [];
     var ME = (window.OPT && OPT.me) || 'Sophia Kovač';
     all.sort(function (a, b) { return (cfg.pids ? (cfg.pids.indexOf(+b.project) !== -1) - (cfg.pids.indexOf(+a.project) !== -1) : 0) || (b.assignee === ME) - (a.assignee === ME); });
-    /* All and Recent (17 November 2026, ADR 0039), as in classic OpenProject: Recent lists the work items you logged
+    /* All and Recent (17 November 2026, ADR 0039), as in classic OpenProject: Recent lists the work packages you logged
        time on, the last one first. */
     var listTab = 'all';
     function recent() {
@@ -330,7 +330,7 @@ window.OpHoursCal = function (cfg) {
         bar.appendChild(b);
       });
       list.appendChild(bar);
-      if (!l.length) { var em = document.createElement('div'); em.style.cssText = 'padding:8px 10px;color:var(--sc-work-muted,#5e6168)'; em.textContent = listTab === 'recent' ? (t ? 'No recent work item matches.' : 'You have not logged time on a work item yet.') : 'No open work item matches.'; list.appendChild(em); }
+      if (!l.length) { var em = document.createElement('div'); em.style.cssText = 'padding:8px 10px;color:var(--sc-work-muted,#5e6168)'; em.textContent = listTab === 'recent' ? (t ? 'No recent work package matches.' : 'You have not logged time on a work package yet.') : 'No open work package matches.'; list.appendChild(em); }
       l.forEach(function (x) {
         var q = OPT.project(x.project) || {}, o = document.createElement('div'); o.setAttribute('role', 'option'); o.tabIndex = -1;
         o.style.cssText = 'display:flex;flex-direction:column;gap:1px;padding:7px 10px;border-radius:6px;cursor:pointer';
@@ -368,14 +368,14 @@ window.OpHoursCal = function (cfg) {
       });
     }
     setMode(mode);
-    wi.addEventListener('focus', show); wi.addEventListener('input', function () { chosen = null; act.disabled = true; act.innerHTML = '<option value="">Choose a work item first</option>'; show(); });
+    wi.addEventListener('focus', show); wi.addEventListener('input', function () { chosen = null; act.disabled = true; act.innerHTML = '<option value="">Choose a work package first</option>'; show(); });
     wi.addEventListener('blur', function () { setTimeout(function () { list.style.display = 'none'; wi.setAttribute('aria-expanded', 'false'); }, 120); });
     function close() { pane.remove(); var b = root.querySelector('[data-log-time]'); if (b) b.focus(); }
     Array.prototype.forEach.call(pane.querySelectorAll('[data-x]'), function (b) { b.addEventListener('click', close); });
     pane.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     pane.querySelector('[data-log]').addEventListener('click', function () {
       var d = f.querySelector('[name=day]').value, hh = hval(f.querySelector('[name=h]').value), msg = '', u = f.querySelector('[name=until]').value, ds = daysOf();
-      if (!/^\d{4}-\d\d-\d\d$/.test(d)) msg = 'Choose a date.'; else if (repOn() && !u) msg = 'Choose until when it repeats.'; else if (repSel.value === 'c' && f.querySelector('[name=cu]').value === 'w' && !Object.keys(cwd).some(function (k) { return cwd[k]; })) msg = 'Tick at least one weekday.'; else if (u && u < d) msg = 'Until comes before the date.'; else if (!ds.length) msg = 'There is no working day in that time: choose other dates.'; else if (!(hh > 0 && hh <= 24) || Math.abs(hh * 2 - Math.round(hh * 2)) > 1e-9) msg = 'Hours: whole or half hours, from 0.5 to 24, for example 1.5h or 2h.'; else if (!chosen && mode !== 'plan') msg = 'Choose a work item.'; else if (mode === 'plan' && !chosen && !pidSel.value) msg = 'Choose a project.';
+      if (!/^\d{4}-\d\d-\d\d$/.test(d)) msg = 'Choose a date.'; else if (repOn() && !u) msg = 'Choose until when it repeats.'; else if (repSel.value === 'c' && f.querySelector('[name=cu]').value === 'w' && !Object.keys(cwd).some(function (k) { return cwd[k]; })) msg = 'Tick at least one weekday.'; else if (u && u < d) msg = 'Until comes before the date.'; else if (!ds.length) msg = 'There is no working day in that time: choose other dates.'; else if (!(hh > 0 && hh <= 24) || Math.abs(hh * 2 - Math.round(hh * 2)) > 1e-9) msg = 'Hours: whole or half hours, from 0.5 to 24, for example 1.5h or 2h.'; else if (!chosen && mode !== 'plan') msg = 'Choose a work package.'; else if (mode === 'plan' && !chosen && !pidSel.value) msg = 'Choose a project.';
       if (msg) { err.textContent = msg; err.style.display = 'block'; return; }
       var fv = f.querySelector('[name=from]').value, f0 = fv === '' ? null : Math.min(24 - hh, +fv);
       if (edit) {

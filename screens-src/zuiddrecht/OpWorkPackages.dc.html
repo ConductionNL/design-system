@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OpenProject twin: work items</title>
+<title>OpenProject twin: work packages</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -18,7 +18,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 .op-view:focus-visible,.op-filter-btn:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
 </style>
 <script>
-/* Work items, Filter: the button opens the filter panel. A saved view sets the filters it stands for; Apply turns
+/* Work packages, Filter: the button opens the filter panel. A saved view sets the filters it stands for; Apply turns
    the filters into the Active chips and the count on the button; a chip's x, Clear all and Reset change them back.
    Escape or a click outside closes the panel. */
 (function () {
@@ -63,14 +63,14 @@ a{color:#3669a5}a:hover{color:#234a78}
 </script>
 </helmet>
 <div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1340px">
-  <dc-import name="OpHeader" current="Work items" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpHeader" current="Work packages" hint-size="100%,68px"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
-    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Work items" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Work packages" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
       <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
         <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
-            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work items</h1>
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work packages</h1>
             <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
               <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>            </div>
           </div>
@@ -84,7 +84,7 @@ a{color:#3669a5}a:hover{color:#234a78}
           <span style="flex: 1"></span>
           <span style="position: relative; display: inline-flex">
           <button type="button" class="op-filter-btn" aria-expanded="false" aria-controls="wp-filter" aria-haspopup="dialog" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></svg>Filter<span class="op-filter-count" style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #3669a5; color: #ffffff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center">1</span></button>
-          <div id="wp-filter" role="dialog" aria-label="Filter work items" style="display: none; position: absolute; top: 44px; right: 0; z-index: 30; width: 720px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18); overflow: hidden">
+          <div id="wp-filter" role="dialog" aria-label="Filter work packages" style="display: none; position: absolute; top: 44px; right: 0; z-index: 30; width: 720px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18); overflow: hidden">
             <div style="display: grid; grid-template-columns: 230px minmax(0, 1fr)">
               <nav aria-label="Saved views" style="padding: 14px 12px; background: #fafbfc; border-right: 1px solid #eef0f3; display: flex; flex-direction: column; gap: 12px">
                 <sc-for list="{{ views }}" as="g" hint-placeholder-count="4">
@@ -197,7 +197,7 @@ class Component extends DCLogic {
       }));
       return { title: s.charAt(0).toUpperCase() + s.slice(1), count: rows.length, fill: STATUS[s][0], ring: STATUS[s][1], rows };
     });
-    // Filter: the saved views (once a list under Work items in the project menu) and the filters they set.
+    // Filter: the saved views (once a list under Work packages in the project menu) and the filters they set.
     // data-filters is "key=value;key=value"; a filter not named is Any.
     const views = [
       ['Default', [['All open', 9, 'status=open', true], ['Latest activity', 9, 'status=open'], ['Recently created', 10, ''], ['Overdue', 2, 'status=open;due=overdue']]],

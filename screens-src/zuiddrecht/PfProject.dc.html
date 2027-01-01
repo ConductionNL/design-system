@@ -27,7 +27,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 /* The project page (9 November 2026, ADR 0039): any project of the registry without a page of its own (?p=44), with
    what fits its kind. A portfolio shows its goals and the projects in it; a program or train the projects or teams
    under it; a team its features, stories and retro actions; a project its deliverables, milestones, risks, issues and
-   decisions. Every project lists its work items top down (#work-items) and opens its board. Statuses are the store's. */
+   decisions. Every project lists its work packages top down (#work-items) and opens its board. Statuses are the store's. */
 (function () {
   var TYPE = { Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58', Epic: '#005b77', Capability: '#2b4c7e', Feature: '#538b28', 'User story': '#1a67a3', Milestone: '#2f9e44',
     Deliverable: '#c98a12', Bug: '#ab0000', Task: '#08a5df', Impediment: '#d9480f', 'Retro action': '#4a3f8f', Risk: '#b5700b', Issue: '#cc0000', Decision: '#3d4047',
@@ -55,7 +55,7 @@ a{color:#3669a5}a:hover{color:#234a78}
       el('span', { style: 'flex:none;width:44px;font-weight:700;color:#3669a5', text: '#' + q.id }),
       el('a', { class: 'op-pp-title', href: OPT.projectHref(q.id), text: q.name }),
       chip(q.kind, KIND[q.kind]), el('span', { style: 'flex:none;width:120px;font-size:13px;color:#3d4047', text: q.lead }),
-      el('span', { style: 'flex:none;width:90px;font-size:13px;color:#5e6168', text: n + ' work item' + (n === 1 ? '' : 's') }),
+      el('span', { style: 'flex:none;width:90px;font-size:13px;color:#5e6168', text: n + ' work package' + (n === 1 ? '' : 's') }),
       chip(q.status, STATUS[q.status])]);
   }
   // Every card of the Overview is a widget (10 November 2026, ADR 0039): a title bar you drag, a body, a size.
@@ -78,7 +78,7 @@ a{color:#3669a5}a:hover{color:#234a78}
       body.replaceChildren.apply(body, Array.prototype.slice.call(w.childNodes, 1));
     });
   }
-  // The Work items card as the table of the Work items page (10 November 2026, ADR 0039): ID, subject, type, status
+  // The Work packages card as the table of the Work packages page (10 November 2026, ADR 0039): ID, subject, type, status
   // with its dot, assignee with their picture, priority, start and due date; every column sorts; a head row for the
   // project, each child one step in under its parent. Closed work stays out, as on that page.
   var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -142,7 +142,7 @@ a{color:#3669a5}a:hover{color:#234a78}
     function under(k) { return kidsOf(k).reduce(function (n, c) { return n + 1 + under(c.key); }, 0); }
     var gOpen = !S.folded['#g'], n = tops.reduce(function (t, w) { return t + 1 + under(w.key); }, 0);
     if (tops.length) {
-      var gb = el('button', { type: 'button', 'aria-expanded': String(gOpen), 'aria-label': 'Fold or unfold ' + p.name + ', ' + n + ' work items', style: 'flex:none;width:22px;height:22px;padding:0;border:0;border-radius:4px;background:transparent;color:#3d4047;cursor:pointer;display:inline-flex;align-items:center;justify-content:center' });
+      var gb = el('button', { type: 'button', 'aria-expanded': String(gOpen), 'aria-label': 'Fold or unfold ' + p.name + ', ' + n + ' work packages', style: 'flex:none;width:22px;height:22px;padding:0;border:0;border-radius:4px;background:transparent;color:#3d4047;cursor:pointer;display:inline-flex;align-items:center;justify-content:center' });
       gb.innerHTML = chev(gOpen); gb.addEventListener('click', function () { S.folded['#g'] = gOpen; render(); });
       tbody.appendChild(el('tr', { class: 'op-wi-ghead', style: 'border-top:1px solid #e4e6ea;background:#f5f6f8' }, [
         el('td', { style: 'padding:7px 10px 7px 20px' }, [el('a', { href: OPT.projectHref(p.id), 'data-no-link': '', style: 'font-weight:700;color:#3669a5;text-decoration:none', text: '#' + p.id })]),
@@ -151,11 +151,11 @@ a{color:#3669a5}a:hover{color:#234a78}
           el('span', { style: 'font-weight:700;color:#1b1c1d', text: p.name }),
           el('span', { style: 'color:#5e6168', text: '· ' + n + (n === 1 ? ' item' : ' items') })])])]));
       tops.forEach(function (w) { add(w, 0, gOpen); });
-    } else tbody.appendChild(el('tr', {}, [el('td', { colspan: '8', style: 'padding:14px 20px;color:#5e6168', text: 'No open work items in ' + p.name + '.' })]));
+    } else tbody.appendChild(el('tr', {}, [el('td', { colspan: '8', style: 'padding:14px 20px;color:#5e6168', text: 'No open work packages in ' + p.name + '.' })]));
     var nClosed = all.length - shown.length;
     tbody.appendChild(el('tr', { class: 'op-wi-foot', style: 'border-top:1px solid #e4e6ea;background:#fafbfc' }, [el('td', { style: 'padding:7px 10px 7px 20px' }), el('td', { colspan: '7', style: 'padding:7px 20px 7px 10px;color:#3d4047',
-      text: 'Showing ' + shown.length + ' open work items in ' + p.name + (nClosed ? ' (' + nClosed + ' closed ones on the Work items page)' : '') + ', top down, each child one step in under its parent.' })]));
-    return el('section', { 'aria-label': 'Work items', style: 'background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;min-width:0' }, [
+      text: 'Showing ' + shown.length + ' open work packages in ' + p.name + (nClosed ? ' (' + nClosed + ' closed ones on the Work packages page)' : '') + ', top down, each child one step in under its parent.' })]));
+    return el('section', { 'aria-label': 'Work packages', style: 'background:#ffffff;border:1px solid #e4e6ea;border-radius:10px;display:flex;flex-direction:column;overflow:hidden;min-width:0' }, [
       el('div', { style: 'overflow-x:auto' }, [el('table', { style: 'width:100%;border-collapse:collapse;font-size:14px' }, [el('thead', {}, [tr]), tbody])])]);
   }
   function render() {
@@ -175,7 +175,7 @@ a{color:#3669a5}a:hover{color:#234a78}
       var a = li.querySelector('a'); if (!a) return;
       var l = li.getAttribute('data-label');
       if (l === 'Overview') a.href = OPT.page('PfProject', 'p=' + p.id);
-      if (l === 'Work items') a.href = OPT.page('PfProject', 'p=' + p.id) + '#work-items';
+      if (l === 'Work packages') a.href = OPT.page('PfProject', 'p=' + p.id) + '#work-items';
       if (l === 'Boards') a.href = OPT.boardHref(p.id);
     });
     if (OPT.navFor) OPT.navFor(p.id);
@@ -208,14 +208,14 @@ a{color:#3669a5}a:hover{color:#234a78}
       cards.appendChild(card('Stories, tasks and bugs', '', rowsOf(pick(['User story', 'Task', 'Bug'], own))));
       cards.appendChild(card('Retro actions and impediments', '', rowsOf(pick(['Retro action', 'Impediment'], own))));
     } else if (p.kind === 'Simple project') {
-      // A simple project only holds work items (10 November 2026): its list is all it shows.
+      // A simple project only holds work packages (10 November 2026): its list is all it shows.
     } else {
       cards.appendChild(card('Deliverables and milestones', '', rowsOf(pick(['Deliverable', 'Milestone', 'Epic', 'Feature']))));
       cards.appendChild(card('Risks, issues, decisions and changes', '', rowsOf(pick(['Risk', 'Issue', 'Decision', 'Change request']))));
     }
-    // every work item of the project, top down: a child under its parent when the parent is here too
+    // every work package of the project, top down: a child under its parent when the parent is here too
     var wi = wiTable(p, deep); wi.style.border = '0'; wi.style.borderRadius = '0';
-    var wiw = card('Work items', '', [wi], 10); cards.appendChild(wiw);
+    var wiw = card('Work packages', '', [wi], 10); cards.appendChild(wiw);
     place(grid, cards.list);
     if (p.kind !== 'Simple project' && !document.querySelector('[data-op-deps]')) { var dep = el('section', { 'data-op-deps': String(p.id), 'aria-label': 'Dependencies' }); grid.parentNode.insertBefore(dep, grid.nextSibling); }
     if (OPT.renderDeps) OPT.renderDeps();

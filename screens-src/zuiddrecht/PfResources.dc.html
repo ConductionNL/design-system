@@ -254,7 +254,7 @@ a{color:#3669a5}a:hover{color:#234a78}
         <button type="button" role="tab" class="op-tab" id="tab-people" aria-selected="true" aria-controls="panel-people" style="{{ tabBtn }}">People<span style="{{ pill }}">{{ peopleCount }}</span></button>
         <button type="button" role="tab" class="op-tab" id="tab-teams" aria-selected="false" aria-controls="panel-teams" style="{{ tabBtn }}">Teams<span style="{{ pill }}">{{ teamCount }}</span></button>
         <button type="button" role="tab" class="op-tab" id="tab-mine" aria-selected="false" aria-controls="panel-mine" style="{{ tabBtn }}">My hours</button>
-        <button type="button" role="tab" class="op-tab" id="tab-items" aria-selected="false" aria-controls="panel-items" style="{{ tabBtn }}">Work items<span style="{{ pillWarn }}">{{ unstaffed }} not staffed</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-items" aria-selected="false" aria-controls="panel-items" style="{{ tabBtn }}">Work packages<span style="{{ pillWarn }}">{{ unstaffed }} not staffed</span></button>
         <button type="button" role="tab" class="op-tab" id="tab-roles" aria-selected="false" aria-controls="panel-roles" style="{{ tabBtn }}">Open roles<span style="{{ pill }}">{{ roleCount }}</span></button>
       </div>
     </div>
@@ -443,7 +443,7 @@ a{color:#3669a5}a:hover{color:#234a78}
     <div role="tabpanel" id="panel-items" data-panel="items" aria-labelledby="tab-items" style="font-size: 14px; display: none; flex-direction: column; gap: 14px">
       <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
         <div style="display: flex; height: 48px; background: #fafbfc; border-bottom: 1px solid #eef0f3">
-          <div style="flex: 0 0 420px; width: 420px; box-sizing: border-box; padding: 14px 16px; font-size: 14px; font-weight: 600; color: #5e6168">Work item</div>
+          <div style="flex: 0 0 420px; width: 420px; box-sizing: border-box; padding: 14px 16px; font-size: 14px; font-weight: 600; color: #5e6168">Work package</div>
           <div style="flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr))">
             <sc-for list="{{ days }}" as="d" hint-placeholder-count="10"><div style="{{ d.head }}"><span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #5e6168">{{ d.dow }}</span><span style="{{ d.num }}">{{ d.n }}</span></div></sc-for>
           </div>
@@ -465,7 +465,7 @@ a{color:#3669a5}a:hover{color:#234a78}
             </div>
           </sc-for>
         </sc-for>
-        <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">A work item that is not staffed has an estimate but no hours allocated to anyone. Allocate a person, or an open role until someone takes it.</div>
+        <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">A work package that is not staffed has an estimate but no hours allocated to anyone. Allocate a person, or an open role until someone takes it.</div>
       </div>
     </div>
 
@@ -527,7 +527,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 class Component extends DCLogic {
   renderVals() {
     // Hours, from the global menu: capacity across projects. The Team planner (in a project) says who
-    // does which work item on which day; this page says how many hours each person gives to which project and work
+    // does which work package on which day; this page says how many hours each person gives to which project and work
     // item, against the 8 h a day they have, and which work and roles have nobody yet. Ten working days, 12 to 23 October.
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
     const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
@@ -604,7 +604,7 @@ class Component extends DCLogic {
         projects: keys.map((k) => ({ name: PROJECTS[k][0], href: 'OpTeamPlanner.dc.html', color: PROJECTS[k][3], total: alloc[k].reduce((a, b) => a + b, 0), hours: alloc[k].map((v) => ({ label: v ? v + ' h' : '-', ink: v ? '#1b1c1d' : '#b3b8bf' })) }))
       };
     });
-    // Work items: [project, id, type, subject, status, estimate h, allocations: [person, first day, days, h a day]]
+    // Work packages: [project, id, type, subject, status, estimate h, allocations: [person, first day, days, h a day]]
     const items = [
       ['NRL', 58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'new', 40, [['Tom Achterberg', 0, 10, 4]]],
       ['NRL', 58390, 'FEATURE', 'Single sign-on through Keycloak', 'in review', 24, [['Tom Achterberg', 0, 5, 4], ['Developer, open role', 5, 5, 8]]],
@@ -612,7 +612,7 @@ class Component extends DCLogic {
       ['NRL', 58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', 6, [['Olivia Brandt', 0, 2, 3]]],
       ['PLT', 58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', 8, []],
       ['TCO', 58488, 'BUG', 'Board column counts are wrong after a filter', 'in development', 20, [['Priya Raman', 0, 10, 2]]],
-      ['TCO', 58502, 'FEATURE', 'Mail archive for work items', 'new', 60, [['Lars Jensen', 0, 10, 6]]],
+      ['TCO', 58502, 'FEATURE', 'Mail archive for work packages', 'new', 60, [['Lars Jensen', 0, 10, 6]]],
       ['SMK', 64210, 'TASK', 'Network core and uplinks, hall B', 'in development', 60, [['Bernd Krüger', 0, 10, 3]]],
       ['SMK', 64230, 'TASK', 'Security accreditation of the hall', 'new', 24, []],
       ['RAM', 66104, 'TASK', 'Scanning batch 3, land registry files', 'in development', 40, [['Petra Lange', 0, 10, 3]]],
@@ -642,7 +642,7 @@ class Component extends DCLogic {
     const itemGroups = Object.keys(PROJECTS).map((k) => {
       const rows = items.filter((w) => w.project === k);
       const open = rows.filter((w) => w.unstaffed).length;
-      return { name: PROJECTS[k][0], initials: PROJECTS[k][1], bg: PROJECTS[k][2], rows, sum: rows.length + (rows.length === 1 ? ' work item' : ' work items') + (open ? ', ' + open + ' not staffed' : '') };
+      return { name: PROJECTS[k][0], initials: PROJECTS[k][1], bg: PROJECTS[k][2], rows, sum: rows.length + (rows.length === 1 ? ' work package' : ' work packages') + (open ? ', ' + open + ' not staffed' : '') };
     }).filter((g) => g.rows.length);
     const unstaffed = items.filter((w) => w.unstaffed).length;
     // Open roles: [role, skills, project, hours, period, state, note, action]
@@ -755,7 +755,7 @@ class Component extends DCLogic {
       { label: 'Capacity', value: totalAvail + ' h', sub: people.length + ' people, two weeks', ink: '#1b1c1d', advice: 'Leave and public holidays are already taken off. Keep about a tenth of the hours free for support and surprises, rather than planning everyone to the full.', action: 'Show free hours per person', href: '#' },
       { label: 'Allocated', value: Math.round(totalAlloc / totalAvail * 100) + ' %', sub: totalAlloc + ' h in ' + Object.keys(PROJECTS).length + ' projects', ink: '#1b1c1d', advice: 'The load is uneven: some people are full while others still have room. Look for the free hours before you ask for new people.', action: 'Sort by free hours', href: '#' },
       { label: 'Over capacity', value: String(overPeople.length), sub: overNames, ink: '#a30000', advice: 'Move work from ' + overNames + ' to someone with free hours in the same home team, or move a due date. Over capacity for two weeks running usually means late work.', action: 'Allocate', href: '#' },
-      { label: 'Not staffed', value: String(unstaffed), sub: 'work items, and ' + roles.length + ' open roles', ink: '#7a4f00', advice: 'Staff the items due first. For the open roles, ask the home teams this week: a Scrum team can take people from any team.', action: 'Show items without a person', href: '#' }
+      { label: 'Not staffed', value: String(unstaffed), sub: 'work packages, and ' + roles.length + ' open roles', ink: '#7a4f00', advice: 'Staff the items due first. For the open roles, ask the home teams this week: a Scrum team can take people from any team.', action: 'Show items without a person', href: '#' }
     ];
     // Always on view above the People grid: four short stats, each with a ring that fills to its share.
     const pctAlloc = Math.round(totalAlloc / totalAvail * 100);
@@ -765,12 +765,12 @@ class Component extends DCLogic {
       ['Allocated', pctAlloc + '%', totalAlloc + ' of ' + totalAvail + ' h in two weeks', pctAlloc + '%', ring(pctAlloc, '#3669a5'), '#1b1c1d'],
       ['Over capacity', overPeople.length + (overPeople.length === 1 ? ' person' : ' people'), overNames, String(overPeople.length), ring(overPeople.length / people.length * 100, '#cc0000'), '#a30000'],
       ['Room left', (totalAvail - totalAlloc) + ' h', 'most with ' + freeMost.name + ', ' + freeMost.free + ' h', Math.round((totalAvail - totalAlloc) / totalAvail * 100) + '%', ring((totalAvail - totalAlloc) / totalAvail * 100, '#2f9e44'), '#1e6b2a'],
-      ['Not staffed', unstaffed + ' work items', roles.length + ' open roles as well', String(unstaffed), ring(unstaffed / items.length * 100, '#c98a12'), '#7a4f00']
+      ['Not staffed', unstaffed + ' work packages', roles.length + ' open roles as well', String(unstaffed), ring(unstaffed / items.length * 100, '#c98a12'), '#7a4f00']
     ].map(([label, value, note, short, ringStyle, ink]) => ({ label, value, note, short, ring: ringStyle, ink,
       ringHole: 'width: 34px; height: 34px; border-radius: 50%; background: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #3d4047' }));
     const sw = (k) => 'display: inline-block; width: 22px; height: 14px; border-radius: 4px; box-sizing: border-box; ' + HEAT[k];
     const legend = [['Room left', sw('low')], ['Nearly full', sw('high')], ['Full', sw('full')], ['Over capacity', sw('over')], ['Away', sw('away')], ['Not working', sw('off')]].map(([name, swatch]) => ({ name, swatch }));
-    const fields = [['Person', 'Henrik Vogel'], ['Work item', '#73020 Accessibility audit report'], ['From', 'Mon 19 Oct'], ['Hours a day', '3 h, until Thu 22 Oct']].map(([label, value]) => ({ label, value }));
+    const fields = [['Person', 'Henrik Vogel'], ['Work package', '#73020 Accessibility audit report'], ['From', 'Mon 19 Oct'], ['Hours a day', '3 h, until Thu 22 Oct']].map(([label, value]) => ({ label, value }));
     const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; ";
     const pillBase = 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; ';
     return {

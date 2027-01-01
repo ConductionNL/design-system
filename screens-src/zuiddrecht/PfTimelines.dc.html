@@ -69,11 +69,11 @@ a{color:#3669a5}a:hover{color:#234a78}
 })();
 </script>
 <script>
-/* Work items on Roadmap and Gantt (9 November 2026): under each project its work items from the registry (op-twin.js),
-   top down with each child one step in, as on Work items. A project with work items gets a chevron, and so does a
-   work item with children; they fold with the chevrons of the portfolios. A bar runs from a work item's start to its
+/* Work packages on Roadmap and Gantt (9 November 2026): under each project its work packages from the registry (op-twin.js),
+   top down with each child one step in, as on Work packages. A project with work packages gets a chevron, and so does a
+   work package with children; they fold with the chevrons of the portfolios. A bar runs from a work package's start to its
    due date (a milestone is a diamond); without a start it starts the usual length of its type before the due date.
-   The rows carry the project's label and status, so they hide with their project; Show and Work item type in the
+   The rows carry the project's label and status, so they hide with their project; Show and Work package type in the
    Filter show or hide them. */
 (function () {
   var D = 11, BASE = Date.UTC(2026, 9, 5), LAST = Math.round((Date.UTC(2028, 0, 2) - BASE) / 864e5);
@@ -116,13 +116,13 @@ a{color:#3669a5}a:hover{color:#234a78}
       if (!items.length) return;
       var here = {}; items.forEach(function (it) { here[it.key] = it; });
       var name = row.children[1];
-      if (!name.querySelector('.op-fold')) { var sp = name.querySelector('span[aria-hidden="true"]'); var f = fold(pkey, 'the work items of ' + OPT.project(pid).name); if (sp) sp.replaceWith(f); else name.insertBefore(f, name.firstChild); }
+      if (!name.querySelector('.op-fold')) { var sp = name.querySelector('span[aria-hidden="true"]'); var f = fold(pkey, 'the work packages of ' + OPT.project(pid).name); if (sp) sp.replaceWith(f); else name.insertBefore(f, name.firstChild); }
       var level = +(row.getAttribute('data-tl-level') || 1), after = row;
       var anc0 = (row.getAttribute('data-anc') || '') + ' ' + pkey;
       function put(it, depth, anc) {
         var r = row.cloneNode(true); r.__wi = true;
         ['data-tl-project', 'data-tl-key', 'data-tl-level'].forEach(function (a) { r.removeAttribute(a); });
-        r.setAttribute('data-f-show', 'Work items'); r.setAttribute('data-f-work-item-type', it.type); r.setAttribute('data-anc', anc.trim()); r.setAttribute('data-wi-row', it.key);
+        r.setAttribute('data-f-show', 'Work packages'); r.setAttribute('data-f-work-package-type', it.type); r.setAttribute('data-anc', anc.trim()); r.setAttribute('data-wi-row', it.key);
         r.classList.remove('op-folded');
         var idc = r.children[0]; idc.textContent = it.key; idc.setAttribute('href', OPT.itemHref(it.key)); idc.setAttribute('data-no-link', ''); idc.style.fontWeight = '600';
         var nc = r.children[1]; nc.innerHTML = '';
@@ -174,7 +174,7 @@ a{color:#3669a5}a:hover{color:#234a78}
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
         <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Timelines</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
         <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
-          <dc-import name="OpFilter" facets="Show=Projects,!Work items|Label=Solution train,Release train,Program,Project,Subproject|Status=On track,At risk,Off track,Requested|Work item type=Goal,Key result,Epic,Capability,Feature,User story,Task,Bug,Milestone,Deliverable,Risk,Issue,Decision,Change request,Request" hint-size="96px,40px"></dc-import>
+          <dc-import name="OpFilter" facets="Show=Projects,!Work packages|Label=Solution train,Release train,Program,Project,Subproject|Status=On track,At risk,Off track,Requested|Work package type=Goal,Key result,Epic,Capability,Feature,User story,Task,Bug,Milestone,Deliverable,Risk,Issue,Decision,Change request,Request" hint-size="96px,40px"></dc-import>
           <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #3d4047; font-weight: 600">Projects<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Projects" style="appearance: none; height: 40px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>All my projects ({{ count }})</option><option>Favourites</option><option>At risk</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
           <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff" data-op-export><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export PDF</button>
         </div>
@@ -408,7 +408,7 @@ class Component extends DCLogic {
       'Release 16.5': 'Scope freeze on Wednesday; what is not done moves to 16.6. Single sign-on through Keycloak ships in it.',
       'Go-live Lyon': 'Phase 2 goes live for all departments in Lyon, with the folders linked and single sign-on.',
       'Phase 1 report': 'Survey results and the advice for phase 2, for the steering group of Netzausbau Nord.',
-      'Release 16.6': 'Mail archive and export. Planned at PI planning; 0 of 12 work items done.',
+      'Release 16.6': 'Mail archive and export. Planned at PI planning; 0 of 12 work packages done.',
       'Realms for C-4': 'Keycloak realms for the first districts, from the Identity ART. Team Lyon needs them for single sign-on.',
       'System demo I1': 'Both Scrum teams show what they built in iteration I1 to the business owners.',
       'End stage assessment': 'The project board decides on stage 4 with the exception report: the forecast is 18 days late.',
@@ -494,7 +494,7 @@ class Component extends DCLogic {
     const late = P.filter((p) => p[6] === 'At risk' || p[6] === 'Off track').length;
     const insights = [
       { label: 'At risk or off track', value: late + ' of ' + P.length, sub: 'projects on this timeline', ink: '#a30000', advice: 'Records archive migration is off track and its gate is on 30 November. Ask the steering committee now whether the higher estimate is acceptable, not at the gate.', action: 'Open Records archive migration', href: 'PfProjectPm2.dc.html' },
-      { label: 'Release 16.5', value: '24 of 31', sub: 'work items done, target 23 Oct', ink: '#1b1c1d', advice: 'Seven work items are left with nine working days to go. Freeze the scope at the review on Wednesday and move the rest to 16.6.', action: 'Open the release', href: '#' },
+      { label: 'Release 16.5', value: '24 of 31', sub: 'work packages done, target 23 Oct', ink: '#1b1c1d', advice: 'Seven work packages are left with nine working days to go. Freeze the scope at the review on Wednesday and move the rest to 16.6.', action: 'Open the release', href: '#' },
       { label: 'Without dates', value: '2', sub: 'Netzausbau Nord phase 2, Malmo Energi pilot', ink: '#7a4f00', advice: 'Phase 2 of Netzausbau Nord has no dates, so it shows as an outline. Plan design and tender before the phase 1 report of 30 October.', action: 'Open Netzausbau Nord', href: 'PfProjectAgifall.dc.html' }
     ];
     const summary = P.length + ' projects in ' + Object.keys(PF).length + ' portfolios and ' + milestones.length + ' milestones, from 5 October 2026 to the end of 2027; 2028 and 2029 open on a click.';

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OpenProject twin: administration, work item types</title>
+<title>OpenProject twin: administration, work package types</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -17,7 +17,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 .op-ty-btn:focus-visible,#ty-editor input:focus-visible,#ty-editor select:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
 </style>
 <script>
-/* Custom work item types: New type opens the editor (name, colour, ID prefix, group, place, workflow, start from an
+/* Custom work package types: New type opens the editor (name, colour, ID prefix, group, place, workflow, start from an
    existing type). Save keeps the type in this browser (localStorage op-custom-types) and lists it under Custom types,
    with its own ID format; Edit and Delete change or remove it. */
 (function () {
@@ -31,7 +31,7 @@ a{color:#3669a5}a:hover{color:#234a78}
     $('#ty-name').value = t.name || ''; $('#ty-prefix').value = t.prefix || ''; $('#ty-color').value = t.color || '#3669a5';
     $('#ty-group').value = t.group || 'Agile delivery'; $('#ty-parent').value = t.parent || ''; $('#ty-flow').value = t.flow || 'New, In progress, Done';
     $('#ty-base').value = t.base || ''; $('#ty-msg').textContent = '';
-    $('#ty-editor h2').textContent = t.id ? 'Edit custom type' : 'New work item type';
+    $('#ty-editor h2').textContent = t.id ? 'Edit custom type' : 'New work package type';
     $('#ty-editor .op-ty-del').style.display = t.id ? 'inline-flex' : 'none';
     ed.scrollIntoView({ block: 'nearest' }); $('#ty-name').focus();
   }
@@ -46,7 +46,7 @@ a{color:#3669a5}a:hover{color:#234a78}
       tr.innerHTML = '<td style="padding: 10px 12px 10px 20px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="flex: none; width: 12px; height: 12px; border-radius: 3px; background: ' + esc(t.color) + '"></span><span style="font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 0.04em; color: ' + esc(t.color) + '">' + esc(t.name) + '</span></span></td>' +
         '<td style="padding: 10px 12px; white-space: nowrap"><code style="font: 600 13px ui-monospace, Consolas, monospace">' + esc(t.prefix ? t.prefix + '-n' : '#n') + '</code></td>' +
         '<td style="padding: 10px 12px">' + esc(t.group) + (t.base ? ' · starts from ' + esc(t.base) : '') + '</td>' +
-        '<td style="padding: 10px 12px; font-size: 13px"><span style="color: #5e6168">Under</span> ' + esc(t.parent || 'any work item') + '</td>' +
+        '<td style="padding: 10px 12px; font-size: 13px"><span style="color: #5e6168">Under</span> ' + esc(t.parent || 'any work package') + '</td>' +
         '<td style="padding: 10px 12px; font-size: 13px">' + esc(t.flow) + '</td>' +
         '<td style="padding: 10px 20px 10px 12px; white-space: nowrap"><button type="button" class="op-ty-btn op-ty-edit" data-id="' + esc(t.id) + '" style="height: 30px; padding: 0 10px; border: 1px solid #828a95; border-radius: 6px; background: #ffffff; font: 600 13px \'Fira Sans\', sans-serif">Edit</button></td>';
       body.appendChild(tr);
@@ -105,16 +105,16 @@ a{color:#3669a5}a:hover{color:#234a78}
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
       <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
         <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
-          <span style="font-size: 13px; color: #5e6168"><a href="OpAdmin.dc.html" style="color: var(--sc-link, #3669a5); text-decoration: none">Administration</a> / Work items</span>
+          <span style="font-size: 13px; color: #5e6168"><a href="OpAdmin.dc.html" style="color: var(--sc-link, #3669a5); text-decoration: none">Administration</a> / Work packages</span>
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work item types</h1><span style="{{ chip }}">{{ typeCount }} types in {{ groupCount }} groups</span></div>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Work package types</h1><span style="{{ chip }}">{{ typeCount }} types in {{ groupCount }} groups</span></div>
             <button type="button" class="op-ty-btn op-ty-new" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New type</button>
           </div>
-          <span style="color: #5e6168; max-width: 940px">Everything with an ID is a work item: goals and requests, epics and stories, milestones and work packages, and the risks, issues, decisions and changes in the logs. Each type has its own ID, workflow and fields, and can be filtered, linked and reported on like any other work item. Portfolios, programs, projects, trains and teams are not: they are projects with a label.</span>
+          <span style="color: #5e6168; max-width: 940px">Everything with an ID is a work package: goals and requests, epics and stories, milestones and work packages, and the risks, issues, decisions and changes in the logs. Each type has its own ID, workflow and fields, and can be filtered, linked and reported on like any other work package. Portfolios, programs, projects, trains and teams are not: they are projects with a label.</span>
         </section>
 
         <section aria-labelledby="h-tree" style="{{ card }}">
-          <div style="{{ cardHead }}"><h2 id="h-tree" style="{{ h2 }}">How the types hang together</h2><span style="font-size: 13px; color: #5e6168">Parent above child; a log entry links to any work item</span></div>
+          <div style="{{ cardHead }}"><h2 id="h-tree" style="{{ h2 }}">How the types hang together</h2><span style="font-size: 13px; color: #5e6168">Parent above child; a log entry links to any work package</span></div>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 20px 16px">
             <sc-for list="{{ chains }}" as="c" hint-placeholder-count="3">
               <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); background: #fafbfc">
@@ -148,8 +148,8 @@ a{color:#3669a5}a:hover{color:#234a78}
           </section>
         </sc-for>
 
-        <section id="ty-editor" aria-label="Work item type" style="display: none; flex-direction: column; gap: 14px; background: #ffffff; border: 2px solid #3669a5; border-radius: var(--sc-radius-lg, 10px); padding: 18px 22px">
-          <h2 style="margin: 0; font-size: 20px; font-weight: 700">New work item type</h2>
+        <section id="ty-editor" aria-label="Work package type" style="display: none; flex-direction: column; gap: 14px; background: #ffffff; border: 2px solid #3669a5; border-radius: var(--sc-radius-lg, 10px); padding: 18px 22px">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 700">New work package type</h2>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 20px">
             <label style="{{ label }}">Name<input id="ty-name" type="text" placeholder="For example: Assumption" style="{{ field }}"></label>
             <label style="{{ label }}">ID prefix<input id="ty-prefix" type="text" maxlength="4" placeholder="For example: A, gives A-1, A-2" style="{{ field }}"></label>
@@ -178,10 +178,10 @@ a{color:#3669a5}a:hover{color:#234a78}
         </section>
 
         <section aria-labelledby="h-not" style="{{ card }}">
-          <div style="{{ cardHead }}"><h2 id="h-not" style="{{ h2 }}">Not work items</h2><a href="PfProjects.dc.html" style="{{ link }}">Projects</a></div>
+          <div style="{{ cardHead }}"><h2 id="h-not" style="{{ h2 }}">Not work packages</h2><a href="PfProjects.dc.html" style="{{ link }}">Projects</a></div>
           <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 0 20px 16px; font-size: 14px">
-            <div style="display: flex; flex-direction: column; gap: 6px"><strong>Projects with a label</strong><span style="color: #3d4047">Portfolio, program, project, subproject, solution train, release train and Scrum team. A value stream is not one of them: it is a label on trains, epics and features. They have an ID too (#12, #31, #61), but it is a project ID: they hold work items, members, a menu and a wiki.</span><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ projectLabels }}" as="p" hint-placeholder-count="8"><span style="padding: 1px 8px; border-radius: 10px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 600">{{ p }}</span></sc-for></span></div>
-            <div style="display: flex; flex-direction: column; gap: 6px"><strong>Time boxes and releases</strong><span style="color: #3d4047">Sprints, program increments, iterations, stages, phases and releases plan when work happens. Work items are planned into them; they are not work items themselves.</span><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ boxes }}" as="b" hint-placeholder-count="6"><span style="padding: 1px 8px; border-radius: 10px; background: #f0f1f3; color: #3d4047; font-size: 12px; font-weight: 600">{{ b }}</span></sc-for></span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><strong>Projects with a label</strong><span style="color: #3d4047">Portfolio, program, project, subproject, solution train, release train and Scrum team. A value stream is not one of them: it is a label on trains, epics and features. They have an ID too (#12, #31, #61), but it is a project ID: they hold work packages, members, a menu and a wiki.</span><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ projectLabels }}" as="p" hint-placeholder-count="8"><span style="padding: 1px 8px; border-radius: 10px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 600">{{ p }}</span></sc-for></span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px"><strong>Time boxes and releases</strong><span style="color: #3d4047">Sprints, program increments, iterations, stages, phases and releases plan when work happens. Work packages are planned into them; they are not work packages themselves.</span><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ boxes }}" as="b" hint-placeholder-count="6"><span style="padding: 1px 8px; border-radius: 10px; background: #f0f1f3; color: #3d4047; font-size: 12px; font-weight: 600">{{ b }}</span></sc-for></span></div>
           </div>
         </section>
       </main>
@@ -192,7 +192,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
 class Component extends DCLogic {
   renderVals() {
-    // Work item types, from Administration. Everything with an ID is a work item (goals, requests, epics, stories,
+    // Work package types, from Administration. Everything with an ID is a work package (goals, requests, epics, stories,
     // milestones, work packages, risks, issues, decisions, changes, service requests); projects with a label are not
     // (ADR 0012). Per type: its ID format with a real example from the other screens, what it is, where it is used,
     // what it sits under and holds, and its workflow.
@@ -200,7 +200,7 @@ class Component extends DCLogic {
     const HREF = { Overview: 'OpAdmin.dc.html', 'Roles and permissions': 'OpAdminRoles.dc.html', Types: 'OpAdminTypes.dc.html', Workflows: 'PfWorkflows.dc.html', Design: 'OpThemePicker.dc.html' };
     const active = 'Types';
     const item = (label) => ({ label, href: HREF[label] || '#', current: label === active ? 'page' : 'false', style: base + (label === active ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;') });
-    const menu = [['Administration', ['Overview']], ['People', ['Users', 'Groups', 'Roles and permissions']], ['Work items', ['Types', 'Statuses', 'Workflows']], ['System', ['Authentication', 'File storages', 'Code forges', 'Design', 'Plugins', 'Enterprise edition']]]
+    const menu = [['Administration', ['Overview']], ['People', ['Users', 'Groups', 'Roles and permissions']], ['Work packages', ['Types', 'Statuses', 'Workflows']], ['System', ['Authentication', 'File storages', 'Code forges', 'Design', 'Plugins', 'Enterprise edition']]]
       .map(([title, items]) => ({ title, items: items.map(item) }));
     // [name, colour, ID format, example, link, what it is, used in, under, holds, workflow]
     const G = [
@@ -216,13 +216,13 @@ class Component extends DCLogic {
         ['Impediment', '#d9480f', 'IM-n', 'IM-680 Lyon test realm not reachable', 'PfTeam.dc.html', 'What blocks a team, owned by the Scrum master', 'Scrum teams', 'Scrum team', 'Tasks to remove it', 'Open, Solved'],
         ['Retrospective action', '#4a3f8f', 'RA-n', 'RA-661 Split stories above 8 points', 'PfSprints.dc.html', 'An improvement the team agreed in a retrospective', 'Scrum teams', 'Sprint retrospective', 'Nothing', 'New, In progress, Done']]],
       ['both', 'In every way of working', 'Used by agile and classic projects alike', [
-        ['Task', '#08a5df', 'T-n', 'T-440 Send OIDC client settings to Lyon', 'OpWorkPackageOpen.dc.html', 'A piece of work for one person', 'All', 'Any work item', 'Subtasks', 'New, In development, In review, Done'],
+        ['Task', '#08a5df', 'T-n', 'T-440 Send OIDC client settings to Lyon', 'OpWorkPackageOpen.dc.html', 'A piece of work for one person', 'All', 'Any work package', 'Subtasks', 'New, In development, In review, Done'],
         ['Bug', '#ab0000', 'B-n', 'B-231 Gantt PDF export drops trailing columns', 'OpWorkPackageOpen.dc.html', 'Something that does not work as it should', 'All', 'Feature, story or project', 'Tasks', 'New, Confirmed, In development, In review, Closed'],
         ['Milestone', '#35c53f', 'M-n', 'M-460 Go-live Lyon phase 2, 2 November', 'OpGantt.dc.html', 'A point in time on the roadmap, without duration', 'All', 'Project or epic', 'Nothing', 'Planned, Reached, Missed'],
         ['Service request', '#0082c9', 'SD-n', 'SD-214 Cannot open project folder after rename', 'PfServiceDesk.dc.html', 'A question or incident from a user, through the service desk', 'All', 'Service desk queue', 'A bug or task, if work follows', 'New, In progress, Waiting, Solved']]],
       ['classic', 'Classic delivery', 'Planned work of waterfall, PRINCE2 and PM² projects', [
         ['Deliverable', '#c98a12', 'DL-n.n', 'DL-3.2 Network core and uplinks, hall B', 'PfProjectWaterfall.dc.html', 'A product the project hands over, made by a team within a stage or phase and checked at its gate', 'PM², PM²-Agile, Agifall', 'Phase of a project', 'Work packages and tasks', 'Planned, In progress, Accepted']]],
-      ['logs', 'Logs', 'The risks, issues, decisions and changes of a project, each a work item with an owner', [
+      ['logs', 'Logs', 'The risks, issues, decisions and changes of a project, each a work package with an owner', [
         ['Risk', '#e8a33d', 'R-n', 'R-12 Service owners not available for test weekends', 'PfLogs.dc.html', 'Something that may happen and would affect the project', 'Classic and hybrid; ROAM in SAFe', 'Project, program or portfolio', 'Actions (tasks)', 'Open, Mitigated, Accepted, Closed'],
         ['Issue', '#cc0000', 'I-n', 'I-3 Personal data in old files not tagged', 'PfLogs.dc.html', 'A risk that happened, a problem or a concern', 'Classic and hybrid', 'Project or program', 'Actions (tasks)', 'Open, In progress, Resolved'],
         ['Decision', '#3d4047', 'D-n', 'D-12 Migrate per service group over weekends', 'PfDecisions.dc.html', 'What a board or team decided, with who and why', 'All', 'Project, program or portfolio', 'Nothing; linked to the risk or change it settles', 'Proposed, Decided, Reversed'],
@@ -246,7 +246,7 @@ class Component extends DCLogic {
     const chains = [
       chain('Agile, from goal to task', ['Goal', 'Key result', 'Epic', 'Capability', 'Feature', 'User story', 'Task']),
       chain('Classic, from request to task', ['Request', 'Deliverable', 'Task']),
-      chain('Logs, side by side, each linked to any work item', ['Risk', 'Issue', 'Decision', 'Change request'], true)
+      chain('Logs, side by side, each linked to any work package', ['Risk', 'Issue', 'Decision', 'Change request'], true)
     ];
     const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
     // For the editor of a custom type: start from an existing type (its workflow, colour, place and group) or not.

@@ -1,9 +1,9 @@
 /* The OpenProject twin's shared runtime (9 November 2026, ADR 0039). OpHeader loads it on every OpenProject board,
-   after op-registry.js (window.OPREG: every project and work item of Schleswig-Holstein, built from
+   after op-registry.js (window.OPREG: every project and work package of Schleswig-Holstein, built from
    registry/op-registry.json).
-   - A store: a work item's status, due date and iteration as people change them, kept in this browser
+   - A store: a work package's status, due date and iteration as people change them, kept in this browser
      (localStorage), so a card dragged on one board shows its new place and state on every other board, list and page.
-   - Links: every work item key on a page opens that work item in its project (OpWorkItem), and a project name in an
+   - Links: every work package key on a page opens that work package in its project (OpWorkItem), and a project name in an
      empty link opens its project page (its own page, or PfProject).
    - Drag: a board marks its cards with data-wi="KEY" and its columns with data-drop-status, data-drop-iter or
      data-drop-due; OPT.board(root) makes the cards draggable, files them where the store says, and saves every drop.
@@ -24,7 +24,7 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
   function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private window: changes last this page */ } }
   var mem = load();
-  // Work items made with Create work item: kept in this browser, part of the registry from then on.
+  // Work packages made with Create work package: kept in this browser, part of the registry from then on.
   var NEW = KEY + '-new';
   function loadNew() { try { return JSON.parse(localStorage.getItem(NEW) || '{}') || {}; } catch (e) { return {}; } }
   (function () { var made = loadNew(); Object.keys(made).forEach(function (k) { if (!REG.items[k]) REG.items[k] = made[k]; }); })();
@@ -32,7 +32,7 @@
   var NEWP = KEY + '-projects';
   function loadNewP() { try { return JSON.parse(localStorage.getItem(NEWP) || '{}') || {}; } catch (e) { return {}; } }
   // A project made here with the name and kind of one the registry got later (My tasks, 14 November 2026) is that one:
-  // its work items move into it, and it is not listed twice.
+  // its work packages move into it, and it is not listed twice.
   var SAMEP = {};
   (function () {
     var byNK = {}; Object.keys(REG.projects).forEach(function (k) { var q = REG.projects[k]; byNK[q.name + '|' + q.kind] = q.id; });
@@ -72,14 +72,14 @@
     var o = {}; for (var k in base) o[k] = base[k];
     var ch = fresh(key, mem[key]) || {};
     for (var c in ch) o[c] = ch[c];
-    // a work item may name its column in the registry (14 November 2026): where its own status word (Waiting, Open)
-    // reads otherwise, the board follows the OpenProject status of Work items
+    // a work package may name its column in the registry (14 November 2026): where its own status word (Waiting, Open)
+    // reads otherwise, the board follows the OpenProject status of Work packages
     o.column = ch.status ? column(ch.status) : (base.column || column(base.status));
     o.changed = !!mem[key];
     return o;
   }
   // Activity (11 November 2026): every change through set() is written to a log, field, old and new value, who and
-  // when, so the Activity tab of the work item pane can show it as OpenProject's journal does.
+  // when, so the Activity tab of the work package pane can show it as OpenProject's journal does.
   var LOG = KEY + '-log', TRACKED = { title: 'Subject', status: 'Status', assignee: 'Assignee', accountable: 'Accountable', desc: 'Description', priority: 'Priority', start: 'Start', due: 'Due', iter: 'Iteration', sprint: 'Sprint', bucket: 'Backlog bucket', type: 'Type', work: 'Work', remaining: 'Remaining work', done: '% Complete', spent: 'Spent time' };
   var MEN = ME0;
   function loadLog() { try { return JSON.parse(localStorage.getItem(LOG) || '{}') || {}; } catch (e) { return {}; } }
@@ -190,7 +190,7 @@
     return parseFloat(pa[1]) - parseFloat(pb[1]);
   }
 
-  // ---- links: keys open their work item; empty links named after a project open it
+  // ---- links: keys open their work package; empty links named after a project open it
   var keys = Object.keys(REG.items).sort(function (a, b) { return b.length - a.length; });
   var RE = keys.length ? new RegExp('(^|[^\\w#.-])(' + keys.map(function (k) { return k.replace(/\./g, '\\.'); }).join('|') + ')(?![\\w.-]|\\.\\d)', 'g') : null;
   var NAMES = {};
@@ -225,7 +225,7 @@
       RE.lastIndex = 0; var m = RE.exec(t);
       if (m) { a.setAttribute('href', itemHref(m[2])); a.classList.add('op-wi-link'); }
     });
-    // A title that links nowhere, in a row whose key links to a work item, opens that work item too (9 November 2026).
+    // A title that links nowhere, in a row whose key links to a work package, opens that work package too (9 November 2026).
     Array.prototype.forEach.call(root.querySelectorAll('li, tr, [role="row"]'), function (row) {
       var key = row.querySelector('a.op-wi-link[href]'); if (!key) return;
       Array.prototype.forEach.call(row.querySelectorAll('a'), function (a) { if (empty(a)) a.setAttribute('href', key.getAttribute('href')); });
@@ -253,7 +253,7 @@
       if (frag) { frag.appendChild(document.createTextNode(text.slice(last))); t.parentNode.replaceChild(frag, t); }
     });
   }
-  // A card that is a link to nothing, carrying a work item, opens it.
+  // A card that is a link to nothing, carrying a work package, opens it.
   function linkCards(root) {
     if (!root.querySelectorAll) return;
     Array.prototype.forEach.call(root.querySelectorAll('[data-wi]'), function (c) {
@@ -349,7 +349,7 @@
   }
 
 
-  // ---- Create work item: the green + in the top bar opens it over the page you are on
+  // ---- Create work package: the green + in the top bar opens it over the page you are on
   var PREFIX = { 'Retro action': 'RA', Task: 'T', 'User story': 'US', Feature: 'F', Epic: 'E', Bug: 'B', Milestone: 'M', Deliverable: 'DL', Risk: 'R', Issue: 'I' };
   var TYPES = ['Task', 'User story', 'Feature', 'Epic', 'Bug', 'Milestone', 'Deliverable', 'Risk', 'Issue'];
   var FIELD = "width:100%;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--sc-work-field,#828a95);border-radius:var(--sc-radius-lg, 10px);background:#ffffff;font:400 15px var(--sc-font,'Fira Sans'),sans-serif;color:var(--sc-work-ink,#1b1c1d)";
@@ -388,7 +388,7 @@
     Object.keys(REG.items).filter(function (k) { return ids.indexOf(Number(REG.items[k].project)) !== -1 && !/^(R|I|D|CR|SC|RA|IM|SD)-/.test(k); }).sort(byKey)
       .forEach(function (k) { opt(sel, k, k + ' ' + REG.items[k].title, k === keep); });
   }
-  // A date field (9 November 2026): type dd/mm/yyyy, or click for a small calendar. Shared by Create work item.
+  // A date field (9 November 2026): type dd/mm/yyyy, or click for a small calendar. Shared by Create work package.
   function datePicker(input, opts) {
     opts = opts || {};
     var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -460,7 +460,7 @@
     var box = document.createElement('div');
     box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'op-cw-title');
     box.style.cssText = 'width:100%;max-width:640px;background:#ffffff;border-radius:var(--sc-radius-lg, 10px);box-shadow:0 16px 48px rgba(27,28,29,0.28);display:flex;flex-direction:column;overflow:hidden';
-    box.innerHTML = '<div class="op-cw-head" title="Drag to move" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px;cursor:move;user-select:none;touch-action:none"><h2 id="op-cw-title" style="margin:0;font-size:20px;font-weight:700;line-height:1.3">Create work item</h2>'
+    box.innerHTML = '<div class="op-cw-head" title="Drag to move" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 24px;cursor:move;user-select:none;touch-action:none"><h2 id="op-cw-title" style="margin:0;font-size:20px;font-weight:700;line-height:1.3">Create work package</h2>'
       + '<button type="button" class="op-cw-close" aria-label="Close" style="flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;border-radius:var(--sc-radius, 8px);background:transparent;color:var(--sc-work-text,#3d4047);cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>';
     var form = document.createElement('form');
     form.noValidate = true;
@@ -477,7 +477,7 @@
     var startIn = input('op-cw-start'); var finish = input('op-cw-finish');
     form.appendChild(row([field('Project', proj), field('Type', type)]));
     form.appendChild(field('Subject', subject));
-    var err = document.createElement('span'); err.id = 'op-cw-error'; err.setAttribute('role', 'alert'); err.style.cssText = 'display:none;margin-top:-10px;font-size:13px;font-weight:600;color:var(--sc-accent-deep,#a30000)'; err.textContent = 'Give the work item a subject.';
+    var err = document.createElement('span'); err.id = 'op-cw-error'; err.setAttribute('role', 'alert'); err.style.cssText = 'display:none;margin-top:-10px;font-size:13px;font-weight:600;color:var(--sc-accent-deep,#a30000)'; err.textContent = 'Give the work package a subject.';
     form.appendChild(err);
     form.appendChild(field('Description', desc));
     form.appendChild(row([field('Parent', parent), field('Assignee', who)]));
@@ -488,7 +488,7 @@
     var foot = document.createElement('div');
     foot.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--sc-work-soft,#eef0f3);margin-top:8px';
     foot.innerHTML = "<button type=\"button\" class=\"op-cw-close\" style=\"display:inline-flex;align-items:center;height:48px;padding:0 16px;border-radius:var(--sc-radius, 8px);font:600 15px var(--sc-font,'Fira Sans'),sans-serif;border:1px solid var(--sc-work-field,#828a95);background:#ffffff;color:var(--sc-work-ink,#1b1c1d);cursor:pointer\">Cancel</button>"
-      + "<button type=\"submit\" form=\"op-cw-form\" class=\"op-cw-create\" style=\"display:inline-flex;align-items:center;height:48px;padding:0 16px;border-radius:var(--sc-radius, 8px);font:600 15px var(--sc-font,'Fira Sans'),sans-serif;white-space:nowrap;border:1px solid var(--sc-action-deep, var(--sc-primary-deep,#234a78));background:var(--sc-action, var(--sc-primary,#3669a5));color:#ffffff;cursor:pointer\">Create work item</button>";
+      + "<button type=\"submit\" form=\"op-cw-form\" class=\"op-cw-create\" style=\"display:inline-flex;align-items:center;height:48px;padding:0 16px;border-radius:var(--sc-radius, 8px);font:600 15px var(--sc-font,'Fira Sans'),sans-serif;white-space:nowrap;border:1px solid var(--sc-action-deep, var(--sc-primary-deep,#234a78));background:var(--sc-action, var(--sc-primary,#3669a5));color:#ffffff;cursor:pointer\">Create work package</button>";
     form.id = 'op-cw-form';
     box.appendChild(foot);
     dlg.appendChild(box);
@@ -538,7 +538,7 @@
     dlg.style.display = 'flex'; document.documentElement.style.overflow = 'hidden';
     setTimeout(function () { dlg.querySelector('#op-cw-subject').focus(); }, 0);
   }
-  // Create work item with fields filled in (14 November 2026): as Create risk on a dependency in Timelines.
+  // Create work package with fields filled in (14 November 2026): as Create risk on a dependency in Timelines.
   function openWith(o) {
     open(); o = o || {};
     var set = function (sel, v) { var e = dlg.querySelector(sel); if (e && v != null) e.value = v; };
@@ -557,7 +557,7 @@
     var sIso = pickStart.iso(), fIso = pickFinish.iso();
     if (sIso && fIso && fIso < sIso) { var fe = dlg.querySelector('#op-cw-finish'); fe.setAttribute('aria-invalid', 'true'); fe.style.borderColor = '#a30000'; fe.title = 'The finish date is before the start date'; var er = dlg.querySelector('#op-cw-error'); er.textContent = 'The finish date is before the start date.'; er.style.display = 'block'; fe.focus(); return; }
     if (!v('#op-cw-subject')) {
-      dlg.querySelector('#op-cw-error').textContent = 'Give the work item a subject.';
+      dlg.querySelector('#op-cw-error').textContent = 'Give the work package a subject.';
       dlg.querySelector('#op-cw-error').style.display = 'block'; subject.style.borderColor = '#a30000'; subject.setAttribute('aria-invalid', 'true'); subject.focus(); return;
     }
     var type = v('#op-cw-type'), key = nextKey(PREFIX[type] || 'T');
@@ -599,8 +599,8 @@
     ['project', 'Project', 'Temporary work with a goal, a budget and an end, in a portfolio or program.'],
     ['team', 'Scrum team', 'A long-lived team in a release train. No finish date, no budget.'],
     ['subproject', 'Subproject', 'A project under a parent, such as a release train or a part of a project.'],
-    // A simple project (10 November 2026): only work items, like a task list.
-    ['simple', 'Simple project', 'Only work items, like a task list: no phases, budget, board or sprints. On its own or in a portfolio.']];
+    // A simple project (10 November 2026): only work packages, like a task list.
+    ['simple', 'Simple project', 'Only work packages, like a task list: no phases, budget, board or sprints. On its own or in a portfolio.']];
   var NP_WAYS = [['safe', 'SAFe', 'portfolio'], ['classic', 'Project portfolio or program', 'portfolio'], ['mixed', 'Mixed', 'portfolio', 'Release trains and teams next to projects with phases and gates, in one portfolio'], ['waterfall', 'Waterfall', 'project subproject'], ['pm2', 'PM²', 'project subproject'],
     ['hybrid', 'Agifall', 'project subproject'], ['pm2agile', 'PM²-Agile', 'project'], ['scrum', 'Scrum', 'team'], ['kanban', 'Kanban', 'team'], ['art', 'Agile release train', 'subproject'], ['tasklist', 'Task list', 'simple']];
   var npDlg = null;
@@ -840,7 +840,7 @@
   var DKEY = KEY + '-deps';
   function depMem() { try { return JSON.parse(localStorage.getItem(DKEY) || '{}') || {}; } catch (e) { return {}; } }
   // where an item stands, as an iteration index: its iteration on a board, or the iteration its due date falls in
-  // Program increments (12 November 2026): PI 26.4 holds I1 to IP; a work item falls in the PI of its iteration or date.
+  // Program increments (12 November 2026): PI 26.4 holds I1 to IP; a work package falls in the PI of its iteration or date.
   var PIS = [['PI 26.3', [2026, 6, 20], [2026, 9, 9]], ['PI 26.4', [2026, 9, 12], [2027, 0, 8]], ['PI 27.1', [2027, 0, 11], [2027, 3, 2]], ['PI 27.2', [2027, 3, 5], [2027, 5, 25]]];
   function piOf(it) {
     var d = String(it.due || ''), m = /^(PI \d\d\.\d)/.exec(d); if (m) return m[1];
@@ -871,7 +871,7 @@
     return null;
   }
   function iterName(i) { return i === null ? 'no date' : i >= ITERS.length ? 'after this PI' : ITERS[i]; }
-  // Relations you make (12 November 2026), OpenProject's kinds. A dependency is one that makes a work item wait for
+  // Relations you make (12 November 2026), OpenProject's kinds. A dependency is one that makes a work package wait for
   // another: needs (requires), is blocked by, follows; seen from the other side needed by (required by), blocks,
   // precedes. Relates to, duplicates and part of are relations without waiting. Kept in this browser; a dependency from
   // the registry can be taken off too.
@@ -951,7 +951,7 @@
       var box = root.getBoundingClientRect();
       var defs = '<defs>' + Object.keys(DKIND).map(function (h) { return '<marker id="op-dep-' + h + '" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="' + DKIND[h][0] + '"/></marker>'; }).join('') + '</defs>';
       var paths = '';
-      // A scenario board's own dependencies (12 November 2026): drawn there only, not on the work items.
+      // A scenario board's own dependencies (12 November 2026): drawn there only, not on the work packages.
       var extra = []; try { extra = JSON.parse(root.getAttribute('data-scenario-deps') || '[]').map(function (p) { return { from: p[0], need: p[1], health: 'ok', label: 'Scenario', state: 'Scenario' }; }); } catch (e) {}
       // first every badge, then the lines (16 November 2026): a badge makes its card taller and moves the cards under
       // it, so a line measured before the last badge pointed at where a card was
@@ -1119,9 +1119,9 @@
       if ((l === 'PI planner' && (MIN || !/Portfolio|train/.test(kd))) || (l === 'Sprints' && (!/team/i.test(kd) || /Kanban/.test(project(pid).way || ''))) || (l === 'Logs' && /team|train/i.test(kd))) { li.style.display = 'none'; return; }
       if (l === 'Sprints' && !own[l]) { a.setAttribute('href', page('PfProjectModule', 'p=' + pid + '&m=sprints')); return; }
       if (l === 'PI planner' && !own[l] && /train/i.test(kd)) { a.setAttribute('href', page('PfProjectModule', 'p=' + pid + '&m=pi')); return; }
-      // Work items of every project is the global Work items page for that project and the projects under it
-      // (9 November 2026); the count beside it is its open work items.
-      if (l === 'Work items') { var cnt = li.querySelector('a span:last-child'); if (cnt && /^\d+$/.test(cnt.textContent.trim())) cnt.textContent = String(itemsOf(pid, true).filter(function (it) { return it.column !== 'Done'; }).length); a.setAttribute('href', page('PfProjectModule', 'p=' + pid + '&m=workitems')); return; }
+      // Work packages of every project is the global Work packages page for that project and the projects under it
+      // (9 November 2026); the count beside it is its open work packages.
+      if (l === 'Work packages') { var cnt = li.querySelector('a span:last-child'); if (cnt && /^\d+$/.test(cnt.textContent.trim())) cnt.textContent = String(itemsOf(pid, true).filter(function (it) { return it.column !== 'Done'; }).length); a.setAttribute('href', page('PfProjectModule', 'p=' + pid + '&m=workitems')); return; }
       if (l === 'PI planner' && !own[l]) { a.setAttribute('href', EC ? PFX + 'PiPlanner' + EXT : 'PfPiPlanning' + EXT); return; }
       if (own[l]) a.setAttribute('href', /\.html/.test(own[l]) ? own[l].replace('.html', EXT) : own[l] + EXT);
       else if (MODKEY[l]) a.setAttribute('href', page('PfProjectModule', 'p=' + pid + '&m=' + MODKEY[l]));
@@ -1180,7 +1180,7 @@
   }
 
 
-  // ---- The meetings a work item is on the agenda of (16 November 2026, ADR 0039), for the Meetings tab of the pane:
+  // ---- The meetings a work package is on the agenda of (16 November 2026, ADR 0039), for the Meetings tab of the pane:
   // the rhythm and the agenda rules of Meetings of the project, two weeks back to eight ahead,
   // with the boards that decide the portfolio's decisions.
   var MT_MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
@@ -1287,7 +1287,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   })();
   // ---- Panes are as wide as you drag them (16 November 2026, ADR 0039): as in OpenProject's split view, the left
-  // edge of a pane on the right (a work item, a meeting, a service desk request) can be dragged, or moved with the arrow
+  // edge of a pane on the right (a work package, a meeting, a service desk request) can be dragged, or moved with the arrow
   // keys; the width is kept per pane.
   if (MIN) (function () {
     var IDS = /^op-((wi|mt|sd)-pane|log-time)$/, WK = KEY + '-pane-w'; // and the Log time pane of the hours calendar (17 November 2026)
@@ -1329,7 +1329,7 @@
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   })();
 
-  // ---- The work item pane: one click on a row of a work item list opens it on the right, a double click the page
+  // ---- The work package pane: one click on a row of a work package list opens it on the right, a double click the page
   // and the pages of the portfolio Digital Sovereignty, such as its Logs (13 November 2026)
   var LISTPAGE = /WorkItems|WorkPackages|OpProject(Module)?\.|PfProject\./;
   var KEYRE = /WorkItem\.(?:dc\.)?html\?key=([^&#]+)/;
@@ -1348,7 +1348,7 @@
     }
     return null;
   }
-  /* The full page of a work item (17 November 2026, ADR 0039): paneOpen(key, host) draws the pane into host as the page
+  /* The full page of a work package (17 November 2026, ADR 0039): paneOpen(key, host) draws the pane into host as the page
      of classic OpenProject in the new design: the type and subject with the actions across the top, the Overview on
      the left (status, project, description, fields) and the other tabs on the right (Activity first) with the comment
      box under them. */
@@ -1358,7 +1358,7 @@
     var FULL = !!host, SKIPHEAD = false;
     if (FULL) { if (pane && pane !== host) paneClose(); pane = host; pane.innerHTML = ''; }
     else if (!pane) {
-      pane = document.createElement('aside'); pane.id = 'op-wi-pane'; pane.setAttribute('aria-label', 'Work item');
+      pane = document.createElement('aside'); pane.id = 'op-wi-pane'; pane.setAttribute('aria-label', 'Work package');
       pane.style.cssText = "position:fixed;top:48px;right:0;bottom:0;z-index:120;width:min(" + (MIN ? 780 : 520) + "px,92vw);background:#ffffff;border-left:1px solid #d6d9de;box-shadow:-12px 0 32px rgba(27,28,29,.12);display:flex;flex-direction:column;font:400 14px var(--sc-font,'Fira Sans'),system-ui,sans-serif;color:var(--sc-work-ink,#1b1c1d)";
       document.body.appendChild(pane);
       pane.addEventListener('keydown', function (e) { if (e.key === 'Escape') paneClose(); });
@@ -1437,7 +1437,7 @@
       bWatch.innerHTML = svg(w ? 'eyeOff' : 'eye'); bWatch.title = w ? 'Unwatch' : 'Watch'; bWatch.setAttribute('aria-label', bWatch.title); bWatch.setAttribute('aria-pressed', String(w));
       bWatch.style.borderColor = w ? '#3669a5' : '#d6d9de'; bWatch.style.color = w ? '#234a78' : '#3d4047';
       bRemind.style.borderColor = cur.reminder ? '#3669a5' : '#d6d9de'; bRemind.style.color = cur.reminder ? '#234a78' : '#3d4047';
-      note.textContent = cur.reminder ? 'Reminder ' + cur.reminder : (w ? 'You watch this work item' : ''); note.style.opacity = '1';
+      note.textContent = cur.reminder ? 'Reminder ' + cur.reminder : (w ? 'You watch this work package' : ''); note.style.opacity = '1';
     }
     bWatch.addEventListener('click', function () { var w = bWatch.getAttribute('aria-pressed') !== 'true'; set(key, { watch: w }); footState(); if (MIN && current === 'watchers') draw(); say(w ? 'You now watch it: changes reach you' : 'You no longer watch it'); });
     bShare.addEventListener('click', function () { copy(url, 'Link copied'); });
@@ -1492,7 +1492,7 @@
       rows.forEach(function (r) { var d = h('div', 'display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;font-size:14px'); d.appendChild(h('span', 'color:var(--sc-work-muted,#5e6168)', r[0])); var v = h('span'); if (r[1] && r[1].nodeType) v.appendChild(r[1]); else v.textContent = r[1] || '–'; d.appendChild(v); s2.appendChild(d); });
       return s2;
     }
-    // ---- Activity (11 November 2026): OpenProject's journal. What happened to the work item, oldest first, grouped
+    // ---- Activity (11 November 2026): OpenProject's journal. What happened to the work package, oldest first, grouped
     // per person and moment, with the comments as cards between them: a menu, reactions and @ to notify people.
     var AV = ['#3669a5', '#2f9e44', '#c2410c', '#7048e8', '#0c8599', '#a61e4d', '#5c940d', '#1864ab'];
     function hash(t) { var n = 0; for (var i = 0; i < t.length; i++) n = (n * 31 + t.charCodeAt(i)) >>> 0; return n; }
@@ -1507,7 +1507,7 @@
       var n = hash(key), lead = p.lead || it2.assignee || 'Someone', base = REG.items[key] || {}, out = [];
       var made = new Date(); made.setDate(made.getDate() - 20 - n % 40); made.setHours(9 + n % 7, (n >> 3) % 60, 0, 0);
       function at(days, hours) { var d = new Date(made.getTime()); d.setDate(d.getDate() + days); d.setHours(d.getHours() + (hours || 0)); return d.toISOString(); }
-      out.push({ at: at(0), by: lead, lines: ['Created this work item in ' + (p.name || 'its project')], made: true });
+      out.push({ at: at(0), by: lead, lines: ['Created this work package in ' + (p.name || 'its project')], made: true });
       if (base.assignee) out.push({ at: at(1, 1), by: lead, lines: ['Assignee set to ' + base.assignee] });
       if (column(base.status) !== 'New') out.push({ at: at(3 + n % 6, 2), by: base.assignee || lead, lines: ['Status changed from New to ' + (base.status || column(base.status))] });
       if (!MIN && n % 3 === 0 && base.assignee && base.assignee !== lead) out.push({ at: at(4 + n % 6, 3), by: base.assignee, text: '@' + lead + ' I have picked this up. A first version follows this week.', id: 'seed' });
@@ -1902,7 +1902,7 @@
       return r;
     }
     function ico(path, bg, fg) { var s3 = h('span', 'flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;background:' + bg + ';color:' + fg); s3.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; return s3; }
-    // Files: what was attached to this work item in this browser; Attach files adds them.
+    // Files: what was attached to this work package in this browser; Attach files adds them.
     var FKEY = KEY + '-wi-files';
     function filesOf() { try { return (JSON.parse(localStorage.getItem(FKEY) || '{}') || {})[key] || []; } catch (e) { return []; } }
     function filesKeep(l) { try { var all = JSON.parse(localStorage.getItem(FKEY) || '{}') || {}; all[key] = l; localStorage.setItem(FKEY, JSON.stringify(all)); } catch (e) {} }
@@ -1949,10 +1949,10 @@
       if (!l.length) s2.appendChild(empty('Nobody watches ' + key + ' yet.'));
       body.appendChild(s2);
     }
-    // ---- Relations (12 November 2026): what this work item needs and what needs it, with how that goes, and its other
+    // ---- Relations (12 November 2026): what this work package needs and what needs it, with how that goes, and its other
     // relations; Add relation makes a new one, × takes one off.
     var adding = false, relEdit = null;
-    // Edit a dependency (12 November 2026): its kind, seen from this work item, when it is needed and how it stands.
+    // Edit a dependency (12 November 2026): its kind, seen from this work package, when it is needed and how it stands.
     function editRow(d) {
       var FONT = "font-family:var(--sc-font,'Fira Sans'),sans-serif;", SEL = FONT + 'height:34px;padding:0 8px;border:1px solid #d6d9de;border-radius:var(--sc-radius, 8px);background:#ffffff;font-size:14px;color:var(--sc-work-ink,#1b1c1d)';
       var waits = d.need === key, other = waits ? d.from : d.need;
@@ -1987,7 +1987,7 @@
     function relCount() { return deps().filter(function (d) { return d.need === key || d.from === key; }).length + (item(key).relations || []).filter(Array.isArray).length + relMem().list.filter(function (r) { return !asDep(r) && (r.from === key || r.to === key); }).length; }
     function relationsTab() {
       var FONT = "font-family:var(--sc-font,'Fira Sans'),sans-serif;";
-      /* The parents of the work item (16 November 2026, ADR 0039): no longer as a path above the title but here, above the
+      /* The parents of the work package (16 November 2026, ADR 0039): no longer as a path above the title but here, above the
          dependencies, from the top down, each one step in under the one above it. */
       if (MIN && anc.length) {
         var pss = section('Parents', []);
@@ -2049,7 +2049,7 @@
       var ty = h('select', SEL); ty.setAttribute('aria-label', 'Kind of relation');
       [['Dependencies', RTYPES.filter(function (r) { return r[3]; })], ['Other', RTYPES.filter(function (r) { return !r[3]; })]].forEach(function (g) { var og = h('optgroup'); og.label = g[0]; g[1].forEach(function (r) { var o = h('option', '', r[1]); o.value = r[0]; og.appendChild(o); }); ty.appendChild(og); });
       var sw = h('div', 'position:relative;flex:1;min-width:0');
-      var q = h('input', SEL + ';width:100%;box-sizing:border-box'); q.type = 'search'; q.placeholder = 'Search a work item by key or title'; q.setAttribute('aria-label', 'Work item'); q.setAttribute('data-rel-search', ''); q.autocomplete = 'off';
+      var q = h('input', SEL + ';width:100%;box-sizing:border-box'); q.type = 'search'; q.placeholder = 'Search a work package by key or title'; q.setAttribute('aria-label', 'Work package'); q.setAttribute('data-rel-search', ''); q.autocomplete = 'off';
       var list = h('div', 'position:absolute;left:0;right:0;top:40px;z-index:4;display:none;max-height:220px;overflow:auto;padding:4px;background:#ffffff;border:1px solid #d6d9de;border-radius:8px;box-shadow:0 12px 32px rgba(27,28,29,.16)');
       sw.appendChild(q); sw.appendChild(list); r1.appendChild(ty); r1.appendChild(sw); f.appendChild(r1);
       var r2 = h('div', 'display:flex;align-items:center;gap:8px;font-size:14px');
@@ -2113,8 +2113,8 @@
     if (!FULL) x.focus();
   }
   function paneClose() { if (pane) { pane.remove(); pane = null; paneKey = null; } Array.prototype.forEach.call(document.querySelectorAll('[data-pane-on]'), function (r) { r.removeAttribute('data-pane-on'); r.style.background = ''; }); }
-  // ---- Work items you made show on the global Work items (15 November 2026, ADR 0039, the ministry): a work item made
-  // with Create work item (in My tasks, say) gets a row like the others in its project's group, also right after it is made.
+  // ---- Work packages you made show on the global Work packages (15 November 2026, ADR 0039, the ministry): a work package made
+  // with Create work package (in My tasks, say) gets a row like the others in its project's group, also right after it is made.
   (function () {
     if (!MIN || !/WorkItems\./.test(location.pathname.split('/').pop())) return;
     function body() { return document.querySelector('tbody.op-wi-body:not(.op-pm-wi)'); }
@@ -2152,7 +2152,7 @@
     function go() { if (!body()) return setTimeout(go, 60); addRows(); on(function (k) { if (k && loadNew()[k]) addRows(); }); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(go, 40); }); else setTimeout(go, 40);
   })();
-  // ---- Moving work items (12 November 2026). On the lists of work items a grip shows on the left of a row; drag it
+  // ---- Moving work packages (12 November 2026). On the lists of work packages a grip shows on the left of a row; drag it
   // and drop on another row: in its upper part the item goes above it, in its lower part below it, both on the same
   // level, and in its middle it goes under it, as its child. A drop on a project's or portfolio's row puts it at the
   // top of that group. What is under the moved item moves with it. Its parent and project change with the place
@@ -2173,7 +2173,7 @@
       var p = pathOf(r); if (p) return p.length ? p[p.length - 1] : '';
       var d = depth(r), x = r.previousElementSibling; while (x && x.classList.contains('op-wi-row')) { if (depth(x) < d) return x.dataset.key; x = x.previousElementSibling; } return '';
     }
-    // the project chip beside the subject names the work item's project, where it was moved to
+    // the project chip beside the subject names the work package's project, where it was moved to
     function chipOf(r) {
       var it = item(keyOf(r.dataset.key)), pr = it && project(it.project), cell = r.children[1]; if (!pr || !cell || !it.changed) return;
       var chip = cell.querySelector('span[title="In another project"]');
@@ -2207,7 +2207,7 @@
     function grip(r) {
       if (r.__grip) return; r.__grip = true;
       var cell = r.children[0]; if (!cell) return; cell.style.position = 'relative';
-      var g = document.createElement('span'); g.setAttribute('data-wi-grip', ''); g.title = 'Drag to move: above, below or under another work item'; g.setAttribute('aria-hidden', 'true');
+      var g = document.createElement('span'); g.setAttribute('data-wi-grip', ''); g.title = 'Drag to move: above, below or under another work package'; g.setAttribute('aria-hidden', 'true');
       g.style.cssText = 'position:absolute;left:3px;top:50%;margin-top:-9px;width:14px;height:18px;display:none;align-items:center;justify-content:center;color:var(--sc-work-field,#828a95);cursor:grab';
       g.innerHTML = '<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>';
       g.addEventListener('mousedown', function () { r.draggable = true; });
@@ -2265,7 +2265,7 @@
         });
         drag.draggable = !!MIN;
         renumber(b);
-        // the work item's parent and project follow its place
+        // the work package's parent and project follow its place
         // rows may carry OpenProject's numbers (58412): the registry knows their keys
         var parent = keyOf(z === 'into' ? t.dataset.key : z === 'top' ? '' : parentKey(t));
         var proj = z === 'top' ? projectOfGroup(group) : (item(keyOf(t.dataset.key)) || {}).project;
@@ -2281,14 +2281,14 @@
     function toastWi(t) { var n = document.createElement('div'); n.style.cssText = "position:fixed;left:50%;bottom:24px;z-index:300;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:var(--sc-work-ink,#1b1c1d);color:#ffffff;font:600 14px var(--sc-font,'Fira Sans'),sans-serif"; n.textContent = t; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 2400); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 60); }); else setTimeout(start, 60);
   })();
-  // Every work item on every page (9 November 2026): a link to a work item, a card with data-wi, or a row of a work
+  // Every work package on every page (9 November 2026): a link to a work package, a card with data-wi, or a row of a work
   // item list. Not the menus, the header, dialogs or form controls.
   function paneRow(e) {
     var t = e.target; if (!t || !t.closest) return null;
     if (t.closest('#op-wi-pane, header, nav[aria-label="Project menu"], [role="dialog"], [role="menu"], button, select, input, textarea, label, .op-modal')) return null;
-    // the project of a work item in the Project column opens that project (14 November 2026)
+    // the project of a work package in the Project column opens that project (14 November 2026)
     if (t.closest('.op-col-project a, .op-rs-h')) return null;
-    // a value that is changed in the list itself (Work items, 13 November 2026) opens its picker, not the pane;
+    // a value that is changed in the list itself (Work packages, 13 November 2026) opens its picker, not the pane;
     // a click next to it, in the same cell, still opens the pane
     if (t.closest('td[data-edit] .op-ed, td[data-edit="1"] a[title], td[data-edit="1"] [data-wi-subj], [data-pm-ed-pop]')) return null;
     var a = t.closest('a[href*="WorkItem."]'), m = a && KEYRE.exec(a.getAttribute('href'));
@@ -2302,7 +2302,7 @@
   document.addEventListener('click', function (e) {
     var r = paneRow(e); if (!r || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); e.stopPropagation();
-    // a second click on the work item that is open closes the pane (14 November 2026, the ministry)
+    // a second click on the work package that is open closes the pane (14 November 2026, the ministry)
     if (MIN && pane && paneKey === r.key) { paneClose(); return; }
     paneOpen(r.key); r.row.setAttribute('data-pane-on', ''); r.row.style.background = '#eaf0f7';
   }, true);
@@ -2403,7 +2403,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startMood); else startMood();
   })();
 
-  // ---- Resizing columns (14 November 2026, ADR 0039): on the ministry's Portfolios, Projects and Work items every
+  // ---- Resizing columns (14 November 2026, ADR 0039): on the ministry's Portfolios, Projects and Work packages every
   // column header has a handle on its right edge; drag it to make the column wider or narrower. The first drag fixes
   // the widths of all columns of that table as they are, so only the one you drag changes; the widths are kept per
   // page and table in this browser. A double click on a handle puts the table back as it was.
@@ -2486,7 +2486,7 @@
     // a table shown later (a saved view, a column switched on) gets its handles and widths when it shows
     document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('[data-cols]')) setTimeout(function () { tables().forEach(fit); }, 0); });
     document.addEventListener('click', function () { setTimeout(setup, 50); });
-    // Widths set before the table shows (16 November 2026, ADR 0039): on Work items the columns get their widths as soon
+    // Widths set before the table shows (16 November 2026, ADR 0039): on Work packages the columns get their widths as soon
     // as they are final and the font is in, and only then does the table show (op-cols-set), so no column moves after
     // the page opened.
     function early(n) {
@@ -2529,7 +2529,7 @@
   })();
   // ---- Quick tasks (10 November 2026, ADR 0039): a widget on Home to chuck a task or reminder into your simple
   // project with one line and Enter. Tick one off when it is done, or move it to a proper project later, where it
-  // becomes one of that project's work items. Kept in this browser, like Create work item.
+  // becomes one of that project's work packages. Kept in this browser, like Create work package.
   (function () {
     var MOVED = KEY + '-moved';
     function loadMoved() { try { return JSON.parse(localStorage.getItem(MOVED) || '{}') || {}; } catch (e) { return {}; } }
@@ -2663,7 +2663,7 @@
         var key = go.getAttribute('data-quick-go'), pid = Number(go.parentNode.querySelector('select').value), p = project(pid);
         var m = loadMoved(); m[key] = pid; try { localStorage.setItem(MOVED, JSON.stringify(m)); } catch (x) {}
         REG.items[key].project = pid; set(key, { project: pid });
-        said = 'Moved to ' + (p ? p.name : 'the project') + ', where it is a work item now.'; undo = null;
+        said = 'Moved to ' + (p ? p.name : 'the project') + ', where it is a work package now.'; undo = null;
         all('#op-quick-in');
       }
     });
@@ -2818,7 +2818,7 @@
   // columns by (status, assignee, type, project), swimlanes, who sees it, and a star. The board opens as a tab of its
   // own beside the others. Change its scope, columns or swimlanes on the board and Save keeps that, Save as new board
   // keeps it as another one; Delete takes it off. Saved boards are listed first under All boards, and a starred one
-  // under the star in the top bar. Kept in this browser; moving a card to another column changes the work item.
+  // under the star in the top bar. Kept in this browser; moving a card to another column changes the work package.
   (function () {
     var SKEY = KEY + '-saved-boards';
     var ME = ME0;
@@ -2905,7 +2905,7 @@
         });
         sec.appendChild(row); wrap.appendChild(sec);
       });
-      if (!list.length) wrap.appendChild(el('p', 'margin:0;color:var(--sc-work-muted,#5e6168)', 'No work items in ' + scopeName(cfg.scope) + '.'));
+      if (!list.length) wrap.appendChild(el('p', 'margin:0;color:var(--sc-work-muted,#5e6168)', 'No work packages in ' + scopeName(cfg.scope) + '.'));
       host.appendChild(wrap);
     }
     // Drag a card to another column of its lane: the field the columns are by changes (a card keeps its project).
@@ -3030,8 +3030,8 @@
         form.appendChild(l); return ctl;
       }
       var name = row('Name', el('input')); name.value = pre.name || ''; name.placeholder = 'For example: Lyon go-live';
-      var sc = row('Scope', select(document.createElement('select'), scopes(), pre.scope || 'all'), 'The work items on the board: all projects you are in, your own work, or a portfolio, program or train with everything under it.');
-      var by = row('Columns by', select(document.createElement('select'), pairs(BY), pre.by || 'status'), 'Moving a card to another column changes that field of the work item.');
+      var sc = row('Scope', select(document.createElement('select'), scopes(), pre.scope || 'all'), 'The work packages on the board: all projects you are in, your own work, or a portfolio, program or train with everything under it.');
+      var by = row('Columns by', select(document.createElement('select'), pairs(BY), pre.by || 'status'), 'Moving a card to another column changes that field of the work package.');
       var ln = row('Swimlanes', select(document.createElement('select'), pairs(LANES), pre.lanes || 'none'));
       var vis = el('fieldset', 'margin:0;padding:0;border:0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px');
       vis.appendChild(el('legend', 'font-weight:600;margin-bottom:6px;padding:0', 'Who sees it'));
@@ -3063,9 +3063,9 @@
       var lane = document.querySelector('.op-lane-mode[aria-checked="true"]'), lk = lane ? lane.getAttribute('data-mode') : 'none';
       return { scope: id === 'tab-mine' ? 'mine' : 'all', by: 'status', lanes: LANES[lk] ? lk : 'none' };
     }
-    // ---- Projects board and a fixed work items board (10 November 2026, ADR 0039). [data-projects-board]: your programs
+    // ---- Projects board and a fixed work packages board (10 November 2026, ADR 0039). [data-projects-board]: your programs
     // and projects as cards, a column per project status, a swimlane per portfolio; dragging a card sets its status
-    // (kept in this browser). [data-sb-static]: a work items board with the scope, columns and lanes of its data-*.
+    // (kept in this browser). [data-sb-static]: a work packages board with the scope, columns and lanes of its data-*.
     var PKEY = KEY + '-project-status';
     var PSTATUS = ['Not started', 'On track', 'At risk', 'Off track', 'Finished'];
     var PDOT = { 'Not started': '#adb5bd', 'On track': '#2f9e44', 'At risk': '#e8a33d', 'Off track': '#cc0000', 'Finished': '#3669a5' };
@@ -3103,7 +3103,7 @@
             a.appendChild(top);
             a.appendChild(el('strong', 'font-size:14px;line-height:1.3;font-weight:600', q.name));
             var n = itemsOf(q.id, true).length;
-            a.appendChild(el('span', 'font-size:12px;color:var(--sc-work-muted,#5e6168)', [wayOf(q), q.lead, n + (n === 1 ? ' work item' : ' work items')].filter(Boolean).join(' · ')));
+            a.appendChild(el('span', 'font-size:12px;color:var(--sc-work-muted,#5e6168)', [wayOf(q), q.lead, n + (n === 1 ? ' work package' : ' work packages')].filter(Boolean).join(' · ')));
             zone.appendChild(a);
           });
           row.appendChild(zone);
@@ -3135,26 +3135,26 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(startStatic, 0); }); else setTimeout(startStatic, 0);
 
     // ---- The Boards page as a board builder (11 November 2026, ADR 0039): [data-main-board] is one big board you build.
-    // Cards: work items or projects. Columns and Rows: any field of those cards (status, type, assignee, project, team,
+    // Cards: work packages or projects. Columns and Rows: any field of those cards (status, type, assignee, project, team,
     // train, portfolio, iteration, priority, due, epic; for projects project status, kind, way, portfolio, lead). Filter:
-    // switch values of any field off. So a program board is cards Work items, filter Type Feature, columns Iteration, rows
+    // switch values of any field off. So a program board is cards Work packages, filter Type Feature, columns Iteration, rows
     // Team. Save board keeps it all under Saved; that menu also opens the Projects, Program and Portfolio boards and the
     // boards of your projects. Dragging a card to another column changes that field where it can (status, assignee,
     // type, iteration, priority; a project's status).
     var MAIN = { cards: 'items', cols: 'status', rows: 'project', filters: {} };
     // The board of an agile project of the ministry (15 November 2026): no swimlanes at first, and a Sprint board in
-    // Saved for a project that works in sprints, with the work items of the sprint it is in.
+    // Saved for a project that works in sprints, with the work packages of the sprint it is in.
     function boardProject() { return null; }
     function agileBoard() { var q = boardProject(); return !!q && !(/Waterfall|PRINCE2|PM²/.test(q.way || '') && !/Agile/.test(q.way || '')) && !/Simple/.test(q.kind || ''); }
     function runningSprint() { var q = boardProject(); return q && !q.cadence ? ((q.sprints || []).filter(function (x) { return x[3] === 'Running' && x[1]; })[0] || null) : null; }
     if (agileBoard()) MAIN.rows = 'none';
     // New board (11 November 2026): an empty board, no columns yet, to build from scratch.
     var EMPTY = { cards: 'items', cols: '', rows: 'none', filters: {} };
-    var VIEWS = [['main', 'Work items board'], ['sprint', 'Sprint board'], ['projects', 'Projects board'], ['pi', 'Program board'], ['program', 'Program board'], ['portfolio', 'Portfolio board'], ['kanban', 'Portfolio board'], ['blocked', 'Blocked'], ['boards', MIN ? 'Boards inside projects' : 'Boards of your projects']];
+    var VIEWS = [['main', 'Work packages board'], ['sprint', 'Sprint board'], ['projects', 'Projects board'], ['pi', 'Program board'], ['program', 'Program board'], ['portfolio', 'Portfolio board'], ['kanban', 'Portfolio board'], ['blocked', 'Blocked'], ['boards', MIN ? 'Boards inside projects' : 'Boards of your projects']];
     var NONE = '–';
     function teamOf(q) { var c = q; while (c && !/team/i.test(c.kind)) c = c.parent ? project(c.parent) : null; return c ? c.name : NONE; }
-    // Work items outside every release train (11 November 2026): classic projects, teams without a train, portfolio work.
-    function trainOf(q) { var c = q; while (c && !/train/i.test(c.kind)) c = c.parent ? project(c.parent) : null; return c ? c.name : 'Non-Agile work items'; }
+    // Work packages outside every release train (11 November 2026): classic projects, teams without a train, portfolio work.
+    function trainOf(q) { var c = q; while (c && !/train/i.test(c.kind)) c = c.parent ? project(c.parent) : null; return c ? c.name : 'Non-Agile work packages'; }
     function dueGroup(it) {
       var i = iterIndex(it.key), d = String(it.due || '');
       if (!d) return 'No date';
@@ -3169,7 +3169,7 @@
     }
     // The fields of each kind of card: [key, label, value(card), order of values or null, what a drop sets or null].
     // Live boards and scenario boards (11 November 2026). The default boards of the Saved menu are live: what you
-    // change on them changes the work items, so the boards of the projects too. A new or saved board of your own is
+    // change on them changes the work packages, so the boards of the projects too. A new or saved board of your own is
     // a scenario: moves stay on that board, in this browser, to play with plans without touching the work.
     function isLive() { return bp.view === 'boards' || (bp.view === 'main' && !bp.saved && !bp.fresh); }
     function scKey(id) { return KEY + '-scenario-' + (id || (bp.saved ? bp.saved.id : 'new')); }
@@ -3184,7 +3184,7 @@
       var e = el('span', 'flex:none;display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.03em;' + (live ? 'background:#e6f4ea;color:#1e7b34;border:1px solid #b7dfc2' : 'background:#f1f3f5;color:var(--sc-work-muted,#5e6168);border:1px solid #d6d9de'));
       if (live) e.appendChild(el('span', 'width:6px;height:6px;border-radius:50%;background:#2f9e44'));
       e.appendChild(document.createTextNode(text)); e.setAttribute(live ? 'data-live' : 'data-scenario', '');
-      e.title = live ? 'Live: changes here change the work items and the boards of their projects' : 'Scenario: changes stay on this board; the work items do not change';
+      e.title = live ? 'Live: changes here change the work packages and the boards of their projects' : 'Scenario: changes stay on this board; the work packages do not change';
       return e;
     }
     var ITEM_FIELDS = [
@@ -3204,7 +3204,7 @@
       ['due', 'Due', dueGroup, ['Overdue', 'This week', 'Next week', 'Later', 'No date'], null],
       ['epic', 'Epic', function (it) { var p = it.parent && item(it.parent); return p ? p.key + ' ' + p.title : 'No epic'; }, null, null]
     ];
-    // Sprint (15 November 2026, ministry): the sprint a work item is in, as Backlogs puts it; a card dropped in another
+    // Sprint (15 November 2026, ministry): the sprint a work package is in, as Backlogs puts it; a card dropped in another
     // sprint moves there, one dropped in Not in a sprint goes back to its backlog bucket. Only sprints of teams and
     // projects that work in sprints count; a closed sprint takes nothing.
     if (MIN) {
@@ -3228,8 +3228,8 @@
       ['lead', 'Lead', function (q) { return q.lead || NONE; }, null, null]
     ];
     // More to sort and filter projects by (14 November 2026, ministry): the sprint and program increment their next open
-    // work item is in, their release train, their parent, whether they have open risks or issues, and overdue work.
-    // All read from the work items, so they change as the work does; Filter takes the same fields.
+    // work package is in, their release train, their parent, whether they have open risks or issues, and overdue work.
+    // All read from the work packages, so they change as the work does; Filter takes the same fields.
     if (MIN) {
       var openOf = function (q) { return itemsOf(q.id, false).filter(function (it) { return it.column !== 'Done'; }); };
       PROJECT_FIELDS.push(
@@ -3238,7 +3238,7 @@
         ['pi', 'Program increment', function (q) { var order = PIS.map(function (x) { return x[0]; }).concat(['Later']), best = 99; openOf(q).forEach(function (it) { var i = order.indexOf(piOf(it)); if (i !== -1 && i < best) best = i; }); return best === 99 ? 'No PI' : order[best]; }, PIS.map(function (x) { return x[0]; }).concat(['Later', 'No PI']), null],
         // Team (15 November 2026): which team a project is, or is in, so the board shows the teams against their sprints
         ['team', 'Scrum team', function (q) { var t = teamOf(q); return t === NONE ? q.name : t; }, null, null],
-        ['train', 'Release train', function (q) { var t = trainOf(q); return t === 'Non-Agile work items' ? 'Not in a release train' : t; }, null, null],
+        ['train', 'Release train', function (q) { var t = trainOf(q); return t === 'Non-Agile work packages' ? 'Not in a release train' : t; }, null, null],
         ['parent', 'Parent', function (q) { var c = q.parent && project(q.parent); return c ? c.name : 'No parent'; }, null, null],
         ['risks', 'Risks and issues', function (q) { var n = openOf(q).filter(function (it) { return it.type === 'Risk' || it.type === 'Issue'; }).length; return n ? 'Open risks or issues' : 'No open risks or issues'; }, ['Open risks or issues', 'No open risks or issues'], null],
         ['late', 'Overdue work', function (q) { return openOf(q).some(function (it) { return dueGroup(it) === 'Overdue'; }) ? 'Overdue work' : 'Nothing overdue'; }, ['Overdue work', 'Nothing overdue'], null]
@@ -3246,7 +3246,7 @@
     }
     function fields(cfg) { return cfg.cards === 'projects' ? PROJECT_FIELDS : ITEM_FIELDS; }
     function field(cfg, key) { return fields(cfg).filter(function (f) { return f[0] === key; })[0] || fields(cfg)[0]; }
-    // Sharing (11 November 2026): a person sees the work items of projects they lead, with everything under them, and of
+    // Sharing (11 November 2026): a person sees the work packages of projects they lead, with everything under them, and of
     // projects where they have work. On a board shared with them the rest shows grey, with only type and status.
     var ACCESS = {};
     function access(name) {
@@ -3292,7 +3292,7 @@
       top.appendChild(el('span', 'font-weight:700;text-transform:uppercase;letter-spacing:.02em', q.kind)); top.appendChild(el('span', '', '#' + q.id));
       a.appendChild(top); a.appendChild(el('strong', 'font-size:14px;line-height:1.3;font-weight:600', q.name));
       var n = itemsOf(q.id, true).length;
-      a.appendChild(el('span', 'font-size:12px;color:var(--sc-work-muted,#5e6168)', [wayOf(q), q.lead, n + (n === 1 ? ' work item' : ' work items')].filter(Boolean).join(' · ')));
+      a.appendChild(el('span', 'font-size:12px;color:var(--sc-work-muted,#5e6168)', [wayOf(q), q.lead, n + (n === 1 ? ' work package' : ' work packages')].filter(Boolean).join(' · ')));
       return a;
     }
     // The board: a head per column, then a row of columns per value of Rows.
@@ -3307,7 +3307,7 @@
       return f(start, start.getMonth() !== end.getMonth()) + ' – ' + f(end, true);
     }
     function drawBuilt(host, cfg) {
-      // the ministry calls the last status column Closed, as Work items does (14 November 2026); the value stays Done
+      // the ministry calls the last status column Closed, as Work packages does (14 November 2026); the value stays Done
       function colName(c) { return MIN && cfg.cols === 'status' && c === 'Done' ? 'Closed' : c; }
       host.innerHTML = '';
       if (bp.as && cfg.cards !== 'projects') {
@@ -3321,7 +3321,7 @@
       if (!cfg.cols) {
         var e0 = el('div', 'display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 24px;text-align:center;background:#ffffff;border:2px dashed #d6d9de;border-radius:var(--sc-radius-lg, 10px)');
         e0.appendChild(el('strong', 'font-size:18px', 'A new, empty board'));
-        e0.appendChild(el('span', 'max-width:560px;color:var(--sc-work-muted,#5e6168);font-size:14px;line-height:1.5', 'Choose what the cards are, what the Columns are and, if you like, the Rows. Narrow it down with Filter. A program board, for example: Cards work items, Filter type Feature, Columns Iteration, Rows Team.'));
+        e0.appendChild(el('span', 'max-width:560px;color:var(--sc-work-muted,#5e6168);font-size:14px;line-height:1.5', 'Choose what the cards are, what the Columns are and, if you like, the Rows. Narrow it down with Filter. A program board, for example: Cards work packages, Filter type Feature, Columns Iteration, Rows Team.'));
         var row = el('div', 'display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px');
         fields(cfg).slice(0, 8).forEach(function (f) { var b = el('button', SECOND, 'Columns by ' + f[1].toLowerCase()); b.type = 'button'; b.addEventListener('click', function () { cfg.cols = f[0]; show(); }); row.appendChild(b); });
         e0.appendChild(row); host.appendChild(e0); return;
@@ -3395,7 +3395,7 @@
           inRow.filter(function (x) { return cf[2](x) === c; }).forEach(function (x) {
             if (x.locked) {
               var lc = el('div', "display:flex;flex-direction:column;gap:2px;padding:6px 8px 6px 10px;border-radius:var(--sc-radius, 8px);background:#f1f3f5;border:1px solid var(--sc-work-line,#e4e6ea);color:var(--sc-work-muted,#5e6168)");
-              lc.title = 'A work item in a project ' + bp.as + ' may not see'; lc.setAttribute('data-locked', '');
+              lc.title = 'A work package in a project ' + bp.as + ' may not see'; lc.setAttribute('data-locked', '');
               lc.appendChild(el('span', 'font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.02em', x.type || ''));
               lc.appendChild(el('span', 'font-size:14px;font-style:italic', 'No access'));
               zone.appendChild(lc); return;
@@ -3629,7 +3629,7 @@
       if (bp.view === 'mine') return 'All boards';
       if (bp.view !== 'main') return (views().filter(function (v) { return v[0] === bp.view; })[0] || [0, ''])[1];
       if (bp.preset) return (VIEWS.filter(function (v) { return v[0] === bp.preset; })[0] || [0, ''])[1];
-      return bp.saved ? bp.saved.name : bp.fresh ? 'New board' : 'Work items board';
+      return bp.saved ? bp.saved.name : bp.fresh ? 'New board' : 'Work packages board';
     }
     function offCount() { var f = bp.cfg.filters || {}; return Object.keys(f).filter(function (k) { return f[k].length; }).length; }
     function controls() {
@@ -3670,12 +3670,12 @@
         ao.setAttribute('data-all-boards', '');
         ao.appendChild(el('span', 'flex:none;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#eceef1;color:var(--sc-work-text,#3d4047);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center', String(allKept.length)));
       }
-      // A scenario can start over: its moves go, the work items were never touched.
+      // A scenario can start over: its moves go, the work packages were never touched.
       if (!isLive() && Object.keys(scenario()).length) { heading(bm.menu, 'This scenario'); option(bm.menu, 'Undo the moves on this board', false, function () { try { localStorage.removeItem(scKey()); } catch (e) {} show(); }); }
       // A choice in Cards, Columns, Rows or Filter on the list of project boards opens the board itself.
       if (!host.__toBoard) host.__toBoard = true, host.addEventListener('click', function (e) { var m = e.target.closest && e.target.closest('[role="menu"]'); if (m && !m.hasAttribute('data-saved-menu') && bp.view !== 'main') bp.view = 'main'; }, true);
       var cfg = bp.cfg;
-      // No Cards menu (12 November 2026): the board says what its cards are; the Projects board has projects, the rest work items.
+      // No Cards menu (12 November 2026): the board says what its cards are; the Projects board has projects, the rest work packages.
       var cm = menuBtn('Columns:', cfg.cols ? field(cfg, cfg.cols)[1] : 'choose'); host.appendChild(cm.wrap);
       fields(cfg).forEach(function (f) { option(cm.menu, f[1], cfg.cols === f[0], function () { cfg.cols = f[0]; show(); }); });
       if (cfg.cols) hiddenList(cm.menu, cfg, cfg.cols, 'Hidden columns');
@@ -3714,7 +3714,7 @@
           teamGroups = {}; var gOrder = [];
           vals.forEach(function (v) {
             var q = NAMES[v] !== undefined ? project(NAMES[v]) : null, g = q ? trainOf(q) : 'Other work';
-            if (g === 'Non-Agile work items') g = 'Not in a release train';
+            if (g === 'Non-Agile work packages') g = 'Not in a release train';
             if (!teamGroups[g]) { teamGroups[g] = []; gOrder.push(g); } teamGroups[g].push(v);
           });
           gOrder.sort(function (x, y) { var r = function (g) { return g === 'Other work' ? 2 : g === 'Not in a release train' ? 1 : 0; }; return r(x) - r(y); });
@@ -3816,7 +3816,7 @@
         a.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#5e6168" aria-hidden="true" style="flex:none"><path d="M4 5V18H21V5H4M14 7V16H11V7H14M6 7H9V16H6V7M19 16H16V7H19V16Z"></path></svg>';
         a.appendChild(document.createTextNode(b.name)); if (b.fav) a.appendChild(el('span', 'color:#e8a33d', '★'));
         n.appendChild(a); tr.appendChild(n);
-        [cfg.cards === 'projects' ? 'Projects' : 'Work items', cfg.cols ? field(cfg, cfg.cols)[1] : 'None yet', cfg.rows === 'none' ? 'None' : field(cfg, cfg.rows)[1], nf ? nf + (nf === 1 ? ' field' : ' fields') : 'None', b.shared ? 'Everyone in these projects' : 'Only me'].forEach(function (v) { tr.appendChild(el('td', 'padding:12px 16px;white-space:nowrap;color:var(--sc-work-text,#3d4047)', v)); });
+        [cfg.cards === 'projects' ? 'Projects' : 'Work packages', cfg.cols ? field(cfg, cfg.cols)[1] : 'None yet', cfg.rows === 'none' ? 'None' : field(cfg, cfg.rows)[1], nf ? nf + (nf === 1 ? ' field' : ' fields') : 'None', b.shared ? 'Everyone in these projects' : 'Only me'].forEach(function (v) { tr.appendChild(el('td', 'padding:12px 16px;white-space:nowrap;color:var(--sc-work-text,#3d4047)', v)); });
         var k = el('td', 'padding:12px 16px;white-space:nowrap'); k.appendChild(pill(live ? 'Live' : 'Scenario', live)); tr.appendChild(k);
         tr.appendChild(el('td', 'padding:12px 16px;white-space:nowrap;color:var(--sc-work-muted,#5e6168)', moves ? moves + (moves === 1 ? ' card moved' : ' cards moved') : 'No moves'));
         tr.addEventListener('click', function (e) { e.preventDefault(); openSaved(b); });
@@ -3853,7 +3853,7 @@
     function openSaved(b) { bp.view = 'main'; bp.saved = b; bp.fresh = false; bp.preset = null; bp.as = null; bp.cfg = norm(b); show(); }
     function describe(cfg) {
       var n = Object.keys(cfg.filters || {}).length;
-      return (cfg.cards === 'projects' ? 'Projects' : 'Work items') + (cfg.cols ? ', columns by ' + field(cfg, cfg.cols)[1].toLowerCase() : ', no columns yet') + (cfg.rows === 'none' ? '' : ', a row per ' + field(cfg, cfg.rows)[1].toLowerCase()) + (n ? ', filtered on ' + n + (n === 1 ? ' field' : ' fields') : '') + '.';
+      return (cfg.cards === 'projects' ? 'Projects' : 'Work packages') + (cfg.cols ? ', columns by ' + field(cfg, cfg.cols)[1].toLowerCase() : ', no columns yet') + (cfg.rows === 'none' ? '' : ', a row per ' + field(cfg, cfg.rows)[1].toLowerCase()) + (n ? ', filtered on ' + n + (n === 1 ? ' field' : ' fields') : '') + '.';
     }
     // Save board: a name, who sees it and a star; on a saved board, save the change, keep a new board or delete it.
     function saveDialog() {
@@ -4021,7 +4021,7 @@
         pp.appendChild(list);
         var note = el('div', 'display:flex;gap:8px;padding:10px 12px;border-radius:8px;background:#f8f9fa;font-size:13px;color:var(--sc-work-muted,#5e6168)');
         var ni = el('span', 'flex:none;display:inline-flex;margin-top:1px;color:var(--sc-work-field,#828a95)'); ni.innerHTML = shi('lock', 14); note.appendChild(ni);
-        note.appendChild(el('span', '', 'People see the work items they may see. Cards in projects, portfolios or teams they are not in show grey, with only their type and status.'));
+        note.appendChild(el('span', '', 'People see the work packages they may see. Cards in projects, portfolios or teams they are not in show grey, with only their type and status.'));
         pp.appendChild(note);
         if (!sb) pp.appendChild(meta('A default board is live and everyone has it; sharing sends it to them as it is now, with its columns, rows and filter.'));
         if (sb) { var gen = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:12px'); gen.appendChild(el('span', 'font-weight:700', 'Also shown to'));
@@ -4038,7 +4038,7 @@
       if (sb) {
         sb.link = sb.link || 'off';
         var modes = el('div', 'display:flex;flex-direction:column;gap:8px');
-        [['off', 'No link', 'Only the people above open the board.', 'lock'], ['flat', 'Flat page', 'Anyone with the link sees the board as you see it, read only, without an account.', 'globe'], ['members', 'Contributors', 'Anyone with an account who opens the link may view and edit the board, with the work items they may see.', 'edit']].forEach(function (m) {
+        [['off', 'No link', 'Only the people above open the board.', 'lock'], ['flat', 'Flat page', 'Anyone with the link sees the board as you see it, read only, without an account.', 'globe'], ['members', 'Contributors', 'Anyone with an account who opens the link may view and edit the board, with the work packages they may see.', 'edit']].forEach(function (m) {
           var on = sb.link === m[0];
           var l = el('label', 'display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid ' + (on ? '#3669a5' : '#e4e6ea') + ';border-radius:10px;background:' + (on ? '#f3f7fc' : '#ffffff') + ';cursor:pointer');
           var ic = el('span', 'flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:' + (on ? '#3669a5' : '#f1f3f5') + ';color:' + (on ? '#ffffff' : '#3d4047')); ic.innerHTML = shi(m[3]);
@@ -4679,11 +4679,11 @@
     });
   }
 
-  // A simple project only holds work items (10 November 2026): its menu keeps Overview, Work items, Boards, Members and
+  // A simple project only holds work packages (10 November 2026): its menu keeps Overview, Work packages, Boards, Members and
   // Project settings, and a section left empty goes too.
   function simpleMenu() {
     var p = project(here()); if (!p || p.kind !== 'Simple project') return;
-    var keep = /^(Overview|Work items|Boards|Members|Project settings)\b/;
+    var keep = /^(Overview|Work packages|Boards|Members|Project settings)\b/;
     Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] a'), function (a) {
       if (a.closest('.op-proj-switch') || a.closest('#op-proj-menu')) return;
       var t = (a.textContent || '').trim(); if (t && !keep.test(t)) (a.closest('li') || a).style.display = 'none';
@@ -4707,7 +4707,7 @@
     document.head.appendChild(classic);
     // The menus of the header (all apps, account, favourites) open over the project menu, which stays in view at z-index 50 (12 November 2026).
     classic.textContent += '.op-hd-menu,[role="menu"][aria-label="Account menu"],.op-hd-fav{z-index:70!important}div:has(+ .op-hd-menu),div:has(+ [role="menu"][aria-label="Account menu"]){z-index:71!important}';
-    // The top bar is 52 px (13 November 2026, ADR 0039); the work item panes open under it.
+    // The top bar is 52 px (13 November 2026, ADR 0039); the work package panes open under it.
     classic.textContent += 'html body header[data-sc-header="app"]{min-height:52px!important;height:52px!important}#op-wi-pane,#op-mt-pane{top:52px!important}';
     // The project menu stays in view while the page scrolls (12 November 2026, ADR 0039): it is as high as the window,
     // scrolls on its own when it holds more, and keeps Members and Project settings at its foot.
@@ -5038,7 +5038,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   })();
 
-  // Work items: grouped by project, portfolio, phase, type, status, department or not at all (12 November 2026, ADR
+  // Work packages: grouped by project, portfolio, phase, type, status, department or not at all (12 November 2026, ADR
   // 0039). A "Grouped by" choice at the top of the Filter regroups the rows of the list under grey bars; the pressed
   // choice clicked again leaves one long list. Project is the page's own grouping. What can be chosen follows the
   // facets the rows carry: on the ministry Portfolio is its one portfolio and the phase is a choice of its own; on EC
@@ -5058,7 +5058,7 @@
       ic.style.verticalAlign = 'middle'; ic.style.marginRight = '8px'; ic.style.display = 'inline-flex';
       el.parentNode.insertBefore(ic, el);
     }
-    // The name in a group bar stands a little left of the work items under it, so the list reads as a hierarchy
+    // The name in a group bar stands a little left of the work packages under it, so the list reads as a hierarchy
     // (12 November 2026): the ID keeps its column; the name and what follows move 40 px to the left.
     function spanLeft(tr) {
       if (tr.__left || tr.cells.length < 2 || tr.hasAttribute('data-tree')) return; tr.__left = true; // a project tree keeps its own indent
@@ -5113,7 +5113,7 @@
         var td2 = document.createElement('td'); td2.colSpan = cols - 1; td2.style.cssText = 'padding: 8px 20px 8px 10px; font-size: 14px';
         td2.innerHTML = '<span style="color: var(--sc-work-muted,#5e6168)"></span> <strong style="color: var(--sc-work-ink,#1b1c1d)"></strong> <span style="color: var(--sc-work-muted,#5e6168)"></span>';
         /* no kind word before the value (14 November 2026): shifted left it hid under the ID column, leaving only its last letter */
-        td2.children[0].style.display = 'none'; td2.children[1].textContent = label; td2.children[2].textContent = '· ' + count + (count === 1 ? ' work item' : ' work items');
+        td2.children[0].style.display = 'none'; td2.children[1].textContent = label; td2.children[2].textContent = '· ' + count + (count === 1 ? ' work package' : ' work packages');
         if (kind === 'Portfolio' || kind === 'Project') iconBefore(td2.children[1], label, kind);
         tr.appendChild(td1); tr.appendChild(td2); return tr; /* not shifted left: the ID column would cover the start of the name */
       }
@@ -5339,7 +5339,7 @@
   // and the actions of each outcome. A step opens its settings on the right, where its title, its line and every field
   // can be changed, and where it can be deleted. A + on the canvas adds a step from the palette, by a click or by dragging
   // a step of the palette onto it. On, Draft and Off switch a workflow; New workflow starts one; Test run runs it on a
-  // real work item, step by step, with the outcome you pick for an approval. Save keeps everything in this browser.
+  // real work package, step by step, with the outcome you pick for an approval. Save keeps everything in this browser.
   var WF_KEY = KEY + '-workflows';
   var WF_ICON = { bolt: 'M13 2 3 14h9l-1 8 10-12h-9z', filter: 'M22 3H2l8 9.46V19l4 2v-8.54z', check: 'M9 11l3 3 8-8M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
     edit: 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z', bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0', plus: 'M12 5v14M5 12h14', news: 'M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z',
@@ -5348,8 +5348,8 @@
   var WF_STATE = { On: ['#e7f3ea', '#1e6b2a'], Draft: ['#f0f1f3', '#3d4047'], Off: ['#fcedec', '#a30000'] };
   // the steps of the palette: [name, kind, icon, line, fields]
   var WF_PAL = [
-    ['Status changed', 'trigger', 'bolt', 'A work item moves to a status', [['When', 'A work item changes status'], ['Type', 'Any'], ['New status', 'In review']]],
-    ['Date reached', 'trigger', 'bolt', 'A date of a work item is near', [['When', 'A date is reached'], ['Date', 'Due date'], ['Before', '5 working days']]],
+    ['Status changed', 'trigger', 'bolt', 'A work package moves to a status', [['When', 'A work package changes status'], ['Type', 'Any'], ['New status', 'In review']]],
+    ['Date reached', 'trigger', 'bolt', 'A date of a work package is near', [['When', 'A date is reached'], ['Date', 'Due date'], ['Before', '5 working days']]],
     ['Project created', 'trigger', 'bolt', 'A project or team is created', [['When', 'A project is created'], ['Under', MIN ? 'Digital Sovereignty' : EC ? 'Digital Commission' : 'All projects']]],
     ['Budget passes a limit', 'trigger', 'bolt', 'The forecast passes the budget', [['When', 'The forecast of a project changes'], ['Limit', '100 % of the budget for 2026']]],
     ['Sprint or PI ends', 'trigger', 'bolt', 'The last day of a sprint or PI', [['When', 'A sprint or PI ends'], ['Of', 'Any team or train']]],
@@ -5359,10 +5359,10 @@
     ['Field equals', 'condition', 'filter', 'Only when a field has a value', [['Field', 'Priority'], ['Equals', 'High']]],
     ['Ask for approval', 'approval', 'check', 'One person approves', [['Ask', 'The project manager'], ['Decide within', '5 working days'], ['Outcomes', 'Approved, Rejected']]],
     ['Ask a group', 'approval', 'check', 'A board or group approves', [['Ask', 'The portfolio board'], ['Decide within', '10 working days'], ['Outcomes', 'Approved, Rejected']]],
-    ['Set a field', 'action', 'edit', 'Change a field of the work item', [['Set field', 'Status'], ['To', 'In review']]],
-    ['Create a work item', 'action', 'plus', 'A new work item for someone', [['Type', 'Task'], ['Assignee', 'The project manager'], ['Due', '5 working days']]],
+    ['Set a field', 'action', 'edit', 'Change a field of the work package', [['Set field', 'Status'], ['To', 'In review']]],
+    ['Create a work package', 'action', 'plus', 'A new work package for someone', [['Type', 'Task'], ['Assignee', 'The project manager'], ['Due', '5 working days']]],
     ['Notify', 'action', 'bell', 'A notification in the app and by mail', [['To', 'The assignee'], ['By', 'In the app and by mail']]],
-    ['Post news', 'action', 'news', 'News of the project', [['Project', 'The project of the work item'], ['Title', '{id} changed']]],
+    ['Post news', 'action', 'news', 'News of the project', [['Project', 'The project of the work package'], ['Title', '{id} changed']]],
     ['Create a Nextcloud folder', 'action', 'folder', 'A managed folder in Nextcloud', [['Folder', 'The project folder'], ['Shared with', 'The project members']]],
     ['Message in Element', 'action', 'chat', 'A message in a room', [['Channel', 'The project channel'], ['Message', '{id}: {title}']]],
     ['Wait', 'action', 'clock', 'Wait before the next step', [['For', '2 working days']]]
@@ -5371,24 +5371,24 @@
   // [id, name, meta, state, scope (gated, all or project ids), runs, last run, chain, branches, settings]
   function wfDefaults() {
     var S = function (k, kind, icon, t, x) { return [k, kind, icon, t, x]; };
-    // the Commission's own workflows (20 November 2026, ADR 0039), on its work items, wherever its editor opens
+    // the Commission's own workflows (20 November 2026, ADR 0039), on its work packages, wherever its editor opens
     if (EC && !MIN) {
       var TEAMS = [11, 201, 202, 203, 211, 212, 213, 214, 215, 216, 221, 222, 223, 224, 225, 226, 227, 228, 231, 232, 233, 234, 235];
       return [
         { id: 'W-1', name: 'Phase gate approval for PM² projects', meta: 'Projects with phases and gates', state: 'On', scope: 'gated', runs: 4, last: 'Tue 10 Nov',
           chain: [S('trigger', 'trigger', 'bolt', 'Gate is ready for a decision', 'A gate milestone moves to Ready for decision'), S('cond', 'condition', 'filter', 'Way of working has phases', 'PM², PM²-Agile or PRINCE2'), S('approve', 'approval', 'check', 'The steering committee approves', 'Or the IT board for a portfolio, within 5 working days')],
           branches: [['Approved', 'ok', [S('next', 'action', 'edit', 'Start the next phase', 'Set Phase to the next one, close the gate'), S('post', 'action', 'news', 'Post project news', 'Gate passed, with the decision log')]], ['Rejected', 'no', [S('task', 'action', 'plus', 'Task for the project manager', 'Rework the phase-exit review, due in 10 days'), S('notify', 'action', 'bell', 'Notify the project owner', 'With the reason of the committee')]]],
-          set: { trigger: [['When', 'A work item changes status'], ['Type', 'Gate'], ['New status', 'Ready for decision'], ['In', 'All projects with gates']], cond: [['Field', 'Project attribute Way of working'], ['Is one of', 'PM², PM²-Agile, PRINCE2'], ['Otherwise', 'Stop, nothing happens']], approve: [['Ask', 'The project steering committee, or the IT board for a portfolio'], ['Also inform', 'Henrik Lund, portfolio office'], ['Decide within', '5 working days, then remind daily'], ['Shows', 'The gate, the phase-exit review and the decision log'], ['Outcomes', 'Approved, Rejected']], next: [['Set field', 'Phase'], ['To', 'The next phase of the project'], ['And', 'Close the gate work item']], post: [['Project', 'The project of the gate'], ['Title', '{title}: passed'], ['Text', 'Decision and conditions from the log']], task: [['Type', 'Task'], ['Assignee', 'Project manager of the project'], ['Due', '10 working days after the decision']], notify: [['To', 'The project owner'], ['Message', '{title}: rejected, {reason}']] } },
+          set: { trigger: [['When', 'A work package changes status'], ['Type', 'Gate'], ['New status', 'Ready for decision'], ['In', 'All projects with gates']], cond: [['Field', 'Project attribute Way of working'], ['Is one of', 'PM², PM²-Agile, PRINCE2'], ['Otherwise', 'Stop, nothing happens']], approve: [['Ask', 'The project steering committee, or the IT board for a portfolio'], ['Also inform', 'Henrik Lund, portfolio office'], ['Decide within', '5 working days, then remind daily'], ['Shows', 'The gate, the phase-exit review and the decision log'], ['Outcomes', 'Approved, Rejected']], next: [['Set field', 'Phase'], ['To', 'The next phase of the project'], ['And', 'Close the gate work package']], post: [['Project', 'The project of the gate'], ['Title', '{title}: passed'], ['Text', 'Decision and conditions from the log']], task: [['Type', 'Task'], ['Assignee', 'Project manager of the project'], ['Due', '10 working days after the decision']], notify: [['To', 'The project owner'], ['Message', '{title}: rejected, {reason}']] } },
         { id: 'W-2', name: 'Change request to the IT board', meta: 'Above € 1m to the IT board', state: 'On', scope: 'all', runs: 6, last: 'Thu 12 Nov',
-          chain: [S('trigger', 'trigger', 'bolt', 'Change request is submitted', 'A work item of type Change request moves to Waiting'), S('cond', 'condition', 'filter', 'Cost above € 1m', 'Otherwise the project steering committee'), S('approve', 'approval', 'check', 'The IT board decides', 'At its next meeting, within 10 working days')],
+          chain: [S('trigger', 'trigger', 'bolt', 'Change request is submitted', 'A work package of type Change request moves to Waiting'), S('cond', 'condition', 'filter', 'Cost above € 1m', 'Otherwise the project steering committee'), S('approve', 'approval', 'check', 'The IT board decides', 'At its next meeting, within 10 working days')],
           branches: [['Approved', 'ok', [S('plan', 'action', 'edit', 'Plan the change', 'Set status to Approved, add it to the plan'), S('post', 'action', 'news', 'Post project news', 'The change and what it costs')]], ['Rejected', 'no', [S('notify', 'action', 'bell', 'Notify the requester', 'In the app and by mail, with the reason')]]],
-          set: { trigger: [['When', 'A work item changes status'], ['Type', 'Change request'], ['New status', 'Waiting']], cond: [['Field', 'Cost impact'], ['Greater than', '€ 1,000,000'], ['Otherwise', 'Ask the project steering committee']], approve: [['Ask', 'The IT board'], ['Also inform', 'The owner of the portfolio'], ['Decide within', '10 working days'], ['Outcomes', 'Approved, Rejected']], plan: [['Set field', 'Status'], ['To', 'Approved'], ['And', 'Add it to the plan of the project']], post: [['Project', 'The project of the change'], ['Title', 'Change {id} approved']], notify: [['To', 'The requester'], ['Message', 'Change {id} rejected: {reason}']] } },
+          set: { trigger: [['When', 'A work package changes status'], ['Type', 'Change request'], ['New status', 'Waiting']], cond: [['Field', 'Cost impact'], ['Greater than', '€ 1,000,000'], ['Otherwise', 'Ask the project steering committee']], approve: [['Ask', 'The IT board'], ['Also inform', 'The owner of the portfolio'], ['Decide within', '10 working days'], ['Outcomes', 'Approved, Rejected']], plan: [['Set field', 'Status'], ['To', 'Approved'], ['And', 'Add it to the plan of the project']], post: [['Project', 'The project of the change'], ['Title', 'Change {id} approved']], notify: [['To', 'The requester'], ['Message', 'Change {id} rejected: {reason}']] } },
         { id: 'W-3', name: 'Sprint change in the Digital Commission', meta: 'Teams of the three release trains', state: 'On', scope: TEAMS, runs: 6, last: 'Thu 12 Nov',
-          chain: [S('trigger', 'trigger', 'bolt', 'Sprint change is asked', 'A work item of type Sprint change moves to Waiting'), S('approve', 'approval', 'check', 'The release train engineer approves', 'With the product owner, within 2 working days')],
+          chain: [S('trigger', 'trigger', 'bolt', 'Sprint change is asked', 'A work package of type Sprint change moves to Waiting'), S('approve', 'approval', 'check', 'The release train engineer approves', 'With the product owner, within 2 working days')],
           branches: [['Approved', 'ok', [S('dates', 'action', 'edit', 'Move the sprint dates', 'Set the new start or end of the sprint'), S('sync', 'action', 'bell', 'Notify the train', 'Put it on the agenda of the ART sync')]], ['Rejected', 'no', [S('keep', 'action', 'bell', 'Notify the team', 'The sprint keeps its dates')]]],
-          set: { trigger: [['When', 'A work item changes status'], ['Type', 'Sprint change'], ['New status', 'Waiting']], approve: [['Ask', 'The release train engineer of the train'], ['Also ask', 'The product owner of the team'], ['Decide within', '2 working days'], ['Outcomes', 'Approved, Rejected']], dates: [['Set field', 'Sprint dates'], ['To', 'As asked in the sprint change']], sync: [['To', 'The ART sync of the train'], ['Message', '{id} {title}: approved']], keep: [['To', 'The team'], ['Message', '{id} {title}: rejected, {reason}']] } },
+          set: { trigger: [['When', 'A work package changes status'], ['Type', 'Sprint change'], ['New status', 'Waiting']], approve: [['Ask', 'The release train engineer of the train'], ['Also ask', 'The product owner of the team'], ['Decide within', '2 working days'], ['Outcomes', 'Approved, Rejected']], dates: [['Set field', 'Sprint dates'], ['To', 'As asked in the sprint change']], sync: [['To', 'The ART sync of the train'], ['Message', '{id} {title}: approved']], keep: [['To', 'The team'], ['Message', '{id} {title}: rejected, {reason}']] } },
         { id: 'W-4', name: 'Dependency not agreed two weeks before it is needed', meta: 'Dependencies between trains and projects', state: 'On', scope: 'all', runs: 3, last: 'Mon 9 Nov',
-          chain: [S('trigger', 'trigger', 'bolt', 'Dependency is needed in 10 working days', 'A work item of type Dependency, its date minus 10 working days'), S('cond', 'condition', 'filter', 'Not agreed yet', 'Status is not Agreed or Done'), S('task', 'action', 'plus', 'Put it on the ART sync agenda', 'A task for the release train engineer'), S('notify', 'action', 'bell', 'Notify the owner', 'In the app and by mail')],
+          chain: [S('trigger', 'trigger', 'bolt', 'Dependency is needed in 10 working days', 'A work package of type Dependency, its date minus 10 working days'), S('cond', 'condition', 'filter', 'Not agreed yet', 'Status is not Agreed or Done'), S('task', 'action', 'plus', 'Put it on the ART sync agenda', 'A task for the release train engineer'), S('notify', 'action', 'bell', 'Notify the owner', 'In the app and by mail')],
           branches: [],
           set: { trigger: [['When', 'A date is reached'], ['Type', 'Dependency'], ['Date', 'Needed by'], ['Before', '10 working days']], cond: [['Field', 'Status'], ['Is not', 'Agreed, Done'], ['Otherwise', 'Stop, nothing happens']], task: [['Type', 'Task'], ['Assignee', 'The release train engineer'], ['Due', '2 working days']], notify: [['To', 'The owner of the dependency'], ['Message', '{id} {title} is needed on {due} and not agreed']] } },
         { id: 'W-5', name: 'Go or no-go for a release', meta: 'Releases of the trains and PM² projects', state: 'On', scope: [211, 212, 214, 215, 221, 232, 313, 330], runs: 2, last: 'Tue 10 Nov',
@@ -5399,25 +5399,25 @@
           chain: [S('trigger', 'trigger', 'bolt', 'Forecast passes the budget', 'The forecast of a portfolio changes'), S('approve', 'approval', 'check', 'The portfolio office reviews', 'Henrik Lund, within 5 working days')],
           branches: [['Accepted', 'ok', [S('move', 'action', 'plus', 'Ask for a transfer', 'A request to move budget between portfolios')]], ['Not accepted', 'no', [S('task', 'action', 'plus', 'Task for the portfolio manager', 'Bring the forecast back under the budget')]]],
           set: { trigger: [['When', 'The forecast of a portfolio changes'], ['Limit', '100 % of the budget for 2026']], approve: [['Ask', 'Henrik Lund, portfolio office'], ['Decide within', '5 working days'], ['Outcomes', 'Accepted, Not accepted']], move: [['Type', 'Request'], ['Assignee', 'The portfolio manager'], ['Due', '10 working days']], task: [['Type', 'Task'], ['Assignee', 'The portfolio manager'], ['Due', '10 working days']] } },
-        { id: 'W-7', name: 'Reminder for overdue work items', meta: 'All projects, daily at 08:00', state: 'Off', scope: 'all', runs: 0, last: '',
-          chain: [S('trigger', 'trigger', 'bolt', 'Every working day at 08:00', 'A schedule'), S('cond', 'condition', 'filter', 'Work item is overdue', 'Due date before today, not closed'), S('notify', 'action', 'bell', 'Notify the assignee', 'In the app and by mail')],
+        { id: 'W-7', name: 'Reminder for overdue work packages', meta: 'All projects, daily at 08:00', state: 'Off', scope: 'all', runs: 0, last: '',
+          chain: [S('trigger', 'trigger', 'bolt', 'Every working day at 08:00', 'A schedule'), S('cond', 'condition', 'filter', 'Work package is overdue', 'Due date before today, not closed'), S('notify', 'action', 'bell', 'Notify the assignee', 'In the app and by mail')],
           branches: [],
           set: { trigger: [['When', 'A schedule'], ['At', '08:00, Monday to Friday']], cond: [['Field', 'Due date'], ['Is before', 'Today'], ['And', 'Status is not closed']], notify: [['To', 'The assignee'], ['By', 'In the app and by mail']] } }
       ];
     }
     return [
       { id: 'W-1', name: 'Gate approval for projects and phases', meta: 'Projects and phases with gates', state: 'On', scope: 'gated', runs: 9, last: 'Tue 10 Nov',
-        chain: [S('trigger', 'trigger', 'bolt', 'Gate is ready for a decision', 'A work item of type Gate moves to Ready for decision'), S('cond', 'condition', 'filter', 'Way of working has phases', 'Waterfall, PM², PM²-Agile, PRINCE2 or Agifall'), S('approve', 'approval', 'check', 'The board approves', 'ART sync, or the portfolio board for a phase, within 5 working days')],
+        chain: [S('trigger', 'trigger', 'bolt', 'Gate is ready for a decision', 'A work package of type Gate moves to Ready for decision'), S('cond', 'condition', 'filter', 'Way of working has phases', 'Waterfall, PM², PM²-Agile, PRINCE2 or Agifall'), S('approve', 'approval', 'check', 'The board approves', 'ART sync, or the portfolio board for a phase, within 5 working days')],
         branches: [['Approved', 'ok', [S('next', 'action', 'edit', 'Start the next phase', 'Set Phase to the next one, close the gate'), S('post', 'action', 'news', 'Post project news', 'Gate passed, with the decision log')]], ['Rejected', 'no', [S('task', 'action', 'plus', 'Task for the project manager', 'Rework the gate documents, due in 10 days'), S('notify', 'action', 'bell', 'Notify in Element', 'Message the project channel with the reason')]]],
-        set: { trigger: [['When', 'A work item changes status'], ['Type', 'Gate'], ['New status', 'Ready for decision'], ['In', 'All projects with gates']], cond: [['Field', 'Project attribute Way of working'], ['Is one of', 'Waterfall, PM², PM²-Agile, PRINCE2, Agifall'], ['Otherwise', 'Stop, nothing happens']], approve: [['Ask', 'ART sync, or the portfolio board for a phase gate'], ['Also inform', 'Sophia Kovač, the project manager'], ['Decide within', '5 working days, then remind daily'], ['Shows', 'The gate, its documents and the decision log'], ['Outcomes', 'Approved, Rejected']], next: [['Set field', 'Phase'], ['To', 'The next phase of the project'], ['And', 'Close the gate work item']], post: [['Project', 'The project of the gate'], ['Title', '{title}: passed'], ['Text', 'Decision and conditions from the log']], task: [['Type', 'Task'], ['Assignee', 'Project manager of the project'], ['Due', '10 working days after the decision']], notify: [['Channel', 'The project channel'], ['Message', '{title}: rejected, {reason}']] } },
+        set: { trigger: [['When', 'A work package changes status'], ['Type', 'Gate'], ['New status', 'Ready for decision'], ['In', 'All projects with gates']], cond: [['Field', 'Project attribute Way of working'], ['Is one of', 'Waterfall, PM², PM²-Agile, PRINCE2, Agifall'], ['Otherwise', 'Stop, nothing happens']], approve: [['Ask', 'ART sync, or the portfolio board for a phase gate'], ['Also inform', 'Sophia Kovač, the project manager'], ['Decide within', '5 working days, then remind daily'], ['Shows', 'The gate, its documents and the decision log'], ['Outcomes', 'Approved, Rejected']], next: [['Set field', 'Phase'], ['To', 'The next phase of the project'], ['And', 'Close the gate work package']], post: [['Project', 'The project of the gate'], ['Title', '{title}: passed'], ['Text', 'Decision and conditions from the log']], task: [['Type', 'Task'], ['Assignee', 'Project manager of the project'], ['Due', '10 working days after the decision']], notify: [['Channel', 'The project channel'], ['Message', '{title}: rejected, {reason}']] } },
       { id: 'W-2', name: 'Change request to the program or portfolio board', meta: 'Above € 100k to the portfolio board', state: 'On', scope: 'all', runs: 6, last: 'Mon 9 Nov',
-        chain: [S('trigger', 'trigger', 'bolt', 'Change request is submitted', 'A work item of type Change request moves to Submitted'), S('cond', 'condition', 'filter', 'Cost above € 100k', 'Otherwise the program board, or the project board'), S('approve', 'approval', 'check', 'The portfolio board decides', 'At its next sync, within 10 working days')],
+        chain: [S('trigger', 'trigger', 'bolt', 'Change request is submitted', 'A work package of type Change request moves to Submitted'), S('cond', 'condition', 'filter', 'Cost above € 100k', 'Otherwise the program board, or the project board'), S('approve', 'approval', 'check', 'The portfolio board decides', 'At its next sync, within 10 working days')],
         branches: [['Approved', 'ok', [S('plan', 'action', 'edit', 'Plan the change', 'Set status to Approved, rank it in the backlog'), S('post', 'action', 'news', 'Post project news', 'The change and what it costs')]], ['Rejected', 'no', [S('notify', 'action', 'bell', 'Notify the requester', 'Message in Element with the reason')]]],
-        set: { trigger: [['When', 'A work item changes status'], ['Type', 'Change request'], ['New status', 'Submitted']], cond: [['Field', 'Cost impact'], ['Greater than', '€ 100,000'], ['Otherwise', 'Ask the program board, or the project board']], approve: [['Ask', 'The portfolio board'], ['Decide within', '10 working days'], ['Outcomes', 'Approved, Rejected']], plan: [['Set field', 'Status'], ['To', 'Approved'], ['And', 'Add it to the backlog of the project']], post: [['Project', 'The project of the change'], ['Title', 'Change {id} approved']], notify: [['To', 'The requester'], ['Message', 'Change {id} rejected: {reason}']] } },
+        set: { trigger: [['When', 'A work package changes status'], ['Type', 'Change request'], ['New status', 'Submitted']], cond: [['Field', 'Cost impact'], ['Greater than', '€ 100,000'], ['Otherwise', 'Ask the program board, or the project board']], approve: [['Ask', 'The portfolio board'], ['Decide within', '10 working days'], ['Outcomes', 'Approved, Rejected']], plan: [['Set field', 'Status'], ['To', 'Approved'], ['And', 'Add it to the backlog of the project']], post: [['Project', 'The project of the change'], ['Title', 'Change {id} approved']], notify: [['To', 'The requester'], ['Message', 'Change {id} rejected: {reason}']] } },
       { id: 'W-3', name: 'Licence exit: exit plan, export, contract ended', meta: 'Every system at its exit date', state: 'On', scope: [608], runs: 3, last: 'Fri 6 Nov',
-        chain: [S('trigger', 'trigger', 'bolt', 'Exit date is four weeks away', 'The exit date of a system, minus 20 working days'), S('cond', 'condition', 'filter', 'Data export is tested', 'The export work item of the system is closed')],
+        chain: [S('trigger', 'trigger', 'bolt', 'Exit date is four weeks away', 'The exit date of a system, minus 20 working days'), S('cond', 'condition', 'filter', 'Data export is tested', 'The export work package of the system is closed')],
         branches: [['Tested', 'ok', [S('end', 'action', 'edit', 'End the contract', 'Set the contract to Ended on the exit date'), S('post', 'action', 'news', 'Post project news', 'The system and its replacement')]], ['Not tested', 'no', [S('task', 'action', 'plus', 'Task for the export test', 'For the system owner, due in 5 days'), S('notify', 'action', 'bell', 'Notify Legal', 'The exit date may slip')]]],
-        set: { trigger: [['When', 'A date is reached'], ['Type', 'Deliverable'], ['Date', 'Exit date of the system'], ['Before', '20 working days']], cond: [['Field', 'Status of the export work item'], ['Is', 'Closed']], end: [['Set field', 'Contract'], ['To', 'Ended'], ['On', 'The exit date']], post: [['Project', 'Licence exit and procurement'], ['Title', '{title} ended']], task: [['Type', 'Task'], ['Assignee', 'The system owner'], ['Due', '5 working days']], notify: [['To', 'Legal'], ['Message', 'Export for {title} not tested yet']] } },
+        set: { trigger: [['When', 'A date is reached'], ['Type', 'Deliverable'], ['Date', 'Exit date of the system'], ['Before', '20 working days']], cond: [['Field', 'Status of the export work package'], ['Is', 'Closed']], end: [['Set field', 'Contract'], ['To', 'Ended'], ['On', 'The exit date']], post: [['Project', 'Licence exit and procurement'], ['Title', '{title} ended']], task: [['Type', 'Task'], ['Assignee', 'The system owner'], ['Due', '5 working days']], notify: [['To', 'Legal'], ['Message', 'Export for {title} not tested yet']] } },
       { id: 'W-4', name: 'Go-live readiness, four weeks before a go-live', meta: 'Training, champions and mailboxes', state: 'On', scope: [606, 611, 612, 613, 614, 615, 607, 608], runs: 1, last: 'Mon 2 Nov',
         chain: [S('trigger', 'trigger', 'bolt', 'Go-live is four weeks away', 'A milestone of type Go-live, minus 20 working days'), S('approve', 'approval', 'check', 'The release train engineer confirms', 'Training, champions and mailboxes are ready')],
         branches: [['Ready', 'ok', [S('post', 'action', 'news', 'Post project news', 'The go-live date to all staff who move')]], ['Not ready', 'no', [S('task', 'action', 'plus', 'Task for the gaps', 'For the team that owns each gap'), S('notify', 'action', 'bell', 'Notify in Element', 'The channel of the Migration program')]]],
@@ -5425,9 +5425,9 @@
       { id: 'W-5', name: 'Open source contribution: licence and security check', meta: 'The OSPO and Legal', state: 'Draft', scope: [605], runs: 0, last: '',
         chain: [S('trigger', 'trigger', 'bolt', 'Contribution is ready', 'A contribution moves to In review'), S('approve', 'approval', 'check', 'Legal checks the licence', 'And the OSPO checks security, within 5 working days')],
         branches: [['Approved', 'ok', [S('publish', 'action', 'edit', 'Mark it for release', 'Set status to Approved for release')]], ['Rejected', 'no', [S('task', 'action', 'plus', 'Task for the contributor', 'The findings of Legal and the OSPO')]]],
-        set: { trigger: [['When', 'A work item changes status'], ['Type', 'Task'], ['New status', 'In review']], approve: [['Ask', 'Legal, then the OSPO'], ['Decide within', '5 working days'], ['Outcomes', 'Approved, Rejected']], publish: [['Set field', 'Status'], ['To', 'Approved for release']], task: [['Type', 'Task'], ['Assignee', 'The contributor'], ['Due', '10 working days']] } },
-      { id: 'W-6', name: 'Reminder for overdue work items', meta: 'All projects, daily at 08:00', state: 'Off', scope: 'all', runs: 0, last: '',
-        chain: [S('trigger', 'trigger', 'bolt', 'Every working day at 08:00', 'A schedule'), S('cond', 'condition', 'filter', 'Work item is overdue', 'Due date before today, not closed'), S('notify', 'action', 'bell', 'Notify the assignee', 'In the app and by mail')],
+        set: { trigger: [['When', 'A work package changes status'], ['Type', 'Task'], ['New status', 'In review']], approve: [['Ask', 'Legal, then the OSPO'], ['Decide within', '5 working days'], ['Outcomes', 'Approved, Rejected']], publish: [['Set field', 'Status'], ['To', 'Approved for release']], task: [['Type', 'Task'], ['Assignee', 'The contributor'], ['Due', '10 working days']] } },
+      { id: 'W-6', name: 'Reminder for overdue work packages', meta: 'All projects, daily at 08:00', state: 'Off', scope: 'all', runs: 0, last: '',
+        chain: [S('trigger', 'trigger', 'bolt', 'Every working day at 08:00', 'A schedule'), S('cond', 'condition', 'filter', 'Work package is overdue', 'Due date before today, not closed'), S('notify', 'action', 'bell', 'Notify the assignee', 'In the app and by mail')],
         branches: [],
         set: { trigger: [['When', 'A schedule'], ['At', '08:00, Monday to Friday']], cond: [['Field', 'Due date'], ['Is before', 'Today'], ['And', 'Status is not closed']], notify: [['To', 'The assignee'], ['By', 'In the app and by mail']] } }
     ];
@@ -5600,7 +5600,7 @@
       });
       right.appendChild(pal);
     }
-    // ---- a test run on a real work item: the trigger's type picks the work items it can run on
+    // ---- a test run on a real work package: the trigger's type picks the work packages it can run on
     function fill(t, it, reason) {
       return String(t).replace(/\{(\w+)\}/g, function (_, k) { return k === 'id' ? it.key : k === 'title' ? it.title : k === 'due' ? (it.due || 'no date') : k === 'reason' ? (reason || 'the reason given') : '{' + k + '}'; });
     }
@@ -5610,7 +5610,7 @@
       var its = Object.keys(REG.items).map(item).filter(function (it) { return it && (!P || scope(P).some(function (q) { return Number(q.id) === Number(it.project); })); });
       if (/^gate$/i.test(type)) its = its.filter(function (it) { return /gate/i.test(it.title); });
       else if (type && !/^any$/i.test(type)) { var ts = type.split(/,\s*/); its = its.filter(function (it) { return ts.some(function (x) { return it.type.toLowerCase() === x.toLowerCase(); }); }); }
-      // without a type, the open work items with a due date come first, the earliest first
+      // without a type, the open work packages with a due date come first, the earliest first
       else its = its.filter(function (it) { return it.column !== 'Done' && dvDate(it.due); }).sort(function (a, b) { return dvDate(a.due) - dvDate(b.due); });
       return its.slice(0, 60);
     }
@@ -5621,11 +5621,11 @@
       dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'Test run of ' + w.id);
       var hd = E('div', 'display:flex;align-items:center;gap:10px', [E('span', 'flex:none;width:32px;height:32px;border-radius:8px;background:var(--sc-primary-light,#eaf0f7);color:var(--sc-primary-deep,#234a78);display:inline-flex;align-items:center;justify-content:center', [ico('M5 3l14 9-14 9z', 18)]), E('h2', 'margin:0;font-size:18px;font-weight:700', ['Test run: ' + w.id + ' ' + w.name])]);
       dlg.appendChild(hd);
-      dlg.appendChild(E('p', 'margin:0;color:var(--sc-work-text,#3d4047)', ['A test run goes through the steps with a real work item. It changes nothing: actions say what they would do.']));
+      dlg.appendChild(E('p', 'margin:0;color:var(--sc-work-text,#3d4047)', ['A test run goes through the steps with a real work package. It changes nothing: actions say what they would do.']));
       var cs = candidates(w), sel = E('select', FONT + ';height:36px;padding:0 10px;border:1px solid var(--sc-work-field,#828a95);border-radius:var(--sc-radius, 8px);font-size:14px;color:var(--sc-work-ink,#1b1c1d);background:#ffffff');
-      if (!cs.length) sel.appendChild(E('option', '', ['No work item fits the trigger']));
+      if (!cs.length) sel.appendChild(E('option', '', ['No work package fits the trigger']));
       cs.forEach(function (it) { var o = E('option', '', [it.key + ' ' + it.title + ' · ' + it.type]); o.value = it.key; sel.appendChild(o); });
-      dlg.appendChild(E('label', 'display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700', ['Work item', sel]));
+      dlg.appendChild(E('label', 'display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700', ['Work package', sel]));
       var outSel = null;
       if (w.branches.length) { outSel = E('select', FONT + ';height:36px;padding:0 10px;border:1px solid var(--sc-work-field,#828a95);border-radius:var(--sc-radius, 8px);font-size:14px;color:var(--sc-work-ink,#1b1c1d);background:#ffffff'); w.branches.forEach(function (b, i) { var o = E('option', '', [b[0]]); o.value = String(i); outSel.appendChild(o); }); dlg.appendChild(E('label', 'display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700', [w.chain.some(function (s) { return s[1] === 'approval'; }) ? 'The approver decides' : 'The condition comes out as', outSel])); }
       var res = E('ol', 'margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px');
@@ -5668,7 +5668,7 @@
     function newFlow() {
       var n = all.reduce(function (m, x) { var v = parseInt(String(x.id).replace(/\D/g, ''), 10) || 0; return Math.max(m, v); }, 0) + 1, id = 'W-' + n;
       all.push({ id: id, name: 'New workflow', meta: P ? P.name : 'All projects', state: 'Draft', scope: P ? [Number(P.id)] : 'all', runs: 0, last: '',
-        chain: [['trigger', 'trigger', 'bolt', 'Status changed', 'A work item moves to a status']], branches: [], set: { trigger: WF_PAL[0][4].map(function (f) { return f.slice(); }) } });
+        chain: [['trigger', 'trigger', 'bolt', 'Status changed', 'A work package moves to a status']], branches: [], set: { trigger: WF_PAL[0][4].map(function (f) { return f.slice(); }) } });
       cur = id; step = 'trigger'; dirty[id] = true; draw(); toast(id + ' started: add its steps, then Save');
     }
     draw();
@@ -5678,8 +5678,8 @@
     children: children, ancestors: ancestors, projectChain: projectChain, subprojects: subprojects, itemsOf: itemsOf, deliveryRows: deliveryRows, deliveryOf: deliveryOf, mdaRepo: mdaRepo, me: ME0, finance: financeOf, wfApp: wfApp, column: column, COLUMNS: COLUMNS,
     page: page, board: board, sync: sync, byKey: byKey, ec: EC, min: MIN, pfx: PFX, changes: changes, create: function () { open(); }, createWith: openWith, pmIcon: pmIcon, kindPill: kindPill, kindName: kindName, portrait: portrait, quickDraw: function () { if (quickAll) quickAll(null); },
     departments: departments, setDepartments: setDepartments, deptOf: deptOf, setDeptOf: setDeptOf, resetDepartments: resetDepartments };
-  // Create new work package at the foot of a work items list, and New work item (13 November 2026): both open
-  // Create work item, with the project you are in already filled in.
+  // Create new work package at the foot of a work packages list, and New work package (13 November 2026): both open
+  // Create work package, with the project you are in already filled in.
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-op-create]'); if (!b) return; e.preventDefault(); open(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

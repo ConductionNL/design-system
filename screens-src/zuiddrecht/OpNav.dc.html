@@ -197,15 +197,15 @@ body.op-nav-busy,body.op-nav-busy *{user-select:none;cursor:grabbing}
   </div>
 </nav>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"Work items"},"project":{"editor":"text","default":"Northwind rollout Lyon"},"items":{"editor":"text","default":""},"kind":{"editor":"text","default":"Project"},"links":{"editor":"text","default":""},"hide":{"editor":"text","default":""},"count":{"editor":"text","default":"10"},"$preview":{"width":264,"height":932}}'>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"Work packages"},"project":{"editor":"text","default":"Northwind rollout Lyon"},"items":{"editor":"text","default":""},"kind":{"editor":"text","default":"Project"},"links":{"editor":"text","default":""},"hide":{"editor":"text","default":""},"count":{"editor":"text","default":"10"},"$preview":{"width":264,"height":932}}'>
 class Component extends DCLogic {
   renderVals() {
-    const active = this.props.active ?? 'Work items';
+    const active = this.props.active ?? 'Work packages';
     const project = this.props.project ?? 'Northwind rollout Lyon';
     const projectInitials = project.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
     // A portfolio (a project with portfolio custom fields) says so above its name and plans in program increments, so
     // its Team planner is a PI planner. links ("Label=page|Label=page") points items at that project's own pages;
-    // count is the number on Work items.
+    // count is the number on Work packages.
     const kind = (this.props.kind ?? 'Project').trim() || 'Project';
     // A release train plans in program increments as well, so it gets the PI planner too.
     const portfolio = kind === 'Portfolio' || kind === 'Solution train' || kind === 'Release train';
@@ -239,10 +239,10 @@ class Component extends DCLogic {
       members: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87',
       settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'
     };
-    const HREF = { Overview: 'OpProjectOverview.dc.html', Activity: 'OpProjectActivity.dc.html', 'Work items': 'OpWorkPackages.dc.html', Boards: 'OpBoards.dc.html', Roadmaps: 'OpGantt.dc.html', 'Team planner': 'OpTeamPlanner.dc.html', Backlogs: 'OpBacklogs.dc.html', Meetings: 'OpMeetings.dc.html', Wiki: 'OpWiki.dc.html', Logs: 'PfLogs.dc.html', 'Hours': 'OpTimeCosts.dc.html', Budgets: 'PfBudgets.dc.html', Delivery: 'PfCode.dc.html', Members: 'OpMembers.dc.html', 'Project settings': 'OpProjectInformation.dc.html' };
+    const HREF = { Overview: 'OpProjectOverview.dc.html', Activity: 'OpProjectActivity.dc.html', 'Work packages': 'OpWorkPackages.dc.html', Boards: 'OpBoards.dc.html', Roadmaps: 'OpGantt.dc.html', 'Team planner': 'OpTeamPlanner.dc.html', Backlogs: 'OpBacklogs.dc.html', Meetings: 'OpMeetings.dc.html', Wiki: 'OpWiki.dc.html', Logs: 'PfLogs.dc.html', 'Hours': 'OpTimeCosts.dc.html', Budgets: 'PfBudgets.dc.html', Delivery: 'PfCode.dc.html', Members: 'OpMembers.dc.html', 'Project settings': 'OpProjectInformation.dc.html' };
     // The project menu has no dropdowns. A module with several pages shows them as tabs on the page: Delivery
-    // (Code, Pipelines, Packages, Tests, Releases) and Project settings. Saved work item views sit under Filter on the
-    // work items page, saved boards on the boards page and wiki pages on the wiki page.
+    // (Code, Pipelines, Packages, Tests, Releases) and Project settings. Saved work package views sit under Filter on the
+    // work packages page, saved boards on the boards page and wiki pages on the wiki page.
     const base = 'display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; ';
     const item = ([label, icon, count]) => {
       const on = label === active;
@@ -264,7 +264,7 @@ class Component extends DCLogic {
       // Communication; agile ones do not.
       // Delivery only where software ships: projects, subprojects, Scrum teams and release trains; not a portfolio, value
       // stream, solution train or program.
-      { title: 'Work', items: [['Overview', 'overview'], ['Work items', 'wp', wpCount], ['Boards', 'boards'], ['Backlogs', 'backlogs'], ...(kind === 'Scrum team' || SHOWN.includes('Sprints') ? [['Sprints', 'sprints']] : []), ...(ships ? [['Delivery', 'code']] : [])] },
+      { title: 'Work', items: [['Overview', 'overview'], ['Work packages', 'wp', wpCount], ['Boards', 'boards'], ['Backlogs', 'backlogs'], ...(kind === 'Scrum team' || SHOWN.includes('Sprints') ? [['Sprints', 'sprints']] : []), ...(ships ? [['Delivery', 'code']] : [])] },
       { title: 'Plan', items: [['Roadmaps', 'gantt'], ...(portfolio ? [['PI planner', 'calendar']].concat(SHOWN.includes('Team planner') ? [['Team planner', 'team']] : []) : (SHOWN.includes('PI planner') ? [['PI planner', 'calendar']] : []).concat([['Team planner', 'team']])), ['Hours', 'time'], ['Budgets', 'budget']] },
       // Plan and Track (11 November 2026, ADR 0039): what were Planning and Communication; every project has Documents.
       { title: 'Track', items: [['Activity', 'activity'], ['Meetings', 'meetings'], ['Wiki', 'wiki'], ['Documents', 'documents'], ...(agile ? [] : [['Logs', 'logs']])] }

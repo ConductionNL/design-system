@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>OpenProject twin: code of a work item</title>
+<title>OpenProject twin: code of a work package</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -18,7 +18,7 @@
 .op-wc-row:hover{background:#fafbfc}
 </style>
 <script>
-/* The Code tab of a work item, shared by the work item boards (split view, opened, full page).
+/* The Code tab of a work package, shared by the work package boards (split view, opened, full page).
    Tabs: a tab with class="op-wptab" and data-tab="<label>" shows the element with data-wptab="<label>" and hides the
    other data-wptab elements; tabs without the class stay as they are. Copy puts the branch name on the clipboard. */
 (function () {
@@ -47,7 +47,7 @@
 <div style="display: flex; flex-direction: column; gap: 20px; font-size: 14px; line-height: 20px; color: #1b1c1d">
   <section aria-label="Start work" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: var(--sc-radius, 8px); background: #f5f6f8">
     <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><button type="button" style="flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--sc-action-deep, #234a78); border-radius: var(--sc-radius, 8px); background: var(--sc-action, #3669a5); color: #ffffff; font: 600 13px 'Fira Sans', sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9"></path></svg>Start work</button><code style="flex: 1 1 auto; min-width: 0; padding: 2px 8px; border-radius: 4px; background: #ffffff; border: 1px solid #e4e6ea; font: 13px ui-monospace, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ branchName }}</code><button type="button" class="op-wc-copy" data-copy="{{ branchName }}" style="flex: none; height: 30px; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d">Copy</button></span>
-    <span style="font-size: 13px; color: #5e6168">Start work creates this branch in northwind/rollout-lyon and sets the work item to In development. A branch, commit or pull request that names OP#58412 shows up here.</span>
+    <span style="font-size: 13px; color: #5e6168">Start work creates this branch in northwind/rollout-lyon and sets the work package to In development. A branch, commit or pull request that names OP#58412 shows up here.</span>
   </section>
 
   <section aria-labelledby="wc-envs" style="display: flex; flex-direction: column; gap: 8px">
@@ -136,7 +136,7 @@
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":640,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
-    // The Code tab of #58412: what Forgejo knows about the work item, from the same repository as the Code page.
+    // The Code tab of #58412: what Forgejo knows about the work package, from the same repository as the Code page.
     const PEOPLE = { 'Tom Achterberg': ['#e7f3ea', '#1e6b2a'], 'Forgejo Actions': ['#fbeee6', '#c2410c'] };
     const ini = (n) => n.split(' ').map((w) => w[0]).join('');
     const prs = [
@@ -153,7 +153,7 @@ class Component extends DCLogic {
       ['Merge !37 Folder template on rollout', 'Forgejo Actions', 'Fri 9 Oct', 'main', '19be7aa'],
       ['Create the folder from the project template', 'Tom Achterberg', 'Thu 8 Oct', '58412-folder-template', 'b8d1f30']
     ].map(([msg, who, when, branch, sha], i) => ({ msg, who, when, branch, sha, initials: ini(who), bg: PEOPLE[who][0], ink: PEOPLE[who][1], line: i ? '1px solid #eef0f3' : '0' }));
-    // Development: where the work item runs, the runs and packages that carry its commits, and the test cases that prove
+    // Development: where the work package runs, the runs and packages that carry its commits, and the test cases that prove
     // it, from Pipelines, Packages and Tests.
     const dot = (c) => 'flex: none; width: 10px; height: 10px; border-radius: 5px; background: ' + c;
     const envs = [

@@ -155,7 +155,7 @@ a{color:#3669a5}a:hover{color:#234a78}
         <sc-for list="{{ codeTiles }}" as="t" hint-placeholder-count="4"><div style="{{ tile }}"><span style="font-size: 13px; font-weight: 600; color: #5e6168">{{ t.label }}</span><span style="{{ t.valueStyle }}">{{ t.value }}</span><span style="font-size: 13px; color: #5e6168">{{ t.sub }}</span></div></sc-for>
       </div>
       <section aria-labelledby="h-prs" style="{{ card }}">
-        <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-prs" style="{{ h2 }}">Pull requests for coming releases<span style="{{ pill }}">{{ prCount }}</span></h2><span style="font-size: 13px; color: #5e6168">From the Code pages of the projects, in Forgejo; each pull request is linked to its work item</span></div><a href="PfCode.dc.html" style="{{ link }}">Open Code</a></div>
+        <div style="{{ cardHead }}"><div style="display: flex; flex-direction: column; gap: 2px"><h2 id="h-prs" style="{{ h2 }}">Pull requests for coming releases<span style="{{ pill }}">{{ prCount }}</span></h2><span style="font-size: 13px; color: #5e6168">From the Code pages of the projects, in Forgejo; each pull request is linked to its work package</span></div><a href="PfCode.dc.html" style="{{ link }}">Open Code</a></div>
         <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
           <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ prCols }}" as="c" hint-placeholder-count="8"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
           <tbody>
@@ -317,7 +317,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 class Component extends DCLogic {
   renderVals() {
     // Releases, from the global menu: the releases of all projects and teams that are released or rolled out, with
-    // readiness drawn from the work items, the Code page of the project (Forgejo pull requests, checks, builds), the
+    // readiness drawn from the work packages, the Code page of the project (Forgejo pull requests, checks, builds), the
     // tests and the release notes. Open: Release 16.5 of OpenProject core. Today is Monday 12 October.
     const STATE = { Ready: ['#e7f3ea', '#1e6b2a', '#2f9e44'], 'At risk': ['#fff4de', '#7a4f00', '#c98a12'], 'Not ready': ['#fcedec', '#a30000', '#ab0000'], Planned: ['#f0f1f3', '#3d4047', '#828a95'], Released: ['#e8e6f6', '#4a3f8f', '#6b5fc7'] };
     // [name, kind, project, label, date, day, ready %, scope, tests, environment, state, link]
@@ -338,7 +338,7 @@ class Component extends DCLogic {
     // Readiness checks for 16.5: [check, note, met, from, link]
     const CK = { yes: ['M20 6 9 17l-5-5', '#2f9e44'], no: ['M18 6 6 18M6 6l12 12', '#ab0000'], part: ['M5 12h14', '#c98a12'] };
     const readiness = [
-      ['Scope done', '24 of 31 work items done; 7 open, 3 of them must-haves', 'part', 'Work items', 'OpAllWorkItems.dc.html'],
+      ['Scope done', '24 of 31 work packages done; 7 open, 3 of them must-haves', 'part', 'Work packages', 'OpAllWorkItems.dc.html'],
       ['Pull requests merged', '!37 and !36 merged; !41 open, !39 changes asked, !40 draft', 'part', 'Code', 'PfCode.dc.html'],
       ['Checks green on the release branch', 'Integration tests fail on !39: realm import timed out', 'no', 'Code', 'PfCode.dc.html'],
       ['Release candidate built', 'Image 16.5.0-rc1 pushed after !37, Fri 9 Oct', 'yes', 'Code', 'PfCode.dc.html'],
@@ -365,7 +365,7 @@ class Component extends DCLogic {
     const pillStyle = (bg, ink) => 'display: inline-flex; padding: 1px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; background: ' + bg + '; color: ' + ink;
     const ini = (n) => n.split(' ').map((w) => w[0]).join('').slice(0, 2);
     // Code tab: pull requests of the coming releases, from the Code pages in the project menu (Forgejo).
-    // [number, title, work item, repository, release, author, checks, review, state]
+    // [number, title, work package, repository, release, author, checks, review, state]
     const CHK = { Pass: '#2f9e44', Fail: '#ab0000', Running: '#c98a12', None: '#c9cdd3' };
     const PRS = { Merged: ['#e8e6f6', '#4a3f8f'], Open: ['#e7f3ea', '#1e6b2a'], 'Changes asked': ['#fcedec', '#a30000'], Draft: ['#f0f1f3', '#3d4047'] };
     const prs = [

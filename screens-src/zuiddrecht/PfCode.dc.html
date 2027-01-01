@@ -45,7 +45,7 @@ a{color:#3669a5}a:hover{color:#234a78}
               <a href="#" target="_blank" rel="noopener" aria-label="Open in Forgejo, opens in a new tab" style="{{ btnPrimary }}; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Open in Forgejo</a>
             </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -7px; font-size: 15px; line-height: 22px; color: #5e6168"><span>The project's repository in Forgejo. A branch, commit or pull request that names a work item, like #58412, shows on that work item too.</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -7px; font-size: 15px; line-height: 22px; color: #5e6168"><span>The project's repository in Forgejo. A branch, commit or pull request that names a work package, like #58412, shows on that work package too.</span></div>
         </section>
 
         <dc-import name="PfDeliveryTabs" current="Code" hint-size="100%,46px" style="display: block; margin-top: -12px"></dc-import>
@@ -110,7 +110,7 @@ a{color:#3669a5}a:hover{color:#234a78}
                 </sc-for>
               </tbody>
             </table>
-            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">Ahead / behind counts commits against main. A branch named after a work item, like 58412-folder-links, is linked to it.</div>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">Ahead / behind counts commits against main. A branch named after a work package, like 58412-folder-links, is linked to it.</div>
           </div>
         </div>
 
@@ -157,7 +157,7 @@ a{color:#3669a5}a:hover{color:#234a78}
 class Component extends DCLogic {
   renderVals() {
     // Code, in the project menu: the project's Forgejo repository with its pull requests, branches and commits, each
-    // linked to the work item it names. Today is Monday 12 October.
+    // linked to the work package it names. Today is Monday 12 October.
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
     const WP = {
       58412: ['FEATURE', 'Link Nextcloud project folders on rollout'], 58390: ['FEATURE', 'Single sign-on through Keycloak'],
@@ -169,7 +169,7 @@ class Component extends DCLogic {
     const ini = (n) => n.split(' ').map((w) => w[0]).join('');
     const CHECK = { pass: ['M20 6 9 17l-5-5', '#1e6b2a'], fail: ['M18 6 6 18M6 6l12 12', '#a30000'], run: ['M12 6v6l4 2', '#7a4f00'] };
     const STATE = { Open: ['#e7f3ea', '#1e6b2a'], Draft: ['#f0f1f3', '#3d4047'], Merged: ['#e8e6f6', '#4a3f8f'] };
-    // Pull requests: [number, title, branch, work item, author, updated, state, checks, check text, review]
+    // Pull requests: [number, title, branch, work package, author, updated, state, checks, check text, review]
     const prs = [
       [41, 'Keep the folder link when a folder is renamed', '58412-folder-links', 58412, 'Tom Achterberg', 'today 09:58', 'Open', 'pass', 'Checks pass', 'Priya to review'],
       [39, 'Keycloak realm for Lyon', '58390-keycloak-lyon', 58390, 'Tom Achterberg', 'yesterday', 'Open', 'fail', '1 check fails', 'Changes asked'],
@@ -180,7 +180,7 @@ class Component extends DCLogic {
       num, title, branch, wp, wpHref: wpHref(wp), type: WP[wp][0], typeColor: TYPE[WP[wp][0]], wpTitle: WP[wp][1], author, updated, review,
       state, stateBg: STATE[state][0], stateInk: STATE[state][1], checks, checkIcon: CHECK[check][0], checkInk: CHECK[check][1], line: i ? '1px solid #eef0f3' : '0'
     }));
-    // Branches: [name, work item (0: none), last commit, ahead, behind, pull request, updated]
+    // Branches: [name, work package (0: none), last commit, ahead, behind, pull request, updated]
     const branches = [
       ['main', 0, 'Merge !37 Folder template on rollout', '-', '-', 'Default', 'Fri 9 Oct'],
       ['58412-folder-links', 58412, 'Keep link on rename in Files', 4, 0, '!41 open', 'today 09:58'],
@@ -194,7 +194,7 @@ class Component extends DCLogic {
       pr, prBg: pr.includes('open') ? '#e7f3ea' : pr.includes('changes') ? '#fcedec' : pr.includes('draft') ? '#f0f1f3' : pr === 'Default' ? '#eaf0f7' : '#fff4de',
       prInk: pr.includes('open') ? '#1e6b2a' : pr.includes('changes') ? '#a30000' : pr.includes('draft') ? '#3d4047' : pr === 'Default' ? '#234a78' : '#7a4f00'
     }));
-    // Commits by day: [message, work item (0: none), author, time, branch, sha]
+    // Commits by day: [message, work package (0: none), author, time, branch, sha]
     const days = [
       ['Today, Monday 12 October', [
         ['Keep link on rename in Files', 58412, 'Tom Achterberg', '09:58', '58412-folder-links', 'a41c9e2'],
@@ -224,7 +224,7 @@ class Component extends DCLogic {
       workflow, state, note, branch, pr, duration, when, icon: RUN[state][0], bg: RUN[state][1], ink: RUN[state][2],
       noteInk: state === 'Failed' ? '#a30000' : '#5e6168', line: i ? '1px solid #eef0f3' : '0'
     }));
-    const branchCols = [['Branch', 'left'], ['Work item', 'left'], ['Last commit', 'left'], ['Ahead / behind', 'right'], ['Pull request', 'left'], ['Updated', 'left']].map(([label, align]) => ({ label, align }));
+    const branchCols = [['Branch', 'left'], ['Work package', 'left'], ['Last commit', 'left'], ['Ahead / behind', 'right'], ['Pull request', 'left'], ['Updated', 'left']].map(([label, align]) => ({ label, align }));
     const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; ";
     return {
       prs, branches, branchCols, commitDays, checks, prCount: prs.length, branchCount: branches.length, commitCount,

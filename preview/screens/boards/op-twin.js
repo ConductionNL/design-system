@@ -2181,7 +2181,7 @@
     function chipOf(r) {
       var it = item(keyOf(r.dataset.key)), pr = it && project(it.project), cell = r.children[1]; if (!pr || !cell || !it.changed) return;
       var chip = cell.querySelector('span[title="In another project"]');
-      if (!chip) { chip = document.createElement('span'); chip.title = 'In another project'; chip.style.cssText = 'flex:none;margin-left:6px;padding:0 7px;border-radius:8px;background:var(--sc-work-chip,#f0f1f3);color:var(--sc-work-muted,#5e6168);font-size:11px;font-weight:600;white-space:nowrap'; (cell.querySelector('span') || cell).appendChild(chip); }
+      if (!chip) { chip = document.createElement('span'); chip.title = 'In another project'; chip.style.cssText = 'flex:none;margin-left:6px;padding:0 7px;border-radius:8px;background:var(--sc-work-chip,#f0f1f3);color:var(--sc-work-text,#3d4047);font-size:11px;font-weight:600;white-space:nowrap'; (cell.querySelector('span') || cell).appendChild(chip); }
       chip.textContent = pr.name;
     }
     function projectOfGroup(g) { var id = String(g || '').replace(/[^0-9]/g, ''); return REG.projects[id] ? id : null; }

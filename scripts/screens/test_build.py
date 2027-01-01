@@ -78,5 +78,17 @@ class FreshnessTest(unittest.TestCase):
         self.assertEqual(op_registry.stale(), [])
 
 
+class WorkPackageNumberTest(unittest.TestCase):
+    """Every work package carries OpenProject's numeric id, so boards can show `#num` and link by it."""
+
+    def test_every_item_has_a_unique_five_digit_num(self):
+        data = json.loads((op_registry.Z / 'registry' / 'op-registry.json').read_text(encoding='utf8'))
+        nums = [item.get('num') for item in data['items'].values()]
+        missing = [key for key, item in data['items'].items() if not isinstance(item.get('num'), int)]
+        self.assertEqual(missing, [])
+        self.assertTrue(all(10000 <= n <= 99999 for n in nums))
+        self.assertEqual(len(set(nums)), len(nums))
+
+
 if __name__ == '__main__':
     unittest.main()

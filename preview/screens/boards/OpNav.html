@@ -9,7 +9,92 @@
 <style>
 body{margin:0}
 a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)}
+.op-nav-li.is-dragging{opacity:.55;outline:2px dashed var(--sc-primary, #3669a5);outline-offset:-2px;border-radius:8px}
+body.op-nav-busy,body.op-nav-busy *{user-select:none;cursor:grabbing}
+.op-proj-switch:hover,.op-proj-switch[aria-expanded="true"]{background:#eceef1!important}
+.op-proj-switch:focus-visible,.op-proj-item:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:2px}
+.op-proj-item:hover{background:var(--sc-work-ground, #f5f6f8)!important}
 </style>
+<script>
+/* Project switcher: the project button opens a menu with up to five projects and All projects (to the Projects
+   page). Escape or a click outside closes it. */
+(function () {
+  function start() {
+    function menu() { return document.getElementById('op-proj-menu'); }
+    function btn() { return document.querySelector('.op-proj-switch'); }
+    function show(on) { if (!menu()) return; menu().style.display = on ? 'block' : 'none'; btn().setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-proj-switch')) { show(menu().style.display === 'none'); return; }
+      if (menu() && menu().style.display !== 'none' && !e.target.closest('#op-proj-menu')) show(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu() && menu().style.display !== 'none') { show(false); btn().focus(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Project menu: drag an item above or below another to reorder it, within its own group only (Work stays Work,
+   Planning stays Planning). Past 6 px a press becomes a drag, and the click that ends it does not follow the
+   link. The order of each group is remembered in this browser (localStorage), keyed by the group heading. */
+(function () {
+  var STORE = 'op-nav-order';
+  function stored() {
+    try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+  }
+  function items(list) {
+    return Array.prototype.filter.call(list.children, function (el) { return el.classList.contains('op-nav-li'); });
+  }
+  function wire(list) {
+    if (list.dataset.live || !list.dataset.group) return;
+    list.dataset.live = '1';
+    // Stored order first; an item the store does not know keeps its place after the known ones.
+    var order = stored()[list.dataset.group] || [];
+    function rank(el) { var i = order.indexOf(el.dataset.label); return i === -1 ? 1000 : i; }
+    items(list).sort(function (a, b) { return rank(a) - rank(b); }).forEach(function (el) { list.appendChild(el); });
+    var drag = null, swallowUntil = 0;
+    list.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    list.addEventListener('click', function (e) {
+      if (Date.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    list.addEventListener('pointerdown', function (e) {
+      var li = e.target.closest('.op-nav-li');
+      if (li && li.parentElement === list && !e.button) drag = { li: li, x: e.clientX, y: e.clientY, moved: false };
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (!drag.moved) {
+        if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+        drag.moved = true;
+        drag.li.classList.add('is-dragging');
+        document.body.classList.add('op-nav-busy');
+      }
+      // Only items of the same group are drop targets, so an item never leaves its group.
+      var over = document.elementsFromPoint(e.clientX, e.clientY)
+        .map(function (n) { return n.closest('.op-nav-li'); })
+        .filter(function (n) { return n && n !== drag.li && n.parentElement === list; })[0];
+      if (!over) return;
+      var r = over.getBoundingClientRect();
+      list.insertBefore(drag.li, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+    });
+    function end() {
+      if (!drag) return;
+      var d = drag;
+      drag = null;
+      if (!d.moved) return;
+      d.li.classList.remove('is-dragging');
+      document.body.classList.remove('op-nav-busy');
+      swallowUntil = Date.now() + 300;
+      var all = stored();
+      all[list.dataset.group] = items(list).map(function (el) { return el.dataset.label; });
+      try { localStorage.setItem(STORE, JSON.stringify(all)); } catch (e) { /* storage blocked */ }
+    }
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  }
+  function start() { Array.prototype.forEach.call(document.querySelectorAll('.op-nav-list'), wire); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 <link rel="stylesheet" href="../screens.css">
 <script src="../theme.js" defer></script>
 </head>
@@ -17,90 +102,104 @@ a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)
 <div class="sc-board" data-board="OpNav">
 
 <nav aria-label="Project menu" style="font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif; color: var(--sc-work-ink, #1b1c1d); font-size: 15px; line-height: 21px; width: 100%; min-height: 100%; box-sizing: border-box; background: #ffffff; border-right: 1px solid var(--sc-work-line, #e4e6ea); padding: 20px 14px; display: flex; flex-direction: column; gap: 20px">
-  <button type="button" style="flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border: 1px solid var(--sc-action-deep, var(--sc-primary-deep, #234a78)); border-radius: var(--sc-radius, 8px); background: var(--sc-action, var(--sc-primary, #3669a5)); color: #ffffff; font: 600 15px var(--sc-font, 'Fira Sans'), sans-serif">
-    <svg width="18" height="18" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Create work package
-  </button>
-  <button type="button" aria-haspopup="listbox" aria-label="Project: Northwind rollout Voorbeeldzaken" style="flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border: 0; border-radius: var(--sc-radius, 8px); background: var(--sc-work-ground, #f5f6f8); color: var(--sc-work-ink, #1b1c1d); text-align: left; font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif">
+  <div style="flex: none; position: relative">
+  <button type="button" class="op-proj-switch" aria-haspopup="menu" aria-expanded="false" aria-controls="op-proj-menu" aria-label="Project: Northwind rollout Lyon, switch project" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border: 0; border-radius: var(--sc-radius, 8px); background: var(--sc-work-ground, #f5f6f8); color: var(--sc-work-ink, #1b1c1d); text-align: left; font-family: var(--sc-font, 'Fira Sans'), system-ui, sans-serif; cursor: pointer">
     <span style="flex: none; width: 28px; height: 28px; border-radius: var(--sc-radius, 8px); background: var(--sc-primary-deep, #234a78); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">NR</span>
-    <span style="display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25"><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Project</span><strong style="font-size: 14px; font-weight: 600">Northwind rollout Voorbeeldzaken</strong></span>
+    <span style="display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25"><span style="font-size: 12px; color: var(--sc-work-muted, #5e6168)">Project</span><strong style="font-size: 14px; font-weight: 600">Northwind rollout Lyon</strong></span>
     <svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: var(--sc-work-muted, #5e6168)"><path d="m6 9 6 6 6-6"></path></svg>
   </button>
+  <div id="op-proj-menu" role="menu" aria-label="Projects" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; width: 300px; z-index: 40; padding: 6px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18)">
+    <div style="padding: 6px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Your projects, by label</div>
+    
+      <a href="PfPortfolioPage.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: #6b3fa0; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">DS</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Digital Schleswig-Holstein</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Portfolio · agile and classic</span></span></a>
+    
+      <a href="PfPortfolioPageCr.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: #c98a12; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">CR</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Customer rollouts</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Portfolio · customer projects</span></span></a>
+    
+      <a href="PfPortfolioPageProduct.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: var(--sc-work-text, #3d4047); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">PR</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Product</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Portfolio · the OpenProject product</span></span></a>
+    
+      <a href="PfPortfolioPageInternal.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: var(--sc-work-field, #828a95); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">IN</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Internal</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Portfolio · internal work</span></span></a>
+    
+      <a href="PfSolutionTrain.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: var(--sc-primary, #3669a5); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">ST</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Workplace solution train</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Solution train · value stream Digital workplace</span></span></a>
+    
+      <a href="PfReleaseTrain.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: #6b3fa0; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">WA</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Workplace ART</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Release train</span></span></a>
+    
+      <a href="PfTeam.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: var(--sc-primary-deep, #234a78); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">TL</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Team Lyon</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Scrum team</span></span></a>
+    
+      <a href="PfTeamCore.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: var(--sc-work-text, #3d4047); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">TC</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Team Core</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Scrum team</span></span></a>
+    
+      <a href="PfProgramme.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: #c98a12; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">DC</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Data centre move Kiel</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Program · waterfall</span></span></a>
+    
+      <a href="PfProjectWaterfall.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: #a3741a; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">SM</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Server migration Kiel</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Project · waterfall (PRINCE2)</span></span></a>
+    
+      <a href="PfProjectPm2.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: #7a6a58; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">RA</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Records archive migration</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Project with subprojects · PM²</span></span></a>
+    
+      <a href="OpProjectOverview.html" role="menuitemradio" aria-checked="true" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 600; background: var(--sc-primary-light, #eaf0f7)"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: var(--sc-primary-deep, #234a78); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">NR</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Northwind rollout Lyon</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Project · PM²-Agile</span></span><svg width="16" height="16" viewbox="0 0 24 24" fill="none" stroke="#234a78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke:var(--sc-primary-deep, #234a78)"><path d="M20 6 9 17l-5-5"></path></svg></a>
+    
+      <a href="PfProjectAgifall.html" role="menuitemradio" aria-checked="false" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-work-ink, #1b1c1d); text-decoration: none; font-size: 14px; font-weight: 400; background: transparent"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: #005b77; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">NN</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Netzausbau Nord</span><span style="font-size: 11px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">Project · Agifall</span></span></a>
+    
+    <div style="height: 1px; margin: 6px 4px; background: var(--sc-work-soft, #eef0f3)"></div>
+    <a href="PfProjects.html" role="menuitem" class="op-proj-item" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; padding: 0 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-link, var(--sc-primary, #3669a5)); text-decoration: none; font-size: 14px; font-weight: 600">All projects<span style="font-size: 12px; font-weight: 400; color: var(--sc-work-muted, #5e6168)">23</span></a>
+  </div>
+  </div>
   
     <div style="display: flex; flex-direction: column; gap: 2px">
-      <span style="padding: 0 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Plan</span>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+      <span style="padding: 0 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Work</span>
+      <ul class="op-nav-list" data-group="Work" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
       
-        <li>
+        <li class="op-nav-li" data-label="Overview">
           
           <a href="OpProjectOverview.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
             <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"></path></svg>
             <span style="flex: 1">Overview</span>
+            
             
           </a>
           
           
         </li>
       
-        <li>
+        <li class="op-nav-li" data-label="Work items">
           
           <a href="OpWorkPackages.html" aria-current="page" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); font-weight: 600;">
             <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
-            <span style="flex: 1">Work packages</span>
+            <span style="flex: 1">Work items</span>
+            
             <span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--sc-primary-light, #eaf0f7); color: var(--sc-primary-deep, #234a78); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">10</span>
           </a>
           
           
         </li>
       
-        <li>
+        <li class="op-nav-li" data-label="Boards">
           
           <a href="OpBoards.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
             <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 5h16v14H4zM9 5v14M15 5v14"></path></svg>
             <span style="flex: 1">Boards</span>
             
-          </a>
-          
-          
-        </li>
-      
-        <li>
-          
-          <a href="OpGantt.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
-            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 5h8M7 12h10M11 19h10M3 3v18"></path></svg>
-            <span style="flex: 1">Gantt</span>
             
           </a>
           
           
         </li>
       
-        <li>
-          
-          <a href="OpCalendar.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
-            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path></svg>
-            <span style="flex: 1">Calendar</span>
-            
-          </a>
-          
-          
-        </li>
-      
-        <li>
-          
-          <a href="OpTeamPlanner.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
-            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-            <span style="flex: 1">Team planner</span>
-            
-          </a>
-          
-          
-        </li>
-      
-        <li>
+        <li class="op-nav-li" data-label="Backlogs">
           
           <a href="OpBacklogs.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
-            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 6h16M4 12h10M4 18h6M20 12l-3 3-2-2"></path></svg>
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 3h5a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4zM7.5 10h5a2 2 0 0 1 0 4h-5a2 2 0 0 1 0-4zM5 17h5a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4zM16 19h4V5h-4.5M17.5 2.5L15 5l2.5 2.5"></path></svg>
             <span style="flex: 1">Backlogs</span>
+            
+            
+          </a>
+          
+          
+        </li>
+      
+        <li class="op-nav-li" data-label="Delivery">
+          
+          <a href="PfCode.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"></path></svg>
+            <span style="flex: 1">Delivery</span>
+            
             
           </a>
           
@@ -111,36 +210,118 @@ a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)
     </div>
   
     <div style="display: flex; flex-direction: column; gap: 2px">
-      <span style="padding: 0 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Work together</span>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+      <span style="padding: 0 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Plan</span>
+      <ul class="op-nav-list" data-group="Plan" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
       
-        <li>
+        <li class="op-nav-li" data-label="Roadmaps">
+          
+          <a href="OpGantt.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 5h8M7 12h10M11 19h10M3 3v18"></path></svg>
+            <span style="flex: 1">Roadmaps</span>
+            
+            
+          </a>
+          
+          
+        </li>
+      
+        <li class="op-nav-li" data-label="Team planner">
+          
+          <a href="OpTeamPlanner.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span style="flex: 1">Team planner</span>
+            
+            
+          </a>
+          
+          
+        </li>
+      
+        <li class="op-nav-li" data-label="Hours">
+          
+          <a href="OpTimeCosts.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2"></path></svg>
+            <span style="flex: 1">Hours</span>
+            
+            
+          </a>
+          
+          
+        </li>
+      
+        <li class="op-nav-li" data-label="Budgets">
+          
+          <a href="PfBudgets.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"></path></svg>
+            <span style="flex: 1">Budgets</span>
+            
+            
+          </a>
+          
+          
+        </li>
+      
+      </ul>
+    </div>
+  
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="padding: 0 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sc-work-muted, #5e6168)">Track</span>
+      <ul class="op-nav-list" data-group="Track" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+      
+        <li class="op-nav-li" data-label="Activity">
+          
+          <a href="OpProjectActivity.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+            <span style="flex: 1">Activity</span>
+            
+            
+          </a>
+          
+          
+        </li>
+      
+        <li class="op-nav-li" data-label="Meetings">
           
           <a href="OpMeetings.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
             <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M23 7l-7 5 7 5zM1 5h15v14H1z"></path></svg>
             <span style="flex: 1">Meetings</span>
             
-          </a>
-          
-          
-        </li>
-      
-        <li>
-          
-          <a href="OpWiki.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
-            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-            <span style="flex: 1">Wiki</span>
             
           </a>
           
           
         </li>
       
-        <li>
+        <li class="op-nav-li" data-label="Wiki">
           
-          <a href="OpTimeCosts.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
-            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2"></path></svg>
-            <span style="flex: 1">Time and costs</span>
+          <a href="OpWiki.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span style="flex: 1">Wiki</span>
+            
+            
+          </a>
+          
+          
+        </li>
+      
+        <li class="op-nav-li" data-label="Documents">
+          
+          <a href="#" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8"></path></svg>
+            <span style="flex: 1">Documents</span>
+            
+            
+          </a>
+          
+          
+        </li>
+      
+        <li class="op-nav-li" data-label="Logs">
+          
+          <a href="PfLogs.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+            <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 12h6M9 16h4"></path></svg>
+            <span style="flex: 1">Logs</span>
+            
             
           </a>
           
@@ -165,7 +346,7 @@ a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)
     
       <li>
         
-        <a href="OpProjectSettings.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
+        <a href="OpProjectInformation.html" aria-current="false" style="display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; color: var(--sc-work-ink, #1b1c1d); font-weight: 500;">
           <svg width="20" height="20" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
           <span style="flex: 1">Project settings</span>
         </a>

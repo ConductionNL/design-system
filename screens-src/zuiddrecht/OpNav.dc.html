@@ -12,27 +12,120 @@
 <style>
 body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
+.op-nav-li.is-dragging{opacity:.55;outline:2px dashed #3669a5;outline-offset:-2px;border-radius:8px}
+body.op-nav-busy,body.op-nav-busy *{user-select:none;cursor:grabbing}
+.op-proj-switch:hover,.op-proj-switch[aria-expanded="true"]{background:#eceef1!important}
+.op-proj-switch:focus-visible,.op-proj-item:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-proj-item:hover{background:#f5f6f8!important}
 </style>
+<script>
+/* Project switcher: the project button opens a menu with up to five projects and All projects (to the Projects
+   page). Escape or a click outside closes it. */
+(function () {
+  function start() {
+    function menu() { return document.getElementById('op-proj-menu'); }
+    function btn() { return document.querySelector('.op-proj-switch'); }
+    function show(on) { if (!menu()) return; menu().style.display = on ? 'block' : 'none'; btn().setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-proj-switch')) { show(menu().style.display === 'none'); return; }
+      if (menu() && menu().style.display !== 'none' && !e.target.closest('#op-proj-menu')) show(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu() && menu().style.display !== 'none') { show(false); btn().focus(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Project menu: drag an item above or below another to reorder it, within its own group only (Work stays Work,
+   Planning stays Planning). Past 6 px a press becomes a drag, and the click that ends it does not follow the
+   link. The order of each group is remembered in this browser (localStorage), keyed by the group heading. */
+(function () {
+  var STORE = 'op-nav-order';
+  function stored() {
+    try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; }
+  }
+  function items(list) {
+    return Array.prototype.filter.call(list.children, function (el) { return el.classList.contains('op-nav-li'); });
+  }
+  function wire(list) {
+    if (list.dataset.live || !list.dataset.group) return;
+    list.dataset.live = '1';
+    // Stored order first; an item the store does not know keeps its place after the known ones.
+    var order = stored()[list.dataset.group] || [];
+    function rank(el) { var i = order.indexOf(el.dataset.label); return i === -1 ? 1000 : i; }
+    items(list).sort(function (a, b) { return rank(a) - rank(b); }).forEach(function (el) { list.appendChild(el); });
+    var drag = null, swallowUntil = 0;
+    list.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    list.addEventListener('click', function (e) {
+      if (Date.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
+    list.addEventListener('pointerdown', function (e) {
+      var li = e.target.closest('.op-nav-li');
+      if (li && li.parentElement === list && !e.button) drag = { li: li, x: e.clientX, y: e.clientY, moved: false };
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      if (!drag.moved) {
+        if (Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+        drag.moved = true;
+        drag.li.classList.add('is-dragging');
+        document.body.classList.add('op-nav-busy');
+      }
+      // Only items of the same group are drop targets, so an item never leaves its group.
+      var over = document.elementsFromPoint(e.clientX, e.clientY)
+        .map(function (n) { return n.closest('.op-nav-li'); })
+        .filter(function (n) { return n && n !== drag.li && n.parentElement === list; })[0];
+      if (!over) return;
+      var r = over.getBoundingClientRect();
+      list.insertBefore(drag.li, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+    });
+    function end() {
+      if (!drag) return;
+      var d = drag;
+      drag = null;
+      if (!d.moved) return;
+      d.li.classList.remove('is-dragging');
+      document.body.classList.remove('op-nav-busy');
+      swallowUntil = Date.now() + 300;
+      var all = stored();
+      all[list.dataset.group] = items(list).map(function (el) { return el.dataset.label; });
+      try { localStorage.setItem(STORE, JSON.stringify(all)); } catch (e) { /* storage blocked */ }
+    }
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+  }
+  function start() { Array.prototype.forEach.call(document.querySelectorAll('.op-nav-list'), wire); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </helmet>
 <nav aria-label="Project menu" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 21px; width: 100%; min-height: 100%; box-sizing: border-box; background: #ffffff; border-right: 1px solid #e4e6ea; padding: 20px 14px; display: flex; flex-direction: column; gap: 20px">
-  <button type="button" style="flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border: 1px solid var(--sc-action-deep, #234a78); border-radius: var(--sc-radius, 8px); background: var(--sc-action, #3669a5); color: #ffffff; font: 600 15px 'Fira Sans', sans-serif">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{ primary }}
-  </button>
-  <button type="button" aria-haspopup="listbox" aria-label="Project: {{ project }}" style="flex: none; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border: 0; border-radius: var(--sc-radius, 8px); background: #f5f6f8; color: #1b1c1d; text-align: left; font-family: 'Fira Sans', system-ui, sans-serif">
+  <div style="flex: none; position: relative">
+  <button type="button" class="op-proj-switch" aria-haspopup="menu" aria-expanded="false" aria-controls="op-proj-menu" aria-label="{{ kind }}: {{ project }}, switch project" style="width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border: 0; border-radius: var(--sc-radius, 8px); background: #f5f6f8; color: #1b1c1d; text-align: left; font-family: 'Fira Sans', system-ui, sans-serif; cursor: pointer">
     <span style="flex: none; width: 28px; height: 28px; border-radius: var(--sc-radius, 8px); background: #234a78; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ projectInitials }}</span>
-    <span style="display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25"><span style="font-size: 12px; color: #5e6168">Project</span><strong style="font-size: 14px; font-weight: 600">{{ project }}</strong></span>
+    <span style="display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; line-height: 1.25"><span style="font-size: 12px; color: #5e6168">{{ kind }}</span><strong style="font-size: 14px; font-weight: 600">{{ project }}</strong></span>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: #5e6168"><path d="m6 9 6 6 6-6"></path></svg>
   </button>
+  <div id="op-proj-menu" role="menu" aria-label="Projects" style="display: none; position: absolute; top: calc(100% + 6px); left: 0; width: 300px; z-index: 40; padding: 6px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18)">
+    <div style="padding: 6px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Your projects, by label</div>
+    <sc-for list="{{ projects }}" as="p" hint-placeholder-count="9">
+      <a href="{{ p.href }}" role="menuitemradio" aria-checked="{{ p.on }}" class="op-proj-item" style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 8px; border-radius: var(--sc-radius, 6px); color: #1b1c1d; text-decoration: none; font-size: 14px; font-weight: {{ p.weight }}; background: {{ p.bg }}"><span style="flex: none; width: 22px; height: 22px; border-radius: 5px; background: {{ p.color }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">{{ p.initials }}</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.name }}</span><span style="font-size: 11px; font-weight: 400; color: #5e6168">{{ p.label }}</span></span><sc-if value="{{ p.isOn }}" hint-placeholder-val="{{ false }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#234a78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></a>
+    </sc-for>
+    <div style="height: 1px; margin: 6px 4px; background: #eef0f3"></div>
+    <a href="PfProjects.dc.html" role="menuitem" class="op-proj-item" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 38px; padding: 0 8px; border-radius: var(--sc-radius, 6px); color: var(--sc-link, #3669a5); text-decoration: none; font-size: 14px; font-weight: 600">All projects<span style="font-size: 12px; font-weight: 400; color: #5e6168">{{ projectCount }}</span></a>
+  </div>
+  </div>
   <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
     <div style="display: flex; flex-direction: column; gap: 2px">
       <sc-if value="{{ g.hasTitle }}" hint-placeholder-val="{{ true }}"><span style="padding: 0 10px 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ g.title }}</span></sc-if>
-      <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
+      <ul class="op-nav-list" data-group="{{ g.title }}" style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px">
       <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="5">
-        <li>
+        <li class="op-nav-li" data-label="{{ it.label }}">
           <sc-if value="{{ it.plain }}" hint-placeholder-val="{{ true }}">
           <a href="{{ it.href }}" aria-current="{{ it.current }}" style="{{ it.style }}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ it.icon }}"></path></svg>
             <span style="flex: 1">{{ it.label }}</span>
+            <sc-if value="{{ it.locked }}" hint-placeholder-val="{{ false }}"><span title="Enterprise add-on" style="display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 8px; background: #fff4de; color: #7a4f00; font-size: 10px; font-weight: 700"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>{{ it.lockTier }}</span></sc-if>
             <sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}"><span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ it.count }}</span></sc-if>
           </a>
           </sc-if>
@@ -104,18 +197,28 @@ a{color:#3669a5}a:hover{color:#234a78}
   </div>
 </nav>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"Work packages"},"project":{"editor":"text","default":"Northwind rollout Voorbeeldzaken"},"primary":{"editor":"text","default":"Create work package"},"open":{"editor":"text","default":""},"current":{"editor":"text","default":""},"items":{"editor":"text","default":""},"$preview":{"width":264,"height":932}}'>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"text","default":"Work items"},"project":{"editor":"text","default":"Northwind rollout Lyon"},"items":{"editor":"text","default":""},"kind":{"editor":"text","default":"Project"},"links":{"editor":"text","default":""},"hide":{"editor":"text","default":""},"count":{"editor":"text","default":"10"},"$preview":{"width":264,"height":932}}'>
 class Component extends DCLogic {
   renderVals() {
-    const active = this.props.active ?? 'Work packages';
-    const project = this.props.project ?? 'Northwind rollout Voorbeeldzaken';
+    const active = this.props.active ?? 'Work items';
+    const project = this.props.project ?? 'Northwind rollout Lyon';
     const projectInitials = project.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-    // Nested state (two-layer menu). open names the module whose own list is shown under it;
-    // current names the child that is the current page (when absent the module itself may be the current page).
-    // items (optional) overrides the module's children: "A|B|C" (flat) or "Group: A|B; Other: C" (grouped).
-    const open = (this.props.open ?? '').trim();
-    const current = (this.props.current ?? '').trim();
-    const itemsOverride = (this.props.items ?? '').trim();
+    // A portfolio (a project with portfolio custom fields) says so above its name and plans in program increments, so
+    // its Team planner is a PI planner. links ("Label=page|Label=page") points items at that project's own pages;
+    // count is the number on Work items.
+    const kind = (this.props.kind ?? 'Project').trim() || 'Project';
+    // A release train plans in program increments as well, so it gets the PI planner too.
+    const portfolio = kind === 'Portfolio' || kind === 'Solution train' || kind === 'Release train';
+    // Agile keeps no logs: trains and Scrum teams look back in sprint reviews and
+    // retrospectives (tabs on Sprints) instead. Classic, PM² and hybrid projects keep Logs.
+    const agile = kind === 'Solution train' || kind === 'Release train' || kind === 'Scrum team';
+    // show ("Delivery|Team planner") adds modules the kind leaves out, for a project that has them (9 November 2026).
+    const SHOWN = String(this.props.show ?? '').split('|').map((x) => x.trim()).filter(Boolean);
+    const ships = !['Portfolio', 'Solution train', 'Program'].includes(kind) || SHOWN.includes('Delivery');
+    // label=href, split at the first =, so a link may carry a query (PfProject.dc.html?p=2).
+    const LINKS = Object.fromEntries((this.props.links ?? '').split('|').map((s) => { const i = s.indexOf('='); return i < 0 ? [] : [s.slice(0, i).trim(), s.slice(i + 1).trim()]; }).filter((p) => p.length === 2 && p[0]));
+    const wpCount = (this.props.count ?? '10').trim();
+    const HIDE = String(this.props.hide ?? '').split('|').map((s) => s.trim()).filter(Boolean);
     const I = {
       overview: 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z',
       wp: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
@@ -123,73 +226,72 @@ class Component extends DCLogic {
       gantt: 'M3 5h8M7 12h10M11 19h10M3 3v18',
       calendar: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
       team: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
-      backlogs: 'M4 6h16M4 12h10M4 18h6M20 12l-3 3-2-2',
+      backlogs: 'M5 3h5a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4zM7.5 10h5a2 2 0 0 1 0 4h-5a2 2 0 0 1 0-4zM5 17h5a2 2 0 0 1 0 4H5a2 2 0 0 1 0-4zM16 19h4V5h-4.5M17.5 2.5L15 5l2.5 2.5',
+      sprints: 'M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5M12 7v5l3 2',
       meetings: 'M23 7l-7 5 7 5zM1 5h15v14H1z',
+      documents: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8',
       wiki: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z',
       time: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2',
+      budget: 'M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2',
+      code: 'M16 18l6-6-6-6M8 6l-6 6 6 6',
+      logs: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 12h6M9 16h4',
+      activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
       members: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.87',
       settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z'
     };
-    const HREF = { Overview: 'OpProjectOverview.dc.html', 'Work packages': 'OpWorkPackages.dc.html', Boards: 'OpBoards.dc.html', Gantt: 'OpGantt.dc.html', Calendar: 'OpCalendar.dc.html', 'Team planner': 'OpTeamPlanner.dc.html', Backlogs: 'OpBacklogs.dc.html', Meetings: 'OpMeetings.dc.html', Wiki: 'OpWiki.dc.html', 'Time and costs': 'OpTimeCosts.dc.html', Members: 'OpMembers.dc.html', 'Project settings': 'OpProjectSettings.dc.html' };
-    // Modules with a list of their own (OpenProject's third navigation level). groups: [[label, [items]]], a label of '' means no group heading.
-    const NESTED = {
-      'Work packages': { groups: [['Default', ['All open', 'Latest activity', 'Recently created', 'Overdue']], ['Favourites', ['Milestones']], ['Public', ['Created by me', 'Assigned to me']], ['Private', ['Tasks']]], action: 'Save this view' },
-      Boards: { groups: [['', ['Status board', 'Team board Voorbeeldzaken', 'Phase 2 rollout']]], action: 'New board' },
-      Wiki: { groups: [['', ['Phase 2 rollout plan', 'Sites and dates', 'Meeting notes', 'How we work']]], action: 'New page' },
-      'Project settings': { groups: [['', ['General', 'Modules', 'Work package types', 'Categories', 'Versions', 'Nextcloud project folder', 'Time and costs']]], action: '' }
-    };
-    const CHILD_HREF = { 'All open': 'OpWorkPackages.dc.html', 'Status board': 'OpBoards.dc.html', 'Phase 2 rollout plan': 'OpWiki.dc.html', General: 'OpProjectSettings.dc.html' };
-    const SHOW = 8; // a nested list longer than this shows its first 6 and a "Show all N" row
-    const FIRST = 6;
-    const parseItems = (s) => s.includes(':')
-      ? s.split(';').map((g) => { const [t, rest] = g.split(':'); return [t.trim(), (rest || '').split('|').map((x) => x.trim()).filter(Boolean)]; })
-      : [['', s.split('|').map((x) => x.trim()).filter(Boolean)]];
-    const childBase = 'display: flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 14px; ';
-    const children = (label) => {
-      const def = NESTED[label] || { groups: [['', []]], action: '' };
-      const groups = itemsOverride ? parseItems(itemsOverride) : def.groups;
-      const total = groups.reduce((n, g) => n + g[1].length, 0);
-      const truncate = total > SHOW;
-      const rows = [];
-      let seen = 0;
-      for (const [title, items] of groups) {
-        if (truncate && seen >= FIRST) break;
-        if (title) rows.push({ isLabel: true, label: title, pad: rows.length ? '8px 10px 4px' : '4px 10px 4px' });
-        for (const it of items) {
-          if (truncate && seen >= FIRST) break;
-          const on = it === current;
-          rows.push({ isItem: true, label: it, href: CHILD_HREF[it] || '#', current: on ? 'page' : 'false',
-            style: childBase + (on ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;') });
-          seen += 1;
-        }
-      }
-      if (truncate) rows.push({ isMore: true, label: 'Show all ' + total });
-      if (def.action) rows.push({ isNew: true, label: def.action });
-      return rows;
-    };
+    const HREF = { Overview: 'OpProjectOverview.dc.html', Activity: 'OpProjectActivity.dc.html', 'Work items': 'OpWorkPackages.dc.html', Boards: 'OpBoards.dc.html', Roadmaps: 'OpGantt.dc.html', 'Team planner': 'OpTeamPlanner.dc.html', Backlogs: 'OpBacklogs.dc.html', Meetings: 'OpMeetings.dc.html', Wiki: 'OpWiki.dc.html', Logs: 'PfLogs.dc.html', 'Hours': 'OpTimeCosts.dc.html', Budgets: 'PfBudgets.dc.html', Delivery: 'PfCode.dc.html', Members: 'OpMembers.dc.html', 'Project settings': 'OpProjectInformation.dc.html' };
+    // The project menu has no dropdowns. A module with several pages shows them as tabs on the page: Delivery
+    // (Code, Pipelines, Packages, Tests, Releases) and Project settings. Saved work item views sit under Filter on the
+    // work items page, saved boards on the boards page and wiki pages on the wiki page.
     const base = 'display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 10px; border-radius: var(--sc-radius, 8px); text-decoration: none; font-size: 15px; ';
     const item = ([label, icon, count]) => {
       const on = label === active;
-      const nest = !!open && !!NESTED[label];
-      const isOpen = nest && label === open;
-      const kids = isOpen ? children(label) : [];
-      const holdsCurrent = isOpen && kids.some((k) => k.isItem && k.current === 'page');
-      const self = on && !holdsCurrent;
-      const style = base + (nest ? 'flex: 1 1 auto; min-width: 0; padding-right: 4px; ' : '') +
-        (self ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : holdsCurrent ? 'color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;');
-      return { label, icon: I[icon], href: HREF[label] || '#', count: count ?? '', hasCount: !!count, current: self ? 'page' : 'false', style,
-        plain: !nest, nest, open: isOpen, expanded: isOpen ? 'true' : 'false',
+      // One level: every item is a plain link; the menu has no dropdowns and no edition locks.
+      const style = base + (on ? 'background: #eaf0f7; color: #234a78; font-weight: 600;' : 'color: #1b1c1d; font-weight: 500;');
+      return { label, icon: I[icon], href: LINKS[label] || HREF[label] || '#', count: count ?? '', hasCount: !!count, current: on ? 'page' : 'false',
+        style, locked: false, lockTier: '',
+        plain: true, nest: false, open: false, expanded: 'false',
         listId: 'opnav-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-        toggleLabel: (isOpen ? 'Collapse ' : 'Expand ') + label.toLowerCase(),
-        chevron: isOpen ? 'm6 9 6 6 6-6' : 'm9 18 6-6-6-6',
-        children: kids };
+        toggleLabel: 'Expand ' + label.toLowerCase(),
+        chevron: 'm9 18 6-6-6-6',
+        children: [] };
     };
     const groups = [
-      { title: 'Plan', items: [['Overview', 'overview'], ['Work packages', 'wp', 10], ['Boards', 'boards'], ['Gantt', 'gantt'], ['Calendar', 'calendar'], ['Team planner', 'team'], ['Backlogs', 'backlogs']] },
-      { title: 'Work together', items: [['Meetings', 'meetings'], ['Wiki', 'wiki'], ['Time and costs', 'time']] }
-    ].map((g) => ({ title: g.title, hasTitle: !!g.title, items: g.items.map(item) }));
+      // Grouped by what you come for: the work itself (with the overview of it), planning time, people and money, and
+      // communication: what changed, meetings and shared knowledge.
+      // A Scrum team works in sprints, so its menu has Sprints after Backlogs (with tabs for sprint reviews and
+      // retrospectives). Classic and hybrid projects keep logs (risks, issues, decisions, changes), last under
+      // Communication; agile ones do not.
+      // Delivery only where software ships: projects, subprojects, Scrum teams and release trains; not a portfolio, value
+      // stream, solution train or program.
+      { title: 'Work', items: [['Overview', 'overview'], ['Work items', 'wp', wpCount], ['Boards', 'boards'], ['Backlogs', 'backlogs'], ...(kind === 'Scrum team' || SHOWN.includes('Sprints') ? [['Sprints', 'sprints']] : []), ...(ships ? [['Delivery', 'code']] : [])] },
+      { title: 'Plan', items: [['Roadmaps', 'gantt'], ...(portfolio ? [['PI planner', 'calendar']].concat(SHOWN.includes('Team planner') ? [['Team planner', 'team']] : []) : (SHOWN.includes('PI planner') ? [['PI planner', 'calendar']] : []).concat([['Team planner', 'team']])), ['Hours', 'time'], ['Budgets', 'budget']] },
+      // Plan and Track (11 November 2026, ADR 0039): what were Planning and Communication; every project has Documents.
+      { title: 'Track', items: [['Activity', 'activity'], ['Meetings', 'meetings'], ['Wiki', 'wiki'], ['Documents', 'documents'], ...(agile ? [] : [['Logs', 'logs']])] }
+    // hide ("Budgets|Code") leaves out modules a role does not use here, as its role sets them.
+    ].map((g) => ({ title: g.title, hasTitle: !!g.title, items: g.items.filter((it) => !HIDE.includes(it[0])).map(item) }));
     const bottom = [['Members', 'members'], ['Project settings', 'settings']].map(item);
-    return { project, projectInitials, primary: this.props.primary ?? 'Create work package', groups, bottom };
+    // The project switcher: one example project of every label (ADR 0012), the current one ticked, then All projects.
+    // Every level is a project; the label says what kind.
+    const projects = [
+      ['Digital Schleswig-Holstein', 'DS', '#6b3fa0', 'PfPortfolioPage.dc.html', 'Portfolio · agile and classic'],
+      ['Customer rollouts', 'CR', '#c98a12', 'PfPortfolioPageCr.dc.html', 'Portfolio · customer projects'],
+      ['Product', 'PR', '#3d4047', 'PfPortfolioPageProduct.dc.html', 'Portfolio · the OpenProject product'],
+      ['Internal', 'IN', '#828a95', 'PfPortfolioPageInternal.dc.html', 'Portfolio · internal work'],
+      ['Workplace solution train', 'ST', '#3669a5', 'PfSolutionTrain.dc.html', 'Solution train · value stream Digital workplace'],
+      ['Workplace ART', 'WA', '#6b3fa0', 'PfReleaseTrain.dc.html', 'Release train'],
+      ['Team Lyon', 'TL', '#234a78', 'PfTeam.dc.html', 'Scrum team'],
+      ['Team Core', 'TC', '#3d4047', 'PfTeamCore.dc.html', 'Scrum team'],
+      ['Data centre move Kiel', 'DC', '#c98a12', 'PfProgramme.dc.html', 'Program · waterfall'],
+      ['Server migration Kiel', 'SM', '#a3741a', 'PfProjectWaterfall.dc.html', 'Project · waterfall (PRINCE2)'],
+      ['Records archive migration', 'RA', '#7a6a58', 'PfProjectPm2.dc.html', 'Project with subprojects · PM²'],
+      ['Northwind rollout Lyon', 'NR', '#234a78', 'OpProjectOverview.dc.html', 'Project · PM²-Agile'],
+      ['Netzausbau Nord', 'NN', '#005b77', 'PfProjectAgifall.dc.html', 'Project · Agifall']
+    ].map(([name, initials, color, href, label]) => {
+        const on = name === project;
+        return { name, initials, color, href, label, isOn: on, on: on ? 'true' : 'false', weight: on ? 600 : 400, bg: on ? '#eaf0f7' : 'transparent' };
+      });
+    return { project, projectInitials, kind, groups, bottom, projects, projectCount: '23' };
   }
 }
 </script>

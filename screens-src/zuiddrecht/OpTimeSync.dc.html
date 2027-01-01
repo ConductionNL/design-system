@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: timeline bars kept in step</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+[data-tl-edit]{cursor:grab;touch-action:none;user-select:none}
+[data-tl-edit]:hover{box-shadow:0 0 0 2px rgba(54,105,165,0.35)}
+[data-tl-edit].op-tl-drag{cursor:grabbing;box-shadow:0 0 0 2px #3669a5;opacity:.92}
+[data-tl-edit]::before,[data-tl-edit]::after{content:"";position:absolute;top:6px;bottom:6px;width:3px;border-radius:2px;background:rgba(27,28,29,0.25)}
+[data-tl-edit]::before{left:3px}
+[data-tl-edit]::after{right:3px}
+[data-tl-moved="true"]{outline:2px dashed #3669a5;outline-offset:1px}
+</style>
+<script>
+/* Timeline bars kept in step across pages. A bar with data-tl="id" takes its start and end day (days since Monday
+   5 October) from this browser's store, or from data-tl-s and data-tl-e; it is drawn at data-tl-d px a day (16), with
+   data-tl-o px offset and data-tl-pad px less width. A text with data-tl-text="id:s" or "id:e" shows that day as a date
+   (data-tl-prefix before it). A bar with data-tl-edit can be dragged to move it, or by its ends to change its start or
+   end; the change is saved and every page that shows the same id follows, also in another open tab. A button with
+   class op-tl-reset puts every bar back. */
+(function () {
+  var KEY = 'op-timeline';
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  function date(day) { var d = new Date(2026, 9, 5 + day); return d.getDate() + ' ' + MON[d.getMonth()]; }
+  function span(el, store) {
+    var v = store[el.dataset.tl];
+    return v ? v : { s: +el.dataset.tlS, e: +el.dataset.tlE };
+  }
+  function apply() {
+    var store = load();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tl]'), function (el) {
+      var v = span(el, store), D = +(el.dataset.tlD || 16), o = +(el.dataset.tlO || 0), pad = +(el.dataset.tlPad || 0);
+      el.style.left = (v.s * D + o) + 'px';
+      el.style.width = ((v.e - v.s + 1) * D - pad) + 'px';
+      el.setAttribute('data-tl-moved', store[el.dataset.tl] ? 'true' : 'false');
+      el.title = date(v.s) + ' to ' + date(v.e) + (store[el.dataset.tl] ? ', changed on Timelines' : '');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tl-text]'), function (el) {
+      var p = el.dataset.tlText.split(':'), v = store[p[0]];
+      if (!el.dataset.tlOrig) el.dataset.tlOrig = el.textContent;
+      el.textContent = v ? (el.dataset.tlPrefix || '') + date(p[1] === 's' ? v.s : v.e) : el.dataset.tlOrig;
+      el.style.fontWeight = v ? '700' : '';
+    });
+  }
+  function start() {
+    (function wait(n) { if (document.querySelector('[data-tl], [data-tl-text]') || n > 40) apply(); else setTimeout(function () { wait(n + 1); }, 100); })(0);
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(); });
+    document.addEventListener('click', function (e) { if (e.target.closest('.op-tl-reset')) { e.preventDefault(); save({}); apply(); } });
+    var drag = null;
+    document.addEventListener('pointerdown', function (e) {
+      var el = e.target.closest('[data-tl-edit]');
+      if (!el || e.button !== 0) return;
+      var r = el.getBoundingClientRect(), v = span(el, load());
+      var mode = e.clientX - r.left < 10 ? 's' : r.right - e.clientX < 10 ? 'e' : 'move';
+      drag = { el: el, x: e.clientX, mode: mode, s: v.s, e: v.e, D: +(el.dataset.tlD || 16) };
+      el.classList.add('op-tl-drag');
+      el.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var d = Math.round((e.clientX - drag.x) / drag.D), s = drag.s, en = drag.e;
+      if (drag.mode === 'move') { s += d; en += d; } else if (drag.mode === 's') { s = Math.min(s + d, en); } else { en = Math.max(en + d, s); }
+      s = Math.max(0, s); en = Math.max(s, en);
+      var store = load(); store[drag.el.dataset.tl] = { s: s, e: en }; drag.now = store;
+      save(store); apply();
+    });
+    document.addEventListener('pointerup', function () {
+      if (!drag) return;
+      drag.el.classList.remove('op-tl-drag');
+      var store = load(), v = store[drag.el.dataset.tl];
+      // A bar dragged back to where it started is not a change any more.
+      if (v && v.s === +drag.el.dataset.tlS && v.e === +drag.el.dataset.tlE) { delete store[drag.el.dataset.tl]; save(store); }
+      drag = null; apply();
+    });
+    document.addEventListener('keydown', function (e) {
+      var el = e.target.closest && e.target.closest('[data-tl-edit]');
+      if (!el || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      var store = load(), v = span(el, store), d = e.key === 'ArrowLeft' ? -1 : 1;
+      if (e.shiftKey) v = { s: v.s, e: Math.max(v.s, v.e + d) }; else v = { s: Math.max(0, v.s + d), e: Math.max(0, v.s + d) + (v.e - v.s) };
+      store[el.dataset.tl] = v; save(store); apply();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Nothing to draw: this component only brings the style and the script that keep timeline bars in step (see the helmet).
+    return {};
+  }
+}
+</script>
+</body>
+</html>

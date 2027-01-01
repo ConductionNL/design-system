@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: wiki page Ways of working</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div class="op-calm" style="{{ rootStyle }}">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Wiki" project="{{ name }}" kind="{{ navKind }}" count="{{ count }}" links="{{ navLinks }}" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1447px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Wiki</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+              <form role="search" style="position: relative; display: flex; align-items: center">
+                <label for="wiki-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search wiki pages</label>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; color: #5e6168; pointer-events: none"><path d="M21 21l-4.35-4.35M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14"></path></svg>
+                <input id="wiki-search" type="search" placeholder="Search pages" style="width: 260px; height: 40px; box-sizing: border-box; padding: 0 12px 0 38px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+              </form>
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>Edit page</button>
+              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New page</button>
+            </div>
+          </div>
+        </section>
+        <nav aria-label="Wiki pages" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: -8px">
+          <sc-for list="{{ chips }}" as="c" hint-placeholder-count="3"><a href="{{ c.href }}" aria-current="{{ c.current }}" style="{{ c.style }}">{{ c.label }}</a></sc-for>
+        </nav>
+        <article style="width: 100%; box-sizing: border-box; min-width: 0; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 28px 32px; display: flex; flex-direction: column; gap: 16px; font-size: 15px; line-height: 24px; color: #1b1c1d">
+          <header style="display: flex; flex-direction: column; gap: 8px; padding-bottom: 16px; border-bottom: 1px solid #eef0f3">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">{{ pageTitle }}</h2><sc-if value="{{ isWays }}" hint-placeholder-val="{{ true }}"><span title="Custom field Portfolio level and way of working" style="{{ badge }}">{{ label }}</span></sc-if><sc-if value="{{ isGuide }}" hint-placeholder-val="{{ false }}"><span title="The same page in every project wiki" style="padding: 2px 10px; border-radius: 12px; background: #f0f1f3; color: #3d4047; font-size: 13px; font-weight: 700">Shared page · every project</span></sc-if></div>
+            <span style="font-size: 13px; color: #5e6168">{{ edited }} · <a href="#" style="color: var(--sc-link, #3669a5); font-weight: 600; text-decoration: none">History</a> · <a href="#" style="color: var(--sc-link, #3669a5); font-weight: 600; text-decoration: none">Watch</a></span>
+          </header>
+          <sc-if value="{{ isGuide }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; flex-direction: column; gap: 16px">
+              <p style="margin: 0; padding: 14px 18px; border-radius: var(--sc-radius-lg, 10px); background: #eaf0f7; color: #1b1c1d"><strong style="color: #234a78">The one idea to remember:</strong> everything is a project. A portfolio, a solution train, a release train, a Scrum team, a program and a project are all the same OpenProject object. One custom field, Portfolio level, gives each of them a label, and that label decides what the page shows and what you can do there. A value stream is the exception: a label on trains, epics and features, not a project.</p>
+              <sc-for list="{{ guide }}" as="s" hint-placeholder-count="11">
+                <section style="display: flex; flex-direction: column; gap: 10px">
+                  <h3 style="margin: 8px 0 0; font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: #1b1c1d; color: #ffffff; font-size: 13px; display: inline-flex; align-items: center; justify-content: center">{{ s.no }}</span>{{ s.title }}</h3>
+                  <p style="margin: 0">{{ s.text }}</p>
+                  <sc-if value="{{ s.hasTable }}" hint-placeholder-val="{{ true }}">
+                    <div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+                      <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+                        <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ s.cols }}" as="c" hint-placeholder-count="3"><th scope="col" style="padding: 10px 16px; font-weight: 600">{{ c }}</th></sc-for></tr></thead>
+                        <tbody><sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><sc-for list="{{ r.cells }}" as="d" hint-placeholder-count="3"><td style="{{ d.style }}"><span style="{{ d.badge }}">{{ d.text }}</span></td></sc-for></tr></sc-for></tbody>
+                      </table>
+                    </div>
+                  </sc-if>
+                </section>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ isWays }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 16px">
+          <p style="margin: 0">{{ intro }}</p>
+          <dl style="margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{ facts }}" as="f" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--sc-radius, 8px); background: #f5f6f8"><dt style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ f.label }}</dt><dd style="margin: 0; font-size: 15px; font-weight: 600; line-height: 1.3">{{ f.value }}</dd></div></sc-for>
+          </dl>
+
+          <h3 style="margin: 8px 0 0; font-size: 20px; font-weight: 700">Roles</h3>
+          <div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 16px; font-weight: 600; width: 200px">Role</th><th scope="col" style="padding: 10px 16px; font-weight: 600; width: 200px">Who</th><th scope="col" style="padding: 10px 16px; font-weight: 600">What they do</th></tr></thead>
+              <tbody><sc-for list="{{ roles }}" as="r" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 16px; font-weight: 600">{{ r.role }}</td><td style="padding: 10px 16px">{{ r.who }}</td><td style="padding: 10px 16px; color: #3d4047">{{ r.does }}</td></tr></sc-for></tbody>
+            </table>
+          </div>
+
+          <h3 style="margin: 8px 0 0; font-size: 20px; font-weight: 700">Cadence and events</h3>
+          <div style="border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><th scope="col" style="padding: 10px 16px; font-weight: 600; width: 200px">Event</th><th scope="col" style="padding: 10px 16px; font-weight: 600; width: 200px">When</th><th scope="col" style="padding: 10px 16px; font-weight: 600">Purpose</th></tr></thead>
+              <tbody><sc-for list="{{ events }}" as="e" hint-placeholder-count="4"><tr style="border-top: 1px solid #eef0f3"><td style="padding: 10px 16px; font-weight: 600">{{ e.name }}</td><td style="padding: 10px 16px; white-space: nowrap">{{ e.when }}</td><td style="padding: 10px 16px; color: #3d4047">{{ e.why }}</td></tr></sc-for></tbody>
+            </table>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+            <section style="display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 8px 0 0; font-size: 20px; font-weight: 700">Artefacts</h3>
+              <ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px"><sc-for list="{{ artefacts }}" as="a" hint-placeholder-count="4"><li>{{ a }}</li></sc-for></ul>
+            </section>
+            <section style="display: flex; flex-direction: column; gap: 8px">
+              <h3 style="margin: 8px 0 0; font-size: 20px; font-weight: 700">{{ gatesTitle }}</h3>
+              <ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px"><sc-for list="{{ gates }}" as="g" hint-placeholder-count="4"><li>{{ g }}</li></sc-for></ul>
+            </section>
+          </div>
+
+          <h3 style="margin: 8px 0 0; font-size: 20px; font-weight: 700">In OpenProject</h3>
+          <p style="margin: 0; color: #3d4047">The modules this {{ noun }} uses, and what for.</p>
+          <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px">
+            <sc-for list="{{ modules }}" as="m" hint-placeholder-count="6"><li style="display: flex; gap: 10px; align-items: baseline"><a href="{{ m.href }}" style="flex: none; min-width: 110px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ m.name }}</a><span style="font-size: 14px; color: #3d4047">{{ m.what }}</span></li></sc-for>
+          </ul>
+
+          <nav aria-label="Related pages" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">
+            <span style="font-weight: 600; color: #3d4047">Method sources</span>
+            <sc-for list="{{ sources }}" as="s" hint-placeholder-count="2"><span style="display: inline-flex; align-items: center; padding: 3px 10px; border-radius: var(--sc-radius, 8px); background: #eaf0f7; color: #234a78; font-weight: 600">{{ s }}</span></sc-for>
+          </nav>
+          </div>
+          </sc-if>
+        </article>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"project":{"editor":"text","default":"nrl"},"page":{"editor":"text","default":"ways"},"$preview":{"width":1440,"height":1495}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The wiki page Ways of working, one per example project (ADR 0012). Every project, whatever its label, has this page
+    // in its wiki: how the project works, the roles, the cadence, the artefacts, the gates or definition of done, and the
+    // OpenProject modules it uses. The project prop picks the project; the PfWaysOfWorking* boards wrap this page.
+    const ART_LINKS = 'Work items=OpAllWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html|Roadmaps=PfPortfolioRoadmaps.dc.html|PI planner=PfPiPlanning.dc.html';
+    const W = {
+      dw: {
+        name: 'Digital Schleswig-Holstein', navKind: 'Portfolio', count: '17', wrapper: 'PfWaysOfWorkingDw.dc.html', noun: 'value stream label', tone: 'agile',
+        label: 'Value stream Digital workplace · a label · scaled agile (SAFe 6)',
+        links: 'Overview=PfPortfolioPage.dc.html|Work items=PfPortfolioWorkItems.dc.html|Boards=PfPortfolioBoards.dc.html|Backlogs=PfPortfolioBacklogs.dc.html|Roadmaps=PfPortfolioRoadmaps.dc.html|Budgets=PfPortfolioBudgets.dc.html|PI planner=PfPiPlanning.dc.html',
+        intro: 'Digital workplace is a value stream: a label on the long-lived trains, epics and features that serve it, not a project. The trains sit under the portfolio. Work flows in as epics through the portfolio board, is split into features for the trains and into stories for the Scrum teams. There is no finish date and no project manager; the portfolio sets its lean budget per year, with a guardrail per value stream.',
+        facts: [['Value stream', 'Digital workplace, a label'], ['Method', 'SAFe 6, Lean Portfolio Management'], ['Cadence', 'Planning intervals of 10 weeks'], ['Funding', 'Guardrail € 330k of the portfolio lean budget € 829k']],
+        roles: [['Epic owner', 'Anke Petersen', 'Writes the lean business case and guides an epic through the kanban'], ['Business owner', 'Jens Hansen', 'Sets business value on PI objectives'], ['Lean portfolio management', 'Portfolio board', 'Approves epics above the guardrail and sets the lean budget and its guardrails'], ['Release train engineers', 'One per train', 'Run the trains, see their own pages']],
+        events: [['Portfolio sync', 'Every 2 weeks', 'Flow of epics, blockers between trains'], ['Strategic portfolio review', 'Every quarter', 'Budget, guardrails and strategic goals'], ['PI planning', 'Every 10 weeks', 'All trains plan the next PI together'], ['Inspect and adapt', 'End of every PI', 'Measure, demo and improve']],
+        artefacts: ['Strategic goals and key results', 'Portfolio board with WSJF', 'Lean business case per epic', 'Lean budget and guardrails', 'Value stream roadmap by PI'],
+        gatesTitle: 'Decision points', gates: ['Epic leaves Reviewing: WSJF scored and an epic owner named', 'Epic leaves Analyzing: lean business case approved', 'Spending above € 50k per epic: portfolio board decides', 'Each PI: business owners score the objectives'],
+        modules: [['Work items', 'PfPortfolioWorkItems.dc.html', 'Goals, epics and features'], ['Boards', 'PfPortfolioBoards.dc.html', 'Kanban with a lane per train'], ['Backlogs', 'PfPortfolioBacklogs.dc.html', 'Portfolio and ART backlogs'], ['Roadmaps', 'PfPortfolioRoadmaps.dc.html', 'Epics and features by PI'], ['Budgets', 'PfPortfolioBudgets.dc.html', 'Lean budget and guardrails'], ['PI planner', 'PfPiPlanning.dc.html', 'Features on teams and iterations']],
+        sources: ['SAFe 6 Lean Portfolio Management', 'ADR 0012']
+      },
+      art: {
+        name: 'Workplace ART', navKind: 'Release train', count: '14', wrapper: 'PfWaysOfWorkingArt.dc.html', noun: 'train', tone: 'agile',
+        label: 'Release train · SAFe 6',
+        links: 'Overview=PfReleaseTrain.dc.html|' + ART_LINKS,
+        intro: 'The Workplace ART is a long-lived team of Scrum teams that plans, builds and demos together every planning interval. It has no budget of its own and no finish date: it shows what it costs, and the portfolio funds it from the guardrail of its value stream, Digital workplace. Teams Lyon and Core sit on this train; their members come from different home teams.',
+        facts: [['Label', 'Release train'], ['Method', 'SAFe 6, essential configuration'], ['Cadence', 'PI of 5 iterations of 2 weeks'], ['Teams', 'Team Lyon, Team Core']],
+        roles: [['Release train engineer', 'Jonas Weber', 'Runs the train, PI planning and the ART sync'], ['Product management', 'Hauke Jessen', 'Owns the ART backlog and the features'], ['System architect', 'Lars Jensen', 'Keeps the architectural runway ahead of the features'], ['Business owners', 'Anke Petersen, Jens Hansen', 'Score PI objectives and accept the PI']],
+        events: [['PI planning', 'Two days, every 10 weeks', 'Teams commit to PI objectives'], ['ART sync', 'Weekly, Tuesday', 'Coach sync and PO sync in one'], ['System demo', 'End of every iteration', 'The integrated increment, shown together'], ['Inspect and adapt', 'Last iteration of the PI', 'PI demo, measures and a problem-solving workshop']],
+        artefacts: ['ART backlog of features, ranked by WSJF', 'PI objectives per team with business value', 'Program board with dependencies', 'ART roadmap', 'Predictability measure'],
+        gatesTitle: 'Definition of done for a feature', gates: ['All stories done and accepted by the product owner', 'Integrated and shown in the system demo', 'Non-functional requirements met', 'Release notes written'],
+        modules: [['Work items', 'OpAllWorkItems.dc.html', 'Features and enablers'], ['Backlogs', 'PfPortfolioBacklogs.dc.html', 'The ART backlog'], ['PI planner', 'PfPiPlanning.dc.html', 'Features on teams and iterations'], ['Boards', 'PfPortfolioBoards.dc.html', 'Program board'], ['Roadmaps', 'PfPortfolioRoadmaps.dc.html', 'Features by PI'], ['Meetings', 'OpMeetings.dc.html', 'ART sync and PI planning agendas']],
+        sources: ['SAFe 6 Agile Release Train', 'ADR 0012']
+      },
+      lyon: {
+        name: 'Team Lyon', navKind: 'Scrum team', count: '10', wrapper: 'PfWaysOfWorkingLyon.dc.html', noun: 'team', tone: 'agile',
+        label: 'Scrum team · Scrum',
+        links: 'Overview=PfTeam.dc.html|Backlogs=OpBacklogs.dc.html|Boards=OpBoards.dc.html',
+        intro: 'Team Lyon is a long-lived, multidisciplinary Scrum team on the Workplace ART. Its members keep their home team (Delivery, Platform, Web and UX) and join this team for its work. Right now it delivers the PM²-Agile project Northwind rollout Lyon and features for the train; when the rollout ends, the team stays.',
+        facts: [['Label', 'Scrum team'], ['Method', 'Scrum'], ['Cadence', 'Sprints of 2 weeks'], ['Members', '4 people from 3 home teams']],
+        roles: [['Product owner', 'Olivia Brandt', 'Orders the team backlog, accepts stories'], ['Scrum master', 'Tom Achterberg', 'Coaches the team, removes impediments'], ['Developers', 'Tom Achterberg, Priya Raman', 'Build and test the increment'], ['UX designer', 'Henrik Vogel, home team Web and UX', 'Designs with the users of Lyon']],
+        events: [['Sprint planning', 'Monday, start of the sprint', 'Sprint goal and sprint backlog'], ['Daily scrum', 'Every day, 09:15', 'Plan the next 24 hours'], ['Sprint review', 'Last Thursday', 'Show the increment, with Lyon'], ['Retrospective', 'Last Friday', 'One improvement per sprint']],
+        artefacts: ['Team backlog', 'Sprint backlog with a sprint goal', 'Increment', 'Burndown and velocity'],
+        gatesTitle: 'Definition of done', gates: ['Code reviewed and merged', 'Tests written and green', 'Accepted by the product owner', 'Documented in the wiki where users need it'],
+        modules: [['Backlogs', 'OpBacklogs.dc.html', 'Team backlog and sprints'], ['Boards', 'OpBoards.dc.html', 'Sprint board'], ['Work items', 'OpWorkPackages.dc.html', 'Stories, tasks and bugs'], ['Meetings', 'OpMeetings.dc.html', 'Review and retrospective notes'], ['Team planner', 'OpTeamPlanner.dc.html', 'Who works on what this week'], ['Wiki', 'PfWaysOfWorkingLyon.dc.html', 'This page']],
+        sources: ['The Scrum Guide 2020', 'ADR 0012']
+      },
+      core: {
+        name: 'Team Core', navKind: 'Scrum team', count: '11', wrapper: 'PfWaysOfWorkingCore.dc.html', noun: 'team', tone: 'agile',
+        label: 'Scrum team · Scrum',
+        links: 'Overview=PfTeamCore.dc.html|Backlogs=PfTeamCore.dc.html|Boards=OpBoards.dc.html',
+        intro: 'Team Core builds the OpenProject product for the Workplace ART. It is a long-lived Scrum team with members from Platform and Field and data. It releases at the end of every second sprint.',
+        facts: [['Label', 'Scrum team'], ['Method', 'Scrum'], ['Cadence', 'Sprints of 2 weeks, release every 4'], ['Members', '4 people from 2 home teams']],
+        roles: [['Product owner', 'Hauke Jessen', 'Orders the team backlog from the ART features'], ['Scrum master', 'Nina Vogt', 'Coaches the team, removes impediments'], ['Developers', 'Priya Raman, Lars Jensen', 'Build, test and release'], ['Data specialist', 'Jana Köhler, home team Field and data', 'Reporting and migrations']],
+        events: [['Sprint planning', 'Monday, start of the sprint', 'Sprint goal and sprint backlog'], ['Daily scrum', 'Every day, 09:30', 'Plan the next 24 hours'], ['Sprint review', 'Last Friday', 'Show the increment at the system demo'], ['Retrospective', 'Last Friday', 'One improvement per sprint']],
+        artefacts: ['Team backlog', 'Sprint backlog with a sprint goal', 'Release notes', 'Burndown and velocity'],
+        gatesTitle: 'Definition of done', gates: ['Code reviewed and merged', 'Unit and regression tests green', 'Accepted by the product owner', 'In the release notes'],
+        modules: [['Backlogs', 'PfTeamCore.dc.html', 'Team backlog and sprints'], ['Boards', 'OpBoards.dc.html', 'Sprint board with WIP limits'], ['Work items', 'OpWorkPackages.dc.html', 'Stories, tasks and bugs'], ['Code', 'PfCode.dc.html', 'Pull requests linked to work items'], ['Meetings', 'OpMeetings.dc.html', 'Review and retrospective notes'], ['Wiki', 'PfWaysOfWorkingCore.dc.html', 'This page']],
+        sources: ['The Scrum Guide 2020', 'ADR 0012']
+      },
+      dc: {
+        name: 'Data centre move Kiel', navKind: 'Program', count: '64', wrapper: 'PfWaysOfWorkingDc.dc.html', noun: 'program', tone: 'classic',
+        label: 'Program · waterfall',
+        links: 'Overview=PfProgramme.dc.html|Roadmaps=OpGantt.dc.html',
+        intro: 'Data centre move Kiel is a program: a project with projects below it. The program owns the benefits and the shared budget and runs in tranches; each project below it runs in PRINCE2 management stages with its own project board. The program ends when the old rooms are closed.',
+        facts: [['Label', 'Program'], ['Method', 'Program management, projects in PRINCE2'], ['Cadence', '3 tranches, monthly board'], ['Budget', '€ 1.2m, fixed']],
+        roles: [['Senior responsible owner', 'Anke Petersen', 'Owns the program and its business case'], ['Program manager', 'Bernd Krüger', 'Runs the program day to day, steers the projects'], ['Business change manager', 'Jens Hansen', 'Owns the benefits and the change in the services'], ['Project managers', 'One per project', 'Run their project within its tolerances']],
+        events: [['Program board', 'Monthly, first Tuesday', 'Progress, risks, decisions above project level'], ['Tranche review', 'End of every tranche', 'Benefits so far, release the next tranche'], ['Dependency review', 'Every 2 weeks', 'Hand-overs between the projects'], ['Benefits review', 'Every quarter', 'Measure the benefits register']],
+        artefacts: ['Program business case', 'Benefits register and profiles', 'Program plan with tranches', 'Program risk register', 'Dependency log'],
+        gatesTitle: 'Gates', gates: ['Program mandate approved', 'End of each tranche: program board review', 'A project starts only with an approved project brief', 'Program closure after the last benefit is handed over'],
+        modules: [['Overview', 'PfProgramme.dc.html', 'Projects, benefits and tranches'], ['Roadmaps', 'OpGantt.dc.html', 'Gantt across the projects'], ['Budgets', 'PfBudgets.dc.html', 'Program and project budgets'], ['Meetings', 'OpMeetings.dc.html', 'Program board minutes'], ['Work items', 'OpWorkPackages.dc.html', 'Risks and dependencies'], ['Wiki', 'PfWaysOfWorkingDc.dc.html', 'This page']],
+        sources: ['PMI Standard for Program Management', 'MSP 5th edition', 'ADR 0012']
+      },
+      sm: {
+        name: 'Server migration Kiel', navKind: 'Project', count: '38', wrapper: 'PfWaysOfWorkingSm.dc.html', noun: 'project', tone: 'classic',
+        label: 'Project · waterfall (PRINCE2)',
+        links: 'Overview=PfProjectWaterfall.dc.html|Roadmaps=OpGantt.dc.html',
+        intro: 'Server migration Kiel is a temporary project in the program Data centre move Kiel. It runs in PRINCE2: five management stages, a project board that decides at every stage boundary, and a project manager who works within the tolerances the board sets and raises an exception when a tolerance is forecast to break.',
+        facts: [['Label', 'Project'], ['Method', 'PRINCE2 7'], ['Cadence', '5 stages, highlight report every 2 weeks'], ['Control', 'Tolerances, SPI and CPI']],
+        roles: [['Executive', 'Anke Petersen', 'Owns the business case, chairs the project board'], ['Senior user', 'Jens Hansen', 'Speaks for the state services'], ['Senior supplier', 'Sven Möller', 'Speaks for the data centre operator'], ['Project manager', 'Bernd Krüger', 'Runs the project within tolerances'], ['Team managers', 'Sven Möller, Petra Lange', 'Deliver the work packages']],
+        events: [['Highlight report', 'Every 2 weeks', 'Progress against the stage plan'], ['End stage assessment', 'End of every stage', 'Board approves the next stage plan'], ['Checkpoint', 'Weekly', 'Team managers report on work packages'], ['Exception', 'When a tolerance breaks', 'Board decides on an exception plan']],
+        artefacts: ['Business case', 'Project initiation documentation', 'Stage plans and work packages', 'Risk, issue and quality registers', 'Highlight, exception and end stage reports'],
+        gatesTitle: 'Gates', gates: ['Authorise initiation', 'Authorise the project', 'End stage assessment at every stage boundary', 'Authorise project closure'],
+        modules: [['Overview', 'PfProjectWaterfall.dc.html', 'Stages, earned value and tolerances'], ['Roadmaps', 'OpGantt.dc.html', 'Gantt with baselines'], ['Work items', 'OpWorkPackages.dc.html', 'Work packages, risks and issues'], ['Budgets', 'PfBudgets.dc.html', 'Stage and project budget'], ['Meetings', 'OpMeetings.dc.html', 'Board meetings'], ['Hours', 'OpTimeCosts.dc.html', 'Actual cost for the CPI']],
+        sources: ['PRINCE2 7', 'PMBOK 7, earned value', 'ADR 0012']
+      },
+      nrl: {
+        name: 'Northwind rollout Lyon', navKind: 'Project', count: '10', wrapper: 'PfWaysOfWorking.dc.html', noun: 'project', tone: 'hybrid',
+        label: 'Project · PM²-Agile',
+        links: '',
+        intro: 'Northwind rollout Lyon is a temporary project with PM² governance and agile delivery. The four PM² phases and their gates stay; inside Executing, Team Lyon delivers in two-week sprints. The steering committee decides at the gates, the product owner decides on the order of the work.',
+        facts: [['Label', 'Project'], ['Method', 'PM²-Agile'], ['Cadence', '4 phases, sprints of 2 weeks'], ['Delivered by', 'Team Lyon, Workplace ART']],
+        roles: [['Project owner', 'Marc Dubois', 'Owns the business case, chairs the steering committee'], ['Business manager', 'Claire Martin', 'Represents the departments of Lyon'], ['Solution provider', 'Northwind Projects', 'Delivers the solution'], ['Project manager', 'Olivia Brandt', 'Runs the project, also product owner of Team Lyon']],
+        events: [['Steering committee', 'Monthly, and at each gate', 'Gate decisions and changes'], ['Sprint review with Lyon', 'Every 2 weeks', 'Show the increment to the users'], ['Weekly review', 'Monday 10:00', 'Rollout plan and open questions'], ['Phase-end review', 'End of every phase', 'Ready for the next gate']],
+        artefacts: ['Business case and project charter', 'Project handbook', 'Product backlog instead of a detailed work plan', 'Risk, issue, decision and change logs', 'Phase 2 rollout plan'],
+        gatesTitle: 'Gates', gates: ['Ready for planning, passed', 'Ready for executing, passed', 'Ready for closing, after go-live of all sites', 'Each sprint: the definition of done of Team Lyon'],
+        modules: [['Overview', 'OpProjectOverview.dc.html', 'Phases, gates and steering committee'], ['Work items', 'OpWorkPackages.dc.html', 'Stories, tasks and logs'], ['Backlogs', 'OpBacklogs.dc.html', 'Product backlog and sprints'], ['Roadmaps', 'OpGantt.dc.html', 'Phases and milestones'], ['Meetings', 'OpMeetings.dc.html', 'Steering committee and weekly review'], ['Wiki', 'OpWiki.dc.html', 'Rollout plan and this page']],
+        sources: ['PM² Guide 3.1', 'PM²-Agile', 'ADR 0012']
+      },
+      ra: {
+        name: 'Records archive migration', navKind: 'Project', count: '42', wrapper: 'PfWaysOfWorkingRa.dc.html', noun: 'project', tone: 'pm2',
+        label: 'Project with subprojects · PM²',
+        links: 'Overview=PfProjectPm2.dc.html|Roadmaps=OpGantt.dc.html',
+        intro: 'Records archive migration is a PM² project with two subprojects. PM² runs it in four phases with a gate before each next phase; monitor and control runs through all of them with the logs. Each subproject picks its own way of working: Scanning and indexing in PM², Archive system tender as a waterfall tender.',
+        facts: [['Label', 'Project with subprojects'], ['Method', 'PM² 3.1'], ['Cadence', '4 phases, status report monthly'], ['Subprojects', '2: PM² and waterfall']],
+        roles: [['Project owner', 'Ute Brandt', 'Owns the business case, chairs the steering committee'], ['Business manager', 'Hauke Jessen', 'Represents the archive users'], ['Solution provider', 'Timo Wulf', 'Represents the suppliers'], ['Project manager', 'Petra Lange', 'Runs the project and the project core team']],
+        events: [['Steering committee', 'Monthly, and at each gate', 'Gate decisions and change requests'], ['Project core team', 'Weekly, Wednesday', 'Work plan, logs and subprojects'], ['Status report', 'Monthly', 'To the steering committee and the portfolio'], ['Phase-exit review', 'End of every phase', 'Checklist for the next gate']],
+        artefacts: ['Business case', 'Project charter', 'Project handbook', 'Project work plan', 'Risk, issue, decision and change logs', 'Project-end review report'],
+        gatesTitle: 'Gates', gates: ['Ready for planning: business case and charter approved', 'Ready for executing: handbook and work plan approved', 'Ready for closing: deliverables accepted', 'Subprojects report to this project, not to the portfolio'],
+        modules: [['Overview', 'PfProjectPm2.dc.html', 'Phases, subprojects and logs'], ['Roadmaps', 'OpGantt.dc.html', 'Project work plan'], ['Work items', 'OpWorkPackages.dc.html', 'Tasks and log entries'], ['Budgets', 'PfBudgets.dc.html', 'Budget over the subprojects'], ['Meetings', 'OpMeetings.dc.html', 'Steering committee minutes'], ['Members', 'OpMembers.dc.html', 'Project core team']],
+        sources: ['PM² Guide 3.1', 'ADR 0012']
+      },
+      dsh: {
+        name: 'Digital Schleswig-Holstein', navKind: 'Portfolio', count: '96', wrapper: 'PfWaysOfWorkingDsh.dc.html', noun: 'portfolio', tone: 'mixed',
+        label: 'Portfolio · agile and classic',
+        links: 'Overview=PfPortfolios.dc.html|Goals=PfGoals.dc.html|Finances=PfFinances.dc.html|Timelines=PfTimelines.dc.html',
+        intro: 'Digital Schleswig-Holstein is the portfolio where the digital strategy of the state turns into funded work. It holds both worlds: the agile trains and teams, labelled with the value stream Digital workplace, and classic work such as the program Data centre move Kiel and the PM² project Records archive migration. The portfolio decides what starts, funds it the way it is run, and follows progress against the strategic goals.',
+        facts: [['Label', 'Portfolio'], ['Method', 'Lean and classic portfolio management'], ['Cadence', 'Sync every 2 weeks, review each quarter'], ['Holds', '1 solution train, 1 program, 1 PM² project']],
+        roles: [['Portfolio owner', 'Anke Petersen', 'Sets the priorities and chairs the portfolio board'], ['Portfolio manager', 'Jens Hansen', 'Runs intake, the portfolio backlog and reporting'], ['Epic owners', 'One per epic', 'Write the lean business case for agile epics'], ['Program and project managers', 'Bernd Krüger, Petra Lange', 'Report status and bring decisions to the board'], ['Release train engineers', 'One per train', 'Report flow and predictability of the trains']],
+        events: [['Portfolio sync', 'Every 2 weeks', 'Flow of epics and projects, blockers'], ['Intake review', 'Monthly', 'New requests, project briefs and epics'], ['Strategic portfolio review', 'Every quarter', 'Budgets against the strategic goals'], ['Budget round', 'Once a year', 'One lean budget with a guardrail per value stream, fixed budgets for projects']],
+        artefacts: ['Strategic goals and key results', 'Portfolio backlog with agile and classic items', 'Portfolio board with WSJF', 'Lean business cases and project briefs', 'Lean and fixed budgets'],
+        gatesTitle: 'Decision points', gates: ['Agile epic: WSJF scored and lean business case approved', 'Classic project: project brief and business case approved', 'Above € 50k per epic, or a new program: the portfolio board decides', 'Each quarter: budgets checked against the strategic goals'],
+        modules: [['Portfolios', 'PfPortfolios.dc.html', 'Backlog, goals, kanban and programs'], ['Goals', 'PfGoals.dc.html', 'Strategic goals and key results'], ['Finances', 'PfFinances.dc.html', 'Lean and fixed budgets'], ['Timelines', 'PfTimelines.dc.html', 'Trains, programs and projects on one axis'], ['Reports', 'PfReports.dc.html', 'Portfolio dashboards'], ['Meetings', 'OpAllMeetings.dc.html', 'Portfolio board minutes']],
+        sources: ['SAFe 6 Lean Portfolio Management', 'PMI Standard for Portfolio Management', 'ADR 0012']
+      },
+      cr: {
+        name: 'Customer rollouts', navKind: 'Portfolio', count: '58', wrapper: 'PfWaysOfWorkingCr.dc.html', noun: 'portfolio', tone: 'classic',
+        label: 'Portfolio · classic',
+        links: 'Overview=PfProjects.dc.html|Timelines=PfTimelines.dc.html|Finances=PfFinances.dc.html',
+        intro: 'Customer rollouts is a classic project portfolio: every rollout is a temporary project with its own business case, budget and end date. New rollouts arrive as a request, such as the Malmo Energi pilot, and start only when the portfolio board approves the brief. Delivery may be agile, as in Northwind rollout Lyon, but funding and gates stay per project.',
+        facts: [['Label', 'Portfolio'], ['Method', 'Project portfolio management (PMI)'], ['Cadence', 'Portfolio board monthly'], ['Holds', '2 active projects, 1 request']],
+        roles: [['Portfolio owner', 'Anke Petersen', 'Sets the priorities and chairs the portfolio board'], ['Portfolio manager', 'Olivia Brandt', 'Runs intake, capacity and reporting'], ['Project managers', 'Olivia Brandt, Jana Köhler', 'Run their rollout within its budget'], ['Delivery', 'Team Lyon and suppliers', 'Deliver the work of the rollouts']],
+        events: [['Intake review', 'Monthly', 'Requests scored on value, risk and capacity'], ['Portfolio board', 'Monthly', 'Start, stop or change rollouts'], ['Status reports', 'Every 2 weeks', 'From every active rollout'], ['Lessons learned', 'At every project closure', 'Carry what worked to the next rollout']],
+        artefacts: ['Request and project brief', 'Business case per rollout', 'Portfolio roadmap', 'Capacity per team', 'Lessons learned register'],
+        gatesTitle: 'Decision points', gates: ['Request accepted: brief and sponsor in place', 'Project start: business case and budget approved', 'Phase and stage gates: decided in the project, reported here', 'Closure: lessons learned shared with the next rollout'],
+        modules: [['Projects', 'PfProjects.dc.html', 'Rollouts, requests and their status'], ['Timelines', 'PfTimelines.dc.html', 'Rollouts on one axis'], ['Finances', 'PfFinances.dc.html', 'Budget per rollout'], ['Resources', 'PfResources.dc.html', 'Who is free for the next rollout'], ['Reports', 'PfReports.dc.html', 'Portfolio dashboards'], ['Meetings', 'OpAllMeetings.dc.html', 'Portfolio board minutes']],
+        sources: ['PMI Standard for Portfolio Management', 'ADR 0012']
+      },
+      st: {
+        name: 'Workplace solution train', navKind: 'Solution train', count: '21', wrapper: 'PfWaysOfWorkingSt.dc.html', noun: 'solution train', tone: 'agile',
+        label: 'Solution train · SAFe Large Solution',
+        links: 'Overview=PfSolutionTrain.dc.html|Work items=OpAllWorkItems.dc.html|Boards=OpAllBoards.dc.html|Roadmaps=PfTimelines.dc.html',
+        intro: 'The Workplace solution train coordinates the Workplace ART and the Identity ART, which build one solution together: the open workplace. It plans one shared PI, owns the capabilities that cross both trains and manages the dependencies between them. It has no budget and no finish date of its own; the value stream Digital workplace funds it.',
+        facts: [['Label', 'Solution train'], ['Method', 'SAFe 6, Large Solution'], ['Cadence', 'PI of 10 weeks and IP, shared'], ['Trains', 'Workplace ART, Identity ART']],
+        roles: [['Solution train engineer', 'Maren Clausen', 'Runs the solution train and the shared PI planning'], ['Solution management', 'Hauke Jessen', 'Owns the solution backlog and the capabilities'], ['Solution architect', 'Lars Jensen', 'Keeps the architecture of both trains aligned'], ['Business owner', 'Anke Petersen', 'Accepts the solution and its PI objectives'], ['Supplier', 'Nextcloud GmbH', 'Delivers file storage and mail']],
+        events: [['Pre-PI planning', 'Before every PI planning', 'Align the trains on the capabilities'], ['PI planning', 'Every 10 weeks, shared', 'Both trains plan together'], ['Solution sync', 'Weekly', 'Dependencies and risks between the trains'], ['Solution demo', 'End of every PI', 'The integrated solution, shown once']],
+        artefacts: ['Solution backlog of capabilities', 'Solution intent', 'Solution roadmap', 'Dependency board between the trains', 'Solution context with suppliers'],
+        gatesTitle: 'Definition of done for a capability', gates: ['All features of both trains done', 'Integrated and shown in the solution demo', 'Dependencies between the trains closed', 'Accepted by solution management'],
+        modules: [['Overview', 'PfSolutionTrain.dc.html', 'Trains, capabilities and dependencies'], ['Work items', 'OpAllWorkItems.dc.html', 'Capabilities and features'], ['Boards', 'OpAllBoards.dc.html', 'Program board across the trains'], ['Roadmaps', 'PfTimelines.dc.html', 'Capabilities by PI'], ['Meetings', 'OpMeetings.dc.html', 'Solution sync and pre-PI planning'], ['Releases', 'PfDelivery.dc.html', 'What the solution ships']],
+        sources: ['SAFe 6 Large Solution', 'ADR 0012']
+      },
+      nn: {
+        name: 'Netzausbau Nord', navKind: 'Project', count: '23', wrapper: 'PfWaysOfWorkingNn.dc.html', noun: 'project', tone: 'hybrid',
+        label: 'Project · Agifall',
+        links: 'Overview=PfProjectAgifall.dc.html|Roadmaps=OpGantt.dc.html|Backlogs=OpBacklogs.dc.html',
+        intro: 'Netzausbau Nord is an Agifall project: a classic project with stages, a project board and a fixed budget, delivered in sprints inside each stage. The stage plan and the gates stay with the board; inside a stage the team works from a backlog in two-week sprints, so the scope can shift while the date and the budget hold. Phase 1 ends with the report due on 30 October.',
+        facts: [['Label', 'Project'], ['Method', 'Agifall: stages with sprints'], ['Cadence', 'Stages, sprints of 2 weeks'], ['Control', 'Stage tolerances, burndown']],
+        roles: [['Executive', 'Jens Hansen', 'Owns the business case, chairs the project board'], ['Project manager', 'Jana Köhler', 'Runs the stages and reports to the board'], ['Product owner', 'Sven Möller', 'Orders the stage backlog'], ['Team coach', 'Nina Vogt', 'Runs the sprints and removes impediments'], ['Survey team', 'Home team Field and data', 'Survey, cable data and reports']],
+        events: [['End stage review', 'End of every stage', 'Board approves the next stage and its budget'], ['Sprint planning', 'Every 2 weeks', 'Sprint goal from the stage backlog'], ['Sprint review', 'Every 2 weeks', 'Show the results to the districts'], ['Highlight report', 'Every 2 weeks', 'Progress against the stage plan']],
+        artefacts: ['Business case', 'Stage plan with sprint goals', 'Stage backlog', 'Risk and issue registers', 'Phase 1 report'],
+        gatesTitle: 'Gates', gates: ['Authorise the project', 'End of each stage: the board approves the next stage', 'Each sprint: the definition of done', 'Authorise closure'],
+        modules: [['Roadmaps', 'OpGantt.dc.html', 'Stages and milestones'], ['Backlogs', 'OpBacklogs.dc.html', 'Stage backlog and sprints'], ['Boards', 'OpBoards.dc.html', 'Sprint board'], ['Work items', 'OpWorkPackages.dc.html', 'Stories, risks and issues'], ['Budgets', 'PfBudgets.dc.html', 'Fixed budget per stage'], ['Meetings', 'OpMeetings.dc.html', 'Board and sprint reviews']],
+        sources: ['PRINCE2 Agile', 'ADR 0012']
+      },
+      ti: {
+        name: 'Team Identity', navKind: 'Scrum team', count: '9', wrapper: 'PfWaysOfWorkingTi.dc.html', noun: 'team', tone: 'agile',
+        label: 'Scrum team · Kanban',
+        links: 'Boards=OpBoards.dc.html',
+        intro: 'Team Identity is a long-lived team on the Identity ART that works in Kanban instead of sprints. Its work arrives unevenly, district by district, so the team pulls the next item when there is room rather than planning a sprint. The label stays Scrum team; the way of working is Kanban.',
+        facts: [['Label', 'Scrum team'], ['Method', 'Kanban'], ['Cadence', 'Continuous flow, weekly replenishment'], ['Limits', '3 in progress, 2 in review']],
+        roles: [['Product owner', 'Ute Brandt', 'Orders the Ready queue'], ['Flow coach', 'Tom Achterberg', 'Watches the flow and the WIP limits'], ['Developers', 'Priya Raman, Timo Wulf', 'Build and test the district realms'], ['Release train engineer', 'Lars Jensen, Identity ART', 'Connects the team to the train']],
+        events: [['Replenishment', 'Weekly, Monday', 'Pull new items into Ready'], ['Daily stand-up', 'Every day, 09:00', 'Walk the board from right to left'], ['Flow review', 'Every 2 weeks', 'Lead time and blocked items'], ['Retrospective', 'Monthly', 'One improvement to the flow']],
+        artefacts: ['Kanban board with WIP limits', 'Ready queue ordered by the product owner', 'Cumulative flow diagram', 'Lead time per item'],
+        gatesTitle: 'Definition of done', gates: ['Reviewed and merged', 'Realm tested with the district', 'Accepted by the product owner', 'Lead time recorded'],
+        modules: [['Boards', 'OpBoards.dc.html', 'Kanban board with WIP limits'], ['Work items', 'OpWorkPackages.dc.html', 'Items and blockers'], ['Reports', 'PfReports.dc.html', 'Cumulative flow and lead time'], ['Meetings', 'OpMeetings.dc.html', 'Flow review notes'], ['Team planner', 'OpTeamPlanner.dc.html', 'Who works on what this week'], ['Wiki', 'PfWaysOfWorkingTi.dc.html', 'This page']],
+        sources: ['The Kanban Guide', 'ADR 0012']
+      }
+    };
+    const key = W[this.props.project] ? this.props.project : 'nrl';
+    const P = W[key];
+    // page="guide" shows the OpenProject object guide instead: one shared wiki page, in the wiki of every project. Its
+    // wrappers are OpObjectGuide<Key>, so the project menu and chips stay those of the project you are in.
+    const isGuide = this.props.page === 'guide';
+    const guideHref = 'OpObjectGuide' + key.charAt(0).toUpperCase() + key.slice(1) + '.dc.html';
+    const chipBase = 'display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 17px; font-size: 14px; font-weight: 600; text-decoration: none; ';
+    const chipOff = chipBase + 'border: 1px solid #d6d9de; background: #ffffff; color: #1b1c1d';
+    const chipOn = chipBase + 'background: #234a78; color: #ffffff';
+    const others = key === 'nrl' ? [['Phase 2 rollout plan', 'OpWiki.dc.html'], ['Sites and dates', '#'], ['Meeting notes', '#']] : [['Home', '#'], ['Meeting notes', '#']];
+    const chips = [...others.map(([label, href]) => ({ label, href, current: 'false', style: chipOff })),
+      { label: 'Ways of working', href: P.wrapper, current: isGuide ? 'false' : 'page', style: isGuide ? chipOff : chipOn },
+      { label: 'OpenProject object guide', href: guideHref, current: isGuide ? 'page' : 'false', style: isGuide ? chipOn : chipOff }];
+    const TONE = { agile: ['#eaf0f7', '#234a78'], classic: ['#fbf3e4', '#7a4f00'], pm2: ['#eef4ec', '#2e5a26'], hybrid: ['#e8e6f6', '#4a3f8f'], mixed: ['#f0f1f3', '#3d4047'] };
+    const navLinks = P.links ? P.links + '|Wiki=' + (isGuide ? guideHref : P.wrapper) : '';
+    // The guide, short: the editable long version is the Claude doc "The OpenProject object guide".
+    const BADGE = { blue: ['#eaf0f7', '#234a78'], purple: ['#f1ecf8', '#5a2f8a'], amber: ['#fbf3e4', '#7a4f00'], gray: ['#f0f1f3', '#3d4047'] };
+    const LBL = { 'Portfolio': 'gray', 'Solution train': 'purple', 'Release train': 'purple', 'Scrum team': 'blue', 'Program': 'amber', 'Project': 'amber', 'Subproject': 'amber',
+      'Agile': 'blue', 'Classic': 'amber', 'Hybrid': 'purple' };
+    const G = [
+      ['Everything is a project', 'OpenProject has one container: the project. A portfolio, a solution train, a release train, a Scrum team, a program, a project and a subproject are all projects with the custom field Portfolio level. The label decides the overview, the menu and the attributes. A value stream is not a project: it is a label on trains, epics and features. The first four live long and have no finish date; the last three are temporary, with a start, a finish and a budget.',
+        ['Label', 'Project management', 'Lives for', 'Example'],
+        [['Portfolio', 'Agile, waterfall and PM² side by side', 'Long-lived', 'Digital Schleswig-Holstein'], ['Solution train', 'Agile (SAFe Large Solution)', 'Long-lived', 'Workplace solution train'], ['Release train', 'Agile (SAFe)', 'Long-lived', 'Workplace ART'], ['Scrum team', 'Agile (Scrum or Kanban)', 'Long-lived', 'Team Lyon'], ['Program', 'Waterfall or PM²', 'Temporary', 'Data centre move Kiel'], ['Project', 'Waterfall, PM², PM²-Agile or Agifall', 'Temporary', 'Server migration Kiel'], ['Subproject', 'Waterfall or PM², like its project', 'Temporary', 'Scanning and indexing']]],
+      ['The ladder: three branches', 'Below the portfolio the tree splits three ways. Agile: solution train, release train, Scrum team, all long-lived, each labelled with the value stream it serves. Classic: program, project, subproject, all temporary. Agifall: the classic structure, delivered in sprints by a Scrum team from a release train. Strategy sits in the portfolio as work items of the types Goal and Key result.', null, null],
+      ['Teams: projects end, teams stay', 'Your home team is where you belong in the organisation (Delivery and projects, Platform, Field and data, Web and UX, Management, External). A Scrum team is a project with the label Scrum team: multidisciplinary, long-lived, without a budget or finish date, and part of a release train. A team never sits under a project; it delivers for a project through work items, which stay in the project while the team pulls them into its backlog.', null, null],
+      ['Ways of working', 'The project attribute Way of working says how a project runs. Each project explains its own on the wiki page Ways of working.',
+        ['Way of working', 'Kind', 'Used for'],
+        [['SAFe, SAFe Large Solution', 'Agile', 'Portfolios, solution and release trains'], ['Scrum, Kanban', 'Agile', 'Scrum teams'], ['Waterfall (PRINCE2), PM²', 'Classic', 'Projects and programs'], ['PM²-Agile, Agifall', 'Hybrid', 'Projects with classic governance and agile delivery']]],
+      ['Money', 'Agile funds the portfolio with one lean budget, with a guardrail per value stream; trains draw a share and teams only show their cost. Waterfall and PM² fund each project or program with a fixed budget and a baseline, released phase by phase at the gates. Hybrid projects keep the fixed budget; the team stays cost only.', null, null],
+      ['Work items', 'Every piece of work is a work item in exactly one project, with a type and a status. Each type lives at its own level, and parent and child connect them from goal to sprint.',
+        ['Type', 'Lives in', 'What it is'],
+        [['Goal, Key result', 'Portfolio', 'Strategy and how it is measured'], ['Epic', 'Portfolio', 'A large piece of work, ranked by WSJF, with a value stream label'], ['Feature', 'Release train', 'Fits in one program increment'], ['Story, Task, Bug', 'Scrum team or project', 'Fits in one sprint or one step of a plan'], ['Milestone', 'Any project', 'A date to hit'], ['Risk, Gate', 'Projects', 'ROAM risks and decision points']]],
+      ['Fields, categories and labels', 'Standard fields are the same on every work item. Custom fields add more, such as WSJF on an epic; on a project they are called project attributes. A category sorts work items inside one project. A label is the Portfolio level of a project, from a fixed list; Value stream is a label on trains, epics and features.', null, null],
+      ['Time: releases, sprints and PIs', 'Releases say what ships when and are the one thing work items are planned into; the instance does not use versions. Sprints are the rhythm of a Scrum team, program increments the rhythm of a release train. Classic projects add phases or stages with gates, and milestones.', null, null],
+      ['People and roles', 'Permission roles decide what you may do in a project and are given per project. Job roles, such as product owner, release train engineer or project manager, describe what you are in a way of working; they are shown on the Ways of working page and the overview.', null, null],
+      ['Views across everything', 'The global menu looks across all projects: Projects, Portfolios, Goals, Work items, Boards, Timelines, Finances, Resources, People, Releases, Service desk, Reports, Workflows and News. Saved views, dashboards and the favourites star bring you back to what you use most.', null, null],
+      ['Cheat sheet', 'Where to start for the most common tasks.',
+        ['I want to', 'Do this'],
+        [['Start temporary work', 'Green + → Project, pick Waterfall, PM², PM²-Agile or Agifall'], ['Start a team', 'Green + → Project → Scrum team, pick Scrum or Kanban and a release train'], ['Have a team work on my project', 'Create the work items in the project; the team pulls them in'], ['Know how a project works', 'Wiki → Ways of working']]]
+    ];
+    const cellStyle = (i) => 'padding: 10px 16px; vertical-align: top' + (i === 0 ? '; font-weight: 600' : '; color: #3d4047');
+    const guide = G.map(([title, text, cols, rows], n) => ({
+      no: String(n + 1), title, text, hasTable: !!cols, cols: cols || [],
+      rows: (rows || []).map((r) => ({ cells: r.map((v, i) => {
+        const b = LBL[v];
+        return { text: v, style: cellStyle(i), badge: b ? 'display: inline-block; padding: 2px 10px; border-radius: var(--sc-radius, 8px); font-size: 13px; font-weight: 600; white-space: nowrap; background: ' + BADGE[b][0] + '; color: ' + BADGE[b][1] : '' };
+      }) }))
+    }));
+    const rootStyle = "font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: " + (isGuide ? 2880 : 1500) + 'px';
+    return {
+      name: P.name, navKind: P.navKind, count: P.count, navLinks, noun: P.noun, label: P.label, intro: P.intro, chips,
+      isGuide, isWays: !isGuide, guide, rootStyle, pageTitle: isGuide ? 'OpenProject object guide' : 'Ways of working',
+      badge: 'padding: 2px 10px; border-radius: 12px; background: ' + TONE[P.tone][0] + '; color: ' + TONE[P.tone][1] + '; font-size: 13px; font-weight: 700',
+      edited: isGuide ? 'Version 4 · last edited by Olivia Brandt, 30 October' : 'Version 3 · last edited by ' + P.roles[0][1] + ', 14 October',
+      facts: P.facts.map(([label, value]) => ({ label, value })),
+      roles: P.roles.map(([role, who, does]) => ({ role, who, does })),
+      events: P.events.map(([name, when, why]) => ({ name, when, why })),
+      artefacts: P.artefacts, gatesTitle: P.gatesTitle, gates: P.gates, sources: P.sources,
+      modules: P.modules.map(([name, href, what]) => ({ name, href, what }))
+    };
+  }
+}
+</script>
+</body>
+</html>

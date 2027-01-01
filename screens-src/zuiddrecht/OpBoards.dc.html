@@ -12,86 +12,388 @@
 <style>
 body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
+.op-wp-close:hover,.op-wp-close:focus-visible{background:#f5f6f8}
+.op-board-switch:hover,.op-board-switch[aria-expanded="true"]{background:#eceef1!important}
+.op-board-switch:focus-visible,.op-board-chip:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-board-chip:hover,#board-menu [role="menuitem"]:hover{background:#f5f6f8!important}
+.op-board-chip[aria-checked="true"]{background:#eaf0f7!important;font-weight:600!important}
+.op-board-chip .op-check{visibility:hidden}
+.op-board-chip[aria-checked="true"] .op-check{visibility:visible}
+.op-card:hover{border-color:#b3b8bf!important}
+.op-card:focus-visible,.op-lane-toggle:focus-visible,.op-lane-mode:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-lane-toggle{cursor:pointer}
+.op-lane-toggle:hover{background:#e4e6ea!important}
+.op-lane-toggle svg.op-chevron{transition:transform .15s}
+.op-lane-toggle[aria-expanded="false"] svg.op-chevron{transform:rotate(-90deg)}
+.op-lane-menu-btn:hover,.op-lane-menu-btn[aria-expanded="true"]{background:#f5f6f8!important}
+.op-lane-menu-btn:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-lane-mode:hover{background:#f5f6f8!important}
+.op-lane-mode[aria-checked="true"]{background:#eaf0f7!important;font-weight:600!important}
+.op-lane-mode .op-check{visibility:hidden}
+.op-lane-mode[aria-checked="true"] .op-check{visibility:visible}
 </style>
+<script>
+/* Swimlanes, as on the global Boards page: the Swimlanes button opens a menu (.op-lane-mode, data-mode) that shows
+   the board by assignee, by type, by label or without lanes (the element with the same data-lanes). Escape or a
+   click outside closes it. A lane header (.op-lane-toggle) folds the cards of its lane in and out. */
+(function () {
+  function start() {
+    function menu() { return document.getElementById('lane-menu'); }
+    function btn() { return document.querySelector('.op-lane-menu-btn'); }
+    function show(on) { menu().style.display = on ? 'block' : 'none'; btn().setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu() && menu().style.display !== 'none') { show(false); btn().focus(); } });
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-lane-menu-btn')) { show(menu().style.display === 'none'); return; }
+      var mode = e.target.closest('.op-lane-mode');
+      if (mode) {
+        Array.prototype.forEach.call(document.querySelectorAll('.op-lane-mode'), function (b) { b.setAttribute('aria-checked', b === mode ? 'true' : 'false'); });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-lanes]'), function (l) { l.style.display = l.dataset.lanes === mode.dataset.mode ? 'flex' : 'none'; });
+        document.getElementById('lane-current').textContent = mode.dataset.label;
+        show(false); btn().focus();
+        return;
+      }
+      if (menu() && menu().style.display !== 'none' && !e.target.closest('#lane-menu')) show(false);
+      var t = e.target.closest('.op-lane-toggle');
+      if (!t) return;
+      var open = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var body = document.getElementById(t.getAttribute('aria-controls'));
+      if (body) body.style.display = open ? 'grid' : 'none';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Your boards: the board title is a menu button. The menu lists the saved boards (a favourite first, shared or
+   private); picking one makes it the current board. New board opens Save board, which adds the board you named
+   to the list and makes it current. Escape or a click outside closes the menu. */
+(function () {
+  function start() {
+    function menu() { return document.getElementById('board-menu'); }
+    function sw() { return document.querySelector('.op-board-switch'); }
+    function show(on) { menu().style.display = on ? 'block' : 'none'; sw().setAttribute('aria-expanded', on ? 'true' : 'false'); }
+    function pick(item) {
+      Array.prototype.forEach.call(document.querySelectorAll('.op-board-chip'), function (c) { c.setAttribute('aria-checked', c === item ? 'true' : 'false'); });
+      document.getElementById('board-title').textContent = item.dataset.name;
+    }
+    var STAR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="#c98a12" aria-label="Favourite"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg>';
+    var CHECK = '<svg class="op-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#234a78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>';
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-board-switch')) { show(menu().style.display === 'none'); return; }
+      var item = e.target.closest('.op-board-chip');
+      if (item) { pick(item); show(false); sw().focus(); return; }
+      if (e.target.closest('#board-menu [data-modal-open]')) { show(false); return; }
+      if (e.target.closest('.op-board-save')) {
+        var name = (document.getElementById('board-name').value || '').trim() || 'New board';
+        var shared = (document.querySelector('input[name="board-vis"]:checked') || {}).value === 'Shared';
+        var fav = document.getElementById('board-fav').checked;
+        var list = document.querySelector('.op-board-list'), first = list.querySelector('.op-board-chip');
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'op-board-chip'; b.dataset.name = name;
+        b.setAttribute('role', 'menuitemradio');
+        b.style.cssText = first.style.cssText;
+        b.innerHTML = '<span style="flex:none;width:16px;display:inline-flex">' + (fav ? STAR : '') + '</span><span style="flex:1 1 auto;min-width:0">' + name.replace(/</g, '&lt;') + '</span><span style="font-size:12px;color:#5e6168">' + (shared ? 'shared' : 'private') + '</span>' + CHECK;
+        list.insertBefore(b, fav ? first : null);
+        pick(b);
+        return;
+      }
+      if (menu() && menu().style.display !== 'none' && !e.target.closest('#board-menu')) show(false);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu() && menu().style.display !== 'none') { show(false); sw().focus(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* A card with data-open="<id>" opens the overlay with the same data-modal instead of following its link. The close
+   button, Close, a click on the dimmed backdrop or Escape closes it again, and focus goes back to the card. */
+(function () {
+  function start() {
+    var opener = null;
+    function close(modal) {
+      modal.style.display = 'none';
+      if (opener) opener.focus();
+    }
+    document.addEventListener('click', function (e) {
+      var card = e.target.closest('a[data-open]');
+      if (card && card.dataset.open) {
+        var modal = document.querySelector('.op-wp-modal[data-modal="' + card.dataset.open + '"]');
+        if (modal) {
+          e.preventDefault();
+          opener = card;
+          modal.style.display = 'flex';
+          modal.querySelector('.op-wp-close').focus();
+        }
+        return;
+      }
+      var open = e.target.closest('.op-wp-modal');
+      if (open && (e.target === open || e.target.closest('.op-wp-close'))) close(open);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      Array.prototype.forEach.call(document.querySelectorAll('.op-wp-modal'), function (m) {
+        if (m.style.display !== 'none') close(m);
+      });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </helmet>
-<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1040px">
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 900px">
   <dc-import name="OpHeader" current="Boards" hint-size="100%,68px"></dc-import>
   <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
-    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Boards" open="Boards" current="Status board" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Boards" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
     <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
-      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; max-width: 1240px; box-sizing: border-box; width: 100%; flex: 1 1 auto">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%; flex: 1 1 auto">
         <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
-            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Status board</h1>
-            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
-              <button type="button" aria-expanded="false" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54z"></path></svg>Filter</button>
-              <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Create</button>
+            <div style="flex: 1 1 320px; min-width: 0; position: relative">
+              <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2"><button type="button" class="op-board-switch" aria-haspopup="menu" aria-expanded="false" aria-controls="board-menu" title="Switch board" style="display: inline-flex; align-items: center; gap: 8px; margin-left: -8px; padding: 2px 8px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; font: inherit; color: #1b1c1d; cursor: pointer"><span id="board-title">Status board</span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button></h1>
+              <div id="board-menu" role="menu" aria-label="Your boards" style="display: none; position: absolute; top: 46px; left: -8px; z-index: 30; width: 320px; padding: 6px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18)">
+                <div style="padding: 6px 10px 4px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-top: -1px; font-size: 15px; line-height: 22px; color: #5e6168">Your boards</div>
+                <div class="op-board-list" style="display: flex; flex-direction: column">
+                  <sc-for list="{{ savedBoards }}" as="b" hint-placeholder-count="3">
+                    <button type="button" role="menuitemradio" class="op-board-chip" data-name="{{ b.name }}" aria-checked="{{ b.on }}" title="{{ b.note }}" style="{{ boardItem }}"><span style="flex: none; width: 16px; display: inline-flex"><sc-if value="{{ b.fav }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="#c98a12" aria-label="Favourite"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"></path></svg></sc-if></span><span style="flex: 1 1 auto; min-width: 0">{{ b.name }}</span><span style="font-size: 12px; color: #5e6168">{{ b.kind }}</span><svg class="op-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#234a78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button>
+                  </sc-for>
+                </div>
+                <div style="height: 1px; margin: 6px 4px; background: #eef0f3"></div>
+                <button type="button" role="menuitem" data-modal-open="save-board" style="{{ boardItem }}; color: var(--sc-link, #3669a5); font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New board</button>
+              </div>
+            </div>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+              <div style="position: relative">
+                <button type="button" class="op-lane-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="lane-menu" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>Swimlanes: <span id="lane-current" style="font-weight: 400">Assignee</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+                <div id="lane-menu" role="menu" aria-label="Swimlanes" style="display: none; position: absolute; top: 46px; left: 0; z-index: 30; width: 220px; padding: 6px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18)">
+                  <sc-for list="{{ modes }}" as="m" hint-placeholder-count="4">
+                    <button type="button" role="menuitemradio" class="op-lane-mode" data-mode="{{ m.key }}" data-label="{{ m.label }}" aria-checked="{{ m.pressed }}" style="{{ boardItem }}"><span style="flex: 1 1 auto">{{ m.label }}</span><svg class="op-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#234a78" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></button>
+                  </sc-for>
+                </div>
+              </div>
+              <dc-import name="OpFilter" facets="Type=Epic,Feature,Task,Bug|Assignee=Olivia Brandt,Tom Achterberg,Priya Raman|Due=This week,Later,No date" hint-size="96px,40px"></dc-import>
+              <button type="button" data-modal-open="save-board" style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"></path></svg>Save board</button>
             </div>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><nav aria-label="Breadcrumb" style="font-size: 14px; color: #5e6168; display: flex; gap: 8px"><a href="OpHome.dc.html" style="color: #5e6168; text-decoration: none">Northwind rollout Voorbeeldzaken</a><span aria-hidden="true">/</span><a href="#" style="color: #5e6168; text-decoration: none">Boards</a><span aria-hidden="true">/</span><span aria-current="page">Status board</span></nav><span aria-hidden="true">·</span><span>9 open work packages, drag a card to change its status</span></div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>{{ cardCount }} open work items of Northwind rollout Lyon in release 16.5. Drag a card to another column to change its status.</span></div>
         </section>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
-          <button type="button" aria-pressed="true" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 0; background: #1b1c1d; color: #ffffff">Status</button>
-          <button type="button" aria-pressed="false" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Assignee</button>
-          <button type="button" aria-pressed="false" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Version</button>
-          <button type="button" aria-pressed="false" style="display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 19px; font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Phase 2 rollout<span style="padding: 1px 7px; border-radius: 10px; font-size: 12px; background: #e4e6ea; color: #3d4047">manual</span></button>
-          <span style="flex: 1"></span>
-          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #5e6168">Show<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Show" style="appearance: none; height: 36px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>All open</option><option>Mine</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: stretch; flex: 1 1 auto">
-          <sc-for list="{{ columns }}" as="col" hint-placeholder-count="5">
-            <section aria-label="{{ col.title }}" style="display: flex; flex-direction: column; gap: 10px; min-width: 0; background: #eef0f3; border-radius: var(--sc-radius-lg, 10px); padding: 12px">
-              <div style="display: flex; align-items: center; gap: 8px; padding: 2px 4px 4px">
-                <span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ col.fill }}; box-shadow: 0 0 0 2px {{ col.ring }}"></span>
-                <h2 style="flex: 1; margin: 0; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ col.title }}</h2>
-                <span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #ffffff; color: #3d4047; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ col.count }}</span>
-                <button type="button" aria-label="Column actions for {{ col.title }}" style="width: 28px; height: 28px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2M5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2"></path></svg></button>
-              </div>
-              <sc-for list="{{ col.cards }}" as="c" hint-placeholder-count="3">
-                <article style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 1px 2px rgba(27,28,29,0.06)">
-                  <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ c.typeColor }}">{{ c.type }}</span><a href="{{ c.href }}" style="font-size: 13px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ c.id }}</a></span>
-                  <a href="{{ c.href }}" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none; line-height: 1.3">{{ c.subject }}</a>
-                  <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 2px">
-                    <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #5e6168"><span style="width: 24px; height: 24px; border-radius: 12px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700" title="{{ c.assignee }}">{{ c.initials }}</span>{{ c.first }}</span>
-                    <span style="font-size: 13px; font-weight: {{ c.dueWeight }}; color: {{ c.dueColor }}; white-space: nowrap">{{ c.due }}</span>
-                  </span>
-                </article>
+
+        <div style="display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto">
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{ columns }}" as="col" hint-placeholder-count="5">
+              <h2 style="margin: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; border: 1px solid #e4e6ea; font-size: 15px; font-weight: 700"><span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ col.fill }}; box-shadow: 0 0 0 2px {{ col.ring }}"></span><span style="min-width: 0">{{ col.title }}</span><span style="margin-left: auto; padding: 1px 8px; border-radius: 10px; background: #eceef1; font-size: 12px; font-weight: 700; color: #3d4047">{{ col.count }}</span></h2>
+            </sc-for>
+          </div>
+
+          <sc-for list="{{ modes }}" as="m" hint-placeholder-count="4">
+            <div data-lanes="{{ m.key }}" data-op-board style="display: {{ m.display }}; flex-direction: column; gap: 12px">
+              <sc-for list="{{ m.lanes }}" as="l" hint-placeholder-count="3">
+                <section aria-label="{{ l.aria }}" style="display: flex; flex-direction: column; gap: 8px">
+                  <sc-if value="{{ l.header }}" hint-placeholder-val="{{ true }}">
+                    <button type="button" class="op-lane-toggle" aria-expanded="true" aria-controls="lane-{{ m.key }}-{{ l.key }}" style="display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 10px; border: 0; border-radius: var(--sc-radius, 8px); background: #eceef1; font: 700 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: left">
+                      <svg class="op-chevron" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="flex: none"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>
+                      <span style="flex: none; width: 24px; height: 24px; border-radius: {{ l.radius }}; background: {{ l.bg }}; color: {{ l.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">{{ l.initials }}</span>
+                      <span>{{ l.title }}</span>
+                      <span style="padding: 1px 8px; border-radius: 10px; background: #ffffff; font-size: 12px; font-weight: 700; color: #3d4047">{{ l.count }}</span>
+                      <span style="font-size: 13px; font-weight: 600; color: #7a4f00">{{ l.note }}</span>
+                      <span style="flex: 1"></span>
+                      <span style="display: inline-flex; gap: 6px">
+                        <sc-for list="{{ l.cells }}" as="c" hint-placeholder-count="5"><span title="{{ c.n }} {{ c.status }}" style="min-width: 22px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: {{ c.dotBg }}; color: #1b1c1d; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">{{ c.n }}</span></sc-for>
+                      </span>
+                    </button>
+                  </sc-if>
+                  <div id="lane-{{ m.key }}-{{ l.key }}" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-items: stretch">
+                    <sc-for list="{{ l.cells }}" as="c" hint-placeholder-count="5">
+                      <div aria-label="{{ c.status }}" data-drop-status="{{ c.status }}" data-drop-column="{{ c.status }}" data-drop-lane="{{ l.key }}" style="display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 44px; padding: 8px; border-radius: var(--sc-radius-lg, 10px); background: #eceef1">
+                        <sc-for list="{{ c.cards }}" as="w" hint-placeholder-count="2">
+                          <a href="{{ w.href }}" data-open="{{ w.open }}" class="op-card" data-wi="{{ w.id }}" data-lane="{{ l.key }}" data-filter-row data-f-type="{{ w.typeName }}" data-f-assignee="{{ w.assignee }}" data-f-due="{{ w.dueGroup }}" aria-label="{{ w.type }} #{{ w.id }} {{ w.subject }}" style="display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 10px 13px; border-radius: var(--sc-radius, 8px); background: #ffffff; border: 1px solid #e4e6ea; box-shadow: inset 4px 0 0 {{ w.typeColor }}, 0 1px 2px rgba(27,28,29,0.06); text-decoration: none; color: #1b1c1d">
+                            <span style="display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; letter-spacing: 0.02em"><span><span style="font-weight: 700; text-transform: uppercase; color: {{ w.typeColor }}">{{ w.type }}</span> <span style="font-weight: 600; color: #5e6168">#{{ w.id }}</span></span><sc-if value="{{ w.showLabel }}" hint-placeholder-val="{{ true }}"><span style="flex: none; padding: 0 6px; border-radius: 4px; background: {{ w.labelBg }}; color: {{ w.labelInk }}; font-size: 11px; font-weight: 700; line-height: 18px">{{ w.label }}</span></sc-if></span>
+                            <strong style="font-size: 14px; line-height: 1.3; font-weight: 600">{{ w.subject }}</strong>
+                            <span style="display: flex; justify-content: space-between; align-items: center; gap: 6px">
+                              <span style="display: inline-flex; align-items: center; gap: 8px"><span style="{{ w.dueStyle }}">{{ w.due }}</span><sc-if value="{{ w.subtasks }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #5e6168">{{ w.subtasks }}</span></sc-if></span>
+                              <sc-if value="{{ w.showPerson }}" hint-placeholder-val="{{ true }}"><span title="{{ w.assignee }}" style="flex: none; width: 24px; height: 24px; border-radius: 12px; background: {{ w.personBg }}; color: {{ w.personInk }}; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ w.initials }}</span></sc-if>
+                            </span>
+                          </a>
+                        </sc-for>
+                      </div>
+                    </sc-for>
+                  </div>
+                </section>
               </sc-for>
-              <button type="button" style="display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; border: 1px dashed #828a95; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; font: 600 14px 'Fira Sans', sans-serif; text-align: left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Add card</button>
-            </section>
+            </div>
           </sc-for>
         </div>
       </main>
     </div>
   </div>
+  <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+  <div class="op-modal" data-modal="save-board" style="display: none; position: fixed; inset: 0; z-index: 50; background: rgba(27,28,29,0.45); align-items: flex-start; justify-content: center; padding: 96px 24px 24px; box-sizing: border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="dlg-save-board" style="width: 100%; max-width: 560px; background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="dlg-save-board" style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3">Save board</h2><span style="font-size: 14px; color: #5e6168">Keeps the columns, filters and card fields you see now.</span></div>
+        <button type="button" class="op-modal-close" aria-label="Close" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+      </div>
+      <div style="padding: 12px 24px 20px; display: flex; flex-direction: column; gap: 16px">
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; color: #3d4047">Name<input id="board-name" type="text" value="Status board, release 16.5" style="height: 40px; box-sizing: border-box; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 15px 'Fira Sans', sans-serif; color: #1b1c1d"></label>
+        <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+          <legend style="padding: 0; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #3d4047">Who sees it</legend>
+          <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px"><input type="radio" name="board-vis" value="Private" checked style="margin: 3px 0 0; accent-color: #234a78"><span><strong style="font-weight: 600">Only me</strong><br><span style="color: #5e6168">A private board in your list.</span></span></label>
+          <label style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px"><input type="radio" name="board-vis" value="Shared" style="margin: 3px 0 0; accent-color: #234a78"><span><strong style="font-weight: 600">Everyone in Northwind rollout Lyon</strong><br><span style="color: #5e6168">All project members see it in their list.</span></span></label>
+        </fieldset>
+        <label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input id="board-fav" type="checkbox" style="width: 18px; height: 18px; margin: 0; accent-color: #234a78">Mark as favourite, it comes first in the list</label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid #eef0f3">
+        <button type="button" class="op-modal-close" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; cursor: pointer">Cancel</button>
+        <button type="button" class="op-modal-close op-board-save" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff; cursor: pointer">Save board</button>
+      </div>
+    </div>
+  </div>
+  <div class="op-wp-modal" data-modal="wp-58412" style="display: none; position: fixed; inset: 0; z-index: 50; background: rgba(27,28,29,0.45); align-items: flex-start; justify-content: center; padding: 72px 24px 24px; box-sizing: border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="wp-dlg-title" style="width: 100%; max-width: 940px; max-height: calc(100vh - 96px); background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 20px 24px 16px; border-bottom: 1px solid #eef0f3">
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #234a78">Northwind rollout Lyon</span>
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span style="font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #538b28">Feature</span><span style="font-weight: 600; color: var(--sc-link, #3669a5)">#58412</span></span>
+          <h2 id="wp-dlg-title" style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">Link Nextcloud project folders on rollout</h2>
+        </div>
+        <div style="flex: none; display: flex; align-items: center; gap: 8px">
+          <button type="button" aria-haspopup="listbox" aria-label="Status: new" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 0; border-radius: var(--sc-radius, 8px); background: #c3fae8; color: #1b1c1d; font: 600 14px 'Fira Sans', sans-serif">new<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <button type="button" class="op-wp-close" aria-label="Close" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 20px 24px; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 24px; align-items: start">
+        <div style="display: flex; flex-direction: column; gap: 20px; min-width: 0">
+          <section aria-labelledby="wp-dlg-desc" style="display: flex; flex-direction: column; gap: 10px">
+            <h3 id="wp-dlg-desc" style="margin: 0; font-size: 16px; font-weight: 700">Description</h3>
+            <p style="margin: 0; font-size: 15px; line-height: 23px; color: #1b1c1d">When a project goes live for Ville de Lyon, every work item needs a folder in Nextcloud without someone creating it by hand. The folder is made from the project template, named after the id and subject of the work item, and shared with the project members. The link has to survive a rename on either side (the failing case is <a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#58102</a>).</p>
+            <p style="margin: 0; font-weight: 600">Scope for 16.5</p>
+            <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px">
+              <sc-for list="{{ scope }}" as="s" hint-placeholder-count="4">
+                <li style="display: flex; align-items: flex-start; gap: 10px"><input type="checkbox" checked="{{ s.done }}" aria-label="{{ s.text }}" style="width: 18px; height: 18px; margin: 3px 0 0; flex: none; accent-color: #3669a5"><span style="color: {{ s.color }}; text-decoration: {{ s.deco }}">{{ s.text }}</span></li>
+              </sc-for>
+            </ul>
+          </section>
+          <section aria-labelledby="wp-dlg-files" style="display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px"><h3 id="wp-dlg-files" style="margin: 0; font-size: 16px; font-weight: 700">Files in Nextcloud</h3><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Open in Files</a></div>
+            <ul style="list-style: none; margin: 0; padding: 0; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px)">
+              <sc-for list="{{ files }}" as="f" hint-placeholder-count="4">
+                <li style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-top: {{ f.line }}">
+                  <span style="flex: none; width: 36px; height: 28px; border-radius: 4px; background: {{ f.bg }}; color: {{ f.ink }}; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{ f.kind }}</span>
+                  <span style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3"><a href="#" style="font-size: 14px; font-weight: 600; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.name }}</a><span style="font-size: 12px; color: #5e6168">{{ f.note }}</span></span>
+                  <span style="flex: none; font-size: 13px; color: #5e6168">{{ f.size }}</span>
+                </li>
+              </sc-for>
+            </ul>
+          </section>
+        </div>
+        <aside aria-labelledby="wp-dlg-attr" style="display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px)">
+          <h3 id="wp-dlg-attr" style="margin: 0; font-size: 16px; font-weight: 700">Attributes</h3>
+          <dl style="margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 14px">
+            <sc-for list="{{ attrs }}" as="a" hint-placeholder-count="11">
+              <dt style="color: #5e6168">{{ a.label }}</dt><dd style="margin: 0; color: {{ a.color }}">{{ a.value }}</dd>
+            </sc-for>
+          </dl>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5e6168">
+            <span style="display: flex; justify-content: space-between"><span>Progress</span><span>60 %</span></span>
+            <span role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" aria-label="Progress" style="height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: 60%; height: 100%; background: #234a78"></span></span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 12px; border-top: 1px solid #eef0f3; font-size: 14px">
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">Latest activity</span>
+            <p style="margin: 0; color: #1b1c1d">Tom Achterberg mentioned you, 10 Oct: "Folder rename now keeps the link. Can you check the Lyon test folder before Thursday?"</p>
+          </div>
+        </aside>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 24px; border-top: 1px solid #eef0f3">
+        <a href="OpWorkPackage.dc.html" style="display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Open full page</a>
+        <button type="button" class="op-wp-close" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d">Close</button>
+      </div>
+    </div>
+  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
 class Component extends DCLogic {
   renderVals() {
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
     const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'on hold': ['#ffc078', '#ff9d2e'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
+    // The cards follow the planninq board (PlBord): a stripe in the type colour, one label, a footer with the due
+    // chip, subtasks and the people on it. Today is Monday 12 October.
+    const LABEL = { green: ['#e7f3ea', '#1e6b2a'], amber: ['#fff4de', '#7a4f00'], purple: ['#e8e6f6', '#4a3f8f'], teal: ['#e3f1f3', '#1d5e66'], blue: ['#eaf0f7', '#234a78'] };
+    const PEOPLE = { 'Olivia Brandt': LABEL.blue, 'Tom Achterberg': LABEL.green, 'Priya Raman': LABEL.purple };
+    const CLOCK = 'M12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22C6.47,22 2,17.5 2,12A10,10 0 0,1 12,2M12.5,7V12.25L17,14.92L16.25,16.15L11,13V7H12.5Z';
+    const CAL = 'M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z';
+    const chip = 'display: inline-flex; align-items: center; gap: 4px; font-size: 12px;';
+    const DUE = {
+      soon: [chip + ' padding: 2px 8px; border-radius: 10px; background: #fff4de; color: #7a4f00; font-weight: 700', CLOCK],
+      date: [chip + ' color: #3d4047', CAL],
+      none: [chip + ' color: #5e6168', '']
+    };
+    // id, type, subject, status, people, due, due kind, label, label colour, subtasks
     const wps = [
-      [58440, 'TASK', 'Send OIDC client settings to the ministry', 'new', 'Tom Achterberg', '16 Oct', false],
-      [58441, 'TASK', 'Move kick-off to the afternoon', 'new', 'Olivia Brandt', 'no date', false],
-      [58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', 'Olivia Brandt', '13 Oct', true],
-      [58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'in development', 'Tom Achterberg', '30 Oct', false],
-      [58231, 'BUG', 'Gantt PDF export drops trailing columns', 'in development', 'Priya Raman', '14 Oct', true],
-      [57990, 'EPIC', 'Release 16.5 scope', 'in review', 'Olivia Brandt', '23 Oct', false],
-      [58390, 'FEATURE', 'Single sign-on through Keycloak', 'in review', 'Tom Achterberg', '23 Oct', false],
-      [58102, 'BUG', 'Folder link breaks on rename', 'on hold', 'Priya Raman', 'no date', false],
-      [58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', 'Olivia Brandt', '16 Oct', false]
+      [58440, 'TASK', 'Send OIDC client settings to Lyon', 'in development', ['Tom Achterberg'], '16 Oct', 'date', 'Keycloak', 'teal', ''],
+      [58441, 'TASK', 'Move kick-off to the afternoon', 'new', ['Olivia Brandt'], 'No date', 'none', 'Customer', 'green', ''],
+      [58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', ['Olivia Brandt'], 'Tomorrow', 'soon', 'Sales', 'amber', '1/3 subtasks'],
+      [58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'new', ['Tom Achterberg', 'Olivia Brandt'], '30 Oct', 'date', 'Nextcloud', 'blue', '2/4 subtasks'],
+      [58231, 'BUG', 'Gantt PDF export drops trailing columns', 'in development', ['Priya Raman'], 'Wed 14 Oct', 'soon', 'Gantt', 'purple', ''],
+      [57990, 'EPIC', 'Release 16.5 scope', 'in review', ['Olivia Brandt', 'Tom Achterberg', 'Priya Raman'], '23 Oct', 'date', 'Release 16.5', 'teal', '5/7 subtasks'],
+      [58390, 'FEATURE', 'Single sign-on through Keycloak', 'in review', ['Tom Achterberg'], '23 Oct', 'date', 'Keycloak', 'teal', ''],
+      [58102, 'BUG', 'Folder link breaks on rename', 'on hold', ['Priya Raman'], 'No date', 'none', 'Nextcloud', 'blue', ''],
+      [58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', ['Olivia Brandt'], '16 Oct', 'date', 'Training', 'green', '']
     ];
+    // The board looks like the global Boards page (OpAllBoards): status columns on top, swimlanes below (by assignee,
+    // type or label, or none), a lane header that folds its lane and shows its count per column, and compact cards.
     const order = ['new', 'in development', 'in review', 'on hold', 'needs clarification'];
-    const columns = order.map((s) => {
-      const cards = wps.filter((w) => w[3] === s).map(([id, type, subject, status, assignee, due, soon]) => ({
-        id, type, subject, assignee, due, typeColor: TYPE[type], href: id === 58412 ? 'OpWorkPackage.dc.html' : '#',
-        initials: assignee.split(' ').map((w) => w[0]).join(''), first: assignee.split(' ')[0],
-        dueColor: soon ? '#ab0000' : '#5e6168', dueWeight: soon ? 600 : 400
-      }));
-      return { title: s.charAt(0).toUpperCase() + s.slice(1), count: cards.length, fill: STATUS[s][0], ring: STATUS[s][1], cards };
-    });
-    return { columns };
+    const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    const items = wps.map(([id, type, subject, status, people, due, kind, label, colour, subtasks]) => ({
+      id, type, subject, status, due, label, colour, subtasks, assignee: people[0], initials: ini(people[0]), typeColor: TYPE[type],
+      href: id === 58412 ? 'OpWorkPackage.dc.html' : '#', open: id === 58412 ? 'wp-58412' : '',
+      labelBg: LABEL[colour][0], labelInk: LABEL[colour][1], dueStyle: DUE[kind][0], personBg: PEOPLE[people[0]][0], personInk: PEOPLE[people[0]][1],
+      // Values for the funnel Filter.
+      typeName: cap(type.toLowerCase()), dueGroup: kind === 'none' ? 'No date' : kind === 'soon' ? 'This week' : 'Later'
+    }));
+    // One lane: its cards spread over the five status columns. showPerson / showLabel hide what the lane already says.
+    const lane = (key, title, initials, bg, ink, radius, list, header, showPerson, showLabel) => {
+      const soon = list.filter((w) => w.dueGroup === 'This week').length;
+      return {
+        key, title, initials, bg, ink, radius, header, count: list.length, aria: header ? title : 'All work items', note: soon ? soon + ' due this week' : '',
+        cells: order.map((s) => {
+          const cards = list.filter((w) => w.status === s).map((w) => ({ ...w, showPerson, showLabel }));
+          return { status: cap(s), n: cards.length, dotBg: cards.length ? STATUS[s][0] : '#ffffff', cards };
+        })
+      };
+    };
+    const byPerson = Object.keys(PEOPLE).map((p) => lane(ini(p), p === 'Olivia Brandt' ? p + ' (you)' : p, ini(p), PEOPLE[p][0], PEOPLE[p][1], '12px', items.filter((w) => w.assignee === p), true, false, true));
+    const byType = ['EPIC', 'FEATURE', 'TASK', 'BUG'].map((t) => lane(t.toLowerCase(), cap(t.toLowerCase()), t[0], TYPE[t], '#ffffff', '5px', items.filter((w) => w.type === t), true, true, true)).filter((l) => l.count);
+    const labels = [...new Set(items.map((w) => w.label))];
+    const byLabel = labels.map((name, i) => { const c = LABEL[items.find((w) => w.label === name).colour]; return lane('lb' + i, name, name[0], c[0], c[1], '5px', items.filter((w) => w.label === name), true, true, false); });
+    const modes = [['assignee', 'Assignee', byPerson], ['type', 'Type', byType], ['label', 'Label', byLabel], ['none', 'None', [lane('all', 'All', '', '', '', '', items, false, true, true)]]]
+      .map(([key, label, lanes]) => ({ key, label, lanes, pressed: key === 'assignee' ? 'true' : 'false', display: key === 'assignee' ? 'flex' : 'none' }));
+    const columns = order.map((s) => ({ title: cap(s), fill: STATUS[s][0], ring: STATUS[s][1], count: items.filter((w) => w.status === s).length }));
+    // The overlay of #58412, the one card with a full work item behind it (OpWorkPackage).
+    const scope = [
+      ['Create the folder from the project template on rollout', true],
+      ['Name it after the id and subject of the work item', true],
+      ['Share it with the project members', true],
+      ['Keep the link when the folder is renamed in Files', false],
+      ['Keep the link when the subject changes in OpenProject', false]
+    ].map(([text, done]) => ({ text, done, color: done ? '#5e6168' : '#1b1c1d', deco: done ? 'line-through' : 'none' }));
+    const files = [
+      ['PDF', 'Rollout-plan-phase-2.pdf', 'From the mail of Marc Dubois, 8 Oct', '1.2 MB', '#fcedec', '#a30000'],
+      ['XLS', 'oidc-client-settings.xlsx', 'From the mail of Tom Achterberg, 9 Oct', '48 KB', '#e7f3ea', '#1e6b2a'],
+      ['JSON', 'lyon-realm-export.json', 'Keycloak realm export for Lyon', '112 KB', '#eaf0f7', '#234a78'],
+      ['MD', 'Kick-off-agenda.md', 'Draft, kick-off moved to the afternoon', '6 KB', '#f0f1f3', '#3d4047']
+    ].map(([kind, name, note, size, bg, ink], i) => ({ kind, name, note, size, bg, ink, line: i ? '1px solid #eef0f3' : '0' }));
+    const attrs = [
+      ['Status', 'new'], ['Assignee', 'Tom Achterberg'], ['Accountable', 'Olivia Brandt'], ['Priority', 'normal'],
+      ['Release', '16.5'], ['Start date', '5 Oct 2026'], ['Due date', '30 Oct 2026'], ['Estimated', '40 h'], ['Spent time', '26 h'],
+      ['Parent', '#57990 Release 16.5 scope']
+    ].map(([label, value]) => ({ label, value, color: label === 'Parent' ? 'var(--sc-link, #3669a5)' : '#1b1c1d' }));
+    // Your boards: the saved boards of this project, on the page instead of in the project menu.
+    const savedBoards = [['Status board', 'shared', true, true, 'Shared with the project, your favourite'], ['Team board Lyon', 'shared', false, false, 'Shared with the project'], ['Phase 2 rollout', 'private', false, false, 'Only you']]
+      .map(([name, kind, fav, on, note]) => ({ name, kind, fav, on: on ? 'true' : 'false', note }));
+    const boardItem = "display: flex; align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 0 10px; border: 0; border-radius: var(--sc-radius, 6px); background: transparent; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; text-align: left; cursor: pointer";
+    return { columns, modes, cardCount: items.length, scope, files, attrs, savedBoards, boardItem };
   }
 }
 </script>

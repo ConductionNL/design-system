@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: timelines across projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-scn{height:30px;padding:0 12px;border:0;border-radius:var(--sc-radius, 6px);background:transparent;font:600 13px 'Fira Sans',sans-serif;color:#3d4047;cursor:pointer}
+.op-scn[aria-pressed="true"]{background:#ffffff;color:#234a78;box-shadow:0 1px 2px rgba(27,28,29,0.16)}
+.op-scn:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-ms{cursor:default}
+.op-ms:hover,.op-ms:focus{z-index:5!important;outline:none}
+.op-ms:focus-visible .op-ms-dia{box-shadow:0 0 0 2px #ffffff,0 0 0 4px #3669a5!important}
+.op-ms-tip{display:none}
+.op-ms:hover .op-ms-tip,.op-ms:focus .op-ms-tip{display:flex}
+.op-fold{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin-left:-4px;padding:0;border:0;border-radius:4px;background:transparent;color:#3d4047;cursor:pointer}
+.op-fold:hover{background:#e4e6ea}
+.op-fold:focus-visible{outline:2px solid #3669a5;outline-offset:1px}
+.op-fold svg{transition:transform .15s}
+.op-fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.op-folded{display:none!important}
+.op-tl-yr{flex:0 0 77px;display:inline-flex;align-items:center;gap:2px;height:34px;padding:0 6px;border:0;border-left:1px solid #828a95;background:repeating-linear-gradient(135deg,#f5f6f8 0 6px,#eceef1 6px 12px);font:700 12px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer;box-sizing:border-box}
+.op-tl-yr:hover{background:#e4e6ea}
+.op-tl-yr:focus-visible{outline:2px solid #3669a5;outline-offset:-2px}
+.op-tl-yr svg{transition:transform .15s}
+.op-tl-yr[aria-expanded="true"] svg{transform:rotate(180deg)}
+</style>
+<script>
+/* Roadmap and Gantt: the chevron of a portfolio or a parent project folds the rows under it (data-anc lists a row's
+   portfolio and parents); each tab folds on its own. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var f = e.target.closest('.op-fold');
+      if (!f) return;
+      f.setAttribute('aria-expanded', f.getAttribute('aria-expanded') === 'false' ? 'true' : 'false');
+      var panel = f.closest('[data-panel]');
+      var shut = Array.prototype.map.call(panel.querySelectorAll('.op-fold[aria-expanded="false"]'), function (b) { return b.dataset.key; });
+      Array.prototype.forEach.call(panel.querySelectorAll('[data-anc]'), function (r) {
+        r.classList.toggle('op-folded', r.dataset.anc.split(' ').some(function (k) { return shut.indexOf(k) !== -1; }));
+      });
+    });
+    // 2028 and 2029: a click opens the year into its 52 weeks, or closes it again, on Roadmap and Gantt alike.
+    document.addEventListener('click', function (e) {
+      var y = e.target.closest('.op-tl-yr');
+      if (!y) return;
+      var open = y.getAttribute('aria-expanded') !== 'true', year = y.dataset.year;
+      Array.prototype.forEach.call(document.querySelectorAll('.op-tl-scroll'), function (sc) { sc.style.setProperty('--y' + year, open ? (53 * 77) + 'px' : '77px'); });
+      Array.prototype.forEach.call(document.querySelectorAll('.op-tl-yr[data-year="' + year + '"]'), function (o) {
+        o.setAttribute('aria-expanded', open ? 'true' : 'false');
+        o.setAttribute('aria-label', (open ? 'Close ' : 'Open ') + year + (open ? '' : ' in weeks'));
+      });
+    });
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.op-scn');
+      if (!b) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.op-scn'), function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      Array.prototype.forEach.call(document.querySelectorAll('.op-scn-panel'), function (p) { p.style.display = p.dataset.scn === b.dataset.scn ? 'flex' : 'none'; });
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Work items on Roadmap and Gantt (9 November 2026): under each project its work items from the registry (op-twin.js),
+   top down with each child one step in, as on Work items. A project with work items gets a chevron, and so does a
+   work item with children; they fold with the chevrons of the portfolios. A bar runs from a work item's start to its
+   due date (a milestone is a diamond); without a start it starts the usual length of its type before the due date.
+   The rows carry the project's label and status, so they hide with their project; Show and Work item type in the
+   Filter show or hide them. */
+(function () {
+  var D = 11, BASE = Date.UTC(2026, 9, 5), LAST = Math.round((Date.UTC(2028, 0, 2) - BASE) / 864e5);
+  var MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  var ITER = { I1: [7, 18], I2: [21, 32], I3: [35, 46], I4: [49, 60], I5: [63, 74], IP: [77, 95] };
+  var LEN = { Epic: 42, Capability: 35, Feature: 14, 'User story': 7, Task: 4, Bug: 3, Deliverable: 21, Request: 10, 'Change request': 7, Risk: 0, Issue: 0, Decision: 0, Milestone: 0, Goal: 0, 'Key result': 0 };
+  var TYPE = { Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58', Epic: '#005b77', Capability: '#2b4c7e', Feature: '#538b28', 'User story': '#1a67a3', Milestone: '#2f9e44',
+    Deliverable: '#c98a12', Bug: '#ab0000', Task: '#08a5df', Impediment: '#d9480f', 'Retro action': '#4a3f8f', Risk: '#b5700b', Issue: '#cc0000', Decision: '#3d4047', 'Change request': '#6b5fc7' };
+  function day(y, m, d) { return Math.round((Date.UTC(y, m, d) - BASE) / 864e5); }
+  // a due date or period as [start day, end day]; null when it says no date
+  function span(text) {
+    var t = String(text || '').trim(), m;
+    if (!t) return null;
+    if (ITER[t]) return ITER[t];
+    if ((m = /^PI (\d\d)\.(\d)$/.exec(t))) { var k = (+m[1] - 27) * 4 + (+m[2] - 1); return [91 + k * 91, 91 + k * 91 + 88]; }
+    if ((m = /(\d{4}) to (\d{4})/.exec(t))) return [0, Math.min(LAST, day(+m[2], 11, 31))];
+    if ((m = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t))) { var x = day(+m[3], +m[2] - 1, +m[1]); return [x, x]; }
+    if ((m = /(\d{1,2}) ([A-Za-z]{3})[a-z]*(?: (\d{4}))?/.exec(t)) && MON[m[2].toLowerCase()] !== undefined) {
+      var mo = MON[m[2].toLowerCase()], y = m[3] ? +m[3] : (mo >= 9 ? 2026 : 2027), v = day(y, mo, +m[1]); return [v, v];
+    }
+    if ((m = /^([A-Za-z]{3})[a-z]* (\d{4})$/.exec(t)) && MON[m[1].toLowerCase()] !== undefined) { var e = day(+m[2], MON[m[1].toLowerCase()] + 1, 0); return [e, e]; }
+    return null;
+  }
+  function bar(it) {
+    var due = span(it.due), st = span(it.start);
+    if (!due && !st) return null;
+    var end = due ? due[1] : st[1], start = st ? st[0] : (due && due[0] !== due[1] ? due[0] : end - (LEN[it.type] || 5));
+    return [Math.max(0, start), Math.min(LAST, Math.max(start, end))];
+  }
+  function el(tag, style, text) { var e = document.createElement(tag); if (style) e.style.cssText = style; if (text) e.textContent = text; return e; }
+  var CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg>';
+  function fold(key, label) { var b = document.createElement('button'); b.type = 'button'; b.className = 'op-fold'; b.setAttribute('data-key', key); b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-label', 'Fold or unfold ' + label); b.innerHTML = CHEV; return b; }
+  function add(panel) {
+    var gantt = panel.getAttribute('data-panel') === 'gantt';
+    Array.prototype.forEach.call(panel.querySelectorAll('[data-tl-project]'), function (row) {
+      var pid = String(row.getAttribute('data-tl-project')).replace('#', ''), pkey = row.getAttribute('data-tl-key');
+      if (!OPT.project(pid) || row.__wi) return;
+      row.__wi = true;
+      var items = OPT.itemsOf(pid, false).filter(function (it) { return !/Retro action|Impediment|Service request|Sprint change/.test(it.type); });
+      if (!items.length) return;
+      var here = {}; items.forEach(function (it) { here[it.key] = it; });
+      var name = row.children[1];
+      if (!name.querySelector('.op-fold')) { var sp = name.querySelector('span[aria-hidden="true"]'); var f = fold(pkey, 'the work items of ' + OPT.project(pid).name); if (sp) sp.replaceWith(f); else name.insertBefore(f, name.firstChild); }
+      var level = +(row.getAttribute('data-tl-level') || 1), after = row;
+      var anc0 = (row.getAttribute('data-anc') || '') + ' ' + pkey;
+      function put(it, depth, anc) {
+        var r = row.cloneNode(true); r.__wi = true;
+        ['data-tl-project', 'data-tl-key', 'data-tl-level'].forEach(function (a) { r.removeAttribute(a); });
+        r.setAttribute('data-f-show', 'Work items'); r.setAttribute('data-f-work-item-type', it.type); r.setAttribute('data-anc', anc.trim()); r.setAttribute('data-wi-row', it.key);
+        r.classList.remove('op-folded');
+        var idc = r.children[0]; idc.textContent = it.key; idc.setAttribute('href', OPT.itemHref(it.key)); idc.setAttribute('data-no-link', ''); idc.style.fontWeight = '600';
+        var nc = r.children[1]; nc.innerHTML = '';
+        nc.style.paddingLeft = (16 + (level - 1) * 20 + (depth + 1) * 20) + 'px';
+        var kids = OPT.children(it.key).filter(function (k) { return here[k]; });
+        if (kids.length) nc.appendChild(fold(it.key, it.key + ' ' + it.title)); else nc.appendChild(el('span', 'flex:none;width:20px;margin-left:-4px'));
+        var a = el('a', 'font-size:14px;font-weight:400;color:#1b1c1d;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0', it.title);
+        a.href = OPT.itemHref(it.key); a.title = it.key + ' ' + it.title; a.setAttribute('data-no-link', ''); nc.appendChild(a);
+        nc.appendChild(el('span', 'flex:none;margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + (TYPE[it.type] || '#3d4047'), it.type));
+        var tr = r.children[2], today = tr.querySelector('span[aria-hidden="true"][style*="border-left: 2px solid"]');
+        Array.prototype.forEach.call(tr.querySelectorAll('[data-tl], span[title], .op-ms'), function (x) { x.remove(); });
+        Array.prototype.slice.call(tr.children).forEach(function (x) { if (x !== today && !/repeating-linear-gradient/.test(x.getAttribute('style') || '')) x.remove(); });
+        var b = bar(it), color = TYPE[it.type] || '#828a95', done = it.column === 'Done';
+        if (b) {
+          if (it.type === 'Milestone' || b[0] === b[1] && LEN[it.type] === 0) {
+            var dia = el('span', 'position:absolute;left:' + (b[1] * D - 1) + 'px;top:' + (gantt ? 12 : 11) + 'px;width:11px;height:11px;transform:rotate(45deg);background:' + (gantt ? '#35c53f' : '#1b1c1d') + ';box-shadow:0 0 0 2px #ffffff;z-index:1');
+            dia.title = it.key + ' ' + it.title + ', ' + it.due; tr.appendChild(dia);
+          } else if (gantt) {
+            var g = el('span', 'position:absolute;left:' + (b[0] * D + 1) + 'px;width:' + Math.max(6, (b[1] - b[0] + 1) * D - 2) + 'px;top:12px;height:12px;border-radius:4px;box-sizing:border-box;border:1px solid ' + color + ';background:' + (done ? color : '#ffffff'));
+            g.title = it.key + ' ' + it.title + ' · ' + it.column + (it.due ? ' · due ' + it.due : ''); tr.appendChild(g);
+          } else {
+            var bb = el('a', 'position:absolute;left:' + (b[0] * D + 1) + 'px;width:' + Math.max(8, (b[1] - b[0] + 1) * D - 2) + 'px;top:8px;height:20px;border-radius:4px;box-sizing:border-box;padding:0 6px;background:#ffffff;border:1px solid ' + color + ';box-shadow:inset 3px 0 0 ' + color + ';font-size:11px;font-weight:600;line-height:18px;color:#1b1c1d;white-space:nowrap;overflow:hidden;text-decoration:none' + (done ? ';opacity:.6' : ''), it.key + ' ' + it.title);
+            bb.href = OPT.itemHref(it.key); bb.setAttribute('data-no-link', ''); bb.title = it.key + ' ' + it.title + ' · ' + it.column + (it.due ? ' · due ' + it.due : ''); tr.appendChild(bb);
+          }
+        } else {
+          tr.appendChild(el('span', 'position:absolute;left:8px;top:10px;font-size:11px;color:#5e6168', 'no dates'));
+        }
+        after.after(r); after = r;
+        kids.forEach(function (k) { put(here[k], depth + 1, anc + ' ' + it.key); });
+      }
+      items.filter(function (it) { return !here[it.parent]; }).forEach(function (it) { put(it, 0, anc0); });
+    });
+  }
+  function go() {
+    if (!window.OPT) return setTimeout(go, 30);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-panel="roadmap"], [data-panel="gantt"]'), add);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="{{ rootStyle }}">
+  <sc-if value="{{ full }}" hint-placeholder-val="{{ true }}"><dc-import name="OpHeader" current="Timelines" hint-size="100%,68px"></dc-import></sc-if>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <dc-import name="OpTimeSync" hint-size="0,0"></dc-import>
+  <main style="{{ mainStyle }}">
+    <sc-if value="{{ full }}" hint-placeholder-val="{{ true }}">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Timelines</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+          <dc-import name="OpFilter" facets="Show=Projects,!Work items|Label=Solution train,Release train,Program,Project,Subproject|Status=On track,At risk,Off track,Requested|Work item type=Goal,Key result,Epic,Capability,Feature,User story,Task,Bug,Milestone,Deliverable,Risk,Issue,Decision,Change request,Request" hint-size="96px,40px"></dc-import>
+          <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #3d4047; font-weight: 600">Projects<span style="position: relative; display: inline-flex; align-items: center"><select aria-label="Projects" style="appearance: none; height: 40px; box-sizing: border-box; padding: 0 36px 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d"><option>All my projects ({{ count }})</option><option>Favourites</option><option>At risk</option></select><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; right: 12px; color: #5e6168; pointer-events: none"><path d="m6 9 6 6 6-6"></path></svg></span></label>
+          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff" data-op-export><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export PDF</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>All timelines across your projects.</span></div>
+    </section>
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ insights }}" as="t" hint-placeholder-count="3">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+    <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de; margin-top: -8px">
+      <div role="tablist" data-reorder="timelines" aria-label="Timelines views" style="display: flex; gap: 2px; min-width: max-content">
+        <button type="button" role="tab" class="op-tab" id="tab-roadmap" aria-selected="true" aria-controls="panel-roadmap" style="{{ tabBtn }}">Roadmap</button>
+        <button type="button" role="tab" class="op-tab" id="tab-gantt" aria-selected="false" aria-controls="panel-gantt" style="{{ tabBtn }}">Gantt</button>
+        <button type="button" role="tab" class="op-tab" id="tab-milestones" aria-selected="false" aria-controls="panel-milestones" style="{{ tabBtn }}">Milestones</button>
+      </div>
+    </div>
+
+    </sc-if>
+    <div role="tabpanel" id="panel-roadmap" data-panel="{{ rmKey }}" aria-labelledby="tab-roadmap" style="{{ rmStyle }}">
+      <div class="op-tl-scroll" tabindex="0" aria-label="Timeline, scroll sideways for later dates" style="{{ scroller }}">
+        <div style="width: max-content">
+          <div style="{{ gridHead }}">
+            <span style="{{ stickId }}; background: #fafbfc; padding: 0 0 0 16px; line-height: 34px; display: flex; align-items: flex-end">ID</span>
+            <span style="{{ stickName }}; background: #fafbfc; padding: 0 16px; line-height: 34px; display: flex; align-items: flex-end">Project, with its releases, stages or iterations</span>
+            <div style="display: flex; flex-direction: column"><div aria-hidden="true" style="display: flex; border-bottom: 1px solid #eef0f3"><sc-for list="{{ yearBands }}" as="yb" hint-placeholder-count="2"><span style="{{ yb.style }}"><span style="position: sticky; left: 378px">{{ yb.label }}</span></span></sc-for><sc-for list="{{ years }}" as="y" hint-placeholder-count="2"><span style="{{ y.band }}">{{ y.year }}</span></sc-for></div><div style="display: flex"><sc-for list="{{ weeks }}" as="w" hint-placeholder-count="13"><span style="flex: 0 0 77px; box-sizing: border-box; border-left: 1px solid {{ w.line }}; padding-left: 6px; line-height: 34px; white-space: nowrap; font-weight: {{ w.weight }}; color: {{ w.ink }}">{{ w.label }}</span></sc-for><sc-for list="{{ years }}" as="y" hint-placeholder-count="2"><span style="{{ y.wrap }}"><button type="button" class="op-tl-yr" data-year="{{ y.year }}" aria-expanded="false" aria-label="{{ y.label }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>{{ y.year }}</button><sc-for list="{{ y.weeks }}" as="w" hint-placeholder-count="0"><span style="flex: 0 0 77px; box-sizing: border-box; border-left: 1px solid #eef0f3; padding-left: 6px; line-height: 34px; white-space: nowrap">{{ w.label }}</span></sc-for></span></sc-for></div></div>
+          </div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="20">
+            <sc-if value="{{ r.isGroup }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ gridGroup }}">
+                <a href="{{ r.href }}" style="{{ stickId }}; background: #f5f6f8; padding-left: 16px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.id }}</a>
+                <span style="{{ stickName }}; background: #f5f6f8; padding: 0 16px; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px"><button type="button" class="op-fold" data-key="{{ r.key }}" aria-expanded="true" aria-label="{{ r.foldLabel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><span style="color: #5e6168">Portfolio</span><a href="{{ r.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ r.name }}</a><span style="{{ r.chip }}">{{ r.status }}</span></span>
+                <div style="position: relative"><span aria-hidden="true" style="{{ todayLine }}"></span></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ r.isItem }}" hint-placeholder-val="{{ true }}">
+              <div data-filter-row data-f-show="Projects" data-f-label="{{ r.label }}" data-f-status="{{ r.status }}" data-anc="{{ r.anc }}" data-tl-project="{{ r.id }}" data-tl-key="{{ r.key }}" data-tl-level="{{ r.level }}" style="{{ gridRow }}">
+                <a href="{{ r.href }}" style="{{ stickId }}; background: #ffffff; padding-left: 16px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.id }}</a>
+                <span style="{{ r.nameCell }}"><sc-if value="{{ r.hasKids }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-fold" data-key="{{ r.key }}" aria-expanded="true" aria-label="{{ r.foldLabel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></sc-if><sc-if value="{{ r.noKids }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex: none; width: 20px; margin-left: -4px"></span></sc-if><a href="{{ r.href }}" title="{{ r.name }}" style="font-size: 14px; font-weight: 600; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0">{{ r.name }}</a><span title="{{ r.status }}" aria-label="{{ r.status }}" style="{{ r.dot }}"></span><span style="{{ r.labelChip }}">{{ r.label }}</span></span>
+                <div style="{{ track }}">
+                  <sc-for list="{{ r.bars }}" as="b" hint-placeholder-count="2">
+                    <div data-tl="{{ b.tl }}" data-tl-s="{{ b.s }}" data-tl-e="{{ b.e }}" data-tl-d="11" data-tl-o="1" data-tl-pad="2" data-tl-edit="1" tabindex="0" title="{{ b.title }}" aria-label="{{ b.aria }}" style="{{ b.style }}">{{ b.name }}<span style="font-weight: 400; color: #3d4047">{{ b.meta }}</span></div>
+                  </sc-for>
+                  <sc-for list="{{ r.plans }}" as="b" hint-placeholder-count="0"><span title="{{ b.title }}" style="{{ b.style }}">{{ b.name }}</span></sc-for>
+                  <sc-for list="{{ r.marks }}" as="m" hint-placeholder-count="1">
+                    <span title="{{ m.label }}" style="{{ m.style }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2L22,12L12,22L2,12L12,2Z"></path></svg></span>
+                  </sc-for>
+                  <sc-for list="{{ years }}" as="y" hint-placeholder-count="0"><span aria-hidden="true" style="{{ y.lane }}"></span></sc-for>
+                  <span aria-hidden="true" style="{{ todayLine }}"></span>
+                </div>
+              </div>
+            </sc-if>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: #3d4047">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12,2L22,12L12,22L2,12L12,2Z"></path></svg>Milestone, release or gate</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 2px; background: #cc0000; display: inline-block"></span>Today</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 22px; height: 10px; border: 1px dashed #828a95; border-radius: 3px; box-sizing: border-box; display: inline-block"></span>Not planned yet</span>
+        <span style="flex: 1"></span><span>Drag a bar to move it, or drag its ends to change the start or end (arrow keys work too). The project’s own page follows.</span><a href="#" class="op-tl-reset" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Undo all changes</a>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-gantt" data-panel="gantt" aria-labelledby="tab-gantt" style="display: none; flex-direction: column; gap: 14px">
+      <div class="op-tl-scroll" tabindex="0" aria-label="Timeline, scroll sideways for later dates" style="{{ scroller }}">
+        <div style="width: max-content">
+          <div style="{{ gridHead }}">
+            <span style="{{ stickId }}; background: #fafbfc; padding: 0 0 0 16px; line-height: 34px; display: flex; align-items: flex-end">ID</span>
+            <span style="{{ stickName }}; background: #fafbfc; padding: 0 16px; line-height: 34px; display: flex; align-items: flex-end">Project</span>
+            <div style="display: flex; flex-direction: column"><div aria-hidden="true" style="display: flex; border-bottom: 1px solid #eef0f3"><sc-for list="{{ yearBands }}" as="yb" hint-placeholder-count="2"><span style="{{ yb.style }}"><span style="position: sticky; left: 378px">{{ yb.label }}</span></span></sc-for><sc-for list="{{ years }}" as="y" hint-placeholder-count="2"><span style="{{ y.band }}">{{ y.year }}</span></sc-for></div><div style="display: flex"><sc-for list="{{ weeks }}" as="w" hint-placeholder-count="13"><span style="flex: 0 0 77px; box-sizing: border-box; border-left: 1px solid {{ w.line }}; padding-left: 6px; line-height: 34px; white-space: nowrap; font-weight: {{ w.weight }}; color: {{ w.ink }}">{{ w.label }}</span></sc-for><sc-for list="{{ years }}" as="y" hint-placeholder-count="2"><span style="{{ y.wrap }}"><button type="button" class="op-tl-yr" data-year="{{ y.year }}" aria-expanded="false" aria-label="{{ y.label }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>{{ y.year }}</button><sc-for list="{{ y.weeks }}" as="w" hint-placeholder-count="0"><span style="flex: 0 0 77px; box-sizing: border-box; border-left: 1px solid #eef0f3; padding-left: 6px; line-height: 34px; white-space: nowrap">{{ w.label }}</span></sc-for></span></sc-for></div></div>
+          </div>
+          <sc-for list="{{ rows }}" as="r" hint-placeholder-count="20">
+            <sc-if value="{{ r.isGroup }}" hint-placeholder-val="{{ false }}">
+              <div style="{{ gridGroup }}">
+                <a href="{{ r.href }}" style="{{ stickId }}; background: #f5f6f8; padding-left: 16px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.id }}</a>
+                <span style="{{ stickName }}; background: #f5f6f8; padding: 0 16px; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px"><button type="button" class="op-fold" data-key="{{ r.key }}" aria-expanded="true" aria-label="{{ r.foldLabel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><span style="color: #5e6168">Portfolio</span><a href="{{ r.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none">{{ r.name }}</a></span>
+                <div style="position: relative"><span aria-hidden="true" style="{{ todayLine }}"></span></div>
+              </div>
+            </sc-if>
+            <sc-if value="{{ r.isItem }}" hint-placeholder-val="{{ true }}">
+              <div data-filter-row data-f-show="Projects" data-f-label="{{ r.label }}" data-f-status="{{ r.status }}" data-anc="{{ r.anc }}" data-tl-project="{{ r.id }}" data-tl-key="{{ r.key }}" data-tl-level="{{ r.level }}" style="{{ gridRow }}">
+                <a href="{{ r.href }}" style="{{ stickId }}; background: #ffffff; padding-left: 16px; display: flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ r.id }}</a>
+                <span style="{{ r.nameCell }}"><sc-if value="{{ r.hasKids }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-fold" data-key="{{ r.key }}" aria-expanded="true" aria-label="{{ r.foldLabel }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></sc-if><sc-if value="{{ r.noKids }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex: none; width: 20px; margin-left: -4px"></span></sc-if><a href="{{ r.href }}" title="{{ r.name }}" style="font-size: 14px; font-weight: 600; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0">{{ r.name }}</a><span style="flex: none; font-size: 12px; color: #5e6168">{{ r.pctText }}</span></span>
+                <div style="{{ track }}">
+                  <sc-if value="{{ r.hasSpan }}" hint-placeholder-val="{{ true }}"><div data-tl="{{ r.tl }}" data-tl-s="{{ r.s }}" data-tl-e="{{ r.e }}" data-tl-d="11" data-tl-o="1" data-tl-pad="2" data-tl-edit="1" tabindex="0" aria-label="{{ r.aria }}" style="{{ r.ganttBar }}"><span style="{{ r.ganttFill }}"></span></div></sc-if>
+                  <sc-for list="{{ r.marks }}" as="m" hint-placeholder-count="1">
+                    <span class="op-ms" tabindex="0" aria-label="{{ m.aria }}" style="{{ m.gWrap }}"><span class="op-ms-dia" aria-hidden="true" style="{{ m.gStyle }}"></span><span class="op-ms-tip" role="tooltip" style="{{ m.tipStyle }}"><strong style="font-size: 13px">{{ m.name }}</strong><span style="font-size: 12px; color: #5e6168">{{ m.date }} · {{ m.project }}</span><span style="font-size: 13px; line-height: 18px">{{ m.desc }}</span></span></span>
+                  </sc-for>
+                  <sc-for list="{{ years }}" as="y" hint-placeholder-count="0"><span aria-hidden="true" style="{{ y.lane }}"></span></sc-for>
+                  <span aria-hidden="true" style="{{ todayLine }}"></span>
+                </div>
+              </div>
+            </sc-if>
+          </sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center; font-size: 13px; color: #3d4047">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 24px; height: 10px; border-radius: 3px; background: #eaf0f7; border: 1px solid #234a78; box-sizing: border-box; display: inline-block; overflow: hidden"><span style="display: block; width: 60%; height: 100%; background: #3669a5"></span></span>Project, filled as far as it is done</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #35c53f; display: inline-block"></span>Milestone</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 2px; background: #cc0000; display: inline-block"></span>Today</span>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-milestones" data-panel="milestones" aria-labelledby="tab-milestones" style="display: none; flex-direction: column; gap: 14px">
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+          <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc; font-size: 12px"><th scope="col" style="padding: 10px 16px; font-weight: 600">ID</th><th scope="col" style="padding: 10px 16px; font-weight: 600">Date</th><th scope="col" style="padding: 10px 16px; font-weight: 600">Milestone</th><th scope="col" style="padding: 10px 16px; font-weight: 600">Project</th><th scope="col" style="padding: 10px 16px; font-weight: 600">Portfolio</th><th scope="col" style="padding: 10px 16px; font-weight: 600">Project status</th><th scope="col" style="padding: 10px 16px; font-weight: 600; text-align: right">When</th></tr></thead>
+          <tbody>
+            <sc-for list="{{ milestones }}" as="m" hint-placeholder-count="12">
+              <sc-if value="{{ m.yearHead }}" hint-placeholder-val="{{ false }}"><tr class="op-year-row" style="border-top: 1px solid #e4e6ea; background: #f5f6f8"><th scope="rowgroup" colspan="7" style="padding: 6px 16px; text-align: left; font-size: 12px; font-weight: 700; color: #1b1c1d">{{ m.year }}</th></tr></sc-if>
+              <tr style="border-top: 1px solid #eef0f3">
+                <td style="padding: 8px 16px; white-space: nowrap"><a href="{{ m.href }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ m.id }}</a></td>
+                <td style="padding: 8px 16px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 10px"><span style="width: 10px; height: 10px; transform: rotate(45deg); background: #35c53f; display: inline-block"></span>{{ m.date }}</span></td>
+                <td style="padding: 8px 16px; font-weight: 600">{{ m.name }}</td>
+                <td style="padding: 8px 16px"><a href="{{ m.href }}" style="color: var(--sc-link, #3669a5); text-decoration: none">{{ m.project }}</a></td>
+                <td style="padding: 8px 16px; color: #3d4047">{{ m.portfolio }}</td>
+                <td style="padding: 8px 16px"><span style="display: inline-flex; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; background: {{ m.chipBg }}; color: {{ m.chipInk }}">{{ m.status }}</span></td>
+                <td style="padding: 8px 16px; text-align: right; color: #3d4047; white-space: nowrap">{{ m.when }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+        <div style="padding: 10px 16px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168">Today is Monday 12 October. Friday 23 October is busy: two releases and the system demo of the Workplace ART. Three decisions follow in November: the end stage assessment in Kiel, the PM² gate of the records migration and the tender of its archive system.</div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1002}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Timelines: every project's roadmap, Gantt bar and milestones on one time scale, from the global menu. One
+    // project's own roadmap, Gantt chart and calendar are on its Roadmaps page (OpGantt). The projects are the active ones
+    // of Projects, in the same portfolios, with the same IDs and the same hierarchy (each level one step further in).
+    // Everything is a project with a label (ADR 0012). One row per project, 36 px high: its releases, stages or
+    // iterations sit side by side on that row. One day is 11 px; 5 October 2026 is day 0 and today (Monday 12 October)
+    // is day 7. The weeks run to the end of 2027 and scroll sideways; the ID and project columns stay where they are.
+    // 2028 and 2029 are collapsed year columns that open into their weeks on a click (9 November 2026). A week's label
+    // sits under a bar that names its year, and the first week of a year stands out.
+    const EMBED = this.props.embed === '1';
+    // portfolio="DSH" (embedded on a portfolio's Roadmaps): only that portfolio's projects and milestones.
+    const SCOPE = this.props.portfolio || '';
+    const D = 11, TODAY = 7;
+    const dayOf = (y, m, d) => Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 9, 5)) / 86400000);
+    const LAST = dayOf(2028, 1, 2);
+    const STATUS = { 'On track': ['#d3f9d8', '#1e6b2a', '#2f8a3e'], 'At risk': ['#fff4de', '#7a4f00', '#c98a12'], 'Off track': ['#fcedec', '#a30000', '#cc0000'], Requested: ['#eaf0f7', '#234a78', '#3669a5'] };
+    const LABEL = {
+      'Solution train': ['#e8eef7', '#2b4c7e'], 'Release train': ['#f1ecf8', '#5a2f8a'],
+      Program: ['#fbf3e4', '#7a4f00'], Project: ['#fbf3e4', '#7a4f00'], Subproject: ['#fbf3e4', '#7a4f00'],
+      'Scrum team': ['#e6f4ea', '#1e6b2a'], 'Simple project': ['#f1f3f5', '#3d4047']
+    };
+    const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const dateOf = (day) => { const d = new Date(Date.UTC(2026, 9, 5 + day)); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+    const weeks = Array.from({ length: Math.floor(LAST / 7) + 1 }, (_, i) => {
+      const d = new Date(Date.UTC(2026, 9, 5 + i * 7)), first = i > 0 && d.getUTCDate() <= 7 && d.getUTCMonth() === 0;
+      return { year: d.getUTCFullYear(), label: d.getUTCDate() + ' ' + MON[d.getUTCMonth()], line: first ? '#828a95' : '#eef0f3', weight: first ? 700 : 600, ink: first ? '#1b1c1d' : '#5e6168' };
+    });
+    // The year bar above the weeks: one band per year, as wide as its weeks (9 November 2026).
+    const yearBands = weeks.reduce((out, w) => { const last = out[out.length - 1]; if (last && last.year === w.year) last.n++; else out.push({ year: w.year, n: 1 }); return out; }, [])
+      .map((b, i) => ({ label: String(b.year), style: 'flex: 0 0 ' + b.n * 77 + 'px; box-sizing: border-box; padding-left: 6px; line-height: 22px; white-space: nowrap; font-weight: 700; color: #1b1c1d; border-left: ' + (i ? '1px solid #828a95' : '0') }));
+    // The later years: a 77 px column each, opened by the board's script to that column and its 52 weeks.
+    const BASEW = weeks.length * 77;
+    const years = [[2028, dayOf(2028, 1, 3)], [2029, dayOf(2029, 1, 1)]].map(([year, from], i) => ({
+      year: String(year), label: 'Open ' + year + ' in weeks',
+      wrap: 'flex: none; display: flex; overflow: hidden; width: var(--y' + year + ', 77px)',
+      band: 'flex: none; box-sizing: border-box; overflow: hidden; width: var(--y' + year + ', 77px); padding-left: 6px; line-height: 22px; font-weight: 700; color: #1b1c1d; border-left: 1px solid #828a95',
+      weeks: Array.from({ length: 52 }, (_, k) => { const d = new Date(Date.UTC(2026, 9, 5 + from + k * 7)); return { label: d.getUTCDate() + ' ' + MON[d.getUTCMonth()] }; }),
+      lane: 'position: absolute; top: 0; bottom: 0; width: 77px; left: calc(' + BASEW + 'px' + (i ? ' + var(--y2028, 77px)' : '') + '); background: repeating-linear-gradient(135deg, #f5f6f8 0 6px, #eceef1 6px 12px); border-left: 1px solid #828a95'
+    }));
+    const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    // Bar colours: agile work, classic stages, PM² phases, late, and planned without dates.
+    const C = { agile: '#e2def5', team: '#d5ecef', stage: '#fff0d6', pm2: '#efe9e2', late: '#fcedec', done: '#d9eedd', vs: '#e8eef7' };
+    // Portfolios, as on Projects: [id, name, status, link]
+    const PF = {
+      CR: ['#2', 'Customer rollouts', 'On track', 'PfPortfolioPageCr.dc.html'],
+      PRD: ['#3', 'Product', 'At risk', 'PfPortfolioPageProduct.dc.html'],
+      DSH: ['#1', 'Digital Schleswig-Holstein', 'At risk', 'PfPortfolioPage.dc.html'],
+      INT: ['#4', 'Internal', 'Off track', 'PfPortfolioPageInternal.dc.html'],
+      // Projects outside every portfolio (12 November 2026): Service desk and Gina's project, as on Projects.
+      NP: ['', 'No portfolio', 'On track', '#']
+    };
+    // [portfolio, id, key, level, name, label, status, link, done %, [bars: name, meta, start, end, colour], [milestones: day, label], placeholder]
+    // The PI after PI 26.4, 13 weeks (12 weeks and an IP iteration): planned at the next PI planning.
+    const PIS = Array.from({ length: 1 }, (_, i) => ['PI ' + (27 + Math.floor(i / 4)) + '.' + (i % 4 + 1), '', 91 + i * 91, 91 + i * 91 + 88, C.vs]);
+    const P = [
+      ['CR', '#41', 'nr', 1, 'Northwind rollout Lyon', 'Project', 'On track', 'OpProjectOverview.dc.html', 62, [['Release 16.5', 'epic, 5 of 9', 0, 18, C.agile], ['Go-live Lyon', 'phase 2', 19, 27, C.stage], ['Phase 3 sites', 'Lyon south and east', dayOf(2027, 1, 11), dayOf(2027, 5, 28), C.stage]], [[18, 'Release 16.5, 23 Oct'], [28, 'Go-live Lyon, 2 Nov'], [dayOf(2027, 5, 28), 'Go-live phase 3, 28 May 2027']]],
+      ['CR', '#42', 'nn', 1, 'Netzausbau Nord', 'Project', 'At risk', 'PfProjectAgifall.dc.html', 35, [['Survey and phase 1 report', 'epic, 5 of 14', 0, 25, C.done]], [[25, 'Phase 1 report, 30 Oct']], ['Phase 2: design and tender, no dates yet', 28, 62]],
+      ['CR', '#43', 'mep', 1, 'Malmo Energi pilot', 'Project', 'Requested', '#', null, [], [], ['Requested, wanted from 1 February 2027', dayOf(2027, 2, 1), dayOf(2027, 4, 30)]],
+      // Added 12 November 2026: the projects of Projects that were missing here.
+      ['CR', '#47', 'wr', 1, 'Website relaunch Kiel', 'Project', 'At risk', '#', 55, [['Sprint 21', 'new search, 3 of 7', 7, 18, C.agile], ['Sprint 22', 'launch', 21, 32, C.agile]], [[23, 'New search live, 28 Oct']]],
+      ['CR', '#48', 'cp', 1, 'Citizen portal Flensburg', 'Project', 'On track', '#', 60, [['Sprint 20', 'bug fixes', 0, 18, C.agile], ['Sprint 21', 'forms toolkit', 21, 32, C.agile]], []],
+      ['PRD', '#44', 'oc', 1, 'OpenProject core', 'Project', 'At risk', '#', 80, [['Release 16.5', '24 of 31', 0, 18, C.agile], ['Release 16.6', 'mail archive, 0 of 12', 21, 46, C.team], ['Release 17.0', 'Gantt rewrite', 49, dayOf(2027, 2, 19), C.agile]],
+        [[18, 'Release 16.5, 23 Oct'], [46, 'Release 16.6, 20 Nov'], [dayOf(2027, 2, 19), 'Release 17.0, 19 Feb 2027']]],
+      ['PRD', '#45', 'gx', 2, 'Gantt export rewrite', 'Subproject', 'On track', '#', 20, [['Rewrite', 'until 15 January', 14, dayOf(2027, 1, 15), C.team]], [[dayOf(2027, 1, 15), 'Rewrite done, 15 Jan 2027']]],
+      // Trains sit directly under the portfolio; the value stream they serve is a label (ADR 0014).
+      ['DSH', '#30', 'st', 1, 'Workplace solution train', 'Solution train', 'At risk', 'PfSolutionTrain.dc.html', 24, [['PI 26.4', 'value stream Digital workplace · C-4 to C-6', 7, 90, C.vs], ...PIS.map((b) => b.slice())], [[32, 'Realms for C-4, 6 Nov']]],
+      ['DSH', '#31', 'wa', 2, 'Workplace ART', 'Release train', 'On track', 'PfReleaseTrain.dc.html', 45, [['I1', '', 7, 18, C.agile], ['I2', '', 21, 32, C.agile], ['I3', '', 35, 46, C.agile], ['I4', '', 49, 60, C.agile], ['I5', '', 63, 74, C.agile], ['IP', '', 77, 90, C.vs], ...PIS.map((b) => [b[0], 'planned at PI planning', b[2], b[3], C.agile])], [[18, 'System demo I1, 23 Oct']]],
+      ['DSH', '#61', 'tl', 3, 'Team Lyon', 'Scrum team', 'On track', '#', 45, [['I1', '', 7, 18, C.team], ['I2', '', 21, 32, C.team], ['I3', '', 35, 46, C.team], ['I4', '', 49, 60, C.team], ['I5', '', 63, 74, C.team], ['IP', '', 77, 90, C.vs]], []],
+      ['DSH', '#62', 'tc', 3, 'Team Core', 'Scrum team', 'At risk', '#', 40, [['I1', '', 7, 18, C.team], ['I2', '', 21, 32, C.team], ['I3', '', 35, 46, C.team], ['I4', '', 49, 60, C.team], ['I5', '', 63, 74, C.team], ['IP', '', 77, 90, C.vs]], []],
+      ['DSH', '#32', 'ia', 2, 'Identity ART', 'Release train', 'At risk', '#', 30, [['District realms (C-6)', 'features, 0 of 3', 21, 46, C.agile], ...PIS.slice(0, 4).map((b) => [b[0], b[0] === 'PI 27.1' ? 'districts 5 to 11' : '', b[2], b[3], C.agile])], [[32, 'Realms for C-4, 6 Nov'], [dayOf(2027, 4, 2), 'All 11 districts, 2 Apr 2027']]],
+      ['DSH', '#63', 'ti', 3, 'Team Identity', 'Scrum team', 'At risk', '#', 30, [['I1', '', 7, 18, C.team], ['I2', '', 21, 32, C.team], ['I3', '', 35, 46, C.team], ['I4', '', 49, 60, C.team], ['I5', '', 63, 74, C.team], ['IP', '', 77, 90, C.vs]], []],
+      ['DSH', '#33', 'ca', 1, 'Citizen ART', 'Release train', 'At risk', '#', 35, [['PI 26.4', 'citizen services', 7, 90, C.vs], ...PIS.map((b) => [b[0], 'planned at PI planning', b[2], b[3], C.agile])], [[49, 'Accessibility pass, 23 Nov']]],
+      ['DSH', '#64', 'tk', 2, 'Team Kiel', 'Scrum team', 'At risk', '#', 40, [['Flow', 'continuous, Kanban', 7, 90, C.team]], []],
+      ['DSH', '#65', 'tf', 2, 'Team Flensburg', 'Scrum team', 'On track', '#', 50, [['I1', '', 7, 18, C.team], ['I2', '', 21, 32, C.team], ['I3', '', 35, 46, C.team], ['I4', '', 49, 60, C.team], ['I5', '', 63, 74, C.team], ['IP', '', 77, 90, C.vs]], []],
+      ['DSH', '#34', 'ga', 1, 'Grid ART', 'Release train', 'On track', '#', 40, [['PI 26.4', 'grid operations', 7, 90, C.vs], ...PIS.map((b) => [b[0], 'planned at PI planning', b[2], b[3], C.agile])], []],
+      ['DSH', '#66', 'tfi', 2, 'Team Field', 'Scrum team', 'On track', '#', 45, [['I1', '', 7, 18, C.team], ['I2', '', 21, 32, C.team], ['I3', '', 35, 46, C.team], ['I4', '', 49, 60, C.team], ['I5', '', 63, 74, C.team], ['IP', '', 77, 90, C.vs]], []],
+      ['DSH', '#67', 'tg', 2, 'Team GIS', 'Scrum team', 'On track', '#', 50, [['Flow', 'continuous, Kanban', 7, 90, C.team]], []],
+      ['DSH', '#21', 'dc', 1, 'Data centre move Kiel', 'Program', 'At risk', 'PfProgramme.dc.html', 34, [['Tranche 2 of 3', 'build and migrate', 0, dayOf(2027, 3, 31), C.stage]], []],
+      ['DSH', '#51', 'sm', 2, 'Server migration Kiel', 'Project', 'At risk', 'PfProjectWaterfall.dc.html', 34, [['Stage 3, Build', 'racks, network, storage', 0, 38, C.stage], ['Forecast to 30 Nov', 'time tolerance out', 39, 56, C.late], ['Stage 4, Migrate', 'per service group, weekends', 57, dayOf(2027, 2, 26), C.stage]], [[38, 'End stage assessment, 12 Nov']]],
+      ['DSH', '#52', 'nm', 2, 'Network migration', 'Project', 'On track', '#', 25, [['Stage 2, Design', 'cut-over plan', 0, 30, C.stage], ['Stage 3, Build', 'core and sites', 31, dayOf(2027, 2, 26), C.stage]], [[30, 'Design ends, 4 Nov']]],
+      ['DSH', '#22', 'ra', 1, 'Records archive migration', 'Project', 'Off track', 'PfProjectPm2.dc.html', 34, [['Planning phase, PM²', 'estimate higher', 0, 56, C.pm2], ['Executing', 'after the gate', 57, dayOf(2027, 3, 31), C.pm2]], [[56, 'Gate Ready for executing, 30 Nov']]],
+      ['DSH', '#53', 'si', 2, 'Scanning and indexing', 'Subproject', 'Off track', '#', 30, [['Planning, PM²', 'pilot done', 0, 56, C.pm2]], [[56, 'Gate Ready for executing, 30 Nov']]],
+      ['DSH', '#54', 'at', 2, 'Archive system tender', 'Subproject', 'On track', '#', 50, [['Tender out', '3 suppliers', 0, 56, C.stage], ['Evaluation', 'award in January', 57, dayOf(2027, 1, 29), C.stage]], [[56, 'Tender closes, 30 Nov'], [dayOf(2027, 1, 29), 'Award, 29 Jan 2027']]],
+      ['INT', '#46', 'pt', 1, 'Project lead training Kassel', 'Project', 'Off track', '#', 10, [['Quote and preparation', 'quote unclear', 0, 35, C.late], ['Training sessions', 'three days', 59, 74, C.stage]], [[74, 'Last session, 18 Dec']]],
+      ['NP', '#570', 'sd', 1, 'Service desk', 'Project', 'On track', '#', 60, [['Service requests', 'continuous, Kanban, 11 open', 0, 90, C.team]], []],
+      ['NP', '#742', 'gp', 1, "Gina's project", 'Simple project', 'On track', '#', 30, [['Team day', 'six tasks', dayOf(2026, 11, 4), dayOf(2026, 12, 10), C.stage]], [[dayOf(2026, 12, 10), 'Team day, 10 Dec']]]
+    ];
+    // What each milestone means, for the tooltip on the Gantt tab.
+    const DESC = {
+      'Release 16.5': 'Scope freeze on Wednesday; what is not done moves to 16.6. Single sign-on through Keycloak ships in it.',
+      'Go-live Lyon': 'Phase 2 goes live for all departments in Lyon, with the folders linked and single sign-on.',
+      'Phase 1 report': 'Survey results and the advice for phase 2, for the steering group of Netzausbau Nord.',
+      'Release 16.6': 'Mail archive and export. Planned at PI planning; 0 of 12 work items done.',
+      'Realms for C-4': 'Keycloak realms for the first districts, from the Identity ART. Team Lyon needs them for single sign-on.',
+      'System demo I1': 'Both Scrum teams show what they built in iteration I1 to the business owners.',
+      'End stage assessment': 'The project board decides on stage 4 with the exception report: the forecast is 18 days late.',
+      'Design ends': 'Target network and cut-over plan approved; stage 3, Build, starts the day after.',
+      'Gate Ready for executing': 'The steering committee decides whether the higher cost estimate is acceptable before executing starts.',
+      'Tender closes': 'Last day for the three suppliers to send their offer for the archive system.',
+      'Last session': 'Third and last training day in Kassel; the quote for the trainer still needs clarification.',
+      'New search live': 'The new search on the Kiel website goes live with release 1.',
+      'Accessibility pass': 'Citizen ART: the accessibility pass of the citizen services (F-141) is done.',
+      'Team day': 'The team day Gina organises: venue, agenda, invitations and lunch.'
+    };
+    const chip = (s) => 'display: inline-flex; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; background: ' + STATUS[s][0] + '; color: ' + STATUS[s][1];
+    const pos = (s, e) => 'left: ' + (s * D + 1) + 'px; width: ' + ((Math.min(e, LAST) - s + 1) * D - 2) + 'px';
+    const rows = [];
+    Object.entries(PF).filter(([pk]) => !SCOPE || pk === SCOPE).forEach(([pk, [id, name, status, href]]) => {
+      rows.push({ isGroup: true, isItem: false, id, name, status, href, chip: chip(status), key: pk, foldLabel: 'Fold or unfold the portfolio ' + name });
+      // A row's ancestors (its portfolio and parent projects) fold it; a row with deeper rows after it has a chevron.
+      const stack = [];
+      P.filter((p) => p[0] === pk).forEach(([, pid, key, level, pname, label, pstatus, phref, pct, bars, marks, plan], i, list) => {
+        while (stack.length && stack[stack.length - 1][0] >= level) stack.pop();
+        const anc = [pk, ...stack.map((x) => x[1])].join(' ');
+        const hasKids = !!list[i + 1] && list[i + 1][3] > level;
+        stack.push([level, key]);
+        const all = bars.map((b) => [b[2], b[3]]);
+        const s = all.length ? Math.min(...all.map((x) => x[0])) : 0, e = all.length ? Math.max(...all.map((x) => x[1])) : 0;
+        const barsOut = bars.map(([bname, meta, bs, be, bg]) => ({ name: bname, meta, s: bs, e: be, tl: key + '-' + slug(bname),
+          title: bname + (meta ? ', ' + meta : '') + ', ' + dateOf(bs) + ' to ' + dateOf(be), aria: bname + ', drag to move, drag the ends to change the dates',
+          style: 'position: absolute; ' + pos(bs, be) + '; top: 7px; height: 22px; border-radius: 4px; background: ' + bg + '; font-size: 12px; font-weight: 600; line-height: 22px; display: flex; gap: 6px; padding: 0 6px; box-sizing: border-box; white-space: nowrap; overflow: hidden' }));
+        // A placeholder for work without dates: a dashed outline, not draggable.
+        const plans = plan ? [{ name: plan[0], title: plan[0],
+          style: 'position: absolute; ' + pos(plan[1], plan[2]) + '; top: 7px; height: 22px; border: 1px dashed #828a95; border-radius: 4px; background: #ffffff; color: #5e6168; font-size: 12px; line-height: 20px; padding: 0 6px; box-sizing: border-box; white-space: nowrap; overflow: hidden' }] : [];
+        rows.push({ isGroup: false, isItem: true, id: pid, name: pname, label, status: pstatus, href: phref, level: String(level),
+          key, anc, hasKids, noKids: !hasKids, foldLabel: 'Fold or unfold what is under ' + pname,
+          // The name stays on the left while the scale scrolls (sticky, 72 px in, after the ID).
+          nameCell: 'position: sticky; left: 72px; z-index: 4; background: #ffffff; box-shadow: 1px 0 0 #e4e6ea; padding: 0 12px 0 ' + (16 + (level - 1) * 20) + 'px; display: flex; align-items: center; gap: 8px; min-width: 0',
+          dot: 'flex: none; width: 8px; height: 8px; border-radius: 4px; background: ' + STATUS[pstatus][2],
+          labelChip: 'flex: none; margin-left: auto; display: inline-flex; padding: 0 8px; border-radius: 10px; font-size: 11px; font-weight: 700; white-space: nowrap; background: ' + LABEL[label][0] + '; color: ' + LABEL[label][1],
+          bars: barsOut, plans,
+          marks: marks.map(([day, ml]) => {
+            const name = ml.replace(/, \d+ \w+$/, ''), date = dateOf(day);
+            // The Gantt tab shows a milestone's description on hover or keyboard focus: below the diamond in the first rows,
+            // above it further down, and to the left of it near the right edge, so it stays inside the timeline.
+            const below = rows.length < 4, right = (LAST - day) * D < 300;
+            return { label: ml, name, date, project: pname, desc: DESC[name] || '', aria: name + ', ' + date + ', ' + pname + '. ' + (DESC[name] || ''),
+              style: 'position: absolute; left: ' + (day * D + 5 - 6) + 'px; top: 0; height: 12px; color: #1b1c1d; z-index: 1',
+              gWrap: 'position: absolute; left: ' + (day * D + 5 - 8) + 'px; top: 9px; width: 16px; height: 18px; z-index: 1',
+              gStyle: 'position: absolute; left: 2px; top: 3px; width: 11px; height: 11px; transform: rotate(45deg); background: #35c53f; box-shadow: 0 0 0 2px #ffffff',
+              tipStyle: 'position: absolute; ' + (below ? 'top: 22px' : 'bottom: 22px') + '; ' + (right ? 'right: -4px' : 'left: -4px') + '; width: 260px; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: var(--sc-radius, 8px); background: #ffffff; border: 1px solid #d5d9de; box-shadow: 0 6px 18px rgba(27,28,29,0.18); color: #1b1c1d; white-space: normal; line-height: 1.35; text-align: left' };
+          }),
+          // Gantt: one bar from the first to the last date of the project, filled as far as it is done.
+          hasSpan: bars.length > 0, s, e, tl: key + '-project', aria: pname + ', drag to move, drag the ends to change the dates',
+          pctText: pct === null ? 'not started' : pct + '%',
+          ganttBar: 'position: absolute; ' + pos(s, e) + '; top: 11px; height: 14px; border-radius: 4px; background: #eaf0f7; border: 1px solid #234a78; box-sizing: border-box; overflow: hidden',
+          ganttFill: 'display: block; width: ' + (pct || 0) + '%; height: 100%; background: ' + (pstatus === 'On track' ? '#3669a5' : STATUS[pstatus][2]) });
+      });
+    });
+    // [date, day, milestone, project, portfolio, project status, link]
+    const milestones = [
+      ['Fri 23 Oct', 18, 'Release 16.5', 'Northwind rollout Lyon', 'Customer rollouts', 'On track', 'OpGantt.dc.html'],
+      ['Fri 23 Oct', 18, 'Release 16.5', 'OpenProject core', 'Product', 'At risk', '#'],
+      ['Fri 23 Oct', 18, 'System demo, iteration I1', 'Workplace ART', 'Digital Schleswig-Holstein', 'On track', 'PfReleaseTrain.dc.html'],
+      ['Fri 30 Oct', 25, 'Phase 1 report', 'Netzausbau Nord', 'Customer rollouts', 'At risk', 'PfProjectAgifall.dc.html'],
+      ['Mon 2 Nov', 28, 'Go-live Lyon phase 2', 'Northwind rollout Lyon', 'Customer rollouts', 'On track', 'OpGantt.dc.html'],
+      ['Wed 28 Oct', 23, 'New search live', 'Website relaunch Kiel', 'Customer rollouts', 'At risk', '#'],
+      ['Wed 4 Nov', 30, 'Design stage ends', 'Network migration', 'Digital Schleswig-Holstein', 'On track', '#'],
+      ['Fri 6 Nov', 32, 'Keycloak realms for C-4', 'Identity ART', 'Digital Schleswig-Holstein', 'At risk', 'PfSolutionTrain.dc.html'],
+      ['Thu 12 Nov', 38, 'End stage assessment', 'Server migration Kiel', 'Digital Schleswig-Holstein', 'At risk', 'PfProjectWaterfall.dc.html'],
+      ['Fri 20 Nov', 46, 'Release 16.6', 'OpenProject core', 'Product', 'At risk', '#'],
+      ['Mon 23 Nov', 49, 'Accessibility pass', 'Citizen ART', 'Digital Schleswig-Holstein', 'At risk', '#'],
+      ['Mon 30 Nov', 56, 'Gate: ready for executing', 'Records archive migration', 'Digital Schleswig-Holstein', 'Off track', 'PfProjectPm2.dc.html'],
+      ['Mon 30 Nov', 56, 'Tender closes', 'Archive system tender', 'Digital Schleswig-Holstein', 'On track', 'PfProjectPm2.dc.html'],
+      ['Thu 10 Dec', 66, 'Team day', "Gina's project", 'No portfolio', 'On track', '#'],
+      ['Fri 18 Dec', 74, 'Last training session', 'Project lead training Kassel', 'Internal', 'Off track', '#'],
+      ['Fri 15 Jan', dayOf(2027, 1, 15), 'Gantt export rewrite done', 'Gantt export rewrite', 'Product', 'On track', '#'],
+      ['Fri 29 Jan', dayOf(2027, 1, 29), 'Award of the archive system', 'Archive system tender', 'Digital Schleswig-Holstein', 'On track', 'PfProjectPm2.dc.html'],
+      ['Fri 19 Feb', dayOf(2027, 2, 19), 'Release 17.0', 'OpenProject core', 'Product', 'At risk', '#'],
+      ['Fri 28 May', dayOf(2027, 5, 28), 'Go-live phase 3', 'Northwind rollout Lyon', 'Customer rollouts', 'On track', 'OpGantt.dc.html']
+    ].filter((m) => !SCOPE || m[4] === PF[SCOPE][1]).map(([date, day, name, project, portfolio, status, href], i, all) => ({ id: '#' + (58601 + i), date, name,
+      // A row that starts a year gets a year row above it (9 November 2026).
+      year: String(new Date(Date.UTC(2026, 9, 5 + day)).getUTCFullYear()), yearHead: i === 0 || new Date(Date.UTC(2026, 9, 5 + day)).getUTCFullYear() !== new Date(Date.UTC(2026, 9, 5 + all[i - 1][1])).getUTCFullYear(), project, portfolio, status, href, when: day - TODAY > 60 ? 'in ' + Math.round((day - TODAY) / 30.4) + ' months' : 'in ' + (day - TODAY) + ' days', chipBg: STATUS[status][0], chipInk: STATUS[status][1] }));
+    const tabBtn = "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap";
+    // Insights, behind the sparkle next to the title: each tile is a fact from this timeline plus advice generated by AI.
+    const late = P.filter((p) => p[6] === 'At risk' || p[6] === 'Off track').length;
+    const insights = [
+      { label: 'At risk or off track', value: late + ' of ' + P.length, sub: 'projects on this timeline', ink: '#a30000', advice: 'Records archive migration is off track and its gate is on 30 November. Ask the steering committee now whether the higher estimate is acceptable, not at the gate.', action: 'Open Records archive migration', href: 'PfProjectPm2.dc.html' },
+      { label: 'Release 16.5', value: '24 of 31', sub: 'work items done, target 23 Oct', ink: '#1b1c1d', advice: 'Seven work items are left with nine working days to go. Freeze the scope at the review on Wednesday and move the rest to 16.6.', action: 'Open the release', href: '#' },
+      { label: 'Without dates', value: '2', sub: 'Netzausbau Nord phase 2, Malmo Energi pilot', ink: '#7a4f00', advice: 'Phase 2 of Netzausbau Nord has no dates, so it shows as an outline. Plan design and tender before the phase 1 report of 30 October.', action: 'Open Netzausbau Nord', href: 'PfProjectAgifall.dc.html' }
+    ];
+    const summary = P.length + ' projects in ' + Object.keys(PF).length + ' portfolios and ' + milestones.length + ' milestones, from 5 October 2026 to the end of 2027; 2028 and 2029 open on a click.';
+    const grid = 'display: grid; grid-template-columns: 72px 300px calc(' + BASEW + 'px + var(--y2028, 77px) + var(--y2029, 77px)); ';
+    return {
+      weeks, years, yearBands, rows, milestones, tabBtn, insights, summary, count: String(P.length),
+      // embed="1": a project's Roadmaps page shows the Gantt and Milestones tabs of this page under its own tabs (9 November 2026).
+      full: !EMBED, rmKey: EMBED ? 'tl-off' : 'roadmap', rmStyle: EMBED ? 'display: none' : 'display: flex; flex-direction: column; gap: 14px',
+      rootStyle: EMBED ? "font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px" : "font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1002px",
+      mainStyle: EMBED ? 'display: flex; flex-direction: column; gap: 20px' : 'padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%',
+      // The card scrolls sideways; ID and project stay on the left (sticky), above the bars and the today line.
+      scroller: 'overflow-x: auto; overflow-y: hidden; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px)',
+      stickId: 'position: sticky; left: 0; z-index: 4', stickName: 'position: sticky; left: 72px; z-index: 4; box-shadow: 1px 0 0 #e4e6ea',
+      gridHead: grid + 'background: #fafbfc; color: #5e6168; font-size: 12px; font-weight: 600',
+      gridGroup: grid + 'height: 34px; border-top: 1px solid #e4e6ea; background: #f5f6f8',
+      gridRow: grid + 'height: 36px; border-top: 1px solid #eef0f3',
+      track: 'position: relative; background: repeating-linear-gradient(to right, #ffffff 0 55px, #f5f6f8 55px 77px)',
+      todayLine: 'position: absolute; left: ' + (TODAY * D + 1) + 'px; top: 0; bottom: 0; border-left: 2px solid #cc0000; z-index: 2'
+    };
+  }
+}
+</script>
+</body>
+</html>

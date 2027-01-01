@@ -13,84 +13,198 @@
 body{margin:0}
 a{color:#3669a5}a:hover{color:#234a78}
 </style>
+<script>
+/* Home's work items live from the work items (9 November 2026, ADR 0039): Work items assigned to me lists Olivia
+   Brandt's open work items, Due this week the open work items due from Monday 12 to Friday 16 October in her project,
+   team and train. Every key and title opens its work item; a change on a board or in the pane shows here too. */
+(function () {
+  var ME = 'Olivia Brandt', TODAY = new Date(2026, 9, 12), FRI = new Date(2026, 9, 16);
+  var MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 }, WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var TYPE = { Epic: '#005b77', Feature: '#538b28', Bug: '#ab0000', Task: '#08a5df', 'User story': '#1a67a3', Milestone: '#2f9e44', Risk: '#b5700b', Deliverable: '#c98a12', Request: '#7a6a58', Decision: '#3d4047', 'Change request': '#6b5fc7', 'Retro action': '#4a3f8f' };
+  var DOT = { 'New': ['#c3fae8', '#7bf4cc'], 'In development': ['#66d9e8', '#21c8de'], 'In review': ['#d3f9d8', '#8ff09c'], 'On hold': ['#ffc078', '#ff9d2e'], 'Done': ['#e9ecef', '#adb5bd'] };
+  function date(d) { if (!d) return null; var m = /^(\d{1,2}) ([A-Z][a-z]{2})(?: (\d{4}))?/.exec(String(d).replace(/^[A-Z][a-z]{2} /, '')); if (!m || MON[m[2]] === undefined) return null; return new Date(m[3] ? +m[3] : (MON[m[2]] < 6 ? 2027 : 2026), MON[m[2]], +m[1]); }
+  function el(tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; }
+  function items() { return Object.keys(OPT.reg.items).map(function (k) { var it = OPT.item(k); it.key = k; return it; }); }
+  function body(it, sub) {
+    var mid = el('span', 'display:flex;flex-direction:column;flex:1 1 auto;min-width:0;line-height:1.3');
+    var top = el('span', 'display:flex;align-items:center;gap:8px');
+    top.appendChild(el('span', 'font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:' + (TYPE[it.type] || '#3d4047'), it.type));
+    var k = el('a', 'font-size:14px;font-weight:600;color:#3669a5;text-decoration:none', it.key); k.href = OPT.itemHref(it.key); k.setAttribute('data-no-link', ''); top.appendChild(k);
+    var t = el('a', 'font-size:14px;font-weight:600;color:#1b1c1d;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', it.title); t.href = OPT.itemHref(it.key); t.setAttribute('data-no-link', '');
+    mid.appendChild(top); mid.appendChild(t); mid.appendChild(el('span', 'font-size:13px;color:#5e6168', sub));
+    return mid;
+  }
+  function mine() {
+    return items().filter(function (it) { return it.assignee === ME && it.column !== 'Done'; })
+      .sort(function (a, b) { return (date(a.due) || 9e15) - (date(b.due) || 9e15); }).map(function (it) {
+        var d = date(it.due), late = d && d < TODAY, soon = d && d >= TODAY && d <= FRI, c = DOT[it.column] || DOT.New;
+        var li = el('li', 'display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 20px;border-top:1px solid #eef0f3');
+        var dot = el('span', 'flex:none;width:10px;height:10px;border-radius:5px;background:' + c[0] + ';box-shadow:0 0 0 2px ' + c[1]); dot.title = it.column; li.appendChild(dot);
+        li.appendChild(body(it, ((OPT.project(it.project) || {}).name || '') + ' · ' + String(it.status || it.column).toLowerCase()));
+        li.appendChild(el('span', 'flex:none;font-size:13px;white-space:nowrap;color:' + (late || soon ? '#ab0000' : '#5e6168') + ';font-weight:' + (late || soon ? 600 : 400), d ? (late ? 'late, ' : 'due ') + WD[d.getDay()] + ' ' + d.getDate() + ' ' + Object.keys(MON)[d.getMonth()] : 'no date'));
+        return li;
+      });
+  }
+  function week() {
+    var ids = {}; [41, 61, 31].forEach(function (id) { OPT.itemsOf(id, true).forEach(function (it) { ids[it.key] = 1; }); });
+    return items().filter(function (it) { var d = date(it.due); return (ids[it.key] || it.assignee === ME) && d && d >= TODAY && d <= FRI && it.column !== 'Done'; })
+      .sort(function (a, b) { return date(a.due) - date(b.due); }).map(function (it) {
+        var d = date(it.due), me = it.assignee === ME;
+        var li = el('li', 'display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 20px;border-top:1px solid #eef0f3');
+        var day = el('span', 'flex:none;display:flex;flex-direction:column;align-items:center;width:40px;line-height:1.1');
+        day.appendChild(el('span', 'font-size:11px;font-weight:600;text-transform:uppercase;color:' + (me ? '#234a78' : '#5e6168'), WD[d.getDay()]));
+        day.appendChild(el('span', 'font-size:18px;font-weight:700;color:' + (me ? '#234a78' : '#5e6168'), String(d.getDate())));
+        li.appendChild(day); li.appendChild(body(it, [it.assignee || 'Unassigned', it.priority === 'high' ? 'high' : '', (OPT.project(it.project) || {}).name].filter(Boolean).join(' · ')));
+        return li;
+      });
+  }
+  function fill() {
+    [['mine', mine], ['week', week]].forEach(function (l) {
+      var ul = document.querySelector('[data-home-list="' + l[0] + '"]'); if (!ul) return;
+      var rows = l[1](); ul.innerHTML = '';
+      rows.slice(0, l[0] === 'mine' ? 6 : 8).forEach(function (r) { ul.appendChild(r); });
+      if (!rows.length) ul.appendChild(el('li', 'padding:14px 20px;color:#5e6168', 'Nothing here.'));
+      var n = ul.parentElement.querySelector('[data-home-count]'); if (n) n.textContent = 'All ' + rows.length;
+    });
+    var line = document.querySelector('[data-home-line]');
+    if (line) line.textContent = mine().length + ' open work items, ' + week().filter(function (li) { return li.textContent.indexOf(ME) !== -1; }).length + ' due this week, 1 mention, 2.5 h logged today';
+  }
+  function start() { if (!window.OPT || !OPT.reg || !document.querySelector('[data-home-list]')) return setTimeout(start, 30); fill(); OPT.on(fill); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+<script>
+/* Add widget puts a widget on Home or takes it off with one click (9 November 2026, ADR 0039): a card of a widget on
+   the page carries a tick and On your page; a click takes it off, another click puts it back. A widget the twin does
+   not draw comes on as a card with what it shows. The choice is kept in this browser; Close closes. */
+(function () {
+  var KEY = 'op-home-picked';
+  function grid() { return document.querySelector('.op-widgets[data-store="op-home-layout"]'); }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { off: [], on: [] }; } catch (e) { return { off: [], on: [] }; } }
+  function keep(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function txt(el) { return (el && el.textContent || '').trim(); }
+  function parts(card) { var s = card.querySelectorAll('span > span'); return { name: txt(card.querySelector('span[style*="font-size: 15px"]')), desc: txt(s[1]), from: card.dataset.from || txt(s[2]) }; }
+  function section(name) { var g = grid(); if (!g) return null; return Array.prototype.filter.call(g.querySelectorAll(':scope > .op-w'), function (w) { return txt(w.querySelector('h2')) === name; })[0] || null; }
+  function slug(n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
+  function make(p) {
+    var id = 'h-add-' + slug(p.name), sec = document.createElement('section');
+    sec.className = 'op-w'; sec.setAttribute('aria-labelledby', id);
+    sec.style.cssText = 'grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column';
+    sec.innerHTML = '<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="' + id + '" style="margin: 0; font-size: 17px; font-weight: 700"></h2><span style="font-size: 13px; color: #5e6168"></span></div>'
+      + '<div style="padding: 16px 20px 18px; color: #3d4047"><p style="margin: 0"></p></div>';
+    sec.querySelector('h2').textContent = p.name; sec.querySelector('h2 + span').textContent = p.from; sec.querySelector('p').textContent = p.desc + '.';
+    return sec;
+  }
+  var parked = {};
+  function put(p) { var g = grid(), sec = parked[p.name] || make(p); delete parked[p.name]; if (g.opAdd) g.opAdd(sec, 4); else g.insertBefore(sec, g.firstChild); }
+  function take(sec) { var g = grid(); parked[txt(sec.querySelector('h2'))] = sec; if (g.opRemove) g.opRemove(sec); else sec.remove(); }
+  function mark() {
+    var n = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.op-wpick'), function (card) {
+      var p = parts(card), from = card.querySelector('span[style*="font-size: 15px"]').parentNode.lastElementChild;
+      if (!card.dataset.from) card.dataset.from = txt(from) === 'On your page' ? 'From Home' : txt(from);
+      var on = !!section(p.name); if (on) n++;
+      card.removeAttribute('aria-disabled'); card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      card.title = on ? 'Take ' + p.name + ' off your page' : 'Put ' + p.name + ' on your page';
+      from.textContent = on ? 'On your page' : card.dataset.from; from.style.color = on ? '#1e6b2a' : '#5e6168'; from.style.fontWeight = on ? '600' : '400';
+    });
+    var count = document.querySelector('.op-wpick-count'); if (count) count.textContent = n + ' widgets on your page. Click a widget to put it on or take it off.';
+    var add = document.querySelector('.op-wpick-add'); if (add) { add.disabled = false; add.textContent = 'Close'; }
+  }
+  function start() {
+    var g = grid(); if (!g || !g.dataset.live || !document.querySelector('.op-wpick')) return setTimeout(start, 50);
+    var st = load();
+    st.off.forEach(function (name) { var sec = section(name); if (sec) take(sec); });
+    st.on.forEach(function (name) {
+      if (section(name)) return;
+      var card = Array.prototype.filter.call(document.querySelectorAll('.op-wpick'), function (c) { return parts(c).name === name; })[0];
+      if (card) put(parts(card));
+    });
+    mark();
+    document.addEventListener('click', function (e) {
+      var add = e.target.closest('.op-wpick-add');
+      if (add) { e.preventDefault(); e.stopImmediatePropagation(); var c = document.querySelector('[data-modal="widgets"] .op-modal-close'); if (c) c.click(); return; }
+      var card = e.target.closest('.op-wpick'); if (!card) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      var p = parts(card), sec = section(p.name), st2 = load();
+      if (sec) { take(sec); st2.on = st2.on.filter(function (x) { return x !== p.name; }); if (sec.getAttribute('aria-labelledby').indexOf('h-add-') !== 0 && st2.off.indexOf(p.name) === -1) st2.off.push(p.name); }
+      else { put(p); st2.off = st2.off.filter(function (x) { return x !== p.name; }); if (st2.on.indexOf(p.name) === -1 && !isOwn(p.name)) st2.on.push(p.name); }
+      keep(st2); mark();
+    }, true);
+    document.addEventListener('click', function (e) { if (e.target.closest('[data-modal-open="widgets"]')) setTimeout(mark, 0); });
+  }
+  // the widgets the page draws itself: putting one back only lifts it from the taken-off list
+  var OWN = null;
+  function isOwn(name) { return OWN.indexOf(name) !== -1; }
+  function init() { OWN = Array.prototype.map.call(document.querySelectorAll('.op-widgets[data-store="op-home-layout"] > .op-w h2'), txt); start(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
 </helmet>
-<div style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f5f6f8; display: flex; flex-direction: column; min-height: 1525px">
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1818px">
   <dc-import name="OpHeader" current="Home" hint-size="100%,68px"></dc-import>
   <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
-    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 16px">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
-        <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Good morning, Olivia</h1>
-        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
-          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>Edit page</button>
-          <button type="button" style="display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; white-space: nowrap; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Create work package</button>
-        </div>
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Good morning, Olivia</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px"></div>
       </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Monday 12 October 2026</span><span aria-hidden="true">·</span><span>5 open work packages, 3 due this week, 1 mention, 2.5 h logged today</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>Monday 12 October 2026</span></div>
     </section>
 
-    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; align-items: stretch">
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI across your portfolios, projects, work, budgets and people, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ insights }}" as="t" hint-placeholder-count="6">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
 
-      <section aria-labelledby="h-mine" style="position: relative; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); display: flex; flex-direction: column">
-        <div style="display: flex; align-items: center; gap: 8px; padding: 12px 12px 12px 8px; border-bottom: 1px solid #eef0f3">
-          <button type="button" aria-label="Move widget: Work packages assigned to me" style="flex: none; width: 32px; height: 32px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #5e6168; display: inline-flex; align-items: center; justify-content: center; cursor: grab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"></path></svg></button>
-          <h2 id="h-mine" style="flex: 1 1 auto; min-width: 0; margin: 0; font-size: 16px; font-weight: 700">Work packages assigned to me</h2>
-          <a href="OpWorkPackages.dc.html" style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">All 5</a>
-          <button type="button" aria-label="Widget options" aria-haspopup="menu" aria-expanded="true" style="flex: none; width: 32px; height: 32px; border: 0; border-radius: var(--sc-radius, 8px); background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12h.01M12 5h.01M12 19h.01"></path></svg></button>
-        </div>
-        <ul role="menu" aria-label="Widget options" style="position: absolute; right: 12px; top: 50px; z-index: 5; list-style: none; margin: 0; padding: 6px; width: 220px; box-sizing: border-box; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 8px 24px rgba(27,28,29,0.12); display: flex; flex-direction: column; gap: 2px">
-          <sc-for list="{{ menu }}" as="m" hint-placeholder-count="5">
-            <li role="none" style="{{ m.wrap }}"><button type="button" role="menuitem" style="display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: {{ m.color }}; font: 500 14px 'Fira Sans', sans-serif; text-align: left"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="{{ m.icon }}"></path></svg>{{ m.label }}</button></li>
-          </sc-for>
-        </ul>
-        <ul style="list-style: none; margin: 0; padding: 0">
-          <sc-for list="{{ mine }}" as="w" hint-placeholder-count="5">
-            <li style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 20px; border-top: 1px solid #eef0f3">
-              <span style="flex: none; width: 10px; height: 10px; border-radius: 5px; background: {{ w.fill }}; box-shadow: 0 0 0 2px {{ w.ring }}" title="{{ w.status }}"></span>
-              <span style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3">
-                <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ w.typeColor }}">{{ w.type }}</span><a href="{{ w.href }}" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ w.id }}</a></span>
-                <a href="{{ w.href }}" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ w.subject }}</a>
-                <span style="font-size: 13px; color: #5e6168">{{ w.project }} · {{ w.status }}</span>
-              </span>
-              <span style="flex: none; font-size: 13px; color: {{ w.dueColor }}; font-weight: {{ w.dueWeight }}; white-space: nowrap">{{ w.due }}</span>
-            </li>
-          </sc-for>
-        </ul>
-        <div style="position: absolute; right: 6px; bottom: 6px; width: 14px; height: 14px; color: #828a95" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M21 15v6h-6M21 21 9 9"></path></svg></div>
+    <dc-import name="OpWidgets" hint-size="0,0"></dc-import>
+    <div class="op-widgets" data-cols="12" data-store="op-home-layout" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch">
+
+      <section aria-labelledby="h-quick" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-quick" style="margin: 0; font-size: 17px; font-weight: 700">Quick tasks</h2><a href="PfProjectBoard.dc.html?p=742" data-quick-link="" style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Gina's project</a></div>
+        <div data-quick=""></div>
+      </section>
+      <section aria-labelledby="h-mood" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-mood" style="margin: 0; font-size: 17px; font-weight: 700">How are we feeling today?</h2><span style="font-size: 13px; color: #5e6168">Team mood</span></div>
+        <div data-mood=""></div>
+      </section>
+      <section aria-labelledby="h-mine" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-mine" style="margin: 0; font-size: 17px; font-weight: 700">Work items assigned to me</h2><a href="OpWorkPackages.dc.html" style="flex: none; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none" data-home-count="">All 5</a></div>
+        <ul data-home-list="mine" style="list-style: none; margin: 0; padding: 0"></ul>
       </section>
 
-      <section aria-labelledby="h-due" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-due" style="margin: 0; font-size: 16px; font-weight: 700">Due this week</h2><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Calendar</a></div>
-        <ul style="list-style: none; margin: 0; padding: 0">
-          <sc-for list="{{ due }}" as="d" hint-placeholder-count="4">
-            <li style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 20px; border-top: 1px solid #eef0f3">
-              <span style="flex: none; display: flex; flex-direction: column; align-items: center; width: 40px; line-height: 1.1"><span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: {{ d.dayColor }}">{{ d.day }}</span><span style="font-size: 18px; font-weight: 700; color: {{ d.dayColor }}">{{ d.date }}</span></span>
-              <span style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3">
-                <span style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ d.typeColor }}">{{ d.type }}</span><a href="#" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ d.id }}</a></span>
-                <a href="#" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ d.subject }}</a>
-                <span style="font-size: 13px; color: #5e6168">{{ d.who }}</span>
-              </span>
-            </li>
-          </sc-for>
-        </ul>
+      <section aria-labelledby="h-due" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-due" style="margin: 0; font-size: 17px; font-weight: 700">Due this week</h2><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Calendar</a></div>
+        <ul data-home-list="week" style="list-style: none; margin: 0; padding: 0"></ul>
       </section>
 
-      <section aria-labelledby="h-projects" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-projects" style="margin: 0; font-size: 16px; font-weight: 700">My projects</h2><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">All</a></div>
+      <section aria-labelledby="h-projects" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-projects" style="margin: 0; font-size: 17px; font-weight: 700">My projects and teams</h2><a href="PfProjects.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">All</a></div>
         <ul style="list-style: none; margin: 0; padding: 0">
           <sc-for list="{{ projects }}" as="p" hint-placeholder-count="3">
             <li style="display: flex; flex-direction: column; gap: 8px; padding: 14px 20px; border-top: 1px solid #eef0f3">
-              <span style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 28px; height: 28px; border-radius: var(--sc-radius, 8px); background: {{ p.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ p.initials }}</span><a href="{{ p.href }}" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ p.name }}</a></span>
-              <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #5e6168"><span>{{ p.open }} open · {{ p.pct }} done</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #35c53f; display: inline-block"></span>{{ p.milestone }}</span></span>
+              <span style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 28px; height: 28px; border-radius: var(--sc-radius, 8px); background: {{ p.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ p.initials }}</span><span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.25"><a href="{{ p.href }}" style="font-size: 14px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ p.name }}</a><span style="font-size: 12px; color: #5e6168">{{ p.label }} · you are {{ p.role }}</span></span></span>
+              <span style="display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: #5e6168"><span>{{ p.progress }}</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; transform: rotate(45deg); background: #35c53f; display: inline-block"></span>{{ p.milestone }}</span></span>
               <div style="height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><div style="width: {{ p.pct }}; height: 100%; background: #3669a5"></div></div>
             </li>
           </sc-for>
         </ul>
       </section>
 
-      <section aria-labelledby="h-time" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-time" style="margin: 0; font-size: 16px; font-weight: 700">My time this week</h2><button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Log time</button></div>
+      <section aria-labelledby="h-time" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-time" style="margin: 0; font-size: 17px; font-weight: 700">My time this week</h2><button type="button" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Log time</button></div>
         <div style="padding: 16px 20px 6px; display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 28px; font-weight: 700; line-height: 1">2.5 h</span><span style="color: #5e6168">of 40 h, Monday so far</span></div>
+          <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 28px; font-weight: 700; line-height: 1">2.5 h</span><span style="color: #5e6168">of 36 h, Monday so far</span></div>
           <div role="img" aria-label="Hours per day: Monday 2.5, Tuesday to Friday none yet" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; align-items: end; height: 72px">
             <sc-for list="{{ days }}" as="d" hint-placeholder-count="5">
               <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end"><div style="width: 100%; height: {{ d.h }}; border-radius: 3px 3px 0 0; background: {{ d.bg }}"></div><span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: {{ d.color }}">{{ d.day }}</span></div>
@@ -107,8 +221,8 @@ a{color:#3669a5}a:hover{color:#234a78}
         </ul>
       </section>
 
-      <section aria-labelledby="h-agenda" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-agenda" style="margin: 0; font-size: 16px; font-weight: 700">Today and tomorrow</h2><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Calendar</a></div>
+      <section aria-labelledby="h-agenda" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-agenda" style="margin: 0; font-size: 17px; font-weight: 700">Today and tomorrow</h2><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Calendar</a></div>
         <sc-for list="{{ agenda }}" as="g" hint-placeholder-count="2">
           <div style="padding: 12px 20px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168; border-top: 1px solid #eef0f3">{{ g.title }}</div>
           <ul style="list-style: none; margin: 0; padding: 0 20px 10px; display: flex; flex-direction: column; gap: 8px">
@@ -122,116 +236,337 @@ a{color:#3669a5}a:hover{color:#234a78}
         </sc-for>
       </section>
 
-      <section aria-labelledby="h-news" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-news" style="margin: 0; font-size: 16px; font-weight: 700">Project news</h2><a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">All</a></div>
+      <section aria-labelledby="h-news" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-news" style="margin: 0; font-size: 17px; font-weight: 700">Project news</h2><a href="OpNews.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">All</a></div>
         <ul style="list-style: none; margin: 0; padding: 0">
           <sc-for list="{{ news }}" as="n" hint-placeholder-count="3">
-            <li style="display: flex; flex-direction: column; gap: 4px; padding: 14px 20px; border-top: 1px solid #eef0f3">
-              <a href="#" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none">{{ n.title }}</a>
-              <span style="color: #3d4047">{{ n.text }}</span>
-              <span style="font-size: 13px; color: #5e6168">{{ n.meta }}</span>
+            <li style="display: flex; gap: 14px; padding: 14px 20px; border-top: 1px solid #eef0f3">
+              <img src="{{ n.pic }}" alt="{{ n.alt }}" width="96" height="62" style="flex: none; width: 96px; height: 62px; border-radius: var(--sc-radius, 8px); display: block">
+              <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: #5e6168"><span style="flex: none; width: 18px; height: 18px; border-radius: 4px; background: {{ n.bg }}; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700">{{ n.initials }}</span><span style="font-weight: 600; color: #1b1c1d">{{ n.where }}</span><span style="{{ n.labelStyle }}">{{ n.label }}</span><span style="margin-left: auto">{{ n.when }}</span></span>
+                <a href="OpNews.dc.html" style="font-size: 14px; font-weight: 700; line-height: 1.3; color: #1b1c1d; text-decoration: none">{{ n.title }}</a>
+                <span style="font-size: 14px; color: #3d4047">{{ n.text }}</span>
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5e6168"><span style="flex: none; width: 22px; height: 22px; border-radius: 11px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700">{{ n.authorInitials }}</span>{{ n.author }}<span aria-hidden="true">·</span><span style="display: inline-flex; align-items: center; gap: 4px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>{{ n.comments }}</span></span>
+              </span>
             </li>
           </sc-for>
         </ul>
       </section>
 
-      <section aria-labelledby="h-welcome" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-welcome" style="margin: 0; font-size: 16px; font-weight: 700">Welcome to Northwind Projects</h2><span style="font-size: 13px; color: #5e6168">From the administrator</span></div>
+      <section aria-labelledby="h-welcome" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-welcome" style="margin: 0; font-size: 17px; font-weight: 700">Welcome to OpenProject Schleswig-Holstein</h2><span style="font-size: 13px; color: #5e6168">From the administrator</span></div>
         <div style="padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 10px; color: #3d4047">
-          <p style="margin: 0">This is the shared OpenProject of Northwind Projects and its customers. Every customer rollout is a project of its own; the project folder, mail and meetings of a project live in Nextcloud and are linked to its work packages.</p>
-          <p style="margin: 0">New here? Read the <a href="#" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">working agreements</a> in the wiki and log your hours by Friday 17:00. Questions go to Tom Achterberg.</p>
+          <p style="margin: 0"><strong style="font-weight: 700">Welcome to the shared workspace of Digital Schleswig-Holstein and its partners.</strong></p>
+          <p style="margin: 0">Portfolios, programs, release trains, teams and projects plan and track their work here, whether they work agile, classic or hybrid. Files, mail and meetings live in Nextcloud and are linked to the work items.</p>
+          <p style="margin: 0">What do you want to do?</p>
+          <ul style="margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 2px"><li><a href="PfProjects.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">See all projects</a></li><li><a href="OpAllWiki.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Read the ways of working in the wiki</a></li><li><a href="PfServiceDesk.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Ask the service desk for help</a></li><li><a href="PfPeople.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Find a colleague or a team</a></li></ul>
+          <p style="margin: 0">Log your hours by Friday 17:00. Questions? Write to Tom Achterberg, the administrator of this workspace.</p>
         </div>
       </section>
 
-      <section aria-labelledby="h-files" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-files" style="margin: 0; font-size: 16px; font-weight: 700">Recent files</h2><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #5e6168"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>From Nextcloud Files</span></div>
+      <section aria-labelledby="h-files" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-files" style="margin: 0; font-size: 17px; font-weight: 700">Recent files</h2><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #5e6168"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>From Nextcloud Files</span></div>
         <ul style="list-style: none; margin: 0; padding: 0">
           <sc-for list="{{ files }}" as="f" hint-placeholder-count="4">
             <li style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 20px; border-top: 1px solid #eef0f3">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; color: {{ f.iconColor }}"><path d="{{ f.icon }}"></path></svg>
-              <span style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3"><a href="#" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.name }}</a><span style="font-size: 13px; color: #5e6168">{{ f.where }}</span></span>
+              <svg width="24" height="28" viewBox="0 0 24 28" stroke-linejoin="round" role="img" aria-label="{{ f.kind }}" style="flex: none"><title>{{ f.kind }}</title><path d="{{ f.icon }}" fill="{{ f.fill }}" stroke="{{ f.stroke }}" stroke-width="{{ f.strokeW }}"></path><path d="{{ f.fold }}" fill="#ffffff" fill-opacity="0.45"></path><text x="12" y="21" text-anchor="middle" font-family="Fira Sans, sans-serif" font-size="{{ f.extSize }}" font-weight="900" fill="#ffffff">{{ f.ext }}</text></svg>
+              <span style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3"><a href="#" style="font-size: 14px; font-weight: 600; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.name }}</a><span style="font-size: 13px; color: #5e6168">{{ f.where }}</span></span>
               <span style="flex: none; font-size: 13px; color: #5e6168; white-space: nowrap">{{ f.when }}</span>
             </li>
           </sc-for>
         </ul>
       </section>
 
-      <section aria-labelledby="h-mail" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-mail" style="margin: 0; font-size: 16px; font-weight: 700">Unread linked mail</h2><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #5e6168"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>From Nextcloud Mail</span></div>
+      <section aria-labelledby="h-mail" class="op-w" style="grid-column: span 4; position: relative; font-size: 14px; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid #eef0f3"><h2 id="h-mail" style="margin: 0; font-size: 17px; font-weight: 700">Unread linked mail</h2><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #5e6168"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>From Nextcloud Mail</span></div>
         <ul style="list-style: none; margin: 0; padding: 0">
           <sc-for list="{{ mails }}" as="m" hint-placeholder-count="2">
             <li style="display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 20px; border-top: 1px solid #eef0f3">
               <span style="flex: none; width: 32px; height: 32px; border-radius: 16px; background: {{ m.bg }}; color: {{ m.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ m.initials }}</span>
               <span style="display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 1.3">
-                <a href="MlInbox.dc.html" style="font-size: 15px; font-weight: 600; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.subject }}</a>
+                <a href="MlInbox.dc.html" style="font-size: 14px; font-weight: 600; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.subject }}</a>
                 <span style="font-size: 13px; color: #5e6168">{{ m.from }} · {{ m.when }}</span>
                 <span style="display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; align-self: flex-start; padding: 2px 8px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); font-size: 12px; background: #ffffff"><span style="font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ m.typeColor }}">{{ m.type }}</span><span style="font-weight: 600; color: var(--sc-link, #3669a5)">#{{ m.id }}</span><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ m.fill }}; box-shadow: 0 0 0 2px {{ m.ring }}"></span><span style="color: #3d4047">{{ m.status }}</span></span>
               </span>
             </li>
           </sc-for>
         </ul>
-        <div style="padding: 12px 20px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168">Threads linked to a work package assigned to you. Bas Hendriks and Tom Achterberg are read.</div>
+        <div style="padding: 12px 20px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168">Threads linked to a work item assigned to you. Marc Dubois and Tom Achterberg are read.</div>
       </section>
     </div>
+    <div style="display: flex; justify-content: center; padding-top: 4px">
+      <button type="button" class="op-add-widget" data-modal-open="widgets" aria-haspopup="dialog" aria-label="Add widget" title="Add widget" style="cursor: pointer; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></button>
+    </div>
   </main>
+  <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+  <div class="op-modal" data-modal="widgets" style="display: none; position: fixed; inset: 0; z-index: 50; background: rgba(27,28,29,0.45); align-items: flex-start; justify-content: center; padding: 72px 24px 24px; box-sizing: border-box">
+    <div role="dialog" aria-modal="true" aria-labelledby="wpick-title" style="width: 100%; max-width: 1000px; max-height: calc(100vh - 96px); background: #ffffff; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 16px 48px rgba(27,28,29,0.28); display: flex; flex-direction: column; overflow: hidden">
+      <div style="display: flex; flex-direction: column; gap: 14px; padding: 20px 24px 16px; border-bottom: 1px solid #eef0f3">
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <h2 id="wpick-title" style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3">Add widget</h2>
+            <span style="color: #5e6168">Widgets from the other OpenProject pages. Choose one or more; you can move and resize them on your page.</span>
+          </div>
+          <button type="button" class="op-modal-close" aria-label="Close" style="flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--sc-radius, 8px); background: transparent; color: #3d4047; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+          <div style="flex: 0 1 300px; min-width: 200px; position: relative">
+            <label for="wpick-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search widgets</label>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg>
+            <input id="wpick-search" type="search" placeholder="Search widgets" autocomplete="off" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+          </div>
+          <div role="group" aria-label="Category" style="display: flex; flex-wrap: wrap; gap: 6px">
+            <sc-for list="{{ widgetCats }}" as="c" hint-placeholder-count="11">
+              <button type="button" class="op-wpick-chip" data-cat="{{ c.key }}" aria-pressed="{{ c.pressed }}" style="height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; color: #3d4047; font: 600 13px 'Fira Sans', sans-serif">{{ c.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+      <div style="flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 16px 24px 20px; display: flex; flex-direction: column; gap: 20px; background: #fafbfc">
+        <sc-for list="{{ widgetGroups }}" as="g" hint-placeholder-count="10">
+          <section class="op-wpick-group" data-cat="{{ g.key }}" aria-labelledby="wpick-{{ g.key }}" style="display: flex; flex-direction: column; gap: 10px">
+            <h3 id="wpick-{{ g.key }}" style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #3d4047"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{ g.color }}"></span>{{ g.label }}</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+              <sc-for list="{{ g.widgets }}" as="w" hint-placeholder-count="4">
+                <button type="button" class="op-wpick" aria-pressed="false" aria-disabled="{{ w.onPage }}" data-text="{{ w.text }}" style="position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+                  <span style="flex: none; width: 36px; height: 36px; border-radius: var(--sc-radius, 8px); background: {{ g.tint }}; color: {{ g.color }}; display: inline-flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ w.icon }}"></path></svg></span>
+                  <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-right: 22px">
+                    <span style="font-size: 15px; font-weight: 600; line-height: 1.3">{{ w.name }}</span>
+                    <span style="font-size: 13px; line-height: 1.35; color: #3d4047">{{ w.desc }}</span>
+                    <span style="margin-top: 4px; font-size: 12px; color: {{ w.fromInk }}; font-weight: {{ w.fromWeight }}">{{ w.from }}</span>
+                  </span>
+                  <span class="op-wpick-check" aria-hidden="true" style="display: none; position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 10px; background: #3669a5; color: #ffffff; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>
+                </button>
+              </sc-for>
+            </div>
+          </section>
+        </sc-for>
+        <p class="op-wpick-none" style="display: none; margin: 0; padding: 24px 0; text-align: center; color: #5e6168">No widget matches your search.</p>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 14px 24px; border-top: 1px solid #eef0f3">
+        <span class="op-wpick-count" aria-live="polite" style="color: #5e6168">Choose one or more widgets</span>
+        <span style="display: flex; gap: 10px">
+          <button type="button" class="op-modal-close" style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; border: 1px solid #828a95; background: #ffffff; color: #1b1c1d; cursor: pointer">Cancel</button>
+          <button type="button" class="op-modal-close op-wpick-add" disabled style="display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border-radius: var(--sc-radius, 8px); font: 600 15px 'Fira Sans', sans-serif; border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff; cursor: pointer">Add widget</button>
+        </span>
+      </div>
+    </div>
+  </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1525}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1818}}'>
 class Component extends DCLogic {
   renderVals() {
     const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
     const STATUS = { 'new': ['#c3fae8', '#7bf4cc'], 'in development': ['#66d9e8', '#21c8de'], 'in review': ['#d3f9d8', '#8ff09c'], 'needs clarification': ['#fcc2d7', '#f977a6'] };
-    const menu = [
-      ['Move', 'M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20', '#1b1c1d'],
-      ['Resize', 'M21 3h-6M21 3v6M21 3l-7 7M3 21h6M3 21v-6M3 21l7-7', '#1b1c1d'],
-      ['Add a widget below', 'M12 5v14M5 12h14', '#1b1c1d'],
-      ['Remove from page', 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2', '#ab0000']
-    ].map(([label, icon, color], i) => ({ label, icon, color, wrap: i === 3 ? 'border-top: 1px solid #eef0f3; margin-top: 4px; padding-top: 4px;' : '' }));
     const mine = [
-      [58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', 'Northwind rollout Voorbeeldzaken', 'due tomorrow', true],
-      [58441, 'TASK', 'Move kick-off to the afternoon', 'new', 'Northwind rollout Voorbeeldzaken', 'no date', false],
-      [58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', 'Netzausbau Nord', 'due Fri 16 Oct', true],
+      [58455, 'TASK', 'Prepare demo for Malmo Energi', 'new', 'Northwind rollout Lyon', 'due tomorrow', true],
+      [58441, 'TASK', 'Move kick-off to the afternoon', 'new', 'Northwind rollout Lyon · Team Lyon, Sprint 21', 'no date', false],
+      [58301, 'TASK', 'Quote for project lead training Kassel', 'needs clarification', 'Project lead training Kassel', 'due Fri 16 Oct', true],
       [57990, 'EPIC', 'Release 16.5 scope', 'in review', 'OpenProject core', 'due 23 Oct', false],
-      [58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'in development', 'Northwind rollout Voorbeeldzaken', 'mentioned 10 Oct', false]
+      [58412, 'FEATURE', 'Link Nextcloud project folders on rollout', 'new', 'Northwind rollout Lyon', 'mentioned 10 Oct', false]
     ].map(([id, type, subject, status, project, due, soon]) => ({ id, type, subject, status, project, due, typeColor: TYPE[type], fill: STATUS[status][0], ring: STATUS[status][1], href: id === 58412 ? 'OpWorkPackage.dc.html' : '#', dueColor: soon ? '#ab0000' : '#5e6168', dueWeight: soon ? 600 : 400 }));
     const due = [
       ['Tue', '13', 58455, 'TASK', 'Prepare demo for Malmo Energi', 'Olivia Brandt', true],
       ['Wed', '14', 58231, 'BUG', 'Gantt PDF export drops trailing columns', 'Priya Raman · high · 16.5', false],
-      ['Fri', '16', 58440, 'TASK', 'Send OIDC client settings to the ministry', 'Tom Achterberg', false],
+      ['Fri', '16', 58440, 'TASK', 'Send OIDC client settings to Lyon', 'Tom Achterberg', false],
       ['Fri', '16', 58301, 'TASK', 'Quote for project lead training Kassel', 'Olivia Brandt', true]
     ].map(([day, date, id, type, subject, who, mine]) => ({ day, date, id, type, subject, who, typeColor: TYPE[type], dayColor: mine ? '#234a78' : '#5e6168' }));
+    // Olivia's projects, team and train (ADR 0012): she manages the PM²-Agile project, is product owner of the Scrum
+    // team that delivers it, and follows the release train her team is on. Each shows the progress that fits it.
     const projects = [
-      ['Northwind rollout Voorbeeldzaken', 9, 'Go-live Voorbeeldzaken phase 2, 2 Nov', '62%', '#234a78', 'OpWorkPackages.dc.html'],
-      ['Netzausbau Nord', 14, 'Phase 1 report, 30 Oct', '35%', '#005b77', '#'],
-      ['OpenProject core', 31, 'Release 16.5, 23 Oct', '80%', '#3d4047', '#']
-    ].map(([name, open, milestone, pct, bg, href]) => ({ name, open, milestone, pct, bg, href, initials: name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() }));
+      ['Northwind rollout Lyon', 'Project · PM²-Agile', 'project manager', '9 open · Executing phase', 'Go-live phase 2, 2 Nov', '62%', '#234a78', 'OpProjectOverview.dc.html'],
+      ['Team Lyon', 'Scrum team', 'product owner', 'Sprint 21, day 1 of 10', 'Sprint review, 23 Oct', '10%', '#234a78', 'PfTeam.dc.html'],
+      ['Workplace ART', 'Release train', 'your team is on this train', 'PI 26.4, iteration 1 of 5', 'PI planning, 8 Jan', '45%', '#6b3fa0', 'PfReleaseTrain.dc.html']
+    ].map(([name, label, role, progress, milestone, pct, bg, href]) => ({ name, label, role, progress: progress + ' · ' + pct + ' done', milestone, pct, bg, href, initials: name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() }));
     const days = [['Mon', 2.5], ['Tue', 0], ['Wed', 0], ['Thu', 0], ['Fri', 0]].map(([day, h]) => ({ day, h: h ? Math.round((h / 8) * 60) + 'px' : '3px', bg: h ? '#3669a5' : '#e4e6ea', color: h ? '#234a78' : '#5e6168' }));
     const entries = [
-      ['1.5 h', 58412, 'FEATURE', 'Rollout plan phase 2 review with Bas Hendriks'],
+      ['1.5 h', 58412, 'FEATURE', 'Rollout plan phase 2 review with Marc Dubois'],
       ['1 h', 58455, 'TASK', 'Demo preparation, Malmo Energi']
     ].map(([hours, id, type, what]) => ({ hours, id, type, what, typeColor: TYPE[type] }));
     const agenda = [
-      { title: 'Today, Monday 12 October', items: [['10:00', 'Stand-up', 'Daily, 15 minutes · Northwind rollout Voorbeeldzaken']] },
+      { title: 'Today, Monday 12 October', items: [['10:00', 'Daily Scrum', '15 minutes · Team Lyon, Sprint 21'], ['14:00', 'ART sync', 'Product owners · Workplace ART']] },
       { title: 'Tomorrow, Tuesday 13 October', items: [['11:00', 'Demo preparation Malmo Energi', 'TASK #58455 · 1 hour']] }
     ].map((g) => ({ title: g.title, items: g.items.map(([time, title, meta]) => ({ time, title, meta })) }));
+    // Project news, laid out like the items on News (OpNews): a picture, the project with its label and the date,
+    // the title, the text, and the author with the number of comments. Same items and drawings as there.
+    const NEWS_PIC = {
+      rocket: ['#1f3b66', '#4f7fbf', '<circle cx="30" cy="22" r="1.5" fill="#fff"/><circle cx="60" cy="12" r="1" fill="#fff"/><circle cx="160" cy="18" r="1.5" fill="#fff"/><circle cx="180" cy="40" r="1" fill="#fff"/>' +
+        '<path d="M0 130V96h18V84h14v12h12V78h20v18h14V90h16v40z" fill="#16294a"/><path d="M120 130V92h14V80h12v12h16V86h14v10h24v34z" fill="#16294a"/>' +
+        '<path d="M100 22c10 10 14 26 12 46H88c-2-20 2-36 12-46z" fill="#f5f6f8"/><circle cx="100" cy="44" r="5" fill="#4f7fbf"/><path d="M88 58l-8 14h10zM112 58l8 14h-10z" fill="#e2483d"/><path d="M93 70h14l-7 22z" fill="#ffb02e"/>'],
+      scope: ['#e8eef7', '#f7f9fc', '<rect x="46" y="16" width="84" height="104" rx="6" fill="#fff" stroke="#c9d3e0" stroke-width="2"/><rect x="58" y="32" width="56" height="6" rx="3" fill="#3669a5"/>' +
+        '<rect x="58" y="50" width="8" height="8" rx="2" fill="#1e6b2a"/><rect x="72" y="52" width="44" height="4" rx="2" fill="#c9d3e0"/><rect x="58" y="66" width="8" height="8" rx="2" fill="#1e6b2a"/><rect x="72" y="68" width="38" height="4" rx="2" fill="#c9d3e0"/><rect x="58" y="82" width="8" height="8" rx="2" fill="#e2483d"/><rect x="72" y="84" width="40" height="4" rx="2" fill="#c9d3e0"/>' +
+        '<circle cx="132" cy="80" r="22" fill="#ffffff" fill-opacity="0.55" stroke="#3d4047" stroke-width="6"/><path d="M148 96l20 20" stroke="#3d4047" stroke-width="9" stroke-linecap="round"/>'],
+      clock: ['#fdf0e3', '#fffaf5', '<circle cx="86" cy="68" r="44" fill="#fff" stroke="#3d4047" stroke-width="6"/><g stroke="#3d4047" stroke-width="3" stroke-linecap="round"><path d="M86 30v6M86 100v6M48 68h6M118 68h6"/></g><path d="M86 68l20 10M86 68V44" stroke="#3d4047" stroke-width="4" stroke-linecap="round"/><circle cx="86" cy="68" r="4" fill="#e2483d"/>' +
+        '<rect x="140" y="44" width="44" height="50" rx="5" fill="#fff" stroke="#e0c99a" stroke-width="2"/><rect x="140" y="44" width="44" height="13" rx="5" fill="#e2483d"/><text x="162" y="84" font-family="Fira Sans, sans-serif" font-size="20" font-weight="700" fill="#3d4047" text-anchor="middle">FRI</text>']
+    };
+    const newsPic = ([top, bottom, art]) => 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 130" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + top + '"/><stop offset="1" stop-color="' + bottom + '"/></linearGradient></defs><rect width="200" height="130" fill="url(#s)"/>' + art + '</svg>');
+    const NEWS_LABEL = { Project: ['#fbf3e4', '#7a4f00'], 'Scrum team': ['#eaf0f7', '#234a78'], 'For everyone': ['#f0f1f3', '#3d4047'] };
+    // [picture, what it shows, where, initials, colour, label, title, text, author, when, comments]
     const news = [
-      ['Voorbeeldzaken is go for 2 November', 'Bas Hendriks confirmed the date this morning. The kick-off moves to the afternoon; a task is open for it.', 'Olivia Brandt · today 07:40 · Northwind rollout Voorbeeldzaken'],
-      ['Release 16.5 scope review on Wednesday', 'The epic goes into review. Bring the Gantt export bug and the Keycloak feature to the meeting.', 'Tom Achterberg · 9 Oct · OpenProject core'],
-      ['October hours by Friday', 'Submit your time entries before Friday 17:00 so the Kassel quote can be prepared.', 'People Team · yesterday']
-    ].map(([title, text, meta]) => ({ title, text, meta }));
-    const FOLDER = 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z';
-    const FILE = 'M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6';
+      ['rocket', 'A rocket lifting off over the roofs of Lyon', 'Northwind rollout Lyon', 'NR', '#234a78', 'Project', '🚀 Lyon is go for 2 November', 'Marc Dubois confirmed the date this morning 🎉. The kick-off moves to the afternoon; a task is open for it.', 'Olivia Brandt', 'Today, 07:40', 3],
+      ['scope', 'A scope list under a magnifying glass', 'Team Core', 'TC', '#3d4047', 'Scrum team', 'Release 16.5 scope review on Wednesday', 'The epic goes into review. Bring the Gantt export bug and the Keycloak feature to the meeting.', 'Tom Achterberg', 'Fri 9 Oct', 2],
+      ['clock', 'A clock at almost five on Friday', 'Everyone', 'NP', '#3d4047', 'For everyone', '⏰ October hours by Friday', 'Submit your time entries before Friday 17:00 🙏, so the costs per budget are right for the October report.', 'People Team', 'Sun 11 Oct', 0]
+    ].map(([p, alt, where, initials, bg, label, title, text, author, when, c]) => ({
+      pic: newsPic(NEWS_PIC[p]), alt, where, initials, bg, label, title, text, author, when, authorInitials: author.split(' ').map((w) => w[0]).join('').slice(0, 2),
+      comments: c + (c === 1 ? ' comment' : ' comments'),
+      labelStyle: 'display: inline-flex; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 700; background: ' + NEWS_LABEL[label][0] + '; color: ' + NEWS_LABEL[label][1]
+    }));
+    // Recent files show their type the way Nextcloud Files does: a coloured page with the extension on it, and a
+    // plain outline for a folder. [extension]: [kind, colour]; an unknown extension gets a grey page.
+    const FOLDER = 'M22 22a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z';
+    const PAGE = 'M5 1h10.5L21 6.5V25a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z', FOLD = 'M15.5 1v5.5H21z';
+    const KIND = { xlsx: ['Spreadsheet', '#1e7b45'], docx: ['Document', '#2b579a'], pptx: ['Presentation', '#c4471c'], pdf: ['PDF', '#c92a2a'],
+      md: ['Markdown', '#3d4047'], json: ['Data file', '#6b3fa0'] };
     const files = [
-      ['oidc-client-settings.xlsx', false, 'Northwind rollout Voorbeeldzaken · Tom Achterberg', 'today 09:12'],
-      ['Rollout-plan-phase-2.pdf', false, 'Northwind rollout Voorbeeldzaken · Bas Hendriks', '8 Oct'],
-      ['voorbeeldzaken-realm-export.json', false, 'Northwind rollout Voorbeeldzaken · Tom Achterberg', '9 Oct'],
-      ['58412 Link project folders', true, 'Northwind rollout Voorbeeldzaken', '9 Oct']
-    ].map(([name, dir, where, when]) => ({ name, where, when, icon: dir ? FOLDER : FILE, iconColor: dir ? '#234a78' : '#5e6168' }));
+      ['oidc-client-settings.xlsx', false, 'Northwind rollout Lyon · Tom Achterberg', 'today 09:12'],
+      ['Go-live-briefing-Lyon.pptx', false, 'Northwind rollout Lyon · Olivia Brandt', 'today 08:40'],
+      ['Steering-committee-minutes-12.docx', false, 'Records archive migration · Petra Lange', 'yesterday'],
+      ['Rollout-plan-phase-2.pdf', false, 'Northwind rollout Lyon · Marc Dubois', '8 Oct'],
+      ['release-notes-16.5.md', false, 'OpenProject core · Hauke Jessen', '9 Oct'],
+      ['F-412 Link project folders', true, 'Northwind rollout Lyon', '9 Oct']
+    ].map(([name, dir, where, when]) => {
+      const ext = dir ? '' : name.split('.').pop().toLowerCase(), k = KIND[ext] || ['File', '#828a95'];
+      return { name, where, when, ext: ext.toUpperCase(), kind: dir ? 'Folder' : k[0], extSize: ext.length > 3 ? 6 : 7,
+        icon: dir ? FOLDER : PAGE, fold: dir ? '' : FOLD, fill: dir ? 'none' : k[1], stroke: dir ? '#234a78' : k[1], strokeW: dir ? 1.75 : 1 };
+    });
     const mails = [
       ['Gantt export cuts off the last week', 'Jana Köhler, 3 messages', '04:00', 'JK', 58231, 'BUG', 'in development'],
       ['[Northwind - Bug #58231] Gantt PDF export drops trailing columns', 'OpenProject notifications, 2 messages', '01:00', 'OP', 58231, 'BUG', 'in development']
     ].map(([subject, from, when, initials, id, type, status]) => ({ subject, from, when, initials, id, type, status, typeColor: TYPE[type], fill: STATUS[status][0], ring: STATUS[status][1], bg: initials === 'OP' ? '#1b1c1d' : '#eaf0f7', ink: initials === 'OP' ? '#ffffff' : '#234a78' }));
-    return { menu, mine, due, projects, days, entries, agenda, news, files, mails };
+    // The widget picker behind the + : widgets taken from the other OpenProject pages, by category. A widget already
+    // on this page is shown but cannot be chosen again.
+    const ICON = {
+      mood: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01',
+      list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+      clock: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',
+      bars: 'M3 3v18h18M7 16V9M12 16V5M17 16v-4',
+      alert: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v4M12 16h.01',
+      at: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94',
+      folder: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',
+      gauge: 'M12 14l4-4M3.34 19a10 10 0 1 1 17.32 0',
+      inbox: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+      flag: 'M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7',
+      users: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+      board: 'M3 3h18v18H3zM9 3v18M15 3v18',
+      timeline: 'M3 6h10M7 12h12M5 18h8',
+      calendar: 'M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM16 2v4M8 2v4M3 10h18',
+      layers: 'M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+      euro: 'M4 10h12M4 14h9M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2',
+      plus: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 8v8M8 12h8',
+      news: 'M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2M18 14h-8M15 18h-5M10 6h8v4h-8z',
+      video: 'M23 7l-7 5 7 5V7zM14 5H3a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z',
+      book: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5',
+      activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
+      text: 'M17 10H3M21 6H3M21 14H3M17 18H3',
+      file: 'M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6',
+      mail: 'M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zM22 6l-10 7L2 6',
+      target: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+      tree: 'M4 4h6v4H4zM10 6h4v12h4M14 12h4M18 10h3v4h-3zM18 16h3v4h-3z',
+      link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+      shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+      trend: 'M3 3v18h18M7 14l4-4 3 3 6-6',
+      diamond: 'M12 2 22 12 12 22 2 12z',
+      train: 'M6 3h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM4 10h16M8 21l2-4M16 21l-2-4M8 14h.01M16 14h.01'
+    };
+    // [category key, label, colour, tint, widgets: [name, description, from page (null: already on this page), icon]]
+    const catalogue = [
+      ['work', 'Work items', '#08a5df', '#e6f6fc', [
+        ['Quick tasks', 'Chuck in a task or reminder with one line; tick it off or move it to a project later', null, 'plus'],
+        ['Work items assigned to me', 'Your open work items with status and due date', null, 'list'],
+        ['Due this week', 'Work items due from Monday to Friday, by day', null, 'clock'],
+        ['Work items table', 'A saved work items view as a table, with its filters', 'Work items', 'list'],
+        ['Status per project', 'Open work items per status, one bar per project', 'Work items, all projects', 'bars'],
+        ['Overdue work items', 'Everything past its due date, across projects', 'Work items, all projects', 'alert'],
+        ['Mentions', 'Work items and comments where someone mentioned you', 'Notifications', 'at'],
+        ['Work item hierarchy', 'Goals, key results, epics and their work items as one folding tree', 'Work items, all projects', 'tree'],
+        ['Dependencies', 'What a work item waits for and what waits for it', 'Work item', 'link']
+      ]],
+      ['portfolio', 'Portfolios', '#005b77', '#e5f1f4', [
+        ['Strategic goals', 'Goals and key results with their progress', 'Portfolios', 'target'],
+        ['Portfolio backlog', 'Trains, programs and projects with their hierarchy', 'Portfolios', 'tree'],
+        ['Portfolio board', 'Epics and classic work from funnel to done, with WIP limits', 'Portfolios', 'board'],
+        ['Lean budget', 'Spent against the portfolio lean budget, per release train', 'Finances', 'euro'],
+        ['Guardrails', 'The lean budget guardrail per value stream label and how it holds', 'Finances', 'shield'],
+        ['Flow metrics', 'Flow velocity, time, load and predictability per PI', 'Portfolio overview', 'trend'],
+        ['Epics', 'The epics with a value stream label, with their state and owner', 'Portfolio overview', 'layers']
+      ]],
+      ['train', 'Release trains', '#6b3fa0', '#f1ecf8', [
+        ['PI objectives', 'Objectives of the current PI with planned and actual business value', 'Release train overview', 'target'],
+        ['Features in the PI', 'The features of the PI per team, with progress', 'Release train overview', 'list'],
+        ['Scrum teams', 'The teams on a train, with load and home teams', 'Release train overview', 'users'],
+        ['PI roadmap', 'Epics and features planned per PI', 'Roadmaps', 'timeline'],
+        ['PI planner', 'Features and dependencies per team and iteration', 'PI planner', 'calendar']
+      ]],
+      ['team', 'Scrum teams', '#234a78', '#eaf0f7', [
+        ['Current sprint', 'The sprint goal and its stories with status', 'Team overview', 'layers'],
+        ['Burndown', 'Remaining points of the sprint against the ideal line', 'Team overview', 'trend'],
+        ['Velocity', 'Points done in the last sprints', 'Team overview', 'bars'],
+        ['Team backlog', 'The next stories in priority order', 'Team overview', 'list'],
+        ['Team members', 'Who is on the team, their role and their home team', 'Team overview', 'users']
+      ]],
+      ['control', 'Project control', '#a3741a', '#fbf3e4', [
+        ['Project phases', 'PM² phases and gates, with the steering committee', 'Project overview', 'diamond'],
+        ['Management stages', 'PRINCE2 stages and the next stage boundary', 'Project overview', 'diamond'],
+        ['Earned value', 'SPI, CPI and the S-curve against the baseline', 'Project overview', 'trend'],
+        ['Tolerances', 'Time, cost, scope, quality, risk and benefits against the limits', 'Project overview', 'gauge'],
+        ['Work packages', 'Work packages of the stage per team manager', 'Project overview', 'board'],
+        ['Project board', 'The board or steering committee and its next decision', 'Project overview', 'users'],
+        ['Risks and issues', 'The highest risks and open issues with their owners', 'Project overview', 'alert']
+      ]],
+      ['projects', 'Projects', '#234a78', '#eaf0f7', [
+        ['My projects and teams', 'Your projects, Scrum teams and trains, with your role, progress and next milestone', null, 'folder'],
+        ['Project status', 'Status and progress of the projects you lead', 'Projects', 'gauge'],
+        ['Project requests', 'Requested projects waiting for a review', 'Projects', 'inbox'],
+        ['Upcoming milestones', 'The next milestones of your projects', 'Project overview', 'flag'],
+        ['Members', 'The people in a project and their roles', 'Members', 'users']
+      ]],
+      ['planning', 'Planning', '#538b28', '#eef5e8', [
+        ['Board', 'A small board of one project or all projects, with swimlanes', 'Boards', 'board'],
+        ['Roadmap', 'Releases and milestones of a project on a timeline', 'Roadmaps', 'timeline'],
+        ['Timelines', 'All projects and their milestones on one timeline', 'Timelines', 'timeline'],
+        ['Team capacity', 'Who is free or overbooked this week', 'Team planner', 'users'],
+        ['Sprint backlog', 'The current sprint and its remaining points', 'Backlogs', 'layers'],
+        ['Calendar', 'Work items with a date, by month', 'Calendar', 'calendar'],
+        ['Today and tomorrow', 'Your meetings and planned work for two days', null, 'calendar']
+      ]],
+      ['time', 'Time and budgets', '#c98a12', '#fbf3e3', [
+        ['My time this week', 'Hours you logged per day, with the latest entries', null, 'clock'],
+        ['Log time', 'Log hours on a work item without leaving this page', 'Hours', 'plus'],
+        ['Budget per project', 'Spent hours and costs against the budget', 'Budgets', 'euro']
+      ]],
+      ['collaborate', 'Collaborate', '#6b3fa0', '#f1ecf8', [
+        ['Project news', 'The latest news from your projects', null, 'news'],
+        ['Next meetings', 'Upcoming meetings with their agenda', 'Meetings', 'video'],
+        ['Wiki page', 'One wiki page, such as the working agreements', 'Wiki', 'book'],
+        ['Latest activity', 'What changed in your projects', 'Project overview', 'activity'],
+        ['Custom text', 'A text of your own, like the welcome message', null, 'text'],
+        ['How are we feeling today?', 'One click for your mood, then the team mood of today, anonymous', null, 'mood']
+      ]],
+      ['nextcloud', 'Nextcloud', '#0082c9', '#e5f2fa', [
+        ['Recent files', 'Files changed in your project folders', null, 'file'],
+        ['Unread linked mail', 'Mail threads linked to your work items', null, 'mail']
+      ]]
+    ];
+    const widgetGroups = catalogue.map(([key, label, color, tint, list]) => ({
+      key, label, color, tint,
+      widgets: list.map(([name, desc, from, icon]) => ({
+        name, desc, icon: ICON[icon], onPage: from ? 'false' : 'true', text: [name, desc, from || '', label].join(' '),
+        from: from ? 'From ' + from : 'On your page', fromInk: from ? '#5e6168' : '#1e6b2a', fromWeight: from ? 400 : 600
+      }))
+    }));
+    const widgetCats = [{ key: 'all', label: 'All', pressed: 'true' }].concat(catalogue.map(([key, label]) => ({ key, label, pressed: 'false' })));
+    // Insights, behind the sparkle next to the greeting: one tile per area of OpenProject, each a fact from that page
+    // plus advice generated by AI, so the home page gives the overview across all of them.
+    const insights = [
+      { label: 'Portfolios', value: '4 of 5', sub: 'portfolio items need attention', ink: '#7a4f00', advice: 'Digital workplace has 22 items in progress against a flow limit of 18. Take no new epic into Implementing before two of them finish.', action: 'Open the portfolio board', href: 'PfPortfolios.dc.html' },
+      { label: 'Projects', value: '7 of 11', sub: '4 at risk, 3 off track', ink: '#7a4f00', advice: 'Records archive migration is off track with its gate on 30 November, and Server migration Kiel runs two weeks behind. Both boards need a decision this month.', action: 'Open Projects', href: 'PfProjects.dc.html' },
+      { label: 'Work items', value: '1 overdue', sub: '#61199 in Netzausbau Nord · 4 due this week', ink: '#a30000', advice: '#61199 is late in a project that is already at risk. Ask Jana Köhler for a new date or a smaller scope before the phase 1 report of 30 October.', action: 'Open Work items', href: 'OpAllWorkItems.dc.html' },
+      { label: 'Finances', value: '2 over budget', sub: 'Records archive migration, Website relaunch Kiel', ink: '#a30000', advice: 'The underspend in the lean budgets cannot pay for these fixed overruns. Settle them inside their own project: a change request or less scope.', action: 'Open Finances', href: 'PfFinances.dc.html' },
+      { label: 'People', value: '2 over capacity', sub: 'Tom Achterberg and Jana Köhler', ink: '#a30000', advice: 'Both work for several teams and projects at once. Move work to someone with free hours in their home team before the Sprint 21 review on 23 October.', action: 'Open Hours', href: 'PfResources.dc.html' },
+      { label: 'Your week', value: '2 roles', sub: 'project manager and product owner', ink: '#1b1c1d', advice: 'The Kassel quote waits for the customer and is due Friday: ask today. Then prepare the Lyon go-live of 2 November, which Team Lyon plans in this sprint.', action: 'Open Northwind rollout Lyon', href: 'OpProjectOverview.dc.html' }
+    ];
+    return { mine, due, projects, days, entries, agenda, news, files, mails, widgetGroups, widgetCats, insights };
   }
 }
 </script>

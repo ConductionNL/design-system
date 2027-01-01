@@ -24,12 +24,23 @@ import tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from aliases import FILE as ALIASES, resolve  # noqa: E402
 from flatten import Flattener  # noqa: E402
+import op_registry  # noqa: E402
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 SRC = REPO / 'screens-src'
 OUT = REPO / 'preview' / 'screens'
 HEIGHTS = pathlib.Path(__file__).parent / 'heights.json'
 CHROME = os.environ.get('CHROME', '/opt/google/chrome/chrome')
+# --no-sandbox is for containers and CI on Linux; on Windows it stops Edge or Chrome from writing the screenshot.
+NO_SANDBOX = [] if os.name == 'nt' else ['--no-sandbox']
+
+
+def limit(seconds):
+    """The coreutils timeout in front of the browser. On Windows `timeout` is the system's wait command, so there
+    the time limit is subprocess's own (timeout=seconds is passed as well)."""
+    return [] if os.name == 'nt' else ['timeout', str(seconds)]
+
+
 THUMB_W = 480
 THUMB_MAX = 60_000
 SCHOOLS = [
@@ -63,7 +74,7 @@ SOURCE_SET = {app: 'zuiddrecht' for app in OWN_SETS}
 def source_set(set_id):
     return SOURCE_SET.get(set_id, set_id)
 # design system -> apps that were drawn for it; their boards get a second thumbnail in that style
-THUMB_STYLES = {'openproject': {'mail', 'calendar', 'tasks', 'openproject'}}
+THUMB_STYLES = {'openproject': {'mail', 'calendar', 'tasks', 'openproject', 'portfoliq'}}
 # row key -> app id (stable, used in screen ids like portaliq/MyCases)
 ROW_APP = {
     'rowHuisstijl': 'huisstijl', 'rowWerkplek': 'werkplek', 'rowSite': 'portaliq', 'rowMijn': 'portaliq',
@@ -237,6 +248,21 @@ def write_index(index):
     path.write_text(json.dumps({**index, 'boards': boards}, ensure_ascii=False, indent=1) + '\n')
 
 
+def copy_op_runtime(src=SRC, out=OUT):
+    """The OpenProject twin's shared runtime (op-twin.js and the registries it reads) sits next to the boards,
+    which load it from OpHeader."""
+    (out / 'boards').mkdir(parents=True, exist_ok=True)
+    for js in (src / 'zuiddrecht').glob('op-*.js'):
+        (out / 'boards' / js.name).write_bytes(js.read_bytes())
+
+
+def check_op_registry_fresh(z=None):
+    """Stop when a registry .json changed and its .js was not regenerated: the boards would show old data."""
+    names = op_registry.stale(z or op_registry.Z)
+    if names:
+        sys.exit(f'{", ".join(n + ".js" for n in names)} is older than its registry json: run python3 scripts/screens/op_registry.py, then build again')
+
+
 def copy_assets():
     """logos/*.svg of a set land in assets/<set>/; illustrations/*.svg in assets/<set>/illustrations/."""
     for d in sorted(p for p in SRC.iterdir() if (p / 'logos').is_dir() or (p / 'illustrations').is_dir()):
@@ -295,10 +321,10 @@ def measure_one(board):
         probe = html.with_name(f'.measure-{os.getpid()}-{html.name}')
         probe.write_text(html.read_text().replace('</body>', MEASURE + '</body>'))
         try:
-            r = subprocess.run(['timeout', '60', CHROME, '--headless=new', '--no-sandbox', '--disable-gpu',
+            r = subprocess.run([*limit(60), CHROME, '--headless=new', *NO_SANDBOX, '--disable-gpu',
                                 f'--user-data-dir={tmp}/profile', '--no-first-run', f'--window-size={board["w"]},900',
                                 '--virtual-time-budget=5000', '--dump-dom', probe.as_uri()],
-                               capture_output=True, text=True)
+                               capture_output=True, text=True, timeout=70)
         finally:
             probe.unlink(missing_ok=True)
     m = re.search(r'data-sc-height="(\d+)"', r.stdout)
@@ -314,10 +340,10 @@ def thumb_one(key, board, ds=None, base=None):
     url = f'{base}/{board["file"]}?ds={ds}' if ds else html.as_uri()
     with tempfile.TemporaryDirectory() as tmp:
         png = pathlib.Path(tmp) / 'shot.png'
-        subprocess.run(['timeout', '90', CHROME, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+        subprocess.run([*limit(90), CHROME, '--headless=new', *NO_SANDBOX, '--disable-gpu', '--hide-scrollbars',
                         f'--user-data-dir={tmp}/profile', '--no-first-run', '--mute-audio',
                         f'--window-size={board["w"]},{board["h"]}', '--virtual-time-budget=5000',
-                        f'--screenshot={png}', url], capture_output=True)
+                        f'--screenshot={png}', url], capture_output=True, timeout=100)
         if not png.exists():
             raise RuntimeError('no screenshot')
         img = Image.open(png).convert('RGB')
@@ -342,6 +368,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=3)
     a = ap.parse_args()
 
+    check_op_registry_fresh()
     index = build_index()
     apply_heights(index)
     write_index(index)
@@ -373,6 +400,7 @@ def main():
             if err:
                 failed[k] = 'flatten: ' + err
     print(f'flattened {len(keys) - len(failed)} of {len(keys)}')
+    copy_op_runtime()
 
     # real heights, written back to screens.json (the canvas heights are the fallback)
     before = {}

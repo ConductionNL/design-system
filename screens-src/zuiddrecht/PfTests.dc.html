@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: tests</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-ts-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 992px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Delivery" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Delivery</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnSecondary }}">New test case</button>
+              <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 9-14 9z"></path></svg>Start a test run</button>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168"><span>Test plans per release, with test cases in suites. Manual runs happen here; automated results arrive from the pipelines. A failed case opens a bug, and the sign-off of a plan releases the deploy to Acceptance.</span></div>
+        </section>
+
+        <dc-import name="PfDeliveryTabs" current="Tests" hint-size="100%,46px" style="display: block; margin-top: -12px"></dc-import>
+
+        <section aria-label="Plan 16.5 acceptance" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="4">
+            <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 18px; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 13px; font-weight: 600; color: #5e6168">{{ t.label }}</span>
+              <span style="{{ t.valueStyle }}">{{ t.value }}</span>
+              <span style="font-size: 13px; color: #5e6168">{{ t.sub }}</span>
+            </div>
+          </sc-for>
+        </section>
+
+        <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+        <div class="op-seg" style="align-self: flex-start; display: inline-flex; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eef0f3">
+          <div role="tablist" data-reorder="tests" aria-label="Test views" style="display: flex; gap: 2px; min-width: max-content">
+            <button type="button" role="tab" class="op-tab" id="tab-plans" aria-selected="true" aria-controls="panel-plans" style="{{ tabBtn }}">Test plans<span style="{{ pill }}">{{ planCount }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-cases" aria-selected="false" aria-controls="panel-cases" style="{{ tabBtn }}">Test cases<span style="{{ pill }}">{{ caseTotal }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-runs" aria-selected="false" aria-controls="panel-runs" style="{{ tabBtn }}">Runs<span style="{{ pill }}">{{ runCount }}</span></button>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-plans" data-panel="plans" aria-labelledby="tab-plans" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ planCols }}" as="c" hint-placeholder-count="9"><th scope="col" style="{{ c.style }}">{{ c.label }}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{ plans }}" as="p" hint-placeholder-count="8">
+                  <tr class="op-ts-row" data-level="{{ p.level }}" style="border-top: 1px solid #eef0f3; background: {{ p.bg }}">
+                    <td data-sort="{{ p.n }}" style="padding: 10px 14px; white-space: nowrap; font-weight: 600; color: var(--sc-link, #3669a5)">{{ p.id }}</td>
+                    <td style="{{ p.nameCell }}"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span style="{{ p.nameStyle }}">{{ p.name }}</span><span style="font-size: 12px; color: #5e6168">{{ p.how }}</span></span></td>
+                    <td style="padding: 10px 14px; text-align: right">{{ p.cases }}</td>
+                    <td style="padding: 10px 14px; text-align: right; color: #1e6b2a; font-weight: 600">{{ p.pass }}</td>
+                    <td style="padding: 10px 14px; text-align: right; color: {{ p.failInk }}; font-weight: 600">{{ p.fail }}</td>
+                    <td style="padding: 10px 14px; text-align: right; color: {{ p.blockInk }}">{{ p.block }}</td>
+                    <td style="padding: 10px 14px; text-align: right; color: #5e6168">{{ p.notRun }}</td>
+                    <td data-sort="{{ p.pctN }}" style="padding: 10px 14px; min-width: 140px"><span style="display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #eef0f3"><sc-for list="{{ p.bar }}" as="s" hint-placeholder-count="4"><span style="{{ s.style }}"></span></sc-for></span></td>
+                    <td style="padding: 10px 14px; white-space: nowrap"><span style="{{ p.stateStyle }}">{{ p.state }}</span></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">A plan belongs to a release; its suites hold the test cases. Signing off a plan approves the deploy that waits for it on Pipelines.</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-cases" data-panel="cases" aria-labelledby="tab-cases" style="display: none; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ caseCols }}" as="c" hint-placeholder-count="7"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{ cases }}" as="c" hint-placeholder-count="8">
+                  <tr class="op-ts-row" style="border-top: 1px solid #eef0f3">
+                    <td style="padding: 10px 14px; white-space: nowrap; font-weight: 600; color: var(--sc-link, #3669a5)">{{ c.id }}</td>
+                    <td style="padding: 10px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span style="font-weight: 600">{{ c.title }}</span><span style="font-size: 12px; color: #5e6168">{{ c.suite }}</span></span></td>
+                    <td style="padding: 10px 14px; white-space: nowrap; color: #3d4047">{{ c.how }}</td>
+                    <td style="padding: 10px 14px; white-space: nowrap"><a href="{{ c.wpHref }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ c.wp }}</a></td>
+                    <td style="padding: 10px 14px; white-space: nowrap"><span style="{{ c.resStyle }}">{{ c.result }}</span></td>
+                    <td style="padding: 10px 14px; white-space: nowrap; color: #3d4047">{{ c.bug }}</td>
+                    <td style="padding: 10px 14px; white-space: nowrap; color: #5e6168">{{ c.when }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">Showing 8 of {{ caseTotal }} cases in plan TP-1, failed and blocked first. Each case is linked to the work item it proves.</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-runs" data-panel="runs" aria-labelledby="tab-runs" style="display: none; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ runCols }}" as="c" hint-placeholder-count="7"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{ runs }}" as="r" hint-placeholder-count="5">
+                  <tr class="op-ts-row" style="border-top: 1px solid #eef0f3">
+                    <td data-sort="{{ r.n }}" style="padding: 10px 14px; white-space: nowrap; font-weight: 600; color: var(--sc-link, #3669a5)">{{ r.id }}</td>
+                    <td style="padding: 10px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span style="font-weight: 600">{{ r.name }}</span><span style="font-size: 12px; color: #5e6168">{{ r.plan }}</span></span></td>
+                    <td style="padding: 10px 14px; white-space: nowrap"><span style="{{ r.kindStyle }}">{{ r.kind }}</span></td>
+                    <td style="padding: 10px 14px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 8px"><span style="{{ r.avatarStyle }}">{{ r.initials }}</span>{{ r.who }}</span></td>
+                    <td style="padding: 10px 14px; white-space: nowrap; color: #3d4047">{{ r.env }}</td>
+                    <td style="padding: 10px 14px; white-space: nowrap; font-weight: 600; color: {{ r.resInk }}">{{ r.result }}</td>
+                    <td style="padding: 10px 14px; white-space: nowrap; color: #5e6168">{{ r.when }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":992}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Tests, under Delivery in the project menu: test plans per release with their suites (the same 16.5 acceptance
+    // plan as on the global Releases page), the test cases with their last result and linked work item, and the runs,
+    // manual or reported by a pipeline.
+    const chip = (bg, ink) => 'display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + bg + '; color: ' + ink;
+    const PST = { 'In progress': ['#fff4de', '#7a4f00'], Passed: ['#e7f3ea', '#1e6b2a'], 'Not started': ['#f0f1f3', '#3d4047'], Failing: ['#fcedec', '#a30000'] };
+    // [level, plan or suite, how, passed, failed, blocked, not run, state]
+    const plansRaw = [
+      [0, '16.5 acceptance', 'Release 16.5 · sign-off by Priya Raman, Fri 16 Oct', 86, 3, 4, 11, 'Failing'],
+      [1, 'Single sign-on', 'Manual on Test, Keycloak realm Lyon', 14, 2, 3, 4, 'Failing'],
+      [1, 'Project folders', 'Automated and manual', 22, 0, 0, 2, 'In progress'],
+      [1, 'Boards and filters', 'Automated, Forgejo Actions', 31, 0, 0, 0, 'Passed'],
+      [1, 'Gantt and PDF export', 'Manual, 14-week projects', 9, 1, 1, 3, 'Failing'],
+      [1, 'Upgrade from 16.4', 'Automated on a copy of production', 10, 0, 0, 2, 'In progress'],
+      [0, 'Lyon phase 2 acceptance', 'Phase 2 go-live · users of Ville de Lyon, 9 to 30 Oct', 34, 0, 2, 22, 'In progress'],
+      [0, '16.4.2 regression', '16.4.2 · automated, Forgejo Actions', 212, 0, 0, 0, 'Passed']
+    ];
+    let planNo = 0, suiteNo = 0;
+    const plans = plansRaw.map(([level, name, how, pass, fail, block, notRun, state], i) => {
+      const cases = pass + fail + block + notRun;
+      const id = level ? 'TS-' + (++suiteNo) : 'TP-' + (++planNo);
+      return {
+        n: i + 1, level, id, name, how, cases, pass, fail, block, notRun, pctN: Math.round(pass / cases * 100),
+        nameCell: 'padding: 10px 14px 10px ' + (14 + level * 24) + 'px', nameStyle: level ? 'font-weight: 600' : 'font-weight: 700',
+        failInk: fail ? '#a30000' : '#5e6168', blockInk: block ? '#7a4f00' : '#5e6168', bg: level ? 'transparent' : '#fafbfc',
+        bar: [[pass, '#2f9e44'], [fail, '#ab0000'], [block, '#c98a12'], [notRun, '#c9cdd3']].map(([v, c]) => ({ style: 'width: ' + (v / cases * 100) + '%; background: ' + c })),
+        state, stateStyle: chip(PST[state][0], PST[state][1])
+      };
+    });
+    const planCols = [['ID', 'left'], ['Plan and suite', 'left'], ['Cases', 'right'], ['Passed', 'right'], ['Failed', 'right'], ['Blocked', 'right'], ['Not run', 'right'], ['Progress', 'left'], ['State', 'left']]
+      .map(([label, align]) => ({ label, style: 'padding: 10px 14px; font-weight: 600; white-space: nowrap; text-align: ' + align }));
+    const RES = { Failed: ['#fcedec', '#a30000'], Blocked: ['#fff4de', '#7a4f00'], Passed: ['#e7f3ea', '#1e6b2a'], 'Not run': ['#f0f1f3', '#5e6168'] };
+    // [id, title, suite, how, work item, result, bug, when]
+    const cases = [
+      ['SSO-07', 'Sign in to Nextcloud after the realm import', 'Single sign-on', 'Manual', '#58390', 'Failed', 'Bug #58391', 'today 09:20'],
+      ['SSO-11', 'Logging out ends the Nextcloud session', 'Single sign-on', 'Manual', '#58390', 'Failed', 'Bug #58392', 'today 09:35'],
+      ['GNT-04', 'PDF keeps every column of a 14-week project', 'Gantt and PDF export', 'Manual', '#58231', 'Failed', 'Bug #58231', 'yesterday'],
+      ['SSO-03', 'District realm picks the right login page', 'Single sign-on', 'Manual', '#58390', 'Blocked', 'Waits for !39', 'today 09:40'],
+      ['FLD-03', 'Folder link survives a rename', 'Project folders', 'Automated', '#58412', 'Passed', '', 'run #418, today'],
+      ['FLD-07', 'Folder created from the project template', 'Project folders', 'Automated', '#58412', 'Passed', '', 'run #412, Fri 9 Oct'],
+      ['BRD-12', 'Column counts are right after a filter', 'Boards and filters', 'Automated', '#58102', 'Passed', '', 'run #412, Fri 9 Oct'],
+      ['UPG-09', 'Upgrade keeps custom fields of 16.4', 'Upgrade from 16.4', 'Automated', 'Release 16.5', 'Not run', '', 'planned Wed 14 Oct']
+    ].map(([id, title, suite, how, wp, result, bug, when]) => ({ id, title, suite, how, wp, wpHref: wp === '#58412' ? 'OpWorkPackageSplit.dc.html' : '#', result, bug, when, resStyle: chip(RES[result][0], RES[result][1]) }));
+    const caseCols = ['ID', 'Test case', 'How', 'Proves', 'Last result', 'Bug', 'When'];
+    // [run, name, plan, kind, who, environment, result, when]
+    const runs = [
+      [61, 'Single sign-on, manual', 'TP-1 16.5 acceptance', 'Manual', 'Priya Raman', 'Test, 16.5.0-rc1', '12 passed, 2 failed, 3 blocked', 'today 09:20'],
+      [60, 'Release pipeline tests', 'TP-1 16.5 acceptance', 'From pipeline', 'Run #412', 'Test, 16.5.0-rc1', '63 passed', 'Fri 9 Oct 16:35'],
+      [59, 'Gantt export, manual', 'TP-1 16.5 acceptance', 'Manual', 'Olivia Brandt', 'Test, 16.5.0-rc1', '9 passed, 1 failed, 1 blocked', 'yesterday'],
+      [58, 'Lyon users, week 1', 'TP-2 Lyon phase 2 acceptance', 'Manual', 'Henrik Vogel', 'Acceptance: Lyon', '34 passed, 2 blocked', 'Fri 9 Oct'],
+      [57, 'Regression 16.4.2', 'TP-3 16.4.2 regression', 'From pipeline', 'Run #401', 'Test, 16.4.2', '212 passed', 'Fri 2 Oct']
+    ].map(([n, name, plan, kind, who, env, result, when]) => ({
+      n, id: 'TR-' + n, name, plan, kind, who, env, result, when, initials: who.startsWith('Run') ? 'FA' : who.split(' ').map((w) => w[0]).join(''),
+      avatarStyle: 'flex: none; width: 24px; height: 24px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; ' + (who.startsWith('Run') ? 'background: #fbeee6; color: #c2410c' : 'background: #eaf0f7; color: #234a78'),
+      kindStyle: kind === 'Manual' ? chip('#eaf0f7', '#234a78') : chip('#fbeee6', '#c2410c'), resInk: /failed/.test(result) ? '#a30000' : /blocked/.test(result) ? '#7a4f00' : '#1e6b2a'
+    }));
+    const runCols = ['ID', 'Run', 'Kind', 'By', 'Environment', 'Result', 'When'];
+    const tile = (label, value, sub, ink) => ({ label, value, sub, valueStyle: 'font-size: 26px; font-weight: 700; line-height: 1.2; color: ' + ink });
+    const tiles = [
+      tile('Plan 16.5 acceptance', '83 %', '86 of 104 cases passed', '#7a4f00'),
+      tile('Failed', '3', '3 bugs open, 2 block the go or no-go', '#a30000'),
+      tile('Not run', '11', 'sign-off due Fri 16 Oct', '#1b1c1d'),
+      tile('Automated', '63 %', 'of the cases run in the pipeline', '#1b1c1d')
+    ];
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      tiles, plans, planCols, planCount: plansRaw.filter((p) => !p[0]).length, cases, caseCols, caseTotal: 104, runs, runCols, runCount: runs.length,
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

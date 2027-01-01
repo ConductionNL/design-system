@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: board of a project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-pb-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start;min-width:1040px}
+#op-pb-board{overflow-x:auto}
+.op-pb-col{background:#eceef1;border-radius:var(--sc-radius-lg, 10px);padding:8px;display:flex;flex-direction:column;gap:8px;min-height:420px}
+.op-pb-cols[data-op-lane=""] .op-pb-col{min-height:420px}
+.op-pb-head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px;font-size:14px;font-weight:700}
+.op-pb-count{min-width:22px;padding:0 7px;border-radius:10px;background:#ffffff;font-size:12px;text-align:center}
+.op-pb-list{display:flex;flex-direction:column;gap:8px;min-height:60px}
+.op-pb-card{display:flex;flex-direction:column;gap:4px;padding:9px 10px;border-radius:8px;background:#ffffff;border:1px solid #e4e6ea;text-decoration:none;color:#1b1c1d;box-shadow:inset 3px 0 0 var(--tc, #828a95)}
+.op-pb-card:hover{border-color:#b3b8bf}
+.op-pb-card:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-pb-filter{height:32px;padding:0 12px;border:1px solid #d6d9de;border-radius:16px;background:#ffffff;font:600 13px 'Fira Sans',sans-serif;color:#3d4047;cursor:pointer}
+.op-pb-filter[aria-pressed="true"]{background:#234a78;border-color:#234a78;color:#ffffff}
+</style>
+<script>
+/* The board of a project (9 November 2026, ADR 0039): every project has one (?p=41). Its work items, and for a
+   portfolio, program or train also those of the projects under it, in the columns New, In development, In review,
+   On hold and Done. Drag a card to change its status: the store (op-twin.js) keeps it, so the work item, the other
+   boards and the lists show the new status too. */
+(function () {
+  var TYPE = { Goal: '#6b3fa0', 'Key result': '#8a63c4', Request: '#7a6a58', Epic: '#005b77', Capability: '#2b4c7e', Feature: '#538b28', 'User story': '#1a67a3', Milestone: '#2f9e44',
+    Deliverable: '#c98a12', Bug: '#ab0000', Task: '#08a5df', Impediment: '#d9480f', 'Retro action': '#4a3f8f', Risk: '#b5700b', Issue: '#cc0000', Decision: '#3d4047',
+    'Change request': '#6b5fc7', 'Service request': '#0082c9', Mandate: '#7a4f00', Enabler: '#5e6168' };
+  function el(tag, attrs, kids) { var e = document.createElement(tag); for (var k in attrs || {}) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'style') e.style.cssText = attrs[k]; else e.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
+  var deepKinds = /Portfolio|Program|train/;
+  var KEYF = 'op-pb-' + location.pathname + location.search;
+  var st = (function () { try { return JSON.parse(localStorage.getItem(KEYF)) || {}; } catch (e) { return {}; } })();
+  st.f = st.f || {}; st.q = st.q || ''; st.lanes = st.lanes || 'none';
+  function keep() { try { localStorage.setItem(KEYF, JSON.stringify(st)); } catch (e) {} }
+  var FACETS = [['Type', function (it) { return it.type; }], ['Project', function (it) { return (OPT.project(it.project) || {}).name || ''; }], ['Assignee', function (it) { return it.assignee || 'Nobody'; }]];
+  var LANES = { none: null, project: FACETS[1][1], type: FACETS[0][1], assignee: FACETS[2][1], parent: function (it) { var q = it.parent && OPT.item(it.parent); return q ? it.parent + ' ' + q.title : 'No parent'; } };
+  function matches(it) {
+    var q = st.q.trim().toLowerCase();
+    if (q && (it.key + ' ' + it.title + ' ' + (it.assignee || '')).toLowerCase().indexOf(q) === -1) return false;
+    return FACETS.every(function (f) { var on = st.f[f[0]]; return !on || !on.length || on.indexOf(f[1](it)) !== -1; });
+  }
+  function toolbar(items) {
+    var bar = document.getElementById('op-pb-types'); if (bar.__built) { bar.__count(); return; }
+    bar.__built = true; bar.innerHTML = ''; bar.setAttribute('role', 'search'); bar.removeAttribute('aria-label');
+    bar.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:relative';
+    var wrap = el('div', { style: 'position:relative;flex:0 1 360px;min-width:220px' });
+    var input = el('input', { type: 'search', placeholder: 'Search this board', 'aria-label': 'Search this board', style: "width:100%;height:40px;box-sizing:border-box;padding:0 12px 0 36px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);background:#ffffff;font:400 14px 'Fira Sans',sans-serif" });
+    input.value = st.q;
+    wrap.appendChild(el('span', { 'aria-hidden': 'true', style: 'position:absolute;left:12px;top:11px;width:14px;height:14px;border:2px solid #5e6168;border-radius:50%;box-sizing:border-box' }));
+    wrap.appendChild(input);
+    input.addEventListener('input', function () { st.q = input.value; keep(); render(); });
+    var fbtn = el('button', { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', style: "display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);background:#ffffff;font:600 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer" });
+    var pop = el('div', { role: 'dialog', 'aria-label': 'Filter the board', style: 'display:none;position:absolute;top:46px;left:0;z-index:40;width:min(720px,90vw);padding:16px;background:#ffffff;border:1px solid #d6d9de;border-radius:10px;box-shadow:0 16px 40px rgba(27,28,29,.2)' });
+    bar.__count = function () {
+      var n = FACETS.reduce(function (s, f) { return s + ((st.f[f[0]] || []).length); }, 0);
+      fbtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filter' + (n ? ' <span style="min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#234a78;color:#ffffff;font-size:12px;display:inline-flex;align-items:center;justify-content:center">' + n + '</span>' : '');
+    };
+    function fillPop() {
+      pop.innerHTML = '';
+      var grid = el('div', { style: 'display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px' });
+      FACETS.forEach(function (f) {
+        var vals = []; items.forEach(function (it) { var v = f[1](it); if (vals.indexOf(v) === -1) vals.push(v); }); vals.sort();
+        var col = el('fieldset', { style: 'margin:0;padding:0;border:0;min-width:0;max-height:280px;overflow:auto' }, [el('legend', { style: 'font-size:13px;font-weight:700;margin-bottom:6px', text: f[0] })]);
+        vals.forEach(function (v) {
+          var on = (st.f[f[0]] || []).indexOf(v) !== -1;
+          var cb = el('input', { type: 'checkbox' }); cb.checked = on;
+          cb.addEventListener('change', function () { var a = st.f[f[0]] = st.f[f[0]] || []; var i = a.indexOf(v); if (cb.checked && i === -1) a.push(v); if (!cb.checked && i !== -1) a.splice(i, 1); keep(); render(); });
+          col.appendChild(el('label', { style: 'display:flex;align-items:center;gap:8px;padding:3px 0;font-size:14px;cursor:pointer' }, [cb, el('span', { text: v + ' (' + items.filter(function (it) { return f[1](it) === v; }).length + ')' })]));
+        });
+        grid.appendChild(col);
+      });
+      var clear = el('button', { type: 'button', style: "margin-top:12px;height:32px;padding:0 12px;border:1px solid #828a95;border-radius:8px;background:#ffffff;font:600 13px 'Fira Sans',sans-serif;cursor:pointer", text: 'Clear filters' });
+      clear.addEventListener('click', function () { st.f = {}; keep(); fillPop(); render(); });
+      pop.appendChild(grid); pop.appendChild(clear);
+    }
+    fbtn.addEventListener('click', function () { var open = pop.style.display === 'none'; if (open) fillPop(); pop.style.display = open ? 'block' : 'none'; fbtn.setAttribute('aria-expanded', String(open)); });
+    document.addEventListener('click', function (e) { if (pop.style.display !== 'none' && !pop.contains(e.target) && !fbtn.contains(e.target)) { pop.style.display = 'none'; fbtn.setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop.style.display !== 'none') { pop.style.display = 'none'; fbtn.setAttribute('aria-expanded', 'false'); fbtn.focus(); } });
+    var lanes = el('select', { 'aria-label': 'Swimlanes', style: "height:40px;border:1px solid #828a95;border-radius:var(--sc-radius, 8px);padding:0 10px;font:400 14px 'Fira Sans',sans-serif;background:#ffffff" });
+    [['none', 'No swimlanes'], ['project', 'Swimlanes: project'], ['type', 'Swimlanes: type'], ['assignee', 'Swimlanes: assignee'], ['parent', 'Swimlanes: parent']].forEach(function (o) { var e2 = el('option', { value: o[0], text: o[1] }); if (o[0] === st.lanes) e2.selected = true; lanes.appendChild(e2); });
+    lanes.addEventListener('change', function () { st.lanes = lanes.value; keep(); render(); });
+    var shown = el('span', { id: 'op-pb-shown', style: 'font-size:13px;color:#5e6168' });
+    bar.appendChild(wrap); bar.appendChild(fbtn); bar.appendChild(lanes); bar.appendChild(el('span', { style: 'flex:1' })); bar.appendChild(shown); bar.appendChild(pop);
+    bar.__count();
+  }
+  function render() {
+    var id = new URLSearchParams(location.search).get('p') || '41';
+    var p = OPT.project(id);
+    var root = document.getElementById('op-pb-board'); if (!root || !p) return;
+    document.title = 'Board · ' + p.name + ' · OpenProject';
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch strong'), function (s) { s.textContent = p.name; });
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch span span:first-child'), function (s) { if (!s.querySelector('*')) s.textContent = p.kind; });
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-proj-switch > span:first-child'), function (s) { s.textContent = p.name.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(); });
+    Array.prototype.forEach.call(document.querySelectorAll('nav[aria-label="Project menu"] .op-nav-li'), function (li) {
+      var a = li.querySelector('a'); if (!a) return;
+      var l = li.getAttribute('data-label');
+      if (l === 'Overview') a.href = OPT.projectHref(p.id);
+      if (l === 'Work items') a.href = OPT.page('PfProject', 'p=' + p.id) + '#work-items';
+      if (l === 'Boards') a.href = OPT.boardHref(p.id);
+    });
+    if (OPT.navFor) OPT.navFor(p.id);
+    document.getElementById('op-pb-name').textContent = 'Board';
+    document.getElementById('op-pb-sub').textContent = 'The work items of ' + p.name + (deepKinds.test(p.kind) ? ' and the projects under it' : '') + ' by status. Drag a card to change its status; search, filter and swimlanes narrow the board.';
+    var all = OPT.itemsOf(p.id, deepKinds.test(p.kind));
+    toolbar(all);
+    var items = all.filter(matches);
+    document.getElementById('op-pb-shown').textContent = items.length === all.length ? all.length + ' work items' : items.length + ' of ' + all.length + ' work items';
+    var laneOf = LANES[st.lanes], lanes = [];
+    if (laneOf) items.forEach(function (it) { var v = laneOf(it); if (lanes.indexOf(v) === -1) lanes.push(v); }); else lanes = [null];
+    lanes.sort();
+    root.innerHTML = '';
+    root.style.display = 'flex'; root.style.flexDirection = 'column'; root.style.gap = '10px'; root.style.alignItems = 'stretch'; root.style.minWidth = '0';
+    var head = el('div', { class: 'op-pb-cols', style: 'min-height:0' });
+    OPT.COLUMNS.forEach(function (c) { head.appendChild(el('div', { class: 'op-pb-head', style: 'background:#eceef1;border-radius:8px;padding:8px 10px' }, [el('span', { text: c }), el('span', { class: 'op-pb-count', text: String(items.filter(function (it) { return it.column === c; }).length) })])); });
+    root.appendChild(head);
+    lanes.forEach(function (ln) {
+      var inLane = items.filter(function (it) { return !laneOf || laneOf(it) === ln; });
+      if (laneOf) {
+        var fold = el('button', { type: 'button', 'aria-expanded': 'true', style: "display:flex;align-items:center;gap:8px;padding:6px 4px;border:0;background:transparent;font:700 14px 'Fira Sans',sans-serif;color:#1b1c1d;cursor:pointer;text-align:left" }, [el('span', { 'aria-hidden': 'true', text: '▾' }), el('span', { text: ln }), el('span', { class: 'op-pb-count', style: 'background:#eceef1', text: String(inLane.length) })]);
+        root.appendChild(fold);
+      }
+      var row = el('div', { class: 'op-pb-cols', 'data-op-lane': ln || '' });
+      OPT.COLUMNS.forEach(function (c) {
+        var list = el('div', { class: 'op-pb-list', 'data-drop-list': '' });
+        inLane.filter(function (it) { return it.column === c; }).forEach(function (it) {
+          var q = OPT.project(it.project);
+          list.appendChild(el('a', { class: 'op-pb-card', href: OPT.itemHref(it.key), 'data-wi': it.key, 'data-lane': ln || '', 'data-no-link': '', style: '--tc:' + (TYPE[it.type] || '#828a95') }, [
+            el('span', { style: 'display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em' }, [el('span', { style: 'color:' + (TYPE[it.type] || '#3d4047'), text: it.type.toUpperCase() + ' ' + it.key }), el('span', { style: 'color:#5e6168;font-weight:400', text: it.due || '' })]),
+            el('strong', { style: 'font-size:14px;font-weight:600;line-height:1.3', text: it.title }),
+            el('span', { style: 'font-size:12px;color:#5e6168', text: [it.assignee, String(it.project) !== String(p.id) && q ? q.name : null].filter(Boolean).join(' · ') })]));
+        });
+        var col = el('section', { class: 'op-pb-col', 'data-drop-status': c, 'aria-label': c + (ln ? ', ' + ln : ''), style: laneOf ? 'min-height:70px' : '' }, [list]);
+        if (laneOf) col.setAttribute('data-drop-lane', ln);
+        row.appendChild(col);
+      });
+      root.appendChild(row);
+      if (laneOf) root.lastElementChild.previousElementSibling.addEventListener('click', function () { var open = row.style.display !== 'none'; row.style.display = open ? 'none' : 'grid'; this.setAttribute('aria-expanded', String(!open)); this.firstChild.textContent = open ? '▸' : '▾'; });
+    });
+    OPT.board(root);
+  }
+  function go() { if (!window.OPT) return setTimeout(go, 30); render(); OPT.on(function () { render(); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 14px; line-height: 21px; background: #f8fafc; display: flex; flex-direction: column; min-height: 900px">
+  <dc-import name="OpHeader" current="Boards" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" show="PI planner|Sprints" active="Boards" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,900px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; width: 100%">
+        <div style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <h1 id="op-pb-name" style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Board</h1>
+          <span id="op-pb-sub" style="font-size: 15px; line-height: 22px; color: #5e6168"></span>
+        </div>
+        <div id="op-pb-types" role="group" aria-label="Show one type" style="display: flex; flex-wrap: wrap; gap: 8px"></div>
+        <div id="op-pb-board" class="op-pb-cols"></div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Filled in the browser from the registry (op-registry.js) and the store (op-twin.js), for the project in the address.
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: packages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-pk-row:hover{background:#fafbfc}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 973px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <dc-import name="OpSort" hint-size="0,0"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Delivery" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Delivery</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <a href="#" target="_blank" rel="noopener" aria-label="Open the registry in Forgejo, opens in a new tab" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Open registry</a>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -5px; font-size: 15px; line-height: 22px; color: #5e6168"><span>What the pipelines publish to the Forgejo package and container registry: each version with the run that built it, the release it belongs to, where it runs, and what is inside it.</span></div>
+        </section>
+
+        <dc-import name="PfDeliveryTabs" current="Packages" hint-size="100%,46px" style="display: block; margin-top: -12px"></dc-import>
+
+        <section aria-label="Packages" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+          <sc-for list="{{ packages }}" as="p" hint-placeholder-count="3">
+            <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 14px 18px; display: flex; flex-direction: column; gap: 6px">
+              <span style="display: flex; align-items: center; gap: 10px"><span style="flex: none; width: 34px; height: 34px; border-radius: var(--sc-radius, 8px); background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.3 7 12 12l8.7-5M12 22V12"></path></svg></span><span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0"><strong style="font: 700 14px ui-monospace, Consolas, monospace">{{ p.name }}</strong><span style="font-size: 12px; color: #5e6168">{{ p.kind }}</span></span></span>
+              <span style="display: flex; align-items: baseline; gap: 8px"><code style="font: 700 17px ui-monospace, Consolas, monospace">{{ p.latest }}</code><span style="font-size: 13px; color: #5e6168">latest · {{ p.count }} versions</span></span>
+              <span style="font-size: 13px; color: #3d4047; padding-top: 6px; border-top: 1px solid #eef0f3"><code style="font: 12px ui-monospace, Consolas, monospace">{{ p.pull }}</code></span>
+            </div>
+          </sc-for>
+        </section>
+
+        <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+        <div class="op-seg" style="align-self: flex-start; display: inline-flex; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eef0f3">
+          <div role="tablist" data-reorder="packages" aria-label="Package views" style="display: flex; gap: 2px; min-width: max-content">
+            <button type="button" role="tab" class="op-tab" id="tab-versions" aria-selected="true" aria-controls="panel-versions" style="{{ tabBtn }}">Versions<span style="{{ pill }}">{{ versionCount }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-bom" aria-selected="false" aria-controls="panel-bom" style="{{ tabBtn }}">Inside 16.5.0-rc1<span style="{{ pillWarn }}">1 alert</span></button>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-versions" data-panel="versions" aria-labelledby="tab-versions" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc"><sc-for list="{{ verCols }}" as="c" hint-placeholder-count="7"><th scope="col" style="padding: 10px 14px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{ versions }}" as="v" hint-placeholder-count="7">
+                  <tr class="op-pk-row" style="border-top: 1px solid #eef0f3">
+                    <td data-sort="{{ v.n }}" style="padding: 12px 14px; white-space: nowrap; font-weight: 600; color: var(--sc-link, #3669a5)">{{ v.id }}</td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><code style="font: 700 13px ui-monospace, Consolas, monospace">{{ v.version }}</code><span style="font-size: 12px; color: #5e6168">{{ v.pkg }}</span></span></td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><a href="PfPipelines.dc.html" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ v.run }}</a><code style="font: 12px ui-monospace, Consolas, monospace; color: #5e6168">{{ v.commit }}</code></span></td>
+                    <td style="padding: 12px 14px; white-space: nowrap"><a href="PfDelivery.dc.html" style="color: #1b1c1d; text-decoration: none">{{ v.release }}</a></td>
+                    <td style="padding: 12px 14px"><span style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{ v.envs }}" as="e" hint-placeholder-count="2"><span style="{{ e.style }}">{{ e.name }}</span></sc-for><span style="{{ v.noneStyle }}">Not deployed</span></span></td>
+                    <td data-sort="{{ v.alertsN }}" style="padding: 12px 14px; white-space: nowrap; font-weight: 600; color: {{ v.alertInk }}">{{ v.alerts }}</td>
+                    <td style="padding: 12px 14px; white-space: nowrap; color: #5e6168">{{ v.when }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">Release candidates are kept for 90 days, released versions for good. A version that runs somewhere is never cleaned up.</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-bom" data-panel="bom" aria-labelledby="tab-bom" style="display: none; flex-direction: column; gap: 14px">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start">
+            <section aria-labelledby="h-lic" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 10px">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 id="h-lic" style="margin: 0; font-size: 16px; font-weight: 700">Licences</h2><span style="font-size: 13px; color: #5e6168">{{ compCount }} components, software bill of materials (CycloneDX)</span></div>
+              <sc-for list="{{ licences }}" as="l" hint-placeholder-count="5">
+                <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 48px; align-items: center; gap: 10px; font-size: 14px"><span>{{ l.name }}</span><span style="height: 10px; border-radius: 5px; background: #eef0f3; overflow: hidden"><span style="{{ l.bar }}"></span></span><span style="text-align: right; font-weight: 600">{{ l.share }}</span></div>
+              </sc-for>
+              <span style="font-size: 13px; color: #1e6b2a; font-weight: 600">All licences are on the approved list for the Land Schleswig-Holstein.</span>
+            </section>
+            <section aria-labelledby="h-vuln" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+              <div style="padding: 16px 20px 8px"><h2 id="h-vuln" style="margin: 0; font-size: 16px; font-weight: 700">Security findings</h2></div>
+              <sc-for list="{{ findings }}" as="f" hint-placeholder-count="3">
+                <div style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 10px; padding: 10px 20px; border-top: 1px solid #eef0f3; font-size: 14px">
+                  <span style="{{ f.sevStyle }}">{{ f.sev }}</span>
+                  <span style="display: flex; flex-direction: column; gap: 2px; line-height: 1.3"><span style="font-weight: 600">{{ f.what }}</span><span style="font-size: 12px; color: #5e6168">{{ f.note }}</span></span>
+                </div>
+              </sc-for>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":973}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Packages, under Delivery in the project menu: what the release workflow publishes to the Forgejo registry, with
+    // provenance (run and commit), the release it belongs to and where it is deployed; and what is inside the current
+    // release candidate (licences and security findings from the nightly scan).
+    const chip = (bg, ink) => 'display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + bg + '; color: ' + ink;
+    const packages = [
+      ['openproject-core', 'Container image', '16.5.0-rc1', 14, 'docker pull code.schleswig-holstein.de/northwind/openproject-core:16.5.0-rc1'],
+      ['openproject-helm', 'Helm chart', '16.5.0-rc1', 9, 'helm install op oci://code.schleswig-holstein.de/northwind/openproject-helm'],
+      ['lyon-config', 'Generic package', 'lyon-2.0-rc1', 4, 'Settings and realm for Ville de Lyon']
+    ].map(([name, kind, latest, count, pull]) => ({ name, kind, latest, count, pull }));
+    const ENV = { Test: ['#fff4de', '#7a4f00'], Acceptance: ['#eaf0f7', '#234a78'], Production: ['#e7f3ea', '#1e6b2a'], 'Acceptance: Lyon': ['#eaf0f7', '#234a78'] };
+    // [version, package, run, commit, release, environments, alerts, when]
+    const versions = [
+      ['16.5.0-rc1', 'openproject-core', 'Run #412', '0c7a3d9 on release-16.5', 'Release 16.5', ['Test'], 1, 'Fri 9 Oct'],
+      ['16.5.0-rc1', 'openproject-helm', 'Run #412', '0c7a3d9 on release-16.5', 'Release 16.5', ['Test'], 0, 'Fri 9 Oct'],
+      ['lyon-2.0-rc1', 'lyon-config', 'Run #398', 'e2f6d58 on lyon-phase-2', 'Phase 2 go-live', ['Acceptance: Lyon'], 0, 'Thu 8 Oct'],
+      ['16.4.2', 'openproject-core', 'Run #401', '9a11f02 on release-16.4', '16.4.2', ['Acceptance', 'Production'], 0, 'Fri 2 Oct'],
+      ['16.4.2', 'openproject-helm', 'Run #401', '9a11f02 on release-16.4', '16.4.2', ['Acceptance', 'Production'], 0, 'Fri 2 Oct'],
+      ['16.4.1', 'openproject-core', 'Run #388', '4be2c71 on release-16.4', '16.4.1', [], 0, 'Tue 15 Sep'],
+      ['lyon-1.0', 'lyon-config', 'Run #352', 'c09d4a2 on main', 'Phase 1 go-live', ['Production'], 0, 'Mon 7 Sep']
+    ].map(([version, pkg, run, commit, release, envs, alerts, when], i) => ({
+      n: i + 1, id: 'PV-' + (130 - i), version, pkg, run, commit, release, when, alertsN: alerts,
+      alerts: alerts ? alerts + ' high' : 'None', alertInk: alerts ? '#a30000' : '#1e6b2a',
+      envs: envs.map((name) => ({ name, style: chip(ENV[name][0], ENV[name][1]) })), noneStyle: envs.length ? 'display: none' : chip('#f0f1f3', '#5e6168')
+    }));
+    const verCols = ['ID', 'Version', 'Built by', 'Release', 'Runs on', 'Alerts', 'Published'];
+    const licences = [['MIT', 58, '#3669a5'], ['Apache-2.0', 24, '#1d8a99'], ['BSD', 10, '#538b28'], ['LGPL', 5, '#c98a12'], ['Other, approved', 3, '#828a95']]
+      .map(([name, share, c]) => ({ name, share: share + ' %', bar: 'display: block; height: 100%; width: ' + share + '%; background: ' + c }));
+    const SEV = { High: ['#fcedec', '#a30000'], Medium: ['#fff4de', '#7a4f00'], Fixed: ['#e7f3ea', '#1e6b2a'] };
+    const findings = [
+      ['High', 'Image library in the PDF export, heap overflow on crafted files', 'Bug #58460 opened by the nightly scan; fix is an update in 16.5.0-rc2'],
+      ['Medium', 'Outdated base image layer', 'Rebuilt on the next release candidate'],
+      ['Fixed', 'Token logged in debug mode', 'Fixed in 16.4.2, bug #57811']
+    ].map(([sev, what, note]) => ({ sev, what, note, sevStyle: chip(SEV[sev][0], SEV[sev][1]) + '; justify-self: start; align-self: start' }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      packages, versions, verCols, versionCount: versions.length, licences, findings, compCount: '412',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      pillWarn: 'margin-left: 8px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #fcedec; color: #a30000; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

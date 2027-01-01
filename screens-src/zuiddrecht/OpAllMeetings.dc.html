@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: all meetings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-meet-chip:hover{filter:brightness(0.96)}
+.op-meet-row:hover{background:#fafbfc}
+.op-cal-proj-btn:hover,.op-cal-proj-btn[aria-expanded="true"]{background:#f5f6f8!important}
+.op-cal-proj-item:hover{background:#f5f6f8}
+</style>
+<script>
+/* Calendar projects: the Projects button opens a picker with a search and a checkbox per project. A project you
+   switch off hides its meetings on the calendar; the button says how many projects show. Escape or a click outside
+   closes the picker. */
+(function () {
+  function start() {
+    function pop() { return document.getElementById('op-cal-proj'); }
+    function btn() { return document.querySelector('.op-cal-proj-btn'); }
+    function show(on) { if (!pop()) return; pop().style.display = on ? 'block' : 'none'; btn().setAttribute('aria-expanded', on ? 'true' : 'false'); if (on) document.getElementById('op-cal-proj-search').focus(); }
+    function apply() {
+      var boxes = Array.prototype.slice.call(pop().querySelectorAll('input[type="checkbox"]'));
+      var on = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+      Array.prototype.forEach.call(document.querySelectorAll('.op-meet-chip'), function (c) { c.style.display = on.indexOf(c.dataset.proj) !== -1 ? 'flex' : 'none'; });
+      document.querySelector('.op-cal-proj-label').textContent = on.length === boxes.length ? 'Projects: all ' + boxes.length : on.length ? 'Projects: ' + on.length + ' of ' + boxes.length : 'Projects: none';
+    }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('.op-cal-proj-btn')) { show(pop().style.display === 'none'); return; }
+      var all = e.target.closest('.op-cal-proj-all'), none = e.target.closest('.op-cal-proj-none');
+      if (all || none) { Array.prototype.forEach.call(pop().querySelectorAll('input[type="checkbox"]'), function (b) { b.checked = !!all; }); apply(); return; }
+      if (pop() && pop().style.display !== 'none' && !e.target.closest('#op-cal-proj')) show(false);
+    });
+    document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('#op-cal-proj')) apply(); });
+    document.addEventListener('input', function (e) {
+      if (e.target.id !== 'op-cal-proj-search') return;
+      var q = e.target.value.trim().toLowerCase(), n = 0;
+      Array.prototype.forEach.call(pop().querySelectorAll('.op-cal-proj-item'), function (it) { var on = !q || it.dataset.name.toLowerCase().indexOf(q) !== -1; it.style.display = on ? 'flex' : 'none'; if (on) n++; });
+      pop().querySelector('.op-cal-proj-none-found').style.display = n ? 'none' : 'block';
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pop() && pop().style.display !== 'none') { show(false); btn().focus(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1045px">
+  <dc-import name="OpHeader" current="Meetings" hint-size="100%,68px"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Meetings</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <dc-import name="OpFilter" facets="Project=Northwind rollout Lyon,OpenProject core,Netzausbau Nord,Website relaunch Kiel,Project lead training Kassel|Where=Video call,Room,On site" hint-size="96px,40px"></dc-import>
+          <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM16 2v4M8 2v4M3 10h18"></path></svg>Subscribe in Nextcloud Calendar</button>
+          <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z"></path></svg>New meeting</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #5e6168"><span>The meetings of all your projects, with their agenda and minutes. Drag a tab to put it where you want it.</span></div>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ insights }}" as="t" hint-placeholder-count="3">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+    <div style="overflow-x: auto; overflow-y: hidden; border-bottom: 1px solid #d6d9de">
+      <div role="tablist" aria-label="Meetings views" data-reorder="op-meetings" title="Drag a tab to change the order" style="display: flex; gap: 2px; min-width: max-content">
+        <button type="button" role="tab" class="op-tab" id="tab-upcoming" aria-selected="true" aria-controls="panel-upcoming" style="{{ tabBtn }}">Upcoming<span style="{{ pill }}">{{ upcomingCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-past" aria-selected="false" aria-controls="panel-past" style="{{ tabBtn }}">Past<span style="{{ pill }}">{{ pastCount }}</span></button>
+        <button type="button" role="tab" class="op-tab" id="tab-calendar" aria-selected="false" aria-controls="panel-calendar" style="{{ tabBtn }}">Calendar</button>
+      </div>
+    </div>
+
+    <div role="tabpanel" id="panel-calendar" data-panel="calendar" aria-labelledby="tab-calendar" style="display: none; flex-direction: column; gap: 12px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
+        <span style="display: inline-flex; gap: 4px">
+          <button type="button" aria-label="Previous month" style="{{ iconBtn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+          <button type="button" aria-label="Next month" style="{{ iconBtn }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></button>
+        </span>
+        <h2 style="margin: 0; font-size: 18px; font-weight: 700">October 2026</h2>
+        <button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d">Today</button>
+        <span style="flex: 1"></span>
+        <span style="position: relative; display: inline-flex">
+          <button type="button" class="op-cal-proj-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="op-cal-proj" style="display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 14px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer"><span style="display: inline-flex">
+            <sc-for list="{{ legend }}" as="l" hint-placeholder-count="6"><span style="width: 8px; height: 8px; margin-left: -2px; border-radius: 4px; background: {{ l.color }}; box-shadow: 0 0 0 1px #ffffff"></span></sc-for>
+          </span><span class="op-cal-proj-label">Projects: all {{ projectCount }}</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
+          <div id="op-cal-proj" role="dialog" aria-label="Projects on the calendar" style="display: none; position: absolute; top: 42px; right: 0; z-index: 40; width: 300px; padding: 8px; background: #ffffff; border: 1px solid #d6d9de; border-radius: var(--sc-radius-lg, 10px); box-shadow: 0 12px 32px rgba(27,28,29,0.18)">
+            <div style="position: relative; margin-bottom: 6px">
+              <label for="op-cal-proj-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search projects</label>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px"><path d="M21 21l-4.35-4.35M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14"></path></svg>
+              <input id="op-cal-proj-search" type="search" placeholder="Search projects" autocomplete="off" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 10px 0 34px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 2px 6px 6px; font-size: 13px">
+              <button type="button" class="op-cal-proj-all" style="border: 0; background: transparent; padding: 0; font: 600 13px 'Fira Sans', sans-serif; color: var(--sc-link, #3669a5); cursor: pointer">Select all</button>
+              <button type="button" class="op-cal-proj-none" style="border: 0; background: transparent; padding: 0; font: 600 13px 'Fira Sans', sans-serif; color: var(--sc-link, #3669a5); cursor: pointer">Clear</button>
+            </div>
+            <div class="op-cal-proj-list" style="display: flex; flex-direction: column; max-height: 260px; overflow-y: auto">
+              <sc-for list="{{ legend }}" as="l" hint-placeholder-count="6">
+                <label class="op-cal-proj-item" data-name="{{ l.name }}" style="display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 6px; border-radius: var(--sc-radius, 6px); font-size: 14px; cursor: pointer"><input type="checkbox" checked value="{{ l.key }}" style="width: 18px; height: 18px; margin: 0; accent-color: #234a78"><span style="flex: none; width: 10px; height: 10px; border-radius: 2px; background: {{ l.color }}"></span><span style="flex: 1 1 auto; min-width: 0">{{ l.name }}</span><span style="font-size: 12px; color: #5e6168">{{ l.count }}</span></label>
+              </sc-for>
+              <p class="op-cal-proj-none-found" style="display: none; margin: 0; padding: 8px 6px; font-size: 13px; color: #5e6168">No project matches.</p>
+            </div>
+          </div>
+        </span>
+      </div>
+      <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: #fafbfc; border-bottom: 1px solid #eef0f3">
+          <sc-for list="{{ dows }}" as="d" hint-placeholder-count="7"><div style="padding: 8px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #5e6168">{{ d.name }}</div></sc-for>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+          <sc-for list="{{ cells }}" as="c" hint-placeholder-count="35">
+            <div style="min-height: 118px; padding: 6px; border-top: {{ c.top }}; border-left: {{ c.left }}; background: {{ c.bg }}; display: flex; flex-direction: column; gap: 3px; min-width: 0">
+              <span style="align-self: flex-start; min-width: 24px; height: 24px; padding: 0 4px; box-sizing: border-box; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: {{ c.numWeight }}; background: {{ c.numBg }}; color: {{ c.numInk }}">{{ c.n }}</span>
+              <sc-for list="{{ c.meetings }}" as="m" hint-placeholder-count="2">
+                <a href="{{ m.href }}" class="op-meet-chip" data-proj="{{ m.key }}" title="{{ m.title }}, {{ m.time }}, {{ m.project }}" style="display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 6px; border-radius: 4px; background: {{ m.tint }}; border-left: 3px solid {{ m.color }}; font-size: 12px; line-height: 16px; color: #1b1c1d; text-decoration: none"><span style="flex: none; font-weight: 700; color: #3d4047">{{ m.time }}</span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ m.title }}</span></a>
+              </sc-for>
+              <sc-if value="{{ c.more }}" hint-placeholder-val="{{ false }}"><span style="padding: 0 6px; font-size: 12px; font-weight: 600; color: #5e6168">{{ c.more }}</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <span style="font-size: 13px; color: #5e6168">The daily stand-up of Northwind rollout Lyon, 10:00 on weekdays, is left out of the calendar to keep it readable.</span>
+    </div>
+
+    <div role="tabpanel" id="panel-upcoming" data-panel="upcoming" aria-labelledby="tab-upcoming" style="display: flex; flex-direction: column; gap: 14px">
+      <sc-for list="{{ upcoming }}" as="d" hint-placeholder-count="4">
+        <section aria-label="{{ d.title }}" style="display: flex; flex-direction: column; gap: 8px">
+          <h2 style="margin: 0; padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ d.title }}</h2>
+          <ul style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <sc-for list="{{ d.items }}" as="m" hint-placeholder-count="2">
+              <li class="op-meet-row" style="display: grid; grid-template-columns: 110px minmax(0, 1fr) 220px 120px; align-items: center; gap: 14px; padding: 12px 16px; border-top: {{ m.line }}">
+                <span style="font-weight: 700">{{ m.range }}</span>
+                <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><a href="{{ m.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ m.title }}</a><span style="font-size: 13px; color: #5e6168">{{ m.agenda }}</span></span>
+                <span style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 2px; background: {{ m.color }}"></span>{{ m.project }}</span><span style="color: #5e6168">{{ m.where }} · {{ m.people }} people</span></span>
+                <span style="text-align: right"><button type="button" style="height: 32px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d; cursor: pointer">{{ m.action }}</button></span>
+              </li>
+            </sc-for>
+          </ul>
+        </section>
+      </sc-for>
+    </div>
+
+    <div role="tabpanel" id="panel-past" data-panel="past" aria-labelledby="tab-past" style="display: none; flex-direction: column; gap: 14px">
+      <ul style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <sc-for list="{{ past }}" as="m" hint-placeholder-count="5">
+          <li class="op-meet-row" style="display: grid; grid-template-columns: 130px minmax(0, 1fr) 220px 150px; align-items: center; gap: 14px; padding: 12px 16px; border-top: {{ m.line }}">
+            <span style="font-size: 14px; color: #3d4047">{{ m.when }}</span>
+            <span style="display: flex; flex-direction: column; min-width: 0; line-height: 1.3"><a href="{{ m.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ m.title }}</a><span style="font-size: 13px; color: #5e6168">{{ m.outcome }}</span></span>
+            <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px"><span style="width: 10px; height: 10px; border-radius: 2px; background: {{ m.color }}"></span>{{ m.project }}</span>
+            <span style="text-align: right"><sc-if value="{{ m.hasMinutes }}" hint-placeholder-val="{{ true }}"><a href="{{ m.minutes }}" title="Open the minutes in the wiki" style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 10px; background: {{ m.stateBg }}; color: {{ m.stateInk }}; font-size: 12px; font-weight: 700; text-decoration: none">{{ m.state }}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></a></sc-if><sc-if value="{{ m.noMinutes }}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; padding: 2px 10px; border-radius: 10px; background: {{ m.stateBg }}; color: {{ m.stateInk }}; font-size: 12px; font-weight: 700">{{ m.state }}</span></sc-if></span>
+          </li>
+        </sc-for>
+      </ul>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1045}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Meetings, from the global menu: the meetings of all your projects. Calendar shows October 2026 by month
+    // (weeks from Monday 28 September); today is Monday 12 October.
+    const P = {
+      NRL: ['Northwind rollout Lyon', '#3669a5', '#eaf0f7'],
+      OC: ['OpenProject core', '#8a8f98', '#f0f1f3'],
+      NN: ['Netzausbau Nord', '#1d8a99', '#e3f1f3'],
+      PLT: ['Project lead training Kassel', '#d9a12b', '#fbf3e3'],
+      WK: ['Website relaunch Kiel', '#8a63c4', '#f1ecf8'],
+      BF: ['Citizen portal Flensburg', '#3f9a6b', '#e7f3ea']
+    };
+    // [day of October (0 and below: September, 32 and up: November), start, end, title, project, where, people, agenda, page]
+    const M = [
+      [5, '13:00', '14:00', 'Kick-off Kiel relaunch', 'WK', 'Room 2.14', 7, '', ''],
+      [7, '11:00', '12:00', 'Release 16.5 scope draft', 'OC', 'Video call', 5, '', ''],
+      [8, '14:00', '15:00', 'Rollout review Lyon', 'NRL', 'Video call', 6, '', 'OpMeetings'],
+      [9, '15:00', '15:30', 'Sprint 3 review', 'BF', 'Video call', 6, '', ''],
+      [13, '11:00', '12:00', 'Demo Malmo Energi', 'NRL', 'Video call', 4, '4 agenda items · #58455', ''],
+      [14, '11:00', '12:30', 'Release 16.5 scope review', 'OC', 'Room 3.02', 8, '5 agenda items · #57990, #58231, #58390', ''],
+      [15, '14:00', '15:00', 'Rollout review Lyon, phase 2', 'NRL', 'Video call', 6, '6 agenda items · #58412 in review', 'OpMeetings'],
+      [16, '09:30', '10:30', 'Field survey debrief', 'NN', 'Site office Husum', 5, '3 agenda items · #61204', ''],
+      [20, '13:00', '15:00', 'Page templates workshop', 'WK', 'Room 2.14', 6, '2 agenda items · #72110', ''],
+      [22, '09:00', '17:00', 'Project lead training, day 1', 'PLT', 'Kassel', 12, 'Agenda in the wiki', ''],
+      [22, '16:00', '16:30', 'Release 16.5 go or no-go', 'OC', 'Video call', 6, '1 agenda item', ''],
+      [23, '15:00', '16:00', 'Sprint 4 review', 'BF', 'Video call', 6, '4 agenda items · #73012', ''],
+      [26, '14:00', '15:30', 'Steering committee Lyon', 'NRL', 'Lyon city hall', 9, '3 agenda items', ''],
+      [29, '10:00', '11:00', 'Go-live check, phase 2', 'NRL', 'Video call', 7, 'Checklist for 2 November', ''],
+      [30, '11:00', '12:00', 'Phase 1 report review', 'NN', 'Video call', 5, '#61210', '']
+    ].map(([d, start, end, title, k, where, people, agenda, pg]) => ({ d, start, end, title, where, people, agenda, key: k, project: P[k][0], color: P[k][1], tint: P[k][2], href: pg ? pg + '.dc.html' : '#' }));
+    const TODAY = 12;
+    // Month grid: 35 days from Monday 28 September to Sunday 1 November.
+    const cells = Array.from({ length: 35 }, (_, i) => {
+      const d = i - 2; // i 0 is Monday 28 September (day -2); 1 October is a Thursday
+      const inMonth = d >= 1 && d <= 31;
+      const n = d < 1 ? 30 + d : d > 31 ? d - 31 : d;
+      const weekend = i % 7 >= 5;
+      const list = M.filter((m) => m.d === d).map((m) => ({ ...m, time: m.start }));
+      return {
+        n, top: i >= 7 ? '1px solid #eef0f3' : '0', left: i % 7 ? '1px solid #eef0f3' : '0',
+        bg: !inMonth ? '#fafbfc' : weekend ? '#fcfcfd' : '#ffffff',
+        numBg: d === TODAY ? '#3669a5' : 'transparent', numInk: d === TODAY ? '#ffffff' : inMonth ? '#1b1c1d' : '#828a95', numWeight: d === TODAY ? 700 : 500,
+        meetings: list.slice(0, 3), more: list.length > 3 ? '+' + (list.length - 3) + ' more' : ''
+      };
+    });
+    const dows = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((name) => ({ name }));
+    // The project picker over the calendar: each project with its colour and how many meetings it has in October.
+    const legend = Object.keys(P).map((k) => ({ key: k, name: P[k][0], color: P[k][1], count: M.filter((m) => m.key === k && m.d >= 1 && m.d <= 31).length }));
+    const DAYNAME = { 13: 'Tomorrow, Tuesday 13 October', 14: 'Wednesday 14 October', 15: 'Thursday 15 October', 16: 'Friday 16 October', 20: 'Tuesday 20 October', 22: 'Thursday 22 October' };
+    const upcomingList = M.filter((m) => m.d > TODAY && DAYNAME[m.d]);
+    const upcoming = Object.keys(DAYNAME).map(Number).map((d) => ({
+      title: DAYNAME[d],
+      items: upcomingList.filter((m) => m.d === d).map((m, i) => ({ ...m, range: m.start + ' to ' + m.end, line: i ? '1px solid #eef0f3' : '0', action: m.where === 'Video call' ? 'Join' : 'Open', agenda: m.agenda || 'No agenda yet' }))
+    })).filter((g) => g.items.length);
+    const past = [
+      ['Fri 9 Oct', 'Sprint 3 review', 'BF', 'Login on mobile Safari moved to sprint 4', 'Minutes shared', '#e7f3ea', '#1e6b2a'],
+      ['Thu 8 Oct', 'Rollout review Lyon', 'NRL', 'Go-live stays on 2 November; kick-off moves to the afternoon', 'Minutes shared', '#e7f3ea', '#1e6b2a'],
+      ['Wed 7 Oct', 'Release 16.5 scope draft', 'OC', 'Scope drafted, review on 14 October', 'Minutes in draft', '#fff4de', '#7a4f00'],
+      ['Mon 5 Oct', 'Kick-off Kiel relaunch', 'WK', 'Team, goals and the first sprint agreed', 'Minutes shared', '#e7f3ea', '#1e6b2a'],
+      ['Fri 2 Oct', 'Cable data handover', 'NN', 'Cable layer files arrive by 9 October', 'No minutes', '#f0f1f3', '#3d4047']
+    ].map(([when, title, k, outcome, state, stateBg, stateInk], i) => {
+      // Minutes shared or in draft are a wiki page in the meeting's project (OpWikiMinutes); the title opens them too.
+      const minutes = { BF: 'OpWikiMinutesSr3.dc.html', NRL: 'OpWikiMinutes.dc.html', OC: 'OpWikiMinutesScope.dc.html', WK: 'OpWikiMinutesKiel.dc.html' }[k];
+      const has = state !== 'No minutes' && !!minutes;
+      return { when, title, outcome, state, stateBg, stateInk, project: P[k][0], color: P[k][1], hasMinutes: has, noMinutes: !has, minutes: minutes || '#',
+        href: has ? minutes : k === 'NRL' ? 'OpMeetings.dc.html' : '#', line: i ? '1px solid #eef0f3' : '0' };
+    });
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer; ";
+    // Insights, behind the sparkle next to the title: each tile is a fact from these meetings plus advice generated by AI.
+    const insights = [
+      { label: 'This week', value: '4 meetings', sub: 'Tuesday to Friday, in 3 projects', ink: '#1b1c1d', advice: 'The Lyon rollout review on Thursday is about #58412, which is still in review. Close the review on Wednesday, so the meeting can decide instead of discuss.', action: 'Open the rollout review', href: '#' },
+      { label: 'Release 16.5', value: '2 meetings', sub: 'scope review 14 Oct, go or no-go 22 Oct', ink: '#7a4f00', advice: 'Put the Gantt export bug #58231 on Wednesday’s agenda: it is due that day, and the go or no-go a week later depends on it.', action: 'Open the scope review', href: '#' },
+      { label: 'Past meetings', value: '5', sub: 'in the last two weeks', ink: '#1b1c1d', advice: 'Two of them have no minutes yet. Ask the hosts to add them, so decisions can be found from the work items they are about.', action: 'Show past meetings', href: '#' }
+    ];
+    return {
+      insights,
+      cells, dows, legend, projectCount: legend.length, upcoming, past, upcomingCount: upcomingList.length, pastCount: past.length,
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      iconBtn: 'display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--sc-radius, 8px); border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

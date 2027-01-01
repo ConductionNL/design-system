@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: code</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-code-row:hover{background:#fafbfc}
+.op-copy{cursor:pointer}
+.op-copy:hover{background:#f5f6f8!important}
+</style>
+<script>
+/* Code: Copy puts the clone address on the clipboard and says so for a moment. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.op-copy');
+      if (!b) return;
+      var input = document.getElementById(b.getAttribute('aria-controls'));
+      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); };
+      try { navigator.clipboard.writeText(input.value).then(done, done); } catch (err) { input.select(); done(); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 932px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Delivery" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,932px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+            <h1 style="flex: 1 1 320px; min-width: 0; margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Delivery</h1>
+            <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+              <a href="#" target="_blank" rel="noopener" aria-label="Open in Forgejo, opens in a new tab" style="{{ btnPrimary }}; text-decoration: none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>Open in Forgejo</a>
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: -7px; font-size: 15px; line-height: 22px; color: #5e6168"><span>The project's repository in Forgejo. A branch, commit or pull request that names a work item, like #58412, shows on that work item too.</span></div>
+        </section>
+
+        <dc-import name="PfDeliveryTabs" current="Code" hint-size="100%,46px" style="display: block; margin-top: -12px"></dc-import>
+
+        <section aria-label="Repository" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px">
+          <span style="display: flex; align-items: center; gap: 12px; min-width: 0">
+            <span style="flex: none; width: 40px; height: 40px; border-radius: var(--sc-radius, 8px); background: #fbeee6; color: #c2410c; display: inline-flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M18 9a9 9 0 0 1-9 9"></path></svg></span>
+            <span style="display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><strong style="font-size: 16px; font-weight: 700">northwind / rollout-lyon</strong><span style="font-size: 13px; color: #5e6168">Forgejo, default branch <strong style="font-weight: 600; color: #3d4047">main</strong>, last push today 09:58</span></span>
+          </span>
+          <span style="flex: 1 1 360px; min-width: 260px; display: flex; align-items: center; gap: 8px">
+            <label for="clone-url" style="flex: none; font-size: 13px; font-weight: 600; color: #3d4047">Clone</label>
+            <input id="clone-url" readonly value="https://code.schleswig-holstein.de/northwind/rollout-lyon.git" style="flex: 1 1 auto; min-width: 0; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #d6d9de; border-radius: var(--sc-radius, 8px); background: #fafbfc; font: 400 13px ui-monospace, Consolas, monospace; color: #1b1c1d">
+            <button type="button" class="op-copy" aria-controls="clone-url" style="flex: none; height: 36px; padding: 0 12px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 600 13px 'Fira Sans', sans-serif; color: #1b1c1d">Copy</button>
+          </span>
+        </section>
+
+        <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+        <div class="op-seg" style="align-self: flex-start; display: inline-flex; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eef0f3">
+          <div role="tablist" data-reorder="code" aria-label="Code views" style="display: flex; gap: 2px; min-width: max-content">
+            <button type="button" role="tab" class="op-tab" id="tab-prs" aria-selected="true" aria-controls="panel-prs" style="{{ tabBtn }}">Pull requests<span style="{{ pill }}">{{ prCount }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-branches" aria-selected="false" aria-controls="panel-branches" style="{{ tabBtn }}">Branches<span style="{{ pill }}">{{ branchCount }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-commits" aria-selected="false" aria-controls="panel-commits" style="{{ tabBtn }}">Commits<span style="{{ pill }}">{{ commitCount }}</span></button>
+            <button type="button" role="tab" class="op-tab" id="tab-checks" aria-selected="false" aria-controls="panel-checks" style="{{ tabBtn }}">Checks<span style="{{ pillWarn }}">1 failing</span></button>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-prs" data-panel="prs" aria-labelledby="tab-prs" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <sc-for list="{{ prs }}" as="p" hint-placeholder-count="5">
+              <div class="op-code-row" style="display: grid; grid-template-columns: 28px minmax(0, 1fr) 260px 130px 130px; align-items: center; gap: 14px; padding: 14px 16px; border-top: {{ p.line }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-label="{{ p.state }}" style="stroke: {{ p.stateInk }}"><path d="M18 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6 9v12M13 6h3a2 2 0 0 1 2 2v7"></path></svg>
+                <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><a href="#" target="_blank" rel="noopener" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ p.title }}</a><span style="font-size: 13px; color: #5e6168">!{{ p.num }}</span><span style="display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 10px; background: {{ p.stateBg }}; color: {{ p.stateInk }}; font-size: 12px; font-weight: 700">{{ p.state }}</span></span>
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><code style="padding: 0 6px; border-radius: 4px; background: #f0f1f3; color: #3d4047; font: 12px ui-monospace, Consolas, monospace">{{ p.branch }}</code>into<code style="padding: 0 6px; border-radius: 4px; background: #f0f1f3; color: #3d4047; font: 12px ui-monospace, Consolas, monospace">main</code><span>· {{ p.author }}, {{ p.updated }}</span></span>
+                </span>
+                <a href="{{ p.wpHref }}" style="display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 8px; border: 1px solid #e4e6ea; border-radius: var(--sc-radius, 8px); font-size: 13px; color: #1b1c1d; text-decoration: none"><span style="font-size: 11px; font-weight: 700; letter-spacing: 0.04em; color: {{ p.typeColor }}">{{ p.type }}</span><span style="font-weight: 600; color: var(--sc-link, #3669a5)">#{{ p.wp }}</span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.wpTitle }}</span></a>
+                <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{ p.checkInk }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ p.checkIcon }}"></path></svg>{{ p.checks }}</span>
+                <span style="font-size: 13px; color: #3d4047">{{ p.review }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-branches" data-panel="branches" aria-labelledby="tab-branches" style="display: none; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <table style="border-collapse: collapse; width: 100%; font-size: 15px; line-height: 20px">
+              <thead>
+                <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+                  <sc-for list="{{ branchCols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 12px 16px; font-weight: 600; white-space: nowrap; text-align: {{ c.align }}">{{ c.label }}</th></sc-for>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{ branches }}" as="b" hint-placeholder-count="6">
+                  <tr class="op-code-row" style="border-top: 1px solid #eef0f3">
+                    <td style="padding: 12px 16px"><span style="display: inline-flex; align-items: center; gap: 8px"><code style="padding: 1px 8px; border-radius: 4px; background: #f0f1f3; color: #1b1c1d; font: 13px ui-monospace, Consolas, monospace">{{ b.name }}</code><sc-if value="{{ b.isDefault }}" hint-placeholder-val="{{ false }}"><span style="padding: 1px 8px; border-radius: 10px; background: #eaf0f7; color: #234a78; font-size: 12px; font-weight: 700">default</span></sc-if></span></td>
+                    <td style="padding: 12px 16px; white-space: nowrap"><sc-if value="{{ b.wp }}" hint-placeholder-val="{{ true }}"><a href="{{ b.wpHref }}" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ b.wp }}</a> <span style="font-size: 14px; color: #3d4047">{{ b.wpTitle }}</span></sc-if></td>
+                    <td style="padding: 12px 16px; font-size: 14px; color: #3d4047">{{ b.last }}</td>
+                    <td style="padding: 12px 16px; white-space: nowrap; text-align: right; font-size: 13px"><span style="color: #1e6b2a; font-weight: 600">{{ b.ahead }}</span> <span style="color: #5e6168">/</span> <span style="color: {{ b.behindInk }}; font-weight: 600">{{ b.behind }}</span></td>
+                    <td style="padding: 12px 16px; white-space: nowrap"><span style="display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 10px; background: {{ b.prBg }}; color: {{ b.prInk }}; font-size: 12px; font-weight: 700">{{ b.pr }}</span></td>
+                    <td style="padding: 12px 16px; white-space: nowrap; color: #5e6168; font-size: 14px">{{ b.updated }}</td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">Ahead / behind counts commits against main. A branch named after a work item, like 58412-folder-links, is linked to it.</div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-commits" data-panel="commits" aria-labelledby="tab-commits" style="display: none; flex-direction: column; gap: 14px">
+          <sc-for list="{{ commitDays }}" as="d" hint-placeholder-count="3">
+            <section aria-label="{{ d.day }}" style="display: flex; flex-direction: column; gap: 8px">
+              <h2 style="margin: 0; font-size: 14px; font-weight: 700; color: #3d4047">{{ d.day }}</h2>
+              <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+                <sc-for list="{{ d.commits }}" as="c" hint-placeholder-count="3">
+                  <div class="op-code-row" style="display: grid; grid-template-columns: 32px minmax(0, 1fr) 170px 90px; align-items: center; gap: 12px; padding: 12px 16px; border-top: {{ c.line }}">
+                    <span title="{{ c.author }}" style="width: 28px; height: 28px; border-radius: 14px; background: {{ c.bg }}; color: {{ c.ink }}; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{ c.initials }}</span>
+                    <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 600">{{ c.msg }}</span><sc-if value="{{ c.wp }}" hint-placeholder-val="{{ true }}"> <a href="{{ c.wpHref }}" style="font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">#{{ c.wp }}</a></sc-if></span><span style="font-size: 13px; color: #5e6168">{{ c.author }} · {{ c.time }}</span></span>
+                    <code style="justify-self: start; padding: 1px 8px; border-radius: 4px; background: #f0f1f3; color: #3d4047; font: 12px ui-monospace, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%">{{ c.branch }}</code>
+                    <a href="#" target="_blank" rel="noopener" style="justify-self: end; font: 600 13px ui-monospace, Consolas, monospace; color: var(--sc-link, #3669a5); text-decoration: none">{{ c.sha }}</a>
+                  </div>
+                </sc-for>
+              </div>
+            </section>
+          </sc-for>
+        </div>
+        <div role="tabpanel" id="panel-checks" data-panel="checks" aria-labelledby="tab-checks" style="display: none; flex-direction: column; gap: 14px">
+          <div style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+            <sc-for list="{{ checks }}" as="c" hint-placeholder-count="6">
+              <div class="op-code-row" style="display: grid; grid-template-columns: 24px minmax(0, 1fr) 220px 90px 120px; align-items: center; gap: 14px; padding: 12px 16px; border-top: {{ c.line }}">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-label="{{ c.state }}" style="stroke: {{ c.ink }}"><path d="{{ c.icon }}"></path></svg>
+                <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                  <span style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><a href="#" target="_blank" rel="noopener" style="font-weight: 600; color: #1b1c1d; text-decoration: none">{{ c.workflow }}</a><span style="padding: 0 8px; border-radius: 10px; background: {{ c.bg }}; color: {{ c.ink }}; font-size: 12px; font-weight: 700">{{ c.state }}</span></span>
+                  <span style="font-size: 13px; color: {{ c.noteInk }}">{{ c.note }}</span>
+                </span>
+                <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px"><code style="justify-self: start; padding: 0 6px; border-radius: 4px; background: #f0f1f3; color: #3d4047; font: 12px ui-monospace, Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ c.branch }}</code><span style="color: #5e6168">{{ c.pr }}</span></span>
+                <span style="font-size: 13px; color: #3d4047">{{ c.duration }}</span>
+                <span style="font-size: 13px; color: #5e6168; text-align: right">{{ c.when }}</span>
+              </div>
+            </sc-for>
+            <div style="padding: 12px 16px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">Runs from Forgejo Actions for the open pull requests and main. A pull request can only merge when its checks pass.</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":932}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Code, in the project menu: the project's Forgejo repository with its pull requests, branches and commits, each
+    // linked to the work item it names. Today is Monday 12 October.
+    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
+    const WP = {
+      58412: ['FEATURE', 'Link Nextcloud project folders on rollout'], 58390: ['FEATURE', 'Single sign-on through Keycloak'],
+      58231: ['BUG', 'Gantt PDF export drops trailing columns'], 58102: ['BUG', 'Folder link breaks on rename'],
+      58440: ['TASK', 'Send OIDC client settings to Lyon'], 57990: ['EPIC', 'Release 16.5 scope']
+    };
+    const wpHref = (id) => (id === 58412 ? 'OpWorkPackageSplit.dc.html' : '#');
+    const PEOPLE = { 'Tom Achterberg': ['#e7f3ea', '#1e6b2a'], 'Priya Raman': ['#e8e6f6', '#4a3f8f'], 'Olivia Brandt': ['#eaf0f7', '#234a78'], 'Forgejo Actions': ['#fbeee6', '#c2410c'] };
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    const CHECK = { pass: ['M20 6 9 17l-5-5', '#1e6b2a'], fail: ['M18 6 6 18M6 6l12 12', '#a30000'], run: ['M12 6v6l4 2', '#7a4f00'] };
+    const STATE = { Open: ['#e7f3ea', '#1e6b2a'], Draft: ['#f0f1f3', '#3d4047'], Merged: ['#e8e6f6', '#4a3f8f'] };
+    // Pull requests: [number, title, branch, work item, author, updated, state, checks, check text, review]
+    const prs = [
+      [41, 'Keep the folder link when a folder is renamed', '58412-folder-links', 58412, 'Tom Achterberg', 'today 09:58', 'Open', 'pass', 'Checks pass', 'Priya to review'],
+      [39, 'Keycloak realm for Lyon', '58390-keycloak-lyon', 58390, 'Tom Achterberg', 'yesterday', 'Open', 'fail', '1 check fails', 'Changes asked'],
+      [40, 'Gantt export: render trailing columns', '58231-gantt-columns', 58231, 'Priya Raman', 'today 08:40', 'Draft', 'run', 'Running', 'Not asked yet'],
+      [37, 'Folder template on rollout', '58412-folder-template', 58412, 'Tom Achterberg', 'Fri 9 Oct', 'Merged', 'pass', 'Checks passed', 'Approved by Priya'],
+      [36, 'OIDC client settings as a config file', '58440-oidc-config', 58440, 'Tom Achterberg', 'Thu 8 Oct', 'Merged', 'pass', 'Checks passed', 'Approved by Olivia']
+    ].map(([num, title, branch, wp, author, updated, state, check, checks, review], i) => ({
+      num, title, branch, wp, wpHref: wpHref(wp), type: WP[wp][0], typeColor: TYPE[WP[wp][0]], wpTitle: WP[wp][1], author, updated, review,
+      state, stateBg: STATE[state][0], stateInk: STATE[state][1], checks, checkIcon: CHECK[check][0], checkInk: CHECK[check][1], line: i ? '1px solid #eef0f3' : '0'
+    }));
+    // Branches: [name, work item (0: none), last commit, ahead, behind, pull request, updated]
+    const branches = [
+      ['main', 0, 'Merge !37 Folder template on rollout', '-', '-', 'Default', 'Fri 9 Oct'],
+      ['58412-folder-links', 58412, 'Keep link on rename in Files', 4, 0, '!41 open', 'today 09:58'],
+      ['58390-keycloak-lyon', 58390, 'Realm export for Lyon', 6, 3, '!39 changes asked', 'yesterday'],
+      ['58231-gantt-columns', 58231, 'Measure the last column before paging', 2, 0, '!40 draft', 'today 08:40'],
+      ['58102-rename-spike', 58102, 'Spike: watch rename events', 1, 9, 'No pull request', '30 Sep'],
+      ['release-16.5', 57990, 'Bump version to 16.5.0-rc1', 12, 0, 'No pull request', 'Thu 8 Oct']
+    ].map(([name, wp, last, ahead, behind, pr, updated]) => ({
+      name, wp: wp || '', wpHref: wp ? wpHref(wp) : '#', wpTitle: wp ? WP[wp][1] : '', last, updated, isDefault: name === 'main',
+      ahead: typeof ahead === 'number' ? ahead + ' ahead' : '-', behind: typeof behind === 'number' ? behind + ' behind' : '-', behindInk: behind > 5 ? '#a30000' : '#3d4047',
+      pr, prBg: pr.includes('open') ? '#e7f3ea' : pr.includes('changes') ? '#fcedec' : pr.includes('draft') ? '#f0f1f3' : pr === 'Default' ? '#eaf0f7' : '#fff4de',
+      prInk: pr.includes('open') ? '#1e6b2a' : pr.includes('changes') ? '#a30000' : pr.includes('draft') ? '#3d4047' : pr === 'Default' ? '#234a78' : '#7a4f00'
+    }));
+    // Commits by day: [message, work item (0: none), author, time, branch, sha]
+    const days = [
+      ['Today, Monday 12 October', [
+        ['Keep link on rename in Files', 58412, 'Tom Achterberg', '09:58', '58412-folder-links', 'a41c9e2'],
+        ['Measure the last column before paging', 58231, 'Priya Raman', '08:40', '58231-gantt-columns', '7d03b11'],
+        ['Test: rename a folder twice', 58412, 'Tom Achterberg', '08:12', '58412-folder-links', 'c5e8f04']
+      ]],
+      ['Friday 9 October', [
+        ['Merge !37 Folder template on rollout', 58412, 'Forgejo Actions', '16:20', 'main', '19be7aa'],
+        ['Realm export for Lyon', 58390, 'Tom Achterberg', '14:05', '58390-keycloak-lyon', 'e2f6d58'],
+        ['Release notes draft for 16.5', 57990, 'Olivia Brandt', '11:30', 'release-16.5', '0c7a3d9']
+      ]]
+    ];
+    const commitDays = days.map(([day, list]) => ({
+      day, commits: list.map(([msg, wp, author, time, branch, sha], i) => ({ msg, wp: wp || '', wpHref: wp ? wpHref(wp) : '#', author, time, branch, sha, initials: ini(author), bg: PEOPLE[author][0], ink: PEOPLE[author][1], line: i ? '1px solid #eef0f3' : '0' }))
+    }));
+    const commitCount = days.reduce((s, d) => s + d[1].length, 0);
+    // Checks: Forgejo Actions runs. [workflow, state, note, branch, pull request, duration, when]
+    const RUN = { Passed: ['M20 6 9 17l-5-5', '#e7f3ea', '#1e6b2a'], Failed: ['M18 6 6 18M6 6l12 12', '#fcedec', '#a30000'], Running: ['M12 6v6l4 2M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20', '#fff4de', '#7a4f00'] };
+    const checks = [
+      ['Integration tests', 'Failed', 'Realm import timed out after 120 s in keycloak-lyon.spec', '58390-keycloak-lyon', '!39 Keycloak realm for Lyon', '6 min 12 s', 'yesterday 17:40'],
+      ['Unit tests', 'Passed', '1,284 tests', '58390-keycloak-lyon', '!39 Keycloak realm for Lyon', '2 min 05 s', 'yesterday 17:34'],
+      ['Gantt export', 'Running', 'Rendering 14 weeks to PDF, 3 of 5 steps', '58231-gantt-columns', '!40 Gantt export: render trailing columns', '1 min so far', 'today 08:41'],
+      ['Unit tests', 'Passed', '1,291 tests', '58412-folder-links', '!41 Keep the folder link when a folder is renamed', '2 min 11 s', 'today 09:59'],
+      ['Lint and build', 'Passed', 'No warnings', '58412-folder-links', '!41 Keep the folder link when a folder is renamed', '48 s', 'today 09:59'],
+      ['Release build', 'Passed', 'Image 16.5.0-rc1 pushed', 'main', 'After merging !37', '7 min 30 s', 'Fri 9 Oct 16:28']
+    ].map(([workflow, state, note, branch, pr, duration, when], i) => ({
+      workflow, state, note, branch, pr, duration, when, icon: RUN[state][0], bg: RUN[state][1], ink: RUN[state][2],
+      noteInk: state === 'Failed' ? '#a30000' : '#5e6168', line: i ? '1px solid #eef0f3' : '0'
+    }));
+    const branchCols = [['Branch', 'left'], ['Work item', 'left'], ['Last commit', 'left'], ['Ahead / behind', 'right'], ['Pull request', 'left'], ['Updated', 'left']].map(([label, align]) => ({ label, align }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; ";
+    return {
+      prs, branches, branchCols, commitDays, checks, prCount: prs.length, branchCount: branches.length, commitCount,
+      pillWarn: 'margin-left: 8px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #fcedec; color: #a30000; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center',
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap",
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

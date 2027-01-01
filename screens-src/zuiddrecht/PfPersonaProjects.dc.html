@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: projects, the view of a product owner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-pp-row:hover{background:#fafbfc}
+.op-pp-view{cursor:pointer}
+.op-pp-view[aria-pressed="true"]{background:#ffffff!important;color:#1b1c1d!important;box-shadow:0 1px 2px rgba(27,28,29,0.12)}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 400px">
+  <dc-import name="OpHeader" current="Projects" user="{{ p.user }}" role="{{ p.role }}" initials="{{ p.initials }}" modules="{{ modules }}" hint-size="100%,68px"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 18px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Projects</h1><span style="{{ chip }}">{{ p.view }}</span></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <dc-import name="OpFilter" facets="{{ p.facets }}" hint-size="96px,40px"></dc-import>
+          <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{ p.newLabel }}</button>
+        </div>
+      </div>
+      <span style="color: #5e6168">{{ p.intro }}</span>
+    </section>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px">
+      <span style="color: #3d4047; font-weight: 600">Saved views</span>
+      <div role="group" aria-label="Saved views" style="display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--sc-radius, 8px); background: #eceef1">
+        <sc-for list="{{ views }}" as="v" hint-placeholder-count="3"><button type="button" class="op-pp-view" aria-pressed="{{ v.pressed }}" style="display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 0; border-radius: var(--sc-radius, 6px); font: 600 14px 'Fira Sans', sans-serif; background: transparent; color: #3d4047">{{ v.label }}</button></sc-for>
+      </div>
+      <span style="flex: 1"></span>
+      <span style="color: #5e6168">{{ p.count }}</span>
+    </div>
+
+    <section aria-label="{{ p.view }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+      <div style="overflow-x: auto">
+        <table class="op-sortable" style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px">
+          <thead>
+            <tr style="text-align: left; color: #5e6168; background: #fafbfc">
+              <th scope="col" style="padding: 11px 10px 11px 20px; font-weight: 600; white-space: nowrap">ID</th>
+              <th scope="col" style="padding: 11px 10px; font-weight: 600">Name</th>
+              <sc-for list="{{ cols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 11px 10px; font-weight: 600; white-space: nowrap">{{ c }}</th></sc-for>
+            </tr>
+          </thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+              <tr class="op-pp-row" data-filter-row data-f-way="{{ r.way }}" data-f-status="{{ r.statusText }}" style="{{ r.rowStyle }}">
+                <td style="padding: 10px 10px 10px 20px; white-space: nowrap; color: #5e6168; font-weight: 600">#{{ r.id }}</td>
+                <td style="{{ r.nameCell }}"><span style="display: flex; align-items: center; gap: 10px; min-width: 220px"><span style="{{ r.avatar }}">{{ r.initials }}</span><span style="display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><a href="{{ r.href }}" style="font-weight: {{ r.weight }}; color: #1b1c1d; text-decoration: none">{{ r.name }}</a><span style="font-size: 12px; color: #5e6168">{{ r.label }}</span></span></span></td>
+                <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6">
+                  <td style="padding: 8px 10px; vertical-align: middle"><span style="display: flex; flex-direction: column; line-height: 1.3"><span style="{{ c.style }}">{{ c.text }}</span><span style="font-size: 12px; color: #5e6168">{{ c.sub }}</span></span></td>
+                </sc-for>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding: 12px 20px; border-top: 1px solid #eef0f3; font-size: 14px; color: #5e6168">{{ p.footer }}</div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"role":{"editor":"text","default":"po"},"$preview":{"width":1440,"height":700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Projects from the global menu, in the saved view of one role (prop role: po, pgm or pfm). Everything is a project
+    // with a label (ADR 0012); each child is indented one level further, and every row starts with its ID (the same IDs
+    // as on Projects and Portfolios). The columns are what that role checks: sprint and backlog for a product owner,
+    // stage, tolerances and money for a program manager, health, budget kind and flow or SPI/CPI for a portfolio manager.
+    const key = ['pgm', 'pfm'].includes(this.props.role) ? this.props.role : 'po';
+    const TONE = { green: ['#d3f9d8', '#1e6b2a'], amber: ['#fff4de', '#7a4f00'], red: ['#fcedec', '#a30000'], blue: ['#eaf0f7', '#234a78'], grey: ['#f0f1f3', '#3d4047'] };
+    const STATUS = { 'On track': 'green', 'At risk': 'amber', 'Off track': 'red' };
+    const pill = (tone) => 'display: inline-flex; align-self: flex-start; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + TONE[tone][0] + '; color: ' + TONE[tone][1];
+    // A cell: [text, sub, kind] where kind is 'status', a tone for a pill, 'bold' or '' (plain).
+    const cell = ([text, sub, kind]) => ({
+      text, sub: sub || '',
+      style: kind === 'status' ? pill(STATUS[text]) : TONE[kind] ? pill(kind) : kind === 'bold' ? 'font-weight: 600' : 'color: #1b1c1d'
+    });
+    // [id, level, name, initials, colour, label, way of working, link, cells]
+    const row = ([id, level, name, initials, bg, label, way, href, cells]) => {
+      const st = cells.find((c) => c[2] === 'status');
+      return {
+        id: String(id), name, initials, label, way, href, statusText: st ? st[0] : '', weight: level ? 500 : 700,
+        avatar: 'flex: none; width: 26px; height: 26px; border-radius: ' + (label.indexOf('team') !== -1 ? '13px' : '6px') + '; background: ' + bg + '; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700',
+        nameCell: 'padding: 8px 10px 8px ' + (10 + level * 26) + 'px',
+        rowStyle: 'border-top: 1px solid #eef0f3' + (level === 0 ? '' : '; background: #ffffff'),
+        cells: cells.map(cell)
+      };
+    };
+    const ROLE = {
+      po: {
+        user: 'Olivia Brandt', role: 'Product owner', initials: 'OB', view: 'My projects and teams', newLabel: 'New project',
+        intro: 'The projects and teams you are a member of: the team you are product owner of, the train it rides on and the projects it delivers for.',
+        facets: 'Label=Release train,Scrum team,Project|Status=On track,At risk,Off track|Way of working=SAFe,Scrum,PM²-Agile,Waterfall',
+        views: ['My projects and teams', 'Delivered by Team Lyon', 'All projects'], count: '4 projects and teams',
+        footer: 'Team Lyon delivers Northwind rollout Lyon and features of epic E-19 for the Workplace ART.',
+        cols: ['Label · way of working', 'Your role', 'Status', 'Now', 'Next'],
+        rows: [
+          [31, 0, 'Workplace ART', 'WA', '#6b3fa0', 'Release train · SAFe', 'SAFe', 'PfReleaseTrain.dc.html', [['Release train', 'SAFe, PI 26.4', ''], ['Team member', 'via Team Lyon', ''], ['On track', '', 'status'], ['PI 26.4, 30 %', 'iteration I1', ''], ['System demo', '23 Oct', 'bold']]],
+          [61, 1, 'Team Lyon', 'TL', '#234a78', 'Scrum team · long-lived', 'Scrum', 'PfPersonaTeamPo.dc.html', [['Scrum team', 'Scrum, 2-week sprints', ''], ['Product owner', '', 'blue'], ['On track', '', 'status'], ['Sprint 21, 19 of 24 points', '10 points ready to plan', ''], ['Sprint review', '23 Oct', 'bold']]],
+          [41, 0, 'Northwind rollout Lyon', 'NR', '#234a78', 'Project · delivered by Team Lyon', 'PM²-Agile', 'OpProjectOverview.dc.html', [['Project', 'PM²-Agile', ''], ['Project manager', '', 'grey'], ['On track', '', 'status'], ['62 %', 'phase 2, Executing', ''], ['Go-live', '2 Nov', 'bold']]],
+          [44, 0, 'OpenProject core', 'OC', '#3d4047', 'Project · built by Team Core', 'Scrum', '#', [['Project', 'Scrum', ''], ['Stakeholder', 'single sign-on', ''], ['At risk', '', 'status'], ['80 %', 'Release 16.5', ''], ['Release 16.5', '23 Oct', 'bold']]]        ]
+      },
+      pgm: {
+        user: 'Bernd Krüger', role: 'Program manager', initials: 'BK', view: 'My program', newLabel: 'New project in the program',
+        intro: 'Data centre move Kiel and its projects, with the stage, tolerances and money of each. A classic program: projects with a start, stages and an end (MSP with PRINCE2 projects).',
+        facets: 'Label=Program,Project|Status=On track,At risk,Off track|Stage=Initiation,Design,Build,Test,Closing',
+        views: ['My program', 'Digital Schleswig-Holstein', 'All projects'], count: '1 program, 2 projects',
+        footer: 'Tolerances: time ±2 weeks, cost ±5 % per stage. A project beyond tolerance sends an exception report to the program board.',
+        cols: ['Label · way of working', 'Manager', 'Status', 'Stage', 'Time and cost', 'Budget', 'Next'],
+        rows: [
+          [21, 0, 'Data centre move Kiel', 'DC', '#c98a12', 'Program · tranche 2 of 3', 'Waterfall', 'PfPersonaProgramPgm.dc.html', [['Program', 'MSP, projects in PRINCE2', ''], ['Bernd Krüger', 'you', 'bold'], ['At risk', '', 'status'], ['Tranche 2 of 3', '10 Mar 2026 to 30 Jun 2027', ''], ['SPI 0.94 · CPI 1.03', '2 weeks behind', 'amber'], ['€ 412k of € 1.2m', 'fixed', ''], ['Gate 3', '12 Nov', 'bold']]],
+          [51, 1, 'Server migration Kiel', 'SM', '#a3741a', 'Project · 14 members', 'Waterfall', 'PfProjectWaterfall.dc.html', [['Project', 'PRINCE2', ''], ['Bernd Krüger', 'you', 'bold'], ['At risk', '', 'status'], ['Stage 3 of 5, Build', '18 days beyond time tolerance', 'red'], ['SPI 0.94 · CPI 1.03', '', ''], ['€ 274k of € 900k', '', ''], ['Exception report', '5 Nov', 'bold']]],
+          [52, 1, 'Network migration', 'NM', '#8a6a2a', 'Project · 6 members', 'Waterfall', '#', [['Project', 'Waterfall', ''], ['Sven Möller', '', ''], ['On track', '', 'status'], ['Stage 2 of 4, Design', 'within tolerance', 'green'], ['SPI 1.02 · CPI 0.98', '', ''], ['€ 97k of € 220k', '', ''], ['End stage assessment', '10 Nov', 'bold']]]
+        ]
+      },
+      pfm: {
+        user: 'Jens Hansen', role: 'Portfolio manager', initials: 'JH', view: 'Portfolio Digital Schleswig-Holstein', newLabel: 'New request',
+        intro: 'Everything the portfolio funds, agile and waterfall side by side. Trains spend the portfolio lean budget within a guardrail per value stream, with flow metrics; programs and projects a fixed budget with SPI and CPI.',
+        facets: 'Way of working=Agile,Waterfall,PM²|Status=On track,At risk,Off track|Lead=Anke Petersen,Jens Hansen,Maren Clausen,Bernd Krüger,Petra Lange',
+        views: ['Portfolio Digital Schleswig-Holstein', 'Agile only', 'Classic only', 'All projects'], count: '5 portfolio items, 13 projects',
+        footer: 'Agile items are long-lived and funded per PI; classic items are temporary and funded per stage or phase. Both report to the portfolio board.',
+        cols: ['Way of working', 'Lead', 'Status', 'Budget', 'Measure', 'Goal', 'Next'],
+        rows: [
+          [30, 0, 'Workplace solution train', 'ST', '#2b4c7e', 'Solution train · value stream Digital workplace', 'Agile', 'PfSolutionTrain.dc.html', [['Agile', 'SAFe', 'blue'], ['Maren Clausen', 'solution train engineer', ''], ['At risk', '', 'status'], ['€ 236.9k of € 330k', 'guardrail, 72 %', ''], ['Flow load 22', 'over the limit of 18', 'red'], ['G-1, G-2, G-4', '', ''], ['PI 26.4 ends', '20 Dec', 'bold']]],
+          [31, 1, 'Workplace ART', 'WA', '#6b3fa0', 'Release train · 2 Scrum teams', 'Agile', 'PfReleaseTrain.dc.html', [['Agile', 'SAFe', 'blue'], ['Jonas Weber', 'release train engineer', ''], ['On track', '', 'status'], ['Part of the lean budget', '', ''], ['PI 26.4, 30 %', 'predictability 86 %', ''], ['G-1', '', ''], ['System demo', '23 Oct', 'bold']]],
+          [61, 2, 'Team Lyon', 'TL', '#234a78', 'Scrum team', 'Agile', 'PfPersonaTeamPo.dc.html', [['Agile', 'Scrum', 'blue'], ['Olivia Brandt', 'product owner', ''], ['On track', '', 'status'], ['', '', ''], ['Velocity 17', 'Sprint 21', ''], ['', '', ''], ['Go-live Lyon', '2 Nov', 'bold']]],
+          [33, 0, 'Citizen ART', 'CA', '#2e7d5b', 'Release train · value stream Citizen services', 'Agile', '#', [['Agile', 'SAFe', 'blue'], ['Henrik Vogel', 'release train engineer', ''], ['At risk', '', 'status'], ['€ 69.1k of € 159k', 'guardrail, 43 %', ''], ['Predictability 74 %', 'below the target of 80 %', 'amber'], ['G-2, G-4', '', ''], ['PI 26.4 ends', '20 Dec', 'bold']]],
+          [34, 0, 'Grid ART', 'GA', '#1d6f7a', 'Release train · value stream Grid and infrastructure', 'Agile', '#', [['Agile', 'SAFe', 'blue'], ['Jana Köhler', 'release train engineer', ''], ['On track', '', 'status'], ['€ 98.6k of € 340k', 'guardrail, 29 %', ''], ['Predictability 91 %', 'target 80 %', 'green'], ['G-3', '', ''], ['PI 26.4 ends', '20 Dec', 'bold']]],
+          [21, 0, 'Data centre move Kiel', 'DC', '#c98a12', 'Program · 2 projects', 'Waterfall', 'PfPersonaProgramPgm.dc.html', [['Waterfall', 'MSP and PRINCE2', 'amber'], ['Bernd Krüger', 'program manager', ''], ['At risk', '', 'status'], ['€ 412k of € 1.2m', 'fixed, 34 %', ''], ['SPI 0.94 · CPI 1.03', '2 weeks behind', 'amber'], ['G-1', '', ''], ['Gate 3', '12 Nov', 'bold']]],
+          [51, 1, 'Server migration Kiel', 'SM', '#a3741a', 'Project · stage 3 of 5, Build', 'Waterfall', 'PfProjectWaterfall.dc.html', [['Waterfall', 'PRINCE2', 'amber'], ['Bernd Krüger', 'project manager', ''], ['At risk', '', 'status'], ['€ 274k of € 900k', 'fixed', ''], ['18 days late', 'exception report by 5 Nov', 'red'], ['G-1', '', ''], ['Exception report', '5 Nov', 'bold']]],
+          [52, 1, 'Network migration', 'NM', '#8a6a2a', 'Project · stage 2 of 4, Design', 'Waterfall', '#', [['Waterfall', '', 'amber'], ['Sven Möller', 'project manager', ''], ['On track', '', 'status'], ['€ 97k of € 220k', 'fixed', ''], ['SPI 1.02 · CPI 0.98', '', ''], ['G-1', '', ''], ['End stage assessment', '10 Nov', 'bold']]],
+          [22, 0, 'Records archive migration', 'RA', '#7a6a58', 'Project · 2 subprojects', 'PM²', 'PfProjectPm2.dc.html', [['PM²', '', 'grey'], ['Petra Lange', 'project manager', ''], ['Off track', '', 'status'], ['€ 88.5k of € 260k', 'fixed, 34 %', ''], ['SPI 1.00 · CPI 0.91', 'over budget', 'red'], ['G-4', '', ''], ['Gate 2', '30 Nov', 'bold']]]
+        ]
+      }
+    };
+    const P = ROLE[key];
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      p: P, cols: P.cols, rows: P.rows.map(row),
+      // The global menu of each role, as on its Home (PfPersonaHome).
+      modules: {
+        po: 'Home|Projects|Work items|Boards|Timelines|Releases|Meetings|Wiki|News|Goals|People',
+        pgm: 'Home|Projects|Work items|Timelines|Decisions|Finances|Hours|Reports|Goals|Meetings|Wiki|News|People',
+        pfm: 'Home|Portfolios|Projects|Goals|Decisions|Finances|Hours|Reports|Timelines|Meetings|Wiki|News|People'
+      }[key],
+      views: P.views.map((label, i) => ({ label, pressed: i === 0 ? 'true' : 'false' })),
+      chip: 'padding: 2px 10px; border-radius: 12px; background: #eaf0f7; color: #234a78; font-size: 13px; font-weight: 700',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

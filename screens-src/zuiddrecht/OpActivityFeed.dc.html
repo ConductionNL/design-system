@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: activity feed</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.op-act-kind{cursor:pointer}
+.op-act-kind[aria-pressed="true"]{background:#eaf0f7!important;border-color:#234a78!important;color:#234a78!important}
+.op-act-kind[aria-pressed="false"]{color:#5e6168!important}
+.op-act-kind:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-act-item:hover{background:#fafbfc}
+</style>
+<script>
+/* Activity feed, shared by Notifications (all projects) and a project's Activity page. The kind chips switch kinds of
+   changes on and off; a day with nothing left to show hides, and so does the line "nothing to show" otherwise. */
+(function () {
+  function start() {
+    document.addEventListener('click', function (e) {
+      var chip = e.target.closest('.op-act-kind');
+      if (!chip) return;
+      chip.setAttribute('aria-pressed', chip.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+      var feed = chip.closest('.op-act-feed');
+      var on = Array.prototype.filter.call(feed.querySelectorAll('.op-act-kind'), function (c) { return c.getAttribute('aria-pressed') === 'true'; }).map(function (c) { return c.dataset.kind; });
+      var shown = 0;
+      Array.prototype.forEach.call(feed.querySelectorAll('.op-act-day'), function (d) {
+        var n = 0;
+        Array.prototype.forEach.call(d.querySelectorAll('.op-act-item'), function (it) { var vis = on.indexOf(it.dataset.kind) !== -1; it.style.display = vis ? 'flex' : 'none'; if (vis) n++; });
+        d.style.display = n ? 'flex' : 'none';
+        shown += n;
+      });
+      feed.querySelector('.op-act-none').style.display = shown ? 'none' : 'block';
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-act-feed" style="display: flex; flex-direction: column; gap: 16px">
+  <div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+    <span style="font-size: 14px; color: #5e6168">Show</span>
+    <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="7">
+      <button type="button" class="op-act-kind" data-kind="{{ k.key }}" aria-pressed="true" style="display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #d6d9de; border-radius: 16px; background: #ffffff; font: 600 13px 'Fira Sans', sans-serif"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ k.icon }}"></path></svg>{{ k.label }}</button>
+    </sc-for>
+  </div>
+  <sc-for list="{{ days }}" as="d" hint-placeholder-count="3">
+    <section class="op-act-day" aria-label="{{ d.title }}" style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; padding: 0 4px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ d.title }}</h2>
+      <ol style="list-style: none; margin: 0; padding: 0; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+        <sc-for list="{{ d.items }}" as="e" hint-placeholder-count="4">
+          <li class="op-act-item" data-kind="{{ e.kind }}" style="display: flex; gap: 12px; padding: 12px 16px; border-top: {{ e.line }}">
+            <span title="{{ e.kindLabel }}" style="flex: none; width: 32px; height: 32px; border-radius: var(--sc-radius, 8px); background: {{ e.tint }}; color: {{ e.ink }}; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ e.icon }}"></path></svg></span>
+            <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 20px"><a href="{{ e.href }}" style="font-weight: 600; color: #1b1c1d; text-decoration: none"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ e.labelInk }}">{{ e.label }}</span> {{ e.title }}</a><sc-if value="{{ e.showProject }}" hint-placeholder-val="{{ true }}"><span style="padding: 0 8px; border-radius: 10px; background: #f0f1f3; font-size: 12px; font-weight: 600; color: #3d4047">{{ e.project }}</span></sc-if></span>
+              <span style="font-size: 13px; color: #5e6168">{{ e.verb }} by <strong style="font-weight: 600; color: #3d4047">{{ e.who }}</strong> at {{ e.time }}</span>
+              <sc-if value="{{ e.hasChanges }}" hint-placeholder-val="{{ true }}"><ul style="margin: 2px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: #3d4047"><sc-for list="{{ e.changes }}" as="c" hint-placeholder-count="1"><li>{{ c.text }}</li></sc-for></ul></sc-if>
+              <sc-if value="{{ e.comment }}" hint-placeholder-val="{{ false }}"><p style="margin: 2px 0 0; padding: 8px 12px; border-radius: var(--sc-radius, 8px); background: #f5f6f8; font-size: 14px; color: #1b1c1d">{{ e.comment }}</p></sc-if>
+            </span>
+          </li>
+        </sc-for>
+      </ol>
+    </section>
+  </sc-for>
+  <p class="op-act-none" style="display: none; margin: 0; padding: 24px; text-align: center; background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); color: #5e6168">Nothing to show. Turn a kind back on above.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1000,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // What changed, newest first, grouped by day. project="<name>" keeps that project's changes and leaves out the
+    // project label; without it the feed covers all projects.
+    const only = String(this.props.project ?? '');
+    // days="<n>" shows only the newest n days, to keep a page as tall as its other tab.
+    const keep = parseInt(this.props.days ?? '0', 10) || 99;
+    const KIND = {
+      wp: ['Work items', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01', '#eaf0f7', '#234a78'],
+      meeting: ['Meetings', 'M23 7l-7 5 7 5zM1 5h15v14H1z', '#f1ecf8', '#6b3fa0'],
+      wiki: ['Wiki', 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z', '#e3f1f3', '#1d5e66'],
+      news: ['News', 'M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 9a3 3 0 0 1 0 6', '#fbf3e3', '#7a4f00'],
+      time: ['Spent time', 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M12 6v6l4 2', '#e7f3ea', '#1e6b2a'],
+      doc: ['Documents', 'M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2zM14 2v6h6', '#f0f1f3', '#3d4047'],
+      project: ['Project details', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z', '#fcedec', '#a30000']
+    };
+    const TYPE = { EPIC: '#005b77', FEATURE: '#538b28', BUG: '#ab0000', TASK: '#08a5df' };
+    const P = { NRL: 'Northwind rollout Lyon', OC: 'OpenProject core', NN: 'Netzausbau Nord', WK: 'Website relaunch Kiel', BF: 'Citizen portal Flensburg' };
+    // [kind, project, label (type for work items), title, verb, who, time, changes, comment, link]
+    const days = [
+      ['Today, Monday 12 October', [
+        ['wp', 'NN', 'TASK', '#61204 Field survey, district 4', 'Updated', 'Jana Köhler', '11:02', ['% complete changed from 30 to 45'], '', '#'],
+        ['wp', 'OC', 'BUG', '#58488 Board column counts are wrong after a filter', 'Updated', 'Priya Raman', '10:20', ['Assignee set to Priya Raman'], '', '#'],
+        ['wp', 'NRL', 'FEATURE', '#58412 Link Nextcloud project folders on rollout', 'Updated', 'Tom Achterberg', '09:58', ['Remaining work changed from 20 h to 16 h'], 'Folder rename now keeps the link. Can you check the Lyon test folder before Thursday? @Olivia Brandt', 'OpWorkPackageSplit.dc.html'],
+        ['wiki', 'NRL', 'Wiki', 'Phase 2 rollout plan', 'Edited', 'Olivia Brandt', '09:40', ['Version 7: sites and dates updated'], '', 'OpWiki.dc.html'],
+        ['time', 'NRL', 'Spent time', '1.5 h on #58412', 'Logged', 'Olivia Brandt', '09:30', ['Rollout plan phase 2 review with Marc Dubois'], '', 'OpTimeCosts.dc.html'],
+        ['wp', 'NRL', 'BUG', '#58231 Gantt PDF export drops trailing columns', 'Updated', 'Priya Raman', '08:05', ['Status changed from in development to in review'], '', '#']
+      ]],
+      ['Friday 9 October', [
+        ['meeting', 'NRL', 'Meeting', 'Rollout review Lyon, phase 2', 'Created', 'Tom Achterberg', '16:20', ['Thursday 15 October, 14:00 to 15:00, 6 participants'], '', 'OpMeetings.dc.html'],
+        ['wp', 'NRL', 'FEATURE', '#58390 Single sign-on through Keycloak', 'Updated', 'Tom Achterberg', '14:05', ['Status changed from in development to in review'], 'I have attached the Keycloak realm export, the Lyon client is in there.', '#'],
+        ['news', 'OC', 'News', 'Release 16.5 scope review on Wednesday', 'Published', 'Tom Achterberg', '11:00', [], '', '#'],
+        ['wp', 'WK', 'FEATURE', '#72101 New search on the homepage', 'Created', 'Jana Köhler', '10:30', ['Assignee set to Jana Köhler', 'Release set to Launch'], '', '#']
+      ]],
+      ['Thursday 8 October', [
+        ['wp', 'NRL', 'TASK', '#58440 Send OIDC client settings to Lyon', 'Updated', 'Tom Achterberg', '15:02', ['Status changed from new to in development'], '', '#'],
+        ['doc', 'NRL', 'Document', 'Rollout-plan-phase-2.pdf', 'Linked', 'Olivia Brandt', '11:05', ['From the mail of Marc Dubois, linked to #58412'], '', '#'],
+        ['project', 'BF', 'Project', 'Citizen portal Flensburg', 'Updated', 'Olivia Brandt', '09:15', ['Status changed from On track to Off track'], '', '#']
+      ]]
+    ].map(([title, list]) => {
+      const items = list.map(([kind, p, label, t, verb, who, time, changes, comment, href]) => ({
+        kind, kindLabel: KIND[kind][0], icon: KIND[kind][1], tint: KIND[kind][2], ink: KIND[kind][3],
+        project: P[p], label, labelInk: TYPE[label] || KIND[kind][3], title: t, verb, who, time, href, comment,
+        changes: changes.map((text) => ({ text })), hasChanges: changes.length > 0, showProject: !only
+      })).filter((e) => !only || e.project === only)
+        .map((e, i) => ({ ...e, line: i ? '1px solid #eef0f3' : '0' }));
+      return { title, items };
+    }).filter((d) => d.items.length).slice(0, keep);
+    const kinds = Object.keys(KIND).map((key) => ({ key, label: KIND[key][0], icon: KIND[key][1] }));
+    return { days, kinds };
+  }
+}
+</script>
+</body>
+</html>

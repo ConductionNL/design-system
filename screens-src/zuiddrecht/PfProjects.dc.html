@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: all projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+.op-proj-row:hover{background:#fafbfc}
+.op-proj-fold{cursor:pointer}
+.op-proj-fold:hover{background:#eceef1}
+.op-proj-fold:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-proj-fold svg{transition:transform .15s}
+.op-proj-fold[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.op-sort{display:inline-flex;align-items:center;gap:4px;padding:2px 4px;margin:-2px -4px;border:0;border-radius:4px;background:transparent;font:700 13px 'Fira Sans',sans-serif;color:#5e6168;cursor:pointer;white-space:nowrap}
+.op-sort:hover{color:#1b1c1d;background:#eceef1}
+.op-sort:focus-visible{outline:2px solid #3669a5;outline-offset:2px}
+.op-sort svg{opacity:.35}
+th[aria-sort="ascending"] .op-sort,th[aria-sort="descending"] .op-sort{color:#1b1c1d}
+th[aria-sort="ascending"] .op-sort svg,th[aria-sort="descending"] .op-sort svg{opacity:1}
+th[aria-sort="descending"] .op-sort svg{transform:rotate(180deg)}
+</style>
+<script>
+/* Projects: sort by any column, and fold.
+   - The portfolios are the top rows, as folders; their projects sit under them.
+   - A column header sorts the rows, first ascending, then descending. Sorting keeps the hierarchy: top rows are
+     sorted, and the subprojects (or a train's teams) stay under their parent, sorted among themselves.
+   - The chevron before a parent folds its children. A folded parent keeps its children hidden when the row above it
+     opens again. */
+(function () {
+  var state = { key: '', dir: 1 };
+  function rowsOf(body) { return Array.prototype.slice.call(body.querySelectorAll('tr.op-proj-row')); }
+  function val(r, key) { var v = r.getAttribute('data-s-' + key) || ''; return /^-?\d+(\.\d+)?$/.test(v) ? +v : v.toLowerCase(); }
+  function cmp(a, b) {
+    if (!state.key) return +a.dataset.i - +b.dataset.i;
+    var x = val(a, state.key), y = val(b, state.key);
+    var c = x < y ? -1 : x > y ? 1 : 0;
+    return c * state.dir || +a.dataset.i - +b.dataset.i;
+  }
+  function hidden(body, r) {
+    var p = r.dataset.parent;
+    while (p) {
+      var f = body.querySelector('.op-proj-fold[data-key="' + p + '"]');
+      if (f && f.getAttribute('aria-expanded') === 'false') return true;
+      var pr = body.querySelector('tr.op-proj-row[data-key="' + p + '"]');
+      p = pr ? pr.dataset.parent : '';
+    }
+    return false;
+  }
+  function render(body) {
+    var rows = rowsOf(body);
+    var tops = rows.filter(function (r) { return !r.dataset.parent; }).sort(cmp);
+    function add(r) { body.appendChild(r); rows.filter(function (c) { return c.dataset.parent === r.dataset.key; }).sort(cmp).forEach(add); }
+    tops.forEach(add);
+    rows.forEach(function (r) { r.style.display = hidden(body, r) ? 'none' : ''; });
+  }
+  function renderAll() {
+    Array.prototype.forEach.call(document.querySelectorAll('tbody.op-proj-body'), render);
+    Array.prototype.forEach.call(document.querySelectorAll('th[data-sort]'), function (th) {
+      th.setAttribute('aria-sort', th.dataset.sort === state.key ? (state.dir > 0 ? 'ascending' : 'descending') : 'none');
+    });
+  }
+  function start() {
+    (function wait() { if (document.querySelector('tbody.op-proj-body')) renderAll(); else setTimeout(wait, 50); })();
+    document.addEventListener('click', function (e) {
+      var s = e.target.closest('.op-sort');
+      if (s) {
+        var key = s.closest('th').dataset.sort;
+        if (state.key === key) state.dir = -state.dir; else { state.key = key; state.dir = 1; }
+        renderAll();
+        return;
+      }
+      if (e.target.closest('.op-proj-clear')) { e.preventDefault(); state = { key: '', dir: 1 }; renderAll(); return; }
+      var f = e.target.closest('.op-proj-fold');
+      if (!f) return;
+      f.setAttribute('aria-expanded', f.getAttribute('aria-expanded') === 'true' ? 'false' : 'true');
+      render(f.closest('tbody'));
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1356px">
+  <dc-import name="OpHeader" current="Projects" hint-size="100%,68px"></dc-import>
+  <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+    <section style="display: flex; flex-direction: column; gap: 6px; padding: 4px 0 8px">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 24px">
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Projects</h1><dc-import name="OpInsights" hint-size="24px,24px"></dc-import></div>
+        <div style="flex: none; display: flex; flex-wrap: wrap; gap: 10px">
+          <button type="button" style="{{ btnSecondary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>Export</button>
+          <button type="button" style="{{ btnPrimary }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New project</button>
+        </div>
+      </div>
+      <span style="color: #5e6168; max-width: 920px">All projects you are a member of, in the portfolio they belong to.</span>
+    </section>
+
+    <section id="op-insights" class="op-insights" aria-label="Insights" style="display: none; flex-direction: column; gap: 10px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #5e6168"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 12px; background: #f1ecf8; color: #4a3f8f; font-weight: 700"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg>Insights</span><span>Advice generated by AI from what is on this page, today at 08:00. Check it before you act.</span></div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="3">
+        <section aria-label="{{ t.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5e6168">{{ t.label }}</span>
+          <span style="font-size: 28px; font-weight: 700; line-height: 1.2; color: {{ t.ink }}">{{ t.value }}</span>
+          <span style="color: #5e6168">{{ t.sub }}</span>
+          <span style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eef0f3; display: flex; gap: 8px; align-items: flex-start; font-size: 14px; line-height: 1.45; color: #1b1c1d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#6b3fa0" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M11 2l1.9 5.6L18.5 9.5l-5.6 1.9L11 17l-1.9-5.6L3.5 9.5l5.6-1.9zM18.5 14l.95 2.55L22 17.5l-2.55.95L18.5 21l-.95-2.55L15 17.5l2.55-.95z"></path></svg><span>{{ t.advice }}</span></span>
+          <a href="{{ t.href }}" style="margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">{{ t.action }}</a>
+        </section>
+      </sc-for>
+    </div>
+    </section>
+
+    <!-- No tabs on Projects (12 November 2026): the page is what All was. -->
+
+    <div role="tabpanel" id="panel-all" data-panel="all" aria-labelledby="tab-all" style="display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+      <form role="search" style="flex: 0 1 360px; min-width: 220px; position: relative">
+        <label for="proj-search" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search in this list</label>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5e6168" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position: absolute; left: 12px; top: 12px"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16M21 21l-4.35-4.35"></path></svg>
+        <input id="proj-search" type="search" placeholder="Search by name, key or lead" style="width: 100%; height: 40px; box-sizing: border-box; padding: 0 12px 0 36px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); background: #ffffff; font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d">
+      </form>
+      <dc-import name="OpFilter" align="left" toggle="groupby|Grouped by|Portfolio|Phase" facets="Way of working=SAFe,Scrum,Waterfall,PM²,PM²-Agile,Agifall|Label=Project,Subproject,Program,Solution train,Release train,Scrum team|Lead=Olivia Brandt,Jana Köhler,Tom Achterberg,Priya Raman,Jonas Weber,Hauke Jessen,Bernd Krüger,Sven Möller,Petra Lange|Status=On track,At risk,Off track,Requested,Archived|Portfolio=Customer rollouts,Product,Digital Schleswig-Holstein,Internal|Finishes=2026,2027,Long-lived" hint-size="96px,40px"></dc-import>
+      <a href="#" class="op-proj-clear" style="font-size: 14px; font-weight: 600; color: var(--sc-link, #3669a5); text-decoration: none">Clear all</a>
+      <span style="flex: 1"></span>
+      <span style="font-size: 14px; color: #5e6168">Grouped by portfolio</span>
+      <button type="button" style="{{ btnCompact }}">Save view</button>
+    </div>
+
+    <sc-for list="{{ views }}" as="v" hint-placeholder-count="1">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <section aria-label="Projects by portfolio" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); display: flex; flex-direction: column; overflow: hidden">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px">
+            <thead>
+              <tr style="background: #fafbfc; color: #5e6168; font-size: 13px; text-align: left">
+                <sc-for list="{{ cols }}" as="c" hint-placeholder-count="8"><th scope="col" data-sort="{{ c.key }}" aria-sort="none" style="{{ c.thStyle }}"><button type="button" class="op-sort" aria-label="Sort by {{ c.label }}">{{ c.label }}<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 14l5-5 5 5z"></path></svg></button></th></sc-for>
+              </tr>
+            </thead>
+            <tbody class="op-proj-body">
+                <sc-for list="{{ v.rows }}" as="p" hint-placeholder-count="6">
+                  <sc-if value="{{ p.isFolder }}" hint-placeholder-val="{{ false }}">
+                    <tr class="op-proj-row" data-op-group="portfolios" data-parent="{{ p.parent }}" data-key="{{ p.key }}" data-i="{{ p.i }}" data-s-id="{{ p.idN }}" data-s-name="{{ p.name }}" data-s-label="{{ p.label }}" data-s-way="{{ p.way }}" data-s-lead="{{ p.lead }}" data-s-status="{{ p.statusRank }}" data-s-progress="{{ p.pct }}" data-s-finish="{{ p.finishSort }}" data-s-members="{{ p.membersN }}" style="border-top: 1px solid #e4e6ea; background: #f5f6f8">
+                      <td style="padding: 6px 10px 6px 20px"><a href="{{ p.href }}" style="{{ link }}">{{ p.id }}</a></td>
+                      <td colspan="8" style="padding: 6px 20px 6px 10px"><span style="display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px"><button type="button" class="op-proj-fold" aria-expanded="true" data-key="{{ p.key }}" aria-label="Fold or unfold the portfolio {{ p.name }}" style="{{ foldBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button><span style="color: #5e6168">{{ p.pfWord }}</span> <a href="{{ p.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none">{{ p.name }}</a> <span style="color: #5e6168">{{ p.ownerText }} · {{ p.count }}</span> <sc-if value="{{ p.realPf }}" hint-placeholder-val="{{ true }}"><a href="PfPortfolios.dc.html" style="margin-left: 6px; font-size: 13px; font-weight: 700; color: var(--sc-link, #3669a5); text-decoration: none">Budget and goals</a></sc-if></span></td>
+                    </tr>
+                  </sc-if>
+                  <sc-if value="{{ p.notFolder }}" hint-placeholder-val="{{ true }}">
+                    <tr class="op-proj-row" data-filter-row data-f-label="{{ p.label }}" data-f-way-of-working="{{ p.way }}" data-f-lead="{{ p.lead }}" data-f-status="{{ p.status }}" data-f-portfolio="{{ p.portfolio }}" data-f-finishes="{{ p.finishes }}" data-parent="{{ p.parent }}" data-key="{{ p.key }}" data-i="{{ p.i }}" data-s-id="{{ p.idN }}" data-s-name="{{ p.name }}" data-s-label="{{ p.label }}" data-s-way="{{ p.way }}" data-s-lead="{{ p.lead }}" data-s-status="{{ p.statusRank }}" data-s-progress="{{ p.pct }}" data-s-finish="{{ p.finishSort }}" data-s-members="{{ p.membersN }}" style="border-top: 1px solid #eef0f3">
+                      <td style="padding: 6px 10px 6px 20px"><a href="{{ p.href }}" style="{{ link }}">{{ p.id }}</a></td>
+                      <td style="{{ p.nameCell }}"><span style="display: flex; align-items: center; gap: 6px; min-width: 0">
+                        <sc-if value="{{ p.hasKids }}" hint-placeholder-val="{{ false }}"><button type="button" class="op-proj-fold" aria-expanded="true" data-key="{{ p.key }}" aria-label="{{ p.foldLabel }}" style="{{ foldBtn }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z"></path></svg></button></sc-if>
+                        <sc-if value="{{ p.noKids }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="flex: none; width: 22px"></span></sc-if>
+                        <span data-pm-name="{{ p.name }}" data-pm-kind="{{ p.label }}" data-pm-way="{{ p.way }}" aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: #f1efe8; color: #5f5e5a"></span><span style="display: flex; flex-direction: column; line-height: 1.3; min-width: 0"><a href="{{ p.href }}" style="font-weight: 700; color: #1b1c1d; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.name }}</a><span title="{{ p.note }}" style="font-size: 13px; color: #5e6168; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.note }}</span></span>
+                      </span></td>
+                      <td style="padding: 6px 10px; white-space: nowrap"><span title="Custom field Portfolio level" style="{{ p.labelStyle }}">{{ p.label }}</span></td>
+                      <td style="padding: 6px 10px; white-space: nowrap; font-weight: 700; color: {{ p.wayInk }}">{{ p.way }}</td>
+                      <td style="padding: 6px 10px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 10px"><span title="{{ p.lead }}" style="flex: none; width: 32px; height: 32px; border-radius: 16px; background: #eaf0f7; color: #234a78; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{ p.leadInitials }}</span><span style="display: flex; flex-direction: column; line-height: 1.3"><span>{{ p.lead }}</span><span style="font-size: 12px; color: #5e6168">{{ p.leadRole }}</span></span></span></td>
+                      <td data-sort="{{ p.membersN }}" style="padding: 6px 10px; white-space: nowrap"><span style="display: flex; flex-direction: column; line-height: 1.25"><span>{{ p.members }}</span><span style="font-size: 12px; color: #5e6168">{{ p.membersSub }}</span></span></td>
+                      <td style="padding: 6px 10px; white-space: nowrap"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 1px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: {{ p.chipBg }}; color: {{ p.chipInk }}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{ p.chipDot }}"></span>{{ p.status }}</span></td>
+                      <td style="padding: 6px 10px; min-width: 140px">
+                        <sc-if value="{{ p.started }}" hint-placeholder-val="{{ true }}"><span style="display: flex; align-items: center; gap: 8px"><span role="progressbar" aria-label="Progress of {{ p.name }}" aria-valuenow="{{ p.pct }}" aria-valuemin="0" aria-valuemax="100" style="flex: 1 1 auto; height: 6px; border-radius: 3px; background: #eef0f3; overflow: hidden"><span style="display: block; width: {{ p.width }}; height: 100%; background: {{ p.barColor }}"></span></span><span title="{{ p.pctHelp }}" style="flex: none; min-width: 36px; text-align: right; font-size: 13px; color: #3d4047; white-space: nowrap">{{ p.pctText }}</span></span></sc-if>
+                        <sc-if value="{{ p.notStarted }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5e6168">not started yet</span></sc-if>
+                      </td>
+                      <td title="{{ p.finishHelp }}" style="{{ p.finishCell }}">{{ p.finish }}</td>
+                    </tr>
+                  </sc-if>
+                </sc-for>
+            </tbody>
+          </table>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 10px 20px; border-top: 1px solid #e4e6ea; background: #fafbfc; font-size: 14px; color: #3d4047"><span>{{ v.footer }}</span><a href="PfTimelines.dc.html" style="{{ link }}">See these projects on one timeline</a></div>
+        </section>
+      </div>
+    </sc-for>
+    </div>
+
+    <sc-for list="{{ panels }}" as="p" hint-placeholder-count="1">
+      <div role="tabpanel" id="panel-{{ p.key }}" data-panel="{{ p.key }}" aria-labelledby="tab-{{ p.key }}" style="display: none; flex-direction: column; gap: 12px">
+        <span style="font-size: 14px; color: #5e6168">{{ p.intro }}</span>
+        <section aria-label="{{ p.label }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); overflow: hidden">
+          <div style="overflow-x: auto">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px">
+              <thead><tr style="text-align: left; color: #5e6168; background: #fafbfc; font-size: 13px"><sc-for list="{{ p.cols }}" as="c" hint-placeholder-count="6"><th scope="col" style="padding: 10px 12px; font-weight: 700; white-space: nowrap; text-align: {{ c.align }}">{{ c.label }}</th></sc-for></tr></thead>
+              <tbody>
+                <sc-for list="{{ p.rows }}" as="r" hint-placeholder-count="6">
+                  <tr style="border-top: 1px solid #eef0f3">
+                    <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="6"><td style="padding: 10px 12px; vertical-align: top; text-align: {{ c.align }}"><span style="display: flex; flex-direction: column; line-height: 1.3; align-items: {{ c.items }}"><a href="{{ c.href }}" style="{{ c.style }}">{{ c.text }}</a><span style="font-size: 12px; color: #5e6168">{{ c.sub }}</span></span></td></sc-for>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="padding: 10px 16px; border-top: 1px solid #eef0f3; font-size: 13px; color: #5e6168">{{ p.foot }}</div>
+        </section>
+      </div>
+    </sc-for>
+    <dc-import name="OpTabs" hint-size="0,0"></dc-import>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1356}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Projects, from the global menu: every project with its status and progress, grouped by portfolio, after the
+    // planninq projects list (PlProjecten). The tabs filter by state; Active is open. Today is Monday 12 October.
+    const STATUS = {
+      'On track': ['#d3f9d8', '#1e6b2a', '#2f8a3e', '#3669a5'], 'At risk': ['#fff4de', '#7a4f00', '#c98a12', '#c98a12'],
+      'Off track': ['#fcedec', '#a30000', '#cc0000', '#cc0000'], 'Requested': ['#eaf0f7', '#234a78', '#3669a5', '#3669a5'],
+      'Archived': ['#f0f1f3', '#3d4047', '#828a95', '#828a95']
+    };
+    const ini = (n) => n.split(' ').map((w) => w[0]).join('');
+    // Everything is a project with a label (ADR 0012), so release trains and Scrum teams are in this list too. They are
+    // long-lived: no finish date, progress of the current PI or sprint instead of the project, and their own tab (state
+    // 'team'), so the Projects tab and the tiles count only work that ends. A child row is indented one level deeper.
+    // [portfolio, key, name, initials, colour, note, label, level, lead, lead role, status, progress (null: not started), progress of, finish, link, state]
+    const LABEL = {
+      'Program': ['#fbe9f1', '#8a1f4f'], 'Project': ['#fbf3e4', '#7a4f00'], 'Subproject': ['#fbf3e4', '#7a4f00'],
+      'Portfolio': ['#e5f1f4', '#005b77'], 'Simple project': ['#f1efe8', '#5f5e5a'], 'Solution train': ['#e8eef7', '#2b4c7e'], 'Release train': ['#f1ecf8', '#5a2f8a'], 'Scrum team': ['#eaf0f7', '#234a78']
+    };
+    const rows0 = [
+      ['Customer rollouts', 'NRL', 'Northwind rollout Lyon', 'NR', '#234a78', '6 members · delivered by Team Lyon · phase 2 goes live on 2 November', 'Project', 0, 'Olivia Brandt', 'Project manager', 'On track', 62, '', '2 Nov 2026', 'OpProjectOverview.dc.html', 'active'],
+      ['Customer rollouts', 'NN', 'Netzausbau Nord', 'NN', '#005b77', '8 members · phase 1 report due 30 October', 'Project', 0, 'Jana Köhler', 'Project manager', 'At risk', 35, '', '30 Oct 2026', 'PfProjectAgifall.dc.html', 'active'],
+      ['Customer rollouts', 'MEP', 'Malmo Energi pilot', 'ME', '#538b28', 'requested by Olivia Brandt · waiting for review', 'Project', 0, 'Olivia Brandt', 'Project manager', 'Requested', null, '', 'wanted 1 Feb 2027', '#', 'requested'],
+      ['Customer rollouts', 'NRP1', 'Northwind rollout Lyon, phase 1', 'P1', '#828a95', '4 members · archived on 21 September', 'Project', 0, 'Olivia Brandt', 'Project manager', 'Archived', 100, '', '14 Sep 2026', '#', 'archived'],
+      ['Product', 'OC', 'OpenProject core', 'OC', '#3d4047', '12 members · Release 16.5 on 23 October', 'Project', 0, 'Tom Achterberg', 'Project manager', 'At risk', 80, '', '20 Nov 2026', '#', 'active'],
+      ['Product', 'GX', 'Gantt export rewrite', 'GX', '#6b5fc7', '3 members · subproject of OpenProject core', 'Subproject', 1, 'Priya Raman', 'Project manager', 'On track', 20, '', '15 Jan 2027', '#', 'active'],
+      // Trains sit directly under the portfolio Digital Schleswig-Holstein; the value stream they serve is a label
+      // (ADR 0014), shown in the note.
+      ['Digital Schleswig-Holstein', 'ST', 'Workplace solution train', 'ST', '#2b4c7e', 'value stream Digital workplace · 2 release trains build one solution · PI 26.4', 'Solution train', 0, 'Maren Clausen', 'Solution train engineer', 'At risk', 24, 'of PI 26.4', 'Long-lived', 'PfSolutionTrain.dc.html', 'team'],
+      ['Digital Schleswig-Holstein', 'WART', 'Workplace ART', 'WA', '#6b3fa0', 'value stream Digital workplace · 2 Scrum teams · PI 26.4', 'Release train', 1, 'Jonas Weber', 'Release train engineer', 'On track', 45, 'of PI 26.4', 'Long-lived', 'PfReleaseTrain.dc.html', 'team'],
+      ['Digital Schleswig-Holstein', 'TLY', 'Team Lyon', 'TL', '#234a78', '4 people from 3 home teams · delivers Northwind rollout Lyon', 'Scrum team', 2, 'Olivia Brandt', 'Product owner', 'On track', 10, 'of Sprint 21', 'Long-lived', 'PfTeam.dc.html', 'team'],
+      ['Digital Schleswig-Holstein', 'TCO', 'Team Core', 'TC', '#3d4047', '4 people from 2 home teams · builds OpenProject core', 'Scrum team', 2, 'Hauke Jessen', 'Product owner', 'At risk', 8, 'of Sprint 21', 'Long-lived', 'PfTeamCore.dc.html', 'team'],
+      ['Digital Schleswig-Holstein', 'DCM', 'Data centre move Kiel', 'DC', '#c98a12', '2 projects · waterfall · tranche 2 of 3', 'Program', 0, 'Bernd Krüger', 'Program manager', 'At risk', 34, '', '30 Jun 2027', 'PfProgramme.dc.html', 'active'],
+      ['Digital Schleswig-Holstein', 'SMK', 'Server migration Kiel', 'SM', '#a3741a', '14 members · PRINCE2 · stage 3 of 5, Build', 'Project', 1, 'Bernd Krüger', 'Project manager', 'At risk', 34, '', '30 Jun 2027', 'PfProjectWaterfall.dc.html', 'active'],
+      ['Digital Schleswig-Holstein', 'NMK', 'Network migration', 'NM', '#8a6a2a', '6 members · waterfall · stage 2 of 4, Design', 'Project', 1, 'Sven Möller', 'Project manager', 'On track', 25, '', '31 Mar 2027', '#', 'active'],
+      ['Digital Schleswig-Holstein', 'RAM', 'Records archive migration', 'RA', '#7a6a58', '9 members · PM² · Planning, gate on 30 November', 'Project', 0, 'Petra Lange', 'Project manager', 'Off track', 34, '', '31 Jul 2027', 'PfProjectPm2.dc.html', 'active'],
+      ['Digital Schleswig-Holstein', 'SIX', 'Scanning and indexing', 'SI', '#7a6a58', '5 members · PM² · scanning pilot done', 'Subproject', 1, 'Petra Lange', 'Project manager', 'Off track', 30, '', '31 May 2027', '#', 'active'],
+      ['Digital Schleswig-Holstein', 'ATD', 'Archive system tender', 'AT', '#8f7f6c', '3 members · waterfall · tender out until 30 November', 'Subproject', 1, 'Petra Lange', 'Project manager', 'On track', 50, '', '31 Mar 2027', '#', 'active'],
+      ['Internal', 'PLT', 'Project lead training Kassel', 'PT', '#c98a12', '5 members · quote needs clarification', 'Project', 0, 'Olivia Brandt', 'Project manager', 'Off track', 10, '', '18 Dec 2026', '#', 'active'],
+      // A simple project in no portfolio (10 November 2026): it stands under Uncategorized.
+      ['Uncategorized', 'GP', "Gina's project", 'GP', '#5f5e5a', '1 member · my own list: the team day in December', 'Simple project', 0, 'Olivia Brandt', 'Project admin', 'On track', 17, '', '10 Dec 2026', 'PfProject.dc.html?p=742', 'active']
+    ];
+    // Every portfolio is a project too (#1 to #4, with its own page): it is the top row, and its items sit one level in.
+    const PF_ROWS = [
+      ['Customer rollouts', 'CR', 'Customer rollouts', 'CR', '#c98a12', 'portfolio · customer projects · goal G-5', 'Portfolio', 0, 'Olivia Brandt', 'Portfolio owner', 'On track', 60, 'of G-5', 'Long-lived', 'PfPortfolioPageCr.dc.html', 'active'],
+      ['Product', 'PRD', 'Product', 'PR', '#3d4047', 'portfolio · the OpenProject product', 'Portfolio', 0, 'Tom Achterberg', 'Portfolio owner', 'At risk', 74, 'of the lean budget', 'Long-lived', 'PfPortfolioPageProduct.dc.html', 'active'],
+      ['Digital Schleswig-Holstein', 'DSH', 'Digital Schleswig-Holstein', 'DS', '#6b3fa0', 'portfolio · lean budget over 3 value streams, 1 solution train, 1 program, 1 project · goals G-1 to G-4', 'Portfolio', 0, 'Anke Petersen', 'Portfolio owner', 'At risk', 43, 'of its goals', 'Long-lived', 'PfPortfolioPage.dc.html', 'active'],
+      ['Internal', 'INT', 'Internal', 'IN', '#828a95', 'portfolio · internal work · goal G-6', 'Portfolio', 0, 'Henrik Vogel', 'Portfolio owner', 'Off track', 70, 'of G-6', 'Long-lived', 'PfPortfolioPageInternal.dc.html', 'active'],
+      // Work in no portfolio gathers last under Uncategorized, a group without a page of its own.
+      ['Uncategorized', 'UNC', 'Uncategorized', 'UN', '#828a95', 'not in a portfolio', 'Portfolio', 0, '', '', 'On track', null, '', 'Long-lived', '#', 'active']
+    ];
+    const all = PF_ROWS.flatMap((pf) => [pf, ...rows0.filter((r) => r[0] === pf[0]).map((r) => { const c = r.slice(); c[7] = r[7] + 1; return c; })]);
+    // A child's parent is the row above it one level up; a parent gets a chevron that folds its children.
+    const parentOf = {};
+    all.forEach((r, i) => { if (r[7] > 0) { for (let j = i - 1; j >= 0; j -= 1) if (all[j][7] < r[7]) { parentOf[r[1]] = all[j][1]; break; } } });
+    // The project ID, first column like on Portfolios; the portfolio items keep the IDs they have there.
+    const ID = { NRP1: 40, NRL: 41, NN: 42, MEP: 43, OC: 44, GX: 45, PLT: 46, GP: 742, UNC: '', DCM: 21, SMK: 51, NMK: 52, RAM: 22, SIX: 53, ATD: 54, DW: 12, ST: 30, WART: 31, TLY: 61, TCO: 62, DSH: 1, CR: 2, PRD: 3, INT: 4 };
+    // Sort values for the column headers: status by urgency, a finish date as yyyy-mm-dd (long-lived teams last).
+    const RANK = { 'Off track': 0, 'At risk': 1, 'On track': 2, 'Requested': 3, 'Archived': 4 };
+    const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
+    const isoOf = (s) => { const m = /(\d{1,2}) (\w{3}) (\d{4})/.exec(s); return m ? m[3] + '-' + MON[m[2]] + '-' + m[1].padStart(2, '0') : '9999'; };
+    // Way of working per project, for the Filter (the project attribute Way of working).
+    const WOW = { DSH: 'SAFe', CR: 'PM²-Agile', PRD: 'Scrum', INT: 'Waterfall', NRL: 'PM²-Agile', NN: 'Agifall', MEP: 'Waterfall', NRP1: 'PM²-Agile', OC: 'Scrum', GX: 'Scrum', DW: 'SAFe', ST: 'SAFe', WART: 'SAFe', TLY: 'Scrum', TCO: 'Scrum',
+      DCM: 'Waterfall', SMK: 'Waterfall', NMK: 'Waterfall', RAM: 'PM²', SIX: 'PM²', ATD: 'Waterfall', PLT: 'Waterfall', GP: 'Task list', UNC: '' };
+    // The way of working in its colour, as on the projects list of the European Commission.
+    const WAY = { 'PM²': '#7a6a58', 'PM²-Agile': '#234a78', SAFe: '#6b3fa0', Scrum: '#3669a5', Waterfall: '#a3741a', Agifall: '#1d5e66', 'Task list': '#5f5e5a' };
+    // Each lead shows as a round avatar with initials; OpHeader turns the initials of a known person into their
+    // portrait, the same as on People.
+    // Who works on it goes in its own column, Team members, after Lead (10 November 2026); the note under the name
+    // keeps what the row is about, without its people, its value stream or its way of working.
+    const PEOPLE = /^(\d+) (members?|people)(?: from (\d+) home teams?)?$/;
+    const DROP = /^(value stream .+|Agile|Classic|Hybrid|Waterfall|PRINCE2|PM²|PM²-Agile|Agifall|Scrum|Kanban|SAFe|Lean)$/i;
+    const peopleOf = (note) => { for (const part of note.split(' · ')) { const m = PEOPLE.exec(part.trim()); if (m) return [+m[1], m[3] ? 'from ' + m[3] + ' home teams' : '']; } return null; };
+    const own = {}; all.forEach((r) => { own[r[1]] = peopleOf(r[5]); });
+    const kidsOf = {}; all.forEach((r, i) => { if (r[7] > 0) for (let j = i - 1; j >= 0; j -= 1) if (all[j][7] < r[7]) { (kidsOf[all[j][1]] = kidsOf[all[j][1]] || []).push(r[1]); break; } });
+    // A program, train or portfolio without its own count counts the people of what it holds.
+    const headcount = (k) => own[k] ? own[k][0] : (kidsOf[k] || []).reduce((n, c) => n + headcount(c), 0);
+    const rowsAll = all.map(([portfolio, key, name, initials, bg, note, label, level, lead, leadRole, status, pct, of, finish, href, state], i) => ({
+      portfolio, key, name, initials, bg, label, lead, leadRole, status, finish, href, state, leadInitials: ini(lead),
+      note: note.split(' · ').filter((part) => !PEOPLE.test(part.trim()) && !DROP.test(part.trim())).join(' · '),
+      membersN: headcount(key), members: headcount(key) ? headcount(key) + (headcount(key) === 1 ? ' member' : ' members') : '–',
+      membersSub: own[key] ? own[key][1] : (kidsOf[key] || []).length ? 'in ' + kidsOf[key].length + ' ' + (label === 'Release train' ? 'team' : label === 'Solution train' ? 'train' : 'project') + (kidsOf[key].length === 1 ? '' : 's') : '',
+      way: WOW[key], wayInk: WAY[WOW[key]], finishes: state === 'team' ? 'Long-lived' : (/2027/.test(finish) ? '2027' : '2026'),
+      i, id: ID[key] ? '#' + ID[key] : '', idN: ID[key] || 99999,
+      pfWord: key === 'UNC' ? '' : 'Portfolio', ownerText: key === 'UNC' ? '· not in a portfolio' : '· owner ' + lead, realPf: key !== 'UNC', statusRank: RANK[status], finishSort: isoOf(finish), foldLabel: 'Show or hide what is under ' + name,
+      // A portfolio row is a folder here: it holds the projects, and its money and goals live on Portfolios.
+      isFolder: label === 'Portfolio', notFolder: label !== 'Portfolio',
+      started: pct !== null, notStarted: pct === null, pct: pct === null ? 0 : pct, width: (pct || 0) + '%', pctText: (pct || 0) + '%', pctHelp: of ? (pct || 0) + '% ' + of : '',
+      chipBg: STATUS[status][0], chipInk: STATUS[status][1], chipDot: STATUS[status][2], barColor: STATUS[status][3],
+      review: status === 'Requested',
+      labelStyle: 'display: inline-flex; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; background: ' + LABEL[label][0] + '; color: ' + LABEL[label][1],
+      finishCell: 'padding: 6px 20px 6px 10px; white-space: nowrap; color: ' + (state === 'team' ? '#5e6168; font-style: italic' : '#1b1c1d'),
+      finishHelp: state === 'team' ? 'Teams and trains stay; only projects end' : ''
+    }));
+    // One list, no tabs: what the tabs once split (my projects, teams and trains, requested, archived) is a filter on
+    // Lead, Label or Status. A row hangs under its nearest ancestor in the list, and is indented by how many of its
+    // ancestors the list shows.
+    const view = (key, rows, footer) => {
+      const pfs = new Set(rows.map((p) => p.portfolio));
+      const keys = new Set(rows.map((p) => p.key));
+      rowsAll.forEach((p) => { if (p.isFolder && pfs.has(p.portfolio)) keys.add(p.key); });
+      const up = (k) => { const out = []; let p = parentOf[k]; while (p) { if (keys.has(p)) out.push(p); p = parentOf[p]; } return out; };
+      const list = rowsAll.filter((p) => keys.has(p.key)).map((p) => {
+        const anc = up(p.key), depth = anc.length;
+        const has = rowsAll.some((c) => keys.has(c.key) && up(c.key)[0] === p.key);
+        // The portfolio is the grey group row; under it each level sits one step (22 px) further in.
+        const items = p.isFolder ? rowsAll.filter((c) => c.portfolio === p.portfolio && c.notFolder && keys.has(c.key)).length : 0;
+        return { ...p, parent: anc[0] || '', hasKids: has, noKids: !has,
+          count: items + (items === 1 ? ' project' : ' projects'),
+          // Rows stay low: the name and its note keep to one line each and end in … when they do not fit.
+          nameCell: 'padding: 6px 10px 6px ' + (6 + Math.max(0, depth - 1) * 22) + 'px; max-width: 380px' };
+      });
+      return { key, footer, rows: list };
+    };
+    const views = [
+      view('all', rowsAll, '4 portfolios, 13 projects, a solution train with a release train and 2 Scrum teams · filter on Lead, Label or Status for your projects, teams and trains, requests or archived projects')
+    ];
+    // Insights, behind the sparkle next to the title: each tile is a fact from this list plus advice generated by AI.
+    const tiles = [
+      { label: 'Active projects', value: '11', sub: 'in 4 portfolios · teams and trains not counted', ink: '#1b1c1d', advice: 'Four of the eleven active projects end before the year does. Plan their closing and the handover to operations now, starting with Netzausbau Nord on 30 October.', action: 'See them on one timeline', href: 'PfTimelines.dc.html' },
+      { label: 'Need attention', value: '7', sub: '4 at risk, 3 off track', ink: '#7a4f00', advice: 'Project lead training Kassel is off track at 10 % because the quote needs clarification. That quote is yours and due Friday: one answer from the customer unblocks it.', action: 'Open #58301', href: '#' },
+      { label: 'Requests', value: '1', sub: 'Malmo Energi pilot, waiting for review', ink: '#1b1c1d', advice: 'The pilot wants to start on 1 February. Review it before November, so Team Lyon can plan it in after the Lyon go-live on 2 November.', action: 'Review the request', href: '#' }
+    ];
+    // Every column with data sorts; the first click sorts ascending, the next descending.
+    const cols = [['ID', 'id'], ['Name', 'name'], ['Label', 'label'], ['Way of working', 'way'], ['Lead', 'lead'], ['Team members', 'members'], ['Status', 'status'], ['Progress', 'progress'], ['Finish', 'finish']]
+      .map(([label, key]) => ({ label, key, thStyle: 'padding: 8px ' + (key === 'finish' ? '20px 8px 10px' : key === 'id' ? '10px 8px 20px' : '10px') + '; white-space: nowrap; text-align: left' + (key === 'progress' ? '; min-width: 140px' : '') }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; ";
+    // Tabs like Portfolios (8 November 2026), each about projects: their milestones, where phased projects stand
+    // before their next gate, the open risks and issues, and the fixed budgets with SPI and CPI. Trains and teams
+    // spend from the lean budget (Finances); the twin's today is 12 October.
+    const TONE = { 'On track': ['#d3f9d8', '#1e6b2a'], 'At risk': ['#fff4de', '#7a4f00'], 'Off track': ['#fcedec', '#a30000'], high: ['#fcedec', '#a30000'], medium: ['#fff4de', '#7a4f00'], low: ['#f0f1f3', '#3d4047'] };
+    const PAGE = { 'Server migration Kiel': 'PfProjectWaterfall.dc.html', 'Records archive migration': 'PfProjectPm2.dc.html', 'Northwind rollout Lyon': 'OpProjectOverview.dc.html',
+      'Netzausbau Nord': 'PfProjectAgifall.dc.html', 'Data centre move Kiel': 'PfProgramme.dc.html' };
+    const txt = (text, sub, extra) => ({ text, sub: sub || '', href: '#', style: 'color: #1b1c1d; text-decoration: none; pointer-events: none' + (extra || ''), align: 'left', items: 'flex-start' });
+    const prj = (name, sub) => ({ text: name, sub: sub || '', href: PAGE[name] || '#', style: 'font-weight: 700; color: var(--sc-link, #3669a5); text-decoration: none', align: 'left', items: 'flex-start' });
+    const chip = (t) => ({ text: t, sub: '', href: '#', align: 'left', items: 'flex-start', style: 'pointer-events: none; text-decoration: none; display: inline-flex; padding: 1px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: ' + TONE[t][0] + '; color: ' + TONE[t][1] });
+    const num = (text, sub, ink) => ({ ...txt(text, sub, '; font-weight: 600' + (ink ? '; color: ' + ink : '')), align: 'right', items: 'flex-end' });
+    const tcols = (list) => list.map((c) => typeof c === 'string' ? { label: c, align: 'left' } : { label: c[0], align: c[1] });
+    const milestones = [
+      ['15 Oct', 'Tue', 'Rollout review Lyon, phase 2', 'Meeting with Ville de Lyon', 'Northwind rollout Lyon', 'PM²-Agile', 'On track'],
+      ['23 Oct', 'Fri', 'Release 16.5', 'Epic E-19, 2 features left', 'OpenProject core', 'Scrum', 'At risk'],
+      ['30 Oct', 'Fri', 'Phase 1 report', 'For Stadtwerke Nord', 'Netzausbau Nord', 'Agifall', 'At risk'],
+      ['2 Nov', 'Mon', 'Go-live Lyon phase 2', '1,200 users', 'Northwind rollout Lyon', 'PM²-Agile', 'On track'],
+      ['12 Nov', 'Thu', 'End stage assessment, stage 3', 'Project board decides on stage 4', 'Server migration Kiel', 'PRINCE2', 'At risk'],
+      ['30 Nov', 'Mon', 'Gate 2, ready for executing', 'Steering committee', 'Records archive migration', 'PM²', 'Off track'],
+      ['30 Nov', 'Mon', 'Tender awarded', 'Archive system', 'Archive system tender', 'Waterfall', 'Off track'],
+      ['9 Dec', 'Wed', 'Network design approved', 'End of stage 2', 'Network migration', 'PRINCE2', 'On track']
+    ].map(([date, day, name, note, project, way, status]) => ({ cells: [txt(date, day, '; font-weight: 700'), txt(name, note, '; font-weight: 600'), prj(project, way), chip(status)] }));
+    const phases = [
+      ['Northwind rollout Lyon', 'PM²-Agile', 'Executing', 'Sprint 21 of 23', 'Ready for closing', '9 Nov', 'On track'],
+      ['Netzausbau Nord', 'Agifall', 'Stage 1 of 3', 'Sprint 3 of 4 in the stage', 'Phase 1 report', '30 Oct', 'At risk'],
+      ['Server migration Kiel', 'PRINCE2', 'Stage 3 of 5, Build', 'Forecast 18 days late', 'End stage assessment', '12 Nov', 'At risk'],
+      ['Network migration', 'PRINCE2', 'Stage 2 of 4, Design', 'On plan', 'End stage assessment', '9 Dec', 'On track'],
+      ['Records archive migration', 'PM²', 'Planning', 'Handbook not signed yet', 'Ready for executing', '30 Nov', 'Off track'],
+      ['Website relaunch Kiel', 'Waterfall', 'Build', '60 % of the pages migrated', 'Go-live approval', '6 Dec', 'On track']
+    ].map(([project, way, phase, note, gate, when, status]) => ({ cells: [prj(project, way), txt(phase, note, '; font-weight: 600'), txt(gate, 'next gate'), txt(when), chip(status)] }));
+    const risks = [
+      ['R-14', 'Risk', 'high', 'Keycloak realm for Lyon not ready before go-live', 'Northwind rollout Lyon', 'Olivia Brandt', 'Reduce: test realm by 20 Oct'],
+      ['R-11', 'Risk', 'high', 'Switches arrive after the migration window', 'Server migration Kiel', 'Sven Möller', 'Reduce: second supplier on standby'],
+      ['R-21', 'Risk', 'high', 'Archive vendor cannot meet the tender date', 'Archive system tender', 'Petra Lange', 'Escalated to the steering committee'],
+      ['I-4', 'Issue', 'medium', 'Cooling in hall B below spec at full load', 'Server migration Kiel', 'Bernd Krüger', 'Change request with the operator'],
+      ['R-17', 'Risk', 'medium', 'Owner of the cable data unclear', 'Netzausbau Nord', 'Jana Köhler', 'Reduce: Stadtwerke names an owner'],
+      ['R-12', 'Risk', 'medium', 'Service owners not available for test weekends', 'Server migration Kiel', 'Jens Hansen', 'Reduce: dates agreed in October'],
+      ['R-9', 'Risk', 'low', 'Folder link breaks on rename', 'Northwind rollout Lyon', 'Tom Achterberg', 'Accept']
+    ].map(([id, kind, level, what, project, owner, response]) => ({ cells: [txt(id, kind, '; font-weight: 700'), chip(level), txt(what, response), prj(project), txt(owner)] }));
+    const budgets = [
+      ['Data centre move Kiel', 'Program · 2 projects', '€ 1.2m', '€ 412k', '€ 1.17m', '0.94', '1.03'],
+      ['Server migration Kiel', 'Project · PRINCE2', '€ 900k', '€ 274k', '€ 874.5k', '0.94', '1.03'],
+      ['Records archive migration', 'Project · PM²', '€ 260k', '€ 88.5k', '€ 285k', '–', '0.91'],
+      ['Netzausbau Nord', 'Project · Agifall', '€ 280k', '€ 98k', '€ 272k', '0.95', '1.06'],
+      ['Northwind rollout Lyon', 'Project · PM²-Agile', '€ 140k', '€ 82k', '€ 138k', '1.00', '1.02'],
+      ['Website relaunch Kiel', 'Project · Waterfall', '€ 120k', '€ 46k', '€ 118k', '1.02', '1.01']
+    ].map(([project, kind, budget, spent, fc, spi, cpi]) => ({ cells: [prj(project, kind), num(budget, 'fixed'), num(spent), num(fc, 'forecast'),
+      num(spi, '', spi !== '–' && +spi < 0.95 ? '#a30000' : ''), num(cpi, '', +cpi < 0.95 ? '#a30000' : '')] }));
+    const panels = [
+      { key: 'milestones', label: 'Milestones', intro: 'The next milestones of your projects: go-lives, reviews, reports and gates, in date order.', cols: tcols(['Date', 'Milestone', 'Project', 'Status']), rows: milestones,
+        foot: 'Milestones are work items of type Milestone in each project.' },
+      { key: 'phases', label: 'Phases and gates', intro: 'Where each phased project stands, and the gate it is working towards.', cols: tcols(['Project', 'Phase or stage', 'Next gate', 'Gate date', 'Status']), rows: phases,
+        foot: 'The phases and gates come from each project\'s way of working: PRINCE2 stages, PM² phases, Agifall stages.' },
+      { key: 'risks', label: 'Risks and issues', intro: 'The open risks and issues of your projects, highest first.', cols: tcols(['ID', 'Level', 'Risk or issue', 'Project', 'Owner']), rows: risks,
+        foot: 'From each project\'s logs. A high risk without a response shows on the project\'s health.' },
+      { key: 'budgets', label: 'Budgets', intro: 'The fixed budget of each program and project, what it spent and its forecast.', cols: tcols(['Project', ['Budget', 'right'], ['Spent', 'right'], ['Forecast', 'right'], ['SPI', 'right'], ['CPI', 'right']]), rows: budgets,
+        foot: 'Trains and Scrum teams spend from the portfolio\'s lean budget: see Finances. SPI and CPI below 0.95 are red.' }
+    ];
+    return {
+      panels, ptabs: [['all', 'All', all.length], ['milestones', 'Milestones', milestones.length], ['phases', 'Phases and gates', phases.length], ['risks', 'Risks and issues', risks.length], ['budgets', 'Budgets', budgets.length]]
+        .map(([key, label, count], i) => ({ key, label, count: String(count), on: i ? 'false' : 'true' })),
+      pill: 'margin-left: 8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #e4e6ea; color: #3d4047; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center',
+      tabBtn: "display: inline-flex; align-items: center; height: 42px; padding: 0 12px; margin-bottom: -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; font: 400 14px 'Fira Sans', sans-serif; white-space: nowrap; cursor: pointer",
+      views, tiles, cols,
+      link: 'font-size: 14px; font-weight: 700; color: var(--sc-link, #3669a5); text-decoration: none',
+      foldBtn: 'flex: none; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: #3d4047; display: inline-flex; align-items: center; justify-content: center',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff',
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnCompact: btn.replace('height: 40px', 'height: 32px').replace('padding: 0 14px', 'padding: 0 12px') + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d'
+    };
+  }
+}
+</script>
+</body>
+</html>

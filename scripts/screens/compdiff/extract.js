@@ -1260,10 +1260,29 @@ window.__compdiffExtract = function () {
 		if (nb < 3 && !g) return null
 		return nb >= 3 ? { width: b.left || b.top, color: opaque(tcs.borderLeftColor) ? tcs.borderLeftColor : tcs.borderTopColor, h: t.getBoundingClientRect().height, el: t } : { width: g.width, color: g.color, h: t.getBoundingClientRect().height, el: t }
 	}
+	// A bare field (no ground, no border, no ring of its own) inside a taller box that draws it (OpenProject's header
+	// search: an 18px transparent input in a 44px round white pill) is seen as that box: its height, frame and corners.
+	// A wrapper that hugs the field within 12px is already the field's box (fieldBox, fieldBorder), so it is not one.
+	const bareFieldFrame = (el) => {
+		const cs = getComputedStyle(el)
+		if (!el.matches(FIELD) || opaque(cs.backgroundColor) || nBorders(el) > 0 || ring(cs)) return null
+		const r0 = el.getBoundingClientRect()
+		for (let e = el.parentElement, i = 1; e && e !== document.body && i <= 3; e = e.parentElement, i++) {
+			const r = e.getBoundingClientRect()
+			if (r.height > 64 || r.width > r0.width + 160 || r.left > r0.left + 1 || r.top > r0.top + 1 || r.right < r0.right - 1 || r.bottom < r0.bottom - 1) return null
+			if (e.querySelectorAll(FIELD).length > 1) return null
+			const ecs = getComputedStyle(e), b = borders(ecs), g = ring(ecs)
+			const framed = Object.values(b).filter((v) => v > 0).length >= 3
+			if (!opaque(ecs.backgroundColor) && !framed && !g) continue
+			if (r.height <= r0.height + 12) return null
+			return framed ? { width: b.top || b.left, color: ecs.borderTopColor, h: r.height, el: e } : g ? { width: g.width, color: g.color, h: r.height, el: e } : { width: 0, color: null, h: r.height, el: e }
+		}
+		return null
+	}
 	// The frame people see around a field: the select's frame, a focus ring drawn around it, or its own border. A line
 	// of another colour inside that frame (the input's own primary line inside the select's dark ring) is its innerBorder.
 	const fieldFrame = (el) => {
-		const outer = selectFrame(el) || focusRing(el)
+		const outer = selectFrame(el) || focusRing(el) || bareFieldFrame(el)
 		const own = fieldBorder(el)
 		if (!outer) return { ...own, inner: { width: 0, color: null } }
 		const ca = rgba(own.color), cb = rgba(outer.color)
@@ -1451,6 +1470,7 @@ window.__compdiffExtract = function () {
 		const box0 = rect(el)
 		const ground = bgBehind(el)
 		const glyph = glyphToggle(el, kind)
+		const bare = kind === 'field' && !selectFrame(el) && !focusRing(el) ? bareFieldFrame(el) : null
 		elements.push({
 			el,
 			inRow: !!el0.closest('li, [role=row], [role=listitem], [role=option], tr') && !el0.matches('li, [role=row], [role=listitem], [role=option]'),
@@ -1459,7 +1479,7 @@ window.__compdiffExtract = function () {
 			interactive: el.matches('button, a[href], [role=button], [role=link], [role=tab], [role=menuitem]'),
 			container: containerOf(el), ...(kind === 'row' && cardTitleOf(el) ? { inCard: cardTitleOf(el) } : {}), rect: { x: round(box0.x + ha.left), y: round(box0.y + ha.top), w: round(box0.w - ha.left - ha.right), h: round(box0.h - ha.top - ha.bottom) }, ...(r.top >= window.innerHeight ? { belowFrame: true } : {}), ...(el.closest('th, [role=columnheader]') ? { inHead: true } : {}),
 			props: {
-				h: round(kind === 'field' && (selectFrame(el) || focusRing(el)) ? (selectFrame(el) || focusRing(el)).h : drawnHeight(el, kind, cs, r)), borderRadius: glyph ? null : kind === 'toggle' ? Math.max(0, radius(el, cs) - hitArea(cs).top) : radius(el, cs), ...elementBorder(el, kind, cs),
+				h: round(kind === 'field' && (selectFrame(el) || focusRing(el) || bare) ? (selectFrame(el) || focusRing(el) || bare).h : drawnHeight(el, kind, cs, r)), borderRadius: glyph ? null : kind === 'toggle' ? Math.max(0, radius(el, cs) - hitArea(cs).top) : bare ? radius(bare.el, getComputedStyle(bare.el)) : radius(el, cs), ...elementBorder(el, kind, cs),
 				// A native checkbox or radio draws its own glyph: its computed background (grey when disabled, the accent
 				// when checked) is not painted anywhere, so it has none to compare.
 				// A translucent ground reads as what it paints over what is behind it.

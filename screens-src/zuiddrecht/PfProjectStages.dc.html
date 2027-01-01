@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenProject twin: stages and tolerances of an Agifall project</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3669a5}a:hover{color:#234a78}
+</style>
+</helmet>
+<div class="op-calm" style="font-family: 'Fira Sans', system-ui, sans-serif; color: #1b1c1d; font-size: 15px; line-height: 22px; background: #f8fafc; display: flex; flex-direction: column; min-height: 1240px">
+  <dc-import name="OpHeader" current="Project" hint-size="100%,68px"></dc-import>
+  <div style="display: flex; flex-wrap: wrap; flex: 1 1 auto">
+    <div style="flex: 0 0 264px; width: 264px; display: flex; align-items: stretch"><dc-import name="OpNav" active="Overview" project="Netzausbau Nord" count="23" links="Overview=PfProjectAgifall.dc.html|Logs=#|Backlogs=OpBacklogs.dc.html|Roadmaps=OpGantt.dc.html|Wiki=PfWaysOfWorkingNn.dc.html" style="display: block; width: 100%; min-height: 100%; flex: 1 1 auto" hint-size="264px,1432px"></dc-import></div>
+    <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+      <main style="padding: 24px 28px 32px; display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: 100%">
+        <section style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px">
+            <h1 style="margin: 0; font-size: 28px; font-weight: 700; line-height: 1.2">Stages and tolerances</h1>
+            <a href="PfProjectAgifall.dc.html" style="{{ btnSecondary }}">Back to the overview</a>
+          </div>
+          <span style="color: #5e6168">What the project board set for each stage. The overview works out the forecast and burndown from the sprints; the cost is what you enter here.</span>
+        </section>
+        <sc-for list="{{ stages }}" as="s" hint-placeholder-count="3">
+          <section aria-label="{{ s.name }}" style="background: #ffffff; border: 1px solid #e4e6ea; border-radius: var(--sc-radius-lg, 10px); display: flex; flex-direction: column; gap: 12px; padding: 16px 20px">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 17px; font-weight: 700">{{ s.name }}</h2><span style="padding: 2px 10px; border-radius: 12px; font-size: 13px; font-weight: 700; background: {{ s.chipBg }}; color: {{ s.chipInk }}">{{ s.state }}</span></div>
+            <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 16px">
+              <sc-for list="{{ s.fields }}" as="f" hint-placeholder-count="9">
+                <label style="grid-column: {{ f.span }}; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: #5e6168">{{ f.label }}<input type="text" value="{{ f.value }}" style="height: 38px; box-sizing: border-box; width: 100%; padding: 0 10px; border: 1px solid #828a95; border-radius: var(--sc-radius, 8px); font: 400 14px 'Fira Sans', sans-serif; color: #1b1c1d; background: #ffffff"></label>
+              </sc-for>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px">
+              <button type="button" style="{{ btnPrimary }}">Save stage</button>
+              <sc-for list="{{ s.actions }}" as="a" hint-placeholder-count="2"><button type="button" style="{{ btnSecondary }}">{{ a.label }}</button></sc-for>
+            </div>
+          </section>
+        </sc-for>
+      </main>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // The stages of an Agifall project, kept by whoever may edit the project (ADR 0025). Only the running stage closes,
+    // only the last closed one opens again, and a closed stage stays.
+    const CHIP = { Done: ['#e7f3ea', '#1e6b2a'], Now: ['#eaf0f7', '#234a78'], Next: ['#f0f1f3', '#3d4047'] };
+    const field = (label, value, wide) => ({ label, value, span: wide ? 'span 2' : 'span 1' });
+    const stages = [
+      ['Stage 1, survey', 'Field survey of districts 1 to 4, cable data collected', '31 Aug 2026', '25 Sep 2026', '5', '10', '48,000', '46,300', '46,300', 'Done', ['Open again']],
+      ['Stage 2, analysis and report', 'Grid model, rebuild list and the phase 1 report', '28 Sep 2026', '30 Oct 2026', '7', '10', '64,000', '41,200', '66,000', 'Now', ['Close stage', 'Remove stage']],
+      ['Phase 2, design and tender', 'Design of the rebuild and the tender, after the board reads the report', '', '', '0', '0', '', '', '', 'Next', ['Remove stage']]
+    ].map(([name, what, start, end, days, percent, budget, spent, forecast, state, actions]) => ({
+      name, state, chipBg: CHIP[state][0], chipInk: CHIP[state][1], actions: actions.map((label) => ({ label })),
+      fields: [field('Name', name, true), field('What it delivers', what, true), field('Start', start), field('End', end),
+        field('Time tolerance, days', days), field('Cost tolerance, %', percent), field('Budget, €', budget), field('Spent, €', spent), field('Forecast, €', forecast)]
+    }));
+    const btn = "display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 0 14px; border-radius: var(--sc-radius, 8px); font: 600 14px 'Fira Sans', sans-serif; white-space: nowrap; text-decoration: none; cursor: pointer; ";
+    return {
+      stages,
+      btnSecondary: btn + 'border: 1px solid #828a95; background: #ffffff; color: #1b1c1d',
+      btnPrimary: btn + 'border: 1px solid var(--sc-action-deep, #234a78); background: var(--sc-action, #3669a5); color: #ffffff'
+    };
+  }
+}
+</script>
+</body>
+</html>

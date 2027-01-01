@@ -47,8 +47,8 @@ Grouped by story (see `STORIES.md`). Each story is one PR on design-system main,
 - [ ] Rows for the new twin pages (global modules, onboarding, admin); captions in the Conduction voice (writing skill); `capabilities.py` run; `components.py` run
 
 ## S10 ADRs
-- [ ] Create `openspec/architecture/` in design-system; write the accepted and amended ADRs from `ADR-MAP.md`; one ledger ADR for the rejected fork decisions
-- [ ] Hand the plugin ADRs to openproject-thematiq and openproject-portfoliq as issues on those repos
+- [ ] Create `openspec/architecture/` in design-system; write Gina's accepted and amended ADRs from `ADR-MAP.md` as `adr-op-NNN-<slug>.md` with her numbers (board, twin and plugin ones); ledger `adr-op-000-not-adopted.md` for the rejected ones
+- [ ] README index; the plugin repos link to the `adr-op-` files (one line each in their openspec/config.yaml context), no copies and no hand-over issues
 
 ## S11 Twin specs
 - [ ] Bring the twin `op-*` specs in (shell, home, screen-build, components, notifications, work-item-detail, project-work-items, global-work-items, global-meetings, global-wiki, global-boards, admin-roles, administration, create-work-item, people-and-account, onboarding, my-board, project-boards, backlogs, project-planning, work-item-types) as `openspec/specs/` with the wording fixed and a `screens.md` per spec naming its boards
@@ -57,3 +57,6 @@ Grouped by story (see `STORIES.md`). Each story is one PR on design-system main,
 ## S12 compdiff and checks
 - [ ] `workspace-demo .github/compdiff/northwind.tsv`: keep the six rows; add `OpNav` and `OpGlobalMenu` rows once thematiq #200 (one-level menu) lands
 - [ ] An accessibility check over the OpenProject boards in the screens pipeline (her e2e found two contrast defects on the blue bar; the light bar needs the same check)
+
+## S15 OpAllBoards and OpAllWiki to the Pf family
+- [ ] Rename `OpAllBoards` to `PfAllBoards` and `OpAllWiki` to `PfAllWiki`, add both aliases to `screens-src/board-aliases.json`, rewrite every `href`, `dc-import name=` and `page()` call, move the rows from `apps/openproject.json` to `apps/portfoliq.json`, rebuild both with thumbs

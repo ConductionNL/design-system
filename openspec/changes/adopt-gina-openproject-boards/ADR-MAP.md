@@ -2,7 +2,7 @@
 
 Where ours live: design-system has no ADRs (no `docs/`, no `openspec/architecture/`). Hydra's org ADRs are `adr-001` to `adr-112` in `hydra/openspec/architecture/`; the numbering overlap with hers is only cosmetic, the subjects do not overlap (hydra 001 to 041 are data layer, API, frontend, security, i18n, testing, gates, manifests, widgets). Memory rule: app ADRs in `{app}/openspec/architecture/adr-NNN-slug.md`.
 
-Proposal: a new `design-system/openspec/architecture/` numbered from `adr-001`, holding only decisions about boards and the screens pipeline. Plugin decisions go to `openproject-thematiq` and `openproject-portfoliq`. Rejected fork decisions are recorded once in a ledger ADR so the history is findable, with the 30 December decision that supersedes each.
+Decided (Ruben, 30 Dec 2026): `design-system/openspec/architecture/` holds them, Gina's in a range of their own that keeps her numbers (`adr-op-NNN-<slug>.md`), the plugin ones (TQ, PQ below) included; the plugin repos link to them. Rejected fork decisions are recorded once in `adr-op-000-not-adopted.md` with the 30 December decision that supersedes each.
 
 Verdicts: DS = accept in design-system; DS* = accept amended; TQ = openproject-thematiq; PQ = openproject-portfoliq; R = reject (ledger only).
 

@@ -274,16 +274,16 @@
     var rem = past ? [planned, planned * .9, planned * .75, planned * .6, planned * .5, planned * .4, planned * .3, planned * .2, planned * .1, planned - hrow[2]].map(Math.round) : T.remaining;
     var scope = past ? rem.map(function () { return planned + hrow[3]; }) : T.scope, max = Math.max.apply(null, scope.concat(rem)) + 2;
     if (W.burn) grid2.appendChild(section('Burndown', 'Remaining work per day, against the ideal line',
-      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Burndown of Sprint ' + cur + '"><line x1="40" y1="20" x2="40" y2="170" stroke="#e4e6ea"/><line x1="40" y1="170" x2="690" y2="170" stroke="#e4e6ea"/>' +
-        svgLine(X(0) + ',' + Y(planned, max) + ' ' + X(10) + ',170', '#b3b8bf', true) + svgLine(rem.map(function (v, d) { return X(d) + ',' + Y(v, max); }).join(' '), '#3669a5') +
-        '<text x="40" y="186" font-size="11" fill="#5e6168">day 1</text><text x="660" y="186" font-size="11" fill="#5e6168">day 10</text></svg>' })));
+      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Burndown of Sprint ' + cur + '"><line x1="40" y1="20" x2="40" y2="170" stroke="var(--sc-work-line,#e4e6ea)"/><line x1="40" y1="170" x2="690" y2="170" stroke="var(--sc-work-line,#e4e6ea)"/>' +
+        svgLine(X(0) + ',' + Y(planned, max) + ' ' + X(10) + ',170', '#b3b8bf', true) + svgLine(rem.map(function (v, d) { return X(d) + ',' + Y(v, max); }).join(' '), 'var(--sc-primary,#3669a5)') +
+        '<text x="40" y="186" font-size="11" fill="var(--sc-work-muted,#5e6168)">day 1</text><text x="660" y="186" font-size="11" fill="var(--sc-work-muted,#5e6168)">day 10</text></svg>' })));
     if (W.burnup) grid2.appendChild(section('Burnup', 'Work done against the scope; a step in the scope is work added',
-      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Burnup of Sprint ' + cur + '"><line x1="40" y1="20" x2="40" y2="170" stroke="#e4e6ea"/><line x1="40" y1="170" x2="690" y2="170" stroke="#e4e6ea"/>' +
+      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Burnup of Sprint ' + cur + '"><line x1="40" y1="20" x2="40" y2="170" stroke="var(--sc-work-line,#e4e6ea)"/><line x1="40" y1="170" x2="690" y2="170" stroke="var(--sc-work-line,#e4e6ea)"/>' +
         svgLine(scope.map(function (v, d) { return X(d) + ',' + Y(v, max); }).join(' '), '#c98a12') + svgLine((past ? rem.map(function (v) { return planned - v; }) : T.doneDay).map(function (v, d) { return X(d) + ',' + Y(v, max); }).join(' '), '#2f9e44') +
         '<text x="50" y="16" font-size="12" fill="#7a4f00">scope</text><text x="120" y="16" font-size="12" fill="#1e6b2a">done</text></svg>' })));
     if (W.cvr) {
       var rows = hist.concat([[T.sprint, 0, 0, 0, 9, 6]]).slice(-7), m2 = Math.max.apply(null, rows.map(function (r) { return Math.max(r[4], r[5]); })) + 2;
-      var bars = rows.map(function (r, i) { var x = 60 + i * 120; return '<rect x="' + x + '" y="' + (170 - r[4] / m2 * 150) + '" width="34" height="' + (r[4] / m2 * 150) + '" fill="#e8a33d"/><rect x="' + (x + 38) + '" y="' + (170 - r[5] / m2 * 150) + '" width="34" height="' + (r[5] / m2 * 150) + '" fill="#2f9e44"/><text x="' + (x + 10) + '" y="186" font-size="11" fill="#5e6168">S' + r[0] + '</text>'; }).join('');
+      var bars = rows.map(function (r, i) { var x = 60 + i * 120; return '<rect x="' + x + '" y="' + (170 - r[4] / m2 * 150) + '" width="34" height="' + (r[4] / m2 * 150) + '" fill="#e8a33d"/><rect x="' + (x + 38) + '" y="' + (170 - r[5] / m2 * 150) + '" width="34" height="' + (r[5] / m2 * 150) + '" fill="#2f9e44"/><text x="' + (x + 10) + '" y="186" font-size="11" fill="var(--sc-work-muted,#5e6168)">S' + r[0] + '</text>'; }).join('');
       grid2.appendChild(section('Created vs resolved', 'Work packages created and resolved per sprint, working days only',
         h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Created against resolved per sprint">' + bars + '<text x="560" y="16" font-size="12" fill="#7a4f00">created</text><text x="630" y="16" font-size="12" fill="#1e6b2a">resolved</text></svg>' })));
     }

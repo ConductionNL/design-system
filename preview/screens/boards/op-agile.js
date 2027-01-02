@@ -135,7 +135,7 @@
       h('div', { style: 'display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px' }, [h('strong', { text: 'Sprint goal' }), h('span', { style: 'flex:1 1 300px;min-width:0', text: T.goal }), goalSel]),
       h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px' }, [
         stat('Planned', u(planned), 'capacity ' + u(T.capacity)),
-        stat('Scope change', (added ? '+' : '') + u(added), added ? items.filter(function (i) { return i.added; }).length + ' added after the start, ' + T.removed.length + ' removed' : 'nothing added', added ? '#7a4f00' : '#1b1c1d'),
+        stat('Scope change', (added ? '+' : '') + u(added), added ? items.filter(function (i) { return i.added; }).length + ' added after the start, ' + T.removed.length + ' removed' : 'nothing added', added ? '#7a4f00' : 'var(--sc-work-ink,#1b1c1d)'),
         stat('Done', u(done), Math.round(done / (planned + added) * 100) + ' % of the sprint'),
         stat('Velocity', u(Math.round(T.velocity.reduce(function (a, b) { return a + b; }, 0) / T.velocity.length)), 'average of the last 4 sprints')])
     ]));
@@ -146,8 +146,8 @@
       var over = load2 > max;
       cap.appendChild(h('div', { style: 'display:grid;grid-template-columns:180px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:8px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3);font-size:14px' }, [
         h('span', { style: 'display:flex;flex-direction:column;line-height:1.3' }, [h('strong', { text: m[0] }), h('span', { style: 'font-size:12px;color:var(--sc-work-muted,#5e6168)', text: m[1] })]),
-        h('span', { style: 'height:10px;border-radius:5px;background:var(--sc-work-soft,#eef0f3);overflow:hidden;display:block' }, [h('span', { style: 'display:block;height:100%;width:' + Math.min(100, load2 / max * 100) + '%;background:' + (over ? '#cc0000' : '#3669a5') })]),
-        h('span', { style: 'font-size:13px;color:' + (over ? '#a30000' : '#3d4047') + ';font-weight:' + (over ? 700 : 400), text: u(load2) + ' of ' + u(max) + (over ? ', over' : '') })]));
+        h('span', { style: 'height:10px;border-radius:5px;background:var(--sc-work-soft,#eef0f3);overflow:hidden;display:block' }, [h('span', { style: 'display:block;height:100%;width:' + Math.min(100, load2 / max * 100) + '%;background:' + (over ? 'var(--sc-accent,#cc0000)' : 'var(--sc-primary,#3669a5)') })]),
+        h('span', { style: 'font-size:13px;color:' + (over ? 'var(--sc-accent-deep,#a30000)' : 'var(--sc-work-text,#3d4047)') + ';font-weight:' + (over ? 700 : 400), text: u(load2) + ' of ' + u(max) + (over ? ', over' : '') })]));
     });
     panel.appendChild(section('Capacity', 'Per member, in ' + U[0] + ' (project setting)', cap));
 
@@ -226,7 +226,7 @@
   function stat(label, value, sub, ink) {
     return h('div', { style: 'padding:10px 14px;border:1px solid var(--sc-work-soft,#eef0f3);border-radius:8px;display:flex;flex-direction:column;gap:2px' }, [
       h('span', { style: 'font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--sc-work-muted,#5e6168)', text: label }),
-      h('strong', { style: 'font-size:22px;line-height:1.2;color:' + (ink || '#1b1c1d'), text: value }), h('span', { style: MUTED, text: sub })]);
+      h('strong', { style: 'font-size:22px;line-height:1.2;color:' + (ink || 'var(--sc-work-ink,#1b1c1d)'), text: value }), h('span', { style: MUTED, text: sub })]);
   }
   function completeDialog(T, panel) {
     var items = teamItems(T).filter(function (i) { return i.status !== 'Done'; });

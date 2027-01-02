@@ -82,7 +82,7 @@ a{color:#3669a5}a:hover{color:#234a78}
                   <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">
                     <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; line-height: 20px"><span style="font-size: 15px; font-weight: {{ n.weight }}">{{ n.title }}</span><span style="{{ n.productStyle }}">{{ n.product }}</span></span>
                     <span style="color: #3d4047">{{ n.text }}</span>
-                    <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #5e6168"><sc-if value="{{ n.hasWp }}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--sc-radius, 8px); background: #f0f1f3; color: #1b1c1d; font-weight: 600"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ n.typeColor }}">{{ n.type }}</span><span style="color: var(--sc-link, #3669a5)">#{{ n.wp }}</span><span style="font-weight: 400; color: #5e6168">· {{ n.status }}</span></span></sc-if><span>{{ n.where }}</span></span>
+                    <span style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: #5e6168"><sc-if value="{{ n.hasWp }}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: var(--sc-radius, 8px); background: #f0f1f3; color: #1b1c1d; font-weight: 600"><span style="font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: {{ n.typeColor }}">{{ n.type }}</span><span style="color: var(--sc-link, #3669a5)">#{{ n.wp }}</span><span style="font-weight: 400; color: #3d4047">· {{ n.status }}</span></span></sc-if><span>{{ n.where }}</span></span>
                   </span>
                   <span style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px">
                     <span style="font-size: 13px; color: #5e6168; white-space: nowrap">{{ n.time }}</span>
@@ -131,7 +131,7 @@ class Component extends DCLogic {
     ].map((g) => ({ title: g.title, items: g.items.map(item) }));
     const TYPE = { EPIC: '#005b77', FEATURE: '#3d6e1c', BUG: '#ab0000', TASK: '#06638c' };
     const prod = (p) => 'padding: 1px 8px; border-radius: var(--sc-radius, 8px); font-size: 12px; font-weight: 600; ' + (p === 'OpenProject' ? 'background: #eaf0f7; color: #234a78;' : 'background: #f0f1f3; color: #3d4047;');
-    const row = (unread) => 'display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 14px 12px; border-top: 1px solid #eef0f3; ' + (unread ? 'background: #ffffff;' : 'background: #ffffff; opacity: 0.85;');
+    const row = (unread) => 'display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px 14px 12px; border-top: 1px solid #eef0f3; ' + (unread ? 'background: #ffffff;' : 'background: #ffffff;');
     const mk = (o) => ({ ...o, initials: o.by.split(' ').map((w) => w[0]).join('').toUpperCase(), productStyle: prod(o.product), rowStyle: row(o.unread), dot: o.unread ? '#3669a5' : 'transparent', weight: o.unread ? 700 : 600, hasWp: !!o.wp, typeColor: TYPE[o.type] || '' });
     const days = [
       { title: 'Today, Monday 12 October', items: [

@@ -954,7 +954,7 @@
     var votes = load('min-votes-' + q.id, P.votes), vote = h('div', { style: 'padding:14px 20px;display:flex;flex-direction:column;gap:10px' });
     teams.forEach(function (t) {
       var v = votes[t.id], row = h('div', { style: 'display:flex;align-items:center;gap:8px;font-size:14px' }, [h('strong', { style: 'width:140px', text: t.name })]);
-      [1, 2, 3, 4, 5].forEach(function (n) { row.appendChild(h('button', { type: 'button', 'aria-pressed': String(v === n), 'aria-label': t.name + ' votes ' + n, style: 'width:32px;height:32px;border-radius:16px;border:1px solid ' + (v === n ? '#234a78' : '#d6d9de') + ';background:' + (v === n ? '#234a78' : '#ffffff') + ";color:" + (v === n ? '#ffffff' : '#1b1c1d') + ";font:700 13px var(--sc-font,'Fira Sans'),sans-serif;cursor:pointer", text: String(n), onclick: function () { votes[t.id] = n; save('min-votes-' + q.id, votes); minPiTab(q, panel); } })); });
+      [1, 2, 3, 4, 5].forEach(function (n) { row.appendChild(h('button', { type: 'button', 'aria-pressed': String(v === n), 'aria-label': t.name + ' votes ' + n, style: 'width:32px;height:32px;border-radius:16px;border:1px solid ' + (v === n ? 'var(--sc-primary-deep,#234a78)' : '#d6d9de') + ';background:' + (v === n ? 'var(--sc-primary-deep,#234a78)' : '#ffffff') + ";color:" + (v === n ? '#ffffff' : 'var(--sc-work-ink,#1b1c1d)') + ";font:700 13px var(--sc-font,'Fira Sans'),sans-serif;cursor:pointer", text: String(n), onclick: function () { votes[t.id] = n; save('min-votes-' + q.id, votes); minPiTab(q, panel); } })); });
       vote.appendChild(row);
     });
     var vs = teams.map(function (t) { return votes[t.id]; }).filter(Boolean), avgV = vs.reduce(function (a, b) { return a + b; }, 0) / (vs.length || 1);

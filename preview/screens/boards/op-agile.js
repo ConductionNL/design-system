@@ -181,9 +181,9 @@
     var heads = h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 20px 0' });
     COLS.forEach(function (c) {
       var n = items.filter(function (i) { return c[1].indexOf(i.status) !== -1; }).length, over = c[2] && n > c[2];
-      heads.appendChild(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid ' + (over ? '#cc0000' : '#e4e6ea') + ';background:' + (over ? '#fcedec' : '#ffffff') }, [
+      heads.appendChild(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid ' + (over ? 'var(--sc-accent,#cc0000)' : 'var(--sc-work-line,#e4e6ea)') + ';background:' + (over ? '#fcedec' : '#ffffff') }, [
         h('span', { style: 'display:flex;flex-direction:column;line-height:1.25' }, [h('strong', { style: 'font-size:14px', text: c[0] }), c[1].length > 1 ? h('span', { style: 'font-size:11px;color:var(--sc-work-muted,#5e6168)', text: 'holds ' + c[1].join(', ') }) : null]),
-        h('span', { title: c[2] ? 'WIP limit ' + c[2] : 'No WIP limit', style: 'font-size:12px;font-weight:700;color:' + (over ? '#a30000' : '#3d4047'), text: c[2] ? n + ' / ' + c[2] : String(n) })]));
+        h('span', { title: c[2] ? 'WIP limit ' + c[2] : 'No WIP limit', style: 'font-size:12px;font-weight:700;color:' + (over ? 'var(--sc-accent-deep,#a30000)' : 'var(--sc-work-text,#3d4047)'), text: c[2] ? n + ' / ' + c[2] : String(n) })]));
     });
     grid.appendChild(heads);
     lanes.forEach(function (ln) {
@@ -191,22 +191,22 @@
       var row = h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px 20px 4px' });
       COLS.forEach(function (c) {
         var cell = h('div', { 'data-ag-col': c[0], style: 'min-height:80px;padding:6px;border-radius:8px;background:var(--sc-work-ground,#f5f6f8);display:flex;flex-direction:column;gap:6px' });
-        cell.addEventListener('dragover', function (e) { e.preventDefault(); cell.style.background = '#eaf0f7'; });
-        cell.addEventListener('dragleave', function () { cell.style.background = '#f5f6f8'; });
+        cell.addEventListener('dragover', function (e) { e.preventDefault(); cell.style.background = 'var(--sc-primary-light,#eaf0f7)'; });
+        cell.addEventListener('dragleave', function () { cell.style.background = 'var(--sc-work-ground,#f5f6f8)'; });
         cell.addEventListener('drop', function (e) { e.preventDefault(); var id = e.dataTransfer.getData('text/plain'); var ids = sel[id] ? Object.keys(sel).filter(function (k) { return sel[k]; }) : [id]; setStatus(T, ids, c[1][0]); sprintTab(T, panel); });
         shown.filter(function (i) { return laneKey(i) === ln && c[1].indexOf(i.status) !== -1; }).sort(function (a, b) { return a.rank - b.rank; }).forEach(function (i) {
           var parentKey = keyOf(i.parent), pIt = window.OPT && OPT.item(parentKey), gp = pIt && pIt.parent;
           var dep = window.OPT && OPT.deps ? OPT.deps().filter(function (d) { return d.need === i.key && d.health !== 'done'; })[0] : null;
-          var card = h('div', { 'data-ag-card': i.id, draggable: 'true', tabindex: '0', role: 'button', 'aria-label': i.key + ' ' + i.subject + ', ' + i.status, style: 'cursor:grab;padding:8px 10px;border-radius:6px;background:#ffffff;border:1px solid var(--sc-work-line,#e4e6ea);border-left:3px solid ' + (TYPEC[i.type] || '#5e6168') + ';display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.3' + (i.status === 'Blocked' ? ';background:#fff8f8' : '') }, [
-            h('span', { style: 'display:flex;justify-content:space-between;gap:6px;font-size:11px' }, [h('span', { style: 'font-weight:700;color:' + (TYPEC[i.type] || '#5e6168') }, [i.type.toUpperCase() + ' ', wiLink(i.id)]), h('span', { title: 'Rank in the backlog', style: 'color:var(--sc-work-muted,#5e6168);font-weight:700', text: '#' + i.rank })]),
+          var card = h('div', { 'data-ag-card': i.id, draggable: 'true', tabindex: '0', role: 'button', 'aria-label': i.key + ' ' + i.subject + ', ' + i.status, style: 'cursor:grab;padding:8px 10px;border-radius:6px;background:#ffffff;border:1px solid var(--sc-work-line,#e4e6ea);border-left:3px solid ' + (TYPEC[i.type] || 'var(--sc-work-muted,#5e6168)') + ';display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.3' + (i.status === 'Blocked' ? ';background:#fff8f8' : '') }, [
+            h('span', { style: 'display:flex;justify-content:space-between;gap:6px;font-size:11px' }, [h('span', { style: 'font-weight:700;color:' + (TYPEC[i.type] || 'var(--sc-work-muted,#5e6168)') }, [i.type.toUpperCase() + ' ', wiLink(i.id)]), h('span', { title: 'Rank in the backlog', style: 'color:var(--sc-work-muted,#5e6168);font-weight:700', text: '#' + i.rank })]),
             h('span', { style: 'font-weight:600', text: i.subject }),
             h('span', { style: 'display:flex;flex-wrap:wrap;gap:4px;align-items:center' }, [
               /^[A-Z]+-\d/.test(parentKey) ? h('span', { title: 'Parent', style: 'font-size:11px;color:var(--sc-work-text,#3d4047);padding:0 6px;border-radius:8px;background:var(--sc-work-chip,#f0f1f3)', text: (gp ? gp + ' › ' : '') + parentKey }) : h('span', { style: 'font-size:11px;color:var(--sc-work-muted,#5e6168)', text: i.parent }),
               i.labels.map(function (l) { return h('span', { style: 'font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:' + LABELC[l][0] + ';color:' + LABELC[l][1], text: l }); }).reduce(function (a, b) { return a.concat([b]); }, [])[0] || null,
               i.labels[1] ? h('span', { style: 'font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:' + LABELC[i.labels[1]][0] + ';color:' + LABELC[i.labels[1]][1], text: i.labels[1] }) : null,
-              i.status === 'Blocked' ? pill('Blocked', '#fcedec', '#a30000') : null,
+              i.status === 'Blocked' ? pill('Blocked', '#fcedec', 'var(--sc-accent-deep,#a30000)') : null,
               i.added ? pill('Added day ' + i.added, '#fff4de', '#7a4f00') : null,
-              dep ? pill('needs ' + dep.from, dep.health === 'late' ? '#fcedec' : '#fff4de', dep.health === 'late' ? '#a30000' : '#7a4f00') : null]),
+              dep ? pill('needs ' + dep.from, dep.health === 'late' ? '#fcedec' : '#fff4de', dep.health === 'late' ? 'var(--sc-accent-deep,#a30000)' : '#7a4f00') : null]),
             h('span', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--sc-work-muted,#5e6168)' }, [h('span', { text: i.who }), h('strong', { style: 'color:var(--sc-work-ink,#1b1c1d)', text: u(i.points) })])]);
           card.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', i.id); });
           card.addEventListener('click', function (e) {

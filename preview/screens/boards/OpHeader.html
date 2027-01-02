@@ -16,6 +16,7 @@ a{color:var(--sc-primary, #3669a5)}a:hover{color:var(--sc-primary-deep, #234a78)
 .op-hd-btn:focus-visible,.op-hd-apps:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:-2px}
 .op-hd-item:hover,.op-hd-item:focus-visible{background:var(--sc-work-ground, #f5f6f8)}
 .op-hd-item:focus-visible{outline:2px solid var(--sc-primary, #3669a5);outline-offset:-2px}
+.op-hd-item[aria-current="page"] strong + span{color:var(--sc-work-text, #3d4047) !important}
 .op-hd-demo{display:none}
 .sc-board[data-board="OpHeader"]>.op-hd>.op-hd-demo{display:block}
 .op-hd-apps{background:var(--sc-work-ground, #f5f6f8);cursor:pointer}
@@ -456,27 +457,6 @@ body.op-hd-busy,body.op-hd-busy *{user-select:none;cursor:grabbing}
 </script>
 <script src="op-registry.js"></script>
 <script src="op-twin.js"></script>
-<script>
-/* Every work package has a letter (ADR 0035, 8 November 2026): # is for projects and teams only. The boards were drawn
-   with OpenProject's numbers (#58412); this shows each work package's key instead (F-412), with its type's prefix and
-   its last three digits, in every text of the page and in what appears later (tabs, panels, dialogs). */
-(function () {
-  var KEYS = {"57811":"B-811","57990":"E-990","57995":"M-995","58102":"B-102","58231":"B-231","58301":"T-301","58350":"DL-350","58362":"US-362","58371":"US-371","58378":"US-378","58390":"F-390","58391":"B-391","58392":"B-392","58410":"US-410","58412":"F-412","58415":"US-415","58418":"US-418","58421":"US-421","58440":"T-440","58441":"T-441","58455":"T-455","58460":"M-460","58471":"T-471","58488":"B-488","58502":"F-502","58520":"T-520","58521":"US-521","58531":"US-531","58532":"T-532","58545":"T-545","58548":"RA-548","58560":"RA-560","58561":"US-561","58575":"RA-575","58595":"RA-595","58598":"RA-598","58600":"US-600","58601":"US-601","58602":"T-602","58603":"T-603","58610":"US-610","58611":"US-611","58615":"US-615","58616":"T-616","58620":"US-620","58621":"US-621","58630":"US-630","58640":"RA-640","58650":"T-650","58651":"T-651","58660":"RA-660","58661":"RA-661","58662":"US-662","58663":"US-663","58664":"T-664","58670":"RA-670","58671":"RA-671","58672":"US-672","58673":"T-673","58680":"IM-680","58690":"US-690","58691":"US-691","58692":"US-692","59061":"F-61","59071":"F-71","59090":"M-90","60302":"R-302","60321":"R-321","60350":"R-350","60377":"R-2","60388":"R-14","60412":"R-12","61190":"US-190","61191":"US-191","61199":"B-199","61204":"T-204","61210":"T-210","61215":"M-215","61240":"B-240","62001":"T-1","62004":"T-4","64200":"M-200","64205":"M-205","64210":"T-4210","64230":"T-230","66104":"T-104","66120":"T-120","66130":"M-130","66131":"M-131","70011":"T-11","72101":"F-101","72105":"T-105","72110":"T-110","73012":"B-12","73020":"T-20"};
-  var RE = /#(\d{5})(?![0-9A-Za-z])/g;
-  function fix(root) {
-    var walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
-    while ((n = walk.nextNode())) if (n.nodeValue.indexOf('#') !== -1 && /#\d{5}/.test(n.nodeValue)) list.push(n);
-    list.forEach(function (t) { t.nodeValue = t.nodeValue.replace(RE, function (m, d) { return KEYS[d] || m; }); });
-  }
-  function start() {
-    fix(document.body);
-    new MutationObserver(function (changes) {
-      changes.forEach(function (c) { Array.prototype.forEach.call(c.addedNodes, function (a) { if (a.nodeType === 1) fix(a); else if (a.nodeType === 3 && a.parentNode) fix(a.parentNode); }); });
-    }).observe(document.body, { childList: true, subtree: true });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-})();
-</script>
 <link rel="stylesheet" href="../screens.css">
 <script src="../theme.js" defer></script>
 </head>

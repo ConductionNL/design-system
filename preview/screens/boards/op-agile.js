@@ -181,9 +181,9 @@
     var heads = h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 20px 0' });
     COLS.forEach(function (c) {
       var n = items.filter(function (i) { return c[1].indexOf(i.status) !== -1; }).length, over = c[2] && n > c[2];
-      heads.appendChild(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid ' + (over ? '#cc0000' : '#e4e6ea') + ';background:' + (over ? '#fcedec' : '#ffffff') }, [
+      heads.appendChild(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid ' + (over ? 'var(--sc-accent,#cc0000)' : 'var(--sc-work-line,#e4e6ea)') + ';background:' + (over ? '#fcedec' : '#ffffff') }, [
         h('span', { style: 'display:flex;flex-direction:column;line-height:1.25' }, [h('strong', { style: 'font-size:14px', text: c[0] }), c[1].length > 1 ? h('span', { style: 'font-size:11px;color:var(--sc-work-muted,#5e6168)', text: 'holds ' + c[1].join(', ') }) : null]),
-        h('span', { title: c[2] ? 'WIP limit ' + c[2] : 'No WIP limit', style: 'font-size:12px;font-weight:700;color:' + (over ? '#a30000' : '#3d4047'), text: c[2] ? n + ' / ' + c[2] : String(n) })]));
+        h('span', { title: c[2] ? 'WIP limit ' + c[2] : 'No WIP limit', style: 'font-size:12px;font-weight:700;color:' + (over ? 'var(--sc-accent-deep,#a30000)' : 'var(--sc-work-text,#3d4047)'), text: c[2] ? n + ' / ' + c[2] : String(n) })]));
     });
     grid.appendChild(heads);
     lanes.forEach(function (ln) {
@@ -191,22 +191,22 @@
       var row = h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:8px 20px 4px' });
       COLS.forEach(function (c) {
         var cell = h('div', { 'data-ag-col': c[0], style: 'min-height:80px;padding:6px;border-radius:8px;background:var(--sc-work-ground,#f5f6f8);display:flex;flex-direction:column;gap:6px' });
-        cell.addEventListener('dragover', function (e) { e.preventDefault(); cell.style.background = '#eaf0f7'; });
-        cell.addEventListener('dragleave', function () { cell.style.background = '#f5f6f8'; });
+        cell.addEventListener('dragover', function (e) { e.preventDefault(); cell.style.background = 'var(--sc-primary-light,#eaf0f7)'; });
+        cell.addEventListener('dragleave', function () { cell.style.background = 'var(--sc-work-ground,#f5f6f8)'; });
         cell.addEventListener('drop', function (e) { e.preventDefault(); var id = e.dataTransfer.getData('text/plain'); var ids = sel[id] ? Object.keys(sel).filter(function (k) { return sel[k]; }) : [id]; setStatus(T, ids, c[1][0]); sprintTab(T, panel); });
         shown.filter(function (i) { return laneKey(i) === ln && c[1].indexOf(i.status) !== -1; }).sort(function (a, b) { return a.rank - b.rank; }).forEach(function (i) {
           var parentKey = keyOf(i.parent), pIt = window.OPT && OPT.item(parentKey), gp = pIt && pIt.parent;
           var dep = window.OPT && OPT.deps ? OPT.deps().filter(function (d) { return d.need === i.key && d.health !== 'done'; })[0] : null;
-          var card = h('div', { 'data-ag-card': i.id, draggable: 'true', tabindex: '0', role: 'button', 'aria-label': i.key + ' ' + i.subject + ', ' + i.status, style: 'cursor:grab;padding:8px 10px;border-radius:6px;background:#ffffff;border:1px solid var(--sc-work-line,#e4e6ea);border-left:3px solid ' + (TYPEC[i.type] || '#5e6168') + ';display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.3' + (i.status === 'Blocked' ? ';background:#fff8f8' : '') }, [
-            h('span', { style: 'display:flex;justify-content:space-between;gap:6px;font-size:11px' }, [h('span', { style: 'font-weight:700;color:' + (TYPEC[i.type] || '#5e6168') }, [i.type.toUpperCase() + ' ', wiLink(i.id)]), h('span', { title: 'Rank in the backlog', style: 'color:var(--sc-work-muted,#5e6168);font-weight:700', text: '#' + i.rank })]),
+          var card = h('div', { 'data-ag-card': i.id, draggable: 'true', tabindex: '0', role: 'button', 'aria-label': i.key + ' ' + i.subject + ', ' + i.status, style: 'cursor:grab;padding:8px 10px;border-radius:6px;background:#ffffff;border:1px solid var(--sc-work-line,#e4e6ea);border-left:3px solid ' + (TYPEC[i.type] || 'var(--sc-work-muted,#5e6168)') + ';display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.3' + (i.status === 'Blocked' ? ';background:#fff8f8' : '') }, [
+            h('span', { style: 'display:flex;justify-content:space-between;gap:6px;font-size:11px' }, [h('span', { style: 'font-weight:700;color:' + (TYPEC[i.type] || 'var(--sc-work-muted,#5e6168)') }, [i.type.toUpperCase() + ' ', wiLink(i.id)]), h('span', { title: 'Rank in the backlog', style: 'color:var(--sc-work-muted,#5e6168);font-weight:700', text: '#' + i.rank })]),
             h('span', { style: 'font-weight:600', text: i.subject }),
             h('span', { style: 'display:flex;flex-wrap:wrap;gap:4px;align-items:center' }, [
               /^[A-Z]+-\d/.test(parentKey) ? h('span', { title: 'Parent', style: 'font-size:11px;color:var(--sc-work-text,#3d4047);padding:0 6px;border-radius:8px;background:var(--sc-work-chip,#f0f1f3)', text: (gp ? gp + ' › ' : '') + parentKey }) : h('span', { style: 'font-size:11px;color:var(--sc-work-muted,#5e6168)', text: i.parent }),
               i.labels.map(function (l) { return h('span', { style: 'font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:' + LABELC[l][0] + ';color:' + LABELC[l][1], text: l }); }).reduce(function (a, b) { return a.concat([b]); }, [])[0] || null,
               i.labels[1] ? h('span', { style: 'font-size:11px;font-weight:700;padding:0 6px;border-radius:8px;background:' + LABELC[i.labels[1]][0] + ';color:' + LABELC[i.labels[1]][1], text: i.labels[1] }) : null,
-              i.status === 'Blocked' ? pill('Blocked', '#fcedec', '#a30000') : null,
+              i.status === 'Blocked' ? pill('Blocked', '#fcedec', 'var(--sc-accent-deep,#a30000)') : null,
               i.added ? pill('Added day ' + i.added, '#fff4de', '#7a4f00') : null,
-              dep ? pill('needs ' + dep.from, dep.health === 'late' ? '#fcedec' : '#fff4de', dep.health === 'late' ? '#a30000' : '#7a4f00') : null]),
+              dep ? pill('needs ' + dep.from, dep.health === 'late' ? '#fcedec' : '#fff4de', dep.health === 'late' ? 'var(--sc-accent-deep,#a30000)' : '#7a4f00') : null]),
             h('span', { style: 'display:flex;justify-content:space-between;font-size:12px;color:var(--sc-work-muted,#5e6168)' }, [h('span', { text: i.who }), h('strong', { style: 'color:var(--sc-work-ink,#1b1c1d)', text: u(i.points) })])]);
           card.addEventListener('dragstart', function (e) { e.dataTransfer.setData('text/plain', i.id); });
           card.addEventListener('click', function (e) {
@@ -274,16 +274,16 @@
     var rem = past ? [planned, planned * .9, planned * .75, planned * .6, planned * .5, planned * .4, planned * .3, planned * .2, planned * .1, planned - hrow[2]].map(Math.round) : T.remaining;
     var scope = past ? rem.map(function () { return planned + hrow[3]; }) : T.scope, max = Math.max.apply(null, scope.concat(rem)) + 2;
     if (W.burn) grid2.appendChild(section('Burndown', 'Remaining work per day, against the ideal line',
-      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Burndown of Sprint ' + cur + '"><line x1="40" y1="20" x2="40" y2="170" stroke="#e4e6ea"/><line x1="40" y1="170" x2="690" y2="170" stroke="#e4e6ea"/>' +
-        svgLine(X(0) + ',' + Y(planned, max) + ' ' + X(10) + ',170', '#b3b8bf', true) + svgLine(rem.map(function (v, d) { return X(d) + ',' + Y(v, max); }).join(' '), '#3669a5') +
-        '<text x="40" y="186" font-size="11" fill="#5e6168">day 1</text><text x="660" y="186" font-size="11" fill="#5e6168">day 10</text></svg>' })));
+      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Burndown of Sprint ' + cur + '"><line x1="40" y1="20" x2="40" y2="170" stroke="var(--sc-work-line,#e4e6ea)"/><line x1="40" y1="170" x2="690" y2="170" stroke="var(--sc-work-line,#e4e6ea)"/>' +
+        svgLine(X(0) + ',' + Y(planned, max) + ' ' + X(10) + ',170', '#b3b8bf', true) + svgLine(rem.map(function (v, d) { return X(d) + ',' + Y(v, max); }).join(' '), 'var(--sc-primary,#3669a5)') +
+        '<text x="40" y="186" font-size="11" fill="var(--sc-work-muted,#5e6168)">day 1</text><text x="660" y="186" font-size="11" fill="var(--sc-work-muted,#5e6168)">day 10</text></svg>' })));
     if (W.burnup) grid2.appendChild(section('Burnup', 'Work done against the scope; a step in the scope is work added',
-      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Burnup of Sprint ' + cur + '"><line x1="40" y1="20" x2="40" y2="170" stroke="#e4e6ea"/><line x1="40" y1="170" x2="690" y2="170" stroke="#e4e6ea"/>' +
+      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Burnup of Sprint ' + cur + '"><line x1="40" y1="20" x2="40" y2="170" stroke="var(--sc-work-line,#e4e6ea)"/><line x1="40" y1="170" x2="690" y2="170" stroke="var(--sc-work-line,#e4e6ea)"/>' +
         svgLine(scope.map(function (v, d) { return X(d) + ',' + Y(v, max); }).join(' '), '#c98a12') + svgLine((past ? rem.map(function (v) { return planned - v; }) : T.doneDay).map(function (v, d) { return X(d) + ',' + Y(v, max); }).join(' '), '#2f9e44') +
         '<text x="50" y="16" font-size="12" fill="#7a4f00">scope</text><text x="120" y="16" font-size="12" fill="#1e6b2a">done</text></svg>' })));
     if (W.cvr) {
       var rows = hist.concat([[T.sprint, 0, 0, 0, 9, 6]]).slice(-7), m2 = Math.max.apply(null, rows.map(function (r) { return Math.max(r[4], r[5]); })) + 2;
-      var bars = rows.map(function (r, i) { var x = 60 + i * 120; return '<rect x="' + x + '" y="' + (170 - r[4] / m2 * 150) + '" width="34" height="' + (r[4] / m2 * 150) + '" fill="#e8a33d"/><rect x="' + (x + 38) + '" y="' + (170 - r[5] / m2 * 150) + '" width="34" height="' + (r[5] / m2 * 150) + '" fill="#2f9e44"/><text x="' + (x + 10) + '" y="186" font-size="11" fill="#5e6168">S' + r[0] + '</text>'; }).join('');
+      var bars = rows.map(function (r, i) { var x = 60 + i * 120; return '<rect x="' + x + '" y="' + (170 - r[4] / m2 * 150) + '" width="34" height="' + (r[4] / m2 * 150) + '" fill="#e8a33d"/><rect x="' + (x + 38) + '" y="' + (170 - r[5] / m2 * 150) + '" width="34" height="' + (r[5] / m2 * 150) + '" fill="#2f9e44"/><text x="' + (x + 10) + '" y="186" font-size="11" fill="var(--sc-work-muted,#5e6168)">S' + r[0] + '</text>'; }).join('');
       grid2.appendChild(section('Created vs resolved', 'Work packages created and resolved per sprint, working days only',
         h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 190" width="100%" role="img" aria-label="Created against resolved per sprint">' + bars + '<text x="560" y="16" font-size="12" fill="#7a4f00">created</text><text x="630" y="16" font-size="12" fill="#1e6b2a">resolved</text></svg>' })));
     }
@@ -339,33 +339,33 @@
     var tile = function (label, value, sub, ink) { return h('div', { style: 'padding:12px 14px;border:1px solid var(--sc-work-line,#e4e6ea);border-radius:10px;background:#ffffff;display:flex;flex-direction:column;gap:2px' }, [h('span', { style: 'font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--sc-work-muted,#5e6168)', text: label }), h('strong', { style: 'font-size:26px;font-weight:400;line-height:1.2;color:' + (ink || 'var(--sc-work-ink,#1b1c1d)'), text: value }), h('span', { style: MUTED, text: sub })]); };
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px' }, [
       tile('Velocity', avg + ' pts', 'average of the last 8 sprints'), tile('Say / do', sd + ' %', 'done against committed', sd < 85 ? '#7a4f00' : '#1e6b2a'),
-      tile('Sprint goals met', met + ' of 8', goals.filter(function (g) { return g === 'Partly met'; }).length + ' partly met'), tile('Scope change', '+' + scope + ' %', 'added after the start, on average', scope > 10 ? '#7a4f00' : '#1b1c1d'),
+      tile('Sprint goals met', met + ' of 8', goals.filter(function (g) { return g === 'Partly met'; }).length + ' partly met'), tile('Scope change', '+' + scope + ' %', 'added after the start, on average', scope > 10 ? '#7a4f00' : 'var(--sc-work-ink,#1b1c1d)'),
       tile('Cycle time', (2 + hs(T.key + 'ct') % 4) + '.' + (hs(T.key) % 9) + ' days', '85 % within ' + (5 + hs(T.key + 'c85') % 4) + ' days'), tile('Throughput', (4 + hs(T.key + 'tp') % 4) + ' items', 'done a week, last 4 weeks'),
-      tile('This sprint', doneNow + ' of ' + planned + ' pts', 'day ' + T.day + ' of ' + T.days), tile('Bugs', bugs + ' open', Math.round(bugs / Math.max(1, items.length) * 100) + ' % of the sprint', bugs ? '#a30000' : '#1b1c1d')]));
+      tile('This sprint', doneNow + ' of ' + planned + ' pts', 'day ' + T.day + ' of ' + T.days), tile('Bugs', bugs + ' open', Math.round(bugs / Math.max(1, items.length) * 100) + ' % of the sprint', bugs ? 'var(--sc-accent-deep,#a30000)' : 'var(--sc-work-ink,#1b1c1d)')]));
     var W = 700, Hh = 200, max = Math.max.apply(null, H.map(function (r) { return r[1]; })) + 4;
     var y = function (v) { return 170 - v / max * 150; };
-    var bars = H.map(function (r, i) { var x = 50 + i * 80; return '<rect x="' + x + '" y="' + y(r[1]) + '" width="26" height="' + (170 - y(r[1])) + '" fill="#c9d9ec"><title>Sprint ' + r[0] + ' committed ' + r[1] + '</title></rect><rect x="' + (x + 28) + '" y="' + y(r[2]) + '" width="26" height="' + (170 - y(r[2])) + '" fill="#3669a5"><title>Sprint ' + r[0] + ' done ' + r[2] + '</title></rect><text x="' + (x + 10) + '" y="186" font-size="11" fill="#5e6168">S' + r[0] + '</text>'; }).join('');
+    var bars = H.map(function (r, i) { var x = 50 + i * 80; return '<rect x="' + x + '" y="' + y(r[1]) + '" width="26" height="' + (170 - y(r[1])) + '" fill="#c9d9ec"><title>Sprint ' + r[0] + ' committed ' + r[1] + '</title></rect><rect x="' + (x + 28) + '" y="' + y(r[2]) + '" width="26" height="' + (170 - y(r[2])) + '" fill="var(--sc-primary,#3669a5)"><title>Sprint ' + r[0] + ' done ' + r[2] + '</title></rect><text x="' + (x + 10) + '" y="186" font-size="11" fill="var(--sc-work-muted,#5e6168)">S' + r[0] + '</text>'; }).join('');
     var avgLine = '<line x1="40" x2="690" y1="' + y(avg) + '" y2="' + y(avg) + '" stroke="#c98a12" stroke-dasharray="5 4"/><text x="600" y="' + (y(avg) - 4) + '" font-size="11" fill="#7a4f00">average ' + avg + '</text>';
     var chart = function (title, note, svg) { return section(title, note, h('div', { style: 'padding:10px 16px', html: svg })); };
     var sdPts = sayDo.map(function (v, i) { return (63 + i * 80) + ',' + (170 - (v - 50) / 60 * 150); }).join(' ');
     var types = {}; items.forEach(function (x) { types[x.type] = (types[x.type] || 0) + x.points; });
-    var TYPEC2 = { Feature: '#538b28', 'User story': '#3669a5', Task: '#828a95', Bug: '#cc0000', Enabler: '#c98a12' };
+    var TYPEC2 = { Feature: '#538b28', 'User story': 'var(--sc-primary,#3669a5)', Task: 'var(--sc-work-field,#828a95)', Bug: 'var(--sc-accent,#cc0000)', Enabler: '#c98a12' };
     var tot = Object.keys(types).reduce(function (a, k) { return a + types[k]; }, 0) || 1, ang = 0, slices = '', legend = '';
     Object.keys(types).forEach(function (k, i) { var a2 = ang + types[k] / tot * Math.PI * 2, large = a2 - ang > Math.PI ? 1 : 0; var x1 = 100 + 70 * Math.sin(ang), y1 = 100 - 70 * Math.cos(ang), x2 = 100 + 70 * Math.sin(a2), y2 = 100 - 70 * Math.cos(a2);
       slices += '<path d="M100 100 L' + x1 + ' ' + y1 + ' A70 70 0 ' + large + ' 1 ' + x2 + ' ' + y2 + ' Z" fill="' + (TYPEC2[k] || '#6b3fa0') + '"><title>' + k + ': ' + types[k] + ' points</title></path>';
-      legend += '<rect x="200" y="' + (40 + i * 22) + '" width="12" height="12" rx="2" fill="' + (TYPEC2[k] || '#6b3fa0') + '"/><text x="218" y="' + (51 + i * 22) + '" font-size="12" fill="#1b1c1d">' + k + ' · ' + Math.round(types[k] / tot * 100) + ' %</text>'; ang = a2; });
+      legend += '<rect x="200" y="' + (40 + i * 22) + '" width="12" height="12" rx="2" fill="' + (TYPEC2[k] || '#6b3fa0') + '"/><text x="218" y="' + (51 + i * 22) + '" font-size="12" fill="var(--sc-work-ink,#1b1c1d)">' + k + ' · ' + Math.round(types[k] / tot * 100) + ' %</text>'; ang = a2; });
     var who = {}; items.forEach(function (x) { who[x.who] = (who[x.who] || 0) + (x.status === 'Done' ? x.points : 0) + Math.round(x.points / 2); });
     var wmax = Math.max.apply(null, Object.keys(who).map(function (k) { return who[k]; }).concat([1]));
-    var people = Object.keys(who).map(function (k, i) { return '<text x="0" y="' + (22 + i * 30) + '" font-size="12" fill="#1b1c1d">' + k + '</text><rect x="130" y="' + (10 + i * 30) + '" width="' + (who[k] / wmax * 220) + '" height="16" rx="3" fill="#6b3fa0"/><text x="' + (136 + who[k] / wmax * 220) + '" y="' + (22 + i * 30) + '" font-size="11" fill="#5e6168">' + who[k] + ' pts</text>'; }).join('');
-    var GC = { Met: '#2f9e44', 'Partly met': '#c98a12', 'Not met': '#cc0000' };
+    var people = Object.keys(who).map(function (k, i) { return '<text x="0" y="' + (22 + i * 30) + '" font-size="12" fill="var(--sc-work-ink,#1b1c1d)">' + k + '</text><rect x="130" y="' + (10 + i * 30) + '" width="' + (who[k] / wmax * 220) + '" height="16" rx="3" fill="#6b3fa0"/><text x="' + (136 + who[k] / wmax * 220) + '" y="' + (22 + i * 30) + '" font-size="11" fill="var(--sc-work-muted,#5e6168)">' + who[k] + ' pts</text>'; }).join('');
+    var GC = { Met: '#2f9e44', 'Partly met': '#c98a12', 'Not met': 'var(--sc-accent,#cc0000)' };
     var goalStrip = H.map(function (r, i) { return '<rect x="' + (10 + i * 82) + '" y="20" width="74" height="34" rx="6" fill="' + GC[goals[i]] + '" opacity=".85"/><text x="' + (16 + i * 82) + '" y="42" font-size="12" fill="#ffffff" font-weight="700">S' + r[0] + ' ' + (goals[i] === 'Met' ? '✓' : goals[i] === 'Partly met' ? '½' : '✗') + '</text>'; }).join('');
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px' }, [
       chart('Velocity', 'Committed (light) and done (dark) per sprint, with the average', '<svg viewBox="0 0 700 195" width="100%" role="img" aria-label="Velocity per sprint">' + bars + avgLine + '</svg>'),
-      chart('Say / do ratio', 'Done against committed per sprint; 85 % and more is steady', '<svg viewBox="0 0 700 195" width="100%" role="img" aria-label="Say do ratio"><rect x="40" y="' + (170 - 35 / 60 * 150) + '" width="650" height="' + (25 / 60 * 150) + '" fill="#e7f3ea"/><polyline points="' + sdPts + '" fill="none" stroke="#3669a5" stroke-width="2.5"/>' + sayDo.map(function (v, i) { return '<circle cx="' + (63 + i * 80) + '" cy="' + (170 - (v - 50) / 60 * 150) + '" r="4" fill="#3669a5"><title>' + v + ' %</title></circle><text x="' + (55 + i * 80) + '" y="186" font-size="11" fill="#5e6168">S' + H[i][0] + '</text>'; }).join('') + '</svg>'),
-      chart('Work by type', 'Points of the running sprint', '<svg viewBox="0 0 420 200" width="100%" role="img" aria-label="Work by type">' + slices + '<circle cx="100" cy="100" r="36" fill="#ffffff"/><text x="100" y="105" font-size="14" text-anchor="middle" font-weight="700" fill="#1b1c1d">' + tot + ' pts</text>' + legend + '</svg>'),
+      chart('Say / do ratio', 'Done against committed per sprint; 85 % and more is steady', '<svg viewBox="0 0 700 195" width="100%" role="img" aria-label="Say do ratio"><rect x="40" y="' + (170 - 35 / 60 * 150) + '" width="650" height="' + (25 / 60 * 150) + '" fill="#e7f3ea"/><polyline points="' + sdPts + '" fill="none" stroke="var(--sc-primary,#3669a5)" stroke-width="2.5"/>' + sayDo.map(function (v, i) { return '<circle cx="' + (63 + i * 80) + '" cy="' + (170 - (v - 50) / 60 * 150) + '" r="4" fill="var(--sc-primary,#3669a5)"><title>' + v + ' %</title></circle><text x="' + (55 + i * 80) + '" y="186" font-size="11" fill="var(--sc-work-muted,#5e6168)">S' + H[i][0] + '</text>'; }).join('') + '</svg>'),
+      chart('Work by type', 'Points of the running sprint', '<svg viewBox="0 0 420 200" width="100%" role="img" aria-label="Work by type">' + slices + '<circle cx="100" cy="100" r="36" fill="#ffffff"/><text x="100" y="105" font-size="14" text-anchor="middle" font-weight="700" fill="var(--sc-work-ink,#1b1c1d)">' + tot + ' pts</text>' + legend + '</svg>'),
       chart('Throughput per person', 'Points finished and in progress this sprint', '<svg viewBox="0 0 420 ' + (20 + Object.keys(who).length * 30) + '" width="100%" role="img" aria-label="Throughput per person">' + people + '</svg>'),
       chart('Sprint goals', 'Met, partly met or not met, the last eight sprints', '<svg viewBox="0 0 680 70" width="100%" role="img" aria-label="Sprint goals">' + goalStrip + '</svg>'),
-      chart('Scope change', 'Points added after the start, per sprint', '<svg viewBox="0 0 700 120" width="100%" role="img" aria-label="Scope change">' + H.map(function (r, i) { return '<rect x="' + (50 + i * 80) + '" y="' + (90 - r[3] * 14) + '" width="40" height="' + (r[3] * 14) + '" fill="#e8a33d"><title>+' + r[3] + '</title></rect><text x="' + (54 + i * 80) + '" y="108" font-size="11" fill="#5e6168">S' + r[0] + '</text>'; }).join('') + '</svg>')]));
+      chart('Scope change', 'Points added after the start, per sprint', '<svg viewBox="0 0 700 120" width="100%" role="img" aria-label="Scope change">' + H.map(function (r, i) { return '<rect x="' + (50 + i * 80) + '" y="' + (90 - r[3] * 14) + '" width="40" height="' + (r[3] * 14) + '" fill="#e8a33d"><title>+' + r[3] + '</title></rect><text x="' + (54 + i * 80) + '" y="108" font-size="11" fill="var(--sc-work-muted,#5e6168)">S' + r[0] + '</text>'; }).join('') + '</svg>')]));
   }
   function reportsTab(T, panel) {
     panel.innerHTML = '';
@@ -378,7 +378,7 @@
   // --- Flow tab
   function flowTab(T, panel) {
     panel.innerHTML = '';
-    var days = 20, cols = [['Done', '#2f9e44'], ['In review', '#6b3fa0'], ['In development', '#3669a5'], ['New', '#b9bfc7']];
+    var days = 20, cols = [['Done', '#2f9e44'], ['In review', '#6b3fa0'], ['In development', 'var(--sc-primary,#3669a5)'], ['New', '#b9bfc7']];
     var base = T.key === 'core' ? [2, 3, 4, 6] : [1, 2, 3, 5];
     var series = cols.map(function (c, ci) { var out = []; for (var d = 0; d <= days; d++) out.push(ci === 0 ? Math.round(d * (base[0] + 0.6)) : base[ci] + Math.round(Math.sin(d / 3 + ci) * 1.5 + 1.5)); return out; });
     var stack = []; for (var d = 0; d <= days; d++) { var acc = 0; stack.push(series.map(function (s) { acc += s[d]; return acc; })); }
@@ -387,16 +387,16 @@
       var top = stack.map(function (s, d) { return X(d) + ',' + Y(s[ci]); }), bot = stack.map(function (s, d) { return X(d) + ',' + Y(ci ? s[ci - 1] : 0); }).reverse();
       return '<polygon points="' + top.concat(bot).join(' ') + '" fill="' + c[1] + '" fill-opacity="0.75"/>';
     }).reverse().join('');
-    var legend = cols.map(function (c, i) { return '<rect x="' + (60 + i * 140) + '" y="6" width="10" height="10" fill="' + c[1] + '"/><text x="' + (76 + i * 140) + '" y="15" font-size="12" fill="#3d4047">' + c[0] + '</text>'; }).join('');
+    var legend = cols.map(function (c, i) { return '<rect x="' + (60 + i * 140) + '" y="6" width="10" height="10" fill="' + c[1] + '"/><text x="' + (76 + i * 140) + '" y="15" font-size="12" fill="var(--sc-work-text,#3d4047)">' + c[0] + '</text>'; }).join('');
     panel.appendChild(section('Cumulative flow', 'Work packages per status over the last 20 working days; a widening band is a queue',
-      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cumulative flow diagram">' + legend + areas + '<line x1="40" y1="180" x2="680" y2="180" stroke="#828a95"/></svg>' })));
+      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cumulative flow diagram">' + legend + areas + '<line x1="40" y1="180" x2="680" y2="180" stroke="var(--sc-work-field,#828a95)"/></svg>' })));
     var items = teamItems(T), pts = items.map(function (i, n) { var c = 1 + ((i.points * 7 + n * 3) % 9), l = c + 2 + (n % 5); return { i: i, cycle: c, lead: l }; });
     var avg = function (k) { return (pts.reduce(function (s, p) { return s + p[k]; }, 0) / pts.length).toFixed(1); };
     var p85 = function (k) { var a = pts.map(function (p) { return p[k]; }).sort(function (a, b) { return a - b; }); return a[Math.floor(a.length * 0.85)]; };
-    var scatter = pts.map(function (p, n) { return '<circle cx="' + (60 + n * 85) + '" cy="' + (180 - p.cycle * 15) + '" r="6" fill="' + (TYPEC[p.i.type] || '#5e6168') + '"><title>' + p.i.key + ': ' + p.cycle + ' days</title></circle>'; }).join('');
+    var scatter = pts.map(function (p, n) { return '<circle cx="' + (60 + n * 85) + '" cy="' + (180 - p.cycle * 15) + '" r="6" fill="' + (TYPEC[p.i.type] || 'var(--sc-work-muted,#5e6168)') + '"><title>' + p.i.key + ': ' + p.cycle + ' days</title></circle>'; }).join('');
     var g = h('div', { style: 'display:grid;grid-template-columns:2fr 1fr;gap:16px' }, [
       section('Cycle time', 'From In development to Done, per work package; the line is the 85th percentile',
-        h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cycle time per work package"><line x1="40" y1="' + (180 - p85('cycle') * 15) + '" x2="680" y2="' + (180 - p85('cycle') * 15) + '" stroke="#cc0000" stroke-dasharray="5 4"/><text x="600" y="' + (174 - p85('cycle') * 15) + '" font-size="12" fill="#a30000">85 %: ' + p85('cycle') + ' days</text>' + scatter + '<line x1="40" y1="180" x2="680" y2="180" stroke="#828a95"/></svg>' })),
+        h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cycle time per work package"><line x1="40" y1="' + (180 - p85('cycle') * 15) + '" x2="680" y2="' + (180 - p85('cycle') * 15) + '" stroke="var(--sc-accent,#cc0000)" stroke-dasharray="5 4"/><text x="600" y="' + (174 - p85('cycle') * 15) + '" font-size="12" fill="var(--sc-accent-deep,#a30000)">85 %: ' + p85('cycle') + ' days</text>' + scatter + '<line x1="40" y1="180" x2="680" y2="180" stroke="var(--sc-work-field,#828a95)"/></svg>' })),
       section('Lead time', 'From created to Done', h('div', { style: 'padding:14px 20px;display:flex;flex-direction:column;gap:10px' }, [stat('Average lead time', avg('lead') + ' days', '85 % within ' + p85('lead') + ' days'), stat('Average cycle time', avg('cycle') + ' days', '85 % within ' + p85('cycle') + ' days'), stat('Throughput', String(T.velocity[3] / 3 | 0) + ' items a week', 'last 4 weeks')]))]);
     panel.appendChild(g);
   }
@@ -424,15 +424,15 @@
     var OBJ = [['Lyon phase 2 live for 1,200 users', 'Team Lyon', 10, 8, false], ['Release 16.5 with SSO and folder links', 'Team Core', 9, 9, false], ['Burndown chart in Backlogs', 'Team Core', 7, 5, false], ['WIP limits and quick filters on boards', 'Team Core', 5, 0, true]];
     var ob = h('div', {});
     ob.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) 130px 90px 90px;gap:12px;padding:8px 20px;background:#fafbfc;font-size:13px;font-weight:700;color:var(--sc-work-muted,#5e6168)' }, [h('span', { text: 'Objective' }), h('span', { text: 'Team' }), h('span', { style: 'text-align:right', text: 'Planned BV' }), h('span', { style: 'text-align:right', text: 'Actual BV' })]));
-    OBJ.forEach(function (o) { ob.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) 130px 90px 90px;gap:12px;padding:9px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3);font-size:14px' }, [h('span', {}, [o[4] ? pill('stretch', '#f0f1f3', '#3d4047') : null, ' ' + o[0]]), h('span', { text: o[1] }), h('span', { style: 'text-align:right', text: String(o[2]) }), h('strong', { style: 'text-align:right', text: o[3] ? String(o[3]) : '–' })])); });
+    OBJ.forEach(function (o) { ob.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) 130px 90px 90px;gap:12px;padding:9px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3);font-size:14px' }, [h('span', {}, [o[4] ? pill('stretch', 'var(--sc-work-chip,#f0f1f3)', 'var(--sc-work-text,#3d4047)') : null, ' ' + o[0]]), h('span', { text: o[1] }), h('span', { style: 'text-align:right', text: String(o[2]) }), h('strong', { style: 'text-align:right', text: o[3] ? String(o[3]) : '–' })])); });
     var vote = h('div', { style: 'padding:14px 20px;display:flex;flex-direction:column;gap:10px' });
     Object.keys(votes).forEach(function (t) {
       var row = h('div', { style: 'display:flex;align-items:center;gap:10px;font-size:14px' }, [h('strong', { style: 'width:120px', text: t })]);
-      [1, 2, 3, 4, 5].forEach(function (n) { row.appendChild(h('button', { type: 'button', 'aria-pressed': String(votes[t] === n), 'aria-label': t + ' votes ' + n, style: 'width:34px;height:34px;border-radius:17px;border:1px solid ' + (votes[t] === n ? '#234a78' : '#d6d9de') + ';background:' + (votes[t] === n ? '#3669a5' : '#ffffff') + ';color:' + (votes[t] === n ? '#ffffff' : '#3d4047') + ";font:700 14px var(--sc-font,'Fira Sans'),sans-serif;cursor:pointer", text: String(n), onclick: function () { votes[t] = n; save('art-votes', votes); piTab(panel); } })); });
+      [1, 2, 3, 4, 5].forEach(function (n) { row.appendChild(h('button', { type: 'button', 'aria-pressed': String(votes[t] === n), 'aria-label': t + ' votes ' + n, style: 'width:34px;height:34px;border-radius:17px;border:1px solid ' + (votes[t] === n ? 'var(--sc-primary-deep,#234a78)' : '#d6d9de') + ';background:' + (votes[t] === n ? 'var(--sc-primary,#3669a5)' : '#ffffff') + ';color:' + (votes[t] === n ? '#ffffff' : 'var(--sc-work-text,#3d4047)') + ";font:700 14px var(--sc-font,'Fira Sans'),sans-serif;cursor:pointer", text: String(n), onclick: function () { votes[t] = n; save('art-votes', votes); piTab(panel); } })); });
       vote.appendChild(row);
     });
     var avgV = Object.keys(votes).reduce(function (s, k) { return s + votes[k]; }, 0) / Object.keys(votes).length;
-    vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? '#a30000' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
+    vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? 'var(--sc-accent-deep,#a30000)' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:3fr 2fr;gap:16px' }, [section('PI objectives', 'Business value planned at PI planning, actual at the PI demo', ob), section('Confidence vote', 'Fist of five per team, at the end of PI planning', vote)]));
   }
   function cadenceTab(panel) {
@@ -440,9 +440,9 @@
     var start = new Date(2026, 9, 12), end = new Date(2027, 0, 8), span = end - start, X = function (d) { return 160 + (d - start) / span * 520; };
     var CAD = [['Team Lyon', 0, 14, 'Scrum, 2 weeks, Monday'], ['Team Core', 0, 14, 'Scrum, 2 weeks, Monday'], ['Team Identity', 0, 14, 'Scrum, 2 weeks, Monday · Identity ART'], ['Team Kiel', 2, 14, 'Kanban, replenishment every other Wednesday · Citizen ART'], ['Team Flensburg', 0, 21, 'Scrum, 3 weeks · Citizen ART']];
     var svg = '<svg viewBox="0 0 700 ' + (60 + CAD.length * 40) + '" width="100%" role="img" aria-label="Team sprints inside the PI iterations">';
-    PI.iters.forEach(function (x, i) { var a = new Date(2026, 9, 12 + i * 14), b = new Date(2026, 9, 12 + (i + 1) * 14); svg += '<rect x="' + X(a) + '" y="10" width="' + (X(b) - X(a) - 2) + '" height="24" fill="' + (i === 5 ? '#eceef1' : '#e8eef7') + '"/><text x="' + (X(a) + 6) + '" y="27" font-size="12" fill="#234a78" font-weight="700">' + x[0] + '</text>'; });
+    PI.iters.forEach(function (x, i) { var a = new Date(2026, 9, 12 + i * 14), b = new Date(2026, 9, 12 + (i + 1) * 14); svg += '<rect x="' + X(a) + '" y="10" width="' + (X(b) - X(a) - 2) + '" height="24" fill="' + (i === 5 ? '#eceef1' : '#e8eef7') + '"/><text x="' + (X(a) + 6) + '" y="27" font-size="12" fill="var(--sc-primary-deep,#234a78)" font-weight="700">' + x[0] + '</text>'; });
     CAD.forEach(function (c, r) {
-      var y = 50 + r * 40; svg += '<text x="8" y="' + (y + 16) + '" font-size="13" font-weight="700" fill="#1b1c1d">' + c[0] + '</text>';
+      var y = 50 + r * 40; svg += '<text x="8" y="' + (y + 16) + '" font-size="13" font-weight="700" fill="var(--sc-work-ink,#1b1c1d)">' + c[0] + '</text>';
       for (var s = 0, d = new Date(2026, 9, 12 + c[1]); d < end; s++, d = new Date(d.getTime() + c[2] * 864e5)) {
         var e = new Date(Math.min(end, d.getTime() + c[2] * 864e5)); var off = c[1] || c[2] !== 14;
         svg += '<rect x="' + X(d) + '" y="' + y + '" width="' + Math.max(4, X(e) - X(d) - 3) + '" height="24" rx="4" fill="' + (off ? '#fff4de' : '#d9eedd') + '" stroke="' + (off ? '#c98a12' : '#538b28') + '"/>';
@@ -465,7 +465,7 @@
       var pr = OPT.project(f.project) || {};
       body.appendChild(h('div', { style: 'display:grid;grid-template-columns:40px 90px minmax(0,1fr) 130px 70px 70px 70px 60px 70px 110px;gap:10px;align-items:center;padding:8px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3);font-size:14px' }, [
         h('span', { style: 'color:var(--sc-work-muted,#5e6168)', text: String(n + 1) }), wiLink(f.key), h('span', { text: f.title }), h('span', { style: 'color:var(--sc-work-text,#3d4047)', text: pr.name || '' }),
-        h('span', { text: String(f.w.bv) }), h('span', { text: String(f.w.tc) }), h('span', { text: String(f.w.rr) }), h('span', { text: String(f.w.size) }), h('strong', { style: 'color:' + (f.w.score >= 3 ? '#1e6b2a' : '#1b1c1d'), text: String(f.w.score) }), h('span', { style: 'font-size:13px', text: f.column || f.status || '' })]));
+        h('span', { text: String(f.w.bv) }), h('span', { text: String(f.w.tc) }), h('span', { text: String(f.w.rr) }), h('span', { text: String(f.w.size) }), h('strong', { style: 'color:' + (f.w.score >= 3 ? '#1e6b2a' : 'var(--sc-work-ink,#1b1c1d)'), text: String(f.w.score) }), h('span', { style: 'font-size:13px', text: f.column || f.status || '' })]));
     });
     panel.appendChild(section('ART backlog', list.length + ' features of ' + (only === 'all' ? 'all teams' : (OPT.project(only) || {}).name) + ', by WSJF: (business value + time criticality + risk reduction) / job size', h('div', {}, [bar, body])));
   }
@@ -497,7 +497,7 @@
           var i = iterOfItem(f); return c[0] === 'later' ? (i < 0 || i >= 6) : PI.iters[i] && PI.iters[i][0] === c[0];
         }).forEach(function (f) {
           var dep = OPT.deps ? OPT.deps().filter(function (d) { return d.need === f.key && d.health !== 'done'; })[0] : null;
-          cell.appendChild(h('a', { href: OPT.itemHref(f.key), 'data-wi': f.key, 'data-lane': r[0], 'data-no-link': '', style: 'display:flex;flex-direction:column;gap:1px;padding:5px 7px;border-radius:5px;text-decoration:none;color:var(--sc-work-ink,#1b1c1d);font-size:12px;line-height:1.3;background:' + (dep ? '#fcedec' : '#d9eedd') + ';border-left:3px solid ' + (dep ? '#ab0000' : '#538b28') }, [h('strong', { style: 'color:' + (dep ? '#a30000' : '#3d6b2a'), text: f.key }), h('span', { text: f.title })]));
+          cell.appendChild(h('a', { href: OPT.itemHref(f.key), 'data-wi': f.key, 'data-lane': r[0], 'data-no-link': '', style: 'display:flex;flex-direction:column;gap:1px;padding:5px 7px;border-radius:5px;text-decoration:none;color:var(--sc-work-ink,#1b1c1d);font-size:12px;line-height:1.3;background:' + (dep ? '#fcedec' : '#d9eedd') + ';border-left:3px solid ' + (dep ? '#ab0000' : '#538b28') }, [h('strong', { style: 'color:' + (dep ? 'var(--sc-accent-deep,#a30000)' : '#3d6b2a'), text: f.key }), h('span', { text: f.title })]));
         });
         root.appendChild(cell);
       });
@@ -509,8 +509,8 @@
     panel.innerHTML = '';
     var P = [['PI 25.4', 82, 88], ['PI 26.1', 79, 91], ['PI 26.2', 90, 84], ['PI 26.3', 86, 92]];
     var svg = '<svg viewBox="0 0 700 220" width="100%" role="img" aria-label="Predictability per PI"><rect x="40" y="' + (190 - 0.8 * 170) + '" width="640" height="' + (0.2 * 170) + '" fill="#e7f3ea"/><text x="600" y="' + (186 - 0.8 * 170 + 30) + '" font-size="11" fill="#1e6b2a">80 to 100 %</text>';
-    P.forEach(function (p, i) { var x = 90 + i * 150; svg += '<rect x="' + x + '" y="' + (190 - p[1] / 100 * 170) + '" width="40" height="' + (p[1] / 100 * 170) + '" fill="#3669a5"/><rect x="' + (x + 44) + '" y="' + (190 - p[2] / 100 * 170) + '" width="40" height="' + (p[2] / 100 * 170) + '" fill="#6b3fa0"/><text x="' + (x + 10) + '" y="208" font-size="12" fill="#5e6168">' + p[0] + '</text><text x="' + x + '" y="' + (184 - p[1] / 100 * 170) + '" font-size="11" fill="#234a78">' + p[1] + '%</text><text x="' + (x + 44) + '" y="' + (184 - p[2] / 100 * 170) + '" font-size="11" fill="#5a2f8a">' + p[2] + '%</text>'; });
-    svg += '<text x="50" y="14" font-size="12" fill="#234a78">Team Lyon</text><text x="140" y="14" font-size="12" fill="#5a2f8a">Team Core</text></svg>';
+    P.forEach(function (p, i) { var x = 90 + i * 150; svg += '<rect x="' + x + '" y="' + (190 - p[1] / 100 * 170) + '" width="40" height="' + (p[1] / 100 * 170) + '" fill="var(--sc-primary,#3669a5)"/><rect x="' + (x + 44) + '" y="' + (190 - p[2] / 100 * 170) + '" width="40" height="' + (p[2] / 100 * 170) + '" fill="#6b3fa0"/><text x="' + (x + 10) + '" y="208" font-size="12" fill="var(--sc-work-muted,#5e6168)">' + p[0] + '</text><text x="' + x + '" y="' + (184 - p[1] / 100 * 170) + '" font-size="11" fill="var(--sc-primary-deep,#234a78)">' + p[1] + '%</text><text x="' + (x + 44) + '" y="' + (184 - p[2] / 100 * 170) + '" font-size="11" fill="#5a2f8a">' + p[2] + '%</text>'; });
+    svg += '<text x="50" y="14" font-size="12" fill="var(--sc-primary-deep,#234a78)">Team Lyon</text><text x="140" y="14" font-size="12" fill="#5a2f8a">Team Core</text></svg>';
     panel.appendChild(section('Predictability', 'Actual against planned business value of the PI objectives, per team, last four PIs. The green band is the SAFe target.', h('div', { style: 'padding:10px 16px', html: svg })));
     var epics = {}; artFeatures().forEach(function (f) { if (f.parent && /^E-/.test(f.parent)) { epics[f.parent] = epics[f.parent] || []; epics[f.parent].push(f); } });
     var body = h('div', {});
@@ -526,7 +526,7 @@
     panel.innerHTML = '';
     var R = [['R-14', 'Keycloak realms for Lyon late', 4, 4], ['R-17', 'Cable data owner unclear', 3, 4], ['R-20', 'Team Core over capacity in I1', 4, 2], ['R-21', 'Test environment shared with the Citizen ART', 2, 3], ['R-22', 'Release 16.5 slips a week', 2, 5]];
     var state = load('art-roam', { 'R-14': 'Owned', 'R-17': 'Accepted', 'R-20': 'Mitigated', 'R-21': 'Resolved', 'R-22': 'Owned' });
-    var COLR = { Resolved: '#2f9e44', Owned: '#3669a5', Accepted: '#c98a12', Mitigated: '#6b3fa0' };
+    var COLR = { Resolved: '#2f9e44', Owned: 'var(--sc-primary,#3669a5)', Accepted: '#c98a12', Mitigated: '#6b3fa0' };
     var board = h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 20px' });
     Object.keys(COLR).forEach(function (c) {
       var col = h('div', { style: 'border-radius:8px;background:var(--sc-work-ground,#f5f6f8);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px' }, [h('strong', { style: 'color:' + COLR[c], text: c })]);
@@ -542,7 +542,7 @@
     var grid = '<svg viewBox="0 0 340 300" width="100%" role="img" aria-label="Risks by likelihood and impact">';
     for (var l = 1; l <= 5; l++) for (var i = 1; i <= 5; i++) { var sc = l * i; grid += '<rect x="' + (40 + (i - 1) * 56) + '" y="' + (10 + (5 - l) * 52) + '" width="54" height="50" fill="' + (sc >= 15 ? '#fcedec' : sc >= 8 ? '#fff4de' : '#e7f3ea') + '"/>'; }
     R.forEach(function (r, n) { grid += '<circle cx="' + (40 + (r[3] - 1) * 56 + 27 + (n % 2) * 10 - 5) + '" cy="' + (10 + (5 - r[2]) * 52 + 25) + '" r="13" fill="' + COLR[state[r[0]]] + '"/><text x="' + (40 + (r[3] - 1) * 56 + 27 + (n % 2) * 10 - 5) + '" y="' + (10 + (5 - r[2]) * 52 + 29) + '" font-size="9" fill="#ffffff" text-anchor="middle">' + r[0].slice(2) + '</text>'; });
-    grid += '<text x="150" y="290" font-size="11" fill="#5e6168">impact</text><text x="4" y="140" font-size="11" fill="#5e6168">likely</text></svg>';
+    grid += '<text x="150" y="290" font-size="11" fill="var(--sc-work-muted,#5e6168)">impact</text><text x="4" y="140" font-size="11" fill="var(--sc-work-muted,#5e6168)">likely</text></svg>';
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:2fr 1fr;gap:16px' }, [section('ROAM', 'Drag a risk to Resolved, Owned, Accepted or Mitigated', board), section('Likelihood and impact', 'Each risk in the colour of its ROAM state', h('div', { style: 'padding:10px 16px', html: grid }))]));
   }
   function rulesTab(panel) {
@@ -571,7 +571,7 @@
     var current = load('tab-' + location.pathname + location.search, ownLabel ? 'overview' : list[0][0]);
     function show(key) {
       Object.keys(panels).forEach(function (k) { panels[k].style.display = k === key ? 'flex' : 'none'; });
-      Array.prototype.forEach.call(bar.children, function (b) { var on = b.getAttribute('data-ag-tab') === key; b.setAttribute('aria-selected', String(on)); b.style.borderBottomColor = on ? '#3669a5' : 'transparent'; b.style.fontWeight = on ? '700' : '400'; });
+      Array.prototype.forEach.call(bar.children, function (b) { var on = b.getAttribute('data-ag-tab') === key; b.setAttribute('aria-selected', String(on)); b.style.borderBottomColor = on ? 'var(--sc-primary,#3669a5)' : 'transparent'; b.style.fontWeight = on ? '700' : '400'; });
       var l = list.filter(function (x) { return x[0] === key; })[0]; if (l && l[2]) l[2](panels[key]);
       save('tab-' + location.pathname + location.search, key);
     }
@@ -668,7 +668,7 @@
   function facts(rows) {
     // label and value on one line each, a quiet list instead of tiles
     return h('dl', { style: 'margin:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:8px 16px;font-size:14px;align-content:start' }, rows.reduce(function (a, r) {
-      a.push(h('dt', { style: 'color:var(--sc-work-muted,#5e6168)', text: r[0] })); a.push(h('dd', { style: 'margin:0;color:' + (r[2] || '#1b1c1d'), text: r[1] })); return a; }, []));
+      a.push(h('dt', { style: 'color:var(--sc-work-muted,#5e6168)', text: r[0] })); a.push(h('dd', { style: 'margin:0;color:' + (r[2] || 'var(--sc-work-ink,#1b1c1d)'), text: r[1] })); return a; }, []));
   }
   var NS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs, kids) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
@@ -687,16 +687,16 @@
     var W = w || 520, H = hgt || 200, L = 34, R = 10, T = 12, B = 26, max = Math.max(1, b.total);
     var x = function (d) { return L + (d - 1) / (b.days - 1) * (W - L - R); }, y = function (v) { return T + (1 - v / max) * (H - T - B); };
     var s = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Burndown: ' + b.left[b.left.length - 1] + ' of ' + b.total + ' points left on day ' + b.left.length + ' of ' + b.days, style: "display:block;max-width:" + W + "px;font-family:var(--sc-font,'Fira Sans'),sans-serif" });
-    [0, Math.round(max / 2), max].forEach(function (v) { s.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: '#eef0f3' })); var t = svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#5e6168' }); t.textContent = v; s.appendChild(t); });
-    for (var d = 1; d <= b.days; d++) { var t2 = svgEl('text', { x: x(d), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#5e6168' }); t2.textContent = d; s.appendChild(t2); }
+    [0, Math.round(max / 2), max].forEach(function (v) { s.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--sc-work-soft,#eef0f3)' })); var t = svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--sc-work-muted,#5e6168)' }); t.textContent = v; s.appendChild(t); });
+    for (var d = 1; d <= b.days; d++) { var t2 = svgEl('text', { x: x(d), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--sc-work-muted,#5e6168)' }); t2.textContent = d; s.appendChild(t2); }
     s.appendChild(svgEl('line', { x1: x(1), y1: y(b.total), x2: x(b.days), y2: y(0), stroke: '#9aa0a8', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, [tip('Ideal: the same share every day')]));
     var pts = b.left.map(function (v, i) { return x(i + 1) + ',' + y(v); }).join(' ');
-    s.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: '#3669a5', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
-    b.left.forEach(function (v, i) { s.appendChild(svgEl('circle', { cx: x(i + 1), cy: y(v), r: 4, fill: '#3669a5', stroke: '#ffffff', 'stroke-width': 2 }, [tip('Day ' + (i + 1) + ': ' + v + ' points left')])); });
+    s.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: 'var(--sc-primary,#3669a5)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+    b.left.forEach(function (v, i) { s.appendChild(svgEl('circle', { cx: x(i + 1), cy: y(v), r: 4, fill: 'var(--sc-primary,#3669a5)', stroke: '#ffffff', 'stroke-width': 2 }, [tip('Day ' + (i + 1) + ': ' + v + ' points left')])); });
     return s;
   }
   function legend(list) { return h('div', { style: 'display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--sc-work-text,#3d4047)' }, list.map(function (l) { return h('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [h('span', { style: l[1] }), l[0]]); })); }
-  function goalPill(g) { var c = { Met: ['#e7f3ea', '#1e6b2a'], 'Partly met': ['#fff4de', '#7a4f00'], 'Not met': ['#fcedec', '#a30000'], 'On track': ['#e7f3ea', '#1e6b2a'], Behind: ['#fff4de', '#7a4f00'], 'At risk': ['#fcedec', '#a30000'] }[g] || ['#eef0f3', '#3d4047']; return pill(g, c[0], c[1]); }
+  function goalPill(g) { var c = { Met: ['#e7f3ea', '#1e6b2a'], 'Partly met': ['#fff4de', '#7a4f00'], 'Not met': ['#fcedec', 'var(--sc-accent-deep,#a30000)'], 'On track': ['#e7f3ea', '#1e6b2a'], Behind: ['#fff4de', '#7a4f00'], 'At risk': ['#fcedec', 'var(--sc-accent-deep,#a30000)'] }[g] || ['var(--sc-work-soft,#eef0f3)', 'var(--sc-work-text,#3d4047)']; return pill(g, c[0], c[1]); }
 
   // --- Current sprint: where it stands, what needs attention, who holds what, then its board
   /* Current sprint (20 November 2026, ADR 0039): what a team needs while the sprint runs, in the order it looks:
@@ -747,7 +747,7 @@
           ['Committed', plural(sum(D.committed), 'point') + ' in ' + plural(D.committed.length, 'work package')],
           ['Done', plural(doneP, 'point') + (total ? ', ' + Math.round(doneP / total * 100) + ' %' : ''), doneP ? null : '#7a4f00'],
           ['In review', reviewL.length ? plural(sum(reviewL), 'point') + ' (' + reviewL.map(function (i) { return i.key; }).join(', ') + ')' : 'nothing'],
-          ['Left today', plural(left, 'point') + ', ideal ' + ideal, behind > 0 ? '#a30000' : '#1e6b2a'],
+          ['Left today', plural(left, 'point') + ', ideal ' + ideal, behind > 0 ? 'var(--sc-accent-deep,#a30000)' : '#1e6b2a'],
           ['Added after start', D.added.length ? plural(sum(D.added), 'point') + ' (' + D.added.map(function (i) { return i.key; }).join(', ') + ')' : 'nothing'],
           ['Velocity', Math.round(D.avg) + ' a sprint; this one ' + (total - Math.round(D.avg) > 0 ? '+' : '') + (total - Math.round(D.avg)), total > D.avg * 1.15 ? '#7a4f00' : null]])]),
         ])]);
@@ -760,8 +760,8 @@
     items.forEach(function (it) {
       if (it.column === 'Done') return;
       var due = mdue(it.due), why = [];
-      if (/On hold|Blocked/.test(it.status || '') || it.column === 'On hold') why.push(['On hold', '#a30000']);
-      if (due && due < MTODAY) why.push(['Late since ' + mfmt(due), '#a30000']);
+      if (/On hold|Blocked/.test(it.status || '') || it.column === 'On hold') why.push(['On hold', 'var(--sc-accent-deep,#a30000)']);
+      if (due && due < MTODAY) why.push(['Late since ' + mfmt(due), 'var(--sc-accent-deep,#a30000)']);
       if (it.type === 'Bug') why.push(['Open bug', '#7a4f00']);
       if (why.length) held.push([it, why]);
     });
@@ -772,7 +772,7 @@
         h('div', { style: 'display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 20px' }, [h('h2', { style: 'margin:0;font-size:16px;font-weight:700', text: 'Impediments' }), h('span', { style: 'font-size:13px;color:var(--sc-work-muted,#5e6168)', text: 'work on hold, late work, open bugs and columns over their limit' })])]
         .concat(over.map(function (c) { var n = items.filter(function (it) { return it.column === c; }).length; return h('div', { style: GR }, [h('span', { style: 'color:var(--sc-accent-deep,#a30000);font-weight:700', text: n + ' / ' + WIP[c] }), h('span', { text: c + ' is over its limit of ' + WIP[c] }), h('span'), h('span'), h('span')]); }))
         .concat(held.map(function (x) { var it = x[0]; return h('div', { style: GR, 'data-held': it.key }, [h('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'font-weight:700;color:var(--sc-primary,#3669a5);text-decoration:none', text: it.key }), h('span', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: it.title }),
-          h('span', { style: 'display:flex;flex-wrap:wrap;gap:4px' }, x[1].map(function (w) { return pill(w[0], w[1] === '#a30000' ? '#fcedec' : '#fff4de', w[1]); })), h('span', { style: 'font-size:13px', text: it.assignee || 'Unassigned' }), h('span', { style: 'font-size:13px;color:var(--sc-work-text,#3d4047)', text: it.status || it.column })]); }))));
+          h('span', { style: 'display:flex;flex-wrap:wrap;gap:4px' }, x[1].map(function (w) { return pill(w[0], w[1] === 'var(--sc-accent-deep,#a30000)' ? '#fcedec' : '#fff4de', w[1]); })), h('span', { style: 'font-size:13px', text: it.assignee || 'Unassigned' }), h('span', { style: 'font-size:13px;color:var(--sc-work-text,#3d4047)', text: it.status || it.column })]); }))));
     }
   }
 
@@ -880,7 +880,7 @@
     var W = 560, H = 220, L = 34, B = 28, T = 14, max = Math.max.apply(null, rows.map(function (r) { return r.c; })) * 1.2, bw = (W - L - 10) / rows.length;
     var y = function (v) { return T + (1 - v / max) * (H - T - B); };
     var s = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Velocity per sprint', style: "display:block;max-width:" + W + "px;font-family:var(--sc-font,'Fira Sans'),sans-serif" });
-    [0, 5, 10].concat(max > 15 ? [15] : []).forEach(function (v) { s.appendChild(svgEl('line', { x1: L, x2: W - 10, y1: y(v), y2: y(v), stroke: '#eef0f3' })); var t = svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#5e6168' }); t.textContent = v; s.appendChild(t); });
+    [0, 5, 10].concat(max > 15 ? [15] : []).forEach(function (v) { s.appendChild(svgEl('line', { x1: L, x2: W - 10, y1: y(v), y2: y(v), stroke: 'var(--sc-work-soft,#eef0f3)' })); var t = svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--sc-work-muted,#5e6168)' }); t.textContent = v; s.appendChild(t); });
     rows.forEach(function (r, i) {
       var x0 = L + i * bw + bw * 0.18, w = bw * 0.3;
       s.appendChild(svgEl('rect', { x: x0, y: y(r.c), width: w, height: y(0) - y(r.c), rx: 3, fill: '#b5cdea' }, [tip(r.name + ': ' + r.c + ' points committed')]));
@@ -958,7 +958,7 @@
       vote.appendChild(row);
     });
     var vs = teams.map(function (t) { return votes[t.id]; }).filter(Boolean), avgV = vs.reduce(function (a, b) { return a + b; }, 0) / (vs.length || 1);
-    vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? '#a30000' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
+    vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? 'var(--sc-accent-deep,#a30000)' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,2.4fr) minmax(320px,1fr);gap:16px;align-items:start' }, [section('PI objectives', 'The work packages the train committed to, with the business value planned at PI planning; actual at the system demo', ob), section('Confidence vote', 'Fist of five per team, at the end of PI planning', vote)]));
   }
   /* Team cadence (20 November 2026, ADR 0039): the iterations of the PI across the top, a row per team and project with its
@@ -1061,7 +1061,7 @@
   }
   function minRoamTab(q, panel) {
     panel.innerHTML = '';
-    var P = q.pi, keys = Object.keys(P.roam), state = load('min-roam-' + q.id, {}), COLR = { Resolved: '#2f9e44', Owned: '#3669a5', Accepted: '#c98a12', Mitigated: '#6b3fa0' };
+    var P = q.pi, keys = Object.keys(P.roam), state = load('min-roam-' + q.id, {}), COLR = { Resolved: '#2f9e44', Owned: 'var(--sc-primary,#3669a5)', Accepted: '#c98a12', Mitigated: '#6b3fa0' };
     keys.forEach(function (k) { if (!state[k]) state[k] = P.roam[k][0]; });
     var board = h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 20px' });
     Object.keys(COLR).forEach(function (c) {
@@ -1078,7 +1078,7 @@
     for (var l = 1; l <= 5; l++) for (var i = 1; i <= 5; i++) { var sc = l * i; grid += '<rect x="' + (40 + (i - 1) * 56) + '" y="' + (10 + (5 - l) * 52) + '" width="54" height="50" fill="' + (sc >= 15 ? '#fcedec' : sc >= 8 ? '#fff4de' : '#e7f3ea') + '"/>'; }
     var inCell = {}, seen = {}; keys.forEach(function (k) { var r = P.roam[k], c = r[1] + '-' + r[2]; inCell[c] = (inCell[c] || 0) + 1; });
     keys.forEach(function (k, n) { var r = P.roam[k], c = r[1] + '-' + r[2], nth = seen[c] = (seen[c] || 0) + 1, cx = 40 + (r[2] - 1) * 56 + 27 + (inCell[c] > 1 ? (nth - (inCell[c] + 1) / 2) * 24 : 0), cy = 10 + (5 - r[1]) * 52 + 25; grid += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (inCell[c] > 1 ? 11 : 15) + '" fill="' + COLR[state[k]] + '" stroke="#ffffff" stroke-width="1.5"><title>' + k + ', likelihood ' + r[1] + ', impact ' + r[2] + '</title></circle><text x="' + cx + '" y="' + (cy + 4) + '" font-size="9" font-family=var(--sc-font,"Fira Sans") text-anchor="middle" fill="#ffffff">' + k + '</text>'; });
-    grid += '<text x="150" y="290" font-size="11" fill="#5e6168">impact</text><text x="4" y="140" font-size="11" fill="#5e6168">likely</text></svg>';
+    grid += '<text x="150" y="290" font-size="11" fill="var(--sc-work-muted,#5e6168)">impact</text><text x="4" y="140" font-size="11" fill="var(--sc-work-muted,#5e6168)">likely</text></svg>';
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:2fr 1fr;gap:16px' }, [section('ROAM', 'The risks and issues of the train and its projects; drag one to Resolved, Owned, Accepted or Mitigated', board), section('Likelihood and impact', 'Each in the colour of its ROAM state', h('div', { style: 'padding:10px 16px', html: grid }))]));
   }
 

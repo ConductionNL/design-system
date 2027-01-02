@@ -378,7 +378,7 @@
   // --- Flow tab
   function flowTab(T, panel) {
     panel.innerHTML = '';
-    var days = 20, cols = [['Done', '#2f9e44'], ['In review', '#6b3fa0'], ['In development', '#3669a5'], ['New', '#b9bfc7']];
+    var days = 20, cols = [['Done', '#2f9e44'], ['In review', '#6b3fa0'], ['In development', 'var(--sc-primary,#3669a5)'], ['New', '#b9bfc7']];
     var base = T.key === 'core' ? [2, 3, 4, 6] : [1, 2, 3, 5];
     var series = cols.map(function (c, ci) { var out = []; for (var d = 0; d <= days; d++) out.push(ci === 0 ? Math.round(d * (base[0] + 0.6)) : base[ci] + Math.round(Math.sin(d / 3 + ci) * 1.5 + 1.5)); return out; });
     var stack = []; for (var d = 0; d <= days; d++) { var acc = 0; stack.push(series.map(function (s) { acc += s[d]; return acc; })); }
@@ -387,16 +387,16 @@
       var top = stack.map(function (s, d) { return X(d) + ',' + Y(s[ci]); }), bot = stack.map(function (s, d) { return X(d) + ',' + Y(ci ? s[ci - 1] : 0); }).reverse();
       return '<polygon points="' + top.concat(bot).join(' ') + '" fill="' + c[1] + '" fill-opacity="0.75"/>';
     }).reverse().join('');
-    var legend = cols.map(function (c, i) { return '<rect x="' + (60 + i * 140) + '" y="6" width="10" height="10" fill="' + c[1] + '"/><text x="' + (76 + i * 140) + '" y="15" font-size="12" fill="#3d4047">' + c[0] + '</text>'; }).join('');
+    var legend = cols.map(function (c, i) { return '<rect x="' + (60 + i * 140) + '" y="6" width="10" height="10" fill="' + c[1] + '"/><text x="' + (76 + i * 140) + '" y="15" font-size="12" fill="var(--sc-work-text,#3d4047)">' + c[0] + '</text>'; }).join('');
     panel.appendChild(section('Cumulative flow', 'Work packages per status over the last 20 working days; a widening band is a queue',
-      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cumulative flow diagram">' + legend + areas + '<line x1="40" y1="180" x2="680" y2="180" stroke="#828a95"/></svg>' })));
+      h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cumulative flow diagram">' + legend + areas + '<line x1="40" y1="180" x2="680" y2="180" stroke="var(--sc-work-field,#828a95)"/></svg>' })));
     var items = teamItems(T), pts = items.map(function (i, n) { var c = 1 + ((i.points * 7 + n * 3) % 9), l = c + 2 + (n % 5); return { i: i, cycle: c, lead: l }; });
     var avg = function (k) { return (pts.reduce(function (s, p) { return s + p[k]; }, 0) / pts.length).toFixed(1); };
     var p85 = function (k) { var a = pts.map(function (p) { return p[k]; }).sort(function (a, b) { return a - b; }); return a[Math.floor(a.length * 0.85)]; };
-    var scatter = pts.map(function (p, n) { return '<circle cx="' + (60 + n * 85) + '" cy="' + (180 - p.cycle * 15) + '" r="6" fill="' + (TYPEC[p.i.type] || '#5e6168') + '"><title>' + p.i.key + ': ' + p.cycle + ' days</title></circle>'; }).join('');
+    var scatter = pts.map(function (p, n) { return '<circle cx="' + (60 + n * 85) + '" cy="' + (180 - p.cycle * 15) + '" r="6" fill="' + (TYPEC[p.i.type] || 'var(--sc-work-muted,#5e6168)') + '"><title>' + p.i.key + ': ' + p.cycle + ' days</title></circle>'; }).join('');
     var g = h('div', { style: 'display:grid;grid-template-columns:2fr 1fr;gap:16px' }, [
       section('Cycle time', 'From In development to Done, per work package; the line is the 85th percentile',
-        h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cycle time per work package"><line x1="40" y1="' + (180 - p85('cycle') * 15) + '" x2="680" y2="' + (180 - p85('cycle') * 15) + '" stroke="#cc0000" stroke-dasharray="5 4"/><text x="600" y="' + (174 - p85('cycle') * 15) + '" font-size="12" fill="#a30000">85 %: ' + p85('cycle') + ' days</text>' + scatter + '<line x1="40" y1="180" x2="680" y2="180" stroke="#828a95"/></svg>' })),
+        h('div', { style: 'padding:10px 16px', html: '<svg viewBox="0 0 700 200" width="100%" role="img" aria-label="Cycle time per work package"><line x1="40" y1="' + (180 - p85('cycle') * 15) + '" x2="680" y2="' + (180 - p85('cycle') * 15) + '" stroke="var(--sc-accent,#cc0000)" stroke-dasharray="5 4"/><text x="600" y="' + (174 - p85('cycle') * 15) + '" font-size="12" fill="var(--sc-accent-deep,#a30000)">85 %: ' + p85('cycle') + ' days</text>' + scatter + '<line x1="40" y1="180" x2="680" y2="180" stroke="var(--sc-work-field,#828a95)"/></svg>' })),
       section('Lead time', 'From created to Done', h('div', { style: 'padding:14px 20px;display:flex;flex-direction:column;gap:10px' }, [stat('Average lead time', avg('lead') + ' days', '85 % within ' + p85('lead') + ' days'), stat('Average cycle time', avg('cycle') + ' days', '85 % within ' + p85('cycle') + ' days'), stat('Throughput', String(T.velocity[3] / 3 | 0) + ' items a week', 'last 4 weeks')]))]);
     panel.appendChild(g);
   }

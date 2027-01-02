@@ -424,15 +424,15 @@
     var OBJ = [['Lyon phase 2 live for 1,200 users', 'Team Lyon', 10, 8, false], ['Release 16.5 with SSO and folder links', 'Team Core', 9, 9, false], ['Burndown chart in Backlogs', 'Team Core', 7, 5, false], ['WIP limits and quick filters on boards', 'Team Core', 5, 0, true]];
     var ob = h('div', {});
     ob.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) 130px 90px 90px;gap:12px;padding:8px 20px;background:#fafbfc;font-size:13px;font-weight:700;color:var(--sc-work-muted,#5e6168)' }, [h('span', { text: 'Objective' }), h('span', { text: 'Team' }), h('span', { style: 'text-align:right', text: 'Planned BV' }), h('span', { style: 'text-align:right', text: 'Actual BV' })]));
-    OBJ.forEach(function (o) { ob.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) 130px 90px 90px;gap:12px;padding:9px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3);font-size:14px' }, [h('span', {}, [o[4] ? pill('stretch', '#f0f1f3', '#3d4047') : null, ' ' + o[0]]), h('span', { text: o[1] }), h('span', { style: 'text-align:right', text: String(o[2]) }), h('strong', { style: 'text-align:right', text: o[3] ? String(o[3]) : '–' })])); });
+    OBJ.forEach(function (o) { ob.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr) 130px 90px 90px;gap:12px;padding:9px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3);font-size:14px' }, [h('span', {}, [o[4] ? pill('stretch', 'var(--sc-work-chip,#f0f1f3)', 'var(--sc-work-text,#3d4047)') : null, ' ' + o[0]]), h('span', { text: o[1] }), h('span', { style: 'text-align:right', text: String(o[2]) }), h('strong', { style: 'text-align:right', text: o[3] ? String(o[3]) : '–' })])); });
     var vote = h('div', { style: 'padding:14px 20px;display:flex;flex-direction:column;gap:10px' });
     Object.keys(votes).forEach(function (t) {
       var row = h('div', { style: 'display:flex;align-items:center;gap:10px;font-size:14px' }, [h('strong', { style: 'width:120px', text: t })]);
-      [1, 2, 3, 4, 5].forEach(function (n) { row.appendChild(h('button', { type: 'button', 'aria-pressed': String(votes[t] === n), 'aria-label': t + ' votes ' + n, style: 'width:34px;height:34px;border-radius:17px;border:1px solid ' + (votes[t] === n ? '#234a78' : '#d6d9de') + ';background:' + (votes[t] === n ? '#3669a5' : '#ffffff') + ';color:' + (votes[t] === n ? '#ffffff' : '#3d4047') + ";font:700 14px var(--sc-font,'Fira Sans'),sans-serif;cursor:pointer", text: String(n), onclick: function () { votes[t] = n; save('art-votes', votes); piTab(panel); } })); });
+      [1, 2, 3, 4, 5].forEach(function (n) { row.appendChild(h('button', { type: 'button', 'aria-pressed': String(votes[t] === n), 'aria-label': t + ' votes ' + n, style: 'width:34px;height:34px;border-radius:17px;border:1px solid ' + (votes[t] === n ? 'var(--sc-primary-deep,#234a78)' : '#d6d9de') + ';background:' + (votes[t] === n ? 'var(--sc-primary,#3669a5)' : '#ffffff') + ';color:' + (votes[t] === n ? '#ffffff' : 'var(--sc-work-text,#3d4047)') + ";font:700 14px var(--sc-font,'Fira Sans'),sans-serif;cursor:pointer", text: String(n), onclick: function () { votes[t] = n; save('art-votes', votes); piTab(panel); } })); });
       vote.appendChild(row);
     });
     var avgV = Object.keys(votes).reduce(function (s, k) { return s + votes[k]; }, 0) / Object.keys(votes).length;
-    vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? '#a30000' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
+    vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? 'var(--sc-accent-deep,#a30000)' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:3fr 2fr;gap:16px' }, [section('PI objectives', 'Business value planned at PI planning, actual at the PI demo', ob), section('Confidence vote', 'Fist of five per team, at the end of PI planning', vote)]));
   }
   function cadenceTab(panel) {
@@ -440,9 +440,9 @@
     var start = new Date(2026, 9, 12), end = new Date(2027, 0, 8), span = end - start, X = function (d) { return 160 + (d - start) / span * 520; };
     var CAD = [['Team Lyon', 0, 14, 'Scrum, 2 weeks, Monday'], ['Team Core', 0, 14, 'Scrum, 2 weeks, Monday'], ['Team Identity', 0, 14, 'Scrum, 2 weeks, Monday · Identity ART'], ['Team Kiel', 2, 14, 'Kanban, replenishment every other Wednesday · Citizen ART'], ['Team Flensburg', 0, 21, 'Scrum, 3 weeks · Citizen ART']];
     var svg = '<svg viewBox="0 0 700 ' + (60 + CAD.length * 40) + '" width="100%" role="img" aria-label="Team sprints inside the PI iterations">';
-    PI.iters.forEach(function (x, i) { var a = new Date(2026, 9, 12 + i * 14), b = new Date(2026, 9, 12 + (i + 1) * 14); svg += '<rect x="' + X(a) + '" y="10" width="' + (X(b) - X(a) - 2) + '" height="24" fill="' + (i === 5 ? '#eceef1' : '#e8eef7') + '"/><text x="' + (X(a) + 6) + '" y="27" font-size="12" fill="#234a78" font-weight="700">' + x[0] + '</text>'; });
+    PI.iters.forEach(function (x, i) { var a = new Date(2026, 9, 12 + i * 14), b = new Date(2026, 9, 12 + (i + 1) * 14); svg += '<rect x="' + X(a) + '" y="10" width="' + (X(b) - X(a) - 2) + '" height="24" fill="' + (i === 5 ? '#eceef1' : '#e8eef7') + '"/><text x="' + (X(a) + 6) + '" y="27" font-size="12" fill="var(--sc-primary-deep,#234a78)" font-weight="700">' + x[0] + '</text>'; });
     CAD.forEach(function (c, r) {
-      var y = 50 + r * 40; svg += '<text x="8" y="' + (y + 16) + '" font-size="13" font-weight="700" fill="#1b1c1d">' + c[0] + '</text>';
+      var y = 50 + r * 40; svg += '<text x="8" y="' + (y + 16) + '" font-size="13" font-weight="700" fill="var(--sc-work-ink,#1b1c1d)">' + c[0] + '</text>';
       for (var s = 0, d = new Date(2026, 9, 12 + c[1]); d < end; s++, d = new Date(d.getTime() + c[2] * 864e5)) {
         var e = new Date(Math.min(end, d.getTime() + c[2] * 864e5)); var off = c[1] || c[2] !== 14;
         svg += '<rect x="' + X(d) + '" y="' + y + '" width="' + Math.max(4, X(e) - X(d) - 3) + '" height="24" rx="4" fill="' + (off ? '#fff4de' : '#d9eedd') + '" stroke="' + (off ? '#c98a12' : '#538b28') + '"/>';
@@ -465,7 +465,7 @@
       var pr = OPT.project(f.project) || {};
       body.appendChild(h('div', { style: 'display:grid;grid-template-columns:40px 90px minmax(0,1fr) 130px 70px 70px 70px 60px 70px 110px;gap:10px;align-items:center;padding:8px 20px;border-top:1px solid var(--sc-work-soft,#eef0f3);font-size:14px' }, [
         h('span', { style: 'color:var(--sc-work-muted,#5e6168)', text: String(n + 1) }), wiLink(f.key), h('span', { text: f.title }), h('span', { style: 'color:var(--sc-work-text,#3d4047)', text: pr.name || '' }),
-        h('span', { text: String(f.w.bv) }), h('span', { text: String(f.w.tc) }), h('span', { text: String(f.w.rr) }), h('span', { text: String(f.w.size) }), h('strong', { style: 'color:' + (f.w.score >= 3 ? '#1e6b2a' : '#1b1c1d'), text: String(f.w.score) }), h('span', { style: 'font-size:13px', text: f.column || f.status || '' })]));
+        h('span', { text: String(f.w.bv) }), h('span', { text: String(f.w.tc) }), h('span', { text: String(f.w.rr) }), h('span', { text: String(f.w.size) }), h('strong', { style: 'color:' + (f.w.score >= 3 ? '#1e6b2a' : 'var(--sc-work-ink,#1b1c1d)'), text: String(f.w.score) }), h('span', { style: 'font-size:13px', text: f.column || f.status || '' })]));
     });
     panel.appendChild(section('ART backlog', list.length + ' features of ' + (only === 'all' ? 'all teams' : (OPT.project(only) || {}).name) + ', by WSJF: (business value + time criticality + risk reduction) / job size', h('div', {}, [bar, body])));
   }
@@ -958,7 +958,7 @@
       vote.appendChild(row);
     });
     var vs = teams.map(function (t) { return votes[t.id]; }).filter(Boolean), avgV = vs.reduce(function (a, b) { return a + b; }, 0) / (vs.length || 1);
-    vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? '#a30000' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
+    vote.appendChild(h('span', { style: 'font-size:14px;color:' + (avgV < 3 ? 'var(--sc-accent-deep,#a30000)' : '#1e6b2a'), text: 'Average ' + avgV.toFixed(1) + (avgV < 3 ? ': below 3, plan again' : ': the train commits to the PI') }));
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:minmax(0,2.4fr) minmax(320px,1fr);gap:16px;align-items:start' }, [section('PI objectives', 'The work packages the train committed to, with the business value planned at PI planning; actual at the system demo', ob), section('Confidence vote', 'Fist of five per team, at the end of PI planning', vote)]));
   }
   /* Team cadence (20 November 2026, ADR 0039): the iterations of the PI across the top, a row per team and project with its

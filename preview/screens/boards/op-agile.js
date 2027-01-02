@@ -497,7 +497,7 @@
           var i = iterOfItem(f); return c[0] === 'later' ? (i < 0 || i >= 6) : PI.iters[i] && PI.iters[i][0] === c[0];
         }).forEach(function (f) {
           var dep = OPT.deps ? OPT.deps().filter(function (d) { return d.need === f.key && d.health !== 'done'; })[0] : null;
-          cell.appendChild(h('a', { href: OPT.itemHref(f.key), 'data-wi': f.key, 'data-lane': r[0], 'data-no-link': '', style: 'display:flex;flex-direction:column;gap:1px;padding:5px 7px;border-radius:5px;text-decoration:none;color:var(--sc-work-ink,#1b1c1d);font-size:12px;line-height:1.3;background:' + (dep ? '#fcedec' : '#d9eedd') + ';border-left:3px solid ' + (dep ? '#ab0000' : '#538b28') }, [h('strong', { style: 'color:' + (dep ? '#a30000' : '#3d6b2a'), text: f.key }), h('span', { text: f.title })]));
+          cell.appendChild(h('a', { href: OPT.itemHref(f.key), 'data-wi': f.key, 'data-lane': r[0], 'data-no-link': '', style: 'display:flex;flex-direction:column;gap:1px;padding:5px 7px;border-radius:5px;text-decoration:none;color:var(--sc-work-ink,#1b1c1d);font-size:12px;line-height:1.3;background:' + (dep ? '#fcedec' : '#d9eedd') + ';border-left:3px solid ' + (dep ? '#ab0000' : '#538b28') }, [h('strong', { style: 'color:' + (dep ? 'var(--sc-accent-deep,#a30000)' : '#3d6b2a'), text: f.key }), h('span', { text: f.title })]));
         });
         root.appendChild(cell);
       });
@@ -509,8 +509,8 @@
     panel.innerHTML = '';
     var P = [['PI 25.4', 82, 88], ['PI 26.1', 79, 91], ['PI 26.2', 90, 84], ['PI 26.3', 86, 92]];
     var svg = '<svg viewBox="0 0 700 220" width="100%" role="img" aria-label="Predictability per PI"><rect x="40" y="' + (190 - 0.8 * 170) + '" width="640" height="' + (0.2 * 170) + '" fill="#e7f3ea"/><text x="600" y="' + (186 - 0.8 * 170 + 30) + '" font-size="11" fill="#1e6b2a">80 to 100 %</text>';
-    P.forEach(function (p, i) { var x = 90 + i * 150; svg += '<rect x="' + x + '" y="' + (190 - p[1] / 100 * 170) + '" width="40" height="' + (p[1] / 100 * 170) + '" fill="#3669a5"/><rect x="' + (x + 44) + '" y="' + (190 - p[2] / 100 * 170) + '" width="40" height="' + (p[2] / 100 * 170) + '" fill="#6b3fa0"/><text x="' + (x + 10) + '" y="208" font-size="12" fill="#5e6168">' + p[0] + '</text><text x="' + x + '" y="' + (184 - p[1] / 100 * 170) + '" font-size="11" fill="#234a78">' + p[1] + '%</text><text x="' + (x + 44) + '" y="' + (184 - p[2] / 100 * 170) + '" font-size="11" fill="#5a2f8a">' + p[2] + '%</text>'; });
-    svg += '<text x="50" y="14" font-size="12" fill="#234a78">Team Lyon</text><text x="140" y="14" font-size="12" fill="#5a2f8a">Team Core</text></svg>';
+    P.forEach(function (p, i) { var x = 90 + i * 150; svg += '<rect x="' + x + '" y="' + (190 - p[1] / 100 * 170) + '" width="40" height="' + (p[1] / 100 * 170) + '" fill="var(--sc-primary,#3669a5)"/><rect x="' + (x + 44) + '" y="' + (190 - p[2] / 100 * 170) + '" width="40" height="' + (p[2] / 100 * 170) + '" fill="#6b3fa0"/><text x="' + (x + 10) + '" y="208" font-size="12" fill="var(--sc-work-muted,#5e6168)">' + p[0] + '</text><text x="' + x + '" y="' + (184 - p[1] / 100 * 170) + '" font-size="11" fill="var(--sc-primary-deep,#234a78)">' + p[1] + '%</text><text x="' + (x + 44) + '" y="' + (184 - p[2] / 100 * 170) + '" font-size="11" fill="#5a2f8a">' + p[2] + '%</text>'; });
+    svg += '<text x="50" y="14" font-size="12" fill="var(--sc-primary-deep,#234a78)">Team Lyon</text><text x="140" y="14" font-size="12" fill="#5a2f8a">Team Core</text></svg>';
     panel.appendChild(section('Predictability', 'Actual against planned business value of the PI objectives, per team, last four PIs. The green band is the SAFe target.', h('div', { style: 'padding:10px 16px', html: svg })));
     var epics = {}; artFeatures().forEach(function (f) { if (f.parent && /^E-/.test(f.parent)) { epics[f.parent] = epics[f.parent] || []; epics[f.parent].push(f); } });
     var body = h('div', {});
@@ -526,7 +526,7 @@
     panel.innerHTML = '';
     var R = [['R-14', 'Keycloak realms for Lyon late', 4, 4], ['R-17', 'Cable data owner unclear', 3, 4], ['R-20', 'Team Core over capacity in I1', 4, 2], ['R-21', 'Test environment shared with the Citizen ART', 2, 3], ['R-22', 'Release 16.5 slips a week', 2, 5]];
     var state = load('art-roam', { 'R-14': 'Owned', 'R-17': 'Accepted', 'R-20': 'Mitigated', 'R-21': 'Resolved', 'R-22': 'Owned' });
-    var COLR = { Resolved: '#2f9e44', Owned: '#3669a5', Accepted: '#c98a12', Mitigated: '#6b3fa0' };
+    var COLR = { Resolved: '#2f9e44', Owned: 'var(--sc-primary,#3669a5)', Accepted: '#c98a12', Mitigated: '#6b3fa0' };
     var board = h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 20px' });
     Object.keys(COLR).forEach(function (c) {
       var col = h('div', { style: 'border-radius:8px;background:var(--sc-work-ground,#f5f6f8);padding:8px;min-height:120px;display:flex;flex-direction:column;gap:6px' }, [h('strong', { style: 'color:' + COLR[c], text: c })]);
@@ -542,7 +542,7 @@
     var grid = '<svg viewBox="0 0 340 300" width="100%" role="img" aria-label="Risks by likelihood and impact">';
     for (var l = 1; l <= 5; l++) for (var i = 1; i <= 5; i++) { var sc = l * i; grid += '<rect x="' + (40 + (i - 1) * 56) + '" y="' + (10 + (5 - l) * 52) + '" width="54" height="50" fill="' + (sc >= 15 ? '#fcedec' : sc >= 8 ? '#fff4de' : '#e7f3ea') + '"/>'; }
     R.forEach(function (r, n) { grid += '<circle cx="' + (40 + (r[3] - 1) * 56 + 27 + (n % 2) * 10 - 5) + '" cy="' + (10 + (5 - r[2]) * 52 + 25) + '" r="13" fill="' + COLR[state[r[0]]] + '"/><text x="' + (40 + (r[3] - 1) * 56 + 27 + (n % 2) * 10 - 5) + '" y="' + (10 + (5 - r[2]) * 52 + 29) + '" font-size="9" fill="#ffffff" text-anchor="middle">' + r[0].slice(2) + '</text>'; });
-    grid += '<text x="150" y="290" font-size="11" fill="#5e6168">impact</text><text x="4" y="140" font-size="11" fill="#5e6168">likely</text></svg>';
+    grid += '<text x="150" y="290" font-size="11" fill="var(--sc-work-muted,#5e6168)">impact</text><text x="4" y="140" font-size="11" fill="var(--sc-work-muted,#5e6168)">likely</text></svg>';
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:2fr 1fr;gap:16px' }, [section('ROAM', 'Drag a risk to Resolved, Owned, Accepted or Mitigated', board), section('Likelihood and impact', 'Each risk in the colour of its ROAM state', h('div', { style: 'padding:10px 16px', html: grid }))]));
   }
   function rulesTab(panel) {
@@ -571,7 +571,7 @@
     var current = load('tab-' + location.pathname + location.search, ownLabel ? 'overview' : list[0][0]);
     function show(key) {
       Object.keys(panels).forEach(function (k) { panels[k].style.display = k === key ? 'flex' : 'none'; });
-      Array.prototype.forEach.call(bar.children, function (b) { var on = b.getAttribute('data-ag-tab') === key; b.setAttribute('aria-selected', String(on)); b.style.borderBottomColor = on ? '#3669a5' : 'transparent'; b.style.fontWeight = on ? '700' : '400'; });
+      Array.prototype.forEach.call(bar.children, function (b) { var on = b.getAttribute('data-ag-tab') === key; b.setAttribute('aria-selected', String(on)); b.style.borderBottomColor = on ? 'var(--sc-primary,#3669a5)' : 'transparent'; b.style.fontWeight = on ? '700' : '400'; });
       var l = list.filter(function (x) { return x[0] === key; })[0]; if (l && l[2]) l[2](panels[key]);
       save('tab-' + location.pathname + location.search, key);
     }
@@ -1061,7 +1061,7 @@
   }
   function minRoamTab(q, panel) {
     panel.innerHTML = '';
-    var P = q.pi, keys = Object.keys(P.roam), state = load('min-roam-' + q.id, {}), COLR = { Resolved: '#2f9e44', Owned: '#3669a5', Accepted: '#c98a12', Mitigated: '#6b3fa0' };
+    var P = q.pi, keys = Object.keys(P.roam), state = load('min-roam-' + q.id, {}), COLR = { Resolved: '#2f9e44', Owned: 'var(--sc-primary,#3669a5)', Accepted: '#c98a12', Mitigated: '#6b3fa0' };
     keys.forEach(function (k) { if (!state[k]) state[k] = P.roam[k][0]; });
     var board = h('div', { style: 'display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 20px' });
     Object.keys(COLR).forEach(function (c) {
@@ -1078,7 +1078,7 @@
     for (var l = 1; l <= 5; l++) for (var i = 1; i <= 5; i++) { var sc = l * i; grid += '<rect x="' + (40 + (i - 1) * 56) + '" y="' + (10 + (5 - l) * 52) + '" width="54" height="50" fill="' + (sc >= 15 ? '#fcedec' : sc >= 8 ? '#fff4de' : '#e7f3ea') + '"/>'; }
     var inCell = {}, seen = {}; keys.forEach(function (k) { var r = P.roam[k], c = r[1] + '-' + r[2]; inCell[c] = (inCell[c] || 0) + 1; });
     keys.forEach(function (k, n) { var r = P.roam[k], c = r[1] + '-' + r[2], nth = seen[c] = (seen[c] || 0) + 1, cx = 40 + (r[2] - 1) * 56 + 27 + (inCell[c] > 1 ? (nth - (inCell[c] + 1) / 2) * 24 : 0), cy = 10 + (5 - r[1]) * 52 + 25; grid += '<circle cx="' + cx + '" cy="' + cy + '" r="' + (inCell[c] > 1 ? 11 : 15) + '" fill="' + COLR[state[k]] + '" stroke="#ffffff" stroke-width="1.5"><title>' + k + ', likelihood ' + r[1] + ', impact ' + r[2] + '</title></circle><text x="' + cx + '" y="' + (cy + 4) + '" font-size="9" font-family=var(--sc-font,"Fira Sans") text-anchor="middle" fill="#ffffff">' + k + '</text>'; });
-    grid += '<text x="150" y="290" font-size="11" fill="#5e6168">impact</text><text x="4" y="140" font-size="11" fill="#5e6168">likely</text></svg>';
+    grid += '<text x="150" y="290" font-size="11" fill="var(--sc-work-muted,#5e6168)">impact</text><text x="4" y="140" font-size="11" fill="var(--sc-work-muted,#5e6168)">likely</text></svg>';
     panel.appendChild(h('div', { style: 'display:grid;grid-template-columns:2fr 1fr;gap:16px' }, [section('ROAM', 'The risks and issues of the train and its projects; drag one to Resolved, Owned, Accepted or Mitigated', board), section('Likelihood and impact', 'Each in the colour of its ROAM state', h('div', { style: 'padding:10px 16px', html: grid }))]));
   }
 

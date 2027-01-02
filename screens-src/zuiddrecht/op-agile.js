@@ -747,7 +747,7 @@
           ['Committed', plural(sum(D.committed), 'point') + ' in ' + plural(D.committed.length, 'work package')],
           ['Done', plural(doneP, 'point') + (total ? ', ' + Math.round(doneP / total * 100) + ' %' : ''), doneP ? null : '#7a4f00'],
           ['In review', reviewL.length ? plural(sum(reviewL), 'point') + ' (' + reviewL.map(function (i) { return i.key; }).join(', ') + ')' : 'nothing'],
-          ['Left today', plural(left, 'point') + ', ideal ' + ideal, behind > 0 ? '#a30000' : '#1e6b2a'],
+          ['Left today', plural(left, 'point') + ', ideal ' + ideal, behind > 0 ? 'var(--sc-accent-deep,#a30000)' : '#1e6b2a'],
           ['Added after start', D.added.length ? plural(sum(D.added), 'point') + ' (' + D.added.map(function (i) { return i.key; }).join(', ') + ')' : 'nothing'],
           ['Velocity', Math.round(D.avg) + ' a sprint; this one ' + (total - Math.round(D.avg) > 0 ? '+' : '') + (total - Math.round(D.avg)), total > D.avg * 1.15 ? '#7a4f00' : null]])]),
         ])]);
@@ -760,8 +760,8 @@
     items.forEach(function (it) {
       if (it.column === 'Done') return;
       var due = mdue(it.due), why = [];
-      if (/On hold|Blocked/.test(it.status || '') || it.column === 'On hold') why.push(['On hold', '#a30000']);
-      if (due && due < MTODAY) why.push(['Late since ' + mfmt(due), '#a30000']);
+      if (/On hold|Blocked/.test(it.status || '') || it.column === 'On hold') why.push(['On hold', 'var(--sc-accent-deep,#a30000)']);
+      if (due && due < MTODAY) why.push(['Late since ' + mfmt(due), 'var(--sc-accent-deep,#a30000)']);
       if (it.type === 'Bug') why.push(['Open bug', '#7a4f00']);
       if (why.length) held.push([it, why]);
     });
@@ -772,7 +772,7 @@
         h('div', { style: 'display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:14px 20px' }, [h('h2', { style: 'margin:0;font-size:16px;font-weight:700', text: 'Impediments' }), h('span', { style: 'font-size:13px;color:var(--sc-work-muted,#5e6168)', text: 'work on hold, late work, open bugs and columns over their limit' })])]
         .concat(over.map(function (c) { var n = items.filter(function (it) { return it.column === c; }).length; return h('div', { style: GR }, [h('span', { style: 'color:var(--sc-accent-deep,#a30000);font-weight:700', text: n + ' / ' + WIP[c] }), h('span', { text: c + ' is over its limit of ' + WIP[c] }), h('span'), h('span'), h('span')]); }))
         .concat(held.map(function (x) { var it = x[0]; return h('div', { style: GR, 'data-held': it.key }, [h('a', { href: OPT.itemHref(it.key), 'data-no-link': '', style: 'font-weight:700;color:var(--sc-primary,#3669a5);text-decoration:none', text: it.key }), h('span', { style: 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', text: it.title }),
-          h('span', { style: 'display:flex;flex-wrap:wrap;gap:4px' }, x[1].map(function (w) { return pill(w[0], w[1] === '#a30000' ? '#fcedec' : '#fff4de', w[1]); })), h('span', { style: 'font-size:13px', text: it.assignee || 'Unassigned' }), h('span', { style: 'font-size:13px;color:var(--sc-work-text,#3d4047)', text: it.status || it.column })]); }))));
+          h('span', { style: 'display:flex;flex-wrap:wrap;gap:4px' }, x[1].map(function (w) { return pill(w[0], w[1] === 'var(--sc-accent-deep,#a30000)' ? '#fcedec' : '#fff4de', w[1]); })), h('span', { style: 'font-size:13px', text: it.assignee || 'Unassigned' }), h('span', { style: 'font-size:13px;color:var(--sc-work-text,#3d4047)', text: it.status || it.column })]); }))));
     }
   }
 

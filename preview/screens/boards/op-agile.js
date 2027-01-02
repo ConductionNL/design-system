@@ -668,7 +668,7 @@
   function facts(rows) {
     // label and value on one line each, a quiet list instead of tiles
     return h('dl', { style: 'margin:0;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:8px 16px;font-size:14px;align-content:start' }, rows.reduce(function (a, r) {
-      a.push(h('dt', { style: 'color:var(--sc-work-muted,#5e6168)', text: r[0] })); a.push(h('dd', { style: 'margin:0;color:' + (r[2] || '#1b1c1d'), text: r[1] })); return a; }, []));
+      a.push(h('dt', { style: 'color:var(--sc-work-muted,#5e6168)', text: r[0] })); a.push(h('dd', { style: 'margin:0;color:' + (r[2] || 'var(--sc-work-ink,#1b1c1d)'), text: r[1] })); return a; }, []));
   }
   var NS = 'http://www.w3.org/2000/svg';
   function svgEl(tag, attrs, kids) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); (kids || []).forEach(function (c) { if (c) e.appendChild(c); }); return e; }
@@ -687,16 +687,16 @@
     var W = w || 520, H = hgt || 200, L = 34, R = 10, T = 12, B = 26, max = Math.max(1, b.total);
     var x = function (d) { return L + (d - 1) / (b.days - 1) * (W - L - R); }, y = function (v) { return T + (1 - v / max) * (H - T - B); };
     var s = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Burndown: ' + b.left[b.left.length - 1] + ' of ' + b.total + ' points left on day ' + b.left.length + ' of ' + b.days, style: "display:block;max-width:" + W + "px;font-family:var(--sc-font,'Fira Sans'),sans-serif" });
-    [0, Math.round(max / 2), max].forEach(function (v) { s.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: '#eef0f3' })); var t = svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#5e6168' }); t.textContent = v; s.appendChild(t); });
-    for (var d = 1; d <= b.days; d++) { var t2 = svgEl('text', { x: x(d), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: '#5e6168' }); t2.textContent = d; s.appendChild(t2); }
+    [0, Math.round(max / 2), max].forEach(function (v) { s.appendChild(svgEl('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: 'var(--sc-work-soft,#eef0f3)' })); var t = svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--sc-work-muted,#5e6168)' }); t.textContent = v; s.appendChild(t); });
+    for (var d = 1; d <= b.days; d++) { var t2 = svgEl('text', { x: x(d), y: H - 8, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--sc-work-muted,#5e6168)' }); t2.textContent = d; s.appendChild(t2); }
     s.appendChild(svgEl('line', { x1: x(1), y1: y(b.total), x2: x(b.days), y2: y(0), stroke: '#9aa0a8', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }, [tip('Ideal: the same share every day')]));
     var pts = b.left.map(function (v, i) { return x(i + 1) + ',' + y(v); }).join(' ');
-    s.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: '#3669a5', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
-    b.left.forEach(function (v, i) { s.appendChild(svgEl('circle', { cx: x(i + 1), cy: y(v), r: 4, fill: '#3669a5', stroke: '#ffffff', 'stroke-width': 2 }, [tip('Day ' + (i + 1) + ': ' + v + ' points left')])); });
+    s.appendChild(svgEl('polyline', { points: pts, fill: 'none', stroke: 'var(--sc-primary,#3669a5)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }));
+    b.left.forEach(function (v, i) { s.appendChild(svgEl('circle', { cx: x(i + 1), cy: y(v), r: 4, fill: 'var(--sc-primary,#3669a5)', stroke: '#ffffff', 'stroke-width': 2 }, [tip('Day ' + (i + 1) + ': ' + v + ' points left')])); });
     return s;
   }
   function legend(list) { return h('div', { style: 'display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--sc-work-text,#3d4047)' }, list.map(function (l) { return h('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [h('span', { style: l[1] }), l[0]]); })); }
-  function goalPill(g) { var c = { Met: ['#e7f3ea', '#1e6b2a'], 'Partly met': ['#fff4de', '#7a4f00'], 'Not met': ['#fcedec', '#a30000'], 'On track': ['#e7f3ea', '#1e6b2a'], Behind: ['#fff4de', '#7a4f00'], 'At risk': ['#fcedec', '#a30000'] }[g] || ['#eef0f3', '#3d4047']; return pill(g, c[0], c[1]); }
+  function goalPill(g) { var c = { Met: ['#e7f3ea', '#1e6b2a'], 'Partly met': ['#fff4de', '#7a4f00'], 'Not met': ['#fcedec', 'var(--sc-accent-deep,#a30000)'], 'On track': ['#e7f3ea', '#1e6b2a'], Behind: ['#fff4de', '#7a4f00'], 'At risk': ['#fcedec', 'var(--sc-accent-deep,#a30000)'] }[g] || ['var(--sc-work-soft,#eef0f3)', 'var(--sc-work-text,#3d4047)']; return pill(g, c[0], c[1]); }
 
   // --- Current sprint: where it stands, what needs attention, who holds what, then its board
   /* Current sprint (20 November 2026, ADR 0039): what a team needs while the sprint runs, in the order it looks:
@@ -880,7 +880,7 @@
     var W = 560, H = 220, L = 34, B = 28, T = 14, max = Math.max.apply(null, rows.map(function (r) { return r.c; })) * 1.2, bw = (W - L - 10) / rows.length;
     var y = function (v) { return T + (1 - v / max) * (H - T - B); };
     var s = svgEl('svg', { viewBox: '0 0 ' + W + ' ' + H, width: '100%', role: 'img', 'aria-label': 'Velocity per sprint', style: "display:block;max-width:" + W + "px;font-family:var(--sc-font,'Fira Sans'),sans-serif" });
-    [0, 5, 10].concat(max > 15 ? [15] : []).forEach(function (v) { s.appendChild(svgEl('line', { x1: L, x2: W - 10, y1: y(v), y2: y(v), stroke: '#eef0f3' })); var t = svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#5e6168' }); t.textContent = v; s.appendChild(t); });
+    [0, 5, 10].concat(max > 15 ? [15] : []).forEach(function (v) { s.appendChild(svgEl('line', { x1: L, x2: W - 10, y1: y(v), y2: y(v), stroke: 'var(--sc-work-soft,#eef0f3)' })); var t = svgEl('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: 'var(--sc-work-muted,#5e6168)' }); t.textContent = v; s.appendChild(t); });
     rows.forEach(function (r, i) {
       var x0 = L + i * bw + bw * 0.18, w = bw * 0.3;
       s.appendChild(svgEl('rect', { x: x0, y: y(r.c), width: w, height: y(0) - y(r.c), rx: 3, fill: '#b5cdea' }, [tip(r.name + ': ' + r.c + ' points committed')]));

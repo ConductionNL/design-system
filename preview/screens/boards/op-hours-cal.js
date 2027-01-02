@@ -12,8 +12,8 @@ window.OpHoursCal = function (cfg) {
      portfolio office of DG DIGIT, on work packages of the EC registry in Digital Commission (11), the Corporate services
      ART (201) and the Health data ART (203). The ministry's pages keep theirs. */
   var ECW = /\/OpEc[A-Z]/.test(location.pathname);
-  var P = ECW ? { DC: ['Digital Commission', 'DC', '#6b3fa0'], CS: ['Corporate services ART', 'CS', '#3669a5'], HD: ['Health data ART', 'HD', '#2f9e44'] }
-    : { NRL: ['Change and training', 'CT', '#3669a5'], WART: ['Migration program', 'MP', '#a48ad0'], PLT: ['Open Source Program Office', 'OS', '#d9a12b'] };
+  var P = ECW ? { DC: ['Digital Commission', 'DC', '#6b3fa0'], CS: ['Corporate services ART', 'CS', 'var(--sc-primary,#3669a5)'], HD: ['Health data ART', 'HD', '#2f9e44'] }
+    : { NRL: ['Change and training', 'CT', 'var(--sc-primary,#3669a5)'], WART: ['Migration program', 'MP', '#a48ad0'], PLT: ['Open Source Program Office', 'OS', '#d9a12b'] };
   var TODAY = ECW ? '2026-11-12' : '2026-10-12';
   var OFF = ECW ? { '2026-11-02': 'Commission holiday', '2026-11-26': 'Training, Agile coaching for the DGs', '2026-12-24': 'Christmas closure', '2026-12-25': 'Christmas closure', '2026-12-28': 'Christmas closure', '2026-12-29': 'Christmas closure', '2026-12-30': 'Christmas closure', '2026-12-31': 'Christmas closure' }
     : { '2026-10-22': 'Training, The Hague', '2026-11-02': 'Holiday', '2026-11-03': 'Holiday', '2026-11-04': 'Holiday', '2026-11-05': 'Holiday', '2026-11-06': 'Holiday', '2026-12-25': 'Christmas', '2026-12-28': 'Holiday', '2026-12-29': 'Holiday', '2026-12-30': 'Holiday', '2026-12-31': 'Holiday' };
@@ -81,7 +81,7 @@ window.OpHoursCal = function (cfg) {
     var q = window.OPT && OPT.project(pid), c = 'p' + pid;
     // the project's own colour, the one of its icon (17 November 2026)
     var own = q && OPT.pmIcon ? /;color:(#[0-9a-fA-F]{6})/.exec(OPT.pmIcon(q, 20)) : null;
-    if (!P[c]) P[c] = [q ? q.name : 'Project ' + pid, q ? q.name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') : 'PR', own ? own[1] : ['#2e7d5b', '#c64e0b', '#005b77', '#6b3fa0', '#3d4047'][pid % 5]];
+    if (!P[c]) P[c] = [q ? q.name : 'Project ' + pid, q ? q.name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('') : 'PR', own ? own[1] : ['#2e7d5b', 'var(--sc-buildiq,#c64e0b)', '#005b77', '#6b3fa0', 'var(--sc-work-text,#3d4047)'][pid % 5]];
     return c;
   }
   function kept() { try { var l = JSON.parse(localStorage.getItem(LKEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
@@ -124,7 +124,7 @@ window.OpHoursCal = function (cfg) {
   }
   function cell(v, small, minH) {
     var list = onDay(v), off = OFF[v], isToday = v === TODAY, other = view !== 'week' && view !== 'day' && date(v).getMonth() !== date(anchor).getMonth() && view === 'month';
-    var head = small ? '<span style="display:flex;justify-content:space-between;font-size:12px;color:' + (other ? '#a0a5ad' : '#3d4047') + '"><span' + (isToday ? ' style="display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--sc-primary,#3669a5);color:#fff;font-weight:700"' : ' style="font-weight:600"') + '>' + date(v).getDate() + '</span><span>' + (sum(list) ? hours(sum(list)) : '') + '</span></span>' : '';
+    var head = small ? '<span style="display:flex;justify-content:space-between;font-size:12px;color:' + (other ? '#a0a5ad' : 'var(--sc-work-text,#3d4047)') + '"><span' + (isToday ? ' style="display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:var(--sc-primary,#3669a5);color:#fff;font-weight:700"' : ' style="font-weight:600"') + '>' + date(v).getDate() + '</span><span>' + (sum(list) ? hours(sum(list)) : '') + '</span></span>' : '';
     var st = small ? null : starts(list);
     var body = off ? '<span style="padding:2px 6px;border-radius:4px;background:#fff4de;color:#7a4f00;font-size:12px;font-weight:600">' + off + '</span>' : list.map(function (i) { return block(i, small, st ? [st[i.id]] : null); }).join('');
     return '<div class="op-cal-day" data-day="' + v + '" style="position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;' + (small ? '' : 'box-sizing:border-box;') + 'min-height:' + minH + 'px;padding:' + (small ? '4px' : (WORK * HH + 4) + 'px 8px 8px') + ';background:' + (isToday ? '#fffdf0' : off ? '#fafbfc' : '#ffffff') + (small ? '' : ';background-image:' + lines()) + ';border-top:1px solid var(--sc-work-soft,#eef0f3);border-left:1px solid var(--sc-work-soft,#eef0f3)">' + head + body + '</div>';
@@ -255,7 +255,7 @@ window.OpHoursCal = function (cfg) {
     var pidSel = f.querySelector('[name=pid]');
     function setMode(m) {
       mode = m;
-      Array.prototype.forEach.call(pane.querySelectorAll('[data-mode]'), function (b) { var on = b.getAttribute('data-mode') === m; b.setAttribute('aria-checked', String(on)); b.style.background = on ? '#ffffff' : 'transparent'; b.style.color = on ? '#1b1c1d' : '#5e6168'; b.style.boxShadow = on ? '0 1px 2px rgba(27,28,29,.15)' : 'none'; });
+      Array.prototype.forEach.call(pane.querySelectorAll('[data-mode]'), function (b) { var on = b.getAttribute('data-mode') === m; b.setAttribute('aria-checked', String(on)); b.style.background = on ? '#ffffff' : 'transparent'; b.style.color = on ? 'var(--sc-work-ink,#1b1c1d)' : 'var(--sc-work-muted,#5e6168)'; b.style.boxShadow = on ? '0 1px 2px rgba(27,28,29,.15)' : 'none'; });
       var note = pane.querySelector('[data-mode-note]'); if (note) note.textContent = m === 'plan' ? 'Reserve hours in a project ahead; add a work package if you know it.' : 'Write down hours you spent on a work package.';
       if (!edit) pane.querySelector('#op-lt-h').textContent = m === 'plan' ? 'Block time' : 'Log time';
       pane.querySelector('[data-proj]').style.display = m === 'plan' ? 'flex' : 'none';
@@ -269,7 +269,7 @@ window.OpHoursCal = function (cfg) {
     function repOn() { return repSel.value !== '0'; }
     /* A repeat of your own (17 November 2026, ADR 0039): every n days, every n weeks on the weekdays you tick, or every
        n months on the same date; days off and weekends are left out. */
-    var cwd = {}; function cwdShow() { Array.prototype.forEach.call(pane.querySelectorAll('[data-wd]'), function (b) { var on = !!cwd[b.dataset.wd]; b.setAttribute('aria-pressed', String(on)); b.style.background = on ? '#ffffff' : '#ffffff'; b.style.borderColor = on ? '#1138a0' : '#d6d9de'; b.style.boxShadow = on ? 'inset 0 0 0 1px #1138a0' : 'none'; b.style.color = on ? '#1138a0' : '#1b1c1d'; }); }
+    var cwd = {}; function cwdShow() { Array.prototype.forEach.call(pane.querySelectorAll('[data-wd]'), function (b) { var on = !!cwd[b.dataset.wd]; b.setAttribute('aria-pressed', String(on)); b.style.background = on ? '#ffffff' : '#ffffff'; b.style.borderColor = on ? '#1138a0' : '#d6d9de'; b.style.boxShadow = on ? 'inset 0 0 0 1px #1138a0' : 'none'; b.style.color = on ? '#1138a0' : 'var(--sc-work-ink,#1b1c1d)'; }); }
     function cwdDefault() { var g = date(f.querySelector('[name=day]').value || TODAY).getDay(); cwd = {}; if (g > 0 && g < 6) cwd[g] = true; cwdShow(); }
     Array.prototype.forEach.call(pane.querySelectorAll('[data-wd]'), function (b) { b.addEventListener('click', function () { cwd[b.dataset.wd] = !cwd[b.dataset.wd]; cwdShow(); sayDays(); }); });
     ['cn', 'cu'].forEach(function (n) { f.querySelector('[name=' + n + ']').addEventListener('input', function () { pane.querySelector('[data-cwd]').style.display = f.querySelector('[name=cu]').value === 'w' ? 'flex' : 'none'; sayDays(); }); });
